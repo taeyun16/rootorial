@@ -118,7 +118,14 @@ npx wrangler secret put ROOTORIAL_ADMIN_USER_IDS
 
 현재 [`wrangler.jsonc`](./wrangler.jsonc)가 Workers 설정의 단일 원본입니다.
 
+빌드는 `npm run python:check`로 시작하므로 배포하는 머신에 고정 버전 Python
+자산(`public/python-runtime/`, Git 제외)이 준비되어 있어야 합니다. 새 clone에서는
+한 번만 공식 릴리스를 받아 준비합니다(약 389MB 다운로드, 결과물 약 27MB). 이후에는
+`work/pyodide/` 캐시로 네트워크 없이 다시 준비할 수 있습니다. CI는
+`.github/actions/python-assets`에서 같은 단계를 캐시와 함께 실행합니다.
+
 ```bash
+npm run python:prepare -- --download   # 새 clone에서 한 번
 npm run deploy:check
 npm run db:status:remote
 npm run deploy

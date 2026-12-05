@@ -3,8 +3,8 @@ name: CI
 on:
   push:
     branches: [main]
+  # All PR bases, so stacked PRs are checked before they are retargeted to main.
   pull_request:
-    branches: [main]
 
 jobs:
   typecheck-and-build:
@@ -28,6 +28,9 @@ jobs:
 
       - name: TypeScript typecheck
         run: npm run check
+
+      - name: Prepare Python runtime assets
+        uses: ./.github/actions/python-assets
 
       - name: Build
         run: npm run build
@@ -70,6 +73,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Prepare Python runtime assets
+        uses: ./.github/actions/python-assets
+
       - name: Run unit tests
         run: npm run check:llms && npm run build && node --experimental-strip-types --test tests/*.test.mjs
 
@@ -83,8 +89,12 @@ jobs:
           node-version: '22.13.0'
           cache: 'npm'
       - run: npm ci
+      - name: Prepare Python runtime assets
+        uses: ./.github/actions/python-assets
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e:anonymous
+      - name: Real Python execution in the browser
+        run: npm run test:e2e:python
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -137,6 +147,10 @@ jobs:
       - name: Install Playwright browsers
         if: steps.clerk.outputs.skip != 'true'
         run: npx playwright install --with-deps chromium
+
+      - name: Prepare Python runtime assets
+        if: steps.clerk.outputs.skip != 'true'
+        uses: ./.github/actions/python-assets
 
       - name: Create .env.local for E2E tests
         if: steps.clerk.outputs.skip != 'true'
