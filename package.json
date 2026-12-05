@@ -44,11 +44,11 @@
     "@lezer/highlight": "^1.2.3",
     "@phosphor-icons/react": "^2.1.10",
     "@tanstack/react-router": "1.170.41",
-    "@tanstack/react-start": "^1.168.60",
+    "@tanstack/react-start": "1.168.60",
     "codemirror": "^6.0.2",
     "drizzle-orm": "0.45.2",
     "highlight.js": "^11.11.1",
-    "katex": "^0.17.0",
+    "katex": "^0.19.1",
     "react": "19.2.7",
     "react-dom": "19.2.7",
     "react-markdown": "^10.1.0",
@@ -59,8 +59,8 @@
   "devDependencies": {
     "@clerk/backend": "3.11.4",
     "@clerk/testing": "2.2.7",
-    "@cloudflare/vite-plugin": "^1.54.1",
-    "@cloudflare/workers-types": "5.20260711.1",
+    "@cloudflare/vite-plugin": "^1.72.1",
+    "@cloudflare/workers-types": "5.20261203.1",
     "@playwright/test": "1.61.1",
     "@types/node": "22.19.19",
     "@types/react": "19.2.17",
@@ -68,8 +68,8 @@
     "@vitejs/plugin-react": "6.0.3",
     "drizzle-kit": "0.31.10",
     "typescript": "5.9.3",
-    "vite": "8.1.4",
-    "wrangler": "4.110.0"
+    "vite": "8.4.1",
+    "wrangler": "4.171.0"
   },
   "type": "module"
 }
