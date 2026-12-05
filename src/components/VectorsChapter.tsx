@@ -1,8 +1,11 @@
+import { ChapterStartLink } from "./ChapterStartLink";
 import { Link } from "@tanstack/react-router";
+import { vectorReadiness } from "../features/vectors/vector-readiness";
 import { useEffect, useState } from "react";
 import { ChapterToc } from "./ChapterToc";
 import { CitationSection } from "./CitationSection";
 import { CompleteChapter } from "./CompleteChapter";
+import { FoundationTransferCheck } from "./FoundationTransferCheck";
 import { ConceptCheck } from "./ConceptCheck";
 import { ConceptLearningStage } from "./ConceptLearningStage";
 import { Discussable } from "./DiscussionPanel";
@@ -11,6 +14,8 @@ import { PythonCode } from "./PythonCode";
 import { TensorShapeExplorer } from "./TensorShapeExplorer";
 import { TransformerLearningGuide } from "./TransformerLearningGuide";
 import { VectorExplorer } from "./VectorExplorer";
+import { LearningDisclosure, OptionalLearningSection } from "./OptionalLearningSection";
+import { VectorFirstAction } from "./vectors/VectorFirstAction";
 import { VectorBasicsLab } from "./VectorBasicsLab";
 import { VectorNotationGuide } from "./VectorNotationGuide";
 import { ShapeDebuggingLab } from "./ShapeDebuggingLab";
@@ -106,11 +111,7 @@ export function VectorsChapter({ learnerCount = 0 }: { learnerCount?: number }) 
   const [topbarHidden, setTopbarHidden] = useChapterTopbarVisibility();
   const curriculumPreviewHref = `/admin/preview/curricula/transformer-from-zero${isKo ? "" : "?lang=en"}`;
   const nextPreviewHref = `/admin/preview/curricula/transformer-from-zero/chapters/optimization${isKo ? "" : "?lang=en"}`;
-  const remainingRequirements = [
-    !axisPracticeComplete ? t("축 조립 세 연산", "Axis Builder: three operations") : null,
-    !shapePracticeComplete ? t("shape 탐정 세 미션", "Shape Detective: three missions") : null,
-    !mastered ? t("이해 확인 5문제", "five concept-check questions") : null,
-  ].filter((requirement): requirement is string => Boolean(requirement));
+  const readiness = vectorReadiness({ axis: axisPracticeComplete, shape: shapePracticeComplete, concepts: mastered }, locale);
 
   return (
     <main
@@ -148,6 +149,8 @@ export function VectorsChapter({ learnerCount = 0 }: { learnerCount?: number }) 
             </p>
             <div className="lesson-number">01</div>
             <h1>{isKo ? "벡터와 텐서" : "Vectors and Tensors"}</h1>
+            <p className="lesson-first-goal">{t("첫 목표 · 방향을 유지하며 크기를 바꾸기", "First goal · change magnitude while keeping direction")}</p>
+            <ChapterStartLink href="#vector-first-action">{t("지금 시작하기 · 벡터를 두 배로", "Start now · double a vector")}</ChapterStartLink>
             <p className="lesson-deck">
               {isKo ? (
                 <>Transformer가 읽는 문장은 결국 숫자의 묶음입니다. 첫 챕터에서는 그 숫자가 어떻게 <em>크기</em>, <em>방향</em>, 그리고 <em>관계</em>를 갖게 되는지 직접 움직이며 확인합니다.</>
@@ -156,6 +159,7 @@ export function VectorsChapter({ learnerCount = 0 }: { learnerCount?: number }) 
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
+            <LearningDisclosure title={t("학습 목표 · 크기와 방향에서 배열 구조까지", "Learning objectives · magnitude, direction, and shape")}>
             <div className="lesson-objectives">
               <span>{isKo ? "학습 목표" : "LEARNING OBJECTIVES"}</span>
               {isKo ? (
@@ -176,8 +180,10 @@ export function VectorsChapter({ learnerCount = 0 }: { learnerCount?: number }) 
                 </ul>
               )}
             </div>
+            </LearningDisclosure>
           </header>
 
+          <VectorFirstAction />
           <TransformerLearningGuide chapterSlug="vectors" />
 
           <section className="article-section" id="meaning">
@@ -222,6 +228,7 @@ export function VectorsChapter({ learnerCount = 0 }: { learnerCount?: number }) 
                 <NotebookCell
                   title={t("벡터를 만들고 크기와 방향 확인하기", "Create a vector and inspect its magnitude and direction")}
                   initialCode={isKo ? vectorMagnitudeCode : vectorMagnitudeCodeEn}
+                  predictionPrompt={t("실행 전 예측: 이 벡터의 shape와 크기는 얼마일까요?", "Predict before running: what are this vector’s shape and magnitude?")}
                   description={
                     <p>
                       {isKo ? <>배열의 <PythonCode>shape</PythonCode>와 크기를 출력하고, 같은 벡터를 좌표 평면의 화살표로 그립니다.</> : <>Print the array <PythonCode>shape</PythonCode> and magnitude, then draw the same vector as an arrow on a coordinate plane.</>}
@@ -370,11 +377,7 @@ export function VectorsChapter({ learnerCount = 0 }: { learnerCount?: number }) 
                 <span>NEXT · CHAPTER 02</span>
                 <h3>{t("같은 shape의 벡터가 파라미터를 갱신합니다", "Same-shaped vectors update parameters")}</h3>
                 <p>
-                  {isKo ? <>
-                    파라미터 <MathFormula latex={String.raw`\mathbf{W}`} />와 gradient <MathFormula latex={String.raw`\nabla L`} />는 같은 shape의 벡터입니다. <PythonCode>W = [0.20, -0.40]</PythonCode>, <PythonCode>grad = [-0.60, 0.30]</PythonCode>, <PythonCode>eta = 0.10</PythonCode>이면 <MathFormula latex={String.raw`\mathbf{W}_{next}=\mathbf{W}-\eta\nabla L`} />의 좌표별 뺄셈 결과는 <PythonCode>[0.26, -0.43]</PythonCode>입니다.
-                  </> : <>
-                    A parameter vector <MathFormula latex={String.raw`\mathbf{W}`} /> and its gradient <MathFormula latex={String.raw`\nabla L`} /> have the same shape. With <PythonCode>W = [0.20, -0.40]</PythonCode>, <PythonCode>grad = [-0.60, 0.30]</PythonCode>, and <PythonCode>eta = 0.10</PythonCode>, coordinate-wise subtraction in <MathFormula latex={String.raw`\mathbf{W}_{next}=\mathbf{W}-\eta\nabla L`} /> gives <PythonCode>[0.26, -0.43]</PythonCode>.
-                  </>}
+                  {t("파라미터와 gradient는 같은 shape입니다. 다음 장의 업데이트는 gradient에 학습률을 곱하고 각 좌표에서 빼는 벡터 연산입니다. 아래의 새 입력으로 먼저 예측해 보세요.", "Parameters and gradients have the same shape. The next chapter's update multiplies the gradient by a learning rate, then subtracts it coordinate by coordinate. Predict with fresh inputs below.")}
                 </p>
               </article>
               <article>
@@ -385,8 +388,11 @@ export function VectorsChapter({ learnerCount = 0 }: { learnerCount?: number }) 
             </div>
           </section>
 
+          <FoundationTransferCheck chapterSlug="vectors" />
+
+          <OptionalLearningSection title={t("선택 심화: 독립 연습", "Optional depth: independent practice")}>
           <section className="article-section" id="practice">
-            <div className="margin-label">06 — 선택 실습 · OPTIONAL PRACTICE</div>
+            <div className="margin-label">{t("06 — 선택 실습", "06 — OPTIONAL PRACTICE")}</div>
             <h2>{t(
               "도움 없이 shape 규칙을 다시 만드세요",
               "Rebuild the shape rules without the walkthrough",
@@ -397,6 +403,7 @@ export function VectorsChapter({ learnerCount = 0 }: { learnerCount?: number }) 
             )}</p>
             <VectorsPracticeDeck />
           </section>
+          </OptionalLearningSection>
 
           <section className="article-section concept-check-section" id="check">
             <div className="margin-label">07 — CHECK</div>
@@ -407,7 +414,7 @@ export function VectorsChapter({ learnerCount = 0 }: { learnerCount?: number }) 
                 : "When reading Transformer code, build the habit of tracing directions, edge cases, and the meaning of each axis before calculating values."}
             </p>
             <Discussable scopeId="transformer-from-zero.vectors.check" subjectLabel={t("shape 이해 확인", "Shape concept check")}>
-              <ConceptCheck onMasteryChange={setMastered} />
+              <ConceptCheck onMasteryChange={setMastered} readinessMessage={readiness.message} />
             </Discussable>
           </section>
 
@@ -421,8 +428,8 @@ export function VectorsChapter({ learnerCount = 0 }: { learnerCount?: number }) 
             </p>
             <CompleteChapter
               slug="vectors"
-              canComplete={mastered && axisPracticeComplete && shapePracticeComplete}
-              lockedMessage={`${t("남은 조건", "Remaining")}: ${remainingRequirements.join(" · ")}`}
+              canComplete={readiness.ready}
+              lockedMessage={readiness.message}
             />
           </section>
 

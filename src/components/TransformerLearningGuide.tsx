@@ -1,6 +1,10 @@
 import { useId } from "react";
+import { ChapterStartLink } from "./ChapterStartLink";
+import { LearningDisclosure } from "./OptionalLearningSection";
+import { LearningLabGlossary } from "./LearningLabGlossary";
 import {
   transformerLearningGuides,
+  foundationPrerequisites,
   transformerLearningPhases,
   type TransformerLearningGuideSlug,
 } from "../data/transformerLearningGuide";
@@ -15,6 +19,7 @@ export function TransformerLearningGuide({
   const { locale } = useLocale();
   const titleId = useId();
   const guide = transformerLearningGuides[chapterSlug];
+  const prerequisite = foundationPrerequisites[chapterSlug];
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => (isKo ? ko : en);
 
@@ -31,7 +36,7 @@ export function TransformerLearningGuide({
     <section className="transformer-learning-guide" id="chapter-compass" aria-labelledby={titleId}>
       <header className="transformer-learning-guide-header">
         <div>
-          <p>{t("CHAPTER COMPASS", "CHAPTER COMPASS")}</p>
+          <p>{t("이번 장의 학습 순서", "CHAPTER COMPASS")}</p>
           <h2 id={titleId}>{t("지금 어디를 배우고 있나요?", "Where are you in the build?")}</h2>
         </div>
         <span className="transformer-learning-guide-budget">
@@ -39,6 +44,35 @@ export function TransformerLearningGuide({
         </span>
       </header>
 
+      <div className="transformer-learning-guide-path">
+        <div>
+          <span className="transformer-learning-guide-label">{t("완료에 필요한 핵심 행동", "CORE ACTIONS FOR COMPLETION")}</span>
+          <p className="learning-guide-instruction">{t("설명을 읽은 뒤 아래 실습과 확인 문제를 순서대로 진행하세요. 선택 심화는 필요할 때 펼칠 수 있습니다.", "After reading the explanations, follow these exercises and questions in order. Open optional depth when you need it.")}</p>
+          <ChapterStartLink className="learning-guide-start" href={guide.coreActions[0].href}>
+            {t("첫 필수 실습으로 이동", "Go to the first required exercise")}
+          </ChapterStartLink>
+          <ol>
+            {guide.coreActions.map((action, index) => (
+              <li key={action.href}>
+                <ChapterStartLink className="learning-guide-action" href={action.href}>
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  <strong>{action.label[locale]}</strong>
+                  <small>{t("이동", "Go")}</small>
+                </ChapterStartLink>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <aside>
+          <details className="learning-guide-optional">
+            <summary>{t("선택 심화 안내", "Optional depth guide")}</summary>
+            <p>{guide.optionalPath[locale]}</p>
+            <strong>{t("선택 활동은 완료 조건이 아닙니다. 필수 실습과 확인 문제로 바로 이동해도 됩니다.", "Optional activities never block completion. You can go straight to the required exercises and questions.")}</strong>
+          </details>
+        </aside>
+      </div>
+
+      <LearningDisclosure title={t("학습 위치·선수개념·용어 자세히 보기", "Learning context, prerequisites, and terms")}>
       <ol className="transformer-learning-phases" aria-label={t("Transformer 학습 단계", "Transformer learning phases")}>
         {transformerLearningPhases.map((phase, index) => (
           <li
@@ -57,27 +91,13 @@ export function TransformerLearningGuide({
         <p>{guide.transformerRole[locale]}</p>
       </div>
 
-      <div className="transformer-learning-guide-path">
-        <div>
-          <span className="transformer-learning-guide-label">{t("완료에 필요한 핵심 행동", "CORE ACTIONS FOR COMPLETION")}</span>
-          <ol>
-            {guide.coreActions.map((action, index) => (
-              <li key={action.href}>
-                <a href={action.href}>
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  <strong>{action.label[locale]}</strong>
-                  <small>{t("이동", "Go")}</small>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <aside>
-          <span>{t("선택 심화", "OPTIONAL DEPTH")}</span>
-          <p>{guide.optionalPath[locale]}</p>
-          <strong>{t("선택 활동은 완료 조건이 아닙니다.", "Optional activities never block completion.")}</strong>
-        </aside>
-      </div>
+      {prerequisite ? <div className="learning-guide-prerequisites">
+        <strong>{t("선수개념과 이번 장의 연결", "Prerequisites and this chapter")}</strong>
+        <p>{prerequisite.carry[locale]}</p>
+        <nav aria-label={t("선수개념 복습", "Review prerequisites")}>
+          {prerequisite.review.map(item => <a key={item.href} href={item.href}>{item.label[locale]} →</a>)}
+        </nav>
+      </div> : null}
 
       <div className="transformer-key-terms">
         <div className="transformer-key-terms-heading">
@@ -105,6 +125,8 @@ export function TransformerLearningGuide({
           </button>
         </div>
       </div>
+      <LearningLabGlossary />
+      </LearningDisclosure>
     </section>
   );
 }
