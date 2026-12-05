@@ -94,6 +94,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e:anonymous
       - name: Real Python execution in the browser
+        if: ${{ !cancelled() }}
         run: npm run test:e2e:python
       - uses: actions/upload-artifact@v4
         if: always()
