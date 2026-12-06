@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
+import { gotoHydrated } from "./helpers/hydration";
 const preview = process.env.CONTENT_PREVIEW_URL ?? "http://localhost:3101";
 const url = (slug: string) => `${preview}/admin/preview/curricula/linux-systems/chapters/${slug}?lang=en`;
 for (const width of [360, 390, 1440]) {
   test(`memory result keeps its submitted address and accumulated mastery after edits at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto(url("memory-and-virtual-addresses"));
+    await gotoHydrated(page, url("memory-and-virtual-addresses"));
     const lab = page.locator(".virtual-memory-lab");
     const prediction = lab.getByRole("group", { name: "Predict result", exact: true });
     const run = lab.getByRole("button", { name: "Run and evaluate CPU access" });
@@ -39,7 +40,7 @@ for (const width of [360, 390, 1440]) {
   });
   test(`storage trace labels previous namespace evidence and preserves causal mastery at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto(url("storage-and-filesystems"));
+    await gotoHydrated(page, url("storage-and-filesystems"));
     const lab = page.locator(".storage-path-lab");
     await lab.getByRole("group", { name: "Predict filesystem", exact: true }).getByRole("button", { name: "datafs", exact: true }).click();
     for (const [label, value] of [["Predicted inode number", "17"], ["Predicted logical block", "1"], ["Predicted in-block offset", "0x340"], ["Predicted device block", "44"], ["Predicted device byte address", "0x2c340"]]) await lab.getByRole("textbox", { name: label, exact: true }).fill(value);

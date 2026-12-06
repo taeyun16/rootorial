@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { gotoHydrated, reloadHydrated } from "./helpers/hydration";
 
 const preview = process.env.CONTENT_PREVIEW_URL ?? "http://localhost:3101";
 const route = (curriculum: string, chapter: string) => `${preview}/admin/preview/curricula/${curriculum}/chapters/${chapter}`;
@@ -28,7 +29,7 @@ for (const width of [360, 390, 1440]) {
   test(`optional NumPy depth preserves code, history and focus at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     for (const [chapter, id] of [["optimization", "numpy-check"], ["neural-networks", "numpy-bridge"]]) {
-      await page.goto(route("transformer-from-zero", chapter));
+      await gotoHydrated(page, route("transformer-from-zero", chapter));
       const depth = page.locator("details.optional-learning-section").filter({ has: page.locator(`#${id}`) });
       await expect(depth).toHaveJSProperty("open", false);
       await page.locator(`.article-toc a[href="#${id}"]`).click();
@@ -51,7 +52,7 @@ for (const width of [360, 390, 1440]) {
 
   test(`retry shows submitted inputs and current unexecuted state at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto(route("transformer-from-zero", "vectors"));
+    await gotoHydrated(page, route("transformer-from-zero", "vectors"));
     const lab = page.locator(".vector-basics-lab");
     await lab.getByLabel("예측 x", { exact: true }).fill("0");
     await lab.getByLabel("예측 y", { exact: true }).fill("0");
@@ -71,10 +72,10 @@ for (const width of [360, 390, 1440]) {
 
   test(`restored inputs do not invent completion and mobile return link is usable at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto(route("transformer-from-zero", "vectors"));
+    await gotoHydrated(page, route("transformer-from-zero", "vectors"));
     await page.locator(".vector-basics-coordinate input").nth(2).fill("6");
     await page.locator('.article-toc a[href="#tensor-shape"]').click();
-    await page.reload();
+    await reloadHydrated(page);
     const resume = page.locator(".chapter-resume");
     await expect(resume).toContainText("완료 기록 없음");
     await expect(resume).toContainText("벡터 연산·좌표·스칼라");
@@ -82,7 +83,7 @@ for (const width of [360, 390, 1440]) {
     await expect(page.locator(".vector-basics-lab")).toHaveAttribute("data-evidence", "unexecuted");
     // Fixture represents an existing durable completion, separate from current answers.
     await page.evaluate(() => localStorage.setItem("rootorial-progress:rehearsal:v1", '["infrastructure-design/network-namespaces-and-boundaries"]'));
-    await page.goto(route("infrastructure-design", "network-namespaces-and-boundaries"));
+    await gotoHydrated(page, route("infrastructure-design", "network-namespaces-and-boundaries"));
     const back = page.locator(".completed-return-link");
     await expect(back).toBeVisible();
     const rect = (await back.boundingBox())!;

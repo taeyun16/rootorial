@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { gotoHydrated } from "./helpers/hydration";
 const preview = process.env.CONTENT_PREVIEW_URL ?? "http://localhost:3101";
 for (const width of [360, 390, 1440]) test(`TCP and DNS display outcomes only after the corresponding execution at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 844 });
   const url = (slug: string) => `${preview}/admin/preview/curricula/linux-networking/chapters/${slug}?lang=en`;
-  await page.goto(url("sockets-ports-and-tcp"));
+  await gotoHydrated(page, url("sockets-ports-and-tcp"));
   const tcp = page.getByTestId("sockets-ports-and-tcp-figure");
   await expect(tcp.locator(".boundary-sequence-lens")).toHaveCount(0);
   await tcp.locator('[data-choice-value="recv"]').click();
@@ -21,7 +22,7 @@ for (const width of [360, 390, 1440]) test(`TCP and DNS display outcomes only af
   await expect(tcp.locator(".boundary-sequence-lens li.is-pending")).toHaveCount(0);
   await expect(tcp.locator(".boundary-sequence-lens li.is-current small")).toHaveText("5 · 0");
 
-  await page.goto(url("dns-and-service-reachability"));
+  await gotoHydrated(page, url("dns-and-service-reachability"));
   const dns = page.getByTestId("dns-and-service-reachability-figure");
   await dns.locator('[data-choice-value="connect"]').click();
   const service = dns.locator('[data-node-id="service"] .journey-node-detail');

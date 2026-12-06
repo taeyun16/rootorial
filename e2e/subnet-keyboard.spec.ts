@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { gotoHydrated } from "./helpers/hydration";
 
 const preview = process.env.CONTENT_PREVIEW_URL ?? "http://localhost:3101";
 const route = `${preview}/admin/preview/curricula/linux-networking/chapters/subnets-neighbors-and-gateways?lang=en`;
@@ -6,7 +7,7 @@ const route = `${preview}/admin/preview/curricula/linux-networking/chapters/subn
 for (const width of [360, 390, 1440]) {
   test(`subnet incident tabs support keyboard navigation and preserve repairs at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto(route);
+    await gotoHydrated(page, route);
     const lab = page.locator(".subnet-incident-lab");
     const tabs = lab.getByRole("tab");
     await expect(tabs).toHaveCount(4);

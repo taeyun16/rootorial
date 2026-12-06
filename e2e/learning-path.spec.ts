@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { gotoHydrated } from "./helpers/hydration";
 
 const preview = process.env.CONTENT_PREVIEW_URL ?? "http://localhost:3101";
 const route = (chapter: string) => `${preview}/admin/preview/curricula/transformer-from-zero/chapters/${chapter}?lang=en`;
@@ -29,7 +30,7 @@ test("optional depth preserves anchor navigation and leaves required sections op
       await expect(page.locator("#debug")).toHaveCount(1);
 
       // A direct URL reveals the collapsed destination after hydration.
-      await page.goto(route(chapter) + "#practice");
+      await gotoHydrated(page, route(chapter) + "#practice");
       await expect(practice).toHaveJSProperty("open", true);
       await expect(page.locator("#practice")).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth), `${chapter} at ${width}px`).toBeLessThanOrEqual(width + 1);
@@ -38,7 +39,7 @@ test("optional depth preserves anchor navigation and leaves required sections op
 });
 
 test("collapsing optional depth preserves answers and repeated same-hash navigation reopens it", async ({ page }) => {
-  await page.goto(route("optimization") + "#debug");
+  await gotoHydrated(page, route("optimization") + "#debug");
   const debug = page.locator("details.optional-learning-section").filter({ has: page.locator("#debug") });
   await expect(debug).toHaveJSProperty("open", true);
   const firstIncident = page.locator(".optimization-debug-card").first();
@@ -60,7 +61,7 @@ test("collapsing optional depth preserves answers and repeated same-hash navigat
 
 test("plain-language guide and expandable glossary work in both locales", async ({ page }) => {
   for (const lang of ["ko", "en"]) {
-    await page.goto(route("optimization").replace("lang=en", `lang=${lang}`));
+    await gotoHydrated(page, route("optimization").replace("lang=en", `lang=${lang}`));
     const guide = page.locator(".transformer-learning-guide");
     await expect(guide.getByRole("link", { name: lang === "ko" ? "첫 필수 실습으로 이동" : "Go to the first required exercise" })).toBeVisible();
     await expect(guide.locator(".learning-lab-glossary")).toHaveJSProperty("open", false);

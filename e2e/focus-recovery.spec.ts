@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { gotoHydrated } from "./helpers/hydration";
 const preview = process.env.CONTENT_PREVIEW_URL ?? "http://localhost:3101";
 const chapters = ["vectors", "optimization", "neural-networks", "training", "embeddings", "sequences", "attention", "self-attention", "transformer-block", "mini-transformer"];
 for (const width of [360, 390, 1440]) {
   test(`AI core links transfer keyboard focus across all ten chapters at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     for (const chapter of chapters) {
-      await page.goto(`${preview}/admin/preview/curricula/transformer-from-zero/chapters/${chapter}?lang=en`);
+      await gotoHydrated(page, `${preview}/admin/preview/curricula/transformer-from-zero/chapters/${chapter}?lang=en`);
       const first = page.locator(".learning-guide-start");
       await expect(first).toBeVisible();
       const href = await first.getAttribute("href");
@@ -21,7 +22,7 @@ for (const width of [360, 390, 1440]) {
   });
   test(`sequence safe recovery focuses a usable prediction control at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto(`${preview}/admin/preview/curricula/transformer-from-zero/chapters/sequences?lang=en`);
+    await gotoHydrated(page, `${preview}/admin/preview/curricula/transformer-from-zero/chapters/sequences?lang=en`);
     const lab = page.locator(".sequences-memory-lab");
     await lab.getByLabel("RNN recurrent gain", { exact: true }).fill("0");
     await lab.locator('[data-choice-value="faded"]').click();

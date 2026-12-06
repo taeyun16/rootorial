@@ -188,6 +188,11 @@ test("retries and completes the independent vector practice without hidden choic
   await page.goto("/curricula/transformer-from-zero/chapters/vectors?lang=en");
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
 
+  // Independent practice is optional depth and starts folded; open it the way a learner does.
+  await page.getByRole("link", { name: "06 Optional · Independent practice" }).click();
+  await expect(page.locator("details.optional-learning-section").filter({ has: page.locator("#practice") }))
+    .toHaveJSProperty("open", true);
+
   const practice = page.getByRole("region", {
     name: "Can you rebuild the shape rules with new inputs?",
   });

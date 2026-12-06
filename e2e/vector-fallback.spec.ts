@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { gotoHydrated } from "./helpers/hydration";
 
 test.use({ baseURL: process.env.ROOTORIAL_REHEARSAL_ORIGIN ?? "http://localhost:3101" });
 const vectorPath = "/admin/preview/curricula/transformer-from-zero/chapters/vectors";
@@ -13,7 +14,7 @@ for (const width of [390, 1440]) {
         return Reflect.apply(original, this, [type, ...args]);
       } as typeof original;
     });
-    await page.goto(vectorPath);
+    await gotoHydrated(page, vectorPath);
     const stage = page.locator("#chapter-learning-preview");
     const plane = stage.getByRole("application", { name: "2D 벡터 좌표 평면" });
     await expect(plane).toBeVisible();
@@ -40,7 +41,7 @@ test("data saver keeps a working 2D scene without loading Three.js", async ({ pa
   const threeRequests: string[] = [];
   page.on("request", (request) => { if (/three[._]|\/three\//i.test(request.url())) threeRequests.push(request.url()); });
   await page.addInitScript(() => Object.defineProperty(navigator, "connection", { value: { saveData: true }, configurable: true }));
-  await page.goto(vectorPath);
+  await gotoHydrated(page, vectorPath);
   const stage = page.locator("#chapter-learning-preview");
   await expect(stage.getByText("데이터 절약 모드: 2D 좌표로 탐색합니다.")).toBeVisible();
   await stage.getByRole("spinbutton", { name: "2D 벡터 x 좌표" }).fill("-2");

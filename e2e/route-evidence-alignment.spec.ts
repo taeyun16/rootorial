@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { gotoHydrated } from "./helpers/hydration";
 const preview = process.env.CONTENT_PREVIEW_URL ?? "http://localhost:3101";
 for (const width of [360, 390, 1440]) test(`route lookup commands, matching bars and destination stay aligned at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 844 });
-  await page.goto(`${preview}/admin/preview/curricula/linux-networking/chapters/routes-and-packet-paths?lang=en`);
+  await gotoHydrated(page, `${preview}/admin/preview/curricula/linux-networking/chapters/routes-and-packet-paths?lang=en`);
   const figure = page.getByTestId("routes-and-packet-paths-figure");
   await expect(figure.locator(".ranked-bar-chart")).toHaveCount(0);
   await figure.locator('[data-choice-value="route"]').click();
