@@ -24,9 +24,9 @@ export const optimizationPracticeChallenges = [
     level: "single-boundary",
     skillId: "reproduce",
     label: "step(w, lr)",
-    title: "Complete both learner-owned update lines",
+    title: "Complete both update lines",
     summary:
-      "The fixture, gradient, and support code stay fixed. You own only the operator on each parameter update.",
+      "The example values, gradient, and fixed code do not change. You choose only the operator on each parameter update.",
   },
   {
     id: "diagnose-overshoot",

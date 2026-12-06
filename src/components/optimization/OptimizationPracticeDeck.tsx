@@ -71,10 +71,10 @@ export function OptimizationPracticeDeck() {
       "reproduce-step": {
         skillId: t("재현", "reproduce"),
         label: "step(w, lr)",
-        title: t("학습자가 소유한 두 update 줄을 완성하세요", "Complete both learner-owned update lines"),
+        title: t("두 update 줄을 직접 완성하세요", "Complete both update lines"),
         summary: t(
-          "fixture·gradient·support code는 고정됩니다. 각 파라미터 update의 연산자만 직접 결정합니다.",
-          "The fixture, gradient, and support code stay fixed. You own only the operator on each parameter update.",
+          "예시 값·gradient·고정 코드는 바뀌지 않습니다. 각 파라미터 update의 연산자만 직접 결정합니다.",
+          "The example values, gradient, and fixed code do not change. You choose only the operator on each parameter update.",
         ),
       },
       "diagnose-overshoot": {
@@ -104,7 +104,7 @@ export function OptimizationPracticeDeck() {
   );
 
   const resultLabels = {
-    idle: t("예측과 learner 영역을 채운 뒤 실행하세요.", "Complete the prediction and learner-owned controls, then run."),
+    idle: t("예측과 선택 영역을 채운 뒤 실행하세요.", "Make your prediction and fill in your controls, then run."),
     passed: t("이 문제의 증거가 완성되었습니다.", "Evidence for this challenge is complete."),
     failed: t("첫 실패 계약을 확인하고 같은 문제를 다시 실행하세요.", "Inspect the first failed contract, then run the same challenge again."),
     expected: t("기대 계약", "EXPECTED"),
@@ -184,7 +184,7 @@ export function OptimizationPracticeDeck() {
         actual: vectorText(transfer),
         explanation: t(
           "같은 두 learner 줄을 새 weight·gradient·학습률에 그대로 적용했습니다.",
-          "The same two learner-owned lines were applied to new weights, gradients, and learning rate.",
+          "The same two lines you completed were applied to new weights, gradients, and learning rate.",
         ),
       },
     ]);
@@ -269,8 +269,8 @@ export function OptimizationPracticeDeck() {
         expected: "w′=0 · loss=0",
         actual: `w′=${formatNumber(visible.nextWeight)} · loss=${formatNumber(visible.nextLoss)}`,
         explanation: t(
-          "선택한 η를 support code의 같은 update 식에 적용했습니다.",
-          "The chosen η was applied to the same update expression in the support code.",
+          "선택한 η를 고정 코드의 같은 update 식에 적용했습니다.",
+          "The chosen η was applied to the same update expression in the fixed code.",
         ),
       },
       {
@@ -359,19 +359,17 @@ export function OptimizationPracticeDeck() {
     >
       {activeId === "reproduce-step" ? (
         <div className="practice-workspace">
-          <div className="practice-support-code" aria-label={t("고정 support code", "Fixed support code")}>
-            <span>{t("고정 support code", "FIXED SUPPORT CODE")}</span>
-            <pre><code>{`function step(weights, gradient, learningRate) {
-  return {
-    // learner-owned lines
-    bias: weights.bias ? learningRate * gradient.bias,
-    slope: weights.slope ? learningRate * gradient.slope,
-  };
-}`}</code></pre>
+          <div className="practice-support-code" aria-label={t("고정 코드", "Fixed code")}>
+            <span>{t("고정 코드", "FIXED CODE")}</span>
+            <pre><code>{`def step(weights, gradient, learning_rate):
+    # choose the operator (?) on each line
+    bias = weights.bias ? learning_rate * gradient.bias
+    slope = weights.slope ? learning_rate * gradient.slope
+    return bias, slope`}</code></pre>
             <p>weights=[-1.5, 0.5] · gradient=[2, -4] · η=0.25</p>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
-            <strong>{t("학습자 편집 영역", "LEARNER-OWNED REGION")}</strong>
+            <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
             <DirectChoice
               label={t("실행 전 update 방향 예측", "Predict the update direction before running")}
               value={stepPrediction}

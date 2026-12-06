@@ -138,8 +138,8 @@ export function EmbeddingsPracticeDeck() {
 
   const resultLabels = {
     idle: t(
-      "예측과 learner 영역을 채운 뒤 실행하세요.",
-      "Complete the prediction and learner-owned controls, then run.",
+      "예측과 선택 영역을 채운 뒤 실행하세요.",
+      "Make your prediction and fill in your controls, then run.",
     ),
     passed: t(
       "이 문제의 증거가 완성되었습니다.",
@@ -472,7 +472,7 @@ E shape: [11,2]`}</code></pre>
             )}</p>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
-            <strong>{t("학습자 편집 영역", "LEARNER-OWNED REGION")}</strong>
+            <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
             <DirectChoice
               label={t("lookup output shape 예측", "Predict the lookup output shape")}
               value={lookupPrediction}

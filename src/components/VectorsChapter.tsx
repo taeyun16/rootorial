@@ -434,7 +434,9 @@ export function VectorsChapter({ learnerCount = 0 }: { learnerCount?: number }) 
               {
                 title: "3Blue1Brown — Essence of Linear Algebra",
                 url: "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
-                description: "Covers vectors, span, basis, and dot products with visual intuition.",
+                description: isKo
+                  ? "벡터, span, basis, 내적을 그림으로 직관적으로 설명합니다."
+                  : "Covers vectors, span, basis, and dot products with visual intuition.",
               },
               {
                 title: "Understanding Deep Learning (Prince, 2023)",

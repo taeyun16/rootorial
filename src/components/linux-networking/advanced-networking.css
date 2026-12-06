@@ -10,7 +10,7 @@
 .advanced-network-canvas svg { display: block; min-width: 760px; width: 100%; height: auto; }
 .journey-edge line { stroke: #bbbdb8; stroke-width: 3; stroke-dasharray: 7 7; }
 .journey-edge marker path, .journey-edge path { fill: #bbbdb8; }
-.journey-edge text { fill: #777a76; font: 700 10px var(--mono); letter-spacing: .06em; paint-order: stroke; stroke: #fbfaf6; stroke-width: 5px; }
+.journey-edge text { fill: #777a76; font: 700 11px var(--mono); letter-spacing: .06em; paint-order: stroke; stroke: #fbfaf6; stroke-width: 5px; }
 .journey-edge.is-active line { stroke: var(--journey-accent); stroke-width: 5; stroke-dasharray: none; }
 .journey-packet { fill: #fff; stroke: var(--journey-accent); stroke-width: 5; }
 .journey-node rect { fill: #fff; stroke: #323532; stroke-width: 2.5; }

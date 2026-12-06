@@ -117,8 +117,8 @@ export function TransformerBlockPracticeDeck() {
 
   const resultLabels = {
     idle: t(
-      "예측과 learner 영역을 채운 뒤 실행하세요.",
-      "Complete the prediction and learner-owned controls, then run.",
+      "예측과 선택 영역을 채운 뒤 실행하세요.",
+      "Make your prediction and fill in your controls, then run.",
     ),
     passed: t(
       "이 문제의 증거가 완성되었습니다.",
@@ -526,11 +526,11 @@ y  = learnerResidual2(x0, x1, F)
 visible and second: fresh 3-feature states`}</code></pre>
             <p>{t(
               "branch 출력과 shape는 고정되고 두 skip source만 선택합니다.",
-              "Branch outputs and shapes stay fixed; only the two skip sources are learner-owned.",
+              "Branch outputs and shapes stay fixed; only the two skip sources are yours to choose.",
             )}</p>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
-            <strong>{t("학습자 편집 영역", "LEARNER-OWNED REGION")}</strong>
+            <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
             <DirectChoice
               label={t(
                 "두 residual의 state 흐름 예측",
@@ -622,7 +622,7 @@ second:  c=-1.5`}</code></pre>
             )}</p>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
-            <strong>{t("학습자 편집 영역", "LEARNER-OWNED REGION")}</strong>
+            <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
             <DirectChoice
               label={t(
                 "공통 feature 이동 결과 예측",
@@ -716,11 +716,11 @@ visible: T=2, distinct block1/block2 parameters
 second:  T=3, distinct block1/block2 parameters`}</code></pre>
             <p>{t(
               "두 block의 parameter와 E·P는 고정되고 block₂ 입력만 선택합니다.",
-              "Both blocks' parameters and E/P stay fixed; only block2's input is learner-owned.",
+              "Both blocks' parameters and E/P stay fixed; only block2's input is yours to choose.",
             )}</p>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
-            <strong>{t("학습자 편집 영역", "LEARNER-OWNED REGION")}</strong>
+            <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
             <DirectChoice
               label={t(
                 "두 block position·state 경계 예측",

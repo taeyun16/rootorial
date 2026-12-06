@@ -116,8 +116,8 @@ export function MiniTransformerPracticeDeck() {
 
   const resultLabels = {
     idle: t(
-      "예측과 learner 영역을 채운 뒤 실행하세요.",
-      "Complete the prediction and learner-owned controls, then run.",
+      "예측과 선택 영역을 채운 뒤 실행하세요.",
+      "Make your prediction and fill in your controls, then run.",
     ),
     passed: t(
       "이 문제의 증거가 완성되었습니다.",
@@ -513,11 +513,11 @@ learnerPrefixRead(short, long)
 visible and second: fresh token IDs`}</code></pre>
             <p>{t(
               "token IDs, position, block, final LN, LM head는 고정되고 비교할 row 경계만 선택합니다.",
-              "Token IDs, position, block, final LN, and LM head stay fixed; only the row-read boundary is learner-owned.",
+              "Token IDs, position, block, final LN, and LM head stay fixed; only the row-read boundary is yours to choose.",
             )}</p>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
-            <strong>{t("학습자 편집 영역", "LEARNER-OWNED REGION")}</strong>
+            <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
             <DirectChoice
               label={t("causal suffix 결과 예측", "Predict the causal suffix result")}
               value={prefixPrediction}
@@ -566,11 +566,11 @@ next = argmax(logits[last])
 learnerRowBoundary(logits, targets)`}</code></pre>
             <p>{t(
               "logits와 shifted target은 고정되고 training/generation이 읽는 row만 선택합니다.",
-              "Logits and shifted targets stay fixed; only training and generation row reads are learner-owned.",
+              "Logits and shifted targets stay fixed; only the rows that training and generation read are yours to choose.",
             )}</p>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
-            <strong>{t("학습자 편집 영역", "LEARNER-OWNED REGION")}</strong>
+            <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
             <DirectChoice
               label={t("training·generation row 경계 예측", "Predict the training and generation row boundary")}
               value={rowPrediction}
@@ -620,11 +620,11 @@ learnerRowBoundary(logits, targets)`}</code></pre>
 compare with full causal recompute`}</code></pre>
             <p>{t(
               "Q/K/V와 scaled attention은 고정되고 cache 보존 정책만 선택합니다.",
-              "Q/K/V and scaled attention stay fixed; only the cache-retention policy is learner-owned.",
+              "Q/K/V and scaled attention stay fixed; only the cache-retention policy is yours to choose.",
             )}</p>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
-            <strong>{t("학습자 편집 영역", "LEARNER-OWNED REGION")}</strong>
+            <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
             <DirectChoice
               label={t("KV cache 의미 예측", "Predict KV-cache semantics")}
               value={cachePrediction}

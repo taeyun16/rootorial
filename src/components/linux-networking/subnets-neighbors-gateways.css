@@ -1,6 +1,6 @@
 .subnet-path-figure { --subnet-ink: #173d2e; --subnet-blue: #2567a8; --subnet-amber: #b66b20; overflow: hidden; }
 .subnet-command-rail { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) 42px; border-bottom: 1px solid var(--line); background: #f4f2eb; }
-.subnet-command-rail button { min-height: 68px; padding: 11px 9px; border: 0; border-right: 1px solid var(--line); background: transparent; color: var(--muted); font: 700 10px/1.3 var(--mono); cursor: pointer; }
+.subnet-command-rail button { min-height: 68px; padding: 11px 9px; border: 0; border-right: 1px solid var(--line); background: transparent; color: var(--muted); font: 700 11px/1.3 var(--mono); cursor: pointer; }
 .subnet-command-rail button span { display: block; margin-bottom: 4px; color: var(--muted); }
 .subnet-command-rail button.is-visited { color: var(--subnet-ink); background: rgba(38, 92, 67, .06); }
 .subnet-command-rail button.is-active { color: white; background: var(--subnet-ink); }
@@ -8,7 +8,7 @@
 .subnet-stage { position: relative; min-height: 470px; margin: 20px; border: 2px solid var(--subnet-ink); border-radius: 32px; background-color: #fbfaf5; background-image: linear-gradient(rgba(38, 92, 67, .055) 1px, transparent 1px), linear-gradient(90deg, rgba(38, 92, 67, .055) 1px, transparent 1px); background-size: 28px 28px; }
 .subnet-boundary-label { position: absolute; top: -14px; left: 30px; padding: 5px 12px; border: 1px solid var(--subnet-ink); border-radius: 20px; background: #fbfaf5; color: var(--subnet-ink); font: 750 11px var(--mono); }
 .subnet-node { position: absolute; z-index: 2; display: grid; gap: 5px; min-width: 175px; padding: 16px 18px; border: 2px solid #29332f; border-radius: 20px; background: #fffef9; box-shadow: 5px 6px 0 rgba(23, 61, 46, .13); }
-.subnet-node small { color: var(--muted); font: 750 10px var(--mono); letter-spacing: .08em; }
+.subnet-node small { color: var(--muted); font: 750 11px var(--mono); letter-spacing: .08em; }
 .subnet-node strong { font: 750 16px var(--mono); }
 .subnet-node code { color: var(--muted); font-size: 11px; }
 .subnet-host { left: 8%; top: 42%; background: #eaf4ee; }
@@ -29,7 +29,7 @@
 .subnet-decision-strip > div { min-width: 0; padding: 13px; border-right: 1px solid var(--line); }
 .subnet-decision-strip > div:last-child { border: 0; }
 .subnet-decision-strip small, .subnet-decision-strip strong { display: block; }
-.subnet-decision-strip small { margin-bottom: 6px; color: var(--muted); font: 750 9px var(--mono); }
+.subnet-decision-strip small { margin-bottom: 6px; color: var(--muted); font: 750 11px var(--mono); }
 .subnet-decision-strip strong { overflow-wrap: anywhere; font: 700 12px var(--mono); }
 .subnet-terminal { margin: 0 20px 12px; padding: 16px 18px; border-radius: 12px; background: #15251f; color: #d9eadf; font: 12px/1.6 var(--mono); }
 .subnet-terminal > div { display: flex; gap: 9px; color: white; }
@@ -40,7 +40,7 @@
 .subnet-incident-lab { border: 1px solid var(--line-strong); background: var(--paper-raised); }
 .subnet-incident-tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line-strong); }
 .subnet-incident-tabs button { min-height: 74px; padding: 12px; border: 0; border-right: 1px solid var(--line); background: transparent; color: var(--muted); font-weight: 700; cursor: pointer; }
-.subnet-incident-tabs button span { display: block; margin-bottom: 5px; font: 800 10px var(--mono); }
+.subnet-incident-tabs button span { display: block; margin-bottom: 5px; font: 800 11px var(--mono); }
 .subnet-incident-tabs button.is-active { background: var(--forest); color: white; }
 .subnet-incident-tabs button.is-solved:not(.is-active) { color: var(--forest); background: rgba(38, 92, 67, .07); }
 .subnet-incident-scene { padding: 28px; }
