@@ -25,8 +25,6 @@ export function AdvancedLinuxNetworkingChapter({ slug, learnerCount = 0, continu
   const chapters = isKo ? linuxNetworkingChaptersKo : linuxNetworkingChaptersEn;
   const config = getAdvancedLinuxNetworkingConfig(slug);
   const chapter = chapters[config.number - 1];
-  const previous = chapters[config.number - 2];
-  const next = chapters[config.number];
   const [figureComplete, setFigureComplete] = useState(false);
   const [incidentsComplete, setIncidentsComplete] = useState(false);
   const [conceptsMastered, setConceptsMastered] = useState(false);
@@ -59,7 +57,6 @@ export function AdvancedLinuxNetworkingChapter({ slug, learnerCount = 0, continu
     { id: "check", label: text("이해 확인", "Concept check") },
   ];
 
-  const chapterHref = (chapterSlug: string) => `/admin/preview/curricula/${LINUX_NETWORKING_CURRICULUM_SLUG}/chapters/${chapterSlug}${isKo ? "" : "?lang=en"}`;
   return <main className={`chapter-shell linux-chapter-shell linux-network-foundations-chapter-shell advanced-networking-chapter-shell advanced-${slug}-chapter`}>
     <header className="chapter-topbar">
       <Link className="wordmark" to="/" search={isKo ? {} : { lang: "en" }} aria-label={text("Rootorial 홈", "Rootorial home")}><RootorialMark className="wordmark-mark" /><span className="wordmark-name">Rootorial</span></Link>
@@ -76,10 +73,6 @@ export function AdvancedLinuxNetworkingChapter({ slug, learnerCount = 0, continu
       <section className="article-section" id="transfer"><div className="margin-label">06 — TRANSFER THE EVIDENCE</div><h2>{config.transfer.title[locale]}</h2><p>{config.transfer.body[locale]}</p><LinuxNetworkingHandoff targetChapter={config.transfer.infrastructureChapter} preview={preview} continuationAvailable={continuationAvailable} /></section>
       <section className="article-section concept-check" id="check"><div className="margin-label">07 — CONCEPT CHECK</div><AdvancedNetworkConceptCheck config={config} onMasteryChange={setConceptsMastered} /><div className="network-view-completion-checklist" role="status" aria-live="polite"><span className={figureComplete ? "is-complete" : undefined}>{figureComplete ? "✓" : "○"} {text("모든 실행 상태", "All executable states")}</span><span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {text("모든 장애 복구", "All incident repairs")}</span><span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {text("다섯 개념 확인", "Five concept checks")}</span></div><CompleteChapter curriculumSlug={LINUX_NETWORKING_CURRICULUM_SLUG} slug={slug} canComplete={canComplete} lockedMessage={text("실행 그림의 모든 상태, 장애 복구와 다섯 개념 확인을 완료하세요.", "Complete every figure state, incident repair, and five concept checks.")} />      </section>
       <CitationSection citations={[{title:"TCP/IP Illustrated (Stevens, Fall & Stevens)",url:"https://www.oreilly.com/library/view/tcpip-illustrated-volume/9780132808200/"}]} />
-      <nav className="chapter-bottom-nav" aria-label={text("챕터 이동", "Chapter navigation")}>
-        {preview ? <a href={chapterHref(previous.slug)}>← {text("이전", "Previous")}: {previous.title}</a> : <Link to="/curricula/$curriculumSlug/chapters/$chapterSlug" params={{ curriculumSlug: LINUX_NETWORKING_CURRICULUM_SLUG, chapterSlug: previous.slug }} search={isKo ? {} : { lang: "en" }}>← {text("이전", "Previous")}: {previous.title}</Link>}
-        {next ? preview ? <a href={chapterHref(next.slug)}>{text("다음", "Next")}: {next.title} →</a> : <Link to="/curricula/$curriculumSlug/chapters/$chapterSlug" params={{ curriculumSlug: LINUX_NETWORKING_CURRICULUM_SLUG, chapterSlug: next.slug }} search={isKo ? {} : { lang: "en" }}>{text("다음", "Next")}: {next.title} →</Link> : <span>{text("기초 과정 완료 · 인프라 설계로 계속", "Foundation complete · continue to infrastructure design")}</span>}
-      </nav>
     </article></div>
   </main>;
 }

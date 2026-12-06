@@ -14,16 +14,25 @@ const ChapterNavigationContext = createContext<ChapterNavigationAccess>({
   chapterIds: [],
 });
 
+type ChapterLocation = Readonly<{ curriculumSlug: string; chapterSlug: string }>;
+
+const ChapterLocationContext = createContext<ChapterLocation | null>(null);
+
 export function ChapterNavigationProvider({
   access,
+  location,
   children,
 }: {
   access: ChapterNavigationAccess;
+  /** The chapter being rendered, so links inside the chapter body can resolve their neighbours. */
+  location?: ChapterLocation;
   children: ReactNode;
 }) {
   return (
     <ChapterNavigationContext.Provider value={access}>
-      {children}
+      <ChapterLocationContext.Provider value={location ?? null}>
+        {children}
+      </ChapterLocationContext.Provider>
     </ChapterNavigationContext.Provider>
   );
 }
@@ -63,7 +72,7 @@ function Destination({
     return (
       <span className="continuous-chapter-nav-disabled" aria-disabled="true">
         {content}
-        <small>{locale === "ko" ? "공개 준비 중" : "Still in draft"}</small>
+        <small>{locale === "ko" ? "준비 중" : "Coming soon"}</small>
       </span>
     );
   }
@@ -171,5 +180,69 @@ export function ChapterSequenceNavigation({
         )}
       </nav>
     </div>
+  );
+}
+
+/**
+ * The "review the previous chapter" link shown inside a chapter's prerequisite note.
+ * Like the bottom navigation, it follows publication state: a link when the destination
+ * is available to this reader, nothing otherwise. Chapters never hardcode this link.
+ */
+export function PreviousChapterLink() {
+  const { locale } = useLocale();
+  const access = useChapterNavigationAccess();
+  const location = useContext(ChapterLocationContext);
+  if (!location) return null;
+  const curriculum = getCurriculum(location.curriculumSlug);
+  if (!curriculum) return null;
+  const chapters = curriculum.chapters[locale];
+  const index = chapters.findIndex((chapter) => chapter.slug === location.chapterSlug);
+  if (index < 0) return null;
+
+  const previous = chapters[index - 1];
+  const prerequisite = !previous && curriculum.recommendedPrerequisite
+    ? getCurriculum(curriculum.recommendedPrerequisite.curriculumSlug)
+    : undefined;
+  const target = previous
+    ? { curriculumSlug: location.curriculumSlug, chapterSlug: previous.slug as string | null, title: previous.title }
+    : prerequisite
+      ? { curriculumSlug: prerequisite.slug, chapterSlug: null, title: prerequisite.title[locale] }
+      : null;
+  if (!target) return null;
+
+  const available = target.chapterSlug
+    ? navigationHasChapter(access, target.curriculumSlug, target.chapterSlug)
+    : navigationHasCurriculum(access, target.curriculumSlug);
+  if (!available) return null;
+
+  const label = previous
+    ? `${locale === "ko" ? "이전 챕터 다시 보기" : "Review the previous chapter"}: ${target.title} →`
+    : `${locale === "ko" ? "선수 과정 다시 보기" : "Review the prerequisite curriculum"}: ${target.title} →`;
+
+  if (access.preview) {
+    return (
+      <a className="previous-chapter-link" href={previewHref(target.curriculumSlug, target.chapterSlug, locale === "en")}>
+        {label}
+      </a>
+    );
+  }
+  return target.chapterSlug ? (
+    <Link
+      className="previous-chapter-link"
+      to="/curricula/$curriculumSlug/chapters/$chapterSlug"
+      params={{ curriculumSlug: target.curriculumSlug, chapterSlug: target.chapterSlug }}
+      search={locale === "en" ? { lang: "en" } : {}}
+    >
+      {label}
+    </Link>
+  ) : (
+    <Link
+      className="previous-chapter-link"
+      to="/curricula/$curriculumSlug"
+      params={{ curriculumSlug: target.curriculumSlug }}
+      search={locale === "en" ? { lang: "en" } : {}}
+    >
+      {label}
+    </Link>
   );
 }

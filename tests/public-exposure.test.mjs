@@ -1,0 +1,150 @@
+// What a reader sees once every implemented chapter is published.
+// Each check here reproduces a defect found in the December 2026 pre-publication review:
+//   - Transformer chapters rendered previous/next as dead text ("준비 중", "드래프트") on public URLs
+//   - draft/preview wording reached public readers
+//   - a heading showed a literal HTML entity ("j&gt;i")
+// The pages are rendered through the built Worker on their public URLs, the same surface a reader uses.
+import assert from "node:assert/strict";
+import { register } from "node:module";
+import test from "node:test";
+import { curricula } from "../src/data/curriculum.ts";
+import { workerTestEnv } from "./worker-test-env.mjs";
+
+register("./cloudflare-workers-loader.mjs", import.meta.url);
+
+const implemented = curricula
+  .map((curriculum) => ({
+    slug: curriculum.slug,
+    chapters: {
+      ko: curriculum.chapters.ko.filter((chapter) => chapter.developmentStatus === "complete"),
+      en: curriculum.chapters.en.filter((chapter) => chapter.developmentStatus === "complete"),
+    },
+  }))
+  .filter((curriculum) => curriculum.chapters.ko.length > 0);
+
+const row = (resourceKey, resourceKind, curriculumSlug, chapterSlug = null) => ({
+  resource_key: resourceKey,
+  resource_kind: resourceKind,
+  curriculum_slug: curriculumSlug,
+  chapter_slug: chapterSlug,
+  publication_status: "published",
+  listing: "listed",
+  scheduled_at: null,
+  published_at: 1,
+  version: 1,
+  updated_by_user_id: "user_test",
+  created_at: 1,
+  updated_at: 1,
+});
+
+const everythingPublished = implemented.flatMap((curriculum) => [
+  row(`curriculum:${curriculum.slug}`, "curriculum", curriculum.slug),
+  ...curriculum.chapters.ko.map((chapter) =>
+    row(`chapter:${curriculum.slug}/${chapter.slug}`, "chapter", curriculum.slug, chapter.slug)),
+]);
+
+async function renderPublished(pathname) {
+  const workerUrl = new URL("../dist/server/index.js", import.meta.url);
+  workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}-${pathname}`);
+  const { default: worker } = await import(workerUrl.href);
+  globalThis.__ROOTORIAL_TEST_PUBLICATION_ROWS__ = everythingPublished;
+  try {
+    const response = await worker.fetch(
+      new Request(`http://localhost${pathname}`, { headers: { accept: "text/html" } }),
+      workerTestEnv(),
+      { waitUntil() {}, passThroughOnException() {} },
+    );
+    return { status: response.status, html: await response.text() };
+  } finally {
+    delete globalThis.__ROOTORIAL_TEST_PUBLICATION_ROWS__;
+  }
+}
+
+/** The page as a reader sees it: markup only, without scripts, styles or serialized state. */
+function visibleMarkup(html) {
+  return html
+    .replace(/<script\b[\s\S]*?<\/script>/gi, "")
+    .replace(/<style\b[\s\S]*?<\/style>/gi, "")
+    .replace(/<head\b[\s\S]*?<\/head>/i, "");
+}
+
+const pages = [];
+for (const curriculum of implemented) {
+  for (const locale of ["ko", "en"]) {
+    const chapters = curriculum.chapters[locale];
+    chapters.forEach((chapter, index) => {
+      pages.push({
+        curriculum: curriculum.slug,
+        locale,
+        chapter,
+        previous: chapters[index - 1],
+        next: chapters[index + 1],
+        path: `/curricula/${curriculum.slug}/chapters/${chapter.slug}${locale === "en" ? "?lang=en" : ""}`,
+      });
+    });
+  }
+}
+
+test("the review covered every implemented chapter in both locales", () => {
+  // 10 Transformer + 8 Linux systems + 6 Linux networking + 8 infrastructure design, in two locales.
+  assert.equal(pages.length, 64);
+});
+
+const rendered = new Map();
+async function page(entry) {
+  if (!rendered.has(entry.path)) rendered.set(entry.path, await renderPublished(entry.path));
+  return rendered.get(entry.path);
+}
+
+test("a published chapter links to its published neighbours", async () => {
+  const failures = [];
+  for (const entry of pages) {
+    const { status, html } = await page(entry);
+    assert.equal(status, 200, entry.path);
+    const suffix = entry.locale === "en" ? "\\?lang=en" : "";
+    for (const [direction, neighbour] of [["previous", entry.previous], ["next", entry.next]]) {
+      if (!neighbour) continue;
+      const href = new RegExp(`<a[^>]*href="/curricula/${entry.curriculum}/chapters/${neighbour.slug}${suffix}"`);
+      if (!href.test(html)) failures.push(`${entry.path}: no ${direction} link to ${neighbour.slug}`);
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("a published chapter offers its neighbours once, not as a second dead copy", async () => {
+  const failures = [];
+  for (const entry of pages) {
+    const markup = visibleMarkup((await page(entry)).html);
+    const navs = markup.match(/<nav[^>]*class="[^"]*chapter-bottom-nav[^"]*"/g) ?? [];
+    if (navs.length !== 1) failures.push(`${entry.path}: ${navs.length} chapter navigation blocks`);
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("draft and preview wording does not reach public readers", async () => {
+  // Phrases, not the bare word: a storage lab legitimately writes the string "draft" into a file.
+  const forbidden = /드래프트|미리보기 전용|미리보기에서|공개 준비 중|draft chapter|networking draft|draft preview|still in draft|preview only|admin preview/i;
+  const failures = [];
+  for (const entry of pages) {
+    const markup = visibleMarkup((await page(entry)).html).replace(/<[^>]+>/g, " ");
+    const found = markup.match(forbidden);
+    if (found) {
+      const at = markup.indexOf(found[0]);
+      failures.push(`${entry.path}: "${markup.slice(Math.max(0, at - 40), at + 40).replace(/\s+/g, " ").trim()}"`);
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("no page shows a literal HTML entity", async () => {
+  const failures = [];
+  for (const entry of pages) {
+    const markup = visibleMarkup((await page(entry)).html);
+    const found = markup.match(/&amp;(?:gt|lt|amp|quot|nbsp|#\d+);/);
+    if (found) {
+      const at = markup.indexOf(found[0]);
+      failures.push(`${entry.path}: ${markup.slice(Math.max(0, at - 30), at + 20)}`);
+    }
+  }
+  assert.deepEqual(failures, []);
+});

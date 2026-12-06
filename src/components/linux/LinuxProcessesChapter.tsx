@@ -12,12 +12,12 @@ import { ChapterToc } from "../ChapterToc";
 import { CitationSection } from "../CitationSection";
 import { CompleteChapter } from "../CompleteChapter";
 import { LanguageSwitcher } from "../LanguageSwitcher";
-import { usePublicationPreview } from "../PublicationPreview";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
 import { LinuxProcessIncidentLab } from "./LinuxProcessIncidentLab";
 import { LinuxProcessLifecycleLab } from "./LinuxProcessLifecycleLab";
 import { LinuxProcessesConceptCheck } from "./LinuxProcessesConceptCheck";
+import { PreviousChapterLink } from "../ChapterSequenceNavigation";
 
 const tocItems = {
   ko: [
@@ -46,7 +46,6 @@ const tocItems = {
 
 export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: number }) {
   const { locale } = useLocale();
-  const preview = usePublicationPreview();
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
   const chapters = isKo ? linuxChaptersKo : linuxChaptersEn;
@@ -61,7 +60,6 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
     incidentsComplete,
     conceptsMastered,
   });
-  const previousHref = `${preview ? "/admin/preview" : ""}/curricula/${LINUX_CURRICULUM_SLUG}/chapters/boot-to-shell${isKo ? "" : "?lang=en"}`;
 
   return (
     <main className="chapter-shell linux-chapter-shell linux-processes-chapter-shell">
@@ -131,7 +129,7 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
               <div>
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
                 <p>{t("터미널·셸·프롬프트와 > 리다이렉션, 그리고 부팅 뒤 init이 PID 1이고 셸이 그 아래에서 명령을 시작한다는 사실만 사용합니다. signal이나 scheduler 지식은 필요하지 않습니다.", "Use only the ideas that terminal, shell, and prompt differ; > redirects output; and after boot init is PID 1 while a shell launches commands below it. No prior signal or scheduler knowledge is required.")}</p>
-                <a href={previousHref}>{t("이전 드래프트 챕터 다시 보기", "Review the previous draft chapter")} →</a>
+                <PreviousChapterLink />
               </div>
             </div>
           </section>
@@ -259,10 +257,6 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
             ]}
           />
 
-          <nav className="chapter-bottom-nav" aria-label={t("챕터 이동", "Chapter navigation")}>
-            <a href={previousHref}>← {t("이전: 전원이 켜지고 셸이 뜨기까지", "Previous: From Power-On to a Shell")}</a>
-            <span>{t("다음: 사용자와 권한", "Next: Users and Permissions")} <small>{t("준비 중", "Coming soon")}</small></span>
-          </nav>
         </article>
       </div>
     </main>

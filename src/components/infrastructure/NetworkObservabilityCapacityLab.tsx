@@ -337,7 +337,7 @@ export function NetworkObservabilityCapacityLab({
               <span>{t("관측 계약", "OBSERVATION CONTRACT")}</span>
               <strong>flow=request-17</strong>
               <strong>window=12:00–12:01</strong>
-              <p>{t("probe는 object를 소유한 namespace에서 실행하고 claim은 관측 범위 안에 둥니다.", "Run each probe in the namespace that owns the object and keep its claim inside the observed scope.")}</p>
+              <p>{t("probe는 object를 소유한 namespace에서 실행하고 claim은 관측 범위 안에 둡니다.", "Run each probe in the namespace that owns the object and keep its claim inside the observed scope.")}</p>
             </div>
           )}
         />

@@ -21,7 +21,6 @@ import { MathFormula } from "../MathFormula";
 import { OptionalLearningSection } from "../OptionalLearningSection";
 import { LayerNormExplorer, PositionWaveExplorer } from "../formula-explorers/FormulaExplorers";
 import { NotebookCell } from "../NotebookCell";
-import { usePublicationPreview } from "../PublicationPreview";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
 import { TransformerLearningGuide } from "../TransformerLearningGuide";
@@ -29,6 +28,7 @@ import { TransformerBlockConceptCheck } from "./TransformerBlockConceptCheck";
 import { TransformerBlockDebuggerLab } from "./TransformerBlockDebuggerLab";
 import { TransformerBlockLab } from "./TransformerBlockLab";
 import { TransformerBlockPracticeDeck } from "./TransformerBlockPracticeDeck";
+import { PreviousChapterLink } from "../ChapterSequenceNavigation";
 
 const tocItems = {
   ko: [
@@ -63,7 +63,6 @@ const tocItems = {
 
 export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: number }) {
   const { locale } = useLocale();
-  const preview = usePublicationPreview();
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
   const chapters = isKo ? chaptersKo : chaptersEn;
@@ -74,8 +73,6 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
   const [debuggerComplete, setDebuggerComplete] = useState(false);
   const [conceptsMastered, setConceptsMastered] = useState(false);
   const canComplete = canCompleteTransformerBlockChapter({ labComplete, debuggerComplete, conceptsMastered });
-  const previousPreviewHref = `/admin/preview/curricula/${TRANSFORMER_CURRICULUM_SLUG}/chapters/self-attention${isKo ? "" : "?lang=en"}`;
-  const nextPreviewHref = `/admin/preview/curricula/${TRANSFORMER_CURRICULUM_SLUG}/chapters/mini-transformer${isKo ? "" : "?lang=en"}`;
 
   return (
     <main className="chapter-shell transformer-block-chapter-shell">
@@ -151,7 +148,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
             <div className="concept-callout transformer-block-prerequisite"><span className="callout-mark">↩</span><div>
               <strong>{t("선행 개념", "Prerequisites")}</strong>
               <p>{t("[T,d_model] embedding row, causal multi-head output, element-wise 덧셈, 평균·분산, 두 선형층과 ReLU를 사용합니다.", "Reuse [T,d_model] embedding rows, causal multi-head output, element-wise addition, mean and variance, two linear layers, and ReLU.")}</p>
-              {preview ? <a href={previousPreviewHref}>{t("이전 드래프트 챕터 다시 보기", "Review the previous draft chapter")} →</a> : <span>{t("이전: Self-Attention", "Previous: Self-Attention")}</span>}
+              <PreviousChapterLink />
             </div></div>
           </section>
 
@@ -320,10 +317,6 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
             ]}
           />
 
-          <nav className="chapter-bottom-nav" aria-label={t("챕터 이동", "Chapter navigation")}>
-            {preview ? <a href={previousPreviewHref}>← {t("이전: Self-Attention", "Previous: Self-Attention")}</a> : <span>← {t("이전: Self-Attention", "Previous: Self-Attention")}</span>}
-            {preview ? <a href={nextPreviewHref}>{t("다음: Mini Transformer", "Next: Mini Transformer")} →</a> : <span>{t("다음: Mini Transformer", "Next: Mini Transformer")}</span>}
-          </nav>
           <noscript>{t("Transformer block 활동에는 JavaScript가 필요합니다. 위 설명과 수식은 계속 읽을 수 있습니다.", "The Transformer block activities require JavaScript. The explanation and formulas above remain readable.")}</noscript>
         </article>
       </div>

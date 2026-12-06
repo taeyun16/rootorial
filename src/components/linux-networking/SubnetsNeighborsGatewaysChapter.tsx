@@ -86,10 +86,6 @@ export function SubnetsNeighborsGatewaysChapter({ learnerCount = 0, continuation
             ]}
           />
 
-          <nav className="chapter-bottom-nav" aria-label={t("챕터 이동", "Chapter navigation")}>
-            {preview ? <a href={`/admin/preview/curricula/${LINUX_NETWORKING_CURRICULUM_SLUG}/chapters/interfaces-addresses-and-loopback${isKo ? "" : "?lang=en"}`}>← {t("이전: 인터페이스·주소·루프백", "Previous: Interfaces, Addresses, and Loopback")}</a> : <Link to="/curricula/$curriculumSlug/chapters/$chapterSlug" params={{ curriculumSlug: LINUX_NETWORKING_CURRICULUM_SLUG, chapterSlug: "interfaces-addresses-and-loopback" }} search={isKo ? {} : { lang: "en" }}>← {t("이전: 인터페이스·주소·루프백", "Previous: Interfaces, Addresses, and Loopback")}</Link>}
-            {preview ? <a href={`/admin/preview/curricula/${LINUX_NETWORKING_CURRICULUM_SLUG}/chapters/routes-and-packet-paths${isKo ? "" : "?lang=en"}`}>{t("다음: 경로와 패킷 흐름", "Next: Routes and Packet Paths")} →</a> : <Link to="/curricula/$curriculumSlug/chapters/$chapterSlug" params={{ curriculumSlug: LINUX_NETWORKING_CURRICULUM_SLUG, chapterSlug: "routes-and-packet-paths" }} search={isKo ? {} : { lang: "en" }}>{t("다음: 경로와 패킷 흐름", "Next: Routes and Packet Paths")} →</Link>}
-          </nav>
         </article>
       </div>
     </main>

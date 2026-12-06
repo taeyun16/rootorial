@@ -28,7 +28,6 @@ import { MathFormula } from "../MathFormula";
 import { OptionalLearningSection } from "../OptionalLearningSection";
 import { CosineExplorer } from "../formula-explorers/FormulaExplorers";
 import { NotebookCell } from "../NotebookCell";
-import { usePublicationPreview } from "../PublicationPreview";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
 import { TransformerLearningGuide } from "../TransformerLearningGuide";
@@ -36,6 +35,7 @@ import { EmbeddingDebuggerLab } from "./EmbeddingDebuggerLab";
 import { EmbeddingLookupLab } from "./EmbeddingLookupLab";
 import { EmbeddingsConceptCheck } from "./EmbeddingsConceptCheck";
 import { EmbeddingsPracticeDeck } from "./EmbeddingsPracticeDeck";
+import { PreviousChapterLink } from "../ChapterSequenceNavigation";
 
 const tocItems = {
   ko: [
@@ -75,7 +75,6 @@ const reversePool = meanPool([2, 5, 3]);
 
 export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number }) {
   const { locale } = useLocale();
-  const preview = usePublicationPreview();
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
   const chapters = isKo ? chaptersKo : chaptersEn;
@@ -90,8 +89,6 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
     debuggerComplete,
     conceptsMastered,
   });
-  const previousPreviewHref = `/admin/preview/curricula/${TRANSFORMER_CURRICULUM_SLUG}/chapters/training${isKo ? "" : "?lang=en"}`;
-  const nextPreviewHref = `/admin/preview/curricula/${TRANSFORMER_CURRICULUM_SLUG}/chapters/sequences${isKo ? "" : "?lang=en"}`;
 
   return (
     <main className="chapter-shell embeddings-chapter-shell">
@@ -166,9 +163,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
                   "벡터 장의 shape·내적·norm, 신경망 장의 trainable matrix, 훈련 장의 backward·row gradient를 그대로 사용합니다.",
                   "Reuse shapes, dot products, and norms from vectors; trainable matrices from neural networks; and backward row gradients from training.",
                 )}</p>
-                {preview
-                  ? <a href={previousPreviewHref}>{t("이전 드래프트 챕터 다시 보기", "Review the previous draft chapter")} →</a>
-                  : <span>{t("이전: 딥러닝 학습 구조", "Previous: Deep Learning Training")}</span>}
+                <PreviousChapterLink />
               </div>
             </div>
             <div className="embeddings-tokenizer-example" aria-label={t("subword tokenization 예시", "Subword tokenization example")}>
@@ -438,14 +433,6 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
             ]}
           />
 
-          <nav className="chapter-bottom-nav" aria-label={t("챕터 이동", "Chapter navigation")}>
-            {preview
-              ? <a href={previousPreviewHref}>← {t("이전: 딥러닝 학습 구조", "Previous: Deep Learning Training")}</a>
-              : <span>← {t("이전: 딥러닝 학습 구조", "Previous: Deep Learning Training")}</span>}
-            {preview
-              ? <a href={nextPreviewHref}>{t("다음: 순서가 있는 데이터", "Next: Sequential Data")} →</a>
-              : <span>{t("다음: 순서가 있는 데이터", "Next: Sequential Data")} <small>{t("드래프트", "Draft")}</small></span>}
-          </nav>
         </article>
       </div>
     </main>

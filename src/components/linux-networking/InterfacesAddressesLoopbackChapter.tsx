@@ -243,26 +243,6 @@ export function InterfacesAddressesLoopbackChapter({
             ]}
           />
 
-          <nav className="chapter-bottom-nav" aria-label={t("챕터 이동", "Chapter navigation")}>
-            {preview ? (
-              <a href={`/admin/preview/curricula/${LINUX_NETWORKING_CURRICULUM_SLUG}${isKo ? "" : "?lang=en"}`}>
-                ← {t("커리큘럼 미리보기로", "Back to curriculum preview")}
-              </a>
-            ) : (
-              <Link to="/curricula/$curriculumSlug" params={{ curriculumSlug: LINUX_NETWORKING_CURRICULUM_SLUG }} search={isKo ? {} : { lang: "en" }}>
-                ← {t("커리큘럼으로", "Back to curriculum")}
-              </Link>
-            )}
-            {preview ? (
-              <a href={`/admin/preview/curricula/${LINUX_NETWORKING_CURRICULUM_SLUG}/chapters/subnets-neighbors-and-gateways${isKo ? "" : "?lang=en"}`}>
-                {t("다음: 서브넷·이웃·게이트웨이", "Next: Subnets, Neighbors, and Gateways")} →
-              </a>
-            ) : (
-              <Link to="/curricula/$curriculumSlug/chapters/$chapterSlug" params={{ curriculumSlug: LINUX_NETWORKING_CURRICULUM_SLUG, chapterSlug: "subnets-neighbors-and-gateways" }} search={isKo ? {} : { lang: "en" }}>
-                {t("다음: 서브넷·이웃·게이트웨이", "Next: Subnets, Neighbors, and Gateways")} →
-              </Link>
-            )}
-          </nav>
         </article>
       </div>
     </main>

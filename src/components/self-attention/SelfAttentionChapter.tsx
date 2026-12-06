@@ -20,7 +20,6 @@ import { CompleteChapter } from "../CompleteChapter";
 import { LanguageSwitcher } from "../LanguageSwitcher";
 import { MathFormula } from "../MathFormula";
 import { NotebookCell } from "../NotebookCell";
-import { usePublicationPreview } from "../PublicationPreview";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
 import { TransformerLearningGuide } from "../TransformerLearningGuide";
@@ -28,6 +27,7 @@ import { SelfAttentionConceptCheck } from "./SelfAttentionConceptCheck";
 import { SelfAttentionDebuggerLab } from "./SelfAttentionDebuggerLab";
 import { SelfAttentionLab } from "./SelfAttentionLab";
 import { SelfAttentionPracticeDeck } from "./SelfAttentionPracticeDeck";
+import { PreviousChapterLink } from "../ChapterSequenceNavigation";
 
 const tocItems = {
   ko: [
@@ -66,7 +66,6 @@ const maskCells = Array.from({ length: 4 }, (_, queryIndex) => (
 
 export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: number }) {
   const { locale } = useLocale();
-  const preview = usePublicationPreview();
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
   const chapters = isKo ? chaptersKo : chaptersEn;
@@ -81,8 +80,6 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
     debuggerComplete,
     conceptsMastered,
   });
-  const previousPreviewHref = `/admin/preview/curricula/${TRANSFORMER_CURRICULUM_SLUG}/chapters/attention${isKo ? "" : "?lang=en"}`;
-  const nextPreviewHref = `/admin/preview/curricula/${TRANSFORMER_CURRICULUM_SLUG}/chapters/transformer-block${isKo ? "" : "?lang=en"}`;
 
   return (
     <main className="chapter-shell self-attention-chapter-shell">
@@ -159,7 +156,7 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
                   "내적·transpose·matrix shape, 안정적 row Softmax, ordered embedding rows, causal prefix, 그리고 직전 장의 Q/K/V·QKᵀ·αV 계약을 그대로 사용합니다.",
                   "Reuse dot products, transpose and matrix shapes, stable row softmax, ordered embedding rows, causal prefixes, and the prior chapter's Q/K/V, QK transpose, and alpha V contracts.",
                 )}</p>
-                {preview ? <a href={previousPreviewHref}>{t("이전 드래프트 챕터 다시 보기", "Review the previous draft chapter")} →</a> : <span>{t("이전: Attention", "Previous: Attention")}</span>}
+                <PreviousChapterLink />
               </div>
             </div>
           </section>
@@ -197,7 +194,7 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
 
           <section className="article-section" id="mask">
             <div className="margin-label">04 — MASK BEFORE SOFTMAX</div>
-            <h2>{t("생성 시점 i가 아직 오지 않은 j&gt;i를 읽지 못하게 합니다", "Prevent generation step i from reading a future j greater than i")}</h2>
+            <h2>{t("생성 시점 i가 아직 오지 않은 j>i를 읽지 못하게 합니다", "Prevent generation step i from reading a future j greater than i")}</h2>
             <p>{t(
               "causal mask는 미래 logit을 Softmax 전에 차단합니다. 허용된 key끼리 다시 정규화하므로 active query row의 합은 1이고, padding key도 같은 방식으로 제외할 수 있습니다. Softmax 뒤에서 weight를 0으로만 바꾸면 row 합이 깨집니다.",
               "A causal mask blocks future logits before softmax. Allowed keys are then renormalized so every active query row sums to one; padding keys can be excluded by the same mechanism. Merely zeroing weights after softmax breaks row mass.",
@@ -367,12 +364,6 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
             ]}
           />
 
-          <nav className="chapter-bottom-nav" aria-label={t("챕터 이동", "Chapter navigation")}>
-            {preview ? <a href={previousPreviewHref}>← {t("이전: Attention", "Previous: Attention")}</a> : <span>← {t("이전: Attention", "Previous: Attention")}</span>}
-            {preview
-              ? <a href={nextPreviewHref}>{t("다음: Transformer 블록", "Next: The Transformer Block")} →</a>
-              : <span>{t("다음: Transformer 블록", "Next: The Transformer Block")}</span>}
-          </nav>
           <noscript>{t("Self-Attention 활동에는 JavaScript가 필요합니다. 위 설명과 수식은 계속 읽을 수 있습니다.", "The Self-Attention activities require JavaScript. The explanation and formulas above remain readable.")}</noscript>
         </article>
       </div>

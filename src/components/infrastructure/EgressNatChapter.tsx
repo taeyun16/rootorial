@@ -8,7 +8,6 @@ import { ChapterToc } from "../ChapterToc";
 import { CitationSection } from "../CitationSection";
 import { CompleteChapter } from "../CompleteChapter";
 import { LanguageSwitcher } from "../LanguageSwitcher";
-import { usePublicationPreview } from "../PublicationPreview";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
 import { EgressNatConceptCheck } from "./EgressNatConceptCheck";
@@ -43,7 +42,6 @@ const tocItems = {
 
 export function EgressNatChapter({ learnerCount = 0 }: { learnerCount?: number }) {
   const { locale } = useLocale();
-  const preview = usePublicationPreview();
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
   const chapters = isKo ? infrastructureChaptersKo : infrastructureChaptersEn;
@@ -53,8 +51,6 @@ export function EgressNatChapter({ learnerCount = 0 }: { learnerCount?: number }
   const [incidentsComplete, setIncidentsComplete] = useState(false);
   const [conceptsMastered, setConceptsMastered] = useState(false);
   const canComplete = canCompleteEgressNatChapter({ snatComplete: modeCompletion.snat, masqueradeComplete: modeCompletion.masquerade, incidentsComplete, conceptsMastered });
-  const previousHref = `/admin/preview/curricula/${INFRASTRUCTURE_CURRICULUM_SLUG}/chapters/veth-bridges-and-routing${isKo ? "" : "?lang=en"}`;
-  const nextHref = `/admin/preview/curricula/${INFRASTRUCTURE_CURRICULUM_SLUG}/chapters/network-policy-and-firewalls${isKo ? "" : "?lang=en"}`;
   const tuples = [
     "ORIGINAL    10.20.0.2:41000 → 198.51.100.20:443",
     "TRANSLATED  203.0.113.10:61000 → 198.51.100.20:443",
@@ -107,7 +103,6 @@ export function EgressNatChapter({ learnerCount = 0 }: { learnerCount?: number }
             ]}
           />
 
-          <nav className="chapter-bottom-nav" aria-label={t("챕터 이동", "Chapter navigation")}>{preview ? <a href={previousHref}>← {t("이전: veth·bridge·routing", "Previous: veth, bridges, and routing")}</a> : <span>← {t("이전: veth·routing", "Previous: veth and routing")}</span>}{preview ? <a href={nextHref}>{t("다음: 네트워크 정책과 firewall", "Next: Network policy and firewalls")} →</a> : <span>{t("다음: 네트워크 정책과 firewall", "Next: Network policy and firewalls")} →</span>}</nav>
           <noscript>{t("NAT 활동에는 JavaScript가 필요합니다. 위의 tuple lifecycle과 선택 관찰 명령은 계속 읽을 수 있습니다.", "The NAT activities require JavaScript. The tuple lifecycle and optional observation commands remain readable.")}</noscript>
         </article>
       </div>

@@ -19,7 +19,6 @@ import { ArrayDiagram } from "../interactive/ArrayDiagram";
 import { LanguageSwitcher } from "../LanguageSwitcher";
 import { MathFormula } from "../MathFormula";
 import { NotebookCell } from "../NotebookCell";
-import { usePublicationPreview } from "../PublicationPreview";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
 import { TransformerLearningGuide } from "../TransformerLearningGuide";
@@ -27,6 +26,7 @@ import { SequenceDebuggerLab } from "./SequenceDebuggerLab";
 import { SequenceMemoryLab } from "./SequenceMemoryLab";
 import { SequencesConceptCheck } from "./SequencesConceptCheck";
 import { SequencesPracticeDeck } from "./SequencesPracticeDeck";
+import { PreviousChapterLink } from "../ChapterSequenceNavigation";
 
 const tocItems = {
   ko: [
@@ -60,7 +60,6 @@ const reverseRows = [[-1], [0], [1]];
 
 export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }) {
   const { locale } = useLocale();
-  const preview = usePublicationPreview();
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
   const chapters = isKo ? chaptersKo : chaptersEn;
@@ -75,8 +74,6 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
     debuggerComplete,
     conceptsMastered,
   });
-  const previousPreviewHref = `/admin/preview/curricula/${TRANSFORMER_CURRICULUM_SLUG}/chapters/embeddings${isKo ? "" : "?lang=en"}`;
-  const nextPreviewHref = `/admin/preview/curricula/${TRANSFORMER_CURRICULUM_SLUG}/chapters/attention${isKo ? "" : "?lang=en"}`;
 
   return (
     <main className="chapter-shell sequences-chapter-shell">
@@ -129,7 +126,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
                 <li>{t("hₜ=tanh(Wₓxₜ+Wₕhₜ₋₁)을 펼쳐 같은 token multiset의 순서가 final state를 바꿈을 증명할 수 있다.", "Unroll h_t=tanh(W_x x_t+W_h h_(t-1)) and prove that order changes final state for the same token multiset.")}</li>
                 <li>{t("첫 token으로 가는 gradient를 local Jacobian의 곱으로 계산해 forward 기억과 gradient 보존을 구분할 수 있다.", "Compute the gradient to the first token as a product of local Jacobians and distinguish forward memory from gradient preservation.")}</li>
                 <li>{t("LSTM의 carry·write·reveal gate를 조립하고 cₜ와 hₜ의 역할을 구분할 수 있다.", "Assemble LSTM carry, write, and reveal gates and distinguish c_t from h_t.")}</li>
-                <li>{t("긴 recurrent 경로가 Attention의 직접 정보 접근을 동기화하는 이유를 설명할 수 있다.", "Explain why long recurrent paths motivate Attention's direct access to information.")}</li>
+                <li>{t("긴 recurrent 경로가 Attention의 직접 정보 접근이 필요해지는 이유를 설명할 수 있다.", "Explain why long recurrent paths motivate Attention's direct access to information.")}</li>
               </ul>
             </div>
           </header>
@@ -151,9 +148,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
                   "벡터 shape와 tanh, 신경망의 공유 weight, 훈련 장의 chain rule, 임베딩 장의 ordered lookup rows를 그대로 사용합니다.",
                   "Reuse vector shapes and tanh, shared neural-network weights, the training chapter's chain rule, and ordered embedding lookup rows.",
                 )}</p>
-                {preview
-                  ? <a href={previousPreviewHref}>{t("이전 드래프트 챕터 다시 보기", "Review the previous draft chapter")} →</a>
-                  : <span>{t("이전: 토큰과 임베딩", "Previous: Tokens and Embeddings")}</span>}
+                <PreviousChapterLink />
               </div>
             </div>
             <div className="sequences-order-pair">
@@ -364,14 +359,6 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
             ]}
           />
 
-          <nav className="chapter-bottom-nav" aria-label={t("챕터 이동", "Chapter navigation")}>
-            {preview
-              ? <a href={previousPreviewHref}>← {t("이전: 토큰과 임베딩", "Previous: Tokens and Embeddings")}</a>
-              : <span>← {t("이전: 토큰과 임베딩", "Previous: Tokens and Embeddings")}</span>}
-            {preview
-              ? <a href={nextPreviewHref}>{t("다음: Attention", "Next: Attention")} →</a>
-              : <span>{t("다음: Attention", "Next: Attention")} <small>{t("드래프트", "Draft")}</small></span>}
-          </nav>
         </article>
       </div>
     </main>

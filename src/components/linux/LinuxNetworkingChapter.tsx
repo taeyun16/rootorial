@@ -8,12 +8,12 @@ import { ChapterToc } from "../ChapterToc";
 import { CitationSection } from "../CitationSection";
 import { CompleteChapter } from "../CompleteChapter";
 import { LanguageSwitcher } from "../LanguageSwitcher";
-import { usePublicationPreview } from "../PublicationPreview";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
 import { LinuxNetworkIncidentLab } from "./LinuxNetworkIncidentLab";
 import { LinuxNetworkingConceptCheck } from "./LinuxNetworkingConceptCheck";
 import { LinuxPacketJourneyLab } from "./LinuxPacketJourneyLab";
+import { PreviousChapterLink } from "../ChapterSequenceNavigation";
 
 const tocItems = {
   ko: [
@@ -42,7 +42,6 @@ const tocItems = {
 
 export function LinuxNetworkingChapter({ learnerCount = 0 }: { learnerCount?: number }) {
   const { locale } = useLocale();
-  const preview = usePublicationPreview();
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
   const chapters = isKo ? linuxChaptersKo : linuxChaptersEn;
@@ -53,8 +52,6 @@ export function LinuxNetworkingChapter({ learnerCount = 0 }: { learnerCount?: nu
   const [incidentsComplete, setIncidentsComplete] = useState(false);
   const [conceptsMastered, setConceptsMastered] = useState(false);
   const canComplete = canCompleteNetworkingChapter({ packetLabComplete: journeyComplete, incidentsComplete, conceptsMastered });
-  const previousHref = `/admin/preview/curricula/${LINUX_CURRICULUM_SLUG}/chapters/storage-and-filesystems${isKo ? "" : "?lang=en"}`;
-  const nextHref = `/admin/preview/curricula/${LINUX_CURRICULUM_SLUG}/chapters/assemble-a-tiny-linux${isKo ? "" : "?lang=en"}`;
 
   return (
     <main className="chapter-shell linux-chapter-shell linux-networking-chapter-shell">
@@ -91,7 +88,7 @@ export function LinuxNetworkingChapter({ learnerCount = 0 }: { learnerCount?: nu
             <h2>{t("fd 4는 wire 주소가 아니라 프로세스 안의 참조입니다", "Fd 4 is a process-local reference, not an address on the wire")}</h2>
             <p>{t("socket()은 현재 프로세스의 fd table에 작은 정수를 만들고 kernel socket object를 가리키게 합니다. connect() 뒤 socket은 protocol, local 10.0.0.10:49152와 remote 203.0.113.20:443을 기억합니다. TCP header에는 두 port가, IP header에는 두 IP가 들어가지만 PID와 fd 4는 들어가지 않습니다.", "socket() creates a small integer in the current process's fd table that references a kernel socket object. After connect(), the socket remembers its protocol, local 10.0.0.10:49152, and remote 203.0.113.20:443. The TCP header carries the two ports and the IP header carries the two IPs, but neither PID nor fd 4 travels on the wire.")}</p>
             <div className="network-boundary-strip" role="group" aria-label={t("프로세스 fd에서 frame까지의 경계", "Boundaries from a process fd to a frame")}><span><small>{t("프로세스", "PROCESS")}</small><strong>fd 4</strong></span><span aria-hidden="true">→</span><span><small>{t("커널", "KERNEL")}</small><strong>TCP socket · 4-tuple</strong></span><span aria-hidden="true">→</span><span><small>{t("전송", "WIRE")}</small><strong>TCP/IP/Ethernet</strong></span></div>
-            <div className="concept-callout network-prerequisite"><span className="callout-mark">↩</span><div><strong>{t("선행 개념", "Prerequisites")}</strong><p>{t("process fd table과 read/write가 user buffer를 건너는 경계를 기억하면 충분합니다. 이번 장은 고정된 hostname→IPv4 resolver mapping과 Ethernet/ARP fixture를 사용합니다. 실제 DNS packet 교환, IPv6, NAT, firewall, TLS와 congestion control은 필수 모델 밖입니다.", "It is enough to remember the process fd table and how read and write cross a user buffer. This chapter uses a fixed hostname-to-IPv4 resolver mapping and Ethernet/ARP fixture. Real DNS packet exchange, IPv6, NAT, firewalls, TLS, and congestion control stay outside the required model.")}</p>{preview ? <a href={previousHref}>{t("이전 드래프트 챕터 다시 보기", "Review the previous draft chapter")} →</a> : <span>{t("이전 챕터는 관리자 드래프트 미리보기에서 연결됩니다.", "The previous chapter is linked from the admin draft preview.")}</span>}</div></div>
+            <div className="concept-callout network-prerequisite"><span className="callout-mark">↩</span><div><strong>{t("선행 개념", "Prerequisites")}</strong><p>{t("process fd table과 read/write가 user buffer를 건너는 경계를 기억하면 충분합니다. 이번 장은 고정된 hostname→IPv4 resolver mapping과 Ethernet/ARP fixture를 사용합니다. 실제 DNS packet 교환, IPv6, NAT, firewall, TLS와 congestion control은 필수 모델 밖입니다.", "It is enough to remember the process fd table and how read and write cross a user buffer. This chapter uses a fixed hostname-to-IPv4 resolver mapping and Ethernet/ARP fixture. Real DNS packet exchange, IPv6, NAT, firewalls, TLS, and congestion control stay outside the required model.")}</p><PreviousChapterLink /></div></div>
           </section>
 
           <section className="article-section" id="routing">
@@ -143,10 +140,6 @@ export function LinuxNetworkingChapter({ learnerCount = 0 }: { learnerCount?: nu
             ]}
           />
 
-          <nav className="chapter-bottom-nav" aria-label={t("챕터 이동", "Chapter navigation")}>
-            {preview ? <a href={previousHref}>← {t("이전: 저장장치와 파일시스템", "Previous: Storage and Filesystems")}</a> : <span>← {t("이전: 저장장치와 파일시스템", "Previous: Storage and Filesystems")} <small>{t("드래프트 미리보기 전용", "Draft preview only")}</small></span>}
-            {preview ? <a href={nextHref}>{t("다음: 작은 Linux 조립하기", "Next: Assemble a Tiny Linux System")} →</a> : <span>{t("다음: 작은 Linux 조립하기", "Next: Assemble a Tiny Linux System")} <small>{t("드래프트 미리보기 전용", "Draft preview only")}</small></span>}
-          </nav>
         </article>
       </div>
     </main>

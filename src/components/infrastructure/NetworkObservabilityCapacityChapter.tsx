@@ -13,7 +13,6 @@ import { ChapterToc } from "../ChapterToc";
 import { CitationSection } from "../CitationSection";
 import { CompleteChapter } from "../CompleteChapter";
 import { LanguageSwitcher } from "../LanguageSwitcher";
-import { usePublicationPreview } from "../PublicationPreview";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
 import { NetworkObservabilityCapacityConceptCheck } from "./NetworkObservabilityCapacityConceptCheck";
@@ -56,7 +55,6 @@ type LabCompletion = {
 
 export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { learnerCount?: number }) {
   const { locale } = useLocale();
-  const preview = usePublicationPreview();
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
   const chapters = isKo ? infrastructureChaptersKo : infrastructureChaptersEn;
@@ -74,8 +72,6 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
     incidentsComplete,
     conceptsMastered,
   });
-  const previousPreviewHref = `/admin/preview/curricula/${INFRASTRUCTURE_CURRICULUM_SLUG}/chapters/availability-and-failure-domains${isKo ? "" : "?lang=en"}`;
-  const nextPreviewHref = `/admin/preview/curricula/${INFRASTRUCTURE_CURRICULUM_SLUG}/chapters/assemble-a-namespace-platform${isKo ? "" : "?lang=en"}`;
 
   return (
     <main className="chapter-shell infrastructure-chapter-shell network-observability-chapter-shell">
@@ -261,10 +257,6 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
             ]}
           />
 
-          <nav className="chapter-bottom-nav" aria-label={t("챕터 이동", "Chapter navigation")}>
-            {preview ? <a href={previousPreviewHref}>← {t("이전: 가용성과 failure domain", "Previous: Availability and failure domains")}</a> : <span>← {t("이전: 가용성", "Previous: Availability")}</span>}
-            {preview ? <a href={nextPreviewHref}>{t("다음: namespace 플랫폼 조립", "Next: Assemble a namespace platform")} →</a> : <span>{t("다음: namespace 플랫폼 조립", "Next: Assemble a namespace platform")} →</span>}
-          </nav>
           <noscript>{t(
             "증거·용량 활동에는 JavaScript가 필요합니다. 위의 scope, delta와 capacity 공식 및 선택 Linux 관찰 명령은 계속 읽을 수 있습니다.",
             "The evidence and capacity activities require JavaScript. The scope, delta, capacity formulas, and optional Linux observation commands remain readable.",

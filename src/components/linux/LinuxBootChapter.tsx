@@ -256,18 +256,6 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
             ]}
           />
 
-          <nav className="chapter-bottom-nav" aria-label={t("챕터 이동", "Chapter navigation")}>
-            <Link
-              to="/curricula/$curriculumSlug/chapters/$chapterSlug"
-              params={{ curriculumSlug: LINUX_CURRICULUM_SLUG, chapterSlug: "shell-and-filesystem" }}
-              search={isKo ? {} : { lang: "en" }}
-            >
-              ← {t("이전: 셸에서 첫 파일까지", "Previous: From the Shell to Your First File")}
-            </Link>
-            <span>
-              {t("다음: 프로세스와 시그널", "Next: Processes and Signals")} <small>{t("준비 중", "Coming soon")}</small>
-            </span>
-          </nav>
         </article>
       </div>
     </main>

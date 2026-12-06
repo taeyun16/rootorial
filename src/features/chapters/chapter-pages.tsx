@@ -39,25 +39,22 @@ function chapterPage(load: ChapterModuleLoader): ComponentType<ChapterPageProps>
     return (
       <Suspense fallback={<main className="chapter-shell chapter-loading-shell"><p role="status">Loading chapter…</p></main>}>
         <ChapterResume chapterId={chapterId(curriculumSlug, chapterSlug)} />
-        {continuousPath ? (
-          <ChapterNavigationProvider access={navigation}>
-            <div className="continuous-chapter-frame">
-              {!(curriculumSlug === "linux-systems" && chapterSlug === "shell-and-filesystem") && (
-                <CurriculumChapterCompass
-                  curriculumSlug={curriculumSlug}
-                  chapterSlug={chapterSlug}
-                />
-              )}
-              <Chapter learnerCount={learnerCount} />
-              <ChapterSequenceNavigation
+        <ChapterNavigationProvider access={navigation} location={{ curriculumSlug, chapterSlug }}>
+          <div className={continuousPath ? "continuous-chapter-frame" : "chapter-frame"}>
+            {continuousPath && !(curriculumSlug === "linux-systems" && chapterSlug === "shell-and-filesystem") && (
+              <CurriculumChapterCompass
                 curriculumSlug={curriculumSlug}
                 chapterSlug={chapterSlug}
               />
-            </div>
-          </ChapterNavigationProvider>
-        ) : (
-          <Chapter learnerCount={learnerCount} />
-        )}
+            )}
+            <Chapter learnerCount={learnerCount} />
+            {/* The only place chapter-to-chapter navigation is drawn; it follows publication state. */}
+            <ChapterSequenceNavigation
+              curriculumSlug={curriculumSlug}
+              chapterSlug={chapterSlug}
+            />
+          </div>
+        </ChapterNavigationProvider>
       </Suspense>
     );
   };

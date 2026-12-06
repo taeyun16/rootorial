@@ -19,7 +19,6 @@ import { CompleteChapter } from "../CompleteChapter";
 import { LanguageSwitcher } from "../LanguageSwitcher";
 import { MathFormula } from "../MathFormula";
 import { NotebookCell } from "../NotebookCell";
-import { usePublicationPreview } from "../PublicationPreview";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
 import { TransformerLearningGuide } from "../TransformerLearningGuide";
@@ -27,6 +26,7 @@ import { MiniTransformerConceptCheck } from "./MiniTransformerConceptCheck";
 import { MiniTransformerDebuggerLab } from "./MiniTransformerDebuggerLab";
 import { MiniTransformerLab } from "./MiniTransformerLab";
 import { MiniTransformerPracticeDeck } from "./MiniTransformerPracticeDeck";
+import { PreviousChapterLink } from "../ChapterSequenceNavigation";
 
 const tocItems = {
   ko: [
@@ -59,7 +59,6 @@ const tocItems = {
 
 export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: number }) {
   const { locale } = useLocale();
-  const preview = usePublicationPreview();
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
   const chapters = isKo ? chaptersKo : chaptersEn;
@@ -70,7 +69,6 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
   const [debuggerComplete, setDebuggerComplete] = useState(false);
   const [conceptsMastered, setConceptsMastered] = useState(false);
   const canComplete = canCompleteMiniTransformerChapter({ labComplete, debuggerComplete, conceptsMastered });
-  const previousPreviewHref = `/admin/preview/curricula/${TRANSFORMER_CURRICULUM_SLUG}/chapters/transformer-block${isKo ? "" : "?lang=en"}`;
 
   return (
     <main className="chapter-shell mini-transformer-chapter-shell">
@@ -133,7 +131,7 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
             <div className="concept-callout mini-transformer-prerequisite"><span className="callout-mark">↩</span><div>
               <strong>{t("선행 개념", "Prerequisites")}</strong>
               <p>{t("tokenizer·embedding, stable Softmax와 cross entropy, causal Self-Attention, pre-norm residual block, gradient descent를 다시 사용합니다.", "Reuse tokenization and embeddings, stable softmax and cross entropy, causal self-attention, the pre-norm residual block, and gradient descent.")}</p>
-              {preview ? <a href={previousPreviewHref}>{t("이전 드래프트 챕터 다시 보기", "Review the previous draft chapter")} →</a> : <span>{t("이전: Transformer 블록", "Previous: The Transformer Block")}</span>}
+              <PreviousChapterLink />
             </div></div>
           </section>
 
@@ -315,10 +313,6 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
             ]}
           />
 
-          <nav className="chapter-bottom-nav" aria-label={t("챕터 이동", "Chapter navigation")}>
-            {preview ? <a href={previousPreviewHref}>← {t("이전: Transformer 블록", "Previous: The Transformer Block")}</a> : <span>← {t("이전: Transformer 블록", "Previous: The Transformer Block")}</span>}
-            <span>{t("Transformer 커리큘럼 마지막 챕터", "Final chapter of the Transformer curriculum")} ✓</span>
-          </nav>
           <noscript>{t("Mini Transformer 활동에는 JavaScript가 필요합니다. 위 설명과 수식은 계속 읽을 수 있습니다.", "The Mini Transformer activities require JavaScript. The explanation and formulas above remain readable.")}</noscript>
         </article>
       </div>

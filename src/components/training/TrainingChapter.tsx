@@ -24,7 +24,6 @@ import { MatrixGrid } from "../interactive/MatrixGrid";
 import { LanguageSwitcher } from "../LanguageSwitcher";
 import { MathFormula } from "../MathFormula";
 import { NotebookCell } from "../NotebookCell";
-import { usePublicationPreview } from "../PublicationPreview";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { PythonCode } from "../PythonCode";
 import { RootorialMark } from "../RootorialMark";
@@ -33,6 +32,7 @@ import { TrainingBatchLab } from "./TrainingBatchLab";
 import { TrainingConceptCheck } from "./TrainingConceptCheck";
 import { TrainingLoopDebugger } from "./TrainingLoopDebugger";
 import { TrainingPracticeDeck } from "./TrainingPracticeDeck";
+import { PreviousChapterLink } from "../ChapterSequenceNavigation";
 
 const tocItems = {
   ko: [
@@ -66,7 +66,6 @@ const exampleProbabilities = softmaxRows(exampleLogits);
 
 export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number }) {
   const { locale } = useLocale();
-  const preview = usePublicationPreview();
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
   const chapters = isKo ? chaptersKo : chaptersEn;
@@ -81,8 +80,6 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
     debuggerComplete,
     conceptsMastered,
   });
-  const previousPreviewHref = `/admin/preview/curricula/${TRANSFORMER_CURRICULUM_SLUG}/chapters/neural-networks${isKo ? "" : "?lang=en"}`;
-  const nextPreviewHref = `/admin/preview/curricula/${TRANSFORMER_CURRICULUM_SLUG}/chapters/embeddings${isKo ? "" : "?lang=en"}`;
 
   return (
     <main className="chapter-shell training-chapter-shell">
@@ -157,9 +154,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
                   "벡터의 행렬 shape, 학습과 최적화의 loss·learning rate, 분류와 신경망의 logit·hidden feature와 δ²→δ¹→parameter gradient 경로를 그대로 사용합니다.",
                   "Reuse matrix shapes from vectors; loss and learning rate from optimization; and logits, hidden features, and the δ²→δ¹→parameter-gradient path from neural networks.",
                 )}</p>
-                {preview
-                  ? <a href={previousPreviewHref}>{t("이전 드래프트 챕터 다시 보기", "Review the previous draft chapter")} →</a>
-                  : <span>{t("이전: 분류와 신경망", "Previous: Classification and Neural Networks")}</span>}
+                <PreviousChapterLink />
               </div>
             </div>
             <div className="training-shape-ladder" aria-label={t("3-class mini-batch 신경망 shape", "Three-class mini-batch network shapes")}>
@@ -457,14 +452,6 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
             ]}
           />
 
-          <nav className="chapter-bottom-nav" aria-label={t("챕터 이동", "Chapter navigation")}>
-            {preview
-              ? <a href={previousPreviewHref}>← {t("이전: 분류와 신경망", "Previous: Classification and Neural Networks")}</a>
-              : <span>← {t("이전: 분류와 신경망", "Previous: Classification and Neural Networks")}</span>}
-            {preview
-              ? <a href={nextPreviewHref}>{t("다음: 토큰과 임베딩", "Next: Tokens and Embeddings")} →</a>
-              : <span>{t("다음: 토큰과 임베딩", "Next: Tokens and Embeddings")} <small>{t("준비 중", "Coming soon")}</small></span>}
-          </nav>
         </article>
       </div>
     </main>

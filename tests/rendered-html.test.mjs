@@ -183,7 +183,7 @@ test("renders the interactive Linux shell and filesystem chapter", async () => {
   assert.match(html, /진도 불러오는 중/);
   assert.match(html, /class="continuous-chapter-nav-shell"/);
   assert.match(html, /다음: 전원이 켜지고 셸이 뜨기까지/);
-  assert.match(html, /공개 준비 중/);
+  assert.match(html, /continuous-chapter-nav-disabled[^>]*>다음: 전원이 켜지고 셸이 뜨기까지[^<]*<small>준비 중<\/small>/);
   assert.doesNotMatch(html, /href="\/curricula\/linux-systems\/chapters\/boot-to-shell"/);
 
   const englishResponse = await render("/curricula/linux-systems/chapters/shell-and-filesystem?lang=en");
@@ -473,7 +473,7 @@ test("activates the Linux continuation and next chapter only when publication al
   const chapterHtml = await chapterResponse.text();
   assert.match(chapterHtml, /class="continuous-chapter-nav-shell"/);
   assert.match(chapterHtml, /href="\/curricula\/linux-systems\/chapters\/boot-to-shell"/);
-  assert.doesNotMatch(chapterHtml, /다음: 전원이 켜지고 셸이 뜨기까지[\s\S]*?공개 준비 중/);
+  assert.doesNotMatch(chapterHtml, /continuous-chapter-nav-disabled[^>]*>다음: 전원이 켜지고 셸이 뜨기까지/);
 });
 
 test("renders an infrastructure-specific curriculum landing without Transformer content bleed", async () => {
