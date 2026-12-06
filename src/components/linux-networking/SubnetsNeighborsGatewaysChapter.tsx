@@ -16,6 +16,8 @@ import { SubnetConceptCheck } from "./SubnetConceptCheck";
 import { SubnetIncidentLab } from "./SubnetIncidentLab";
 import { SubnetPathFigure } from "./SubnetPathFigure";
 import "./subnets-neighbors-gateways-chapter.css";
+import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
@@ -52,7 +54,7 @@ export function SubnetsNeighborsGatewaysChapter({ learnerCount = 0, continuation
         <article className="lesson-article">
           <header className="lesson-hero linux-lesson-hero linux-network-foundations-hero subnet-lesson-hero">
             <p className="eyebrow">PREFIX → ROUTE DECISION → NEXT HOP → ARP → FRAME · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
-            <div className="lesson-number">02</div><h1>{chapter.title}</h1>
+            <div className="lesson-number">02</div><h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">{isKo ? <>주소가 있다고 곧바로 목적지 MAC을 아는 것은 아닙니다. 먼저 <em>같은 링크인지</em> 판정하고, 그 결과로 <em>ARP할 다음 홉</em>을 선택해야 합니다.</> : <>An address does not immediately reveal the destination MAC. First decide <em>whether the destination is on-link</em>, then select <em>the next hop to resolve with ARP</em>.</>}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives"><span>{t("학습 목표", "LEARNING OBJECTIVES")}</span><ul>
@@ -62,6 +64,7 @@ export function SubnetsNeighborsGatewaysChapter({ learnerCount = 0, continuation
               <li>{t("프리픽스·이웃·기본 경로·게이트웨이 장애를 최소 변경으로 복구할 수 있다.", "Repair prefix, neighbor, default-route, and gateway faults with minimal changes.")}</li>
             </ul></div>
           </header>
+          <ChapterCompassSlot />
 
           <section className="article-section" id="boundary"><div className="margin-label">01 — PREFIX DEFINES THE LOCAL LINK</div><h2>{t("10.20.0.2/24에서 /24는 로컬 링크의 주소 경계를 만듭니다", "In 10.20.0.2/24, /24 defines the local-link address boundary")}</h2><p>{isKo ? <><code>/24</code>는 앞 24비트를 네트워크 영역으로 사용합니다. 따라서 네트워크는 <code>10.20.0.0/24</code>이고 <code>10.20.0.44</code>는 같은 링크, <code>203.0.113.20</code>은 링크 밖입니다. 이 판정은 아직 ARP나 TCP를 실행하지 않습니다.</> : <><code>/24</code> uses the first 24 bits as the network portion. The derived network is <code>10.20.0.0/24</code>, so <code>10.20.0.44</code> is on-link and <code>203.0.113.20</code> is not. This decision runs before ARP or TCP.</>}</p></section>
 

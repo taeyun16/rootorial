@@ -20,6 +20,8 @@ import { InterfacesAddressesLoopbackIncidentLab } from "./InterfacesAddressesLoo
 import { LinuxNetworkViewFigure } from "./LinuxNetworkViewFigure";
 import { LinuxNetworkingHandoff } from "./LinuxNetworkingHandoff";
 import "./interfaces-addresses-loopback-chapter.css";
+import { ChapterCompassSlot, ChapterStartSlot } from "../CurriculumChapterCompass";
+import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
@@ -101,7 +103,8 @@ export function InterfacesAddressesLoopbackChapter({
               INTERFACE → LINK STATE → ADDRESS/PREFIX → LOOPBACK · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">01</div>
-            <h1>{chapter.title}</h1>
+            <h1><BreakableTitle text={chapter.title} /></h1>
+            <ChapterStartSlot />
             <p className="lesson-deck">
               {isKo ? (
                 <>네트워크를 처음 볼 때 <em>“eth0가 있다”</em>, <em>“UP이다”</em>, <em>“10.0.0.2/24가 있다”</em>를 한 문장으로 섞기 쉽습니다. 이번 챕터에서는 한 호스트의 네트워크 상태를 직접 바꿔 보며 이 차이를 분리합니다.</>
@@ -121,6 +124,7 @@ export function InterfacesAddressesLoopbackChapter({
               </ul>
             </div>
           </header>
+          <ChapterCompassSlot />
 
           <section className="article-section" id="network-view">
             <div className="margin-label">01 — ONE HOST · NETWORK STATE</div>

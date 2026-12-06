@@ -18,6 +18,8 @@ import { ServiceDiscoveryConceptCheck } from "./ServiceDiscoveryConceptCheck";
 import { ServiceDiscoveryIncidentLab } from "./ServiceDiscoveryIncidentLab";
 import { ServicePathLab } from "./ServicePathLab";
 import "./ServiceDiscoveryChapter.css";
+import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
@@ -81,7 +83,7 @@ export function ServiceDiscoveryChapter({ learnerCount = 0 }: { learnerCount?: n
           <header className="lesson-hero infrastructure-lesson-hero service-discovery-lesson-hero">
             <p className="eyebrow">NAME → TTL CACHE → L4 VIP → HEALTHY SET → CONNECTION · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">05</div>
-            <h1>{chapter.title}</h1>
+            <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">{t(
               "앞 장까지 namespace 사이의 path와 policy를 만들었습니다. 이제 움직이는 app endpoint를 직접 외우지 않고 stable name과 VIP 뒤에 두되, DNS cache lifetime·health eligibility·L4 affinity를 서로 다른 상태로 실행해 stale endpoint가 선택되는 최초 경계를 찾습니다.",
               "The prior chapters built paths and policy between namespaces. Now place changing app endpoints behind a stable name and VIP, then execute DNS cache lifetime, health eligibility, and Layer 4 affinity as separate states to locate the first boundary that selects a stale endpoint.",
@@ -95,6 +97,7 @@ export function ServiceDiscoveryChapter({ learnerCount = 0 }: { learnerCount?: n
               <li>{t("sticky target 실패 뒤 affinity를 현재 healthy set에서 재매핑할 수 있다.", "Remap affinity against the current healthy set after a sticky target fails.")}</li>
             </ul></div>
           </header>
+          <ChapterCompassSlot />
 
           <section className="article-section" id="stable-name">
             <div className="margin-label">01 — THREE DIFFERENT IDENTITIES</div>

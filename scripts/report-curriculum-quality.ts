@@ -301,6 +301,9 @@ function analyzePlatformChapter(
   if (!metrics.hasCompletionGate) issues.push("no CompleteChapter gate rendered");
   if (metrics.nativeSelectDefinitions > 0) issues.push("native select rendered in chapter source");
   if (!compassReady) issues.push("shared chapter compass does not expose five focus terms and clarification feedback");
+  if (!fs.readFileSync(sourcePath, "utf8").includes("<ChapterCompassSlot />")) {
+    issues.push("chapter does not place the shared compass slot after its hero");
+  }
   if (conceptQuestions !== contract.expectedConceptQuestions) {
     issues.push(`concept question contract drift: expected ${contract.expectedConceptQuestions}, found ${conceptQuestions}`);
   }
@@ -381,7 +384,10 @@ export function analyzeCurriculumQuality(
     : "";
   const compassReady = compassSource.includes("requestContentFeedback")
     && compassSource.includes("slice(0, 5)")
-    && chapterPagesSource.includes("<CurriculumChapterCompass");
+    // The compass is drawn by each chapter through the slot placed after its hero (title first),
+    // inside the navigation provider that chapter-pages supplies.
+    && compassSource.includes("export function ChapterCompassSlot")
+    && chapterPagesSource.includes("<ChapterNavigationProvider");
   const chapters = transformerChapterSlugs.map((slug): ChapterQualityResult => {
     const contract = transformerContentQualityContracts[slug];
     const sourcePath = path.join(repoRoot, contract.sourceFile);

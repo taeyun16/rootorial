@@ -14,6 +14,8 @@ import { LinuxNetworkIncidentLab } from "./LinuxNetworkIncidentLab";
 import { LinuxNetworkingConceptCheck } from "./LinuxNetworkingConceptCheck";
 import { LinuxPacketJourneyLab } from "./LinuxPacketJourneyLab";
 import { PreviousChapterLink } from "../ChapterSequenceNavigation";
+import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
@@ -71,7 +73,7 @@ export function LinuxNetworkingChapter({ learnerCount = 0 }: { learnerCount?: nu
         <article className="lesson-article">
           <header className="lesson-hero linux-lesson-hero linux-networking-hero">
             <p className="eyebrow">FD → SOCKET/TCP → IP ROUTE → ETHERNET FRAME → PEER TCP → RECV · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
-            <div className="lesson-number">07</div><h1>{chapter.title}</h1>
+            <div className="lesson-number">07</div><h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">{isKo ? <>지난 장의 regular-file fd에서 읽은 바이트는 user buffer를 거쳐 <em>socket fd</em>에 도착했습니다. 이제 그 작은 정수 뒤의 kernel socket, route, link frame과 TCP 상태를 따라 원격 프로세스가 recv를 호출할 때까지 갑니다.</> : <>Bytes read from the previous chapter's regular-file fd crossed a user buffer into a <em>socket fd</em>. Now follow the kernel socket, route, link frame, and TCP state behind that small integer until the remote process calls recv.</>}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives"><span>{t("학습 목표", "LEARNING OBJECTIVES")}</span><ul>
@@ -82,6 +84,7 @@ export function LinuxNetworkingChapter({ learnerCount = 0 }: { learnerCount?: nu
               <li>{t("send 반환, peer TCP ACK, remote receive queue와 application recv를 서로 다른 전달 경계로 진단할 수 있다.", "Diagnose send return, peer TCP acknowledgement, the remote receive queue, and application recv as distinct delivery boundaries.")}</li>
             </ul></div>
           </header>
+          <ChapterCompassSlot />
 
           <section className="article-section" id="socket-boundary">
             <div className="margin-label">01 — PROCESS FD → KERNEL SOCKET</div>

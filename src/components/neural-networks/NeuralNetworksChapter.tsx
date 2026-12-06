@@ -33,6 +33,7 @@ import { NeuralNetworksPracticeDeck } from "./NeuralNetworksPracticeDeck";
 import { NeuralNetworksConceptCheck } from "./NeuralNetworksConceptCheck";
 import { NeuralNetworkXorLab } from "./NeuralNetworkXorLab";
 import { PreviousChapterLink } from "../ChapterSequenceNavigation";
+import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
@@ -117,7 +118,7 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
               {t("LOGIT(확률 전 점수) → ACTIVATION", "LOGIT → ACTIVATION")} → PROBABILITY → LOSS → BACKPROP · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">03</div>
-            <h1>{chapter.title}</h1>
+            <h1><BreakableTitle text={chapter.title} /></h1>
             <ChapterStartLink href="#xor-lab">{t("시작하기 · 직선 경계 예측", "Start · predict a linear boundary")}</ChapterStartLink>
             <p className="lesson-deck">
               {isKo ? (

@@ -37,6 +37,10 @@ export function ChapterNavigationProvider({
   );
 }
 
+export function useChapterLocation() {
+  return useContext(ChapterLocationContext);
+}
+
 export function useChapterNavigationAccess() {
   return useContext(ChapterNavigationContext);
 }

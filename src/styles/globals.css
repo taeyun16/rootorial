@@ -24926,3 +24926,74 @@ textarea:focus-visible {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* ── Reading layout (December 2026 review) ─────────────────────────────── */
+
+/* Korean wraps between words, not inside them ("확인하세/요"). A word wider than its box may still break. */
+html:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* The chapter title keeps clear of the decorative chapter number and breaks at "·" before it breaks a word. */
+.lesson-hero h1 {
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 761px) {
+  .lesson-hero h1 {
+    max-width: calc(100% - 170px);
+    font-size: clamp(48px, 5.2vw, 76px);
+  }
+}
+
+/* The study-order compass sits inside the article, after the hero, aligned with the sections below it. */
+.lesson-article > .curriculum-chapter-compass {
+  width: auto;
+  margin: 0;
+  padding: 44px 56px;
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+@media (max-width: 760px) {
+  .lesson-article > .curriculum-chapter-compass {
+    width: auto;
+    margin: 0;
+    padding: 32px 8px;
+  }
+
+  /* Leave room at the end of the page so the floating feedback button never sits on the last controls. */
+  .chapter-shell {
+    padding-bottom: 88px;
+  }
+}
+
+/* Table-of-contents labels wrap inside the sidebar instead of running into the article. */
+.article-toc a {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.article-toc a > span {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* The first action sits in the hero, directly under the title, so it is on the first screen. */
+.lesson-hero > .lesson-first-action {
+  align-self: flex-start;
+  position: relative;
+  margin: 24px 0 4px;
+}
+
+@media (max-width: 760px) {
+  /* Slightly smaller on phones so compounds such as "namespace와" stay in one piece. */
+  .lesson-hero h1 {
+    font-size: clamp(38px, 12vw, 54px);
+  }
+
+  .lesson-hero > .lesson-first-action {
+    margin-top: 28px;
+  }
+}

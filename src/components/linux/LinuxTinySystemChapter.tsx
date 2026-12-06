@@ -19,6 +19,8 @@ import { LinuxTinySystemConceptCheck } from "./LinuxTinySystemConceptCheck";
 import { LinuxTinySystemIncidentLab } from "./LinuxTinySystemIncidentLab";
 import { V86LinuxTerminal } from "./V86LinuxTerminal";
 import { PreviousChapterLink } from "../ChapterSequenceNavigation";
+import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
@@ -99,7 +101,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
               ARTIFACT → BOOT → PID 1 → FILE → SOCKET → RECV · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">08</div>
-            <h1>{chapter.title}</h1>
+            <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">
               {isKo ? (
                 <>앞선 일곱 장의 층을 한 번에 다시 외우지 않습니다. <em>kernel image와 rootfs artifact</em>가 어떤 runtime state를 만들고, PID 1이 그 의존성을 어떤 순서로 조립해야 report 파일의 byte가 remote <code>recv</code>까지 가는지 하나의 계약 사슬로 연결합니다.</>
@@ -119,6 +121,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
               </ul>
             </div>
           </header>
+          <ChapterCompassSlot />
 
           <section className="article-section" id="artifact-runtime">
             <div className="margin-label">01 — BUILD ARTIFACT ≠ RUNTIME STATE</div>

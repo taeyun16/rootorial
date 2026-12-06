@@ -18,6 +18,8 @@ import { RootorialMark } from "../RootorialMark";
 import { NetworkPolicyConceptCheck } from "./NetworkPolicyConceptCheck";
 import { NetworkPolicyIncidentLab } from "./NetworkPolicyIncidentLab";
 import { NetworkPolicyLab } from "./NetworkPolicyLab";
+import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
@@ -98,7 +100,7 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
               REACHABLE PATH → HOOK → ORDERED RULES → CONNTRACK STATE → DEFAULT DENY · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">04</div>
-            <h1>{chapter.title}</h1>
+            <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">{t(
               "앞 장까지 route·forwarding·NAT·conntrack으로 왕복 가능한 flow를 만들었습니다. 이제 그 path를 그대로 둔 채 packet의 최종 목적지에 맞는 INPUT 또는 FORWARD hook을 고르고, 필요한 NEW flow와 ESTABLISHED reply만 허용하는 fail-closed policy를 조립합니다.",
               "The previous chapters built a round-trip flow through routes, forwarding, NAT, and conntrack. Keep that path intact, select INPUT or FORWARD from the packet's final destination, and assemble a fail-closed policy that allows only the required NEW flow and its ESTABLISHED reply.",
@@ -115,6 +117,7 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
               </ul>
             </div>
           </header>
+          <ChapterCompassSlot />
 
           <section className="article-section" id="reachability-first">
             <div className="margin-label">01 — REACHABILITY BEFORE AUTHORIZATION</div>

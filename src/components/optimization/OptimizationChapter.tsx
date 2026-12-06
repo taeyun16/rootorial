@@ -32,6 +32,7 @@ import { OptimizationDebuggerLab } from "./OptimizationDebuggerLab";
 import { OptimizationDescentLab } from "./OptimizationDescentLab";
 import { OptimizationPracticeDeck } from "./OptimizationPracticeDeck";
 import { PreviousChapterLink } from "../ChapterSequenceNavigation";
+import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
@@ -108,7 +109,7 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
               LOSS → GRADIENT → UPDATE · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">02</div>
-            <h1>{chapter.title}</h1>
+            <h1><BreakableTitle text={chapter.title} /></h1>
             <ChapterStartLink href="#descent">{t("시작하기 · 학습률 결과 예측", "Start · predict the learning-rate outcome")}</ChapterStartLink>
             <p className="lesson-deck">
               {isKo ? (

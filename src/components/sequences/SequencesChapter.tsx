@@ -27,6 +27,7 @@ import { SequenceMemoryLab } from "./SequenceMemoryLab";
 import { SequencesConceptCheck } from "./SequencesConceptCheck";
 import { SequencesPracticeDeck } from "./SequencesPracticeDeck";
 import { PreviousChapterLink } from "../ChapterSequenceNavigation";
+import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
@@ -110,7 +111,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
               ORDER → STATE → UNROLL → GRADIENT → GATES → ROUTING · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">06</div>
-            <h1>{chapter.title}</h1>
+            <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">
               {isKo ? (
                 <>같은 embedding row라도 <em>언제</em> 읽었는지가 결과를 바꿉니다. 공유 cell을 시간축으로 펼쳐 hidden state가 prefix를 압축하는 방법, 먼 신호의 gradient가 약해지는 이유, gated carry가 기억 경로를 바꾸는 방법을 직접 실행합니다.</>

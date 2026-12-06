@@ -7,7 +7,6 @@ import {
   ChapterNavigationProvider,
   ChapterSequenceNavigation,
 } from "../../components/ChapterSequenceNavigation";
-import { CurriculumChapterCompass } from "../../components/CurriculumChapterCompass";
 import type { ChapterNavigationAccess } from "./chapter-navigation";
 import {
   isRegisteredChapterId,
@@ -41,12 +40,6 @@ function chapterPage(load: ChapterModuleLoader): ComponentType<ChapterPageProps>
         <ChapterResume chapterId={chapterId(curriculumSlug, chapterSlug)} />
         <ChapterNavigationProvider access={navigation} location={{ curriculumSlug, chapterSlug }}>
           <div className={continuousPath ? "continuous-chapter-frame" : "chapter-frame"}>
-            {continuousPath && !(curriculumSlug === "linux-systems" && chapterSlug === "shell-and-filesystem") && (
-              <CurriculumChapterCompass
-                curriculumSlug={curriculumSlug}
-                chapterSlug={chapterSlug}
-              />
-            )}
             <Chapter learnerCount={learnerCount} />
             {/* The only place chapter-to-chapter navigation is drawn; it follows publication state. */}
             <ChapterSequenceNavigation

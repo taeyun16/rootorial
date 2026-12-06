@@ -33,6 +33,7 @@ import { TrainingConceptCheck } from "./TrainingConceptCheck";
 import { TrainingLoopDebugger } from "./TrainingLoopDebugger";
 import { TrainingPracticeDeck } from "./TrainingPracticeDeck";
 import { PreviousChapterLink } from "../ChapterSequenceNavigation";
+import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
@@ -116,7 +117,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
               LOGITS → SOFTMAX/CE → BACKWARD → ADAM → VALIDATION · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">04</div>
-            <h1>{chapter.title}</h1>
+            <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">
               {isKo ? (
                 <>forward pass logits를 <em>학습 가능한 loop</em>로 바꿉니다. 한 batch의 gradient와 Adam 기억을 분리하고, train loss가 아니라 validation으로 멈출 지점을 고릅니다.</>

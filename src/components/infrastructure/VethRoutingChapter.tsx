@@ -17,6 +17,8 @@ import { RootorialMark } from "../RootorialMark";
 import { VethRoutingConceptCheck } from "./VethRoutingConceptCheck";
 import { VethRoutingIncidentLab } from "./VethRoutingIncidentLab";
 import { VethTopologyLab } from "./VethTopologyLab";
+import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
@@ -97,7 +99,7 @@ export function VethRoutingChapter({ learnerCount = 0 }: { learnerCount?: number
               VETH PAIR → L2 BRIDGE / L3 ROUTER → FORWARD PATH → RETURN PATH · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">02</div>
-            <h1>{chapter.title}</h1>
+            <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">{t(
               "앞 장에서 host·client·app network view가 서로 닫혀 있음을 확인했습니다. 이제 두 endpoint로 이루어진 veth를 배치하고, bridge의 L2 path와 router namespace의 L3 path를 각각 조립해 request뿐 아니라 reply까지 돌아오는지 실행합니다.",
               "The prior chapter proved that host, client, and app network views are closed by default. Now place the two endpoints of each veth pair and assemble both a bridge Layer 2 path and a router-namespace Layer 3 path, verifying that replies—not only requests—can return.",
@@ -114,6 +116,7 @@ export function VethRoutingChapter({ learnerCount = 0 }: { learnerCount?: number
               </ul>
             </div>
           </header>
+          <ChapterCompassSlot />
 
           <section className="article-section" id="veth-pair">
             <div className="margin-label">01 — TWO ENDPOINTS, TWO OWNERS</div>

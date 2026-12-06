@@ -18,6 +18,8 @@ import { LinuxBootConceptCheck } from "./LinuxBootConceptCheck";
 import { LinuxBootFailureLab } from "./LinuxBootFailureLab";
 import { LinuxBootSequenceLab } from "./LinuxBootSequenceLab";
 import { V86LinuxTerminal } from "./V86LinuxTerminal";
+import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
@@ -94,7 +96,7 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
               BOOT BOUNDARIES · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">02</div>
-            <h1>{chapter.title}</h1>
+            <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">
               {isKo ? (
                 <>지난 챕터에서 보았던 <em>정상 프롬프트</em>는 이 부팅 모델에서 출발점이 아니라 결과입니다. 전원이 켜진 뒤 펌웨어, 커널, root filesystem과 init이 차례로 경계를 넘었기 때문에 직렬 셸이 명령을 기다릴 수 있습니다.</>
@@ -114,6 +116,7 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
               </ul>
             </div>
           </header>
+          <ChapterCompassSlot />
 
           <section className="article-section" id="backward">
             <div className="margin-label">01 — TRACE BACKWARD</div>
