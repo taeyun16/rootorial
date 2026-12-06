@@ -112,7 +112,7 @@ export function VectorsPracticeDeck() {
   );
 
   const resultLabels = {
-    idle: t("예측과 learner 영역을 채운 뒤 실행하세요.", "Complete the prediction and learner-owned controls, then run."),
+    idle: t("예측과 선택 영역을 채운 뒤 실행하세요.", "Make your prediction and fill in your controls, then run."),
     passed: t("이 문제의 증거가 완성되었습니다.", "Evidence for this challenge is complete."),
     failed: t("첫 실패 계약을 확인하고 같은 문제를 다시 실행하세요.", "Inspect the first failed contract, then run the same challenge again."),
     expected: t("기대 계약", "EXPECTED"),
@@ -367,9 +367,8 @@ export function VectorsPracticeDeck() {
         <div className="practice-workspace">
           <div className="practice-support-code" aria-label={t("고정 실행 조건", "Fixed execution context")}>
             <span>{t("고정 실행 조건", "FIXED EXECUTION CONTEXT")}</span>
-            <pre><code>{`function toRows(values) {
-  return values.reshape(3, learnerColumns);
-}
+            <pre><code>{`def to_rows(values):
+    return values.reshape(3, learner_columns)
 
 visible.length = 12
 second.length  = 18`}</code></pre>
@@ -391,7 +390,7 @@ second.length  = 18`}</code></pre>
               }}
             />
             <DirectChoice
-              label="learnerColumns"
+              label="learner_columns"
               value={reshapeColumns}
               options={[
                 { value: -1, label: "-1" },

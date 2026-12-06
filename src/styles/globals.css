@@ -749,7 +749,7 @@ textarea:focus-visible {
   padding: 4px 8px;
   border: 1px solid var(--line-strong);
   border-radius: 4px;
-  font: 700 10px/1.2 var(--mono);
+  font: 700 11px/1.2 var(--mono);
   letter-spacing: .14em;
 }
 .admin-main { width: min(1320px, calc(100% - 48px)); margin: 0 auto; padding: 64px 0 100px; }
@@ -774,7 +774,7 @@ textarea:focus-visible {
 .admin-legend span:nth-child(3)::before { background: var(--warning-border); }
 .admin-chart { height: 220px; padding-top: 32px; display: flex; align-items: flex-end; gap: clamp(10px, 3vw, 28px); border-bottom: 1px solid var(--line); }
 .admin-chart-day { height: 100%; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 8px; text-align: center; }
-.admin-chart-day > span { margin-bottom: -29px; color: var(--quiet); font: 10px var(--mono); }
+.admin-chart-day > span { margin-bottom: -29px; color: var(--quiet); font: 11px var(--mono); }
 .admin-chart-bar { min-height: 2px; display: flex; flex-direction: column-reverse; overflow: hidden; border-radius: 4px 4px 0 0; background: var(--paper-pressed); }
 .admin-chart-bar i:nth-child(1) { background: var(--accent); }
 .admin-chart-bar i:nth-child(2) { background: var(--data-secondary); }
@@ -784,26 +784,26 @@ textarea:focus-visible {
 .admin-kind-row > div:first-child { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: 13px; }
 .admin-kind-row > div:nth-child(2) { height: 6px; overflow: hidden; border-radius: 10px; background: var(--paper-pressed); }
 .admin-kind-row i { display: block; height: 100%; background: var(--accent); }
-.admin-kind-row small { color: var(--quiet); font: 10px var(--mono); }
+.admin-kind-row small { color: var(--quiet); font: 11px var(--mono); }
 .admin-feedback-section { padding: 30px; }
 .admin-event-section { margin-bottom: 20px; padding: 30px; }
 .admin-event-section .admin-question-header { align-items: flex-end; }
 .admin-event-table { min-width: 760px; }
 .admin-event-table code { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.admin-event-status { display: inline-flex; padding: 4px 8px; border-radius: 20px; background: var(--paper-pressed); color: var(--muted); font-size: 10px; font-weight: 800; }
+.admin-event-status { display: inline-flex; padding: 4px 8px; border-radius: 20px; background: var(--paper-pressed); color: var(--muted); font-size: 11px; font-weight: 800; }
 .admin-event-status.is-delivered { background: var(--success-bg); color: var(--success-fg); }
 .admin-event-status.is-dead { background: var(--danger-bg); color: var(--danger-fg); }
 .admin-learning-section { margin-bottom: 20px; padding: 30px; }
 .admin-learning-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 28px; }
 .admin-learning-heading > div > p:last-child { max-width: 700px; margin: 10px 0 0; color: var(--muted); font-size: 14px; }
-.admin-learning-privacy { padding: 5px 9px; border-radius: 20px; background: var(--accent-soft); color: var(--accent); font-size: 10px; font-weight: 800; white-space: nowrap; }
+.admin-learning-privacy { padding: 5px 9px; border-radius: 20px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 800; white-space: nowrap; }
 .admin-reach { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 26px; border-block: 1px solid var(--line); }
 .admin-reach article { position: relative; padding: 24px 26px; }
 .admin-reach article + article { border-left: 1px solid var(--line); }
 .admin-reach span, .admin-reach small { display: block; color: var(--muted); }
 .admin-reach span { font-size: 12px; font-weight: 750; }
 .admin-reach strong { display: block; margin: 8px 0 3px; font: 600 38px/1 var(--display); letter-spacing: -.04em; }
-.admin-reach small { font-size: 10px; }
+.admin-reach small { font-size: 11px; }
 .admin-presence-live { background: var(--success-bg); }
 .admin-presence-live span { color: var(--success-fg); }
 .admin-presence-live span i { display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--success-fg); box-shadow: 0 0 0 0 color-mix(in srgb, var(--success-fg) 35%, transparent); animation: admin-presence-pulse 2.4s ease-out infinite; }
@@ -813,7 +813,7 @@ textarea:focus-visible {
 .admin-learning-metrics span, .admin-learning-metrics small { display: block; color: var(--muted); }
 .admin-learning-metrics span { font-size: 12px; font-weight: 750; }
 .admin-learning-metrics strong { display: block; margin: 7px 0 2px; font: 600 28px/1.15 var(--display); letter-spacing: -.03em; }
-.admin-learning-metrics small { font-size: 10px; }
+.admin-learning-metrics small { font-size: 11px; }
 .admin-question-analysis { margin-top: 30px; }
 .admin-content-reach { margin-top: 30px; }
 .admin-content-reach-table { min-width: 640px; }
@@ -824,10 +824,10 @@ textarea:focus-visible {
 .admin-question-table-wrap { overflow-x: auto; border: 1px solid var(--line); }
 .admin-question-table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 12px; }
 .admin-question-table th, .admin-question-table td { padding: 13px 15px; border-bottom: 1px solid var(--line); text-align: left; }
-.admin-question-table thead th { background: var(--paper-subtle); color: var(--muted); font-size: 10px; letter-spacing: .04em; }
+.admin-question-table thead th { background: var(--paper-subtle); color: var(--muted); font-size: 11px; letter-spacing: .04em; }
 .admin-question-table tbody tr:last-child th, .admin-question-table tbody tr:last-child td { border-bottom: 0; }
 .admin-question-table tbody th strong, .admin-question-table tbody th code { display: block; }
-.admin-question-table tbody th code { margin-top: 2px; color: var(--quiet); font-size: 9px; font-weight: 400; }
+.admin-question-table tbody th code { margin-top: 2px; color: var(--quiet); font-size: 11px; font-weight: 400; }
 .admin-accuracy { display: grid; grid-template-columns: minmax(70px, 1fr) 38px; align-items: center; gap: 8px; }
 .admin-accuracy > span { height: 6px; overflow: hidden; border-radius: 10px; background: var(--paper-pressed); }
 .admin-accuracy i { display: block; height: 100%; background: var(--accent); }
@@ -843,7 +843,7 @@ textarea:focus-visible {
 .admin-feedback-card { padding: 24px; border: 1px solid var(--line); background: var(--paper); }
 .admin-feedback-meta { display: flex; align-items: center; gap: 8px; }
 .admin-feedback-meta time { margin-left: auto; color: var(--quiet); font-size: 11px; }
-.feedback-kind, .feedback-status { padding: 3px 7px; border-radius: 3px; font-size: 10px; font-weight: 800; }
+.feedback-kind, .feedback-status { padding: 3px 7px; border-radius: 3px; font-size: 11px; font-weight: 800; }
 .feedback-kind { background: var(--info-bg); color: var(--info-fg); }
 .feedback-kind-incorrect { background: var(--danger-bg); color: var(--danger-fg); }
 .feedback-status-pending { background: var(--warning-bg); color: var(--warning-fg); }
@@ -948,7 +948,7 @@ textarea:focus-visible {
 .local-preview-curriculum > header > div:first-child { max-width: 720px; }
 .local-preview-curriculum h2 { margin: 10px 0 8px; font: 600 clamp(26px, 4vw, 40px)/1.1 var(--display); }
 .local-preview-curriculum header p { margin: 0; color: var(--muted); line-height: 1.6; }
-.local-preview-state { display: inline-flex; min-height: 28px; align-items: center; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font: 700 10px var(--mono); letter-spacing: .07em; text-transform: uppercase; }
+.local-preview-state { display: inline-flex; min-height: 28px; align-items: center; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font: 700 11px var(--mono); letter-spacing: .07em; text-transform: uppercase; }
 .local-preview-state.is-planned { border-color: #d69b2d; background: #fff1c9; color: #5b3a00; }
 .local-preview-curriculum-actions { display: flex; min-width: 210px; align-items: flex-end; flex-direction: column; gap: 12px; }
 .local-preview-curriculum-actions > span { color: var(--muted); font: 700 11px var(--mono); }
@@ -1068,7 +1068,7 @@ textarea:focus-visible {
 .admin-publication-summary-title code,
 .admin-publication-summary-count {
   color: var(--quiet);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .admin-publication-group-body {
@@ -1103,7 +1103,7 @@ textarea:focus-visible {
 
 .admin-publication-resource-kind {
   color: var(--quiet);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: .08em;
 }
@@ -1117,7 +1117,7 @@ textarea:focus-visible {
   display: block;
   overflow-wrap: anywhere;
   color: var(--quiet);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .admin-publication-meta {
@@ -1136,7 +1136,7 @@ textarea:focus-visible {
   border-radius: 3px;
   background: var(--paper-pressed);
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 750;
   white-space: nowrap;
 }
@@ -1175,7 +1175,7 @@ textarea:focus-visible {
   display: grid;
   gap: 5px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
 }
 
@@ -1213,13 +1213,13 @@ textarea:focus-visible {
 
 .admin-publication-timestamps dt {
   color: var(--quiet);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .admin-publication-timestamps dd {
   margin: 3px 0 0;
   color: var(--muted);
-  font: 9px/1.45 var(--mono);
+  font: 11px/1.45 var(--mono);
 }
 
 .admin-publication-actions {
@@ -1269,7 +1269,7 @@ textarea:focus-visible {
 
 .admin-publication-disabled-link {
   color: var(--quiet);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .admin-publication-notice {
@@ -1547,7 +1547,7 @@ textarea:focus-visible {
 .auth-controls-compact .auth-button {
   min-height: 30px;
   padding: 0 10px;
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .auth-setup-label {
@@ -1558,7 +1558,7 @@ textarea:focus-visible {
   border: 1px dashed var(--line);
   border-radius: 999px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -1724,7 +1724,7 @@ textarea:focus-visible {
 .orbit-core small {
   margin-top: 5px;
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 0.12em;
 }
 
@@ -1785,7 +1785,7 @@ textarea:focus-visible {
 
 .progress-card small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .progress-card button.text-link,
@@ -1880,7 +1880,7 @@ textarea:focus-visible {
 
 .curriculum-readiness-scope strong {
   color: var(--forest);
-  font: 800 10px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -1962,7 +1962,7 @@ textarea:focus-visible {
 .principle-grid article > span {
   color: #8ab5a8;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .principle-grid h3 {
@@ -2043,7 +2043,7 @@ textarea:focus-visible {
   margin-bottom: 9px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -2085,7 +2085,7 @@ textarea:focus-visible {
   border-radius: 2px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .chapter-action {
@@ -2111,7 +2111,7 @@ textarea:focus-visible {
   border-radius: 2px;
   background: var(--paper-deep);
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -2174,7 +2174,7 @@ textarea:focus-visible {
   gap: 12px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
 }
@@ -2191,7 +2191,7 @@ textarea:focus-visible {
   gap: 8px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 750;
 }
 
@@ -2252,7 +2252,7 @@ textarea:focus-visible {
   margin: 0 0 8px;
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -2271,7 +2271,7 @@ textarea:focus-visible {
 .article-toc a > span {
   color: #929a95;
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 11px;
 }
 
 .article-toc a:hover,
@@ -2408,7 +2408,7 @@ textarea:focus-visible {
   margin: 0 0 18px;
   color: var(--forest);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.14em;
 }
@@ -2453,7 +2453,7 @@ textarea:focus-visible {
   background: var(--white);
   color: var(--forest);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.08em;
 }
@@ -2515,7 +2515,7 @@ textarea:focus-visible {
   margin: 0 0 5px;
   color: var(--forest);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: 0.14em;
 }
@@ -2587,7 +2587,7 @@ textarea:focus-visible {
 .tensor-broadcast-heading span {
   color: var(--forest);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -2625,14 +2625,14 @@ textarea:focus-visible {
 
 .tensor-axis-list dt {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .tensor-axis-list dd {
   margin: 0;
   color: var(--forest);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
 }
 
@@ -2684,7 +2684,7 @@ textarea:focus-visible {
   background: transparent;
   color: #d8e0db;
   cursor: pointer;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 750;
 }
 
@@ -2716,7 +2716,7 @@ textarea:focus-visible {
 .tensor-broadcast-equation small {
   overflow: hidden;
   color: #98a69f;
-  font-size: 8px;
+  font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2776,7 +2776,7 @@ textarea:focus-visible {
   max-width: 270px;
   margin: 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   text-align: right;
 }
 
@@ -2855,7 +2855,7 @@ textarea:focus-visible {
   border-radius: 2px;
   background: rgba(251, 247, 237, 0.88);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   transition: opacity 140ms ease, transform 140ms ease;
 }
@@ -2888,7 +2888,7 @@ textarea:focus-visible {
 .notation-explanation > div:last-child > span {
   color: var(--terracotta);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: 0.08em;
 }
@@ -2933,19 +2933,19 @@ textarea:focus-visible {
   gap: 18px;
   border-bottom: 1px solid var(--line);
   background: rgba(152, 82, 60, 0.07);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .notation-index-note > strong {
   flex: none;
   color: #854731;
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .notation-index-note > p {
   margin: 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .notation-index-note code {
@@ -2953,7 +2953,7 @@ textarea:focus-visible {
   padding: 1px 4px;
   background: var(--paper-deep);
   color: var(--forest);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .notation-index-note .math-formula {
@@ -3136,7 +3136,7 @@ textarea:focus-visible {
   align-items: center;
   color: var(--ink);
   cursor: pointer;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
 }
 
@@ -3156,7 +3156,7 @@ textarea:focus-visible {
 .notation-quick-check p {
   margin: 10px 0 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 /* Concept check */
@@ -3208,7 +3208,7 @@ textarea:focus-visible {
   flex: none;
   color: var(--terracotta);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 850;
 }
 
@@ -3267,7 +3267,7 @@ textarea:focus-visible {
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   color: var(--muted);
-  font: 800 8px/1 var(--mono);
+  font: 800 11px/1 var(--mono);
 }
 
 .concept-option[aria-pressed="true"] > span {
@@ -3280,7 +3280,7 @@ textarea:focus-visible {
   padding: 0;
   background: transparent;
   color: var(--ink);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .concept-feedback {
@@ -3308,7 +3308,7 @@ textarea:focus-visible {
 
 .concept-feedback-header span {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -3346,14 +3346,14 @@ textarea:focus-visible {
   align-items: baseline;
   gap: 8px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .answer-visual figcaption span {
   flex: none;
   color: var(--forest);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: 0.08em;
 }
@@ -3404,11 +3404,11 @@ textarea:focus-visible {
   background: rgba(68, 82, 65, 0.72);
   color: white;
   font-family: var(--mono);
-  font-size: 6px;
+  font-size: 11px;
   font-style: normal;
 }
 
-.answer-matrix-valued i { width: 24px; height: 22px; font-size: 7px; }
+.answer-matrix-valued i { width: 32px; height: 26px; font-size: 11px; }
 
 .answer-matrix-indigo {
   border-color: rgba(76, 91, 100, 0.36);
@@ -3423,7 +3423,7 @@ textarea:focus-visible {
   padding: 0;
   background: transparent;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11px;
   white-space: nowrap;
 }
 
@@ -3469,7 +3469,7 @@ textarea:focus-visible {
   top: calc(50% + 5px);
   color: var(--terracotta);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .zero-vector-steps {
@@ -3512,7 +3512,7 @@ textarea:focus-visible {
   margin-bottom: 3px;
   color: var(--forest);
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 11px;
   font-weight: 800;
 }
 
@@ -3534,11 +3534,11 @@ textarea:focus-visible {
   transform: translateX(-50%);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .tensor-answer-labels b { display: grid; color: var(--forest); font-size: 14px; text-align: center; }
-.tensor-answer-labels em { color: var(--muted); font-size: 6px; font-style: normal; font-weight: 700; }
+.tensor-answer-labels em { color: var(--muted); font-size: 11px; font-style: normal; font-weight: 700; }
 
 .broadcast-answer-visual {
   min-height: 150px;
@@ -3574,8 +3574,8 @@ textarea:focus-visible {
 .broadcast-position i { border-color: rgba(76, 91, 100, 0.36); background: repeating-linear-gradient(0deg, rgba(76, 91, 100, 0.55) 0 5px, transparent 5px 9px); }
 .broadcast-result i { border-color: rgba(152, 82, 60, 0.4); background: repeating-linear-gradient(0deg, rgba(152, 82, 60, 0.58) 0 5px, transparent 5px 9px); }
 .broadcast-batches code,
-.broadcast-position code { padding: 0; background: transparent; color: var(--muted); font-size: 8px; }
-.broadcast-position small { color: var(--indigo); font-size: 7px; font-weight: 750; }
+.broadcast-position code { padding: 0; background: transparent; color: var(--muted); font-size: 11px; }
+.broadcast-position small { color: var(--indigo); font-size: 11px; font-weight: 750; }
 
 .right-angle-plane .arrow-up,
 .right-angle-plane .arrow-right {
@@ -3593,7 +3593,7 @@ textarea:focus-visible {
 .right-angle-plane .arrow-right::after { content: ""; width: 8px; height: 8px; position: absolute; right: -1px; top: -4px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; color: inherit; transform: rotate(45deg); }
 .right-angle-plane .arrow-up { color: var(--forest); }
 .right-angle-plane .arrow-right { color: var(--indigo); }
-.right-angle-plane b { position: absolute; left: calc(50% + 8px); top: calc(50% - 20px); color: var(--terracotta); font-family: var(--mono); font-size: 9px; }
+.right-angle-plane b { position: absolute; left: calc(50% + 8px); top: calc(50% - 20px); color: var(--terracotta); font-family: var(--mono); font-size: 11px; }
 .right-angle-visual > div:last-child { display: grid; justify-items: start; gap: 8px; }
 .right-angle-visual .math-formula { padding: 0; background: transparent; color: var(--forest); font-size: 13px; }
 .right-angle-visual strong { font-size: 11px; }
@@ -3617,7 +3617,7 @@ textarea:focus-visible {
 
 .concept-check-summary {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.6;
 }
 
@@ -3654,7 +3654,7 @@ textarea:focus-visible {
   gap: 12px;
   background: rgba(251, 247, 237, 0.9);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .canvas-legend span { display: flex; align-items: center; gap: 5px; }
@@ -3693,7 +3693,7 @@ textarea:focus-visible {
 
 .vector-chip-v { background: var(--forest); }
 .vector-chip-w { background: var(--indigo); }
-.control-heading code { font-size: 10px; }
+.control-heading code { font-size: 11px; }
 
 .vector-slider {
   min-height: 44px;
@@ -3703,7 +3703,7 @@ textarea:focus-visible {
   align-items: center;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .vector-slider + .vector-slider { margin-top: 8px; }
@@ -3719,7 +3719,7 @@ textarea:focus-visible {
 
 .vector-presets > span {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.08em;
 }
@@ -3737,7 +3737,7 @@ textarea:focus-visible {
   background: var(--paper);
   color: var(--ink);
   cursor: pointer;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -3756,7 +3756,7 @@ textarea:focus-visible {
 
 .metric-grid div:nth-child(odd) { border-right: 1px solid var(--line); }
 .metric-grid div:nth-child(-n + 2) { border-bottom: 1px solid var(--line); }
-.metric-grid dt { color: var(--muted); font-size: 9px; }
+.metric-grid dt { color: var(--muted); font-size: 11px; }
 .metric-grid dd { margin: 2px 0 0; font-family: var(--serif); font-size: 20px; }
 
 .dot-breakdown {
@@ -3771,7 +3771,7 @@ textarea:focus-visible {
   margin-bottom: 8px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.06em;
 }
@@ -3782,7 +3782,7 @@ textarea:focus-visible {
   gap: 5px;
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -3834,7 +3834,7 @@ textarea:focus-visible {
 .concept-definition-grid article > span {
   color: var(--terracotta);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: 0.12em;
 }
@@ -3899,7 +3899,7 @@ textarea:focus-visible {
   padding: 19px 12px 0 0;
   color: var(--forest);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   text-align: right;
   white-space: nowrap;
@@ -3940,7 +3940,7 @@ textarea:focus-visible {
   background: var(--forest);
   color: var(--white);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 900;
 }
 
@@ -3964,7 +3964,7 @@ textarea:focus-visible {
   border: 0;
   cursor: pointer;
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
 }
 
@@ -4040,7 +4040,7 @@ textarea:focus-visible {
 }
 
 .notebook-cell-support-code summary span {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -4048,14 +4048,14 @@ textarea:focus-visible {
 
 .notebook-cell-support-code summary strong {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .notebook-cell-support-code > p {
   margin: 0;
   padding: 0 20px 12px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.6;
 }
 
@@ -4067,7 +4067,7 @@ textarea:focus-visible {
   border-top: 1px solid var(--line);
   background: #f7f3ea;
   color: var(--ink);
-  font: 500 10px/1.65 var(--mono);
+  font: 500 11px/1.65 var(--mono);
   tab-size: 4;
 }
 
@@ -4103,7 +4103,7 @@ textarea:focus-visible {
 
 .notebook-cell-guided-repair span {
   color: var(--terracotta);
-  font: 850 9px/1.4 var(--mono);
+  font: 850 11px/1.4 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -4116,7 +4116,7 @@ textarea:focus-visible {
 .notebook-cell-guided-repair p {
   margin: 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.55;
 }
 
@@ -4161,13 +4161,13 @@ textarea:focus-visible {
   gap: 16px;
   color: var(--forest);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
 }
 
 .notebook-cell-status {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11px;
 }
 
 .notebook-cell-status-done { color: var(--forest-bright); }
@@ -4222,7 +4222,7 @@ textarea:focus-visible {
   margin: 0;
   color: #87918c;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .notebook-cell-output-placeholder span {
@@ -4265,7 +4265,7 @@ textarea:focus-visible {
 
 .notebook-cell-hint > strong {
   color: #854731;
-  font-size: 9px;
+  font-size: 11px;
 }
 
 /* Direct choices replace native selects in learning workbenches. */
@@ -4282,7 +4282,7 @@ textarea:focus-visible {
   margin: 0 0 7px;
   padding: 0;
   color: var(--muted);
-  font: 750 10px/1.45 var(--mono);
+  font: 750 11px/1.45 var(--mono);
   overflow-wrap: anywhere;
 }
 
@@ -4332,13 +4332,13 @@ textarea:focus-visible {
 
 .direct-choice button strong {
   min-width: 0;
-  font: 800 10px/1.35 var(--mono);
+  font: 800 11px/1.35 var(--mono);
   overflow-wrap: anywhere;
 }
 
 .direct-choice button span {
   color: inherit;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.45;
   opacity: 0.76;
 }
@@ -4386,7 +4386,7 @@ textarea:focus-visible {
   padding: 9px 0;
   color: var(--muted);
   cursor: pointer;
-  font: 800 10px/1.4 var(--mono);
+  font: 800 11px/1.4 var(--mono);
 }
 
 .challenge-advanced-settings > div {
@@ -4410,7 +4410,7 @@ textarea:focus-visible {
   padding: 11px 14px;
   border-bottom: 1px solid var(--line-strong);
   color: var(--muted);
-  font: 800 10px/1.45 var(--mono);
+  font: 800 11px/1.45 var(--mono);
   letter-spacing: 0.035em;
 }
 
@@ -4545,7 +4545,7 @@ textarea:focus-visible {
   background: var(--terracotta);
   color: white;
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 900;
   line-height: 1;
 }
@@ -4560,7 +4560,7 @@ textarea:focus-visible {
 .discussion-toggle-empty .discussion-toggle-count {
   border-color: var(--paper);
   background: var(--forest);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .discussion-toggle-loading {
@@ -4625,7 +4625,7 @@ textarea:focus-visible {
 .discussion-drawer-header span {
   color: var(--forest);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: 0.1em;
 }
@@ -4647,7 +4647,7 @@ textarea:focus-visible {
   background: transparent;
   color: var(--ink);
   cursor: pointer;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
 }
 
@@ -4686,7 +4686,7 @@ textarea:focus-visible {
   display: block;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 11px;
 }
 
 .discussion-unavailable button {
@@ -4697,7 +4697,7 @@ textarea:focus-visible {
   background: transparent;
   color: var(--forest);
   cursor: pointer;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
 }
 
@@ -4744,7 +4744,7 @@ textarea:focus-visible {
 .discussion-participant-label {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -4785,20 +4785,20 @@ textarea:focus-visible {
   place-items: center;
   background: var(--paper-deep);
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 850;
 }
 
 .discussion-participant-empty {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .discussion-community-summary > p {
   grid-column: 1 / -1;
   margin: 0;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .discussion-auth-message button,
@@ -4816,7 +4816,7 @@ textarea:focus-visible {
   background: var(--forest);
   color: white;
   cursor: pointer;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
 }
 
@@ -4856,7 +4856,7 @@ textarea:focus-visible {
 .discussion-profile-heading span {
   color: var(--forest);
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: 0.1em;
 }
@@ -4872,7 +4872,7 @@ textarea:focus-visible {
   display: block;
   margin-bottom: 7px;
   color: var(--ink);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
 }
 
@@ -4891,7 +4891,7 @@ textarea:focus-visible {
   margin-top: 6px;
   display: block;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11px;
 }
 
 .discussion-profile-image-option {
@@ -4901,7 +4901,7 @@ textarea:focus-visible {
   gap: 9px;
   color: var(--ink);
   cursor: pointer;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -4914,7 +4914,7 @@ textarea:focus-visible {
 .discussion-profile-settings > p {
   margin: 12px 0 0;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.6;
 }
 
@@ -4933,7 +4933,7 @@ textarea:focus-visible {
   border: 1px solid rgba(68, 82, 65, 0.18);
   background: rgba(255, 255, 255, 0.55);
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .discussion-public-identity span {
@@ -5010,7 +5010,7 @@ textarea:focus-visible {
   border: 0;
   background: transparent;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
 }
 
@@ -5024,7 +5024,7 @@ textarea:focus-visible {
   align-self: center;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 750;
 }
 
@@ -5068,7 +5068,7 @@ textarea:focus-visible {
 .discussion-markdown-preview > p {
   margin: 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .discussion-markdown-help {
@@ -5078,7 +5078,7 @@ textarea:focus-visible {
   background: #fbf6ea;
   color: var(--muted) !important;
   font-family: var(--mono);
-  font-size: 8px !important;
+  font-size: 11px !important;
 }
 
 .discussion-markdown {
@@ -5092,7 +5092,7 @@ textarea:focus-visible {
 .discussion-markdown-loading {
   margin: 0;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .discussion-markdown > :first-child { margin-top: 0; }
@@ -5154,7 +5154,7 @@ textarea:focus-visible {
   border: 1px solid var(--code-border);
   background: var(--code-bg);
   color: var(--code-text);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.65;
 }
 
@@ -5173,7 +5173,7 @@ textarea:focus-visible {
 .discussion-markdown table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .discussion-markdown th,
@@ -5217,14 +5217,14 @@ textarea:focus-visible {
   margin-right: auto;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 11px;
 }
 
 .discussion-composer small {
   margin-top: 9px;
   display: block;
   color: var(--forest);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .discussion-block-manager {
@@ -5239,7 +5239,7 @@ textarea:focus-visible {
   background: transparent;
   color: var(--muted);
   cursor: pointer;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 750;
 }
 
@@ -5255,7 +5255,7 @@ textarea:focus-visible {
 .discussion-block-manager-error {
   margin: 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .discussion-block-manager-body ul {
@@ -5294,7 +5294,7 @@ textarea:focus-visible {
   place-items: center;
   color: white;
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 900;
   letter-spacing: -0.03em;
 }
@@ -5312,12 +5312,12 @@ textarea:focus-visible {
 }
 
 .discussion-block-manager-body li strong {
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .discussion-block-manager-body li small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11px;
 }
 
 .discussion-block-manager-body button {
@@ -5328,7 +5328,7 @@ textarea:focus-visible {
   background: transparent;
   color: var(--forest);
   cursor: pointer;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 800;
 }
 
@@ -5361,14 +5361,14 @@ textarea:focus-visible {
 }
 
 .discussion-post-header strong {
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .discussion-post-header time {
   margin-left: auto;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 11px;
 }
 
 .discussion-official-badge,
@@ -5376,7 +5376,7 @@ textarea:focus-visible {
 .discussion-edited-badge {
   padding: 3px 6px;
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: 0.05em;
 }
@@ -5399,7 +5399,7 @@ textarea:focus-visible {
   margin-right: auto;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 11px;
 }
 
 .discussion-post-body,
@@ -5419,7 +5419,7 @@ textarea:focus-visible {
 .discussion-post-tombstone,
 .discussion-moderation-reason {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
   font-style: italic;
 }
 
@@ -5438,7 +5438,7 @@ textarea:focus-visible {
   background: transparent;
   color: var(--muted);
   cursor: pointer;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 750;
 }
 
@@ -5507,7 +5507,7 @@ textarea:focus-visible {
   gap: 16px;
   background: rgba(68, 82, 65, 0.07);
   color: var(--forest);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .discussion-notice button,
@@ -5539,7 +5539,7 @@ textarea:focus-visible {
 .discussion-truncated-notice {
   margin: 14px 0 0;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .discussion-load-more {
@@ -5655,7 +5655,7 @@ textarea:focus-visible {
   max-width: 520px;
   margin: 14px auto 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .completed-panel {
@@ -5682,12 +5682,12 @@ textarea:focus-visible {
 }
 
 .completed-panel strong { font-size: 12px; }
-.completed-panel p { margin: 2px 0 0; color: var(--muted); font-size: 10px; }
+.completed-panel p { margin: 2px 0 0; color: var(--muted); font-size: 11px; }
 .completed-panel a,
 .completed-panel button.text-link {
   border-bottom: 1px solid var(--forest);
   color: var(--forest);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
 }
 
@@ -5710,7 +5710,7 @@ textarea:focus-visible {
   margin-left: 7px;
   padding: 3px 6px;
   background: var(--paper-deep);
-  font-size: 8px;
+  font-size: 11px;
 }
 
 .chapter-bottom-nav .upcoming-chapter {
@@ -5835,7 +5835,7 @@ textarea:focus-visible {
   background: var(--paper-deep);
   color: var(--forest);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
   white-space: nowrap;
 }
@@ -5894,7 +5894,7 @@ textarea:focus-visible {
 .vector-basics-scalar > span {
   margin-bottom: 8px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -5919,7 +5919,7 @@ textarea:focus-visible {
 .vector-basics-coordinate > span {
   color: var(--forest);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
 }
 
@@ -5965,7 +5965,7 @@ textarea:focus-visible {
 .vector-basics-result-label {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.12em;
 }
@@ -6030,7 +6030,7 @@ textarea:focus-visible {
   background: var(--forest);
   color: white;
   cursor: pointer;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
 }
 
@@ -6073,7 +6073,7 @@ textarea:focus-visible {
 .unit-vector-length text {
   fill: var(--muted);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -6103,7 +6103,7 @@ textarea:focus-visible {
 
 .unit-vector-length text {
   fill: var(--forest);
-  font-size: 8px;
+  font-size: 11px;
 }
 
 .unit-vector-plot figcaption {
@@ -6114,7 +6114,7 @@ textarea:focus-visible {
 .unit-vector-plot-proof > span {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -6144,7 +6144,7 @@ textarea:focus-visible {
 .vector-missions > strong {
   color: var(--forest);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.1em;
 }
 
@@ -6172,7 +6172,7 @@ textarea:focus-visible {
   color: var(--ink);
   cursor: pointer;
   text-align: left;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -6180,7 +6180,7 @@ textarea:focus-visible {
   content: counter(mission, decimal-leading-zero);
   color: var(--terracotta);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 850;
 }
 
@@ -6248,7 +6248,7 @@ textarea:focus-visible {
   color: var(--ink);
   cursor: pointer;
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 750;
 }
 
@@ -6284,7 +6284,7 @@ textarea:focus-visible {
   flex: none;
   color: var(--terracotta);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 850;
 }
 
@@ -6299,7 +6299,7 @@ textarea:focus-visible {
 .shape-debug-mission-heading p {
   margin: 8px 0 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.65;
 }
 
@@ -6312,7 +6312,7 @@ textarea:focus-visible {
   background: var(--ink);
   color: #d8f2e5;
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.65;
 }
 
@@ -6332,7 +6332,7 @@ textarea:focus-visible {
 .shape-debug-mission legend {
   min-height: 36px;
   color: var(--ink);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   line-height: 1.5;
 }
@@ -6352,7 +6352,7 @@ textarea:focus-visible {
   color: var(--ink);
   cursor: pointer;
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 750;
   text-align: left;
 }
@@ -6388,7 +6388,7 @@ textarea:focus-visible {
 
 .shape-debug-feedback strong {
   color: var(--forest);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .shape-debug-mission.is-incorrect .shape-debug-feedback strong { color: var(--rust); }
@@ -6396,7 +6396,7 @@ textarea:focus-visible {
 .shape-debug-feedback p {
   margin: 7px 0 10px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.65;
 }
 
@@ -6405,7 +6405,7 @@ textarea:focus-visible {
   padding: 10px;
   overflow-wrap: anywhere;
   background: var(--paper-deep);
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.55;
 }
 
@@ -6414,7 +6414,7 @@ textarea:focus-visible {
   border-top: 1px solid var(--line);
   background: var(--paper-deep);
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   text-align: center;
 }
@@ -6441,7 +6441,7 @@ textarea:focus-visible {
   .answer-visual-equation,
   .broadcast-answer-visual { padding: 18px 2px; flex-wrap: wrap; gap: 9px; }
   .answer-matrix i { width: 12px; height: 12px; }
-  .answer-matrix-valued i { width: 19px; height: 19px; font-size: 6px; }
+  .answer-matrix-valued i { width: 28px; height: 24px; font-size: 11px; }
   .attention-shape-visual .answer-matrix i { width: 8px; height: 8px; }
   .answer-matrix-wrap code { white-space: normal; text-align: center; }
   .zero-vector-visual,
@@ -6537,7 +6537,7 @@ textarea:focus-visible {
   .article-layout { width: min(100% - 32px, 1240px); }
   .topnav a { display: none; }
   .topnav { gap: 9px; }
-  .runtime-status { padding: 7px 9px; font-size: 10px; }
+  .runtime-status { padding: 7px 9px; font-size: 11px; }
   .topnav .runtime-status { display: none; }
   .auth-button-quiet { display: none; }
   .hero-section { min-height: auto; padding: 64px 0 72px; }
@@ -6609,14 +6609,14 @@ textarea:focus-visible {
   .chapter-finish { padding: 72px 8px; }
   .full-bleed-section { padding-left: 0; padding-right: 0; }
   .vectors-chapter-shell .lesson-article button { min-height: 44px; }
-  .margin-label { display: block; margin-bottom: 14px; font-size: 8px; }
+  .margin-label { display: block; margin-bottom: 14px; font-size: 11px; }
   .full-bleed-section > .margin-label { margin-left: 8px; margin-right: 8px; }
   .section-intro { margin: 0 8px 28px; flex-direction: column; }
   .equation-block { padding: 26px 12px; gap: 9px; font-size: 19px; }
   .tensor-shape-header { padding: 20px 18px; align-items: flex-start; }
   .tensor-shape-header h3 { font-size: 25px; }
   .tensor-current-shape { padding: 8px 9px; font-size: 11px; }
-  .tensor-stage-button { min-height: 48px; padding: 0 5px; font-size: 9px; }
+  .tensor-stage-button { min-height: 48px; padding: 0 5px; font-size: 11px; }
   .tensor-stage-panel { min-height: 0; padding: 22px 16px; grid-template-columns: 1fr; gap: 24px; }
   .tensor-visual { padding: 12px; }
   .tensor-visual-vector { min-height: 140px; }
@@ -6648,7 +6648,7 @@ textarea:focus-visible {
   .notebook-cell-hint { padding-left: 14px; padding-right: 14px; }
   .notebook-cell-support-code summary { min-height: 58px; padding: 10px 14px; align-items: flex-start; flex-direction: column; justify-content: center; gap: 3px; }
   .notebook-cell-support-code > p { padding: 0 14px 12px; }
-  .notebook-cell-support-code pre { padding: 14px; font-size: 9px; }
+  .notebook-cell-support-code pre { padding: 14px; font-size: 11px; }
   .notebook-cell-guided-repair { grid-template-columns: 1fr; padding: 14px; }
   .notebook-code-editor .cm-editor,
   .notebook-code-editor .cm-scroller { min-height: 280px !important; }
@@ -6685,13 +6685,13 @@ textarea:focus-visible {
   .discussion-panel-code-cell .discussion-toggle[aria-expanded="true"] {
     transform: translateY(-1px);
   }
-  .discussion-toggle-icon { width: 34px; height: 34px; font-size: 10px; }
+  .discussion-toggle-icon { width: 34px; height: 34px; font-size: 11px; }
   .discussion-toggle-count {
     min-width: 16px;
     height: 16px;
     top: -4px;
     right: -3px;
-    font-size: 7px;
+    font-size: 11px;
   }
   .discussion-body,
   .discussion-body-unavailable {
@@ -6830,7 +6830,7 @@ textarea:focus-visible {
 .self-attention-shape-ladder article > span,
 .self-attention-worked-trace article > span {
   color: #654f9d;
-  font: 850 9px/1.4 var(--mono);
+  font: 850 11px/1.4 var(--mono);
   letter-spacing: .09em;
 }
 
@@ -6901,7 +6901,7 @@ textarea:focus-visible {
   table-layout: fixed;
   border-collapse: collapse;
   background: var(--paper-raised);
-  font: 750 10px/1.35 var(--mono);
+  font: 750 11px/1.35 var(--mono);
 }
 
 .self-attention-mask-table caption {
@@ -6955,7 +6955,7 @@ textarea:focus-visible {
   display: block;
   margin-bottom: 8px;
   color: #654f9d;
-  font: 850 9px var(--mono);
+  font: 850 11px var(--mono);
   letter-spacing: .1em;
 }
 
@@ -6980,7 +6980,7 @@ textarea:focus-visible {
   align-items: center;
   border: 1px solid var(--line);
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
@@ -7047,7 +7047,7 @@ textarea:focus-visible {
 .self-attention-preset-row > span {
   margin-right: auto;
   color: var(--muted);
-  font: 800 9px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .08em;
 }
 
@@ -7057,7 +7057,7 @@ textarea:focus-visible {
   background: var(--paper-raised);
   color: var(--muted);
   cursor: pointer;
-  font: 750 10px/1.4 var(--mono);
+  font: 750 11px/1.4 var(--mono);
 }
 
 .self-attention-preset-row button[aria-pressed="true"] {
@@ -7081,7 +7081,7 @@ textarea:focus-visible {
   align-content: start;
   gap: 7px;
   color: var(--muted);
-  font: 750 10px/1.45 var(--mono);
+  font: 750 11px/1.45 var(--mono);
   overflow-wrap: anywhere;
 }
 
@@ -7163,7 +7163,7 @@ textarea:focus-visible {
 
 .self-attention-stage-panel > header span {
   color: #654f9d;
-  font: 850 9px var(--mono);
+  font: 850 11px var(--mono);
   letter-spacing: .09em;
 }
 
@@ -7200,7 +7200,7 @@ textarea:focus-visible {
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
-  font: 700 clamp(8px, 2.3vw, 10px)/1.25 var(--mono);
+  font: 700 clamp(11px, 2.3vw, 11px)/1.25 var(--mono);
 }
 
 .self-attention-masked-grid caption {
@@ -7265,7 +7265,7 @@ textarea:focus-visible {
 .self-attention-evidence > strong {
   width: 100%;
   color: var(--ink);
-  font: 850 10px var(--mono);
+  font: 850 11px var(--mono);
 }
 
 .self-attention-debug-progress {
@@ -7277,7 +7277,7 @@ textarea:focus-visible {
   border-bottom: 1px solid var(--line-strong);
   background: #faf9fd;
   color: var(--muted);
-  font: 750 10px/1.5 var(--mono);
+  font: 750 11px/1.5 var(--mono);
 }
 
 .self-attention-debug-progress strong {
@@ -7318,7 +7318,7 @@ textarea:focus-visible {
   display: grid;
   gap: 7px;
   color: var(--muted);
-  font: 750 10px/1.45 var(--mono);
+  font: 750 11px/1.45 var(--mono);
 }
 
 .self-attention-debug-actions {
@@ -7428,7 +7428,7 @@ textarea:focus-visible {
   .self-attention-mask-table th,
   .self-attention-mask-table td {
     padding: 10px 2px;
-    font-size: 8px;
+    font-size: 11px;
   }
 
   .self-attention-masked-grid button {
@@ -7529,7 +7529,7 @@ textarea:focus-visible {
 .transformer-block-boundary-grid article > span,
 .transformer-block-flow article > span {
   color: #27635d;
-  font: 850 9px/1.4 var(--mono);
+  font: 850 11px/1.4 var(--mono);
   letter-spacing: .08em;
 }
 
@@ -7546,7 +7546,7 @@ textarea:focus-visible {
 .transformer-block-flow p {
   margin: 7px 0 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.6;
 }
 
@@ -7587,7 +7587,7 @@ textarea:focus-visible {
   display: block;
   margin-bottom: 8px;
   color: #27635d;
-  font: 850 9px var(--mono);
+  font: 850 11px var(--mono);
   letter-spacing: .1em;
 }
 
@@ -7607,7 +7607,7 @@ textarea:focus-visible {
 .transformer-block-evidence > strong {
   width: 100%;
   color: var(--ink);
-  font: 850 10px/1.5 var(--mono);
+  font: 850 11px/1.5 var(--mono);
 }
 
 .transformer-block-completion-checklist span,
@@ -7619,7 +7619,7 @@ textarea:focus-visible {
   align-items: center;
   border: 1px solid var(--line);
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
@@ -7680,7 +7680,7 @@ textarea:focus-visible {
 .transformer-block-preset-row > span {
   margin-right: auto;
   color: var(--muted);
-  font: 800 9px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .08em;
 }
 
@@ -7690,7 +7690,7 @@ textarea:focus-visible {
   background: var(--paper-raised);
   color: var(--muted);
   cursor: pointer;
-  font: 750 9px/1.4 var(--mono);
+  font: 750 11px/1.4 var(--mono);
 }
 
 .transformer-block-preset-row button[aria-pressed="true"] {
@@ -7715,7 +7715,7 @@ textarea:focus-visible {
   align-content: start;
   gap: 7px;
   color: var(--muted);
-  font: 750 10px/1.45 var(--mono);
+  font: 750 11px/1.45 var(--mono);
   overflow-wrap: anywhere;
 }
 
@@ -7800,7 +7800,7 @@ textarea:focus-visible {
 
 .transformer-block-stage-panel > header span {
   color: #27635d;
-  font: 850 9px var(--mono);
+  font: 850 11px var(--mono);
   letter-spacing: .09em;
 }
 
@@ -7849,7 +7849,7 @@ textarea:focus-visible {
   border: 1px solid var(--line-strong);
   background: #f4f8f7;
   color: var(--muted);
-  font: 700 10px/1.55 var(--mono);
+  font: 700 11px/1.55 var(--mono);
   overflow-wrap: anywhere;
 }
 
@@ -7882,7 +7882,7 @@ textarea:focus-visible {
   border-bottom: 1px solid var(--line-strong);
   background: #f8fbfa;
   color: var(--muted);
-  font: 750 10px/1.5 var(--mono);
+  font: 750 11px/1.5 var(--mono);
 }
 
 .transformer-block-debug-progress strong {
@@ -8128,7 +8128,7 @@ textarea:focus-visible {
 .mini-transformer-boundary-grid article > span,
 .mini-transformer-flow article > span {
   color: #624f9a;
-  font: 850 9px/1.4 var(--mono);
+  font: 850 11px/1.4 var(--mono);
   letter-spacing: .08em;
 }
 
@@ -8145,7 +8145,7 @@ textarea:focus-visible {
 .mini-transformer-flow p {
   margin: 7px 0 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.6;
 }
 
@@ -8219,7 +8219,7 @@ textarea:focus-visible {
   display: block;
   margin-bottom: 7px;
   color: #624f9a;
-  font: 850 9px var(--mono);
+  font: 850 11px var(--mono);
 }
 
 .mini-transformer-transfer-task {
@@ -8238,7 +8238,7 @@ textarea:focus-visible {
   display: block;
   margin-bottom: 8px;
   color: #624f9a;
-  font: 850 9px var(--mono);
+  font: 850 11px var(--mono);
   letter-spacing: .1em;
 }
 
@@ -8258,7 +8258,7 @@ textarea:focus-visible {
 .mini-transformer-evidence > strong {
   width: 100%;
   color: var(--ink);
-  font: 850 10px/1.5 var(--mono);
+  font: 850 11px/1.5 var(--mono);
 }
 
 .mini-transformer-completion-checklist span,
@@ -8270,7 +8270,7 @@ textarea:focus-visible {
   align-items: center;
   border: 1px solid var(--line);
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
@@ -8331,7 +8331,7 @@ textarea:focus-visible {
 .mini-transformer-preset-row > span {
   margin-right: auto;
   color: var(--muted);
-  font: 800 9px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .08em;
 }
 
@@ -8341,7 +8341,7 @@ textarea:focus-visible {
   background: var(--paper-raised);
   color: var(--muted);
   cursor: pointer;
-  font: 750 9px/1.4 var(--mono);
+  font: 750 11px/1.4 var(--mono);
 }
 
 .mini-transformer-preset-row button[aria-pressed="true"] {
@@ -8366,7 +8366,7 @@ textarea:focus-visible {
   align-content: start;
   gap: 7px;
   color: var(--muted);
-  font: 750 10px/1.45 var(--mono);
+  font: 750 11px/1.45 var(--mono);
   overflow-wrap: anywhere;
 }
 
@@ -8451,7 +8451,7 @@ textarea:focus-visible {
 
 .mini-transformer-stage-panel > header span {
   color: #624f9a;
-  font: 850 9px var(--mono);
+  font: 850 11px var(--mono);
   letter-spacing: .09em;
 }
 
@@ -8501,7 +8501,7 @@ textarea:focus-visible {
   border: 1px solid var(--line-strong);
   background: #f7f5fc;
   color: var(--muted);
-  font: 700 10px/1.55 var(--mono);
+  font: 700 11px/1.55 var(--mono);
   overflow-wrap: anywhere;
 }
 
@@ -8528,7 +8528,7 @@ textarea:focus-visible {
   border-bottom: 1px solid var(--line-strong);
   background: #faf9fd;
   color: var(--muted);
-  font: 750 10px/1.5 var(--mono);
+  font: 750 11px/1.5 var(--mono);
 }
 
 .mini-transformer-debug-progress strong {
@@ -8759,7 +8759,7 @@ textarea:focus-visible {
 .program-process-comparison article > span,
 .process-transfer-map article > span {
   color: #1f8062;
-  font: 800 9px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .09em;
 }
 
@@ -8801,7 +8801,7 @@ textarea:focus-visible {
 
 .process-lifecycle-overview li > span {
   color: #1e765b;
-  font: 800 10px var(--mono);
+  font: 800 11px var(--mono);
 }
 
 .process-lifecycle-overview li > strong {
@@ -8837,7 +8837,7 @@ textarea:focus-visible {
 
 .stdio-connection-grid span {
   color: #24785f;
-  font: 800 10px var(--mono);
+  font: 800 11px var(--mono);
 }
 
 .stdio-connection-grid strong {
@@ -8899,7 +8899,7 @@ textarea:focus-visible {
 .process-preset-bar > span {
   margin-right: 4px;
   color: #1e7057;
-  font: 800 9px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .1em;
 }
 
@@ -8942,7 +8942,7 @@ textarea:focus-visible {
 .process-action-grid label > span,
 .process-incident-card label > span {
   color: var(--muted);
-  font: 750 9px var(--mono);
+  font: 750 11px var(--mono);
   letter-spacing: .06em;
   text-transform: uppercase;
 }
@@ -8980,7 +8980,7 @@ textarea:focus-visible {
 .process-output-grid h4 {
   margin: 0 0 12px;
   color: #1f6c55;
-  font: 800 10px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .08em;
   text-transform: uppercase;
 }
@@ -9028,7 +9028,7 @@ textarea:focus-visible {
 
 .process-card-identity span {
   color: var(--muted);
-  font: 750 9px var(--mono);
+  font: 750 11px var(--mono);
 }
 
 .process-card-identity strong {
@@ -9051,7 +9051,7 @@ textarea:focus-visible {
 
 .process-card dt {
   color: var(--muted);
-  font: 700 8px var(--mono);
+  font: 700 11px var(--mono);
   letter-spacing: .05em;
   text-transform: uppercase;
 }
@@ -9060,7 +9060,7 @@ textarea:focus-visible {
   min-width: 0;
   margin: 0;
   color: var(--text);
-  font: 700 10px/1.45 var(--mono);
+  font: 700 11px/1.45 var(--mono);
   overflow-wrap: anywhere;
 }
 
@@ -9069,7 +9069,7 @@ textarea:focus-visible {
   padding: 8px;
   background: #f0dfd8;
   color: #803f35;
-  font: 750 9px var(--mono);
+  font: 750 11px var(--mono);
 }
 
 .process-output-grid {
@@ -9097,7 +9097,7 @@ textarea:focus-visible {
   min-height: 50px;
   margin: 0;
   color: #d8ede5;
-  font: 650 10px/1.6 var(--mono);
+  font: 650 11px/1.6 var(--mono);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -9122,7 +9122,7 @@ textarea:focus-visible {
   margin: 8px 0 0;
   padding-left: 20px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.65;
 }
 
@@ -9215,7 +9215,7 @@ textarea:focus-visible {
   align-items: center;
   border: 1px solid var(--line);
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .process-evidence-checklist span.is-complete,
@@ -9309,7 +9309,7 @@ textarea:focus-visible {
   border-left: 3px solid #278060;
   background: #e8f3ee;
   color: #17563f;
-  font: 750 10px var(--mono);
+  font: 750 11px var(--mono);
 }
 
 .process-incident-card .process-state-view {
@@ -9376,7 +9376,7 @@ textarea:focus-visible {
 
 .process-incident-feedback span {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.6;
 }
 
@@ -10005,7 +10005,7 @@ textarea:focus-visible {
 .answer-matrix-valued i {
   width: 28px;
   height: 26px;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .answer-matrix-wrap code {
@@ -10314,7 +10314,7 @@ textarea:focus-visible {
   .answer-matrix-valued i {
     width: 23px;
     height: 23px;
-    font-size: 9px;
+    font-size: 11px;
   }
 
   .attention-shape-visual .answer-matrix i {
@@ -10444,7 +10444,7 @@ textarea:focus-visible {
   margin-bottom: 3px;
   color: var(--accent);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.12em;
 }
@@ -10657,7 +10657,7 @@ textarea:focus-visible {
   margin-top: 5px;
   color: var(--quiet);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   text-align: right;
 }
 
@@ -10893,7 +10893,7 @@ textarea:focus-visible {
 
 .transformer-learning-guide-path a > span { color: var(--terracotta); font: 800 var(--text-meta) var(--mono); }
 .transformer-learning-guide-path a strong { font-size: 12px; line-height: 1.4; }
-.transformer-learning-guide-path a small { color: var(--forest); font-size: 10px; font-weight: 800; }
+.transformer-learning-guide-path a small { color: var(--forest); font-size: 11px; font-weight: 800; }
 
 .transformer-learning-guide-path aside {
   padding: 24px;
@@ -10923,7 +10923,7 @@ textarea:focus-visible {
   max-width: 300px;
   margin: 0;
   color: var(--quiet);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.55;
   text-align: right;
 }
@@ -10949,7 +10949,7 @@ textarea:focus-visible {
   gap: 7px;
 }
 .transformer-key-terms dt strong { color: var(--ink); font: 600 18px/1.3 var(--serif); }
-.transformer-key-terms dt span { color: var(--terracotta); font: 750 9px var(--mono); letter-spacing: 0.04em; }
+.transformer-key-terms dt span { color: var(--terracotta); font: 750 11px var(--mono); letter-spacing: 0.04em; }
 .transformer-key-terms dd {
   margin: 9px 0 0;
   color: var(--muted);
@@ -11155,7 +11155,7 @@ textarea:focus-visible {
   margin: 0 0 8px;
   color: var(--terracotta);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: 0.13em;
 }
@@ -11205,8 +11205,8 @@ textarea:focus-visible {
   box-shadow: inset 0 -3px 0 var(--terracotta);
   color: var(--white);
 }
-.step-explorer span { font-family: var(--mono); font-size: 8px; opacity: 0.68; }
-.step-explorer strong { overflow: hidden; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.step-explorer span { font-family: var(--mono); font-size: 11px; opacity: 0.68; }
+.step-explorer strong { overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 
 .matrix-grid { min-width: 0; margin: 0; }
 .matrix-grid figcaption {
@@ -11223,7 +11223,7 @@ textarea:focus-visible {
   height: 22px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 750;
   text-align: center;
 }
@@ -11238,7 +11238,7 @@ textarea:focus-visible {
   color: var(--ink);
   cursor: pointer;
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
   transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
 }
@@ -11337,7 +11337,7 @@ textarea:focus-visible {
   .attention-pipeline-workspace { display: block; }
   .attention-stage-visual { min-height: 390px; padding: 24px 10px; overflow: hidden; }
   .matrix-grid th { min-width: 38px; }
-  .matrix-grid td button { width: 44px; height: 44px; font-size: 8px; }
+  .matrix-grid td button { width: 44px; height: 44px; font-size: 11px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -11404,7 +11404,7 @@ textarea:focus-visible {
 
 .social-link small {
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.2;
   letter-spacing: .02em;
   opacity: .68;
@@ -11623,7 +11623,7 @@ textarea:focus-visible {
   align-items: center;
   gap: 18px;
   color: var(--lab-green);
-  font: 700 10px/1.4 var(--mono);
+  font: 700 11px/1.4 var(--mono);
   letter-spacing: .13em;
 }
 
@@ -11781,7 +11781,7 @@ textarea:focus-visible {
 
 .concept-stage-coordinate span {
   color: var(--lab-muted);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .concept-stage-coordinate strong {
@@ -11872,7 +11872,7 @@ textarea:focus-visible {
 
 .concept-stage-metrics dt {
   color: var(--lab-muted);
-  font: 500 10px/1.4 var(--mono);
+  font: 500 11px/1.4 var(--mono);
 }
 
 .concept-stage-metrics dd {
@@ -11931,7 +11931,7 @@ textarea:focus-visible {
 .concept-stage-output strong {
   margin-bottom: 6px;
   color: var(--lab-muted);
-  font: 600 10px var(--sans);
+  font: 600 11px var(--sans);
 }
 
 .concept-stage-output code {
@@ -12025,7 +12025,7 @@ textarea:focus-visible {
   justify-content: space-between;
   gap: 20px;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: .08em;
   text-transform: uppercase;
 }
@@ -12041,7 +12041,7 @@ textarea:focus-visible {
   margin: 0 0 16px;
   color: var(--card-accent);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: .12em;
 }
 
@@ -12485,7 +12485,7 @@ textarea:focus-visible {
   .concept-stage-toolbar,
   .concept-stage-code > header {
     padding-inline: 12px;
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .concept-stage-toolbar > span:first-child {
@@ -13131,7 +13131,7 @@ textarea:focus-visible {
   border-top: 1px solid var(--line);
   color: var(--quiet);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
 }
 
@@ -13412,7 +13412,7 @@ textarea:focus-visible {
 
 .linux-capability-card dt {
   color: #93a29a;
-  font: 10px var(--mono);
+  font: 11px var(--mono);
   letter-spacing: .08em;
   text-transform: uppercase;
 }
@@ -13460,7 +13460,7 @@ textarea:focus-visible {
 
 .linux-boot-pipeline span {
   color: #6d7e74;
-  font: 8px var(--mono);
+  font: 11px var(--mono);
 }
 
 .linux-boot-pipeline strong {
@@ -13512,7 +13512,7 @@ textarea:focus-visible {
 
 .linux-verdict-grid article > span {
   color: #6d776f;
-  font: 9px var(--mono);
+  font: 11px var(--mono);
 }
 
 .linux-verdict-grid article > strong {
@@ -13522,7 +13522,7 @@ textarea:focus-visible {
   padding: 5px 8px;
   border: 1px solid #2b7e55;
   color: #17623f;
-  font: 750 9px var(--mono);
+  font: 750 11px var(--mono);
   letter-spacing: .06em;
   text-transform: uppercase;
 }
@@ -13575,7 +13575,7 @@ textarea:focus-visible {
   padding: 8px 11px;
   border: 1px solid #2b7e55;
   color: #17623f;
-  font: 750 9px var(--mono);
+  font: 750 11px var(--mono);
   letter-spacing: .04em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -13627,7 +13627,7 @@ textarea:focus-visible {
 .linux-terminal-toolbar strong {
   overflow: hidden;
   color: #95a69b;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -13640,7 +13640,7 @@ textarea:focus-visible {
   background: transparent;
   color: #aebdb3;
   cursor: pointer;
-  font: 700 9px var(--mono);
+  font: 700 11px var(--mono);
 }
 
 .linux-terminal-toolbar button {
@@ -13773,14 +13773,14 @@ textarea:focus-visible {
 .linux-panel-heading span {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .linux-panel-heading code {
   max-width: 46%;
   overflow: hidden;
   color: #276c4b;
-  font-size: 9px;
+  font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -13810,7 +13810,7 @@ textarea:focus-visible {
   background: transparent;
   color: #3f4942;
   cursor: pointer;
-  font: 10px var(--mono);
+  font: 11px var(--mono);
   text-align: left;
 }
 
@@ -13839,14 +13839,14 @@ textarea:focus-visible {
 
 .linux-file-preview > div:first-child span {
   color: #657168;
-  font: 8px var(--mono);
+  font: 11px var(--mono);
   letter-spacing: .08em;
   text-transform: uppercase;
 }
 
 .linux-file-preview > div:first-child code {
   color: #235f43;
-  font-size: 9px;
+  font-size: 11px;
   overflow-wrap: anywhere;
 }
 
@@ -13854,7 +13854,7 @@ textarea:focus-visible {
 .linux-file-preview p {
   margin: 14px 0 0;
   color: #465148;
-  font: 10px/1.6 var(--mono);
+  font: 11px/1.6 var(--mono);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -13874,7 +13874,7 @@ textarea:focus-visible {
 .linux-command-examples > span,
 .v86-suggestions > span {
   color: var(--muted);
-  font: 750 9px var(--mono);
+  font: 750 11px var(--mono);
   letter-spacing: .08em;
   text-transform: uppercase;
 }
@@ -13894,7 +13894,7 @@ textarea:focus-visible {
   background: #f7f5ef;
   color: #35423a;
   cursor: pointer;
-  font: 10px var(--mono);
+  font: 11px var(--mono);
 }
 
 .linux-command-examples button,
@@ -13963,7 +13963,7 @@ textarea:focus-visible {
   border: 1px solid #9aafa0;
   border-radius: 50%;
   color: #5f7165;
-  font: 750 9px var(--mono);
+  font: 750 11px var(--mono);
 }
 
 .linux-task-card li.is-complete > span {
@@ -13991,7 +13991,7 @@ textarea:focus-visible {
   border: 0;
   background: transparent;
   color: #506159;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.35;
   text-align: left;
   overflow-wrap: anywhere;
@@ -14000,7 +14000,7 @@ textarea:focus-visible {
 
 .linux-task-card li small {
   color: #26734b;
-  font: 750 8px var(--mono);
+  font: 750 11px var(--mono);
   text-transform: uppercase;
 }
 
@@ -14088,7 +14088,7 @@ textarea:focus-visible {
   grid-template-columns: auto minmax(0, 1fr);
   gap: 7px 16px;
   color: var(--muted);
-  font: 9px var(--mono);
+  font: 11px var(--mono);
 }
 
 .v86-download strong {
@@ -14147,7 +14147,7 @@ textarea:focus-visible {
 .v86-boot-time {
   margin-left: auto;
   color: #42624f;
-  font: 10px var(--mono);
+  font: 11px var(--mono);
 }
 
 .v86-command-form {
@@ -14158,7 +14158,7 @@ textarea:focus-visible {
   display: block;
   margin-bottom: 8px;
   color: var(--muted);
-  font: 750 9px var(--mono);
+  font: 750 11px var(--mono);
   letter-spacing: .08em;
   text-transform: uppercase;
 }
@@ -14242,7 +14242,7 @@ textarea:focus-visible {
 
 .linux-experiment-notes article strong {
   color: #1d6c45;
-  font: 750 9px var(--mono);
+  font: 750 11px var(--mono);
   letter-spacing: .08em;
   text-transform: uppercase;
 }
@@ -14311,7 +14311,7 @@ textarea:focus-visible {
 
 .linux-prompt-anatomy span {
   color: #8c9c91;
-  font: 8px var(--mono);
+  font: 11px var(--mono);
   letter-spacing: .08em;
   text-transform: uppercase;
 }
@@ -14397,7 +14397,7 @@ textarea:focus-visible {
 
 .linux-runtime-compare span {
   color: #237048;
-  font: 750 9px var(--mono);
+  font: 750 11px var(--mono);
   letter-spacing: .08em;
 }
 
@@ -14431,7 +14431,7 @@ textarea:focus-visible {
 
 .boot-handoff-overview li > span {
   color: #237048;
-  font: 800 9px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .1em;
 }
 
@@ -14465,7 +14465,7 @@ textarea:focus-visible {
 .boot-preset-bar > span {
   margin-right: 6px;
   color: #237048;
-  font: 800 9px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .1em;
 }
 
@@ -14505,7 +14505,7 @@ textarea:focus-visible {
 .boot-prediction-panel label > span,
 .boot-failure-mission label > span {
   color: var(--muted);
-  font: 750 9px var(--mono);
+  font: 750 11px var(--mono);
   letter-spacing: .07em;
   text-transform: uppercase;
 }
@@ -14613,7 +14613,7 @@ textarea:focus-visible {
 
 .boot-stage-timeline li > span {
   color: var(--muted);
-  font: 750 9px var(--mono);
+  font: 750 11px var(--mono);
   letter-spacing: .08em;
 }
 
@@ -14622,7 +14622,7 @@ textarea:focus-visible {
   padding: 4px 7px;
   border: 1px solid var(--line-strong);
   color: var(--muted);
-  font: 800 9px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .06em;
   text-transform: uppercase;
 }
@@ -15201,7 +15201,7 @@ textarea:focus-visible {
 
 .practice-deck-header p {
   color: #c1aff5;
-  font: 800 9px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .1em;
 }
 
@@ -15264,7 +15264,7 @@ textarea:focus-visible {
 
 .practice-deck-navigation button > span {
   color: #725aba;
-  font: 800 9px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .06em;
 }
 
@@ -15284,7 +15284,7 @@ textarea:focus-visible {
 
 .practice-deck-stage > header > span {
   color: #725aba;
-  font: 800 9px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .08em;
   text-transform: uppercase;
 }
@@ -15377,7 +15377,7 @@ textarea:focus-visible {
 }
 
 .practice-deck-footer-actions .button-primary span {
-  font: 750 9px var(--mono);
+  font: 750 11px var(--mono);
   letter-spacing: .04em;
 }
 
@@ -15407,7 +15407,7 @@ textarea:focus-visible {
   display: block;
   margin-bottom: 16px;
   color: #c1aff5;
-  font: 800 9px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .1em;
 }
 
@@ -15422,7 +15422,7 @@ textarea:focus-visible {
 .practice-support-code p {
   margin: 16px 0 0;
   color: #aaa0bd;
-  font: 10px/1.6 var(--mono);
+  font: 11px/1.6 var(--mono);
 }
 
 .practice-learner-controls {
@@ -15520,7 +15520,7 @@ textarea:focus-visible {
 .practice-first-failure {
   width: fit-content;
   color: #8a3f32;
-  font: 800 9px/1.4 var(--mono);
+  font: 800 11px/1.4 var(--mono);
   font-style: normal;
   letter-spacing: .06em;
 }
@@ -15545,7 +15545,7 @@ textarea:focus-visible {
 
 .practice-check-list dt {
   color: var(--muted);
-  font: 750 8px var(--mono);
+  font: 750 11px var(--mono);
   letter-spacing: .06em;
 }
 
@@ -15560,7 +15560,7 @@ textarea:focus-visible {
 .practice-check-list p {
   margin: 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.6;
 }
 
@@ -15719,7 +15719,7 @@ textarea:focus-visible {
 
 .optimization-gradient-steps article > span {
   color: #725aba;
-  font: 800 10px var(--mono);
+  font: 800 11px var(--mono);
 }
 
 .optimization-gradient-steps strong {
@@ -15752,7 +15752,7 @@ textarea:focus-visible {
 .optimization-preset-bar > span {
   margin-right: 6px;
   color: #6248ac;
-  font: 800 9px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .1em;
 }
 
@@ -15794,7 +15794,7 @@ textarea:focus-visible {
 .optimization-prediction-row label > span,
 .optimization-debug-card label > span {
   color: var(--muted);
-  font: 750 9px var(--mono);
+  font: 750 11px var(--mono);
   letter-spacing: .07em;
   text-transform: uppercase;
 }
@@ -15917,7 +15917,7 @@ textarea:focus-visible {
 .optimization-vector-strip span,
 .optimization-trace-summary span {
   color: var(--muted);
-  font: 750 9px var(--mono);
+  font: 750 11px var(--mono);
   letter-spacing: .06em;
 }
 
@@ -15947,7 +15947,7 @@ textarea:focus-visible {
 
 .optimization-chart text {
   fill: #6f6877;
-  font: 9px var(--mono);
+  font: 11px var(--mono);
 }
 
 .optimization-chart text.is-initial {
@@ -16173,7 +16173,7 @@ textarea:focus-visible {
 
 .optimization-debug-formula dt {
   color: #aaa0bd;
-  font: 700 9px var(--mono);
+  font: 700 11px var(--mono);
 }
 
 .optimization-debug-formula dd {
@@ -16231,7 +16231,7 @@ textarea:focus-visible {
 
 .optimization-transfer-map article > span {
   color: #7055bd;
-  font: 800 9px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .08em;
 }
 
@@ -16446,7 +16446,7 @@ textarea:focus-visible {
 .neural-transfer-map article > span,
 .neural-bce-grid article > span {
   color: #7055bd;
-  font: 800 9px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .08em;
 }
 
@@ -16558,7 +16558,7 @@ textarea:focus-visible {
 .neural-backprop-rule-grid article > span,
 .neural-backprop-cache article > span {
   color: #7055bd;
-  font: 800 9px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .08em;
 }
 
@@ -16600,7 +16600,7 @@ textarea:focus-visible {
   width: 100%;
   padding: 22px 24px 0;
   color: #7055bd;
-  font: 800 10px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .06em;
 }
 
@@ -16644,7 +16644,7 @@ textarea:focus-visible {
 .neural-config-grid label > span,
 .neural-debug-card label > span {
   color: var(--muted);
-  font: 750 10px var(--mono);
+  font: 750 11px var(--mono);
   letter-spacing: .04em;
 }
 
@@ -16691,7 +16691,7 @@ textarea:focus-visible {
 
 .neural-builder > header span {
   color: #7055bd;
-  font: 800 10px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .06em;
 }
 
@@ -16714,7 +16714,7 @@ textarea:focus-visible {
   border: 1px solid var(--line-strong);
   color: var(--ink);
   background: var(--paper-raised);
-  font: 700 10px var(--mono);
+  font: 700 11px var(--mono);
   cursor: pointer;
 }
 
@@ -16790,7 +16790,7 @@ textarea:focus-visible {
 .neural-truth-card.is-correct strong { color: #267342; }
 .neural-truth-card.is-incorrect strong { color: #a3403a; }
 .neural-truth-card span,
-.neural-truth-card small { font: 700 10px var(--mono); }
+.neural-truth-card small { font: 700 11px var(--mono); }
 .neural-truth-card strong { font: 800 16px var(--mono); }
 
 .neural-row-trace {
@@ -16809,7 +16809,7 @@ textarea:focus-visible {
 
 .neural-row-trace header span {
   color: #7055bd;
-  font: 800 10px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .06em;
 }
 
@@ -16831,7 +16831,7 @@ textarea:focus-visible {
 }
 
 .neural-row-trace dl > div:last-child { border-right: 0; }
-.neural-row-trace dt { color: var(--muted); font: 700 9px var(--mono); overflow-wrap: anywhere; }
+.neural-row-trace dt { color: var(--muted); font: 700 11px var(--mono); overflow-wrap: anywhere; }
 .neural-row-trace dd { margin: 0; font: 800 13px var(--mono); overflow-wrap: anywhere; }
 .neural-row-trace > p { margin: 0; color: var(--muted); font-size: 11px; }
 
@@ -16850,7 +16850,7 @@ textarea:focus-visible {
   border: 1px solid var(--line);
   color: var(--muted);
   background: var(--paper-raised);
-  font: 700 10px var(--mono);
+  font: 700 11px var(--mono);
 }
 
 .neural-evidence span.is-complete,
@@ -17097,7 +17097,7 @@ textarea:focus-visible {
 .permission-preset-bar > span {
   margin-right: 4px;
   color: var(--accent);
-  font: 850 10px var(--mono);
+  font: 850 11px var(--mono);
   letter-spacing: .08em;
 }
 
@@ -17158,7 +17158,7 @@ textarea:focus-visible {
 .permission-credential-grid article > span,
 .permission-node-grid article > div > span {
   color: var(--accent);
-  font: 850 9px var(--mono);
+  font: 850 11px var(--mono);
   letter-spacing: .08em;
   text-transform: uppercase;
 }
@@ -17171,7 +17171,7 @@ textarea:focus-visible {
 .permission-credential-grid p {
   margin: 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.55;
 }
 
@@ -17197,7 +17197,7 @@ textarea:focus-visible {
 
 .permission-node-grid article > strong small {
   color: var(--muted);
-  font: 700 10px var(--mono);
+  font: 700 11px var(--mono);
 }
 
 .permission-node-grid dl {
@@ -17215,7 +17215,7 @@ textarea:focus-visible {
 
 .permission-node-grid dt {
   color: var(--muted);
-  font: 700 8px var(--mono);
+  font: 700 11px var(--mono);
   letter-spacing: .06em;
   text-transform: uppercase;
 }
@@ -17223,7 +17223,7 @@ textarea:focus-visible {
 .permission-node-grid dd {
   margin: 0;
   color: var(--ink);
-  font: 750 10px/1.45 var(--mono);
+  font: 750 11px/1.45 var(--mono);
   overflow-wrap: anywhere;
 }
 
@@ -17281,7 +17281,7 @@ textarea:focus-visible {
 .permission-decision-trace li code {
   display: block;
   color: var(--code-text);
-  font: 700 10px/1.45 var(--mono);
+  font: 700 11px/1.45 var(--mono);
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -17289,7 +17289,7 @@ textarea:focus-visible {
 .permission-decision-trace li p {
   margin: 3px 0 0;
   color: var(--code-muted);
-  font: 650 9px/1.5 var(--mono);
+  font: 650 11px/1.5 var(--mono);
   overflow-wrap: anywhere;
 }
 
@@ -17345,7 +17345,7 @@ textarea:focus-visible {
 .permission-chmod-grid label > span,
 .permission-incident-card > label > span {
   color: var(--muted);
-  font: 750 9px/1.4 var(--mono);
+  font: 750 11px/1.4 var(--mono);
   letter-spacing: .06em;
   text-transform: uppercase;
   overflow-wrap: anywhere;
@@ -17381,7 +17381,7 @@ textarea:focus-visible {
 .permission-chmod-panel > p {
   margin: 12px 0 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
@@ -17419,7 +17419,7 @@ textarea:focus-visible {
   border: 1px solid var(--line);
   background: var(--paper-subtle);
   color: var(--muted);
-  font: 700 10px/1.4 var(--mono);
+  font: 700 11px/1.4 var(--mono);
   overflow-wrap: anywhere;
 }
 
@@ -17537,7 +17537,7 @@ textarea:focus-visible {
   border-left: 3px solid var(--accent);
   background: var(--accent-soft);
   color: var(--accent-hover);
-  font: 750 10px/1.55 var(--mono);
+  font: 750 11px/1.55 var(--mono);
   overflow-wrap: anywhere;
 }
 
@@ -17595,7 +17595,7 @@ textarea:focus-visible {
 .permission-incident-feedback > p {
   margin: 0;
   color: var(--text);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.6;
 }
 
@@ -17624,14 +17624,14 @@ textarea:focus-visible {
 
 .permission-incident-feedback-groups section > strong {
   color: var(--ink);
-  font: 850 10px var(--mono);
+  font: 850 11px var(--mono);
 }
 
 .permission-incident-feedback-groups ul {
   margin: 6px 0 0;
   padding-left: 18px;
   color: var(--text);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.6;
 }
 
@@ -17781,7 +17781,7 @@ textarea:focus-visible {
 .permission-credential-flow article > span,
 .permission-transfer-map article > span {
   color: var(--accent-hover);
-  font: 850 9px/1.4 var(--mono);
+  font: 850 11px/1.4 var(--mono);
   letter-spacing: .09em;
 }
 
@@ -17833,7 +17833,7 @@ textarea:focus-visible {
 
 .permission-class-ladder li > span {
   color: var(--accent-hover);
-  font: 850 9px var(--mono);
+  font: 850 11px var(--mono);
   letter-spacing: .1em;
 }
 
@@ -17897,7 +17897,7 @@ textarea:focus-visible {
   border-top: 0;
   background: #f7faf8;
   color: var(--ink);
-  font: 750 clamp(9px, 2.8vw, 12px)/1.8 var(--mono);
+  font: 750 clamp(11px, 2.8vw, 12px)/1.8 var(--mono);
   white-space: pre-wrap;
   overflow-x: hidden;
 }
@@ -17921,7 +17921,7 @@ textarea:focus-visible {
 
 .permission-object-comparison article > span {
   color: var(--accent-hover);
-  font: 850 9px var(--mono);
+  font: 850 11px var(--mono);
   letter-spacing: .1em;
 }
 
@@ -18051,7 +18051,7 @@ textarea:focus-visible {
   align-items: center;
   border: 1px solid var(--line);
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
@@ -18203,7 +18203,7 @@ textarea:focus-visible {
 .training-dropout-contract div > span,
 .training-embedding-transfer div > span {
   color: var(--accent-hover);
-  font: 850 9px var(--mono);
+  font: 850 11px var(--mono);
   letter-spacing: .1em;
 }
 
@@ -18294,7 +18294,7 @@ textarea:focus-visible {
 .training-loop-steps p {
   margin: 7px 0 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.6;
 }
 
@@ -18321,7 +18321,7 @@ textarea:focus-visible {
 
 .training-adam-card > div > span {
   color: #91ccb6;
-  font: 850 9px var(--mono);
+  font: 850 11px var(--mono);
   letter-spacing: .1em;
 }
 
@@ -18365,7 +18365,7 @@ textarea:focus-visible {
 .training-preset-bar > span {
   margin-right: auto;
   color: var(--muted);
-  font: 800 9px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .08em;
 }
 
@@ -18376,7 +18376,7 @@ textarea:focus-visible {
   background: var(--paper-raised);
   color: var(--muted);
   cursor: pointer;
-  font: 750 10px/1.4 var(--mono);
+  font: 750 11px/1.4 var(--mono);
 }
 
 .training-preset-bar button:hover,
@@ -18392,7 +18392,7 @@ textarea:focus-visible {
   border-bottom: 1px solid var(--line-strong);
   background: #f3f0f9;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.65;
 }
 
@@ -18418,7 +18418,7 @@ textarea:focus-visible {
 
 .training-batch-planner span {
   color: var(--muted);
-  font: 750 8px var(--mono);
+  font: 750 11px var(--mono);
   letter-spacing: .08em;
 }
 
@@ -18458,7 +18458,7 @@ textarea:focus-visible {
 .training-prediction-fieldset label > span,
 .training-debug-card label > span {
   color: var(--muted);
-  font: 750 9px var(--mono);
+  font: 750 11px var(--mono);
   letter-spacing: .05em;
 }
 
@@ -18497,7 +18497,7 @@ textarea:focus-visible {
 
 .training-live-summary span {
   color: var(--muted);
-  font: 700 10px/1.55 var(--mono);
+  font: 700 11px/1.55 var(--mono);
 }
 
 .training-idle-feedback,
@@ -18542,7 +18542,7 @@ textarea:focus-visible {
 
 .training-step-workspace > header span {
   color: #91ccb6;
-  font: 750 9px var(--mono);
+  font: 750 11px var(--mono);
 }
 
 .training-step-workspace > header strong {
@@ -18581,7 +18581,7 @@ textarea:focus-visible {
 
 .training-parameter-inspector > div > span {
   color: var(--accent-hover);
-  font: 850 9px var(--mono);
+  font: 850 11px var(--mono);
   letter-spacing: .08em;
 }
 
@@ -18620,12 +18620,12 @@ textarea:focus-visible {
 
 .training-parameter-trace dt {
   color: var(--muted);
-  font: 700 8px var(--mono);
+  font: 700 11px var(--mono);
 }
 
 .training-parameter-trace dd {
   margin: 0;
-  font: 800 10px/1.45 var(--mono);
+  font: 800 11px/1.45 var(--mono);
 }
 
 .training-loss-chart {
@@ -18638,7 +18638,7 @@ textarea:focus-visible {
 
 .training-loss-chart text {
   fill: var(--muted);
-  font: 700 9px var(--mono);
+  font: 700 11px var(--mono);
 }
 
 .training-chart-axis {
@@ -18676,7 +18676,7 @@ textarea:focus-visible {
   align-items: center;
   border: 1px solid var(--line);
   color: var(--muted);
-  font: 700 9px/1.45 var(--mono);
+  font: 700 11px/1.45 var(--mono);
   overflow-wrap: anywhere;
 }
 
@@ -18745,11 +18745,11 @@ textarea:focus-visible {
 .training-checkpoint-strip span,
 .training-checkpoint-strip small {
   color: var(--muted);
-  font: 750 8px var(--mono);
+  font: 750 11px var(--mono);
 }
 
 .training-checkpoint-strip strong {
-  font: 800 10px var(--mono);
+  font: 800 11px var(--mono);
 }
 
 .training-checkpoint-strip small {
@@ -18803,7 +18803,7 @@ textarea:focus-visible {
 
 .training-debug-progress span {
   color: #b9d4c9;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.5;
 }
 
@@ -18883,7 +18883,7 @@ textarea:focus-visible {
 
 .training-debug-feedback p {
   margin: 6px 0 0;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.65;
 }
 
@@ -19052,13 +19052,13 @@ textarea:focus-visible {
   .training-parameter-inspector .array-diagram td > button {
     min-width: 36px;
     padding: 0 3px;
-    font-size: 8px;
+    font-size: 11px;
   }
 
   .training-matrix-pair .array-diagram th,
   .training-parameter-inspector .array-diagram th {
     min-width: 31px;
-    font-size: 8px;
+    font-size: 11px;
   }
 
   .training-parameter-inspector .array-diagram td > button {
@@ -19144,7 +19144,7 @@ textarea:focus-visible {
 .memory-address-space-figure article > span,
 .memory-translation-equation small {
   color: var(--accent);
-  font: 800 10px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .08em;
   text-transform: uppercase;
 }
@@ -19233,7 +19233,7 @@ textarea:focus-visible {
 }
 
 .memory-maps-card dl > div:last-child { border-bottom: 0; }
-.memory-maps-card dt { color: var(--accent); font: 800 10px var(--mono); }
+.memory-maps-card dt { color: var(--accent); font: 800 11px var(--mono); }
 .memory-maps-card dd { margin: 0; font-size: 12px; line-height: 1.5; }
 
 .memory-region-grid {
@@ -19275,7 +19275,7 @@ textarea:focus-visible {
 }
 
 .memory-access-pipeline li:last-child { border-right: 0; }
-.memory-access-pipeline li > span { color: var(--accent); font: 850 10px var(--mono); }
+.memory-access-pipeline li > span { color: var(--accent); font: 850 11px var(--mono); }
 .memory-access-pipeline li > strong { font: 800 13px var(--mono); }
 .memory-access-pipeline li > p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
 
@@ -19308,7 +19308,7 @@ textarea:focus-visible {
 .memory-control-grid label > span,
 .memory-debug-card label > span {
   color: var(--muted);
-  font: 800 10px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .04em;
   text-transform: uppercase;
 }
@@ -19377,7 +19377,7 @@ textarea:focus-visible {
   gap: 5px;
   border-right: 1px solid var(--line);
   color: var(--muted);
-  font: 750 9px var(--mono);
+  font: 750 11px var(--mono);
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
@@ -19397,7 +19397,7 @@ textarea:focus-visible {
   gap: 12px;
   border-bottom: 1px solid var(--line);
 }
-.virtual-memory-state section > header > span { color: var(--accent); font: 850 9px var(--mono); letter-spacing: .08em; }
+.virtual-memory-state section > header > span { color: var(--accent); font: 850 11px var(--mono); letter-spacing: .08em; }
 .virtual-memory-state section > header > strong { font: 800 12px var(--mono); }
 .virtual-memory-page-list { display: grid; }
 .virtual-memory-page-list article {
@@ -19413,10 +19413,10 @@ textarea:focus-visible {
 .virtual-memory-page-list article.is-cow { background: color-mix(in srgb, var(--paper-raised) 88%, #f1d99e); }
 .virtual-memory-page-list article.is-not-present { background: var(--paper-subtle); color: var(--muted); }
 .virtual-memory-page-list article > div { display: grid; gap: 3px; }
-.virtual-memory-page-list article > div span { color: var(--accent); font: 750 9px var(--mono); }
+.virtual-memory-page-list article > div span { color: var(--accent); font: 750 11px var(--mono); }
 .virtual-memory-page-list article > div strong { font-size: 12px; }
 .virtual-memory-page-list article > code,
-.virtual-memory-page-list article > span { font: 700 10px var(--mono); overflow-wrap: anywhere; }
+.virtual-memory-page-list article > span { font: 700 11px var(--mono); overflow-wrap: anywhere; }
 .virtual-memory-frames { border-top: 1px solid var(--line); }
 .virtual-memory-frames > div { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .virtual-memory-frames article {
@@ -19430,7 +19430,7 @@ textarea:focus-visible {
 .virtual-memory-frames article:last-child { border-right: 0; }
 .virtual-memory-frames article strong { font: 800 12px var(--mono); }
 .virtual-memory-frames article span,
-.virtual-memory-frames article code { color: var(--muted); font: 650 9px var(--mono); }
+.virtual-memory-frames article code { color: var(--muted); font: 650 11px var(--mono); }
 
 .memory-isolation-proof {
   padding: 16px 24px;
@@ -19442,7 +19442,7 @@ textarea:focus-visible {
   background: var(--paper-raised);
 }
 .memory-isolation-proof span { flex: 1 1 190px; font: 700 11px var(--mono); }
-.memory-isolation-proof strong { padding: 7px 10px; border: 1px solid var(--line); color: var(--accent); font: 850 10px var(--mono); }
+.memory-isolation-proof strong { padding: 7px 10px; border: 1px solid var(--line); color: var(--accent); font: 850 11px var(--mono); }
 
 .memory-evidence,
 .memory-completion-checklist {
@@ -19458,7 +19458,7 @@ textarea:focus-visible {
   border: 1px solid var(--line);
   background: var(--paper-subtle);
   color: var(--muted);
-  font: 700 10px/1.45 var(--mono);
+  font: 700 11px/1.45 var(--mono);
 }
 .memory-evidence span.is-complete,
 .memory-completion-checklist span.is-complete { border-color: var(--success-border); background: var(--success-bg); color: var(--success-fg); }
@@ -19491,13 +19491,13 @@ textarea:focus-visible {
 .memory-debug-card.is-incorrect { background: color-mix(in srgb, var(--paper-raised) 90%, var(--danger-bg)); }
 .memory-debug-card legend { max-width: calc(100% - 24px); padding: 0 8px; font: 850 13px/1.45 var(--mono); overflow-wrap: anywhere; }
 .memory-debug-card > p { margin: 0; color: var(--muted); font: 650 11px/1.55 var(--mono); overflow-wrap: anywhere; }
-.memory-debug-card pre { padding: 12px; background: #17231d; color: #d7f5e2; font: 650 10px/1.6 var(--mono); }
+.memory-debug-card pre { padding: 12px; background: #17231d; color: #d7f5e2; font: 650 11px/1.6 var(--mono); }
 .memory-debug-card .button { width: 100%; }
 .memory-debug-card .memory-debug-feedback { margin: 0 -20px -20px; border-top: 1px solid var(--line); border-bottom: 0; }
 
 .memory-observation-command { margin: 24px 0; padding: 20px; border: 1px solid var(--line); background: #17231d; color: #d7f5e2; font: 650 11px/1.7 var(--mono); }
 .memory-transfer-task { margin: 26px 0; padding: 22px; border-left: 4px solid var(--accent); background: var(--paper-subtle); }
-.memory-transfer-task strong { color: var(--accent); font: 850 10px var(--mono); letter-spacing: .08em; }
+.memory-transfer-task strong { color: var(--accent); font: 850 11px var(--mono); letter-spacing: .08em; }
 .memory-transfer-task p { margin: 10px 0 0; }
 .memory-completion-checklist { margin: 24px 0; }
 
@@ -19627,7 +19627,7 @@ textarea:focus-visible {
 .storage-path-strip > span[aria-hidden],
 .storage-block-equation > span[aria-hidden] { align-content: center; padding: 12px; color: var(--accent); font-weight: 900; }
 .storage-path-strip small,
-.storage-block-equation small { display: block; margin-bottom: 6px; color: var(--accent); font: 800 9px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.storage-block-equation small { display: block; margin-bottom: 6px; color: var(--accent); font: 800 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
 .storage-path-strip strong,
 .storage-block-equation strong { display: block; font: 800 12px/1.45 var(--mono); }
 
@@ -19651,7 +19651,7 @@ textarea:focus-visible {
 }
 .storage-lifetime-pipeline li { display: grid; gap: 8px; min-width: 0; padding: 18px; border-right: 1px solid var(--line); }
 .storage-lifetime-pipeline li:last-child { border-right: 0; }
-.storage-lifetime-pipeline li > span { color: var(--accent); font: 850 10px var(--mono); }
+.storage-lifetime-pipeline li > span { color: var(--accent); font: 850 11px var(--mono); }
 .storage-lifetime-pipeline li > strong { font: 800 13px var(--mono); }
 .storage-lifetime-pipeline li > p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
 .storage-durability-sequence span { min-width: 0; padding: 18px; border-right: 1px solid var(--line); font: 750 12px var(--mono); overflow-wrap: anywhere; }
@@ -19661,7 +19661,7 @@ textarea:focus-visible {
 .storage-observation-command { margin: 24px 0; padding: 20px; border: 1px solid var(--line); background: #17231d; color: #d7f5e2; font: 650 11px/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .storage-prerequisite a { display: inline-flex; align-items: center; min-height: 44px; }
 .storage-transfer-task { margin: 26px 0; padding: 22px; border-left: 4px solid var(--accent); background: var(--paper-subtle); }
-.storage-transfer-task strong { color: var(--accent); font: 850 10px var(--mono); letter-spacing: .08em; }
+.storage-transfer-task strong { color: var(--accent); font: 850 11px var(--mono); letter-spacing: .08em; }
 .storage-transfer-task p { margin: 10px 0 0; }
 
 .storage-lab-body,
@@ -19672,7 +19672,7 @@ textarea:focus-visible {
 .storage-control-grid label,
 .storage-incident-card label { display: grid; gap: 6px; min-width: 0; }
 .storage-control-grid label > span,
-.storage-incident-card label > span { color: var(--muted); font: 750 10px var(--mono); letter-spacing: .05em; }
+.storage-incident-card label > span { color: var(--muted); font: 750 11px var(--mono); letter-spacing: .05em; }
 .storage-control-grid input,
 .storage-control-grid select,
 .storage-incident-card input,
@@ -19691,32 +19691,32 @@ textarea:focus-visible {
 .storage-trace { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-bottom: 1px solid var(--line); background: var(--paper-raised); }
 .storage-trace article { min-width: 0; padding: 15px; border-right: 1px solid var(--line); }
 .storage-trace article:last-child { border-right: 0; }
-.storage-trace span { display: block; color: var(--accent); font: 800 9px var(--mono); text-transform: uppercase; }
+.storage-trace span { display: block; color: var(--accent); font: 800 11px var(--mono); text-transform: uppercase; }
 .storage-trace strong { display: block; margin-top: 6px; font: 800 11px/1.45 var(--mono); overflow-wrap: anywhere; }
 
 .storage-machine-view { border-bottom: 1px solid var(--line); background: var(--paper-subtle); }
 .storage-machine-view > header,
 .storage-machine-view section > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
-.storage-machine-view header span { color: var(--accent); font: 800 9px var(--mono); letter-spacing: .08em; }
+.storage-machine-view header span { color: var(--accent); font: 800 11px var(--mono); letter-spacing: .08em; }
 .storage-machine-view header strong { font: 800 12px var(--mono); }
 .storage-machine-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .storage-machine-grid > section { min-width: 0; border-right: 1px solid var(--line); }
 .storage-machine-grid > section:last-child { border-right: 0; }
 .storage-entry-list { display: grid; }
-.storage-entry-list article { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .9fr) minmax(0, 1fr); gap: 8px; min-width: 0; padding: 12px 18px; border-bottom: 1px solid var(--line); font: 650 10px/1.45 var(--mono); }
+.storage-entry-list article { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .9fr) minmax(0, 1fr); gap: 8px; min-width: 0; padding: 12px 18px; border-bottom: 1px solid var(--line); font: 650 11px/1.45 var(--mono); }
 .storage-entry-list article:last-child { border-bottom: 0; }
 .storage-entry-list code,
 .storage-entry-list strong,
 .storage-entry-list span { min-width: 0; overflow-wrap: anywhere; }
 .storage-cache-strip { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 18px; border-top: 1px solid var(--line); }
-.storage-cache-strip span { flex: 1 1 170px; padding: 9px 11px; border: 1px solid var(--line); background: var(--paper-raised); font: 700 10px var(--mono); overflow-wrap: anywhere; }
+.storage-cache-strip span { flex: 1 1 170px; padding: 9px 11px; border: 1px solid var(--line); background: var(--paper-raised); font: 700 11px var(--mono); overflow-wrap: anywhere; }
 .storage-cache-strip .is-dirty { border-color: var(--danger-border); background: var(--danger-bg); color: var(--danger-fg); }
 
 .storage-evidence,
 .storage-completion-checklist { display: flex; flex-wrap: wrap; gap: 8px; padding: 18px 20px; }
 .storage-completion-checklist { margin: 24px 0; }
 .storage-evidence span,
-.storage-completion-checklist span { flex: 1 1 190px; padding: 9px 11px; border: 1px solid var(--line); background: var(--paper-subtle); color: var(--muted); font: 700 10px/1.45 var(--mono); overflow-wrap: anywhere; }
+.storage-completion-checklist span { flex: 1 1 190px; padding: 9px 11px; border: 1px solid var(--line); background: var(--paper-subtle); color: var(--muted); font: 700 11px/1.45 var(--mono); overflow-wrap: anywhere; }
 .storage-evidence span.is-complete,
 .storage-completion-checklist span.is-complete { border-color: var(--success-border); background: var(--success-bg); color: var(--success-fg); }
 .storage-lab-mastered,
@@ -19732,7 +19732,7 @@ textarea:focus-visible {
 .storage-incident-card.is-incorrect { background: color-mix(in srgb, var(--paper-raised) 90%, var(--danger-bg)); }
 .storage-incident-card legend { max-width: calc(100% - 24px); padding: 0 8px; font: 850 13px/1.45 var(--mono); overflow-wrap: anywhere; }
 .storage-incident-card > p { margin: 0; color: var(--muted); font: 650 11px/1.55 var(--mono); overflow-wrap: anywhere; }
-.storage-incident-card pre { margin: 0; padding: 12px; background: #17231d; color: #d7f5e2; font: 650 10px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.storage-incident-card pre { margin: 0; padding: 12px; background: #17231d; color: #d7f5e2; font: 650 11px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .storage-incident-card .button { width: 100%; }
 .storage-incident-card .storage-incident-feedback { margin: 0 -20px -20px; border-top: 1px solid var(--line); border-bottom: 0; }
 
@@ -19886,7 +19886,7 @@ textarea:focus-visible {
 .embeddings-order-transfer article span {
   display: block;
   color: var(--muted);
-  font: 800 10px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .08em;
 }
 .embeddings-shape-ladder article strong { display: block; margin-top: 8px; color: var(--embedding-ink); font: 850 22px var(--mono); }
@@ -19921,7 +19921,7 @@ textarea:focus-visible {
 }
 .embeddings-cosine-card > * { min-width: 0; }
 .embeddings-cosine-card > div { padding: 16px; background: white; text-align: center; }
-.embeddings-cosine-card > div span { display: block; color: var(--muted); font: 800 10px var(--mono); }
+.embeddings-cosine-card > div span { display: block; color: var(--muted); font: 800 11px var(--mono); }
 .embeddings-cosine-card > div strong { display: block; margin-top: 6px; color: var(--embedding-ink); font: 900 24px var(--mono); }
 .embeddings-cosine-card > p { grid-column: 1 / -1; margin: 0; text-align: center; }
 
@@ -19984,7 +19984,7 @@ textarea:focus-visible {
 .embeddings-stability-check label > span,
 .embeddings-debug-card label > span {
   color: var(--muted);
-  font: 800 10px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .06em;
 }
 .embeddings-text-field input { width: 100%; padding: 0 12px; }
@@ -20024,7 +20024,7 @@ textarea:focus-visible {
 }
 .embeddings-token-strip button.is-selected { border-color: var(--embedding-ink); box-shadow: inset 0 0 0 2px var(--embedding-ink); }
 .embeddings-token-strip small,
-.embeddings-token-strip span { color: var(--muted); font: 750 9px var(--mono); }
+.embeddings-token-strip span { color: var(--muted); font: 750 11px var(--mono); }
 .embeddings-token-strip strong { overflow-wrap: anywhere; }
 
 .embeddings-equivalence-card {
@@ -20038,7 +20038,7 @@ textarea:focus-visible {
   background: white;
 }
 .embeddings-equivalence-card > * { min-width: 0; }
-.embeddings-equivalence-card > div > span { color: var(--muted); font: 800 10px var(--mono); }
+.embeddings-equivalence-card > div > span { color: var(--muted); font: 800 11px var(--mono); }
 .embeddings-equivalence-card > strong { color: var(--embedding-ink); font: 850 14px var(--mono); overflow-wrap: anywhere; }
 .embeddings-one-hot { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
 .embeddings-one-hot code { display: grid; place-items: center; width: 28px; height: 28px; background: #eeeaf5; color: var(--muted); }
@@ -20049,7 +20049,7 @@ textarea:focus-visible {
 .embeddings-table > div > * { min-width: 0; padding: 9px 12px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .embeddings-table > div > *:last-child { border-right: 0; }
 .embeddings-table > div:last-child > * { border-bottom: 0; }
-.embeddings-table-head { background: #241936; color: white; font-size: 10px; letter-spacing: .05em; }
+.embeddings-table-head { background: #241936; color: white; font-size: 11px; letter-spacing: .05em; }
 .embeddings-table > div.is-selected { background: var(--embedding-soft); }
 .embeddings-table > div.is-updated { box-shadow: inset 4px 0 0 #2b8a5b; background: var(--embedding-mint); }
 
@@ -20078,7 +20078,7 @@ textarea:focus-visible {
 
 .embeddings-debug-progress { display: flex; justify-content: space-between; gap: 18px; align-items: center; padding: 20px 22px; border-bottom: 1px solid var(--line); background: var(--embedding-soft); }
 .embeddings-debug-progress > div { display: grid; gap: 5px; }
-.embeddings-debug-progress span { color: var(--muted); font: 750 10px/1.5 var(--mono); }
+.embeddings-debug-progress span { color: var(--muted); font: 750 11px/1.5 var(--mono); }
 .embeddings-debug-progress strong { color: var(--embedding-ink); font: 900 24px var(--mono); }
 .embeddings-debug-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .embeddings-debug-card { min-width: 0; margin: 0; padding: 20px; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
@@ -20221,7 +20221,7 @@ textarea:focus-visible {
 .sequences-preset-bar > span {
   margin-right: auto;
   color: var(--muted);
-  font: 800 9px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .08em;
 }
 
@@ -20231,7 +20231,7 @@ textarea:focus-visible {
   background: var(--paper-raised);
   color: var(--muted);
   cursor: pointer;
-  font: 750 10px/1.4 var(--mono);
+  font: 750 11px/1.4 var(--mono);
   white-space: normal;
 }
 
@@ -20264,7 +20264,7 @@ textarea:focus-visible {
 
 .sequences-token-order li > span {
   color: var(--terracotta);
-  font: 800 9px var(--mono);
+  font: 800 11px var(--mono);
 }
 
 .sequences-token-order li > strong {
@@ -20293,7 +20293,7 @@ textarea:focus-visible {
   max-inline-size: 100%;
   padding: 20px 20px 0;
   color: var(--muted);
-  font: 800 10px/1.5 var(--mono);
+  font: 800 11px/1.5 var(--mono);
   overflow-wrap: anywhere;
 }
 
@@ -20325,7 +20325,7 @@ textarea:focus-visible {
 
 .sequences-gain-field > span {
   color: var(--muted);
-  font: 750 9px/1.5 var(--mono);
+  font: 750 11px/1.5 var(--mono);
 }
 
 .sequences-gain-field input {
@@ -20342,7 +20342,7 @@ textarea:focus-visible {
 
 .sequences-gain-field small {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.55;
 }
 
@@ -20359,7 +20359,7 @@ textarea:focus-visible {
 .sequences-prediction-fieldset label > span,
 .sequences-debug-card label > span {
   color: var(--muted);
-  font: 750 9px var(--mono);
+  font: 750 11px var(--mono);
   letter-spacing: .05em;
 }
 
@@ -20428,7 +20428,7 @@ textarea:focus-visible {
 
 .sequences-trace-workspace > header span {
   color: #91ccb6;
-  font: 750 9px var(--mono);
+  font: 750 11px var(--mono);
 }
 
 .sequences-trace-workspace > header h4 {
@@ -20437,7 +20437,7 @@ textarea:focus-visible {
 }
 
 .sequences-trace-workspace > header strong {
-  font: 750 10px/1.5 var(--mono);
+  font: 750 11px/1.5 var(--mono);
 }
 
 .sequences-timestep-picker {
@@ -20475,12 +20475,12 @@ textarea:focus-visible {
 .sequences-timestep-picker span,
 .sequences-timestep-picker small {
   color: var(--muted);
-  font: 700 8px var(--mono);
+  font: 700 11px var(--mono);
 }
 
 .sequences-timestep-picker strong {
   max-inline-size: 100%;
-  font: 800 10px/1.35 var(--mono);
+  font: 800 11px/1.35 var(--mono);
   overflow-wrap: anywhere;
 }
 
@@ -20498,7 +20498,7 @@ textarea:focus-visible {
 
 .sequences-step-panel > div > span {
   color: var(--terracotta);
-  font: 800 9px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .06em;
 }
 
@@ -20535,7 +20535,7 @@ textarea:focus-visible {
 
 .sequences-step-panel dt {
   color: var(--muted);
-  font: 700 8px/1.4 var(--mono);
+  font: 700 11px/1.4 var(--mono);
 }
 
 .sequences-step-panel dd {
@@ -20571,7 +20571,7 @@ textarea:focus-visible {
   border: 1px solid var(--line);
   background: white;
   color: var(--muted);
-  font: 750 10px/1.45 var(--mono);
+  font: 750 11px/1.45 var(--mono);
   overflow-wrap: anywhere;
 }
 
@@ -20601,7 +20601,7 @@ textarea:focus-visible {
 
 .sequences-debug-progress span {
   color: #b9d4c9;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.5;
 }
 
@@ -20686,7 +20686,7 @@ textarea:focus-visible {
 
 .sequences-debug-feedback p {
   margin: 6px 0 0;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.65;
 }
 
@@ -20728,7 +20728,7 @@ textarea:focus-visible {
 .sequences-order-pair article > span,
 .sequences-gate-roles article > span {
   color: var(--muted);
-  font: 800 9px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .06em;
 }
 
@@ -20767,7 +20767,7 @@ textarea:focus-visible {
 
 .sequences-unroll article > span {
   color: var(--terracotta);
-  font: 800 9px var(--mono);
+  font: 800 11px var(--mono);
 }
 
 .sequences-unroll article > strong {
@@ -20778,7 +20778,7 @@ textarea:focus-visible {
 .sequences-gate-roles article > p {
   margin: 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.55;
 }
 
@@ -20813,7 +20813,7 @@ textarea:focus-visible {
 
 .sequences-transfer-task > strong {
   color: #634792;
-  font: 850 10px var(--mono);
+  font: 850 11px var(--mono);
   letter-spacing: .08em;
 }
 
@@ -20837,7 +20837,7 @@ textarea:focus-visible {
   align-items: center;
   border: 1px solid var(--line);
   background: white;
-  font: 750 10px/1.5 var(--mono);
+  font: 750 11px/1.5 var(--mono);
   overflow-wrap: anywhere;
 }
 
@@ -21080,7 +21080,7 @@ textarea:focus-visible {
 .network-boundary-strip small,
 .network-delivery-strip small {
   color: var(--muted);
-  font: 800 9px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .06em;
 }
 
@@ -21114,7 +21114,7 @@ textarea:focus-visible {
 
 .network-route-figure span {
   color: var(--terracotta);
-  font: 800 9px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .06em;
 }
 
@@ -21172,7 +21172,7 @@ textarea:focus-visible {
 
 .network-ack-pipeline li > span {
   color: var(--terracotta);
-  font: 800 9px var(--mono);
+  font: 800 11px var(--mono);
 }
 
 .network-ack-pipeline li > strong {
@@ -21184,7 +21184,7 @@ textarea:focus-visible {
 .network-ack-pipeline li > p {
   margin: 8px 0 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.6;
 }
 
@@ -21198,7 +21198,7 @@ textarea:focus-visible {
 
 .network-transfer-task > strong {
   color: #634792;
-  font: 850 10px var(--mono);
+  font: 850 11px var(--mono);
   letter-spacing: .08em;
 }
 
@@ -21234,7 +21234,7 @@ textarea:focus-visible {
 .network-fixture-bar span,
 .network-incident-progress span {
   color: #b9d4c9;
-  font: 750 9px/1.5 var(--mono);
+  font: 750 11px/1.5 var(--mono);
 }
 
 .network-fixture-bar strong,
@@ -21273,7 +21273,7 @@ textarea:focus-visible {
 .network-prediction-grid label > span,
 .network-incident-card label > span {
   color: var(--muted);
-  font: 750 9px/1.45 var(--mono);
+  font: 750 11px/1.45 var(--mono);
   letter-spacing: .04em;
 }
 
@@ -21354,7 +21354,7 @@ textarea:focus-visible {
 .network-topology-panel > header span,
 .network-timeline-panel > header span {
   color: #91ccb6;
-  font: 800 9px/1.4 var(--mono);
+  font: 800 11px/1.4 var(--mono);
   letter-spacing: .08em;
 }
 
@@ -21374,7 +21374,7 @@ textarea:focus-visible {
   border: 1px solid #5c756a;
   background: #22342c;
   color: #d7f5e2;
-  font: normal 800 9px/1.35 var(--mono);
+  font: normal 800 11px/1.35 var(--mono);
   letter-spacing: .04em;
   text-transform: uppercase;
 }
@@ -21491,14 +21491,14 @@ textarea:focus-visible {
 
 .network-topology-edge-label {
   fill: #91ccb6;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: .06em;
 }
 
 .network-topology-edge-value {
   fill: #b9d4c9;
-  font-size: 7px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -21525,7 +21525,7 @@ textarea:focus-visible {
 
 .network-topology-kicker {
   fill: #91ccb6;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: .07em;
 }
@@ -21538,13 +21538,13 @@ textarea:focus-visible {
 
 .network-topology-label {
   fill: #a9c3b8;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 750;
 }
 
 .network-topology-value {
   fill: #d7f5e2;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 750;
 }
 
@@ -21560,7 +21560,7 @@ textarea:focus-visible {
 
 .network-packet-marker text {
   fill: white;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 900;
 }
 
@@ -21586,7 +21586,7 @@ textarea:focus-visible {
 
 .network-topology-facts dt {
   color: var(--muted);
-  font: 800 8px/1.4 var(--mono);
+  font: 800 11px/1.4 var(--mono);
   letter-spacing: .06em;
   text-transform: uppercase;
 }
@@ -21594,7 +21594,7 @@ textarea:focus-visible {
 .network-topology-facts dd {
   margin: 6px 0 0;
   color: var(--ink);
-  font: 800 10px/1.5 var(--mono);
+  font: 800 11px/1.5 var(--mono);
 }
 
 .network-ack-rail {
@@ -21615,7 +21615,7 @@ textarea:focus-visible {
 
 .network-ack-empty text {
   fill: #66716c;
-  font: 750 10px var(--mono);
+  font: 750 11px var(--mono);
 }
 
 .network-ack-range rect {
@@ -21669,12 +21669,12 @@ textarea:focus-visible {
 }
 
 .network-ack-range text {
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .network-ack-small-range,
 .network-ack-tick {
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .network-ack-marker line,
@@ -21686,7 +21686,7 @@ textarea:focus-visible {
 
 .network-ack-marker text {
   fill: #245f45;
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .network-ack-marker.is-duplicate line,
@@ -21746,7 +21746,7 @@ textarea:focus-visible {
 
 .network-ack-timeline li > span {
   color: var(--terracotta);
-  font: 850 9px/1.4 var(--mono);
+  font: 850 11px/1.4 var(--mono);
   letter-spacing: .06em;
 }
 
@@ -21759,7 +21759,7 @@ textarea:focus-visible {
 .network-ack-timeline li > p {
   margin: 7px 0 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.6;
 }
 
@@ -21778,7 +21778,7 @@ textarea:focus-visible {
 
 .network-packet-current-state > span {
   color: #cbb6e5;
-  font: 850 8px/1.4 var(--mono);
+  font: 850 11px/1.4 var(--mono);
   letter-spacing: .08em;
 }
 
@@ -21789,7 +21789,7 @@ textarea:focus-visible {
 
 .network-disposition-control > span {
   color: var(--muted);
-  font: 750 9px/1.4 var(--mono);
+  font: 750 11px/1.4 var(--mono);
 }
 
 .network-disposition-control select {
@@ -21799,7 +21799,7 @@ textarea:focus-visible {
   border-radius: 0;
   background: white;
   color: var(--ink);
-  font: 700 10px var(--mono);
+  font: 700 11px var(--mono);
 }
 
 .network-state-grid {
@@ -21824,7 +21824,7 @@ textarea:focus-visible {
 .network-segment-grid article > span,
 .network-layer-detail > span {
   color: var(--terracotta);
-  font: 800 9px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .06em;
 }
 
@@ -21841,7 +21841,7 @@ textarea:focus-visible {
 .network-layer-detail > p {
   margin: 7px 0 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.6;
 }
 
@@ -21898,7 +21898,7 @@ textarea:focus-visible {
   background: white;
   color: var(--ink);
   cursor: pointer;
-  font: 800 10px var(--mono);
+  font: 800 11px var(--mono);
   text-align: left;
 }
 
@@ -21931,7 +21931,7 @@ textarea:focus-visible {
 
 .network-event-trace > strong {
   color: #91ccb6;
-  font: 800 9px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .07em;
 }
 
@@ -21963,7 +21963,7 @@ textarea:focus-visible {
 .network-event-trace li > span,
 .network-event-trace li > strong,
 .network-event-trace li > code {
-  font: 700 9px/1.5 var(--mono);
+  font: 700 11px/1.5 var(--mono);
 }
 
 .network-event-trace li > span {
@@ -21997,7 +21997,7 @@ textarea:focus-visible {
   border: 1px solid var(--line);
   background: white;
   color: var(--muted);
-  font: 750 10px/1.45 var(--mono);
+  font: 750 11px/1.45 var(--mono);
   overflow-wrap: anywhere;
 }
 
@@ -22041,7 +22041,7 @@ textarea:focus-visible {
 .network-incident-progress p {
   margin: 0;
   color: #b9d4c9;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .network-incident-progress strong {
@@ -22094,7 +22094,7 @@ textarea:focus-visible {
   border: 1px solid #30463d;
   background: #17231d;
   color: #d7f5e2;
-  font: 650 9px/1.6 var(--mono);
+  font: 650 11px/1.6 var(--mono);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -22116,7 +22116,7 @@ textarea:focus-visible {
   padding: 13px;
   border: 1px solid var(--line-strong);
   background: color-mix(in srgb, var(--paper-raised) 86%, transparent);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.65;
   overflow-wrap: anywhere;
 }
@@ -22183,7 +22183,7 @@ textarea:focus-visible {
 
   .network-topology-mobile article > span {
     color: #91ccb6;
-    font: 850 9px/1.4 var(--mono);
+    font: 850 11px/1.4 var(--mono);
     letter-spacing: .06em;
   }
 
@@ -22196,7 +22196,7 @@ textarea:focus-visible {
   .network-topology-mobile article > p {
     margin: 7px 0 0;
     color: #b9d4c9;
-    font: 700 10px/1.6 var(--mono);
+    font: 700 11px/1.6 var(--mono);
   }
 
   .network-topology-mobile-link {
@@ -22218,7 +22218,7 @@ textarea:focus-visible {
   }
 
   .network-topology-mobile-link > small {
-    font: 750 9px/1.55 var(--mono);
+    font: 750 11px/1.55 var(--mono);
     overflow-wrap: anywhere;
   }
 
@@ -22227,7 +22227,7 @@ textarea:focus-visible {
     padding: 11px;
     border: 1px dashed #5c756a;
     color: #d7f5e2;
-    font: 750 9px/1.6 var(--mono);
+    font: 750 11px/1.6 var(--mono);
     overflow-wrap: anywhere;
   }
 
@@ -22417,7 +22417,7 @@ textarea:focus-visible {
 .attention-causal-ledger span,
 .attention-transfer-task > strong {
   color: var(--annotation);
-  font: 850 10px/1.4 var(--mono);
+  font: 850 11px/1.4 var(--mono);
   letter-spacing: .07em;
 }
 
@@ -22461,7 +22461,7 @@ textarea:focus-visible {
 
 .attention-ledger-example > strong {
   color: var(--info-fg);
-  font: 850 10px/1.4 var(--mono);
+  font: 850 11px/1.4 var(--mono);
   letter-spacing: .07em;
 }
 
@@ -22537,7 +22537,7 @@ textarea:focus-visible {
 
 .attention-shape-ladder article > span {
   color: var(--annotation);
-  font: 850 9px var(--mono);
+  font: 850 11px var(--mono);
   letter-spacing: .08em;
 }
 
@@ -22548,7 +22548,7 @@ textarea:focus-visible {
 .attention-shape-ladder article > p {
   margin: 0;
   color: var(--muted);
-  font: 750 10px var(--mono);
+  font: 750 11px var(--mono);
 }
 
 .attention-shape-ladder > span[aria-hidden],
@@ -22613,7 +22613,7 @@ textarea:focus-visible {
   border: 1px solid var(--line-strong);
   background: var(--paper-raised);
   color: var(--muted);
-  font: 750 10px/1.5 var(--mono);
+  font: 750 11px/1.5 var(--mono);
   overflow-wrap: anywhere;
 }
 
@@ -22688,7 +22688,7 @@ textarea:focus-visible {
 
 .attention-preset-bar button span {
   color: var(--muted);
-  font: 750 9px/1.4 var(--mono);
+  font: 750 11px/1.4 var(--mono);
 }
 
 .attention-preset-bar button[aria-pressed="true"] {
@@ -22746,14 +22746,14 @@ textarea:focus-visible {
 .attention-counterfactual label > span,
 .attention-debug-card label > span {
   color: var(--muted);
-  font: 750 9px/1.45 var(--mono);
+  font: 750 11px/1.45 var(--mono);
   letter-spacing: .04em;
 }
 
 .attention-query-controls small {
   grid-column: 1 / -1;
   color: var(--muted);
-  font: 700 9px/1.55 var(--mono);
+  font: 700 11px/1.55 var(--mono);
 }
 
 .attention-query-input,
@@ -22852,7 +22852,7 @@ textarea:focus-visible {
 
 .attention-query-vector span {
   color: var(--annotation);
-  font: 850 9px var(--mono);
+  font: 850 11px var(--mono);
   letter-spacing: .06em;
 }
 
@@ -22929,7 +22929,7 @@ textarea:focus-visible {
 .attention-slot-inspect > span,
 .attention-slot-inspect > small {
   color: var(--muted);
-  font: 750 9px/1.4 var(--mono);
+  font: 750 11px/1.4 var(--mono);
 }
 
 .attention-slot-inspect > strong {
@@ -22967,7 +22967,7 @@ textarea:focus-visible {
 
 .attention-counterfactual > div > span {
   color: var(--info-fg);
-  font: 850 9px var(--mono);
+  font: 850 11px var(--mono);
   letter-spacing: .07em;
 }
 
@@ -23005,7 +23005,7 @@ textarea:focus-visible {
 .attention-evidence > strong {
   flex-basis: 100%;
   color: var(--muted);
-  font: 850 9px var(--mono);
+  font: 850 11px var(--mono);
   letter-spacing: .06em;
 }
 
@@ -23017,7 +23017,7 @@ textarea:focus-visible {
   border: 1px solid var(--line-strong);
   background: var(--paper-raised);
   color: var(--muted);
-  font: 750 10px/1.45 var(--mono);
+  font: 750 11px/1.45 var(--mono);
   overflow-wrap: anywhere;
 }
 
@@ -23078,7 +23078,7 @@ textarea:focus-visible {
 
 .attention-debug-progress span {
   color: #bfd8cd;
-  font: 750 10px/1.55 var(--mono);
+  font: 750 11px/1.55 var(--mono);
 }
 
 .attention-debug-progress strong {
@@ -23136,7 +23136,7 @@ textarea:focus-visible {
 }
 
 .attention-debug-feedback strong {
-  font: 850 10px/1.45 var(--mono);
+  font: 850 11px/1.45 var(--mono);
   letter-spacing: .04em;
 }
 
@@ -23323,7 +23323,7 @@ textarea:focus-visible {
     min-width: 0;
     padding-right: 3px;
     padding-left: 3px;
-    font-size: 9px;
+    font-size: 11px;
   }
 
   .attention-routing-lab .attention-contribution-stage .array-diagram td > button {
@@ -23464,7 +23464,7 @@ textarea:focus-visible {
 .tiny-system-transfer-task > strong {
   color: var(--olive, #56624b);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -23631,7 +23631,7 @@ textarea:focus-visible {
 .tiny-system-inspection-panel > span {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: .06em;
   text-transform: uppercase;
@@ -23807,7 +23807,7 @@ textarea:focus-visible {
   margin-bottom: 7px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .tiny-system-inspection-panel dd {
@@ -24995,5 +24995,27 @@ html:lang(ko) {
 
   .lesson-hero > .lesson-first-action {
     margin-top: 28px;
+  }
+}
+
+/* Phones: the floating feedback button slides away while scrolling down so it never covers lesson controls. */
+@media (max-width: 760px) {
+  .content-feedback {
+    transition: transform 180ms ease, opacity 180ms ease;
+  }
+
+  .content-feedback.is-tucked:not(:focus-within) {
+    transform: translateY(calc(100% + 32px));
+    opacity: 0;
+  }
+
+  .content-feedback.is-tucked:not(:focus-within) > * {
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .content-feedback {
+    transition: none;
   }
 }

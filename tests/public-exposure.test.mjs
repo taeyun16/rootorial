@@ -164,3 +164,45 @@ test("the chapter opens with the site header and its title before any study guid
   }
   assert.deepEqual(failures, []);
 });
+
+test("authoring vocabulary does not reach public readers", async () => {
+  // Review finding: practice decks told readers to fill "learner-owned controls" and named the
+  // surrounding code "support code" — words from the authoring spec, not from the lesson.
+  const forbidden = /learner-owned|learner 영역|learner가 소유|support code|지원 코드는 고정/i;
+  const failures = [];
+  for (const entry of pages) {
+    const markup = visibleMarkup((await page(entry)).html).replace(/<[^>]+>/g, " ");
+    const found = markup.match(forbidden);
+    if (found) {
+      const at = markup.indexOf(found[0]);
+      failures.push(`${entry.path}: "${markup.slice(Math.max(0, at - 40), at + 40).replace(/\s+/g, " ").trim()}"`);
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("no stylesheet sets text smaller than 11px", async () => {
+  // Review finding: 400+ declarations drew labels at 8–10px, unreadable on a phone.
+  const { readdir, readFile } = await import("node:fs/promises");
+  const { join } = await import("node:path");
+  const files = [];
+  const walk = async (dir) => {
+    for (const item of await readdir(dir, { withFileTypes: true })) {
+      const path = join(dir, item.name);
+      if (item.isDirectory()) await walk(path);
+      else if (item.name.endsWith(".css")) files.push(path);
+    }
+  };
+  await walk("src");
+  const failures = [];
+  for (const file of files) {
+    const css = await readFile(file, "utf8");
+    for (const match of css.matchAll(/font(?:-size)?\s*:[^;}]*?\b(\d+(?:\.\d+)?)px/g)) {
+      // `font:` shorthand lists size before the optional /line-height; the first px value is the size.
+      // An SVG drawn in its own user units (a 0–3 viewBox) sizes text in those units, not screen pixels.
+      if (file.endsWith("vector-plane-fallback.css")) continue;
+      if (Number(match[1]) < 11) failures.push(`${file}: ${match[0].trim()}`);
+    }
+  }
+  assert.deepEqual(failures, []);
+});

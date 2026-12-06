@@ -76,6 +76,21 @@ function ContentFeedbackCore({
   const toggleRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
+  // On phones the floating button gets out of the way while the reader scrolls down into the
+  // lesson and comes back when they scroll up or stop near the top. It never hides while open or focused.
+  const [tucked, setTucked] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 12) return;
+      setTucked(y > last && y > 240);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     requestAnimationFrame(() => closeRef.current?.focus());
@@ -152,7 +167,7 @@ function ContentFeedbackCore({
   }
 
   return (
-    <aside className={`content-feedback${open ? " is-open" : ""}`}>
+    <aside className={`content-feedback${open ? " is-open" : ""}${tucked && !open ? " is-tucked" : ""}`}>
       {open ? (
         <section
           className="content-feedback-panel"
