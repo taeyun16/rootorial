@@ -18,6 +18,8 @@ import { LinuxProcessIncidentLab } from "./LinuxProcessIncidentLab";
 import { LinuxProcessLifecycleLab } from "./LinuxProcessLifecycleLab";
 import { LinuxProcessesConceptCheck } from "./LinuxProcessesConceptCheck";
 import { PreviousChapterLink } from "../ChapterSequenceNavigation";
+import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
@@ -96,7 +98,7 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
               FORK → EXEC → EXIT → WAIT · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">03</div>
-            <h1>{chapter.title}</h1>
+            <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">
               {isKo ? (
                 <>프롬프트에서 실행한 명령은 파일 이름으로 끝나지 않습니다. 셸이 만든 <em>프로세스</em>가 PID와 연결을 물려받고, signal에 반응하고, 부모가 종료 정보를 거둘 때까지 상태를 바꿉니다.</>
@@ -116,6 +118,7 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
               </ul>
             </div>
           </header>
+          <ChapterCompassSlot />
 
           <section className="article-section" id="tree">
             <div className="margin-label">01 — TRACE THE TREE</div>

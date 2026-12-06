@@ -18,6 +18,8 @@ import { RootorialMark } from "../RootorialMark";
 import { NamespacePlatformConceptCheck } from "./NamespacePlatformConceptCheck";
 import { NamespacePlatformIncidentLab } from "./NamespacePlatformIncidentLab";
 import { NamespacePlatformLab, type NamespacePlatformLabCompletion } from "./NamespacePlatformLab";
+import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
@@ -96,7 +98,7 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
           <header className="lesson-hero infrastructure-lesson-hero namespace-platform-lesson-hero">
             <p className="eyebrow">REQUIREMENTS → BOUNDARIES → PATHS → FAILURE → EVIDENCE · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">08</div>
-            <h1>{chapter.title}</h1>
+            <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">{t(
               "마지막 장은 앞의 lab을 복사해 붙이지 않습니다. client·edge·app·data namespace를 하나의 플랫폼으로 조립하고, 각 요구사항을 어느 evaluator와 evidence receipt가 입증하는지 연결합니다. 정상 요청만 성공하는 그림이 아니라 private egress, zone A 상실과 900 rps peak까지 실행 가능한 architecture contract를 만듭니다.",
               "The final chapter does not copy the earlier labs. It assembles client, edge, app, and data namespaces into one platform, then connects each requirement to the evaluator and evidence receipt that proves it. The result is an executable architecture contract covering private egress, loss of Zone A, and a 900-rps peak—not merely a diagram where the happy path works.",
@@ -110,6 +112,7 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
               <li>{t("stale·tampered evidence를 거부하고 현재 canonical evaluator를 재실행할 수 있다.", "Reject stale or tampered evidence and re-run current canonical evaluators.")}</li>
             </ul></div>
           </header>
+          <ChapterCompassSlot />
 
           <section className="article-section" id="requirements">
             <div className="margin-label">01 — REQUIREMENTS AS EXECUTABLE CONTRACTS</div>

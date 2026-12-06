@@ -27,6 +27,7 @@ import { MiniTransformerDebuggerLab } from "./MiniTransformerDebuggerLab";
 import { MiniTransformerLab } from "./MiniTransformerLab";
 import { MiniTransformerPracticeDeck } from "./MiniTransformerPracticeDeck";
 import { PreviousChapterLink } from "../ChapterSequenceNavigation";
+import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
@@ -95,7 +96,7 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
           <header className="lesson-hero mini-transformer-lesson-hero">
             <p className="eyebrow">TOKENIZE → SHIFT → BLOCK → FINAL LN → LOGITS → LOSS / DECODE · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">10</div>
-            <h1>{chapter.title}</h1>
+            <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">{t(
               "앞의 아홉 장을 작은 decoder-only next-token 모델 하나로 닫습니다. 브라우저 안의 결정적 TypeScript fixture를 사용해 token ID부터 loss와 생성 loop까지 실제 숫자로 실행하며, 학습된 대형 모델이나 WebGPU backend가 있다고 가장하지 않습니다.",
               "Close the previous nine chapters by assembling one tiny decoder-only next-token model. A deterministic in-browser TypeScript fixture executes real numbers from token IDs through loss and the generation loop, without pretending that a trained large model or WebGPU backend exists.",

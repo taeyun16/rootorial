@@ -28,6 +28,7 @@ import { AttentionConceptCheck } from "./AttentionConceptCheck";
 import { AttentionDebuggerLab } from "./AttentionDebuggerLab";
 import { AttentionPracticeDeck } from "./AttentionPracticeDeck";
 import { PreviousChapterLink } from "../ChapterSequenceNavigation";
+import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
@@ -117,7 +118,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
               QUERY → KEY SCORES → KEY-AXIS SOFTMAX → WEIGHTED VALUES · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">07</div>
-            <h1>{chapter.title}</h1>
+            <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">
               {isKo ? (
                 <>RNN이 source 전체를 마지막 state 하나에 눌러 담는 대신, decoder의 <em>현재 질문</em>이 필요한 source row를 직접 비교합니다. Query·Key·Value를 분리하고 score에서 context까지 숫자로 라우팅하세요.</>

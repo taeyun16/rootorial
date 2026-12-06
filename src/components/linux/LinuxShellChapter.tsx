@@ -10,12 +10,13 @@ import { AuthControls } from "../AuthControls";
 import { ChapterToc } from "../ChapterToc";
 import { CitationSection } from "../CitationSection";
 import { CompleteChapter } from "../CompleteChapter";
-import { CurriculumChapterCompass } from "../CurriculumChapterCompass";
 import { LanguageSwitcher } from "../LanguageSwitcher";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
 import { LinuxConceptCheck } from "./LinuxConceptCheck";
 import { LinuxShellWorkspace } from "./LinuxShellWorkspace";
+import { ChapterCompassSlot, ChapterStartSlot } from "../CurriculumChapterCompass";
+import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
@@ -90,11 +91,6 @@ export function LinuxShellChapter({ learnerCount = 0 }: { learnerCount?: number 
         </div>
       </header>
 
-      <CurriculumChapterCompass
-        curriculumSlug={LINUX_CURRICULUM_SLUG}
-        chapterSlug="shell-and-filesystem"
-      />
-
       <div className="article-layout">
         <ChapterToc items={[...tocItems[locale]]} />
 
@@ -104,7 +100,8 @@ export function LinuxShellChapter({ learnerCount = 0 }: { learnerCount?: number 
               SYSTEMS FOUNDATION · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">01</div>
-            <h1>{chapter.title}</h1>
+            <h1><BreakableTitle text={chapter.title} /></h1>
+            <ChapterStartSlot />
             <p className="lesson-deck">
               {isKo ? (
                 <>Linux에서 파일을 다루는 첫 단계는 명령을 많이 외우는 일이 아닙니다. <em>내가 누구인지</em>, <em>지금 어디에 있는지</em>, 그리고 입력한 경로가 <em>어디에서 시작하는지</em> 읽는 일입니다.</>
@@ -123,6 +120,7 @@ export function LinuxShellChapter({ learnerCount = 0 }: { learnerCount?: number 
               </ul>
             </div>
           </header>
+          <ChapterCompassSlot />
 
           <section className="article-section" id="mental-model">
             <div className="margin-label">01 — SHELL</div>

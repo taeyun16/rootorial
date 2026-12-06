@@ -18,6 +18,8 @@ import { RootorialMark } from "../RootorialMark";
 import { NetworkObservabilityCapacityConceptCheck } from "./NetworkObservabilityCapacityConceptCheck";
 import { NetworkObservabilityCapacityIncidentLab } from "./NetworkObservabilityCapacityIncidentLab";
 import { NetworkObservabilityCapacityLab } from "./NetworkObservabilityCapacityLab";
+import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
@@ -98,7 +100,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
           <header className="lesson-hero infrastructure-lesson-hero network-observability-lesson-hero">
             <p className="eyebrow">PACKET PATH → SCOPED EVIDENCE → RESOURCE RATIO → CAPACITY HEADROOM · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">07</div>
-            <h1>{chapter.title}</h1>
+            <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">{t(
               "앞의 장들에서 namespace 서비스 경계, 연결, egress, policy, discovery와 failure domain을 설계했습니다. 이제 장애 증상을 한 packet path의 동일한 flow·시간 window에 정렬하고, bandwidth·queue·connection limit 중 어느 resource가 먼저 capacity headroom을 소진하는지 수치로 판정합니다.",
               "The earlier chapters designed namespace service boundaries, connectivity, egress, policy, discovery, and failure domains. Now align symptoms to one packet path, flow, and time window, then calculate which of bandwidth, queue, or connection limits exhausts capacity headroom first.",
@@ -115,6 +117,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
               </ul>
             </div>
           </header>
+          <ChapterCompassSlot />
 
           <section className="article-section" id="coordinate">
             <div className="margin-label">01 — PACKET PATH AS COORDINATES</div>

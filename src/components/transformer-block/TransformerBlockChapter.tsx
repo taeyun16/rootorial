@@ -29,6 +29,7 @@ import { TransformerBlockDebuggerLab } from "./TransformerBlockDebuggerLab";
 import { TransformerBlockLab } from "./TransformerBlockLab";
 import { TransformerBlockPracticeDeck } from "./TransformerBlockPracticeDeck";
 import { PreviousChapterLink } from "../ChapterSequenceNavigation";
+import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
@@ -99,7 +100,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
           <header className="lesson-hero transformer-block-lesson-hero">
             <p className="eyebrow">EMBEDDING + POSITION → LN → MHA → ADD → LN → FFN → ADD · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">09</div>
-            <h1>{chapter.title}</h1>
+            <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">{t(
               "직전 장의 causal multi-head routing을 완성된 decoder block으로 조립합니다. 이 장은 한 가지 명시적인 pre-LayerNorm 구조를 사용해 위치·정규화 branch·skip path·row-wise FFN을 숫자와 shape로 끝까지 추적합니다.",
               "Assemble the prior chapter's causal multi-head routing into a complete decoder block. This chapter uses one explicit pre-LayerNorm architecture and traces position, normalized branches, skip paths, and the row-wise FFN through numbers and shapes.",

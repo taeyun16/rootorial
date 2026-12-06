@@ -148,3 +148,19 @@ test("no page shows a literal HTML entity", async () => {
   }
   assert.deepEqual(failures, []);
 });
+
+test("the chapter opens with the site header and its title before any study guide", async () => {
+  // Review finding: on Linux, networking and infrastructure chapters the "study order" compass was drawn
+  // above the site header and the chapter title, pushing the title below the first screen.
+  const failures = [];
+  for (const entry of pages) {
+    const markup = visibleMarkup((await page(entry)).html);
+    const topbar = markup.indexOf('class="chapter-topbar"');
+    const title = markup.search(/<h1[\s>]/);
+    const compass = markup.indexOf('class="curriculum-chapter-compass"');
+    if (topbar < 0 || title < 0) failures.push(`${entry.path}: missing site header or title`);
+    else if (!(topbar < title)) failures.push(`${entry.path}: title before site header`);
+    else if (compass >= 0 && compass < title) failures.push(`${entry.path}: compass before title`);
+  }
+  assert.deepEqual(failures, []);
+});

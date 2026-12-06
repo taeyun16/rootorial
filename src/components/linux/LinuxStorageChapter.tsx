@@ -18,6 +18,8 @@ import { LinuxStorageConceptCheck } from "./LinuxStorageConceptCheck";
 import { LinuxStorageIncidentLab } from "./LinuxStorageIncidentLab";
 import { LinuxStoragePathLab } from "./LinuxStoragePathLab";
 import { PreviousChapterLink } from "../ChapterSequenceNavigation";
+import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
@@ -88,7 +90,7 @@ export function LinuxStorageChapter({ learnerCount = 0 }: { learnerCount?: numbe
           <header className="lesson-hero linux-lesson-hero linux-storage-hero">
             <p className="eyebrow">PATH → MOUNT → DENTRY → INODE → BLOCK · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">06</div>
-            <h1>{chapter.title}</h1>
+            <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">
               {isKo ? (
                 <>지난 장의 file-backed 주소는 <em>파일 offset</em>에서 끝났습니다. 이제 pathname을 mount table과 directory entry로 해석하고, inode의 extent를 따라 page cache와 block device까지 내려갑니다.</>
@@ -108,6 +110,7 @@ export function LinuxStorageChapter({ learnerCount = 0 }: { learnerCount?: numbe
               </ul>
             </div>
           </header>
+          <ChapterCompassSlot />
 
           <section className="article-section" id="namespace">
             <div className="margin-label">01 — NAMESPACE → INODE</div>

@@ -1,3 +1,4 @@
+import { useChapterLocation } from "./ChapterSequenceNavigation";
 import { ChapterStartLink } from "./ChapterStartLink";
 import { useId } from "react";
 import { LearningLabGlossary } from "./LearningLabGlossary";
@@ -29,6 +30,19 @@ const interactionCopy = {
   },
 } as const;
 
+/** Chapter-specific first steps, and the element the "start" action jumps to, for chapters that have one. */
+function chapterDomainStart(chapterSlug: string) {
+  const domainActions = chapterSlug === "shell-and-filesystem"
+    ? { ko: ["pwd를 입력하고 Enter를 누르세요", "출력 경로를 확인하고 다음 명령을 입력하세요", "만든 파일의 경로와 내용을 확인하세요"], en: ["Type pwd and press Enter", "Read the path, then enter the next command", "Verify the created file's path and contents"] }
+    : chapterSlug === "interfaces-addresses-and-loopback"
+      ? { ko: ["packet 경로를 먼저 예측하세요", "ip addr·ip route로 상태를 확인하세요", "상태 하나를 고치고 경로를 다시 실행하세요"], en: ["Predict the packet path", "Inspect state with ip addr and ip route", "Repair one state and run the path again"] }
+      : chapterSlug === "network-namespaces-and-boundaries"
+        ? { ko: ["process·listener·probe를 namespace에 배치하세요", "namespace별 lo와 socket 상태를 확인하세요", "같은 namespace와 격리된 경로를 비교하세요"], en: ["Place process, listener, and probe in namespaces", "Inspect each namespace's lo and socket state", "Compare local and isolated paths"] }
+        : null;
+  const firstTarget = chapterSlug === "shell-and-filesystem" ? "#practice" : chapterSlug === "interfaces-addresses-and-loopback" ? "#required-figure" : chapterSlug === "network-namespaces-and-boundaries" ? "#namespace-topology-lab" : null;
+  return { domainActions, firstTarget };
+}
+
 export function CurriculumChapterCompass({
   curriculumSlug,
   chapterSlug,
@@ -47,15 +61,8 @@ export function CurriculumChapterCompass({
   const t = (ko: string, en: string) => isKo ? ko : en;
   const evidenceTerms = contract.linkedEvidence.split(" · ");
   const focusTerms = [...new Set([...chapter.concepts, ...evidenceTerms])].slice(0, 5);
-  const domainActions = chapterSlug === "shell-and-filesystem"
-    ? { ko: ["pwd를 입력하고 Enter를 누르세요", "출력 경로를 확인하고 다음 명령을 입력하세요", "만든 파일의 경로와 내용을 확인하세요"], en: ["Type pwd and press Enter", "Read the path, then enter the next command", "Verify the created file's path and contents"] }
-    : chapterSlug === "interfaces-addresses-and-loopback"
-      ? { ko: ["packet 경로를 먼저 예측하세요", "ip addr·ip route로 상태를 확인하세요", "상태 하나를 고치고 경로를 다시 실행하세요"], en: ["Predict the packet path", "Inspect state with ip addr and ip route", "Repair one state and run the path again"] }
-      : chapterSlug === "network-namespaces-and-boundaries"
-        ? { ko: ["process·listener·probe를 namespace에 배치하세요", "namespace별 lo와 socket 상태를 확인하세요", "같은 namespace와 격리된 경로를 비교하세요"], en: ["Place process, listener, and probe in namespaces", "Inspect each namespace's lo and socket state", "Compare local and isolated paths"] }
-        : null;
+  const { domainActions } = chapterDomainStart(chapterSlug);
   const actions = domainActions?.[locale] ?? interactionCopy[contract.interaction][locale];
-  const firstTarget = chapterSlug === "shell-and-filesystem" ? "#practice" : chapterSlug === "interfaces-addresses-and-loopback" ? "#required-figure" : chapterSlug === "network-namespaces-and-boundaries" ? "#namespace-topology-lab" : null;
 
   function openClarificationFeedback() {
     requestContentFeedback({
@@ -76,7 +83,6 @@ export function CurriculumChapterCompass({
         <span>{t("핵심 경로만 완료 · 도움 요청은 진도에 포함되지 않습니다", "Complete the core path · asking for help never affects progress")}</span>
       </header>
 
-      {firstTarget && <ChapterStartLink href={firstTarget}>{t("지금 시작 · ", "Start · ")}{actions[0]}</ChapterStartLink>}
       <div className="curriculum-chapter-compass-body">
         <ol aria-label={t("완료에 필요한 핵심 행동", "Core actions for completion")}>
           {actions.map((action, index) => (
@@ -103,5 +109,35 @@ export function CurriculumChapterCompass({
       </div>
       <LearningLabGlossary />
     </section>
+  );
+}
+
+const compassCurricula = new Set(["linux-systems", "linux-networking", "infrastructure-design"]);
+
+/**
+ * Where a chapter shows its study-order compass: directly after the chapter's hero,
+ * so the site header and the chapter title always come first.
+ * The chapter being rendered comes from the navigation provider; chapters pass nothing.
+ */
+export function ChapterCompassSlot() {
+  const location = useChapterLocation();
+  if (!location || !compassCurricula.has(location.curriculumSlug)) return null;
+  return <CurriculumChapterCompass curriculumSlug={location.curriculumSlug} chapterSlug={location.chapterSlug} />;
+}
+
+/**
+ * The chapter's first action, shown in the hero right under the title so it is on the first screen.
+ * Renders only for chapters that define a start target.
+ */
+export function ChapterStartSlot() {
+  const { locale } = useLocale();
+  const location = useChapterLocation();
+  if (!location || !compassCurricula.has(location.curriculumSlug)) return null;
+  const { domainActions, firstTarget } = chapterDomainStart(location.chapterSlug);
+  if (!firstTarget || !domainActions) return null;
+  return (
+    <ChapterStartLink href={firstTarget}>
+      {locale === "ko" ? "지금 시작 · " : "Start · "}{domainActions[locale][0]}
+    </ChapterStartLink>
   );
 }

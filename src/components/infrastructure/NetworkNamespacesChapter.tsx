@@ -19,6 +19,8 @@ import { NetworkNamespaceOwnershipStory } from "./NetworkNamespaceOwnershipStory
 import { NetworkNamespaceTopologyLab } from "./NetworkNamespaceTopologyLab";
 import { NetworkNamespacesConceptCheck } from "./NetworkNamespacesConceptCheck";
 import { PreviousChapterLink } from "../ChapterSequenceNavigation";
+import { ChapterCompassSlot, ChapterStartSlot } from "../CurriculumChapterCompass";
+import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
@@ -98,7 +100,8 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
               PROCESS → NETNS → INTERFACES / ROUTES / NEIGHBORS / SOCKETS · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">01</div>
-            <h1>{chapter.title}</h1>
+            <h1><BreakableTitle text={chapter.title} /></h1>
+            <ChapterStartSlot />
             <p className="lesson-deck">
               {t(
                 "Linux networking 장에서 하나의 process가 packet을 socket과 route로 보냈습니다. 이제 같은 kernel 안에 여러 network view를 만들고, process·interface·socket이 어느 view에 속하는지 추적해 격리 경계를 설계합니다.",
@@ -132,6 +135,7 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
               </ul>
             </div>
           </header>
+          <ChapterCompassSlot />
 
           <section className="article-section" id="network-view">
             <div className="margin-label">01 — ONE KERNEL, SEPARATE NETWORK VIEWS</div>

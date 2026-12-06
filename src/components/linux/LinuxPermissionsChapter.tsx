@@ -18,6 +18,8 @@ import { LinuxPermissionIncidentLab } from "./LinuxPermissionIncidentLab";
 import { LinuxPermissionPolicyLab } from "./LinuxPermissionPolicyLab";
 import { LinuxPermissionsConceptCheck } from "./LinuxPermissionsConceptCheck";
 import { PreviousChapterLink } from "../ChapterSequenceNavigation";
+import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
@@ -98,7 +100,7 @@ export function LinuxPermissionsChapter({ learnerCount = 0 }: { learnerCount?: n
               SUBJECT → CLASS → BITS → PATH · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">04</div>
-            <h1>{chapter.title}</h1>
+            <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">
               {isKo ? (
                 <>지난 장의 프로세스에 <em>자격 증명</em>을 붙이면 “누가 요청했는가”가 생깁니다. Linux는 그 주체와 경로의 owner·group·rwx를 차례로 비교해 첫 번째 거부 지점을 찾고, 필요한 동작만 허용합니다.</>
@@ -118,6 +120,7 @@ export function LinuxPermissionsChapter({ learnerCount = 0 }: { learnerCount?: n
               </ul>
             </div>
           </header>
+          <ChapterCompassSlot />
 
           <section className="article-section" id="credentials">
             <div className="margin-label">01 — PROCESS CREDENTIALS</div>

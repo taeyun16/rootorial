@@ -18,6 +18,8 @@ import { LinuxMemoryConceptCheck } from "./LinuxMemoryConceptCheck";
 import { LinuxMemoryDebuggerLab } from "./LinuxMemoryDebuggerLab";
 import { LinuxVirtualMemoryLab } from "./LinuxVirtualMemoryLab";
 import { PreviousChapterLink } from "../ChapterSequenceNavigation";
+import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
@@ -91,7 +93,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
           <header className="lesson-hero linux-lesson-hero linux-memory-hero">
             <p className="eyebrow">VA → VPN + OFFSET → PTE → FRAME · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">05</div>
-            <h1>{chapter.title}</h1>
+            <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">
               {isKo ? (
                 <>지난 장의 PID와 credentials는 <em>누가 접근하는가</em>를 정했습니다. 이제 같은 주소 숫자도 어느 프로세스가 요청했는지에 따라 다른 page table을 지나며, 커널은 그 mapping으로 격리와 의도적인 공유를 함께 만듭니다.</>
@@ -111,6 +113,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
               </ul>
             </div>
           </header>
+          <ChapterCompassSlot />
 
           <section className="article-section" id="address-space">
             <div className="margin-label">01 — PER-PROCESS ADDRESS SPACE</div>

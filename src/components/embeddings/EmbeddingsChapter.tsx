@@ -36,6 +36,7 @@ import { EmbeddingLookupLab } from "./EmbeddingLookupLab";
 import { EmbeddingsConceptCheck } from "./EmbeddingsConceptCheck";
 import { EmbeddingsPracticeDeck } from "./EmbeddingsPracticeDeck";
 import { PreviousChapterLink } from "../ChapterSequenceNavigation";
+import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
@@ -125,7 +126,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
               TEXT → PIECES → IDS → LOOKUP → COSINE → POOL · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">05</div>
-            <h1>{chapter.title}</h1>
+            <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">
               {isKo ? (
                 <>문자열을 바로 계산하지 않습니다. tokenizer가 만든 <em>row 주소</em>로 table을 읽고, 반복 row의 gradient와 vector geometry를 추적한 뒤 평균이 순서를 잃는 지점까지 확인합니다.</>

@@ -28,6 +28,7 @@ import { SelfAttentionDebuggerLab } from "./SelfAttentionDebuggerLab";
 import { SelfAttentionLab } from "./SelfAttentionLab";
 import { SelfAttentionPracticeDeck } from "./SelfAttentionPracticeDeck";
 import { PreviousChapterLink } from "../ChapterSequenceNavigation";
+import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
@@ -115,7 +116,7 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
               X → Q/K/V → SCALED SCORES → MASK → HEAD CONTEXTS → CONCAT · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">08</div>
-            <h1>{chapter.title}</h1>
+            <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">
               {t(
                 "한 query가 바깥 memory를 읽던 Attention을, 같은 token sequence의 모든 row가 서로를 읽는 계산으로 확장합니다. 투영·scaling·mask·head 축을 한 번에 숨기지 말고 경계마다 실행해 확인하세요.",

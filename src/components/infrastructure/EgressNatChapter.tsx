@@ -14,6 +14,8 @@ import { EgressNatConceptCheck } from "./EgressNatConceptCheck";
 import { NatConntrackIncidentLab } from "./NatConntrackIncidentLab";
 import { NatConntrackLab } from "./NatConntrackLab";
 import "./egress-nat.css";
+import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
@@ -70,11 +72,12 @@ export function EgressNatChapter({ learnerCount = 0 }: { learnerCount?: number }
         <article className="lesson-article">
           <header className="lesson-hero infrastructure-lesson-hero egress-nat-lesson-hero">
             <p className="eyebrow">ROUTE → POSTROUTING → SOURCE TRANSLATION → CONNTRACK REPLY · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
-            <div className="lesson-number">03</div><h1>{chapter.title}</h1>
+            <div className="lesson-number">03</div><h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">{t("앞 장에서 완성한 왕복 route 위에 source translation을 한 겹 추가합니다. packet의 original·translated·reply·restored tuple을 직접 실행해 NAT가 route를 대신하지 않으며 reply도 같은 stateful 경계를 지나야 함을 증명합니다.", "Add one source-translation layer to the round-trip route from the prior chapter. Execute the original, translated, reply, and restored tuples to prove that NAT does not replace routing and that replies must cross the same stateful boundary.")}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives"><span>{t("학습 목표", "LEARNING OBJECTIVES")}</span><ul><li>{t("route lookup, forwarding과 source NAT의 실행 순서를 구분한다.", "Separate route lookup, forwarding, and source-NAT execution order.")}</li><li>{t("고정 egress에는 SNAT, 동적 address에는 MASQUERADE를 선택한다.", "Choose SNAT for fixed egress and masquerade for dynamic addresses.")}</li><li>{t("conntrack original·reply tuple로 reverse translation을 설명한다.", "Explain reverse translation through conntrack original and reply tuples.")}</li><li>{t("asymmetric return과 stale address 사건을 최초 실패 경계에서 진단한다.", "Diagnose asymmetric return and stale-address incidents at the first failed boundary.")}</li></ul></div>
           </header>
+          <ChapterCompassSlot />
 
           <section className="article-section" id="route-before-nat"><div className="margin-label">01 — ROUTE BEFORE TRANSLATION</div><h2>{t("NAT는 missing route나 disabled forwarding을 수리하지 않습니다", "NAT does not repair a missing route or disabled forwarding")}</h2><p>{t("kernel은 destination route로 output interface를 먼저 선택합니다. transit packet이라면 router namespace의 IP forwarding도 켜져 있어야 합니다. 그 뒤 postrouting source-NAT rule이 선택된 egress에서 source identity만 바꿉니다. route·forwarding·translation은 서로 대체할 수 없는 세 contract입니다.", "The kernel first selects an output interface from the destination route. A transit packet also requires IP forwarding in the router namespace. Only then does a postrouting source-NAT rule change the source identity on the selected egress. Routing, forwarding, and translation are three separate contracts.")}</p><div className="nat-contract-strip"><span>1 · ROUTE LOOKUP</span><span>2 · IP FORWARD</span><span>3 · POSTROUTING NAT</span></div></section>
 

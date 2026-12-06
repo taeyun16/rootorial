@@ -16,6 +16,8 @@ import { AdvancedNetworkIncidentLab } from "./AdvancedNetworkIncidentLab";
 import { AdvancedNetworkJourneyFigure } from "./AdvancedNetworkJourneyFigure";
 import { LinuxNetworkingHandoff } from "./LinuxNetworkingHandoff";
 import "./advanced-networking-chapter.css";
+import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { BreakableTitle } from "../BreakableTitle";
 
 export function AdvancedLinuxNetworkingChapter({ slug, learnerCount = 0, continuationAvailable = false }: { slug: AdvancedLinuxNetworkingSlug; learnerCount?: number; continuationAvailable?: boolean }) {
   const { locale } = useLocale();
@@ -63,7 +65,8 @@ export function AdvancedLinuxNetworkingChapter({ slug, learnerCount = 0, continu
       <div className="chapter-header-actions"><span className="chapter-runtime-status"><span className="status-dot" aria-hidden="true" /> {chapter.runtime}</span><div className="chapter-progress-label"><span>CHAPTER {String(config.number).padStart(2, "0")}</span><div className="mini-progress"><span style={{ width: `${config.number * 100 / chapters.length}%` }} /></div><span>{config.number} / {chapters.length}</span></div><LanguageSwitcher compact /><AuthControls compact /></div>
     </header>
     <div className="article-layout"><ChapterToc items={toc} /><article className="lesson-article">
-      <header className="lesson-hero linux-lesson-hero linux-network-foundations-hero advanced-networking-hero"><p className="eyebrow">{config.eyebrow} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p><div className="lesson-number">{String(config.number).padStart(2, "0")}</div><h1>{chapter.title}</h1><p className="lesson-deck">{config.deck[locale]}</p><PublicLearningProof count={learnerCount} locale={locale} scope="chapter" /><div className="lesson-objectives"><span>{text("학습 목표", "LEARNING OBJECTIVES")}</span><ul>{config.objectives.map((objective) => <li key={objective.en}>{objective[locale]}</li>)}</ul></div></header>
+      <header className="lesson-hero linux-lesson-hero linux-network-foundations-hero advanced-networking-hero"><p className="eyebrow">{config.eyebrow} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p><div className="lesson-number">{String(config.number).padStart(2, "0")}</div><h1><BreakableTitle text={chapter.title} /></h1><p className="lesson-deck">{config.deck[locale]}</p><PublicLearningProof count={learnerCount} locale={locale} scope="chapter" /><div className="lesson-objectives"><span>{text("학습 목표", "LEARNING OBJECTIVES")}</span><ul>{config.objectives.map((objective) => <li key={objective.en}>{objective[locale]}</li>)}</ul></div></header>
+          <ChapterCompassSlot />
 
       <section className="article-section" id="foundation"><div className="margin-label">01 — CORE MECHANISM</div><h2>{config.foundation.title[locale]}</h2><p>{config.foundation.body[locale]}</p></section>
       <section className="article-section" id="boundary"><div className="margin-label">02 — EVIDENCE BOUNDARY</div><h2>{config.boundary.title[locale]}</h2><p>{config.boundary.body[locale]}</p><div className="concept-callout misconception-callout"><span className="callout-mark">!</span><div><strong>{text("증거 범위를 넘지 마세요", "Stay inside the evidence boundary")}</strong><p>{config.boundary.warning[locale]}</p></div></div></section>
