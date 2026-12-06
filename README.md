@@ -118,11 +118,15 @@ npx wrangler secret put ROOTORIAL_ADMIN_USER_IDS
 
 현재 [`wrangler.jsonc`](./wrangler.jsonc)가 Workers 설정의 단일 원본입니다.
 
-빌드는 `npm run python:check`로 시작하므로 배포하는 머신에 고정 버전 Python
-자산(`public/python-runtime/`, Git 제외)이 준비되어 있어야 합니다. 새 clone에서는
-한 번만 공식 릴리스를 받아 준비합니다(약 389MB 다운로드, 결과물 약 27MB). 이후에는
-`work/pyodide/` 캐시로 네트워크 없이 다시 준비할 수 있습니다. CI는
-`.github/actions/python-assets`에서 같은 단계를 캐시와 함께 실행합니다.
+빌드는 `npm run python:ensure`로 시작합니다. 고정 버전 Python 자산(`public/python-runtime/`,
+Git 제외)이 준비되어 있으면 그대로 진행하고, 없으면 로컬에서는 안내와 함께 멈춥니다.
+새 clone에서는 한 번만 공식 릴리스를 받아 준비합니다(약 389MB 다운로드, 결과물 약 27MB,
+1분 내외). 이후에는 `work/pyodide/` 캐시로 네트워크 없이 다시 준비할 수 있습니다.
+
+- **Cloudflare Workers Builds**(`WORKERS_CI=1`): 자산이 없으면 빌드가 자동으로 받아 준비합니다.
+  Workers Builds 캐시는 `work/pyodide/`를 보존하지 않으므로 매 빌드 약 1분이 추가됩니다.
+- **GitHub Actions**: `.github/actions/python-assets`가 검증된 패키지 캐시로 미리 준비합니다.
+- 다른 환경에서 자동 다운로드가 필요하면 `ROOTORIAL_PYTHON_AUTO_DOWNLOAD=1`을 설정합니다.
 
 ```bash
 npm run python:prepare -- --download   # 새 clone에서 한 번
