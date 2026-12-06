@@ -5,6 +5,7 @@ import {
   type XorBackpropStep,
   xorBackpropFixture,
 } from "../../features/neural-networks/backpropagation";
+import { AttemptComparison } from "../AttemptComparison";
 import { useLocale } from "../../features/localization/localization";
 import { InteractiveLab } from "../interactive/InteractiveLab";
 import { DirectChoice } from "../interactive/DirectChoice";
@@ -59,6 +60,8 @@ export function NeuralNetworkBackpropLab({
   const [localDerivative, setLocalDerivative] = useState<LocalDerivative>("");
   const [step, setStep] = useState<XorBackpropStep | null>(null);
   const [outcome, setOutcome] = useState<LabOutcome>("idle");
+  const [lastAttempt, setLastAttempt] = useState<{ upstream: UpstreamFactor; local: LocalDerivative; result: string } | null>(null);
+  const [previousAttempt, setPreviousAttempt] = useState<typeof lastAttempt>(null);
   const [runtimeFailure, setRuntimeFailure] = useState<string | null>(null);
 
   const upstreamCorrect = upstreamFactor === "output-weight-transpose";
@@ -79,11 +82,15 @@ export function NeuralNetworkBackpropLab({
   function resetLab() {
     setUpstreamFactor("");
     setLocalDerivative("");
+    setLastAttempt(null);
+    setPreviousAttempt(null);
     revokeResult();
   }
 
   function runBackpropStep() {
     if (!upstreamFactor || !localDerivative) return;
+    setPreviousAttempt(lastAttempt);
+    setLastAttempt({ upstream: upstreamFactor, local: localDerivative, result: t("factor 불일치 · update 미실행", "Factor mismatch · update not run") });
     if (!upstreamCorrect || !localCorrect) {
       setStep(null);
       setOutcome("incorrect");
@@ -98,6 +105,7 @@ export function NeuralNetworkBackpropLab({
       const nextMeanLossReduced = nextStep.after.meanLoss < nextStep.before.meanLoss
         && nextStep.after.correctCount === nextStep.before.rows.length;
       const complete = nextGradientsValid && nextMeanLossReduced;
+      setLastAttempt({ upstream: upstreamFactor, local: localDerivative, result: `BCE ${formatNumber(nextStep.before.meanLoss)} → ${formatNumber(nextStep.after.meanLoss)}` });
       setStep(nextStep);
       setOutcome(complete ? "complete" : "error");
       setRuntimeFailure(
@@ -151,6 +159,9 @@ export function NeuralNetworkBackpropLab({
     );
   }
 
+  const upstreamLabel = (value: UpstreamFactor) => value === "output-weight-transpose" ? "W²ᵀ" : value === "first-weight-transpose" ? "W¹ᵀ" : value === "skip-upstream" ? "1" : "—";
+  const localLabel = (value: LocalDerivative) => value === "sigmoid-local-derivative" ? "H ⊙ (1 − H)" : value === "activation-value" ? "H" : value === "skip-local" ? "1" : "—";
+  const comparisonBefore = outcome === "idle" ? lastAttempt : previousAttempt;
   const representativeTrace = step?.rowTraces[2];
   const outputDeltas = step?.rowTraces.map((trace) => [trace.outputDelta]);
   const hiddenDeltas = step?.rowTraces.map((trace) => [...trace.hiddenLogitDelta]);
@@ -189,7 +200,8 @@ export function NeuralNetworkBackpropLab({
 
       <fieldset className="neural-backprop-controls">
         <legend>{t("backward graph의 두 빈칸", "Two missing factors in the backward graph")}</legend>
-        <div className="neural-config-grid">
+        <p className="lab-term-help">{t("upstream factor는 다음 층의 오차가 현재 층으로 돌아올 때 곱하는 연결 계수입니다. 예: g에 연결 계수 a를 곱하면 ga. 먼저 연결을 고른 뒤, sigmoid의 local derivative(이 노드의 변화율)를 고르세요.", "An upstream factor is the connection coefficient multiplying a gradient from the next layer, e.g. g times a gives ga. Choose the connection first, then the sigmoid local derivative—the rate of change at this node.")}</p>
+        <div className="neural-config-grid neural-factor-sequence">
           <DirectChoice compact label={t("hidden으로 돌아오는 upstream factor", "Upstream factor returning to hidden")} value={upstreamFactor} options={[{ value: "output-weight-transpose", label: "W²ᵀ" }, { value: "first-weight-transpose", label: "W¹ᵀ" }, { value: "skip-upstream", label: `1 · ${t("연결 weight 생략", "skip connection weights")}` }]} onChange={(value: Exclude<UpstreamFactor, "">) => { setUpstreamFactor(value); revokeResult(); }} />
           <DirectChoice compact label={t("hidden sigmoid의 local derivative", "Hidden sigmoid local derivative")} value={localDerivative} options={[{ value: "sigmoid-local-derivative", label: "H ⊙ (1 − H)" }, { value: "activation-value", label: "H" }, { value: "skip-local", label: `1 · ${t("activation derivative 생략", "skip activation derivative")}` }]} onChange={(value: Exclude<LocalDerivative, "">) => { setLocalDerivative(value); revokeResult(); }} />
         </div>
@@ -202,6 +214,8 @@ export function NeuralNetworkBackpropLab({
           {t("역전파 1 step 실행·판정", "Run and grade one backprop step")}
         </button>
       </fieldset>
+
+      <AttemptComparison executed={outcome !== "idle"} previous={comparisonBefore ? { 'upstream factor': upstreamLabel(comparisonBefore.upstream), 'local derivative': localLabel(comparisonBefore.local), [t("실제", "Actual")]: comparisonBefore.result } : null} current={{ 'upstream factor': upstreamLabel(upstreamFactor), 'local derivative': localLabel(localDerivative), [t("실제", "Actual")]: outcome === "idle" ? t("미실행", "Not run") : outcome === "error" ? t("실행 오류", "Execution error") : lastAttempt?.result ?? '—' }} />
 
       {step && representativeTrace && outputDeltas && hiddenDeltas ? (
         <div className="neural-backprop-result">

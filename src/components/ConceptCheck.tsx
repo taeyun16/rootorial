@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
 
 type ConceptCheckProps = {
   onMasteryChange: (mastered: boolean) => void;
+  readinessMessage: string;
 };
 
 const questionContracts =
@@ -24,7 +25,7 @@ function questionOptions<Answer extends string>(
   return answers.map((value) => ({ value, label: labels[value] }));
 }
 
-export function ConceptCheck({ onMasteryChange }: ConceptCheckProps) {
+export function ConceptCheck({ onMasteryChange, readinessMessage }: ConceptCheckProps) {
   const { locale } = useLocale();
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
@@ -33,6 +34,7 @@ export function ConceptCheck({ onMasteryChange }: ConceptCheckProps) {
   const questions: Array<ConceptQuestionSpec<QuestionId>> = [
     {
       id: "orientation",
+      review: { href: "#orientation", label: t("관련 그림과 실습으로 복습", "Review the related visual and exercise") },
       index: "01",
       prompt: isKo
         ? <>NumPy의 행벡터 <code>(1, 3)</code>과 열벡터 <code>(3, 1)</code>을 더하면 shape는?</>
@@ -50,6 +52,7 @@ export function ConceptCheck({ onMasteryChange }: ConceptCheckProps) {
     },
     {
       id: "normalization",
+      review: { href: "#basics", label: t("관련 그림과 실습으로 복습", "Review the related visual and exercise") },
       index: "02",
       prompt: isKo
         ? <>영벡터 <MathFormula latex={String.raw`[0, 0]`} />을 단위벡터로 정규화하면?</>
@@ -71,6 +74,7 @@ export function ConceptCheck({ onMasteryChange }: ConceptCheckProps) {
     },
     {
       id: "tensor-shape",
+      review: { href: "#tensor-shape", label: t("관련 그림과 실습으로 복습", "Review the related visual and exercise") },
       index: "03",
       prompt: t("두 문장에 각각 토큰 4개가 있고 임베딩 차원이 8이라면 입력 shape는?", "What is the input shape for two sentences with four tokens each and embedding dimension 8?"),
       options: questionOptions(questionContracts["tensor-shape"].answers, {
@@ -86,6 +90,7 @@ export function ConceptCheck({ onMasteryChange }: ConceptCheckProps) {
     },
     {
       id: "broadcast-shape",
+      review: { href: "#tensor-shape", label: t("관련 그림과 실습으로 복습", "Review the related visual and exercise") },
       index: "04",
       prompt: isKo
         ? <>텐서 <code>[2, 4, 8]</code>에 보정값 <code>[4, 8]</code>을 더한 결과 shape는?</>
@@ -103,6 +108,7 @@ export function ConceptCheck({ onMasteryChange }: ConceptCheckProps) {
     },
     {
       id: "dot-product",
+      review: { href: "#dot-product", label: t("관련 그림과 실습으로 복습", "Review the related visual and exercise") },
       index: "05",
       prompt: t("두 벡터가 직교하면 내적과 코사인 유사도는?", "When two vectors are perpendicular, what are their dot product and cosine similarity?"),
       options: questionOptions(questionContracts["dot-product"].answers, {
@@ -130,11 +136,11 @@ export function ConceptCheck({ onMasteryChange }: ConceptCheckProps) {
       copy={{
         kicker: "PREDICT BEFORE YOU RUN",
         title: t("실행하지 않고 연산 결과와 shape를 먼저 예측하세요", "Predict each result and shape before running the code"),
-        description: t("다섯 문제를 모두 맞히면 이 챕터를 완료할 수 있습니다.", "Answer all five questions correctly to complete this chapter."),
+        description: t("다섯 문제와 축 조립·shape 탐정 실습을 모두 마치면 챕터를 완료할 수 있습니다.", "Finish all five questions, Axis Builder, and Shape Detective to complete the chapter."),
         correct: t("정답이에요", "Correct"),
         incorrect: t("다시 살펴봐요", "Take another look"),
         checkAnswers: t("답 확인하기", "Check answers"),
-        completed: t("이해 확인 완료 — 이제 챕터를 완료할 수 있습니다.", "Concept check complete — you can now finish the chapter."),
+        completed: `${t("이해 확인 완료", "Concept check complete")} · ${readinessMessage}`,
         retry: t("아직 확인할 축이 있습니다. 설명을 읽고 다시 답해 보세요.", "Some axes still need attention. Read the explanations and try again."),
         idle: t("다섯 답을 고른 뒤 확인해 보세요.", "Choose all five answers, then check your work."),
       }}

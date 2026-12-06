@@ -1,10 +1,36 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AttemptComparison } from "./AttemptComparison";
 import { useLocale } from "../features/localization/localization";
 import { MathFormula } from "./MathFormula";
+import { isRoundedDisplay } from "../features/learning/rounded-display";
 import { UnitVectorPlot } from "./UnitVectorPlot";
+import { VectorOperationPlot } from "./VectorOperationPlot";
+import { vectorOperationTrace, vectorOperationContract, matchesVectorPrediction, type Vector2 } from "../features/learning/vector-operation";
+import { useExperimentDraft } from "../features/progress/useExperimentDraft";
 
+function CoordinateField({ name, index, value, onValue, onValidity }: {
+  name: "v" | "w"; index: 0 | 1; value: number;
+  onValue: (value: number) => void; onValidity: (valid: boolean) => void;
+}) {
+  // Keep an empty/negative-prefix edit separate from the last usable number.
+  const [text, setText] = useState(String(value));
+  useEffect(() => { setText(String(value)); onValidity(true); }, [value]);
+  const valid = text.trim() !== "" && Number.isFinite(Number(text)) && Math.abs(Number(text)) <= 9;
+  return <label className="vector-basics-coordinate">
+    <MathFormula latex={name + "_" + (index + 1)} />
+    <input type="number" min="-9" max="9" step="1" value={text} aria-invalid={!valid}
+      onChange={event => {
+        const raw = event.target.value;
+        setText(raw);
+        const valid = raw.trim() !== "" && Number.isFinite(Number(raw)) && Math.abs(Number(raw)) <= 9;
+        onValidity(valid);
+        if (valid) onValue(Number(raw));
+      }} />
+  </label>;
+}
+
+import { initialInputs, validInputs, type VectorInputDraft, type Operation } from "../features/learning/vector-input-draft";
 type Vector = [number, number];
-type Operation = "add" | "subtract" | "scale" | "normalize";
 
 const operations: Array<{ id: Operation; label: string; latex: string }> = [
   { id: "add", label: "v plus w", latex: String.raw`\mathbf{v} + \mathbf{w}` },
@@ -17,33 +43,38 @@ function formatNumber(value: number) {
   return Math.abs(value) < 0.0005 ? "0" : Number(value.toFixed(3)).toString();
 }
 
-function formatVectorLatex(vector: Vector) {
+function formatVectorLatex(vector: Vector2) {
   return String.raw`\left[${vector.map(formatNumber).join(",")}\right]`;
 }
 
 export function VectorBasicsLab() {
   const { locale } = useLocale();
   const isKo = locale === "ko";
-  const [operation, setOperation] = useState<Operation>("add");
-  const [v, setV] = useState<Vector>([1, 2]);
-  const [w, setW] = useState<Vector>([5, -4]);
-  const [scalar, setScalar] = useState(2);
+  const draft = useExperimentDraft("vector-basic-inputs:v1", initialInputs, validInputs);
+  const { operation, v, w, scalar } = draft.value;
+  const setOperation = (operation: Operation) => draft.setValue(previous => ({ ...previous, operation }));
+  const setV = (v: Vector) => draft.setValue(previous => ({ ...previous, v }));
+  const setW = (w: Vector) => draft.setValue(previous => ({ ...previous, w }));
+  const setScalar = (scalar: number) => draft.setValue(previous => ({ ...previous, scalar }));
   const [revealed, setRevealed] = useState(false);
+  const predictionInput = useRef<HTMLInputElement>(null);
+  const [coordinateValidity, setCoordinateValidity] = useState<Record<string, boolean>>({});
+  const [coordinateReset, setCoordinateReset] = useState(0);
+  const coordinatesValid = ["v0", "v1", ...(["add", "subtract"].includes(operation) ? ["w0", "w1"] : [])].every(key => coordinateValidity[key] !== false);
+  const [prediction, setPrediction] = useState<[string, string]>(["", ""]);
+  const [predictUndefined, setPredictUndefined] = useState(false);
+  const [lastComparison, setLastComparison] = useState<{ predicted: string; actual: string; matches: boolean; inputs: VectorInputDraft } | null>(null);
+  const [previousComparison, setPreviousComparison] = useState<typeof lastComparison>(null);
+  const predictionReady = coordinatesValid && (predictUndefined || prediction.every(value => value.trim() !== "" && Number.isFinite(Number(value))));
+  function invalidate() {
+    setRevealed(false);
+    setPrediction(["", ""]);
+    setPredictUndefined(false);
+  }
 
   const calculation = useMemo(() => {
-    const norm = Math.hypot(...v);
-    const result: Vector =
-      operation === "add"
-        ? [v[0] + w[0], v[1] + w[1]]
-        : operation === "subtract"
-          ? [v[0] - w[0], v[1] - w[1]]
-          : operation === "scale"
-            ? [scalar * v[0], scalar * v[1]]
-            : norm === 0
-              ? [0, 0]
-              : [v[0] / norm, v[1] / norm];
-
-    const resultNorm = Math.hypot(...result);
+    const trace = vectorOperationTrace(operation, v, w, scalar);
+    const { norm, result, resultNorm } = trace;
     const expressionLatex =
       operation === "add"
         ? `${formatVectorLatex(v)} + ${formatVectorLatex(w)}`
@@ -72,7 +103,7 @@ export function VectorBasicsLab() {
           : (isKo ? "정규화 뒤에는 방향은 같고 길이만 정확히 1이 됩니다." : "After normalization, the direction stays the same and the length becomes exactly 1.");
     }
 
-    return { result, resultNorm, expressionLatex, insight, norm };
+    return { ...trace, result, resultNorm, expressionLatex, insight, norm };
   }, [isKo, operation, scalar, v, w]);
 
   function coordinateInput(
@@ -82,27 +113,19 @@ export function VectorBasicsLab() {
     setVector: (vector: Vector) => void,
     vector: Vector,
   ) {
-    return (
-      <label className="vector-basics-coordinate">
-        <MathFormula latex={`${name}_${index + 1}`} />
-        <input
-          type="number"
-          min="-9"
-          max="9"
-          step="1"
-          value={value}
-          onChange={(event) => {
-            const next = Number(event.target.value);
-            setRevealed(false);
-            setVector(index === 0 ? [next, vector[1]] : [vector[0], next]);
-          }}
-        />
-      </label>
-    );
+    return <CoordinateField key={name + index + ":" + coordinateReset} name={name} index={index} value={value}
+      onValidity={valid => {
+        setCoordinateValidity(previous => previous[name + index] === valid ? previous : { ...previous, [name + index]: valid });
+        if (!valid) invalidate();
+      }}
+      onValue={next => {
+        invalidate();
+        setVector(index === 0 ? [next, vector[1]] : [vector[0], next]);
+      }} />;
   }
 
   return (
-    <section className="vector-basics-lab" aria-labelledby="vector-basics-title">
+    <section className="vector-basics-lab" aria-labelledby="vector-basics-title" data-formula-id={vectorOperationContract.formulaId} data-evidence={revealed ? "current" : lastComparison ? "stale" : "unexecuted"}>
       <div className="vector-basics-header">
         <div>
           <p className="tensor-shape-kicker">VECTOR WORKBENCH</p>
@@ -111,9 +134,18 @@ export function VectorBasicsLab() {
         <span className="vector-basics-norm">
           {revealed ? <>
             {isKo ? "결과 크기" : "Result magnitude"}{" "}
-            <MathFormula latex={String.raw`\lVert \mathbf{r} \rVert_2 = ${formatNumber(calculation.resultNorm)}`} />
+            <MathFormula latex={String.raw`\lVert \mathbf{r} \rVert_2 = ${calculation.resultNorm === null ? String.raw`\text{undefined}` : formatNumber(calculation.resultNorm)}`} />
           </> : (isKo ? "결과를 먼저 예측하세요" : "Predict before revealing")}
         </span>
+      </div>
+
+      <div className="vector-draft-status" role="status">
+        <span>{!draft.storageAvailable
+          ? (isKo ? "브라우저에 입력을 저장할 수 없습니다. 현재 페이지에서만 유지됩니다." : "Inputs cannot be saved in this browser. They last only on this page.")
+          : draft.restored
+            ? (isKo ? "지난 실험 입력을 복원했습니다. 예측과 결과는 다시 확인하세요." : "Previous experiment inputs restored. Make a fresh prediction and run again.")
+            : (isKo ? "실험 입력만 이 브라우저에 저장합니다. 입력을 복원해도 실습 완료로 인정되지는 않습니다." : "Only experiment inputs are saved here. Restoring inputs does not count as completing the exercise.")}</span>
+        <button type="button" onClick={() => { draft.clear(); invalidate(); setLastComparison(null); setPreviousComparison(null); setCoordinateValidity({}); setCoordinateReset(value => value + 1); }}>{isKo ? "실험 입력 초기화" : "Reset experiment inputs"}</button>
       </div>
 
       <div className="vector-basics-tabs" role="group" aria-label={isKo ? "벡터 연산 선택" : "Choose a vector operation"}>
@@ -122,11 +154,11 @@ export function VectorBasicsLab() {
             type="button"
             key={candidate.id}
             aria-pressed={operation === candidate.id}
-            aria-label={candidate.label}
+            aria-label={isKo ? ({ add: "벡터 v와 w 더하기", subtract: "벡터 v에서 w 빼기", scale: "벡터 v에 스칼라 곱하기", normalize: "벡터 v를 단위벡터로 정규화" }[candidate.id]) : candidate.label}
             className={operation === candidate.id ? "vector-basics-tab-active" : ""}
             onClick={() => {
               setOperation(candidate.id);
-              setRevealed(false);
+              invalidate();
             }}
           >
             <MathFormula latex={candidate.latex} />
@@ -163,7 +195,7 @@ export function VectorBasicsLab() {
                 value={scalar}
                 onChange={(event) => {
                   setScalar(Number(event.target.value));
-                  setRevealed(false);
+                  invalidate();
                 }}
               />
               <output>{formatNumber(scalar)}</output>
@@ -173,19 +205,36 @@ export function VectorBasicsLab() {
 
         <div className="vector-basics-result" aria-live="polite">
           <span className="vector-basics-result-label">{isKo ? "계산" : "CALCULATION"}</span>
+          {!coordinatesValid && <p role="status">{isKo ? "좌표 입력을 완성하세요. −9부터 9까지의 숫자가 필요합니다. 식은 마지막 유효 입력을 표시하며 새 결과는 실행할 수 없습니다." : "Finish the coordinate input with a number from −9 to 9. The expression shows the last valid input; a new result cannot run yet."}</p>}
           <MathFormula latex={calculation.expressionLatex} display className="vector-basics-expression" />
           {revealed ? <>
             {operation === "normalize" && calculation.norm === 0
               ? <strong>{isKo ? "정의되지 않음" : "Undefined"}</strong>
-              : <MathFormula latex={`= ${formatVectorLatex(calculation.result)}`} className="vector-basics-answer" />}
+              : <MathFormula latex={`${operation === "normalize" && calculation.result.some(value => isRoundedDisplay(value)) ? String.raw`\approx` : "="} ${formatVectorLatex(calculation.result)}`} className="vector-basics-answer" />}
             <p>{calculation.insight}</p>
+            {lastComparison && <p className="vector-prediction-feedback">{isKo ? "실행 전 예측" : "Prediction before this run"}: {lastComparison.predicted} → {isKo ? "실제" : "Actual"}: {lastComparison.actual}. {lastComparison.matches ? (isKo ? "예측과 일치합니다." : "Your prediction matches.") : (isKo ? "다른 성분을 표와 그림에서 비교해 보세요." : "Compare the differing coordinates in the table and diagram.")}</p>}
+            <button type="button" className="button button-secondary" onClick={() => {
+              invalidate();
+              requestAnimationFrame(() => predictionInput.current?.focus());
+            }}>{isKo ? "같은 입력으로 다시 예측" : "Predict again with the same inputs"}</button>
+            {calculation.defined && operation !== "normalize" && <VectorOperationPlot trace={calculation} isKo={isKo} />}
             {operation === "normalize" && calculation.norm !== 0 ? (
               <UnitVectorPlot vector={calculation.result} sourceVector={v} locale={locale} />
             ) : null}
           </> : (
             <div className="vector-basics-reveal">
               <p>{isKo ? "각 좌표의 결과와 방향 변화를 머릿속이나 종이에 먼저 적어 보세요." : "Write down the resulting coordinates and direction change before revealing the answer."}</p>
-              <button type="button" onClick={() => setRevealed(true)}>
+              {lastComparison && <p className="vector-prediction-feedback">{isKo ? "현재 예측은 미실행입니다. 지난 결과" : "Current prediction has not run. Previous result"}: {lastComparison.actual}. {isKo ? "현재 입력을 다시 예측하세요." : "Predict the current inputs again."}</p>}
+              <div className="vector-prediction-fields">
+                {([0, 1] as const).map(index => <label key={index}>{isKo ? "예측" : "Predicted"} {index === 0 ? "x" : "y"}<input ref={index === 0 ? predictionInput : undefined} type="number" step="any" disabled={predictUndefined} value={prediction[index]} onChange={event => setPrediction(index === 0 ? [event.target.value, prediction[1]] : [prediction[0], event.target.value])} /></label>)}
+              </div>
+              {operation === "normalize" && <label><input type="checkbox" checked={predictUndefined} onChange={event => setPredictUndefined(event.target.checked)} />{isKo ? "정의되지 않음으로 예측" : "Predict undefined"}</label>}
+              <button type="button" disabled={!predictionReady} onClick={() => {
+                const guessed: Vector2 | "undefined" = predictUndefined ? "undefined" : [Number(prediction[0]), Number(prediction[1])];
+                setPreviousComparison(lastComparison);
+                setLastComparison({ inputs: { operation, v: [...v], w: [...w], scalar }, predicted: guessed === "undefined" ? (isKo ? "정의되지 않음" : "undefined") : '[' + guessed.join(', ') + ']', actual: calculation.defined ? '[' + calculation.result.map(formatNumber).join(', ') + ']' : (isKo ? "정의되지 않음" : "undefined"), matches: matchesVectorPrediction(calculation, guessed) });
+                setRevealed(true);
+              }}>
                 {isKo ? "예측 완료 · 결과 보기" : "Prediction ready · reveal result"}
               </button>
             </div>
@@ -193,13 +242,18 @@ export function VectorBasicsLab() {
         </div>
       </div>
 
+      <AttemptComparison executed={revealed} previous={(revealed ? previousComparison : lastComparison) && (() => {
+        const old = (revealed ? previousComparison : lastComparison)!;
+        return { operation: old.inputs.operation, v: '[' + old.inputs.v.join(', ') + ']', w: '[' + old.inputs.w.join(', ') + ']', 'λ': String(old.inputs.scalar), [isKo ? "예측" : "Prediction"]: old.predicted, [isKo ? "실제" : "Actual"]: old.actual };
+      })()} current={{ operation, v: '[' + v.join(', ') + ']', w: '[' + w.join(', ') + ']', 'λ': String(scalar), [isKo ? "예측" : "Prediction"]: revealed ? lastComparison!.predicted : predictUndefined ? (isKo ? "정의되지 않음" : "Undefined") : '[' + prediction.map(value => value || '—').join(', ') + ']', [isKo ? "실제" : "Actual"]: revealed ? lastComparison!.actual : (isKo ? "미실행" : "Not run") }} />
+
       <div className="vector-missions" aria-label={isKo ? "추천 실험" : "Suggested experiments"}>
         <strong>{isKo ? "추천 실험" : "Suggested experiments"}</strong>
         <ol>
-          <li><button type="button" onClick={() => { setOperation("add"); setV([1, 2]); setW([5, -4]); setRevealed(false); }}><MathFormula latex={String.raw`\mathbf{v} + \mathbf{w}`} />{isKo ? "를 먼저 눈으로 예측한 뒤 확인" : " — predict visually, then check"}</button></li>
-          <li><button type="button" onClick={() => { setOperation("scale"); setV([3, 2]); setScalar(-1); setRevealed(false); }}><MathFormula latex={String.raw`\lambda = -1`} />{isKo ? "로 방향이 뒤집히는지 확인" : " — watch the direction reverse"}</button></li>
-          <li><button type="button" onClick={() => { setOperation("normalize"); setV([3, 4]); setRevealed(false); }}>{isKo ? "[3, 4]를 길이 1로 정규화" : "Normalize [3, 4] to length 1"}</button></li>
-          <li><button type="button" onClick={() => { setOperation("normalize"); setV([0, 0]); setRevealed(false); }}>{isKo ? "영벡터를 정규화할 수 없는 이유 확인" : "See why the zero vector cannot be normalized"}</button></li>
+          <li><button type="button" onClick={() => { setOperation("add"); setV([1, 2]); setW([5, -4]); invalidate(); }}><MathFormula latex={String.raw`\mathbf{v} + \mathbf{w}`} />{isKo ? "를 먼저 눈으로 예측한 뒤 확인" : " — predict visually, then check"}</button></li>
+          <li><button type="button" onClick={() => { setOperation("scale"); setV([3, 2]); setScalar(-1); invalidate(); }}><MathFormula latex={String.raw`\lambda = -1`} />{isKo ? "로 방향이 뒤집히는지 확인" : " — watch the direction reverse"}</button></li>
+          <li><button type="button" onClick={() => { setOperation("normalize"); setV([3, 4]); invalidate(); }}>{isKo ? "[3, 4]를 길이 1로 정규화" : "Normalize [3, 4] to length 1"}</button></li>
+          <li><button type="button" onClick={() => { setOperation("normalize"); setV([0, 0]); invalidate(); }}>{isKo ? "영벡터를 정규화할 수 없는 이유 확인" : "See why the zero vector cannot be normalized"}</button></li>
         </ol>
       </div>
     </section>

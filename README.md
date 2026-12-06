@@ -22,10 +22,13 @@ Linux 네트워킹, 네트워크 인프라 설계, 시스템 아키텍처 등 �
 
 ## Local development
 
+Python runtime setup and real execution E2E: [Local Python](docs/local-python.md).
+
 Node.js `>=22.13.0`이 필요합니다.
 
 ```bash
 npm install
+npm run python:prepare -- --download
 npm run db:migrate:local
 npm run db:seed:local
 npm run dev
@@ -46,7 +49,7 @@ Clerk 키가 없어도 모든 공개 학습 콘텐츠와 브라우저 Python 실
 헤더에는 `로그인 준비 중`이 표시됩니다.
 
 로컬에서 아직 공개되지 않은 구현 완료 커리큘럼과 챕터까지 검수할 때는 전용
-읽기 전용 개발 모드를 사용합니다.
+로컬 학습 모드를 사용합니다. 홈 상단의 **로컬 학습 · 전체 커리큘럼**에서 시작하고, 필수 실습과 완료 과정을 끝까지 연습할 수 있습니다. 진도는 `rootorial-progress:rehearsal:v1`에 분리되며 계정·익명 진도와 합쳐지지 않습니다. **연습 진도 초기화**는 이 연습 공간만 지웁니다.
 
 ```bash
 npm run dev:content
@@ -55,7 +58,7 @@ npm run dev:content
 `/admin/preview/curricula/`에서 구현 및 계획 상태를 구분한 전체 감사 인덱스를
 열고, 미리보기 준비가 끝난 커리큘럼과 챕터를 탐색할 수 있습니다.
 이 모드는 Vite의 명시적 `content-preview` 개발 모드와 `localhost`/loopback 요청이 모두 맞을 때만
-활성화되며 관리자 변경 API, 토론, 분석, 진도 저장 권한은 열지 않습니다.
+활성화됩니다. Clerk 연결과 서버 쓰기는 차단되고 토론·분석은 비활성화됩니다. 운영 공개 상태와 관리자 미리보기의 읽기 전용 동작은 유지합니다.
 
 벡터 챕터의 코드 셀은 하나의 브라우저 Python 커널을 공유합니다. Jupyter처럼
 셀을 직접 수정해 실행할 수 있고, 텍스트 출력과 Matplotlib 차트가 셀 바로 아래에
@@ -79,7 +82,7 @@ CLERK_SECRET_KEY=sk_test_...
 `clerkMiddleware()`는 인증 상태만 주입하며 페이지를 자동으로 잠그지 않습니다.
 따라서 읽기는 계속 공개합니다. 로그아웃 상태의 챕터 진도는 브라우저에 저장되고,
 로그인하면 기존 브라우저 진도와 Clerk 계정의 진도를 병합합니다. 계정 진도는
-서버 함수가 `auth()`로 사용자 ID를 확정한 뒤 Clerk `privateMetadata`에만 씁니다.
+서버 함수가 `auth()`로 사용자 ID를 확정한 뒤 D1의 완료·이어보기 저장소에 씁니다. 기존 Clerk `privateMetadata`는 첫 동기화 때 한 번만 가져오고 수정하거나 삭제하지 않습니다.
 질문 작성·관리자 답변처럼 별도 데이터가 필요한 쓰기 작업도 같은 서버 인증
 경계를 사용합니다.
 
@@ -115,7 +118,18 @@ npx wrangler secret put ROOTORIAL_ADMIN_USER_IDS
 
 현재 [`wrangler.jsonc`](./wrangler.jsonc)가 Workers 설정의 단일 원본입니다.
 
+빌드는 `npm run python:ensure`로 시작합니다. 고정 버전 Python 자산(`public/python-runtime/`,
+Git 제외)이 준비되어 있으면 그대로 진행하고, 없으면 로컬에서는 안내와 함께 멈춥니다.
+새 clone에서는 한 번만 공식 릴리스를 받아 준비합니다(약 389MB 다운로드, 결과물 약 27MB,
+1분 내외). 이후에는 `work/pyodide/` 캐시로 네트워크 없이 다시 준비할 수 있습니다.
+
+- **Cloudflare Workers Builds**(`WORKERS_CI=1`): 자산이 없으면 빌드가 자동으로 받아 준비합니다.
+  Workers Builds 캐시는 `work/pyodide/`를 보존하지 않으므로 매 빌드 약 1분이 추가됩니다.
+- **GitHub Actions**: `.github/actions/python-assets`가 검증된 패키지 캐시로 미리 준비합니다.
+- 다른 환경에서 자동 다운로드가 필요하면 `ROOTORIAL_PYTHON_AUTO_DOWNLOAD=1`을 설정합니다.
+
 ```bash
+npm run python:prepare -- --download   # 새 clone에서 한 번
 npm run deploy:check
 npm run db:status:remote
 npm run deploy
@@ -257,3 +271,15 @@ changes, update the corresponding source and commit the regenerated
 - `public/pyodide-worker.js`: 브라우저 Python worker
 - `db/`, `drizzle/`: 토론 스키마와 D1 migration
 - `tests/`: Workers SSR 렌더링 테스트
+
+## Anonymous learning checks
+
+`npm run test:e2e:anonymous` runs the public vector/Linux flows and isolated local rehearsal in Chromium without Clerk keys or remote users. It migrates only `.wrangler/e2e-state`. Install the browser once with `npx playwright install chromium`. Rehearsal uses `.wrangler/rehearsal-state` and never changes publication defaults.
+
+## Progress storage and recovery
+
+Apply the new `0010_learning_progress.sql` migration locally before testing. Deployment still requires the normal migration-first process; this change does not apply a production migration. Clerk supplies identity; `progress-repository.ts` owns additive completion inserts, last-section resume, and atomic legacy import markers. Existing metadata is retained for rollback, but new completions are written only to D1.
+
+The browser keeps an account-scoped cache and a persistent `:outbox:v1` retry record. Failed syncs retry on reconnect, every 15 seconds while online, and via the explicit retry button. Responses merge with newer local work; switching accounts disposes the old client and server requests verify the expected account. Storage failures are shown as session-only progress rather than a saved claim.
+
+Following an in-chapter contents link remembers that section. The next visit offers **Continue from your saved section**; lab answers are deliberately rechecked. Local rehearsal uses its own keys and never imports into an account.
