@@ -9,29 +9,29 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ExperimentsLinuxRouteImport } from './routes/experiments.linux'
-import { Route as CurriculaCurriculumSlugRouteImport } from './routes/curricula.$curriculumSlug'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ChaptersVectorsRouteImport } from './routes/chapters.vectors'
+import { Route as CurriculaCurriculumSlugRouteImport } from './routes/curricula.$curriculumSlug'
+import { Route as ExperimentsLinuxRouteImport } from './routes/experiments.linux'
 import { Route as AdminPreviewCurriculaIndexRouteImport } from './routes/admin_.preview.curricula.index'
-import { Route as CurriculaCurriculumSlugChaptersChapterSlugRouteImport } from './routes/curricula.$curriculumSlug_.chapters.$chapterSlug'
 import { Route as AdminPreviewCurriculaCurriculumSlugRouteImport } from './routes/admin_.preview.curricula.$curriculumSlug'
+import { Route as CurriculaCurriculumSlugChaptersChapterSlugRouteImport } from './routes/curricula.$curriculumSlug_.chapters.$chapterSlug'
 import { Route as AdminPreviewCurriculaCurriculumSlugChaptersChapterSlugRouteImport } from './routes/admin_.preview.curricula.$curriculumSlug_.chapters.$chapterSlug'
 
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ExperimentsLinuxRoute = ExperimentsLinuxRouteImport.update({
-  id: '/experiments/linux',
-  path: '/experiments/linux',
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChaptersVectorsRoute = ChaptersVectorsRouteImport.update({
+  id: '/chapters/vectors',
+  path: '/chapters/vectors',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CurriculaCurriculumSlugRoute = CurriculaCurriculumSlugRouteImport.update({
@@ -39,9 +39,9 @@ const CurriculaCurriculumSlugRoute = CurriculaCurriculumSlugRouteImport.update({
   path: '/curricula/$curriculumSlug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ChaptersVectorsRoute = ChaptersVectorsRouteImport.update({
-  id: '/chapters/vectors',
-  path: '/chapters/vectors',
+const ExperimentsLinuxRoute = ExperimentsLinuxRouteImport.update({
+  id: '/experiments/linux',
+  path: '/experiments/linux',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminPreviewCurriculaIndexRoute =
@@ -50,16 +50,16 @@ const AdminPreviewCurriculaIndexRoute =
     path: '/admin/preview/curricula/',
     getParentRoute: () => rootRouteImport,
   } as any)
-const CurriculaCurriculumSlugChaptersChapterSlugRoute =
-  CurriculaCurriculumSlugChaptersChapterSlugRouteImport.update({
-    id: '/curricula/$curriculumSlug_/chapters/$chapterSlug',
-    path: '/curricula/$curriculumSlug/chapters/$chapterSlug',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const AdminPreviewCurriculaCurriculumSlugRoute =
   AdminPreviewCurriculaCurriculumSlugRouteImport.update({
     id: '/admin_/preview/curricula/$curriculumSlug',
     path: '/admin/preview/curricula/$curriculumSlug',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const CurriculaCurriculumSlugChaptersChapterSlugRoute =
+  CurriculaCurriculumSlugChaptersChapterSlugRouteImport.update({
+    id: '/curricula/$curriculumSlug_/chapters/$chapterSlug',
+    path: '/curricula/$curriculumSlug/chapters/$chapterSlug',
     getParentRoute: () => rootRouteImport,
   } as any)
 const AdminPreviewCurriculaCurriculumSlugChaptersChapterSlugRoute =
@@ -153,13 +153,6 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
@@ -167,18 +160,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/experiments/linux': {
-      id: '/experiments/linux'
-      path: '/experiments/linux'
-      fullPath: '/experiments/linux'
-      preLoaderRoute: typeof ExperimentsLinuxRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/curricula/$curriculumSlug': {
-      id: '/curricula/$curriculumSlug'
-      path: '/curricula/$curriculumSlug'
-      fullPath: '/curricula/$curriculumSlug'
-      preLoaderRoute: typeof CurriculaCurriculumSlugRouteImport
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/chapters/vectors': {
@@ -188,6 +174,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChaptersVectorsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/curricula/$curriculumSlug': {
+      id: '/curricula/$curriculumSlug'
+      path: '/curricula/$curriculumSlug'
+      fullPath: '/curricula/$curriculumSlug'
+      preLoaderRoute: typeof CurriculaCurriculumSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/experiments/linux': {
+      id: '/experiments/linux'
+      path: '/experiments/linux'
+      fullPath: '/experiments/linux'
+      preLoaderRoute: typeof ExperimentsLinuxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin_/preview/curricula/': {
       id: '/admin_/preview/curricula/'
       path: '/admin/preview/curricula'
@@ -195,18 +195,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPreviewCurriculaIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/curricula/$curriculumSlug_/chapters/$chapterSlug': {
-      id: '/curricula/$curriculumSlug_/chapters/$chapterSlug'
-      path: '/curricula/$curriculumSlug/chapters/$chapterSlug'
-      fullPath: '/curricula/$curriculumSlug/chapters/$chapterSlug'
-      preLoaderRoute: typeof CurriculaCurriculumSlugChaptersChapterSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/admin_/preview/curricula/$curriculumSlug': {
       id: '/admin_/preview/curricula/$curriculumSlug'
       path: '/admin/preview/curricula/$curriculumSlug'
       fullPath: '/admin/preview/curricula/$curriculumSlug'
       preLoaderRoute: typeof AdminPreviewCurriculaCurriculumSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/curricula/$curriculumSlug_/chapters/$chapterSlug': {
+      id: '/curricula/$curriculumSlug_/chapters/$chapterSlug'
+      path: '/curricula/$curriculumSlug/chapters/$chapterSlug'
+      fullPath: '/curricula/$curriculumSlug/chapters/$chapterSlug'
+      preLoaderRoute: typeof CurriculaCurriculumSlugChaptersChapterSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin_/preview/curricula/$curriculumSlug_/chapters/$chapterSlug': {
