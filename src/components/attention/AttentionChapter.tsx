@@ -21,13 +21,13 @@ import { MatrixGrid } from "../interactive/MatrixGrid";
 import { LanguageSwitcher } from "../LanguageSwitcher";
 import { MathFormula } from "../MathFormula";
 import { NotebookCell } from "../NotebookCell";
-import { usePublicationPreview } from "../PublicationPreview";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
 import { TransformerLearningGuide } from "../TransformerLearningGuide";
 import { AttentionConceptCheck } from "./AttentionConceptCheck";
 import { AttentionDebuggerLab } from "./AttentionDebuggerLab";
 import { AttentionPracticeDeck } from "./AttentionPracticeDeck";
+import { PreviousChapterLink } from "../ChapterSequenceNavigation";
 
 const tocItems = {
   ko: [
@@ -65,7 +65,6 @@ const workedContext = [[0.756, 0.244, 0.264]];
 
 export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }) {
   const { locale } = useLocale();
-  const preview = usePublicationPreview();
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
   const chapters = isKo ? chaptersKo : chaptersEn;
@@ -80,8 +79,6 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
     debuggerComplete,
     conceptsMastered,
   });
-  const previousPreviewHref = `/admin/preview/curricula/${TRANSFORMER_CURRICULUM_SLUG}/chapters/sequences${isKo ? "" : "?lang=en"}`;
-  const nextPreviewHref = `/admin/preview/curricula/${TRANSFORMER_CURRICULUM_SLUG}/chapters/self-attention${isKo ? "" : "?lang=en"}`;
 
   return (
     <main className="chapter-shell attention-chapter-shell">
@@ -162,9 +159,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
                   "벡터 장의 내적·matrix shape, 훈련 장의 안정적 softmax, 임베딩 장의 ordered rows, 시퀀스 장의 hidden trace·final-state 병목을 그대로 사용합니다. Q/K/V는 이 장에서 이미 만들어진 vector 역할로 주어지며 learned projection은 다음 장으로 남깁니다.",
                   "Reuse dot products and matrix shapes from vectors, stable softmax from training, ordered rows from embeddings, and hidden traces plus the final-state bottleneck from sequences. This chapter receives Q/K/V as already-produced vector roles; learned projections remain for the next chapter.",
                 )}</p>
-                {preview
-                  ? <a href={previousPreviewHref}>{t("이전 드래프트 챕터 다시 보기", "Review the previous draft chapter")} →</a>
-                  : <span>{t("이전: 순서가 있는 데이터", "Previous: Sequential Data")}</span>}
+                <PreviousChapterLink />
               </div>
             </div>
             <div className="concept-callout misconception-callout">
@@ -401,14 +396,6 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
             ]}
           />
 
-          <nav className="chapter-bottom-nav" aria-label={t("챕터 이동", "Chapter navigation")}>
-            {preview
-              ? <a href={previousPreviewHref}>← {t("이전: 순서가 있는 데이터", "Previous: Sequential Data")}</a>
-              : <span>← {t("이전: 순서가 있는 데이터", "Previous: Sequential Data")}</span>}
-            {preview
-              ? <a href={nextPreviewHref}>{t("다음: Self-Attention", "Next: Self-Attention")} →</a>
-              : <span>{t("다음: Self-Attention", "Next: Self-Attention")}</span>}
-          </nav>
         </article>
       </div>
     </main>

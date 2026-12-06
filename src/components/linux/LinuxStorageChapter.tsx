@@ -12,12 +12,12 @@ import { ChapterToc } from "../ChapterToc";
 import { CitationSection } from "../CitationSection";
 import { CompleteChapter } from "../CompleteChapter";
 import { LanguageSwitcher } from "../LanguageSwitcher";
-import { usePublicationPreview } from "../PublicationPreview";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
 import { LinuxStorageConceptCheck } from "./LinuxStorageConceptCheck";
 import { LinuxStorageIncidentLab } from "./LinuxStorageIncidentLab";
 import { LinuxStoragePathLab } from "./LinuxStoragePathLab";
+import { PreviousChapterLink } from "../ChapterSequenceNavigation";
 
 const tocItems = {
   ko: [
@@ -48,7 +48,6 @@ const tocItems = {
 
 export function LinuxStorageChapter({ learnerCount = 0 }: { learnerCount?: number }) {
   const { locale } = useLocale();
-  const preview = usePublicationPreview();
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
   const chapters = isKo ? linuxChaptersKo : linuxChaptersEn;
@@ -63,8 +62,6 @@ export function LinuxStorageChapter({ learnerCount = 0 }: { learnerCount?: numbe
     incidentsComplete,
     conceptsMastered,
   });
-  const previousHref = `/admin/preview/curricula/${LINUX_CURRICULUM_SLUG}/chapters/memory-and-virtual-addresses${isKo ? "" : "?lang=en"}`;
-  const nextHref = `/admin/preview/curricula/${LINUX_CURRICULUM_SLUG}/chapters/networking-from-a-packet${isKo ? "" : "?lang=en"}`;
 
   return (
     <main className="chapter-shell linux-chapter-shell linux-storage-chapter-shell">
@@ -128,7 +125,7 @@ export function LinuxStorageChapter({ learnerCount = 0 }: { learnerCount?: numbe
               <div>
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
                 <p>{t("절대 경로와 디렉터리 search 권한, process file descriptor, file-backed mapping의 file offset을 기억하면 충분합니다. memory page와 filesystem block은 별도 크기와 상태를 가질 수 있습니다.", "It is enough to remember absolute paths and directory search permission, process file descriptors, and the file offset of a file-backed mapping. Memory pages and filesystem blocks can have different sizes and states.")}</p>
-                {preview ? <a href={previousHref}>{t("이전 드래프트 챕터 다시 보기", "Review the previous draft chapter")} →</a> : <span>{t("이전 챕터는 관리자 드래프트 미리보기에서 연결됩니다.", "The previous chapter is linked from the admin draft preview.")}</span>}
+                <PreviousChapterLink />
               </div>
             </div>
           </section>
@@ -233,10 +230,6 @@ df -i /path/to/file`}</pre>
             ]}
           />
 
-          <nav className="chapter-bottom-nav" aria-label={t("챕터 이동", "Chapter navigation")}>
-            {preview ? <a href={previousHref}>← {t("이전: 메모리와 가상 주소", "Previous: Memory and Virtual Addresses")}</a> : <span>← {t("이전: 메모리와 가상 주소", "Previous: Memory and Virtual Addresses")} <small>{t("드래프트 미리보기 전용", "Draft preview only")}</small></span>}
-            {preview ? <a href={nextHref}>{t("다음: 패킷에서 소켓까지", "Next: From Packets to Sockets")} →</a> : <span>{t("다음: 패킷에서 소켓까지", "Next: From Packets to Sockets")} <small>{t("드래프트 미리보기 전용", "Draft preview only")}</small></span>}
-          </nav>
         </article>
       </div>
     </main>

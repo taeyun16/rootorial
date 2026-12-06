@@ -12,13 +12,13 @@ import { ChapterToc } from "../ChapterToc";
 import { CitationSection } from "../CitationSection";
 import { CompleteChapter } from "../CompleteChapter";
 import { LanguageSwitcher } from "../LanguageSwitcher";
-import { usePublicationPreview } from "../PublicationPreview";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
 import { LinuxTinySystemAssemblyLab } from "./LinuxTinySystemAssemblyLab";
 import { LinuxTinySystemConceptCheck } from "./LinuxTinySystemConceptCheck";
 import { LinuxTinySystemIncidentLab } from "./LinuxTinySystemIncidentLab";
 import { V86LinuxTerminal } from "./V86LinuxTerminal";
+import { PreviousChapterLink } from "../ChapterSequenceNavigation";
 
 const tocItems = {
   ko: [
@@ -47,7 +47,6 @@ const tocItems = {
 
 export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: number }) {
   const { locale } = useLocale();
-  const preview = usePublicationPreview();
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
   const chapters = isKo ? linuxChaptersKo : linuxChaptersEn;
@@ -62,8 +61,6 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
     incidentsComplete,
     conceptsMastered,
   });
-  const previousPreviewHref = `/admin/preview/curricula/${LINUX_CURRICULUM_SLUG}/chapters/networking-from-a-packet${isKo ? "" : "?lang=en"}`;
-  const curriculumPreviewHref = `/admin/preview/curricula/${LINUX_CURRICULUM_SLUG}${isKo ? "" : "?lang=en"}`;
 
   return (
     <main className="chapter-shell linux-chapter-shell linux-tiny-system-chapter-shell">
@@ -159,11 +156,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
               <div>
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
                 <p>{t("부팅의 마지막 성공 표식, PID 1과 자식 process, credentials와 path search, file-backed mapping, mount·inode·regular-file fd, socket·route·listener·recv 경계를 사용합니다. 각 층의 세부 계산은 다시 풀지 않고 조립 계약의 입력으로 재사용합니다.", "Use the last good boot marker, PID 1 and child processes, credentials and path search, file-backed mappings, mounts, inodes, regular-file fds, and socket, route, listener, and recv boundaries. Their detailed calculations are reused as assembly inputs rather than retaught.")}</p>
-                {preview ? (
-                  <a href={previousPreviewHref}>{t("이전 드래프트 챕터 다시 보기", "Review the previous draft chapter")} →</a>
-                ) : (
-                  <span>{t("이전 챕터는 관리자 드래프트 미리보기에서 연결됩니다.", "The previous chapter is linked from the admin draft preview.")}</span>
-                )}
+                <PreviousChapterLink />
               </div>
             </div>
           </section>
@@ -315,20 +308,6 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
             <p>{t("kernel image와 rootfs에서 시작해 PID 1의 순서, non-root service의 file read와 network delivery까지 각 경계를 독립 상태와 probe로 연결했습니다. 이것이 이 커리큘럼에서 말하는 ‘바닥부터 조립’입니다.", "You connected kernel and rootfs artifacts to PID 1's order, then to a non-root service's file read and network delivery through independent state and probes. That is what assembling Linux from the ground up means in this curriculum.")}</p>
           </section>
 
-          <nav className="chapter-bottom-nav" aria-label={t("챕터 이동", "Chapter navigation")}>
-            {preview ? (
-              <a href={previousPreviewHref}>← {t("이전: 패킷에서 소켓까지", "Previous: From Packets to Sockets")}</a>
-            ) : (
-              <span>← {t("이전: 패킷에서 소켓까지", "Previous: From Packets to Sockets")} <small>{t("드래프트 미리보기 전용", "Draft preview only")}</small></span>
-            )}
-            {preview ? (
-              <a href={curriculumPreviewHref}>{t("Linux 시스템 커리큘럼 미리보기", "Preview the Linux Systems curriculum")} →</a>
-            ) : (
-              <Link to="/curricula/$curriculumSlug" params={{ curriculumSlug: LINUX_CURRICULUM_SLUG }} search={isKo ? {} : { lang: "en" }}>
-                {t("Linux 시스템 커리큘럼으로", "Back to the Linux Systems curriculum")} →
-              </Link>
-            )}
-          </nav>
         </article>
       </div>
     </main>

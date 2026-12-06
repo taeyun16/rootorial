@@ -5719,9 +5719,6 @@ textarea:focus-visible {
   opacity: 0.7;
 }
 
-.continuous-chapter-frame .chapter-shell .chapter-bottom-nav {
-  display: none;
-}
 
 .continuous-chapter-nav-shell {
   padding: 0 max(24px, calc((100vw - 1120px) / 2)) 56px;
@@ -24916,3 +24913,16 @@ textarea:focus-visible {
 
 .lab-execution-provenance { padding: 1rem; border: 1px solid var(--line); border-radius: 0.75rem; overflow-wrap: anywhere; }
 .lab-execution-provenance p { margin: 0.5rem 0 0; }
+
+/* "Review the previous chapter" inside a prerequisite note. One style for every chapter:
+   it takes the note's own text colour, so it stays readable on any callout background. */
+.concept-callout a.previous-chapter-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 6px;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

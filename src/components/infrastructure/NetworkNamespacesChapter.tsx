@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
   INFRASTRUCTURE_CURRICULUM_SLUG,
-  LINUX_CURRICULUM_SLUG,
   infrastructureChaptersEn,
   infrastructureChaptersKo,
 } from "../../data/curriculum";
@@ -13,13 +12,13 @@ import { ChapterToc } from "../ChapterToc";
 import { CitationSection } from "../CitationSection";
 import { CompleteChapter } from "../CompleteChapter";
 import { LanguageSwitcher } from "../LanguageSwitcher";
-import { usePublicationPreview } from "../PublicationPreview";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
 import { NetworkNamespaceIncidentLab } from "./NetworkNamespaceIncidentLab";
 import { NetworkNamespaceOwnershipStory } from "./NetworkNamespaceOwnershipStory";
 import { NetworkNamespaceTopologyLab } from "./NetworkNamespaceTopologyLab";
 import { NetworkNamespacesConceptCheck } from "./NetworkNamespacesConceptCheck";
+import { PreviousChapterLink } from "../ChapterSequenceNavigation";
 
 const tocItems = {
   ko: [
@@ -48,7 +47,6 @@ const tocItems = {
 
 export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: number }) {
   const { locale } = useLocale();
-  const preview = usePublicationPreview();
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
   const chapters = isKo ? infrastructureChaptersKo : infrastructureChaptersEn;
@@ -63,8 +61,6 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
     incidentsComplete,
     conceptsMastered,
   });
-  const linuxNetworkingPreviewHref = `/admin/preview/curricula/${LINUX_CURRICULUM_SLUG}/chapters/networking-from-a-packet${isKo ? "" : "?lang=en"}`;
-  const vethRoutingPreviewHref = `/admin/preview/curricula/${INFRASTRUCTURE_CURRICULUM_SLUG}/chapters/veth-bridges-and-routing${isKo ? "" : "?lang=en"}`;
 
   return (
     <main className="chapter-shell infrastructure-chapter-shell network-namespaces-chapter-shell">
@@ -160,11 +156,7 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
                   "socket fd, local·remote endpoint, longest-prefix route, next-hop neighbor와 listener를 기억하세요. 이번 장에서는 그 object가 전역으로 하나뿐이라고 가정하지 않고 먼저 어느 namespace의 view인지 묻습니다.",
                   "Recall socket file descriptors, local and remote endpoints, longest-prefix routes, next-hop neighbors, and listeners. This chapter stops treating those objects as one global set and first asks which namespace owns the view.",
                 )}</p>
-                {preview ? (
-                  <a href={linuxNetworkingPreviewHref}>{t("Linux 네트워킹 드래프트 다시 보기", "Review the Linux networking draft")} →</a>
-                ) : (
-                  <span>{t("선행: Linux 시스템을 바닥부터 · 패킷에서 socket까지", "Prerequisite: Linux Systems from Scratch · From Packets to Sockets")}</span>
-                )}
+                <PreviousChapterLink />
               </div>
             </div>
           </section>
@@ -322,18 +314,6 @@ sudo ip netns exec app ss -lnt '( sport = :8080 )'`}</pre>
             ]}
           />
 
-          <nav className="chapter-bottom-nav" aria-label={t("챕터 이동", "Chapter navigation")}>
-            {preview ? (
-              <a href={linuxNetworkingPreviewHref}>← {t("선행: 패킷에서 socket까지", "Prerequisite: From Packets to Sockets")}</a>
-            ) : (
-              <span>← {t("선행: Linux 네트워킹", "Prerequisite: Linux networking")}</span>
-            )}
-            {preview ? (
-              <a href={vethRoutingPreviewHref}>{t("다음: veth·bridge·routing으로 토폴로지 조립", "Next: Assemble topologies with veth, bridges, and routing")} →</a>
-            ) : (
-              <span>{t("다음: veth·bridge·routing으로 토폴로지 조립", "Next: Assemble topologies with veth, bridges, and routing")} →</span>
-            )}
-          </nav>
           <noscript>{t(
             "namespace 활동에는 JavaScript가 필요합니다. 위 설명, ownership 표와 iproute2 관찰 명령은 계속 읽을 수 있습니다.",
             "The namespace activities require JavaScript. The explanation, ownership table, and iproute2 observation commands remain readable.",

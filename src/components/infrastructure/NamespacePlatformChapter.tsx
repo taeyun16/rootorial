@@ -13,7 +13,6 @@ import { ChapterToc } from "../ChapterToc";
 import { CitationSection } from "../CitationSection";
 import { CompleteChapter } from "../CompleteChapter";
 import { LanguageSwitcher } from "../LanguageSwitcher";
-import { usePublicationPreview } from "../PublicationPreview";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
 import { NamespacePlatformConceptCheck } from "./NamespacePlatformConceptCheck";
@@ -57,7 +56,6 @@ const initialLabCompletion: NamespacePlatformLabCompletion = {
 
 export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: number }) {
   const { locale } = useLocale();
-  const preview = usePublicationPreview();
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
   const chapters = isKo ? infrastructureChaptersKo : infrastructureChaptersEn;
@@ -76,8 +74,6 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
     incidentsComplete,
     conceptsMastered,
   });
-  const previousPreviewHref = `/admin/preview/curricula/${INFRASTRUCTURE_CURRICULUM_SLUG}/chapters/network-observability-and-capacity${isKo ? "" : "?lang=en"}`;
-  const curriculumPreviewHref = `/admin/preview/curricula/${INFRASTRUCTURE_CURRICULUM_SLUG}${isKo ? "" : "?lang=en"}`;
 
   return (
     <main className="chapter-shell infrastructure-chapter-shell namespace-platform-chapter-shell">
@@ -264,10 +260,6 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
             ]}
           />
 
-          <nav className="chapter-bottom-nav" aria-label={t("챕터 이동", "Chapter navigation")}>
-            {preview ? <a href={previousPreviewHref}>← {t("이전: 네트워크 관측과 용량", "Previous: Network observability and capacity")}</a> : <span>← {t("이전: 네트워크 관측과 용량", "Previous: Network observability and capacity")}</span>}
-            {preview ? <a href={curriculumPreviewHref}>{t("인프라 설계 커리큘럼 미리보기", "Preview the Infrastructure Design curriculum")} →</a> : <Link to="/curricula/$curriculumSlug" params={{ curriculumSlug: INFRASTRUCTURE_CURRICULUM_SLUG }} search={isKo ? {} : { lang: "en" }}>{t("인프라 설계 커리큘럼으로", "Back to the Infrastructure Design curriculum")} →</Link>}
-          </nav>
           <noscript>{t("Platform studio에는 JavaScript가 필요합니다. 위의 requirement, boundary, path와 선택 Linux 명령은 계속 읽을 수 있습니다.", "The platform studio requires JavaScript. The requirements, boundaries, paths, and optional Linux commands remain readable.")}</noscript>
         </article>
       </div>

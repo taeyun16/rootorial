@@ -12,12 +12,12 @@ import { ChapterToc } from "../ChapterToc";
 import { CitationSection } from "../CitationSection";
 import { CompleteChapter } from "../CompleteChapter";
 import { LanguageSwitcher } from "../LanguageSwitcher";
-import { usePublicationPreview } from "../PublicationPreview";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
 import { LinuxMemoryConceptCheck } from "./LinuxMemoryConceptCheck";
 import { LinuxMemoryDebuggerLab } from "./LinuxMemoryDebuggerLab";
 import { LinuxVirtualMemoryLab } from "./LinuxVirtualMemoryLab";
+import { PreviousChapterLink } from "../ChapterSequenceNavigation";
 
 const tocItems = {
   ko: [
@@ -46,7 +46,6 @@ const tocItems = {
 
 export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number }) {
   const { locale } = useLocale();
-  const preview = usePublicationPreview();
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
   const chapters = isKo ? linuxChaptersKo : linuxChaptersEn;
@@ -61,8 +60,6 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
     incidentsComplete,
     conceptsMastered,
   });
-  const previousHref = `/admin/preview/curricula/${LINUX_CURRICULUM_SLUG}/chapters/users-and-permissions${isKo ? "" : "?lang=en"}`;
-  const nextHref = `/admin/preview/curricula/${LINUX_CURRICULUM_SLUG}/chapters/storage-and-filesystems${isKo ? "" : "?lang=en"}`;
 
   return (
     <main className="chapter-shell linux-chapter-shell linux-memory-chapter-shell">
@@ -131,7 +128,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
               <div>
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
                 <p>{t("프로그램과 실행 중인 프로세스, fork로 생긴 부모·자식, PID와 프로세스 credentials를 이해하면 충분합니다. 이번 장은 각 프로세스에 독립적인 주소 번역 상태를 더합니다.", "It is enough to understand programs versus running processes, parent and child from fork, PIDs, and process credentials. This chapter adds independent address-translation state to each process.")}</p>
-                {preview ? <a href={previousHref}>{t("이전 드래프트 챕터 다시 보기", "Review the previous draft chapter")} →</a> : <span>{t("이전 챕터는 관리자 드래프트 미리보기에서 연결됩니다.", "The previous chapter is linked from the admin draft preview.")}</span>}
+                <PreviousChapterLink />
               </div>
             </div>
             <details className="memory-prediction-answer">
@@ -255,10 +252,6 @@ $ getconf PAGESIZE`}</pre>
             ]}
           />
 
-          <nav className="chapter-bottom-nav" aria-label={t("챕터 이동", "Chapter navigation")}>
-            {preview ? <a href={previousHref}>← {t("이전: 사용자와 권한", "Previous: Users and Permissions")}</a> : <span>← {t("이전: 사용자와 권한", "Previous: Users and Permissions")} <small>{t("드래프트 미리보기 전용", "Draft preview only")}</small></span>}
-            {preview ? <a href={nextHref}>{t("다음: 저장장치와 파일시스템", "Next: Storage and Filesystems")} →</a> : <span>{t("다음: 저장장치와 파일시스템", "Next: Storage and Filesystems")} <small>{t("드래프트 미리보기 전용", "Draft preview only")}</small></span>}
-          </nav>
         </article>
       </div>
     </main>

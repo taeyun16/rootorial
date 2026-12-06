@@ -22,7 +22,6 @@ import { MathFormula } from "../MathFormula";
 import { OptionalLearningSection } from "../OptionalLearningSection";
 import { SigmoidBceExplorer } from "../formula-explorers/FormulaExplorers";
 import { NotebookCell } from "../NotebookCell";
-import { usePublicationPreview } from "../PublicationPreview";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { PythonCode } from "../PythonCode";
 import { RootorialMark } from "../RootorialMark";
@@ -33,6 +32,7 @@ import { NeuralNetworkDebuggerLab } from "./NeuralNetworkDebuggerLab";
 import { NeuralNetworksPracticeDeck } from "./NeuralNetworksPracticeDeck";
 import { NeuralNetworksConceptCheck } from "./NeuralNetworksConceptCheck";
 import { NeuralNetworkXorLab } from "./NeuralNetworkXorLab";
+import { PreviousChapterLink } from "../ChapterSequenceNavigation";
 
 const tocItems = {
   ko: [
@@ -65,7 +65,6 @@ const tocItems = {
 
 export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: number }) {
   const { locale } = useLocale();
-  const preview = usePublicationPreview();
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
   const chapters = isKo ? chaptersKo : chaptersEn;
@@ -82,8 +81,6 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
     debuggerComplete,
     conceptsMastered,
   });
-  const previousPreviewHref = `/admin/preview/curricula/${TRANSFORMER_CURRICULUM_SLUG}/chapters/optimization${isKo ? "" : "?lang=en"}`;
-  const nextPreviewHref = `/admin/preview/curricula/${TRANSFORMER_CURRICULUM_SLUG}/chapters/training${isKo ? "" : "?lang=en"}`;
 
   return (
     <main className="chapter-shell neural-networks-chapter-shell">
@@ -155,7 +152,7 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
               <div>
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
                 <p>{t("벡터의 행별 내적과 bias broadcasting, 이전 장의 loss·gradient·update만 사용합니다. 먼저 forward 표현력을 조립한 뒤 마지막 필수 lab에서 그 update를 hidden layer까지 확장합니다.", "Use row-wise dot products, bias broadcasting, and the previous chapter's loss-gradient-update loop. First assemble forward expressiveness, then extend that update through a hidden layer in the final required lab.")}</p>
-                {preview ? <a href={previousPreviewHref}>{t("이전 드래프트 챕터 다시 보기", "Review the previous draft chapter")} →</a> : <span>{t("이전: 학습과 최적화", "Previous: Learning and Optimization")}</span>}
+                <PreviousChapterLink />
               </div>
             </div>
             <div className="neural-equation-flow">
@@ -412,14 +409,6 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
             ]}
           />
 
-          <nav className="chapter-bottom-nav" aria-label={t("챕터 이동", "Chapter navigation")}>
-            {preview
-              ? <a href={previousPreviewHref}>← {t("이전: 학습과 최적화", "Previous: Learning and Optimization")}</a>
-              : <span>← {t("이전: 학습과 최적화", "Previous: Learning and Optimization")}</span>}
-            {preview
-              ? <a href={nextPreviewHref}>{t("다음: 딥러닝 학습 구조", "Next: Deep Learning Training")} →</a>
-              : <span>{t("다음: 딥러닝 학습 구조", "Next: Deep Learning Training")} <small>{t("준비 중", "Coming soon")}</small></span>}
-          </nav>
         </article>
       </div>
     </main>

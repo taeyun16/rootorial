@@ -12,7 +12,6 @@ import { ChapterToc } from "../ChapterToc";
 import { CitationSection } from "../CitationSection";
 import { CompleteChapter } from "../CompleteChapter";
 import { LanguageSwitcher } from "../LanguageSwitcher";
-import { usePublicationPreview } from "../PublicationPreview";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
 import { VethRoutingConceptCheck } from "./VethRoutingConceptCheck";
@@ -46,7 +45,6 @@ const tocItems = {
 
 export function VethRoutingChapter({ learnerCount = 0 }: { learnerCount?: number }) {
   const { locale } = useLocale();
-  const preview = usePublicationPreview();
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
   const chapters = isKo ? infrastructureChaptersKo : infrastructureChaptersEn;
@@ -62,8 +60,6 @@ export function VethRoutingChapter({ learnerCount = 0 }: { learnerCount?: number
     incidentsComplete,
     conceptsMastered,
   });
-  const namespacePreviewHref = `/admin/preview/curricula/${INFRASTRUCTURE_CURRICULUM_SLUG}/chapters/network-namespaces-and-boundaries${isKo ? "" : "?lang=en"}`;
-  const egressNatPreviewHref = `/admin/preview/curricula/${INFRASTRUCTURE_CURRICULUM_SLUG}/chapters/egress-nat-and-conntrack${isKo ? "" : "?lang=en"}`;
 
   return (
     <main className="chapter-shell infrastructure-chapter-shell veth-routing-chapter-shell">
@@ -246,18 +242,6 @@ ip netns exec app ss -lnt '( sport = :8080 )'`}</pre>
             ]}
           />
 
-          <nav className="chapter-bottom-nav" aria-label={t("챕터 이동", "Chapter navigation")}>
-            {preview ? (
-              <a href={namespacePreviewHref}>← {t("이전: network namespace와 격리 경계", "Previous: Network namespaces and isolation boundaries")}</a>
-            ) : (
-              <span>← {t("이전: network namespace", "Previous: Network namespaces")}</span>
-            )}
-            {preview ? (
-              <a href={egressNatPreviewHref}>{t("다음: egress·NAT·conntrack", "Next: Egress, NAT, and conntrack")} →</a>
-            ) : (
-              <span>{t("다음: egress·NAT·conntrack", "Next: Egress, NAT, and conntrack")} →</span>
-            )}
-          </nav>
           <noscript>{t(
             "topology 활동에는 JavaScript가 필요합니다. 위의 veth·bridge·route 설명과 iproute2 관찰 명령은 계속 읽을 수 있습니다.",
             "The topology activities require JavaScript. The veth, bridge, and route explanations plus iproute2 observation commands remain readable.",

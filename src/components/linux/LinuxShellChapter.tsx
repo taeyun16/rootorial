@@ -222,18 +222,6 @@ export function LinuxShellChapter({ learnerCount = 0 }: { learnerCount?: number 
             ]}
           />
 
-          <nav className="chapter-bottom-nav" aria-label={t("챕터 이동", "Chapter navigation")}>
-            <Link
-              to="/curricula/$curriculumSlug"
-              params={{ curriculumSlug: LINUX_CURRICULUM_SLUG }}
-              search={isKo ? {} : { lang: "en" }}
-            >
-              ← {t("커리큘럼", "Curriculum")}
-            </Link>
-            <span className="upcoming-chapter">
-              {t("다음: 전원이 켜지고 셸이 뜨기까지", "Next: From Power-On to a Shell")} <small>({t("준비 중", "Coming soon")})</small>
-            </span>
-          </nav>
         </article>
       </div>
     </main>

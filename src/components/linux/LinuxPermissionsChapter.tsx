@@ -12,12 +12,12 @@ import { ChapterToc } from "../ChapterToc";
 import { CitationSection } from "../CitationSection";
 import { CompleteChapter } from "../CompleteChapter";
 import { LanguageSwitcher } from "../LanguageSwitcher";
-import { usePublicationPreview } from "../PublicationPreview";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
 import { LinuxPermissionIncidentLab } from "./LinuxPermissionIncidentLab";
 import { LinuxPermissionPolicyLab } from "./LinuxPermissionPolicyLab";
 import { LinuxPermissionsConceptCheck } from "./LinuxPermissionsConceptCheck";
+import { PreviousChapterLink } from "../ChapterSequenceNavigation";
 
 const tocItems = {
   ko: [
@@ -46,7 +46,6 @@ const tocItems = {
 
 export function LinuxPermissionsChapter({ learnerCount = 0 }: { learnerCount?: number }) {
   const { locale } = useLocale();
-  const preview = usePublicationPreview();
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
   const chapters = isKo ? linuxChaptersKo : linuxChaptersEn;
@@ -61,7 +60,6 @@ export function LinuxPermissionsChapter({ learnerCount = 0 }: { learnerCount?: n
     incidentsComplete,
     conceptsMastered,
   });
-  const previousHref = `/admin/preview/curricula/${LINUX_CURRICULUM_SLUG}/chapters/processes-and-signals${isKo ? "" : "?lang=en"}`;
 
   return (
     <main className="chapter-shell linux-chapter-shell linux-permissions-chapter-shell">
@@ -154,11 +152,7 @@ export function LinuxPermissionsChapter({ learnerCount = 0 }: { learnerCount?: n
               <div>
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
                 <p>{t("프로그램과 프로세스를 구분하고 PID·부모·자식, fork·exec와 실행 중인 프로세스의 상태를 이해하면 충분합니다. 이번 장은 그 프로세스에 UID·GID를 더합니다.", "It is enough to distinguish a program from a process and understand PID, parent and child, fork and exec, and a running process's state. This chapter adds UID and GID to that process.")}</p>
-                {preview ? (
-                  <a href={previousHref}>{t("이전 드래프트 챕터 다시 보기", "Review the previous draft chapter")} →</a>
-                ) : (
-                  <span>{t("이전 챕터는 관리자 드래프트 미리보기에서 연결됩니다.", "The previous chapter is linked from the admin draft preview.")}</span>
-                )}
+                <PreviousChapterLink />
               </div>
             </div>
           </section>
@@ -316,14 +310,6 @@ octal       6       4       0`}</pre>
             ]}
           />
 
-          <nav className="chapter-bottom-nav" aria-label={t("챕터 이동", "Chapter navigation")}>
-            {preview ? (
-              <a href={previousHref}>← {t("이전: 프로세스와 시그널", "Previous: Processes and Signals")}</a>
-            ) : (
-              <span>← {t("이전: 프로세스와 시그널", "Previous: Processes and Signals")} <small>{t("드래프트 미리보기 전용", "Draft preview only")}</small></span>
-            )}
-            <span>{t("다음: 메모리와 가상 주소", "Next: Memory and Virtual Addresses")} <small>{t("준비 중", "Coming soon")}</small></span>
-          </nav>
         </article>
       </div>
     </main>

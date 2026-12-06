@@ -279,7 +279,9 @@ test("presents one required training activity with localized preview navigation"
   assert.match(conceptSource, /the required mini-batch lab to unlock/);
   assert.doesNotMatch(conceptSource, /both required activities|both activity states/);
   assert.match(chapterSource, /t\("선택", "Optional"\)/);
-  assert.match(chapterSource, /chapters\/neural-networks\$\{isKo/);
-  assert.match(chapterSource, /chapters\/embeddings\$\{isKo/);
+  // Chapter-to-chapter links are drawn in one place (ChapterSequenceNavigation) from publication state;
+  // tests/public-exposure.test.mjs checks the rendered links. A chapter must not hardcode them again.
+  assert.match(chapterSource, /<PreviousChapterLink \/>/);
+  assert.doesNotMatch(chapterSource, /chapter-bottom-nav|PreviewHref/);
   assert.match(styles, /\.training-prerequisite a,[\s\S]*?min-height: 44px;/);
 });

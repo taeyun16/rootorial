@@ -12,7 +12,6 @@ import { ChapterToc } from "../ChapterToc";
 import { CitationSection } from "../CitationSection";
 import { CompleteChapter } from "../CompleteChapter";
 import { LanguageSwitcher } from "../LanguageSwitcher";
-import { usePublicationPreview } from "../PublicationPreview";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
 import { ServiceDiscoveryConceptCheck } from "./ServiceDiscoveryConceptCheck";
@@ -49,7 +48,6 @@ const tocItems = {
 
 export function ServiceDiscoveryChapter({ learnerCount = 0 }: { learnerCount?: number }) {
   const { locale } = useLocale();
-  const preview = usePublicationPreview();
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
   const chapters = isKo ? infrastructureChaptersKo : infrastructureChaptersEn;
@@ -65,8 +63,6 @@ export function ServiceDiscoveryChapter({ learnerCount = 0 }: { learnerCount?: n
     incidentsComplete,
     conceptsMastered,
   });
-  const policyPreviewHref = `/admin/preview/curricula/${INFRASTRUCTURE_CURRICULUM_SLUG}/chapters/network-policy-and-firewalls${isKo ? "" : "?lang=en"}`;
-  const availabilityPreviewHref = `/admin/preview/curricula/${INFRASTRUCTURE_CURRICULUM_SLUG}/chapters/availability-and-failure-domains${isKo ? "" : "?lang=en"}`;
 
   return (
     <main className="chapter-shell infrastructure-chapter-shell service-discovery-chapter-shell">
@@ -205,10 +201,6 @@ ip netns exec app-c ss -lnt '( sport = :8080 )'`}</pre>
             ]}
           />
 
-          <nav className="chapter-bottom-nav" aria-label={t("챕터 이동", "Chapter navigation")}>
-            {preview ? <a href={policyPreviewHref}>← {t("이전: 네트워크 정책과 firewall", "Previous: Network policy and firewalls")}</a> : <span>← {t("이전: 네트워크 정책과 firewall", "Previous: Network policy and firewalls")}</span>}
-            {preview ? <a href={availabilityPreviewHref}>{t("다음: 가용성과 failure domain", "Next: Availability and failure domains")} →</a> : <span>{t("다음: 가용성과 failure domain", "Next: Availability and failure domains")} →</span>}
-          </nav>
           <noscript>{t("service-path 활동에는 JavaScript가 필요합니다. 위 설명, invariant 표와 Linux 관찰 명령은 계속 읽을 수 있습니다.", "The service-path activities require JavaScript. The explanation, invariant table, and Linux observation commands remain readable.")}</noscript>
         </article>
       </div>

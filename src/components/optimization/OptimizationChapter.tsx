@@ -22,7 +22,6 @@ import { MathFormula } from "../MathFormula";
 import { OptionalLearningSection } from "../OptionalLearningSection";
 import { FiniteDifferenceExplorer } from "../formula-explorers/FormulaExplorers";
 import { NotebookCell } from "../NotebookCell";
-import { usePublicationPreview } from "../PublicationPreview";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { PythonCode } from "../PythonCode";
 import { RootorialMark } from "../RootorialMark";
@@ -32,6 +31,7 @@ import { OptimizationConceptCheck } from "./OptimizationConceptCheck";
 import { OptimizationDebuggerLab } from "./OptimizationDebuggerLab";
 import { OptimizationDescentLab } from "./OptimizationDescentLab";
 import { OptimizationPracticeDeck } from "./OptimizationPracticeDeck";
+import { PreviousChapterLink } from "../ChapterSequenceNavigation";
 
 const tocItems = {
   ko: [
@@ -60,7 +60,6 @@ const tocItems = {
 
 export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: number }) {
   const { locale } = useLocale();
-  const preview = usePublicationPreview();
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
   const chapters = isKo ? chaptersKo : chaptersEn;
@@ -73,8 +72,6 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
     debuggerComplete,
     conceptsMastered,
   });
-  const previousPreviewHref = `/admin/preview/curricula/${TRANSFORMER_CURRICULUM_SLUG}/chapters/vectors${isKo ? "" : "?lang=en"}`;
-  const nextPreviewHref = `/admin/preview/curricula/${TRANSFORMER_CURRICULUM_SLUG}/chapters/neural-networks${isKo ? "" : "?lang=en"}`;
 
   return (
     <main className="chapter-shell optimization-chapter-shell">
@@ -146,17 +143,7 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
               <div>
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
                 <p>{t("벡터의 방향, 행·열 shape, stack과 내적만 사용합니다. 미적분 과목을 먼저 들을 필요는 없습니다. 미분은 파라미터를 조금 흔들었을 때 loss가 얼마나 변하는지로 시작합니다.", "Use only vector direction, row/column shape, stacking, and dot products. No prior calculus course is required; differentiation begins as how much loss changes after a tiny parameter perturbation.")}</p>
-                {preview ? (
-                  <a href={previousPreviewHref}>{t("이전 드래프트 챕터 다시 보기", "Review the previous draft chapter")} →</a>
-                ) : (
-                  <Link
-                    to="/curricula/$curriculumSlug/chapters/$chapterSlug"
-                    params={{ curriculumSlug: TRANSFORMER_CURRICULUM_SLUG, chapterSlug: "vectors" }}
-                    search={isKo ? {} : { lang: "en" }}
-                  >
-                    {t("이전 챕터 다시 보기", "Review the previous chapter")} →
-                  </Link>
-                )}
+                <PreviousChapterLink />
               </div>
             </div>
             <div className="optimization-array-flow">
@@ -353,24 +340,6 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
             ]}
           />
 
-          <nav className="chapter-bottom-nav" aria-label={t("챕터 이동", "Chapter navigation")}>
-            {preview ? (
-              <a href={previousPreviewHref}>← {t("이전: 벡터와 텐서", "Previous: Vectors and Tensors")}</a>
-            ) : (
-              <Link
-                to="/curricula/$curriculumSlug/chapters/$chapterSlug"
-                params={{ curriculumSlug: TRANSFORMER_CURRICULUM_SLUG, chapterSlug: "vectors" }}
-                search={isKo ? {} : { lang: "en" }}
-              >
-                ← {t("이전: 벡터와 텐서", "Previous: Vectors and Tensors")}
-              </Link>
-            )}
-            {preview ? (
-              <a href={nextPreviewHref}>{t("다음: 분류와 신경망", "Next: Classification and Neural Networks")} →</a>
-            ) : (
-              <span>{t("다음: 분류와 신경망", "Next: Classification and Neural Networks")} <small>{t("준비 중", "Coming soon")}</small></span>
-            )}
-          </nav>
         </article>
       </div>
     </main>

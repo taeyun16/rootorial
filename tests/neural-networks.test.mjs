@@ -247,9 +247,10 @@ test("keeps neural-network draft navigation inside the local preview", async () 
     "utf8",
   );
 
-  assert.match(chapterSource, /chapters\/optimization\$\{isKo/);
-  assert.match(chapterSource, /chapters\/training\$\{isKo/);
-  assert.match(chapterSource, /preview\s*\? <a href=\{nextPreviewHref\}/);
+  // Chapter-to-chapter links are drawn in one place (ChapterSequenceNavigation) from publication state;
+  // tests/public-exposure.test.mjs checks the rendered links. A chapter must not hardcode them again.
+  assert.match(chapterSource, /<PreviousChapterLink \/>/);
+  assert.doesNotMatch(chapterSource, /chapter-bottom-nav|PreviewHref/);
   assert.match(
     styles,
     /\.neural-prerequisite a,[\s\S]*?min-height: 44px;/,
