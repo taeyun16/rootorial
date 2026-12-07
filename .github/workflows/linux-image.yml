@@ -2,8 +2,14 @@ name: Linux lab image
 
 # Builds the guest image the networking lessons boot (stock unkernel Alpine + iproute2, nftables, ...),
 # proves in a real boot that namespaces, routing and NAT work, and keeps the file as an artifact.
-# Run it by hand with "publish" to attach the image to a release the site build downloads from.
+# On main (or by hand with "publish") it attaches the image to a release named after its checksum,
+# which the site build downloads and checks.
 on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/linux-image/**
+      - .github/workflows/linux-image.yml
   pull_request:
     paths:
       - scripts/linux-image/**
@@ -46,7 +52,7 @@ jobs:
   publish:
     name: Attach the image to a release
     needs: build
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish }}
+    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.publish) }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -62,6 +68,7 @@ jobs:
         run: |
           sum="$(cut -c1-12 image/rootorial-net.erofs.sha256)"
           tag="linux-image-${sum}"
+          if gh release view "$tag" >/dev/null 2>&1; then echo "release $tag already exists"; exit 0; fi
           gh release create "$tag" image/rootorial-net.erofs image/rootorial-net.erofs.sha256 \
             --target "$GITHUB_SHA" \
             --title "Networking lab image ${sum}" \
