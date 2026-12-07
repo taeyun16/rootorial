@@ -78,3 +78,12 @@
 - 운영 D1 에는 닿지 않았다. `d1_apply_gate.mjs --check remote` 는 `--check local` 로만 돌려 봤다.
 - 로컬 Playwright 브라우저 시험은 돌리지 않았다(CI 가 돌린다).
 - Workers Builds 의 실제 빌드·배포 명령은 Cloudflare 대시보드에 있어 저장소에서 확인하지 못했다.
+
+## 2026-12-07 · main 751d89b 위로 다시 맞춤 (#57 unkernel, #59 컨텐츠 검수, #60 시각디자인 병합 뒤)
+
+- `git merge origin/main` 충돌 없음. 세 PR 이 린트 경고를 3건 늘렸다(`noArrayIndexKey` 2건: `src/components/InlineCode.tsx`,
+  `noUnusedFunctionParameters` 1건: `src/features/infrastructure/namespace-platform.ts`). 허용 목록을 늘리지 않고 고쳤다.
+- `node tools/lint_gate.mjs --allow tools/lint.allow`: `오류 0, 경고 809 (허용 809), 파일 515개`.
+- `node tools/gates.mjs --base origin/main --only 5,6`: 5 PASS, 6 PASS(Worker 업로드 gzip 2229.76 → 2229.73 KiB).
+  기준값이 2306 KiB 에서 2230 KiB 로 내려갔다(v86 프록시와 SDK 가 서버 번들에서 빠졌다).
+- `npx tsc --noEmit` 종료 0. `npm test`: 635개 통과, 실패 0.

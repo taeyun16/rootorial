@@ -289,7 +289,7 @@ function route(
   draft: NamespacePlatformDraft,
   sourceNamespaceId: NamespacePlatformNamespaceId,
   destinationNamespaceId: NamespacePlatformNamespaceId | "external",
-  destinationPort: number,
+  _destinationPort: number,
   viaNamespaceId: NamespacePlatformNamespaceId | null,
 ) {
   const expectedAddress = destinationNamespaceId === "external"
