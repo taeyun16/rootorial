@@ -23,7 +23,7 @@ type LocalizedMessage = { ko: string; en: string };
 type Completion = { forward: boolean; input: boolean };
 
 const initialMessage: LocalizedMessage = {
-  ko: "FORWARD scaffold의 hook·default·order·state를 수리하고 packet suite 결과를 예측하세요.",
+  ko: "FORWARD 설정의 hook, 기본 policy, rule 순서, connection state를 고친 뒤 probe 결과를 예측하세요.",
   en: "Repair the FORWARD scaffold's hook, default, order, and state, then predict the packet-suite result.",
 };
 
@@ -86,8 +86,8 @@ export function NetworkPolicyLab({
   function applyScaffold(mode: NetworkPolicyMode) {
     setDraft(scaffoldFor(mode));
     invalidate(mode === "forward"
-      ? message("FORWARD scaffold를 불러왔습니다. transit packet이 지나는 fail-closed chain을 조립하세요.", "FORWARD scaffold loaded. Assemble the fail-closed chain traversed by transit packets.")
-      : message("INPUT scaffold를 불러왔습니다. router-local SSH와 established reply만 여세요.", "INPUT scaffold loaded. Open only router-local SSH and established replies."), mode);
+      ? message("미완성 FORWARD 설정을 불러왔습니다. 지나가는 packet을 검사하고, 허용하지 않은 것은 모두 막는 chain을 완성하세요.", "FORWARD scaffold loaded. Assemble the fail-closed chain traversed by transit packets.")
+      : message("미완성 INPUT 설정을 불러왔습니다. router 자신의 SSH와 이미 맺어진 연결의 reply만 허용하세요.", "INPUT scaffold loaded. Open only router-local SSH and established replies."), mode);
   }
 
   function setField<K extends keyof NetworkPolicyDraft>(field: K, value: NetworkPolicyDraft[K]) {
@@ -125,12 +125,12 @@ export function NetworkPolicyLab({
           ? message("FORWARD 통과 — app:8080 NEW와 ESTABLISHED reply만 accept되고 나머지는 drop됩니다.", "FORWARD passed — only app:8080 NEW and its ESTABLISHED reply are accepted; everything else drops.")
           : message("INPUT 통과 — admin SSH와 ESTABLISHED local reply만 accept되고 나머지는 drop됩니다.", "INPUT passed — only admin SSH and ESTABLISHED local replies are accepted; everything else drops."));
       } else if (result.passed) {
-        setFeedback(message("policy는 최소 허용으로 통과했습니다. 실행 전 prediction을 probe 요구사항과 다시 비교하세요.", "The policy passes least allow. Compare the pre-run prediction with the probe requirements."));
+        setFeedback(message("policy는 최소 허용으로 통과했습니다. 실행 전 예측을 probe 요구사항과 다시 비교하세요.", "The policy passes least allow. Compare the pre-run prediction with the probe requirements."));
       } else {
         const reason = reasonLabel(result.reason);
         setFeedback(message(
-          `실행 결과: ${reason.ko}. visual chain의 최초 실패 invariant부터 수리하세요.`,
-          `Execution result: ${reason.en}. Repair the first failed invariant in the visual chain.`,
+          `실행 결과: ${reason.ko}. visual chain의 최초 실패 조건부터 수리하세요.`,
+          `Execution result: ${reason.en}. Repair the first failed condition in the visual chain.`,
         ));
       }
     } catch {
@@ -183,7 +183,7 @@ export function NetworkPolicyLab({
             />
             <InfrastructureChoiceRail<NetworkPolicyDefault>
               controlId="policy-default"
-              label={t("unmatched packet의 base policy", "Base policy for unmatched packets")}
+              label={t("일치하지 않은 packet의 base policy", "Base policy for unmatched packets")}
               value={draft.defaultPolicy}
               compact
               options={[

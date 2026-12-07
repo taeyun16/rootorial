@@ -60,7 +60,7 @@ export function PermissionStateView({
       </div>
 
       {decision ? (
-        <section className="permission-decision-trace" aria-label={t("접근 판정 순서", "Access-decision trace")}>
+        <section className="permission-decision-trace" aria-label={t("접근 판단 순서", "Access-decision trace")}>
           <header>
             <span>{decision.allowed ? t("허용", "ALLOWED") : t("거부", "DENIED")}</span>
             <strong>{permissionUsers[decision.actorId as keyof typeof permissionUsers]?.name ?? decision.actorId}</strong>

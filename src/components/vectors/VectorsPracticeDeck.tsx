@@ -337,7 +337,7 @@ export function VectorsPracticeDeck() {
         kicker: t("선택 연습 · 독립 수행", "OPTIONAL PRACTICE · INDEPENDENT PERFORMANCE"),
         title: t("shape 규칙을 새 입력에서도 다시 만들 수 있나요?", "Can you rebuild the shape rules with new inputs?"),
         description: t(
-          "reshape·broadcasting·내적 shape를 안내 없이 재현·진단·전이합니다. 완료 진도와는 분리됩니다.",
+          "reshape, broadcasting, 내적 shape를 안내 없이 재현·진단·전이합니다. 완료 진도와는 분리됩니다.",
           "Reproduce, diagnose, and transfer reshape, broadcasting, and dot-product shape without the walkthrough. This stays separate from chapter completion.",
         ),
         challengeNavigation: t("벡터 독립 연습 문제", "Vector independent practice challenges"),

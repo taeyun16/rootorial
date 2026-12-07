@@ -96,8 +96,8 @@ async function repairIncidents(page: TestPage) {
 async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = false) {
   const questions = page.locator(".concept-question");
   const answers = locale === "ko"
-    ? [/route lookup이 먼저 egress를 선택/, /고정 주소는 SNAT, 동적 주소는 MASQUERADE/, /reply tuple이 conntrack의 original flow에 매핑/, /route와 IP forwarding은 별도 contract/, /reply가 original stateful router를 통과/]
-    : [/route lookup first selects the egress/, /SNAT for fixed addresses; masquerade for dynamic ones/, /reply tuple maps to conntrack's original flow/, /routes and IP forwarding remain separate contracts/, /reply crosses the original stateful router/];
+    ? [/route lookup이 먼저 egress를 선택/, /고정 주소는 SNAT, 동적 주소는 MASQUERADE/, /reply tuple이 conntrack의 original flow에 매핑/, /route와 IP forwarding은 별도 규칙/, /reply가 original stateful router를 통과/]
+    : [/route lookup first selects the egress/, /SNAT for fixed addresses; masquerade for dynamic ones/, /reply tuple maps to conntrack's original flow/, /routes and IP forwarding remain separate requirements/, /reply crosses the original stateful router/];
   for (let index = 0; index < answers.length; index += 1) {
     await questions.nth(index).getByRole("button", { name: answers[index] }).click();
   }
@@ -106,11 +106,11 @@ async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = 
   });
   if (retryFirst) {
     await questions.nth(0).getByRole("button", {
-      name: locale === "ko" ? /NAT가 missing route를 생성/ : /NAT creates a missing route/,
+      name: locale === "ko" ? /NAT가 빠진 route를 생성/ : /NAT creates a missing route/,
     }).click();
     await submit.click();
     await expect(questions.nth(0)).toContainText(
-      locale === "ko" ? "route·forwarding·translation 순서" : "Recheck route, forwarding, and translation order",
+      locale === "ko" ? "route, forwarding, translation 순서" : "Recheck route, forwarding, and translation order",
     );
     await questions.nth(0).getByRole("button", { name: answers[0] }).click();
   }
@@ -132,13 +132,13 @@ test("completes both NAT modes, incidents, and concepts in the Korean draft prev
   await page.evaluate(() => localStorage.removeItem("rootorial-progress"));
   const response = await page.goto(previewPath);
   expect(response?.status()).toBe(200);
-  await expect(page).toHaveTitle("[미리보기] 03. egress·NAT·conntrack · Rootorial");
+  await expect(page).toHaveTitle("[미리보기] 03. egress, NAT, conntrack · Rootorial");
   const completion = page.getByRole("button", { name: "미리보기에서는 완료할 수 없습니다" });
   await expect(completion).toHaveAttribute("data-completion-ready", "false");
   const lab = page.locator(".nat-conntrack-lab");
   await expect(lab.locator('select, input[type="checkbox"]')).toHaveCount(0);
   const visual = lab.getByTestId("nat-conntrack-visualization");
-  await expect(visual.getByRole("group", { name: /private client와 NAT router, external service topology 지도/ })).toBeVisible();
+  await expect(visual.getByRole("group", { name: /private client와 NAT router, 외부 service topology 지도/ })).toBeVisible();
   await expect(visual).toHaveAttribute("data-grade-state", "not-run");
   await expect(visual.locator('[data-stage-status="not-run"]')).toHaveCount(10);
   await completeMode(lab, "ko", "snat");

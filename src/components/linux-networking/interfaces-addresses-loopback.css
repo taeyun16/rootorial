@@ -36,7 +36,6 @@
 .linux-network-view-figure .executable-figure-title {
   max-width: 52rem;
   color: #f0f7f3;
-  font-family: var(--serif);
 }
 
 .linux-network-view-figure .executable-figure-description {
@@ -376,7 +375,7 @@
 .linux-network-interface-node > p {
   margin: auto 0 0;
   color: #b8d1c5;
-  font: 650 0.6875rem/1.45 var(--mono);
+  font: 650 var(--text-caption)/1.45 var(--mono);
   overflow-wrap: anywhere;
 }
 

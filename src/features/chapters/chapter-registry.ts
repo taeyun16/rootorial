@@ -1137,7 +1137,7 @@ export const conceptQuestionHistory = {
   "linux-systems/assemble-a-tiny-linux/optional-v86-scope": {
     1: {
       version: 1,
-      label: "선택 v86의 검증 범위",
+      label: "선택 실제 커널 실험의 검증 범위",
       correctAnswer: "fixed-guest-observation-only",
       answers: ["fixed-guest-observation-only", "v86-builds-student-artifact", "v86-proves-network-path"],
     },

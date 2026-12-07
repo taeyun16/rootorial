@@ -171,8 +171,6 @@
 
 .namespace-editor-inspector h4 {
   color: var(--code-text);
-  font-size: 1rem;
-  line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
@@ -225,7 +223,7 @@
   display: grid;
   gap: 0.2rem;
   color: color-mix(in srgb, var(--code-text) 72%, transparent);
-  font-size: 0.74rem;
+  font-size: var(--text-caption);
   line-height: 1.45;
 }
 
@@ -327,4 +325,18 @@
   .namespace-topology-lab .namespace-boundary-object-lanes li.is-editable:hover {
     transform: none;
   }
+}
+
+/* In the editor the map sits on the dark workspace, so its status line takes light ink (was #403e38 on #1c2a32, 1.4:1). */
+.namespace-editor-workspace .namespace-boundary-current-state {
+  color: var(--code-text);
+}
+
+.namespace-editor-workspace .namespace-boundary-current-state > span {
+  color: #aab9b0;
+}
+
+/* The inspector is a dark surface: the step label's accent is lightened to read on it (was 2.4:1). */
+.namespace-editor-inspector .namespace-editor-step {
+  color: color-mix(in srgb, var(--chapter-accent) 38%, white);
 }

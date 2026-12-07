@@ -14,6 +14,10 @@ import {
 import {
   CONTENT_FEEDBACK_REQUEST_EVENT,
 } from "../features/feedback/content-feedback-events";
+import {
+  FEEDBACK_STARTS_TUCKED,
+  feedbackTuckedAfterScroll,
+} from "../features/feedback/content-feedback-visibility";
 
 type FeedbackAuthState = {
   clerkEnabled: boolean;
@@ -76,16 +80,21 @@ function ContentFeedbackCore({
   const toggleRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
-  // On phones the floating button gets out of the way while the reader scrolls down into the
-  // lesson and comes back when they scroll up or stop near the top. It never hides while open or focused.
-  const [tucked, setTucked] = useState(false);
+  // On phones the floating button starts tucked away so it never sits on the title or lede. It comes out
+  // when the reader scrolls back up inside the lesson or reaches the end, and never hides while open or focused.
+  const [tucked, setTucked] = useState(FEEDBACK_STARTS_TUCKED);
   useEffect(() => {
     let last = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
-      if (Math.abs(y - last) < 12) return;
-      setTucked(y > last && y > 240);
-      last = y;
+      setTucked((current) => feedbackTuckedAfterScroll({
+        previousY: last,
+        y,
+        viewportHeight: window.innerHeight,
+        pageHeight: document.documentElement.scrollHeight,
+        tucked: current,
+      }));
+      if (Math.abs(y - last) >= 12) last = y;
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);

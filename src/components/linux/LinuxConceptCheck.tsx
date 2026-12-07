@@ -31,9 +31,9 @@ export function LinuxConceptCheck({
         "Which character begins an absolute path that points to the same file regardless of your current directory?",
       ),
       options: [
-        { value: "slash", label: "/" },
-        { value: "dot", label: "." },
         { value: "tilde", label: "~" },
+        { value: "dot", label: "." },
+        { value: "slash", label: "/" },
       ],
       correctAnswer: "slash",
       answerLabel: t("정답: /", "Answer: /"),
@@ -54,8 +54,8 @@ export function LinuxConceptCheck({
         : <>When the current directory is <code>/home/student</code>, which file does <code>cat readme.txt</code> read?</>,
       options: [
         { value: "current-directory", label: "/home/student/readme.txt" },
-        { value: "root-directory", label: "/readme.txt" },
         { value: "etc-directory", label: "/etc/readme.txt" },
+        { value: "root-directory", label: "/readme.txt" },
       ],
       correctAnswer: "current-directory",
       answerLabel: <code>/home/student/readme.txt</code>,
@@ -75,9 +75,9 @@ export function LinuxConceptCheck({
         ? <><code>echo "change" &gt; /etc/os-release</code>가 권한 오류로 실패한 가장 직접적인 이유는 무엇일까요?</>
         : <>Why does <code>echo "change" &gt; /etc/os-release</code> fail with a permission error?</>,
       options: [
-        { value: "protected-file", label: t("student가 root 소유 파일을 쓸 수 없어서", "student cannot write a root-owned file") },
         { value: "missing-file", label: t("파일이 존재하지 않아서", "the file does not exist") },
         { value: "invalid-echo", label: t("echo는 파일에 쓸 수 없어서", "echo cannot write to files") },
+        { value: "protected-file", label: t("student가 root 소유 파일을 쓸 수 없어서", "student cannot write a root-owned file") },
       ],
       correctAnswer: "protected-file",
       answerLabel: t("정답: 소유권과 쓰기 권한", "Answer: ownership and write permission"),
@@ -97,9 +97,9 @@ export function LinuxConceptCheck({
         ? <><code>cd /var/log</code> 다음에 <code>cat boot.log</code>를 실행하면 상대 경로는 어디에서 시작할까요?</>
         : <>After <code>cd /var/log</code>, where does the relative path in <code>cat boot.log</code> begin?</>,
       options: [
+        { value: "filesystem-root", label: "/boot.log" },
         { value: "new-working-directory", label: "/var/log/boot.log" },
         { value: "previous-directory", label: "/home/student/boot.log" },
-        { value: "filesystem-root", label: "/boot.log" },
       ],
       correctAnswer: "new-working-directory",
       answerLabel: <code>/var/log/boot.log</code>,
@@ -120,8 +120,8 @@ export function LinuxConceptCheck({
         "Choose the most precise claim directly supported by Permission denied.",
       ),
       options: [
-        { value: "operation-denied-at-path", label: t("현재 자격으로 해당 경로의 연산이 거부됨", "The operation at that path was denied for the current credentials") },
         { value: "file-is-corrupt", label: t("파일 내용이 손상됨", "The file contents are corrupt") },
+        { value: "operation-denied-at-path", label: t("현재 자격으로 해당 경로의 연산이 거부됨", "The operation at that path was denied for the current credentials") },
         { value: "command-never-ran", label: t("명령 자체가 실행되지 않음", "The command itself never ran") },
       ],
       correctAnswer: "operation-denied-at-path",

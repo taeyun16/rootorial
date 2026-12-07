@@ -69,7 +69,7 @@
 .lesson-first-action { margin-block: 8px 16px; }
 .lesson-hero > .optional-learning-section { margin-bottom: 0; }
 .vector-first-action { margin-block: 24px; padding: 20px; border: 1px solid var(--forest); border-radius: 12px; }
-.vector-first-action h2 { margin-top: 0; font-size: 24px; }
+.vector-first-action h2 { margin-top: 0; }
 .vector-first-action fieldset { display: flex; flex-wrap: wrap; gap: 8px 16px; border: 0; padding: 0; margin-block: 16px; }
 .vector-first-action label, .vector-first-action a { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; }
 .vector-first-action nav { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-block: 12px; }
@@ -85,7 +85,7 @@
 .lesson-first-goal { font-size: 15px; line-height: 1.6; margin-block: 8px; }
 
 .attempt-comparison { margin-block: 16px; max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
-.attempt-comparison p { padding: 8px 12px; font-size: 13px; line-height: 1.6; }
+.attempt-comparison p { padding: 8px 12px; font-size: var(--text-caption); line-height: 1.6; }
 .attempt-comparison table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .attempt-comparison th, .attempt-comparison td { text-align: left; padding: 8px 12px; border-top: 1px solid var(--line); overflow-wrap: anywhere; min-width: 90px; }
 

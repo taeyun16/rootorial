@@ -214,7 +214,7 @@ export const namespacePlatformPresets = {
         : { ...listener }),
     ],
     routes: [
-      { ...workingRoutes[0]!, destinationPort: 8443 },
+      { ...workingRoutes[0]!, destinationAddress: "10.30.9.10" },
       { ...workingRoutes[2]!, viaNamespaceId: null },
     ],
     policyRules: workingPolicyRules.map((rule) => rule.id === "allow-edge-app"
@@ -297,8 +297,9 @@ function route(
     : namespace(draft, destinationNamespaceId)?.address;
   return draft.routes.find((item) => item.sourceNamespaceId === sourceNamespaceId
     && item.destinationNamespaceId === destinationNamespaceId
+    // A route matches on the destination address only (Linux Networking, chapter 3). Ports belong to
+    // listeners and policy rules; `destinationPort` on a route records which service the path serves.
     && item.destinationAddress === expectedAddress
-    && item.destinationPort === destinationPort
     && item.viaNamespaceId === viaNamespaceId);
 }
 

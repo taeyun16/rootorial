@@ -422,8 +422,8 @@ export function SequenceMemoryLab({
           <strong>{t("로컬 sequence runtime 실패", "Local sequence runtime failure")}</strong>
           <p>{runtimeError === "gain-contract"
             ? t(
-              `recurrent gain ${recurrentGain || "(빈 값)"}은 계약 밖입니다. 0보다 크고 1 이하여야 합니다.`,
-              `Recurrent gain ${recurrentGain || "(empty)"} is outside the contract. It must be greater than zero and at most one.`,
+              `recurrent gain ${recurrentGain || "(빈 값)"}은 허용 범위 밖입니다. 0보다 크고 1 이하여야 합니다.`,
+              `Recurrent gain ${recurrentGain || "(empty)"} is outside the allowed range. It must be greater than zero and at most one.`,
             )
             : t(
               "이 상태를 계산하지 못했습니다. 네트워크가 필요 없는 고정 preset으로 안전하게 돌아갈 수 있습니다.",

@@ -6,7 +6,7 @@ test("moves from the Linux roadmap through the sample chapter and persists progr
   const bootAssetRequests: string[] = [];
   const consoleErrors: string[] = [];
   page.on("request", (request) => {
-    if (request.url().includes("/api/experiments/linux-assets/")) bootAssetRequests.push(request.url());
+    if (request.url().includes("unkernel")) bootAssetRequests.push(request.url());
   });
   page.on("console", (message) => {
     if (message.type() === "error") consoleErrors.push(message.text());

@@ -31,8 +31,9 @@ export function NatConntrackIncidentLab({
 
   const copy: Record<NatIncidentId, { title: string; evidence: string; prompt: string }> = {
     "wrong-nat-hook": {
-      title: t("source NAT rule이 prerouting에 있음", "The source-NAT rule is in prerouting"),
-      evidence: "router$ nft list chain ip nat prerouting\n  ip saddr 10.20.0.0/24 snat to 203.0.113.10",
+      title: t("source NAT rule을 prerouting에 넣으려 함", "The source-NAT rule was written for prerouting"),
+      // Verified on Linux 6.18 with nftables: the kernel refuses snat in a prerouting chain.
+      evidence: "router$ nft add rule ip nat prerouting ip saddr 10.20.0.0/24 snat to 203.0.113.10\nError: Could not process rule: Operation not supported\nrouter$ nft list chain ip nat postrouting\n  (no rule)",
       prompt: t("route가 선택한 egress에서 source를 바꾸도록 hook을 수리하세요.", "Repair the hook so the source changes on the routed egress."),
     },
     "unowned-snat-address": {
@@ -42,7 +43,7 @@ export function NatConntrackIncidentLab({
     },
     "asymmetric-return": {
       title: t("reply가 original stateful router를 우회", "The reply bypasses the original stateful router"),
-      evidence: "request → nat-gw-a · conntrack ESTABLISHED\nreply → nat-gw-b · no matching state",
+      evidence: "request → nat-gw-a · conntrack SYN_SENT [UNREPLIED]\nreply → nat-gw-b · no matching state",
       prompt: t("reverse translation이 같은 flow state를 조회하게 하세요.", "Make reverse translation consult the same flow state."),
     },
     "dynamic-egress-stale-snat": {
@@ -60,7 +61,7 @@ export function NatConntrackIncidentLab({
     "return-through-original-router": t("reply를 original NAT router로 복귀", "return the reply through the original NAT router"),
     "disable-conntrack": t("conntrack을 비활성화", "disable conntrack"),
     "use-masquerade-for-dynamic-egress": t("동적 egress에는 MASQUERADE 사용", "use masquerade for dynamic egress"),
-    "pin-old-egress-address": t("만료된 old address를 다시 고정", "pin the expired old address again"),
+    "pin-old-egress-address": t("만료된 이전 address를 다시 고정", "pin the expired old address again"),
   } satisfies Record<NatIncidentRepair, string>)[repair];
 
   function choose(incidentId: NatIncidentId, repair: NatIncidentRepair) {
@@ -99,12 +100,12 @@ export function NatConntrackIncidentLab({
       <div className="nat-lab-header">
         <div>
           <p className="concept-check-kicker">REQUIRED ACTIVITY · NAT / CONNTRACK INCIDENTS</p>
-          <h3 id="nat-incidents-title">{t("네 개의 egress 사건을 최초 실패 경계에서 수리", "Repair four egress incidents at the first failed boundary")}</h3>
-          <p>{t("각 repair는 같은 packet-state evaluator로 다시 실행됩니다.", "Every repair is re-executed through the same packet-state evaluator.")}</p>
+          <h3 id="nat-incidents-title">{t("네 개의 egress 사례를 최초 실패 경계에서 수리", "Repair four egress incidents at the first failed boundary")}</h3>
+          <p>{t("각 수리는 같은 packet-state 검사기로 다시 실행됩니다.", "Every repair is re-executed through the same packet-state checker.")}</p>
         </div>
         <strong>{completed.length} / {incidentIds.length}</strong>
       </div>
-      <div className="nat-lab-toolbar"><button type="button" className="button button-ghost" onClick={reset}>{t("모든 사건 초기화", "Reset all incidents")}</button></div>
+      <div className="nat-lab-toolbar"><button type="button" className="button button-ghost" onClick={reset}>{t("모든 사례 초기화", "Reset all incidents")}</button></div>
       <div className="nat-incident-grid">
         {incidentIds.map((incidentId, index) => {
           const item = copy[incidentId];
@@ -118,7 +119,7 @@ export function NatConntrackIncidentLab({
               <InfrastructureChoiceRail compact controlId={`nat-incident-${incidentId}-repair`} label={t("packet 경계에 적용할 최소 수리", "Minimal repair for the packet boundary")} value={repairs[incidentId] ?? ""} options={natIncidentFixtures[incidentId].repairOptions.map((repair) => ({ value: repair, label: optionLabel(repair) }))} onChange={(repair) => choose(incidentId, repair)} />
               <button type="button" className="button button-primary" disabled={!repairs[incidentId]} onClick={() => run(incidentId)}>{t("packet state 재실행", "Re-run packet state")}</button>
               <div className={`nat-feedback${result?.passed ? " is-success" : result ? " is-error" : ""}`} role="status" aria-live="polite">
-                {result ? result.passed ? t("통과 — request와 reply가 동일한 translation contract를 만족합니다.", "Passed — request and reply satisfy the same translation contract.") : t(`실패 — ${result.reason} 경계가 남았습니다.`, `Failed — the ${result.reason} boundary remains.`) : t("증거와 repair를 연결한 뒤 상태를 다시 실행하세요.", "Connect the evidence to a repair, then re-run the state.")}
+                {result ? result.passed ? t("통과 — request와 reply가 동일한 translation 규칙을 만족합니다.", "Passed — request and reply satisfy the same translation requirement.") : t(`실패 — ${result.reason} 경계가 남았습니다.`, `Failed — the ${result.reason} boundary remains.`) : t("증거와 수리를 연결한 뒤 상태를 다시 실행하세요.", "Connect the evidence to a repair, then re-run the state.")}
               </div>
             </article>
           );

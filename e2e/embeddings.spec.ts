@@ -31,7 +31,7 @@ function watchHeavyRuntimeRequests(page: TestPage) {
     if (
       path.includes("/pyodide-worker.js")
       || url.hostname === "cdn.jsdelivr.net" && path.includes("/pyodide")
-      || path.includes("/api/experiments/linux-assets/")
+      || path.includes("unkernel")
       || path.includes("/api/workers-ai/")
       || path.includes("/api/ai/")
       || /\.(?:wasm|onnx|safetensors|gguf)$/.test(path)
@@ -61,7 +61,7 @@ test("completes lookup evidence, four repairs, and concepts in the Korean admin 
   await expect(page).toHaveTitle("[미리보기] 05. 토큰과 임베딩 · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    "결정적 subword 토큰화에서 embedding lookup·반복 row gradient·cosine·masked mean까지 직접 계산하고 디버깅합니다.",
+    "결정적 subword 토큰화에서 embedding lookup·반복 row gradient, cosine, masked mean까지 직접 계산하고 디버깅합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
   await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
@@ -70,7 +70,7 @@ test("completes lookup evidence, four repairs, and concepts in the Korean admin 
   await expect(page.getByText("필수 LAB · TOKEN → ROW → GRADIENT", { exact: true })).toBeVisible();
   await expect(page.getByText("별도 활동 · EMBEDDING RULE DEBUGGER", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "forward gather와 backward scatter-add를 실제 NumPy로 연결합니다" })).toBeVisible();
-  await expect(page.getByText("lookup·one-hot·masked mean 동치 증명", { exact: true })).toBeVisible();
+  await expect(page.getByText("lookup, one-hot, masked mean 동치 증명", { exact: true })).toBeVisible();
   await expect(page.getByText("반복 token의 scatter-add 수리", { exact: true })).toBeVisible();
   await expect(page.locator(".embeddings-python-bridge .notebook-cell")).toHaveCount(2);
 
@@ -149,7 +149,7 @@ test("completes lookup evidence, four repairs, and concepts in the Korean admin 
   const incidents = page.locator(".embeddings-debug-card");
   await expect(incidents).toHaveCount(4);
   const lookupIncident = incidents.nth(0);
-  await choose(lookupIncident, "1번 사건 repair", "softmax-row");
+  await choose(lookupIncident, "1번 사례 수리", "softmax-row");
   await lookupIncident.getByRole("button", { name: "규칙 확인" }).click();
   await expect(lookupIncident).toHaveClass(/is-incorrect/);
   await expect(lookupIncident.locator(".embeddings-debug-feedback")).toContainText("좌표는 음수여도 됩니다");
@@ -162,7 +162,7 @@ test("completes lookup evidence, four repairs, and concepts in the Korean admin 
   ] as const;
   for (let index = 0; index < repairs.length; index += 1) {
     const incident = incidents.nth(index);
-    await choose(incident, `${index + 1}번 사건 repair`, repairs[index]);
+    await choose(incident, `${index + 1}번 사례 수리`, repairs[index]);
     const run = incident.getByRole("button", { name: "규칙 확인" });
     await run.click();
     await expect(run).toBeFocused();

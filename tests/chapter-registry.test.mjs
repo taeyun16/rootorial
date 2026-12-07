@@ -1315,7 +1315,7 @@ test("derives localized metadata from the catalog without route-specific copies"
     {
       title: "05. 토큰과 임베딩 · Rootorial",
       description:
-        "결정적 subword 토큰화에서 embedding lookup·반복 row gradient·cosine·masked mean까지 직접 계산하고 디버깅합니다.",
+        "결정적 subword 토큰화에서 embedding lookup·반복 row gradient, cosine, masked mean까지 직접 계산하고 디버깅합니다.",
     },
   );
   assert.deepEqual(
@@ -1353,7 +1353,7 @@ test("derives localized metadata from the catalog without route-specific copies"
     {
       title: "07. Attention · Rootorial",
       description:
-        "단일 query와 분리된 Key·Value로 점수를 계산하고, key축 Softmax와 value 가중합 문맥을 실행하며 잘못된 Attention 계약을 디버깅합니다.",
+        "단일 query와 분리된 Key·Value로 점수를 계산하고, key축 Softmax와 value 가중합 문맥을 실행하며 잘못된 Attention 규칙을 디버깅합니다.",
     },
   );
   assert.deepEqual(
@@ -1361,7 +1361,7 @@ test("derives localized metadata from the catalog without route-specific copies"
     {
       title: "07. Attention · Rootorial",
       description:
-        "Compute scores from a single query and separate keys and values, then run key-axis softmax and a weighted-value context while debugging broken Attention contracts.",
+        "Compute scores from a single query and separate keys and values, then run key-axis softmax and a weighted-value context while debugging broken Attention rules.",
     },
   );
   assert.deepEqual(
@@ -1372,7 +1372,7 @@ test("derives localized metadata from the catalog without route-specific copies"
     {
       title: "08. Self-Attention · Rootorial",
       description:
-        "같은 입력에서 Q·K·V를 따로 투영해 모든 token row의 scaled dot-product를 계산하고, causal mask와 multi-head 분할·병합 계약을 실행하며 정보 누출과 shape 결함을 디버깅합니다.",
+        "같은 입력에서 Q·K·V를 따로 투영해 모든 token row의 scaled dot-product를 계산하고, causal mask와 multi-head 분할·병합 규칙을 실행하며 정보 누출과 shape 결함을 디버깅합니다.",
     },
   );
   assert.deepEqual(
@@ -1380,7 +1380,7 @@ test("derives localized metadata from the catalog without route-specific copies"
     {
       title: "08. Self-Attention · Rootorial",
       description:
-        "Project Q, K, and V separately from the same input, compute scaled dot products for every token row, then execute causal-masking and multi-head split/merge contracts while debugging information leaks and shape defects.",
+        "Project Q, K, and V separately from the same input, compute scaled dot products for every token row, then execute causal-masking and multi-head split/merge rules while debugging information leaks and shape defects.",
     },
   );
   assert.deepEqual(
@@ -1391,7 +1391,7 @@ test("derives localized metadata from the catalog without route-specific copies"
     {
       title: "09. Transformer 블록 · Rootorial",
       description:
-        "결정적 absolute 위치 신호를 첫 블록 입력에 한 번 더하고, pre-LayerNorm causal Self-Attention과 position-wise FFN을 residual 경로로 감싸 [T,d_model]을 보존하는 decoder-only block을 실행·디버깅합니다.",
+        "결정적인 절대 위치 신호를 첫 블록 입력에 한 번 더하고, pre-LayerNorm causal Self-Attention과 position-wise FFN을 residual 경로로 감싸 [T,d_model]을 보존하는 decoder-only block을 실행·디버깅합니다.",
     },
   );
   assert.deepEqual(
@@ -1426,7 +1426,7 @@ test("derives localized metadata from the catalog without route-specific copies"
     {
       title: "02. From Power-On to a Shell · Rootorial",
       description:
-        "Repair failed boundaries in a deterministic boot model, compare them with an optional v86 run, and trace firmware through the kernel, init, and the serial console shell.",
+        "Repair failed boundaries in a deterministic boot model, compare them with an optional real-kernel run, and trace firmware through the kernel, init, and the console shell.",
     },
   );
   assert.deepEqual(

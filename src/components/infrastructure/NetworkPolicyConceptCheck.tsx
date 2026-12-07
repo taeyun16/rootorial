@@ -46,8 +46,8 @@ export function NetworkPolicyConceptCheck({
       id: "default-deny-contract",
       index: "02",
       prompt: t(
-        "default-deny 정책의 가장 작은 계약은 무엇일까요?",
-        "What is the smallest useful contract for a default-deny policy?",
+        "default-deny 정책의 가장 작은 규칙은 무엇일까요?",
+        "What is the smallest useful form of a default-deny policy?",
       ),
       options: [
         { value: "explicit-allow-else-drop", label: t("필요한 flow만 명시적으로 allow하고 나머지는 drop", "explicitly allow required flows and drop everything else") },
@@ -57,11 +57,11 @@ export function NetworkPolicyConceptCheck({
       correctAnswer: infrastructureNetworkPolicyQuestions["default-deny-contract"].correctAnswer,
       answerLabel: t("정답: 명시적 allow 외에는 drop", "Answer: drop everything outside explicit allows"),
       correctFeedback: t(
-        "맞았습니다. 표본 deny rule 목록이 아니라 base policy까지 fail-closed여야 새로운 unmatched traffic도 닫힙니다.",
+        "맞았습니다. 표본 deny rule 목록이 아니라 base policy까지 fail-closed여야 새로운 일치하지 않은 traffic도 닫힙니다.",
         "Correct. The base policy—not only a list of sampled deny rules—must fail closed for new unmatched traffic.",
       ),
       incorrectFeedback: t(
-        "known bad traffic을 열거하는 방식은 새로운 port와 protocol을 놓칩니다. 필요한 flow를 기준으로 allow하세요.",
+        "알려진 bad traffic을 열거하는 방식은 새로운 port와 protocol을 놓칩니다. 필요한 flow를 기준으로 allow하세요.",
         "Enumerating known-bad traffic misses new ports and protocols. Build allows from required flows instead.",
       ),
     },
@@ -69,8 +69,8 @@ export function NetworkPolicyConceptCheck({
       id: "terminal-verdict-order",
       index: "03",
       prompt: t(
-        "specific allow보다 앞선 `counter drop`이 packet과 match하면 뒤의 allow는 어떻게 될까요?",
-        "What happens when `counter drop` matches before a later specific allow?",
+        "specific allow보다 앞선 counter drop이 packet과 match하면 뒤의 allow는 어떻게 될까요?",
+        "What happens when counter drop matches before a later specific allow?",
       ),
       options: [
         { value: "rule-order-only-affects-counters", label: t("counter 값만 달라지고 verdict는 같음", "only counters change; the verdict is unchanged") },
@@ -84,7 +84,7 @@ export function NetworkPolicyConceptCheck({
         "Correct. A counter alone can continue, but a drop verdict is terminal and prevents the later allow from being evaluated.",
       ),
       incorrectFeedback: t(
-        "non-terminal statement와 accept/drop verdict를 나누세요. 이 장의 single base-chain 모델에서는 terminal verdict 순서가 결과를 결정합니다.",
+        "non-terminal statement와 accept/drop verdict를 나누세요. 이 장의 단일 base-chain 모델에서는 terminal verdict 순서가 결과를 결정합니다.",
         "Separate non-terminal statements from accept/drop verdicts. In this chapter's single-base-chain model, terminal-verdict order decides the result.",
       ),
     },
@@ -107,7 +107,7 @@ export function NetworkPolicyConceptCheck({
         "Correct. The reply tuple belongs to existing connection state, so it does not need a broad reverse-port rule.",
       ),
       incorrectFeedback: t(
-        "service port와 reply의 ephemeral port 범위를 직접 대칭시키지 마세요. connection state가 의도한 flow의 reply인지 판정합니다.",
+        "service port를 열었다고 reply가 가는 ephemeral port 범위까지 똑같이 열지는 마세요. 의도한 flow의 reply인지는 connection state가 가려 줍니다.",
         "Do not mirror service ports with a broad ephemeral range. Connection state identifies whether the packet is the intended flow's reply.",
       ),
     },
@@ -115,22 +115,22 @@ export function NetworkPolicyConceptCheck({
       id: "firewall-vs-reachability",
       index: "05",
       prompt: t(
-        "return route가 없고 forwarding도 꺼진 topology에 `policy accept`를 적용하면 무엇이 수리될까요?",
-        "What is repaired by applying `policy accept` to a topology with no return route and forwarding disabled?",
+        "return route가 없고 forwarding도 꺼진 topology에 policy accept를 적용하면 무엇이 수리될까요?",
+        "What is repaired by applying policy accept to a topology with no return route and forwarding disabled?",
       ),
       options: [
-        { value: "firewall-does-not-repair-route-or-nat", label: t("아무것도 수리되지 않음 — route·forwarding·NAT는 별도 invariant", "nothing—routes, forwarding, and NAT are separate invariants") },
+        { value: "firewall-does-not-repair-route-or-nat", label: t("아무것도 수리되지 않음 — route, forwarding, NAT는 별도 조건", "nothing—routes, forwarding, and NAT are separate conditions") },
         { value: "drop-policy-creates-return-route", label: t("drop policy가 return route 생성", "a drop policy creates the return route") },
         { value: "accept-policy-enables-forwarding", label: t("accept policy가 IP forwarding 활성화", "an accept policy enables IP forwarding") },
       ],
       correctAnswer: infrastructureNetworkPolicyQuestions["firewall-vs-reachability"].correctAnswer,
       answerLabel: t("정답: firewall은 reachability를 만들지 않습니다", "Answer: a firewall does not create reachability"),
       correctFeedback: t(
-        "맞았습니다. 먼저 route·forwarding·NAT로 왕복 path를 검증하고 그 위에 allow/drop 정책을 적용해야 합니다.",
+        "맞았습니다. 먼저 route, forwarding, NAT로 왕복 path를 검증하고 그 위에 allow/drop 정책을 적용해야 합니다.",
         "Correct. First verify the round-trip path through routes, forwarding, and NAT; then apply allow/drop policy on top.",
       ),
       incorrectFeedback: t(
-        "connectivity와 authorization을 분리하세요. filter verdict는 kernel route와 forwarding state를 생성하지 않습니다.",
+        "연결이 되는 것과 허용하는 것은 다릅니다. filter의 verdict는 kernel의 route나 forwarding 설정을 만들어 주지 않습니다.",
         "Separate connectivity from authorization. A filter verdict does not create kernel routes or forwarding state.",
       ),
     },
@@ -143,13 +143,13 @@ export function NetworkPolicyConceptCheck({
       onSubmitAttempt={recordAnswers}
       copy={{
         kicker: "HOOK → ORDER → STATE → LEAST ALLOW",
-        title: t("연결 가능한 path 위의 policy contract를 판정하세요", "Judge the policy contract on top of a reachable path"),
+        title: t("연결 가능한 path 위의 policy 규칙을 확인하세요", "Judge the policy on top of a reachable path"),
         description: t("다섯 문제와 두 필수 활동을 모두 마쳐야 챕터 완료 조건이 열립니다.", "Finish all five questions and both required activities to unlock chapter completion."),
-        correct: t("hook·order·stateful reply를 정확히 분리했습니다", "Hook, order, and stateful reply are separated correctly"),
+        correct: t("hook, order, stateful reply를 정확히 분리했습니다", "Hook, order, and stateful reply are separated correctly"),
         incorrect: t("INPUT·FORWARD와 첫 terminal verdict를 다시 추적하세요", "Retrace INPUT, FORWARD, and the first terminal verdict"),
-        checkAnswers: t("정책 판정 확인", "Check policy decisions"),
-        completed: t("이해 확인 완료 — 두 policy mode와 사건 완료 상태를 확인하세요.", "Concept check complete — now confirm both policy modes and the incidents."),
-        retry: t("최소 허용 contract 중 하나가 아직 넓거나 잘못된 hook에 있습니다.", "One least-allow contract is still overbroad or attached to the wrong hook."),
+        checkAnswers: t("정책 판단 확인", "Check policy decisions"),
+        completed: t("이해 확인 완료 — 두 policy mode와 사례 완료 상태를 확인하세요.", "Concept check complete — now confirm both policy modes and the incidents."),
+        retry: t("최소 허용 규칙 중 하나가 아직 넓거나 잘못된 hook에 있습니다.", "One least-allow rule is still overbroad or attached to the wrong hook."),
         idle: t("다섯 답을 고른 뒤 policy 경계를 확인하세요.", "Choose all five answers, then check the policy boundaries."),
       }}
     />

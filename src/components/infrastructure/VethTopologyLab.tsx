@@ -21,7 +21,7 @@ type LocalizedMessage = { ko: string; en: string };
 type Completion = { bridge: boolean; router: boolean };
 
 const initialMessage: LocalizedMessage = {
-  ko: "bridge scaffold의 peer·link·address를 수리하고 실행 전 왕복 결과를 예측하세요.",
+  ko: "미완성 bridge 설정의 peer, link, 주소를 고친 뒤, 실행하기 전에 왕복 결과를 예측하세요.",
   en: "Repair the bridge scaffold's peers, links, and addresses, then predict the round-trip result.",
 };
 
@@ -82,7 +82,7 @@ export function VethTopologyLab({
     setDraft(scaffoldFor(mode));
     invalidate(mode === "bridge"
       ? message("bridge scaffold를 불러왔습니다. 두 host-side peer를 br0에 연결하세요.", "Bridge scaffold loaded. Attach both host-side peers to br0.")
-      : message("router scaffold를 불러왔습니다. peer·route·forwarding·return path를 조립하세요.", "Router scaffold loaded. Assemble peers, routes, forwarding, and the return path."), mode);
+      : message("미완성 router 설정을 불러왔습니다. peer, route, forwarding, 돌아오는 path를 완성하세요.", "Router scaffold loaded. Assemble peers, routes, forwarding, and the return path."), mode);
   }
 
   function setField<K extends keyof VethTopologyDraft>(field: K, value: VethTopologyDraft[K]) {
@@ -127,7 +127,7 @@ export function VethTopologyLab({
       } else {
         const reason = reasonLabel(result.reason);
         setFeedback(message(
-          `실행 결과: ${reason.ko}. live map의 첫 blocked hop부터 수리하세요.`,
+          `실행 결과: ${reason.ko}. 현재 map의 첫 blocked hop부터 수리하세요.`,
           `Execution result: ${reason.en}. Repair the first blocked hop in the live map.`,
         ));
       }
@@ -167,7 +167,7 @@ export function VethTopologyLab({
         <div>
           <p className="concept-check-kicker">REQUIRED LAB · BUILD BOTH PATHS</p>
           <h3 id="veth-topology-lab-title">{t("bridge L2 path와 router L3 round trip 조립", "Assemble a bridge Layer 2 path and a router Layer 3 round trip")}</h3>
-          <p>{t("mode마다 live state를 먼저 조립한 뒤 실행 결과를 공개합니다.", "Assemble each mode's live state before revealing the executed result.")}</p>
+          <p>{t("mode마다 현재 state를 먼저 조립한 뒤 실행 결과를 공개합니다.", "Assemble each mode's live state before revealing the executed result.")}</p>
         </div>
         <strong>{Number(completed.bridge) + Number(completed.router)} / 2</strong>
       </div>
@@ -303,7 +303,7 @@ export function VethTopologyLab({
       />
 
       <div className="veth-command-evidence">
-        <span>{t("현재 namespace-scoped command evidence", "Current namespace-scoped command evidence")}</span>
+        <span>{t("현재 namespace-scoped command 증거", "Current namespace-scoped command evidence")}</span>
         <pre>{commandEvidence}</pre>
       </div>
 

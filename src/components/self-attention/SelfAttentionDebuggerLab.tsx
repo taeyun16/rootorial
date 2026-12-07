@@ -17,7 +17,7 @@ const incidentCopy: Record<SelfAttentionDebuggerScenarioId, {
 }> = {
   "qkv-projections": {
     title: {
-      ko: "사건 01 · Q, K, V가 모두 같은 값이 됐습니다",
+      ko: "사례 01 · Q, K, V가 모두 같은 값이 됐습니다",
       en: "Incident 01 · Q, K, and V became identical",
     },
     clue: {
@@ -27,7 +27,7 @@ const incidentCopy: Record<SelfAttentionDebuggerScenarioId, {
   },
   "score-scaling": {
     title: {
-      ko: "사건 02 · 한 key가 너무 일찍 포화됐습니다",
+      ko: "사례 02 · 한 key가 너무 일찍 포화됐습니다",
       en: "Incident 02 · One key saturated too early",
     },
     clue: {
@@ -37,7 +37,7 @@ const incidentCopy: Record<SelfAttentionDebuggerScenarioId, {
   },
   "mask-softmax": {
     title: {
-      ko: "사건 03 · 미래 또는 padding으로 확률 질량이 샙니다",
+      ko: "사례 03 · 미래 또는 padding으로 확률 질량이 샙니다",
       en: "Incident 03 · Probability mass leaks to the future or padding",
     },
     clue: {
@@ -47,7 +47,7 @@ const incidentCopy: Record<SelfAttentionDebuggerScenarioId, {
   },
   "head-merge-handoff": {
     title: {
-      ko: "사건 04 · 다음 block으로 넘길 [T,d_model] shape가 깨졌습니다",
+      ko: "사례 04 · 다음 block으로 넘길 [T,d_model] shape가 깨졌습니다",
       en: "Incident 04 · The [T,d_model] handoff to the next block broke",
     },
     clue: {
@@ -70,22 +70,22 @@ function resultFeedback(result: SelfAttentionRepairResult, locale: "ko" | "en") 
   if (result.reason === "contract-restored") {
     if (result.scenarioId === "qkv-projections") {
       return isKo
-        ? `fixture를 다시 실행해 Q/K/V가 각각 [4,${metrics.qColumns}] · [4,${metrics.kColumns}] · [4,${metrics.vColumns}]을 유지하면서 서로 다른 projection 값과 일치함을 확인했습니다.`
-        : `Re-running the fixture confirmed Q, K, and V retain [4,${metrics.qColumns}], [4,${metrics.kColumns}], and [4,${metrics.vColumns}] while matching their distinct projected values.`;
+        ? `예시를 다시 실행해 Q/K/V가 각각 [4,${metrics.qColumns}] · [4,${metrics.kColumns}] · [4,${metrics.vColumns}]을 유지하면서 서로 다른 projection 값과 일치함을 확인했습니다.`
+        : `Re-running the example confirmed Q, K, and V retain [4,${metrics.qColumns}], [4,${metrics.kColumns}], and [4,${metrics.vColumns}] while matching their distinct projected values.`;
     }
     if (result.scenarioId === "score-scaling") {
       return isKo
-        ? `QKᵀ를 √d_h=${formatNumber(metrics.divisor)}로 나눈 뒤 검사 행의 entropy는 ${formatNumber(metrics.entropy)}입니다. canonical scaled distribution과 일치합니다.`
-        : `After dividing QK transpose by sqrt(d_h)=${formatNumber(metrics.divisor)}, the inspected row has entropy ${formatNumber(metrics.entropy)} and matches the canonical scaled distribution.`;
+        ? `QKᵀ를 √d_h=${formatNumber(metrics.divisor)}로 나눈 뒤 검사 행의 entropy는 ${formatNumber(metrics.entropy)}입니다. 기준 scaled distribution과 일치합니다.`
+        : `After dividing QK transpose by sqrt(d_h)=${formatNumber(metrics.divisor)}, the inspected row has entropy ${formatNumber(metrics.entropy)} and matches the reference scaled distribution.`;
     }
     if (result.scenarioId === "mask-softmax") {
       return isKo
-        ? `미래 질량 ${formatNumber(metrics.futureMass)}, padding 질량 ${formatNumber(metrics.paddingMass)}, active 행 최소 합 ${formatNumber(metrics.minimumActiveRowSum)}, inactive query 질량 ${formatNumber(metrics.inactiveQueryMass)}입니다. visibility와 정규화 계약을 모두 복구했습니다.`
-        : `Future mass is ${formatNumber(metrics.futureMass)}, padding mass is ${formatNumber(metrics.paddingMass)}, the minimum active-row sum is ${formatNumber(metrics.minimumActiveRowSum)}, and inactive-query mass is ${formatNumber(metrics.inactiveQueryMass)}. Both visibility and normalization contracts are restored.`;
+        ? `미래 질량 ${formatNumber(metrics.futureMass)}, padding 질량 ${formatNumber(metrics.paddingMass)}, active 행 최소 합 ${formatNumber(metrics.minimumActiveRowSum)}, inactive query 질량 ${formatNumber(metrics.inactiveQueryMass)}입니다. visibility와 정규화 규칙을 모두 복구했습니다.`
+        : `Future mass is ${formatNumber(metrics.futureMass)}, padding mass is ${formatNumber(metrics.paddingMass)}, the minimum active-row sum is ${formatNumber(metrics.minimumActiveRowSum)}, and inactive-query mass is ${formatNumber(metrics.inactiveQueryMass)}. Both visibility and normalization rules are restored.`;
     }
     return isKo
-      ? `실행 결과는 [${metrics.outputRows},${metrics.outputColumns}]입니다. token 행을 늘리거나 head feature를 줄이지 않고 다음 block의 [T,d_model] 계약을 보존했습니다.`
-      : `The executed output is [${metrics.outputRows},${metrics.outputColumns}]. It preserves the next block's [T,d_model] contract without adding token rows or reducing head features.`;
+      ? `실행 결과는 [${metrics.outputRows},${metrics.outputColumns}]입니다. token 행을 늘리거나 head feature를 줄이지 않고 다음 block의 [T,d_model] 규칙을 보존했습니다.`
+      : `The executed output is [${metrics.outputRows},${metrics.outputColumns}]. It preserves the next block's [T,d_model] rule without adding token rows or reducing head features.`;
   }
 
   if (result.reason === "qkv-roles-collapsed") {
@@ -95,8 +95,8 @@ function resultFeedback(result: SelfAttentionRepairResult, locale: "ko" | "en") 
   }
   if (result.reason === "raw-input-bypassed-projections") {
     return isKo
-      ? `raw X를 그대로 재사용해 shape만 [4,${metrics.qColumns}]로 맞았습니다. shape 일치만으로는 projection 계약이 아니므로 XW_Q, XW_K, XW_V를 실행하세요.`
-      : `Reusing raw X happens to keep shape [4,${metrics.qColumns}], but shape equality alone does not satisfy the projection contract. Execute XW_Q, XW_K, and XW_V.`;
+      ? `raw X를 그대로 재사용해 shape만 [4,${metrics.qColumns}]로 맞았습니다. shape 일치만으로는 projection 규칙이 아니므로 XW_Q, XW_K, XW_V를 실행하세요.`
+      : `Reusing raw X happens to keep shape [4,${metrics.qColumns}], but shape equality alone does not satisfy the projection rule. Execute XW_Q, XW_K, and XW_V.`;
   }
   if (result.reason === "wrong-scale-divisor") {
     return isKo
@@ -228,7 +228,7 @@ export function SelfAttentionDebuggerLab({
       kicker={t("별도 활동 · CAUSAL MULTI-HEAD REPAIR CONSOLE", "SEPARATE ACTIVITY · CAUSAL MULTI-HEAD REPAIR CONSOLE")}
       title={t("실행 결과로 네 Self-Attention 규칙을 수리하세요", "Repair four Self-Attention rules from executed results")}
       description={t(
-        "각 repair는 고정된 4-token 예시에 후보 연산을 실제 적용합니다. Q/K/V projection, scale, mask 질량과 output shape가 의미론적으로 맞아야 통과합니다.",
+        "각 수리는 고정된 4-token 예시에 후보 연산을 실제 적용합니다. Q/K/V projection, scale, mask 질량과 output shape가 의미론적으로 맞아야 통과합니다.",
         "Each repair executes a candidate operation against a fixed four-token example. Q/K/V projections, scaling, mask mass, and output shape must be semantically correct to pass.",
       )}
       actions={(
@@ -248,14 +248,14 @@ export function SelfAttentionDebuggerLab({
         role="status"
         aria-live="polite"
         aria-atomic="true"
-        aria-label={t(`복구한 Self-Attention 계약 ${solved} / ${selfAttentionDebuggerScenarioIds.length}`, `${solved} of ${selfAttentionDebuggerScenarioIds.length} Self-Attention contracts restored`)}
+        aria-label={t(`복구한 Self-Attention 규칙 ${solved} / ${selfAttentionDebuggerScenarioIds.length}`, `${solved} of ${selfAttentionDebuggerScenarioIds.length} Self-Attention rules restored`)}
       >
         <div>
           <span>{t("복구한 규칙", "RULES RESTORED")}</span>
           <strong>{solved} / {selfAttentionDebuggerScenarioIds.length}</strong>
         </div>
         <span>{complete
-          ? t("네 projection·scaling·mask·handoff 규칙이 모두 결정적 검사를 통과했습니다.", "All projection, scaling, mask, and handoff rules passed deterministic checks.")
+          ? t("네 projection, scaling, mask, handoff 규칙이 모두 결정적 검사를 통과했습니다.", "All projection, scaling, mask, and handoff rules passed deterministic checks.")
           : t("오답은 실제 질량·entropy·shape와 다음 수리 방향을 설명합니다.", "Wrong repairs explain the resulting mass, entropy, shape, and next repair direction.")}</span>
       </div>
 
@@ -263,7 +263,7 @@ export function SelfAttentionDebuggerLab({
         <div className="self-attention-runtime-fallback" role="alert">
           <strong>{t("로컬 Self-Attention debugger runtime 실패", "Local Self-Attention debugger runtime failure")}</strong>
           <p>{t(
-            "해당 후보를 결정적으로 계산하지 못했습니다. 다른 사건의 정답은 보존되며, 예시를 바꾸지 않고 이 사건의 실행 버튼으로 돌아갈 수 있습니다.",
+            "해당 후보를 결정적으로 계산하지 못했습니다. 다른 사례의 정답은 보존되며, 예시를 바꾸지 않고 이 사례의 실행 버튼으로 돌아갈 수 있습니다.",
             "This candidate could not be computed deterministically. Correct work in other incidents is preserved, and you can return to this incident's run button without changing the example.",
           )}</p>
           <button
@@ -298,7 +298,7 @@ export function SelfAttentionDebuggerLab({
               <legend>{copy.title[locale]}</legend>
               <p id={clueId}>{copy.clue[locale]}</p>
               <DirectChoice
-                label={t(`${index + 1}번 Self-Attention 사건 repair`, `Repair for Self-Attention incident ${index + 1}`)}
+                label={t(`${index + 1}번 Self-Attention 사례 수리`, `Repair for Self-Attention incident ${index + 1}`)}
                 value={answer}
                 options={scenario.options.map((option) => ({
                   value: option.id,
@@ -314,18 +314,18 @@ export function SelfAttentionDebuggerLab({
                   type="button"
                   className="button button-secondary"
                   disabled={!answer}
-                  aria-label={t(`${index + 1}번 Self-Attention 사건 repair 적용 및 계약 실행`, `Apply repair and run contract for Self-Attention incident ${index + 1}`)}
+                  aria-label={t(`${index + 1}번 Self-Attention 사례 수리 적용 및 규칙 실행`, `Apply repair and run rule for Self-Attention incident ${index + 1}`)}
                   onClick={() => runRepair(scenarioId)}
                 >
-                  {t("repair 적용·규칙 확인", "Apply repair and run rule")}
+                  {t("수리 적용·규칙 확인", "Apply repair and run rule")}
                 </button>
                 <button
                   type="button"
                   className="button button-ghost"
-                  aria-label={t(`${index + 1}번 Self-Attention 사건 초기화`, `Reset Self-Attention incident ${index + 1}`)}
+                  aria-label={t(`${index + 1}번 Self-Attention 사례 초기화`, `Reset Self-Attention incident ${index + 1}`)}
                   onClick={() => resetScenario(scenarioId)}
                 >
-                  {t("사건 초기화", "Reset incident")}
+                  {t("사례 초기화", "Reset incident")}
                 </button>
               </div>
               {result ? (

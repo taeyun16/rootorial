@@ -171,7 +171,7 @@ export function SelfAttentionConceptCheck({
       correctAnswer: selfAttentionQuestions["position-boundary"].correctAnswer,
       answerLabel: t("정답: visibility와 position은 다른 규칙", "Answer: visibility and position are separate rules"),
       correctFeedback: t(
-        "맞았습니다. 이 장은 causal routing과 [N,d_model] 출력까지 완성합니다. 위치 신호·residual·normalization·FFN 조립은 다음 장의 범위입니다.",
+        "맞았습니다. 이 장은 causal routing과 [N,d_model] 출력까지 완성합니다. 위치 신호, residual, normalization, FFN 조립은 다음 장의 범위입니다.",
         "Right. This chapter completes causal routing through an [N,d_model] output. Positional signals, residuals, normalization, and FFN assembly belong to the next chapter.",
       ),
       incorrectFeedback: t(
@@ -194,7 +194,7 @@ export function SelfAttentionConceptCheck({
           "Finish all five questions and the three core workbench challenges to unlock the chapter gate.",
         ),
         correct: t("Self-Attention 규칙을 정확히 추적했습니다", "Self-attention rule traced correctly"),
-        incorrect: t("projection·scaling·mask·head 경계를 다시 추적하세요", "Retrace the projection, scaling, mask, and head boundaries"),
+        incorrect: t("projection, scaling, mask, head 경계를 다시 추적하세요", "Retrace the projection, scaling, mask, and head boundaries"),
         checkAnswers: t("Self-Attention 규칙 확인하기", "Check the self-attention rule"),
         completed: t("이해 확인 완료 — 핵심 challenge 세 개의 완료 상태를 확인하세요.", "Concept check complete — now confirm all three core challenge states."),
         retry: t("Q/K/V 정보원, causal visibility 또는 head shape가 아직 섞여 있습니다.", "Some Q/K/V sources, causal visibility, or head shapes are still mixed."),

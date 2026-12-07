@@ -4,6 +4,7 @@
 .subnet-command-rail button span { display: block; margin-bottom: 4px; color: var(--muted); }
 .subnet-command-rail button.is-visited { color: var(--subnet-ink); background: rgba(38, 92, 67, .06); }
 .subnet-command-rail button.is-active { color: white; background: var(--subnet-ink); }
+.subnet-command-rail button.is-active span { color: rgba(255, 255, 255, .92); }
 .subnet-command-rail .subnet-reset { display: grid; min-width: 44px; place-items: center; border-right: 0; }
 .subnet-stage { position: relative; min-height: 470px; margin: 20px; border: 2px solid var(--subnet-ink); border-radius: 32px; background-color: #fbfaf5; background-image: linear-gradient(rgba(38, 92, 67, .055) 1px, transparent 1px), linear-gradient(90deg, rgba(38, 92, 67, .055) 1px, transparent 1px); background-size: 28px 28px; }
 .subnet-boundary-label { position: absolute; top: -14px; left: 30px; padding: 5px 12px; border: 1px solid var(--subnet-ink); border-radius: 20px; background: #fbfaf5; color: var(--subnet-ink); font: 750 11px var(--mono); }
@@ -35,6 +36,7 @@
 .subnet-terminal > div { display: flex; gap: 9px; color: white; }
 .subnet-terminal > div span { color: #7ac99b; }
 .subnet-terminal pre { margin: 4px 0 0; white-space: pre-wrap; }
+.subnet-terminal code { padding: 0; background: none; color: inherit; }
 .subnet-phase-note { margin: 0 20px 20px; color: var(--muted); font-size: 12px; }
 .subnet-phase-note strong { margin-right: 8px; color: var(--forest); font-family: var(--mono); }
 .subnet-incident-lab { border: 1px solid var(--line-strong); background: var(--paper-raised); }
@@ -44,7 +46,7 @@
 .subnet-incident-tabs button.is-active { background: var(--forest); color: white; }
 .subnet-incident-tabs button.is-solved:not(.is-active) { color: var(--forest); background: rgba(38, 92, 67, .07); }
 .subnet-incident-scene { padding: 28px; }
-.subnet-incident-scene h3 { margin: 7px 0 8px; font-family: var(--serif); font-size: 28px; }
+.subnet-incident-scene h3 { margin: 7px 0 8px; }
 .subnet-repair-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 24px; }
 .subnet-repair-actions button { min-height: 48px; padding: 10px 13px; border: 1px solid var(--line-strong); background: white; font-weight: 700; text-align: left; cursor: pointer; }
 .subnet-repair-actions button:hover { border-color: var(--forest); color: var(--forest); }

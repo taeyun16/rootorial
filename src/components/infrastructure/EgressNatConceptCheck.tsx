@@ -14,36 +14,42 @@ export function EgressNatConceptCheck({ onMasteryChange }: { onMasteryChange: (m
     prompt: [string, string];
     options: Array<[string, string, string]>;
     answer: [string, string];
+    why: [string, string];
   }> = [
     {
       id: "nat-after-routing",
       prompt: ["source NAT가 실행되기 전에 무엇이 egress interface를 결정할까요?", "What selects the egress interface before source NAT runs?"],
-      options: [["nat-creates-route", "NAT가 missing route를 생성", "NAT creates a missing route"], ["source-nat-runs-on-selected-egress", "route lookup이 먼저 egress를 선택", "route lookup first selects the egress"], ["conntrack-skips-routing", "conntrack이 route lookup을 생략", "conntrack skips route lookup"]],
+      options: [["nat-creates-route", "NAT가 빠진 route를 생성", "NAT creates a missing route"], ["source-nat-runs-on-selected-egress", "route lookup이 먼저 egress를 선택", "route lookup first selects the egress"], ["conntrack-skips-routing", "conntrack이 route lookup을 생략", "conntrack skips route lookup"]],
       answer: ["정답: route가 먼저 egress를 선택합니다", "Answer: routing selects the egress first"],
+      why: ["forward되는 packet은 prerouting, route 결정, forward, postrouting 순으로 hook을 지납니다. source NAT는 postrouting에서 일어나므로 그때는 이미 egress interface가 정해져 있습니다. NAT는 주소를 바꿀 뿐 없는 route를 만들지 못합니다.", "A forwarded packet passes the hooks in the order prerouting, routing decision, forward, postrouting. Source NAT happens in postrouting, by which time the egress interface is already chosen. NAT rewrites an address; it cannot create a route that does not exist."],
     },
     {
       id: "snat-vs-masquerade",
       prompt: ["고정 public address와 동적 interface lease에 알맞은 target 조합은?", "Which targets fit a fixed public address and a dynamic interface lease?"],
-      options: [["static-snat-dynamic-masquerade", "고정 주소는 SNAT, 동적 주소는 MASQUERADE", "SNAT for fixed addresses; masquerade for dynamic ones"], ["snat-always-follows-interface", "SNAT도 항상 현재 interface 주소를 자동 추적", "SNAT always follows the current interface address"], ["both-ignore-address-lifetime", "둘 다 address lifetime과 무관", "Both ignore address lifetime"]],
-      answer: ["정답: static SNAT와 dynamic MASQUERADE", "Answer: static SNAT and dynamic masquerade"],
+      options: [["static-snat-dynamic-masquerade", "고정 주소는 SNAT, 동적 주소는 MASQUERADE", "SNAT for fixed addresses; masquerade for dynamic ones"], ["snat-always-follows-interface", "SNAT도 항상 현재 interface 주소를 자동 추적", "SNAT always follows the current interface address"], ["both-ignore-address-lifetime", "둘 다 address 수명과 무관", "Both ignore address lifetime"]],
+      answer: ["정답: 고정 SNAT와 동적 MASQUERADE", "Answer: static SNAT and dynamic masquerade"],
+      why: ["SNAT rule에는 바꿀 주소를 직접 적으므로 그 주소가 바뀌지 않을 때 맞습니다. MASQUERADE는 flow가 만들어질 때 나가는 interface의 현재 주소를 읽어 쓰므로 DHCP처럼 주소가 바뀌는 egress에 맞습니다.", "An SNAT rule names the replacement address explicitly, so it fits an address that does not change. Masquerade reads the egress interface's current address when the flow is created, so it fits an egress whose address changes, as with DHCP."],
     },
     {
       id: "conntrack-reply-tuple",
-      prompt: ["external reply가 private client tuple로 복원되는 근거는?", "What lets an external reply restore the private-client tuple?"],
+      prompt: ["외부 reply가 private client tuple로 복원되는 근거는?", "What lets an external reply restore the private-client tuple?"],
       options: [["remote-knows-private-address", "remote service가 private address를 기억", "the remote service remembers the private address"], ["tcp-creates-private-route", "TCP가 private route를 생성", "TCP creates a private route"], ["reply-maps-to-original-private-flow", "reply tuple이 conntrack의 original flow에 매핑", "the reply tuple maps to conntrack's original flow"]],
       answer: ["정답: reply tuple과 original flow의 conntrack binding", "Answer: the conntrack binding between reply tuple and original flow"],
+      why: ["conntrack entry 하나에는 original tuple과, reply가 가질 것으로 기대하는 tuple이 함께 들어 있습니다. reply packet이 그 reply tuple과 일치하면 kernel이 같은 entry의 original 쪽 값으로 destination을 되돌립니다. 외부 service는 private address를 본 적이 없습니다.", "One conntrack entry holds the original tuple together with the tuple a reply is expected to carry. When a reply packet matches that reply tuple, the kernel rewrites its destination back from the original side of the same entry. The external service never saw the private address."],
     },
     {
       id: "nat-not-routing",
       prompt: ["NAT rule이 있어도 packet이 upstream에 도달하지 못할 수 있는 이유는?", "Why can a packet still miss the upstream despite a NAT rule?"],
-      options: [["nat-enables-forwarding", "NAT가 forwarding도 자동 활성화", "NAT automatically enables forwarding"], ["routing-and-forwarding-remain-required", "route와 IP forwarding은 별도 contract", "routes and IP forwarding remain separate contracts"], ["translation-opens-listener", "translation이 remote listener를 열어 줌", "translation opens the remote listener"]],
+      options: [["nat-enables-forwarding", "NAT가 forwarding도 자동 활성화", "NAT automatically enables forwarding"], ["routing-and-forwarding-remain-required", "route와 IP forwarding은 별도 규칙", "routes and IP forwarding remain separate requirements"], ["translation-opens-listener", "translation이 remote listener를 열어 줌", "translation opens the remote listener"]],
       answer: ["정답: routing과 forwarding은 여전히 필요합니다", "Answer: routing and forwarding are still required"],
+      why: ["NAT rule은 packet이 postrouting hook에 도달해야 적용됩니다. route가 없거나 net.ipv4.ip_forward가 0이면 packet은 그 전에 버려져 rule의 counter조차 오르지 않습니다.", "A NAT rule applies only when a packet reaches the postrouting hook. With no route, or with net.ipv4.ip_forward at 0, the packet is dropped earlier and the rule's counter does not even increase."],
     },
     {
       id: "stateful-return-path",
       prompt: ["stateful NAT reply path의 핵심 요구사항은?", "What is the key requirement for a stateful NAT reply path?"],
       options: [["reply-must-cross-original-stateful-router", "reply가 original stateful router를 통과", "the reply crosses the original stateful router"], ["any-router-can-reverse", "아무 router나 reverse translation 가능", "any router can reverse-translate"], ["client-route-restores-state", "client route가 conntrack state를 복원", "the client route restores conntrack state"]],
       answer: ["정답: 같은 stateful router를 통과해야 합니다", "Answer: the reply must cross the same stateful router"],
+      why: ["translation 기록은 packet을 바꾼 router의 conntrack table에만 있습니다. reply가 다른 router로 들어오면 그 router에는 일치하는 entry가 없어 destination을 private address로 되돌릴 수 없습니다.", "The translation record exists only in the conntrack table of the router that rewrote the packet. A reply arriving at a different router finds no matching entry there, so its destination cannot be restored to the private address."],
     },
   ];
 
@@ -54,19 +60,19 @@ export function EgressNatConceptCheck({ onMasteryChange }: { onMasteryChange: (m
     options: spec.options.map(([value, ko, en]) => ({ value, label: t(ko, en) })),
     correctAnswer: infrastructureEgressNatQuestions[spec.id].correctAnswer,
     answerLabel: t(...spec.answer),
-    correctFeedback: t("맞았습니다. route·translation·stateful return을 서로 다른 경계로 추적했습니다.", "Correct. You kept routing, translation, and stateful return as distinct boundaries."),
-    incorrectFeedback: t("packet의 original·translated·reply·restored tuple을 순서대로 다시 추적하세요.", "Retrace the packet's original, translated, reply, and restored tuples in order."),
+    correctFeedback: t(...spec.why),
+    incorrectFeedback: t(...spec.why),
   }));
 
   return <ConceptCheckRenderer questions={questions} onMasteryChange={onMasteryChange} onSubmitAttempt={recordAnswers} copy={{
     kicker: "ROUTE → TRANSLATE → TRACK → RESTORE",
-    title: t("egress translation contract를 판정하세요", "Judge the egress translation contract"),
-    description: t("두 NAT mode, 네 사건과 다섯 개념을 모두 완료해야 챕터 완료 조건이 열립니다.", "Complete both NAT modes, four incidents, and all five concepts to unlock completion."),
+    title: t("egress translation 규칙을 확인하세요", "Judge the egress translation path"),
+    description: t("두 NAT mode, 네 사례와 다섯 개념을 모두 완료해야 챕터 완료 조건이 열립니다.", "Complete both NAT modes, four incidents, and all five concepts to unlock completion."),
     correct: t("NAT와 conntrack 경계를 정확히 분리했습니다", "The NAT and conntrack boundaries are separated correctly"),
-    incorrect: t("route·address lifetime·reply state를 다시 확인하세요", "Recheck routing, address lifetime, and reply state"),
+    incorrect: t("route·address 수명·reply state를 다시 확인하세요", "Recheck routing, address lifetime, and reply state"),
     checkAnswers: t("egress 판단 확인", "Check egress decisions"),
     completed: t("이해 확인 완료 — 두 필수 활동의 상태를 확인하세요.", "Concept check complete — verify the two required activities."),
-    retry: t("하나 이상의 translation invariant가 아직 섞여 있습니다.", "One or more translation invariants are still mixed."),
+    retry: t("하나 이상의 translation 조건이 아직 섞여 있습니다.", "One or more translation conditions are still mixed."),
     idle: t("다섯 답을 고른 뒤 tuple lifecycle을 확인하세요.", "Choose all five answers, then check the tuple lifecycle."),
   }} />;
 }

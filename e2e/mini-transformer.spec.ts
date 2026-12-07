@@ -30,7 +30,7 @@ function watchHeavyRuntimeRequests(page: TestPage) {
     if (
       path.includes("/pyodide-worker.js")
       || url.hostname === "cdn.jsdelivr.net" && path.includes("/pyodide")
-      || path.includes("/api/experiments/linux-assets/")
+      || path.includes("unkernel")
       || path.includes("/api/workers-ai/")
       || path.includes("/api/ai/")
       || /\.(?:wasm|onnx|safetensors|gguf)$/.test(path)
@@ -123,7 +123,7 @@ test("completes five model challenges, four repairs, and concepts in the Korean 
   await expect(page.getByText("별도 활동 · COMPLETE MODEL REPAIR CONSOLE", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "shifted loss와 generation controller를 실제 NumPy로 분리해 검증합니다" })).toBeVisible();
   await expect(page.getByText("shifted cross entropy와 LM-head 한 번 갱신", { exact: true })).toBeVisible();
-  await expect(page.getByText("append·recompute·stop generation controller 수리", { exact: true })).toBeVisible();
+  await expect(page.getByText("append, recompute, stop generation controller 수리", { exact: true })).toBeVisible();
   await expect(page.locator(".mini-transformer-python-bridge .notebook-cell")).toHaveCount(2);
 
   const completionButton = page.getByRole("button", { name: "미리보기에서는 완료할 수 없습니다" });
@@ -220,8 +220,8 @@ test("completes five model challenges, four repairs, and concepts in the Korean 
   ] as const;
   for (let index = 0; index < 4; index += 1) {
     const incident = incidents.nth(index);
-    const repairLabel = `${index + 1}번 Mini Transformer 사건 repair`;
-    const applyRepair = incident.getByRole("button", { name: `${index + 1}번 Mini Transformer repair 실행` });
+    const repairLabel = `${index + 1}번 Mini Transformer 사례 수리`;
+    const applyRepair = incident.getByRole("button", { name: `${index + 1}번 Mini Transformer 수리 실행` });
     await choose(incident, repairLabel, wrongRepairs[index]);
     await applyRepair.click();
     await expect(applyRepair).toBeFocused();

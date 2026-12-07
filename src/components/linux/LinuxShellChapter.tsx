@@ -157,7 +157,7 @@ export function LinuxShellChapter({ learnerCount = 0 }: { learnerCount?: number 
               <span className="callout-mark">!</span>
               <div>
                 <strong>{t("오류도 결과입니다", "An error is still a result")}</strong>
-                <p>{t("Permission denied는 명령이 무의미했다는 뜻이 아니라, 대상 파일이나 상위 디렉터리에 현재 사용자가 필요한 권한을 갖지 못했다는 단서입니다. 실습 마지막 과제에서는 존재하는 /etc/os-release 파일의 쓰기 경계를 직접 확인합니다.", "Permission denied does not mean the command was meaningless. It tells you that the current user lacks a required permission on the target or one of its parent directories. The final task observes that boundary on the existing /etc/os-release file.")}</p>
+                <p>{t("Permission denied는 명령이 무의미했다는 뜻이 아니라, 대상 파일이나 상위 디렉터리에 현재 사용자가 필요한 권한을 갖지 못했다는 단서입니다. 실습 마지막 과제에서는 존재하는 /etc/os-release 파일의 쓰기 경계를 직접 확인합니다.", "Permission denied does not mean the command was meaningless. It tells you that the current user lacks a required permission on the target or one of its parent directories. In the final task you will see this happen with the existing file /etc/os-release.")}</p>
               </div>
             </div>
             <p>
@@ -176,12 +176,12 @@ export function LinuxShellChapter({ learnerCount = 0 }: { learnerCount?: number 
             <h2>{t("같은 명령을 실제 Linux 커널에서도 비교해 보세요", "Compare the same ideas on a real Linux kernel")}</h2>
             <p>
               {t(
-                "필수 실습은 빠르고 반복 가능한 교육 모델에서 진행합니다. 선택 실험에서는 v86이 BIOS부터 Buildroot Linux를 실제로 부팅하며 uname, mount와 ps 결과를 보여 줍니다. 외부 부팅 자산을 내려받기 때문에 챕터 완료 조건에는 포함하지 않습니다.",
-                "The required lab uses a fast, repeatable teaching model. The optional experiment uses v86 to boot real Buildroot Linux from its BIOS and exposes uname, mount, and ps. Because it downloads external boot assets, it is not required for chapter completion.",
+                "필수 실습은 빠르고 반복 가능한 교육 모델에서 진행합니다. 선택 실험에서는 WebAssembly로 컴파일한 실제 Linux 커널을 부팅해 uname, mount와 ps 결과를 보여 줍니다. 커널을 내려받아야 하고 최신 브라우저가 필요하기 때문에 챕터 완료 조건에는 포함하지 않습니다.",
+                "The required lab uses a fast, repeatable teaching model. The optional experiment boots a real Linux kernel compiled to WebAssembly and exposes uname, mount, and ps. Because it downloads the kernel and needs a recent browser, it is not required for chapter completion.",
               )}
             </p>
             <div className="linux-runtime-compare">
-              <article><span>{t("필수", "REQUIRED")}</span><strong>{t("교육용 셸", "Teaching shell")}</strong><p>{t("경로와 파일 상태를 즉시 초기화하고 정확하게 판정합니다.", "Resets path and file state instantly for deterministic assessment.")}</p></article>
+              <article><span>{t("필수", "REQUIRED")}</span><strong>{t("교육용 셸", "Teaching shell")}</strong><p>{t("경로와 파일 상태를 즉시 초기화하고 정확하게 확인합니다.", "Resets path and file state instantly for deterministic assessment.")}</p></article>
               <article><span>{t("선택", "OPTIONAL")}</span><strong>{t("실제 Linux VM", "Real Linux VM")}</strong><p>{t("BIOS, 커널, init과 프로세스가 실제로 동작하는 전체 시스템입니다.", "A complete system where BIOS, the kernel, init, and processes actually run.")}</p></article>
             </div>
             <a className="button button-secondary" href={experimentHref}>

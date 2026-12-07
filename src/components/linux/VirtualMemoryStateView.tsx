@@ -39,7 +39,7 @@ export function VirtualMemoryStateView({
                       <span>VPN 0x{entry.vpn.toString(16)}</span>
                       <strong>{entry.region}</strong>
                     </div>
-                    <code>VMA {vmaPermissions(entry)}<br />PTE {permissions(entry)}{entry.cow ? " · COW" : ""}</code>
+                    <code>VMA {vmaPermissions(entry)}<br />PTE {entry.present ? permissions(entry) : t("없음(not present)", "not present")}{entry.cow ? " · COW" : ""}</code>
                     <span aria-label={entry.present ? t(`프레임 ${entry.frame}`, `frame ${entry.frame}`) : t("현재 물리 프레임 없음", "no physical frame yet")}>
                       {entry.present ? `→ F${entry.frame}` : "→ —"}
                     </span>

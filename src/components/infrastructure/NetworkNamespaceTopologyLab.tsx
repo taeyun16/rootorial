@@ -51,7 +51,7 @@ const initialDraft: NamespaceTopologyDraft = {
   ...namespaceTopologyPresets.collapsed,
 };
 const initialMessage: LocalizedMessage = {
-  ko: "예측을 고르고 process·listener·loopback 배치를 설계한 뒤 실행하세요.",
+  ko: "예측을 고르고 process, listener, loopback 배치를 설계한 뒤 실행하세요.",
   en: "Choose a prediction, design process, listener, and loopback placement, then run it.",
 };
 
@@ -307,7 +307,7 @@ export function NetworkNamespaceTopologyLab({
                 />
               ) : null}
               <div className="namespace-editor-contract">
-                <span>{t("설계 계약", "DESIGN CONTRACT")}</span>
+                <span>{t("설계 규칙", "DESIGN REQUIREMENTS")}</span>
                 <p><strong>{t("같은 namespace", "SAME NAMESPACE")}</strong> service process · listener · local health probe</p>
                 <p><strong>{t("서로 다른 namespace", "DIFFERENT NAMESPACES")}</strong> app · data · host</p>
                 <p><strong>{t("interface 상태", "INTERFACE STATE")}</strong> app lo UP · data lo UP</p>
@@ -319,7 +319,7 @@ export function NetworkNamespaceTopologyLab({
       </div>
 
       <div className="namespace-lab-actions">
-        <button type="button" className="button button-primary" onClick={runDesign}>{t("reachability 실행·설계 판정", "Run reachability and grade design")}</button>
+        <button type="button" className="button button-primary" onClick={runDesign}>{t("reachability 실행·설계 확인", "Run reachability and grade design")}</button>
       </div>
 
       <div className={`namespace-feedback${complete ? " is-success" : evaluation ? " is-error" : ""}`} role="status" aria-live="polite">

@@ -211,7 +211,7 @@ export function NeuralNetworkBackpropLab({
           disabled={!upstreamFactor || !localDerivative}
           onClick={runBackpropStep}
         >
-          {t("역전파 1 step 실행·판정", "Run and grade one backprop step")}
+          {t("역전파 1 step 실행·확인", "Run and grade one backprop step")}
         </button>
       </fieldset>
 

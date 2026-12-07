@@ -119,8 +119,8 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
             <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">
               {t(
-                "한 query가 바깥 memory를 읽던 Attention을, 같은 token sequence의 모든 row가 서로를 읽는 계산으로 확장합니다. 투영·scaling·mask·head 축을 한 번에 숨기지 말고 경계마다 실행해 확인하세요.",
-                "Extend Attention from one query reading external memory into every row of one token sequence reading that sequence. Execute projections, scaling, masks, and head axes one boundary at a time instead of hiding them in one call.",
+                "한 query가 바깥 memory를 읽던 Attention을, 같은 token sequence의 모든 row가 서로를 읽는 계산으로 확장합니다. 투영, scaling, mask, head 축을 한 번에 숨기지 말고 경계마다 실행해 확인하세요.",
+                "In the previous chapter one query read an external memory. Now every row of a token sequence reads that same sequence. You will run projection, scaling, masking, and the split into heads one step at a time instead of hiding them in a single call.",
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
@@ -131,7 +131,7 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
                 <li>{t("head별 QKᵀ/√d_h를 계산하고 scaling 전후의 top key와 분포 포화를 비교할 수 있다.", "Compute QK transpose divided by sqrt(d_h) per head and compare top keys and distribution saturation before and after scaling.")}</li>
                 <li>{t("future key logit을 Softmax 전에 차단해 미래 weight 0, 허용 row 합 1, 현재 token 허용을 검증할 수 있다.", "Block future-key logits before softmax and verify zero future weight, unit mass over allowed keys, and visibility of the current token.")}</li>
                 <li>{t("[H,T,d_h] head를 독립 실행하고 feature 축으로 concat해 [T,d_model]을 복원할 수 있다.", "Run [H,T,d_h] heads independently and concatenate their features back to [T,d_model].")}</li>
-                <li>{t("mask는 visibility만 제한하며 position·residual·LayerNorm·FFN은 다음 Transformer block의 규칙임을 구분할 수 있다.", "Distinguish a visibility mask from position, residual, LayerNorm, and FFN rules reserved for the next Transformer block.")}</li>
+                <li>{t("mask는 visibility만 제한하며 position, residual, LayerNorm, FFN은 다음 Transformer block의 규칙임을 구분할 수 있다.", "Distinguish a visibility mask from position, residual, LayerNorm, and FFN rules reserved for the next Transformer block.")}</li>
               </ul>
             </div>
           </header>
@@ -154,7 +154,7 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
               <div>
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
                 <p>{t(
-                  "내적·transpose·matrix shape, 안정적 row Softmax, ordered embedding rows, causal prefix, 그리고 직전 장의 Q/K/V·QKᵀ·αV 규칙을 그대로 사용합니다.",
+                  "내적, transpose, matrix shape, 안정적 row Softmax, ordered embedding rows, causal prefix, 그리고 직전 장의 Q/K/V·QKᵀ·αV 규칙을 그대로 사용합니다.",
                   "Reuse dot products, transpose and matrix shapes, stable row softmax, ordered embedding rows, causal prefixes, and the prior chapter's Q/K/V, QK transpose, and alpha V rules.",
                 )}</p>
                 <PreviousChapterLink />
@@ -167,7 +167,7 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
             <h2>{t("같은 입력을 세 번 복사하지 않고 세 역할로 투영합니다", "Project one input into three roles instead of copying it three times")}</h2>
             <p>{t(
               "Q·K·V는 같은 X에서 시작하지만 일반적으로 같지 않습니다. 고정된 투영 행렬은 실제 모델에서 학습되는 parameter를 투명한 예시로 보여 줍니다. 이 장에서는 투영값을 학습하지 않고, 만들어진 역할과 shape를 검사합니다.",
-              "Q, K, and V start from the same X but are generally not equal. Fixed projection matrices make normally learned parameters inspectable in this example. This chapter does not train them; it inspects their roles and shapes.",
+              "Q, K, and V start from the same X but are generally not equal. In this example the projection matrices are fixed, so that you can inspect parameters a model would normally learn. This chapter does not train them; it inspects their roles and shapes.",
             )}</p>
             <div className="self-attention-formula-stack">
               <MathFormula latex={String.raw`Q=XW_Q,\qquad K=XW_K,\qquad V=XW_V`} display />
@@ -198,7 +198,7 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
             <h2>{t("생성 시점 i가 아직 오지 않은 j>i를 읽지 못하게 합니다", "Prevent generation step i from reading a future j greater than i")}</h2>
             <p>{t(
               "causal mask는 미래 logit을 Softmax 전에 차단합니다. 허용된 key끼리 다시 정규화하므로 active query row의 합은 1이고, padding key도 같은 방식으로 제외할 수 있습니다. Softmax 뒤에서 weight를 0으로만 바꾸면 row 합이 깨집니다.",
-              "A causal mask blocks future logits before softmax. Allowed keys are then renormalized so every active query row sums to one; padding keys can be excluded by the same mechanism. Merely zeroing weights after softmax breaks row mass.",
+              "A causal mask blocks future logits before softmax. Allowed keys are then renormalized so every active query row sums to one; padding keys can be excluded by the same mechanism. Setting weights to zero after softmax leaves rows that no longer sum to one.",
             )}</p>
             <div className="self-attention-mask-table-wrap">
               <table className="self-attention-mask-table">
@@ -221,7 +221,7 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
             </div>
             <p>{t(
               "head output을 평균내거나 token 축으로 이어 붙이지 않습니다. 같은 token의 head feature를 정해진 순서로 concat하고 output projection을 거쳐 [T,d_model]을 유지합니다. 이 shape가 다음 장의 residual-compatible handoff를 가능하게 하지만 residual addition 자체는 아직 실행하지 않습니다.",
-              "Do not average head outputs or concatenate along the token axis. Concatenate each token's head features in a fixed order and apply the output projection to preserve [T,d_model]. That shape enables a residual-compatible handoff next chapter, but no residual addition runs here.",
+              "Do not average head outputs or concatenate along the token axis. Concatenate each token's head features in a fixed order and apply the output projection to preserve [T,d_model]. That shape is what the residual addition in the next chapter needs; no residual is added here.",
             )}</p>
           </section>
 
@@ -230,7 +230,7 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
             <h2>{t("sat query 한 행을 score에서 concat까지 끝까지 추적합니다", "Trace one sat query row from scores through concatenation")}</h2>
             <p>{t(
               "필수 lab과 같은 the · cat · sat · <pad> 예시에서 zero-based head 1, 즉 두 번째 head의 sat query를 고정합니다. 한 행을 끝까지 계산하면 scaling과 mask가 어디에 놓이고, weight가 어떤 V row를 섞으며, 두 head가 어느 축으로 합쳐지는지 숫자로 연결됩니다.",
-              "Use the same the · cat · sat · <pad> example as the required lab and fix the sat query in zero-based head 1, the second head. Following one row end to end connects the placement of scaling and masking to the V rows mixed by the weights and the feature axis used to rejoin both heads.",
+              "Use the same the · cat · sat · <pad> example as the required lab and fix the sat query in zero-based head 1, the second head. Following one row from start to finish shows where scaling and masking happen, which V rows the weights mix, and along which axis the two heads are joined again.",
             )}</p>
             <div className="self-attention-worked-trace" role="group" aria-label={t("sat query Self-Attention 수치 추적", "Numeric self-attention trace for the sat query")}>
               <article>
@@ -274,7 +274,7 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
 
           <section className="article-section self-attention-python-bridge" id="numpy-bridge">
             <div className="margin-label">07 — NUMPY BRIDGE · OPTIONAL</div>
-            <h2>{t("고정 trace와 mask repair를 실제 NumPy로 다시 실행합니다", "Re-execute the fixed trace and mask repair in real NumPy")}</h2>
+            <h2>{t("고정 trace와 mask 수리를 실제 NumPy로 다시 실행합니다", "Re-execute the fixed trace and mask repair in real NumPy")}</h2>
             <p>{t(
               "첫 셀은 X에서 Q/K/V를 투영하고 feature를 두 head로 나눈 뒤 scaled causal Attention과 concat을 한 번에 재현합니다. 둘째 셀은 전체 key에 Softmax를 적용한 다음 차단 weight만 0으로 만드는 버그에서 시작합니다. 차단된 mass를 제거해도 남은 허용 weight가 자동으로 재정규화되지는 않으므로 mask를 Softmax 앞으로 옮겨야 합니다.",
               "The first cell projects Q, K, and V from X, splits features into two heads, then reproduces scaled causal attention and concatenation. The second starts with the bug of applying softmax over every key and only then zeroing blocked weights. Removing blocked mass does not automatically renormalize the allowed weights, so the mask must move before softmax.",
@@ -303,7 +303,7 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
               initialCode={selfAttentionMaskRepairCode}
               supportCode={selfAttentionMaskRepairSupportCode}
               description={<p>{t("기본 실행은 active row 합 [0.097785,0.330238,0.778819]를 출력한 뒤 assertion에 실패합니다. REPAIR의 boolean 한 줄을 True로 바꿔 합 [1,1,1], future mass 0, padding-key mass 0, inactive-query mass 0을 동시에 복구하세요.", "The default run prints active row sums [0.097785,0.330238,0.778819] and then fails its assertion. Change the one REPAIR boolean to True to restore sums [1,1,1], zero future mass, zero padding-key mass, and zero inactive-query mass together.")}</p>}
-              hint={<p>{t("0으로 지우는 위치가 아니라 정규화 순서를 고칩니다. mask_before_softmax = True 한 줄이면 masked_row_softmax가 허용 key만 분모에 넣습니다.", "Repair normalization order, not the location of a zero assignment. One line, mask_before_softmax = True, makes masked_row_softmax include only allowed keys in its denominator.")}</p>}
+              hint={<p>{t("0으로 지우는 위치가 아니라 정규화 순서를 고칩니다. mask_before_softmax = True 한 줄이면 masked_row_softmax가 허용 key만 분모에 넣습니다.", "Repair the order of normalization, not the place where zeros are assigned. One line, mask_before_softmax = True, makes masked_row_softmax include only allowed keys in its denominator.")}</p>}
               editorMinHeight={730}
               ariaLabel={t("Self-Attention mask-before-softmax 수리 NumPy 코드", "NumPy code for repairing self-attention mask-before-softmax")}
             />
@@ -311,9 +311,9 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
 
           <section className="article-section" id="debug">
             <div className="margin-label">08 — OPTIONAL REMEDIATION · REPAIR CONSOLE</div>
-            <h2>{t("projection·scaling·mask·head merge를 실행 결과로 수리합니다", "Repair projections, scaling, masks, and head merging from executed results")}</h2>
+            <h2>{t("projection, scaling, mask, head merge를 실행 결과로 수리합니다", "Repair projections, scaling, masks, and head merging from executed results")}</h2>
             <p>{t(
-              "네 사건은 후보 연산을 고정 예시에 실제 적용합니다. Q/K/V shape, scaled score, 미래·padding mass, query row 합, merged output shape를 다시 계산해 규칙이 복구됐는지 판정합니다.",
+              "네 사례는 후보 연산을 고정 예시에 실제 적용합니다. Q/K/V shape, scaled score, 미래·padding mass, query row 합, merged output shape를 다시 계산해 규칙이 복구됐는지 확인합니다.",
               "Each of four incidents executes candidate operations against the fixed example. It recomputes Q/K/V shapes, scaled scores, future and padding mass, query-row sums, and merged-output shape to judge whether the rule is restored.",
             )}</p>
             <SelfAttentionDebuggerLab onCompletionChange={setDebuggerComplete} />

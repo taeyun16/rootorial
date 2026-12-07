@@ -10,19 +10,19 @@ import { useLocale } from "../features/localization/localization";
 const interactionCopy = {
   "build-and-observe": {
     ko: ["구성 요소를 연결하세요", "설정을 적용해 실행하세요", "출력으로 결과를 확인하세요"],
-    en: ["Build the boundary", "Execute the state", "Verify the resulting evidence"],
+    en: ["Connect the components", "Apply the settings and run", "Check the result in the output"],
   },
   "compare-and-tune": {
     ko: ["두 상태를 예측하세요", "같은 기준으로 비교하세요", "한 변수만 조정하세요"],
-    en: ["Predict two states", "Compare them on one basis", "Tune one variable"],
+    en: ["Predict both states", "Compare them on the same basis", "Change one variable only"],
   },
   "predict-and-repair": {
     ko: ["결과를 먼저 예측하세요", "처음 실패한 단계를 찾으세요", "필요한 설정만 고쳐 다시 확인하세요"],
-    en: ["Predict the outcome", "Find the first failed boundary", "Repair only the minimal state"],
+    en: ["Predict the result first", "Find the first step that failed", "Fix only the setting that needs it, then check again"],
   },
   "trace-and-diagnose": {
     ko: ["어디에서 측정할지 정하세요", "출력을 순서대로 추적하세요", "처음 실패한 단계를 찾으세요"],
-    en: ["Fix the observation point", "Trace evidence in order", "Diagnose the first failed boundary"],
+    en: ["Decide where to measure", "Follow the output in order", "Find the first step that failed"],
   },
   "trade-off-and-review": {
     ko: ["평가 기준을 정하세요", "대안을 같은 지표로 비교하세요", "선택의 비용을 검토하세요"],
@@ -37,7 +37,7 @@ function chapterDomainStart(chapterSlug: string) {
     : chapterSlug === "interfaces-addresses-and-loopback"
       ? { ko: ["packet 경로를 먼저 예측하세요", "ip addr·ip route로 상태를 확인하세요", "상태 하나를 고치고 경로를 다시 실행하세요"], en: ["Predict the packet path", "Inspect state with ip addr and ip route", "Repair one state and run the path again"] }
       : chapterSlug === "network-namespaces-and-boundaries"
-        ? { ko: ["process·listener·probe를 namespace에 배치하세요", "namespace별 lo와 socket 상태를 확인하세요", "같은 namespace와 격리된 경로를 비교하세요"], en: ["Place process, listener, and probe in namespaces", "Inspect each namespace's lo and socket state", "Compare local and isolated paths"] }
+        ? { ko: ["process, listener, probe를 namespace에 배치하세요", "namespace별 lo와 socket 상태를 확인하세요", "같은 namespace와 격리된 경로를 비교하세요"], en: ["Place process, listener, and probe in namespaces", "Inspect each namespace's lo and socket state", "Compare local and isolated paths"] }
         : null;
   const firstTarget = chapterSlug === "shell-and-filesystem" ? "#practice" : chapterSlug === "interfaces-addresses-and-loopback" ? "#required-figure" : chapterSlug === "network-namespaces-and-boundaries" ? "#namespace-topology-lab" : null;
   return { domainActions, firstTarget };
@@ -78,7 +78,7 @@ export function CurriculumChapterCompass({
       <header>
         <div>
           <p>{t("이번 장의 학습 순서", "CHAPTER COMPASS")}</p>
-          <h2 id={titleId}>{t("예측하고, 실행하고, 확인하기", "Evidence path for this chapter")}</h2>
+          <h2 id={titleId}>{t("예측하고, 실행하고, 확인하기", "Predict, run, and check")}</h2>
         </div>
         <span>{t("핵심 경로만 완료 · 도움 요청은 진도에 포함되지 않습니다", "Complete the core path · asking for help never affects progress")}</span>
       </header>
@@ -93,7 +93,7 @@ export function CurriculumChapterCompass({
           ))}
         </ol>
         <div className="curriculum-chapter-compass-evidence">
-          <span>{t("출력에서 함께 확인할 항목", "EVIDENCE TO CONNECT")}</span>
+          <span>{t("출력에서 함께 확인할 항목", "WHAT TO LOOK FOR IN THE OUTPUT")}</span>
           <p>{contract.linkedEvidence}</p>
         </div>
       </div>
@@ -104,7 +104,7 @@ export function CurriculumChapterCompass({
           <ul>{focusTerms.map((term) => <li key={term}>{term}</li>)}</ul>
         </div>
         <button type="button" className="button button-secondary" onClick={openClarificationFeedback}>
-          {t("용어나 결과 해석이 어려워요", "A term or evidence boundary is unclear")}
+          {t("용어나 결과 해석이 어려워요", "A term or a result is hard to interpret")}
         </button>
       </div>
       <LearningLabGlossary />

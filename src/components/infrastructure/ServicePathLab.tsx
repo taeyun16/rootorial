@@ -19,7 +19,7 @@ type LocalizedMessage = { ko: string; en: string };
 type Completion = { dns: boolean; affinity: boolean };
 
 const initialMessage: LocalizedMessage = {
-  ko: "resolver scaffold의 TTL policy와 VIP drain window를 수리한 뒤 두 경계의 결과를 예측하세요.",
+  ko: "resolver 설정에서 TTL을 따르는 방식과 기존 VIP를 유지하는 기간을 고친 뒤, t=159와 t=160의 결과를 예측하세요.",
   en: "Repair the resolver scaffold's TTL policy and VIP drain window, then predict both boundary results.",
 };
 
@@ -84,8 +84,8 @@ export function ServicePathLab({
   function applyScaffold(mode: ServicePathMode) {
     setDraft(scaffoldFor(mode));
     invalidate(mode === "dns-lifecycle"
-      ? message("DNS scaffold를 불러왔습니다. TTL cache와 기존 VIP drain window를 수리하세요.", "DNS scaffold loaded. Repair the TTL cache and old-VIP drain window.")
-      : message("health·affinity scaffold를 불러왔습니다. candidate set과 failure remap을 수리하세요.", "Health and affinity scaffold loaded. Repair the candidate set and failure remap."), mode);
+      ? message("미완성 DNS 설정을 불러왔습니다. TTL에 따른 cache 동작과 기존 VIP를 유지하는 기간을 고치세요.", "DNS scaffold loaded. Repair the TTL cache and old-VIP drain window.")
+      : message("미완성 health·affinity 설정을 불러왔습니다. 후보 집합과, backend가 실패했을 때 다시 연결하는 동작을 고치세요.", "Health and affinity scaffold loaded. Repair the candidate set and failure remap."), mode);
   }
 
   function setField<K extends keyof ServicePathDraft>(field: K, value: ServicePathDraft[K]) {
@@ -100,7 +100,7 @@ export function ServicePathLab({
     "old-vip-retired-before-ttl": message("기존 VIP가 cache 만료 전에 종료", "old VIP retired before cache expiry"),
     "vip-unavailable": message("resolved VIP listener 없음", "resolved VIP listener unavailable"),
     "no-healthy-backend": message("healthy backend 없음", "no healthy backend"),
-    "unhealthy-backend-selected": message("unhealthy backend가 candidate set에 포함", "unhealthy backend included in the candidate set"),
+    "unhealthy-backend-selected": message("unhealthy backend가 후보 set에 포함", "unhealthy backend included in the candidate set"),
     "affinity-broken": message("같은 client affinity가 유지되지 않음", "same-client affinity is not stable"),
     "ineligible-affinity-retained": message("unhealthy sticky target을 계속 사용", "unhealthy sticky target retained"),
     "listener-missing": message("선택 backend listener 없음", "selected backend listener missing"),
@@ -120,12 +120,12 @@ export function ServicePathLab({
       if (passed) {
         setFeedback(draft.mode === "dns-lifecycle"
           ? message("DNS 통과 — t=159에는 fresh cache, t=160에는 새 authority answer를 사용하고 기존 VIP는 TTL 동안 유지됩니다.", "DNS passed — t=159 uses fresh cache, t=160 uses the new authority answer, and the old VIP remains through the TTL window.")
-          : message("health·affinity 통과 — 신규 flow는 healthy set만 사용하고 sticky target 실패 뒤 재매핑됩니다.", "Health and affinity passed — new flows use only the healthy set and remap after the sticky target fails."));
+          : message("health·affinity 통과 — 새 flow는 healthy한 backend로만 가고, 고정돼 있던 backend가 실패하면 다른 backend로 다시 연결됩니다.", "Health and affinity passed — new flows use only the healthy set and remap after the sticky target fails."));
       } else if (result.passed) {
         setFeedback(message("state는 통과했습니다. TTL 경계 또는 failure remap 예측을 다시 확인하세요.", "The state passed. Recheck the TTL-boundary or failure-remap prediction."));
       } else {
         const reason = reasonLabel(result.reason);
-        setFeedback(message(`실행 결과: ${reason.ko}. live map의 최초 blocked state를 수리하세요.`, `Execution result: ${reason.en}. Repair the first blocked state in the live map.`));
+        setFeedback(message(`실행 결과: ${reason.ko}. 현재 map의 최초 blocked state를 수리하세요.`, `Execution result: ${reason.en}. Repair the first blocked state in the live map.`));
       }
     } catch {
       setEvaluation(null);
@@ -147,7 +147,7 @@ export function ServicePathLab({
   return (
     <section className="interactive-lab service-path-lab" aria-labelledby="service-path-lab-title" data-interactive-ready={interactiveReady ? "true" : "false"} data-active-mode={draft.mode}>
       <div className="service-lab-header">
-        <div><p className="concept-check-kicker">REQUIRED LAB · RESOLVE AND SELECT</p><h3 id="service-path-lab-title">{t("DNS TTL handoff와 health-aware affinity 조립", "Assemble DNS TTL handoff and health-aware affinity")}</h3><p>{t("두 mode에서 live control-plane state를 수리한 뒤 결과를 실행합니다.", "Repair the live control-plane state in both modes, then execute the result.")}</p></div>
+        <div><p className="concept-check-kicker">REQUIRED LAB · RESOLVE AND SELECT</p><h3 id="service-path-lab-title">{t("DNS TTL handoff와 health-aware affinity 조립", "Assemble DNS TTL handoff and health-aware affinity")}</h3><p>{t("두 mode에서 현재 control-plane state를 수리한 뒤 결과를 실행합니다.", "Repair the live control-plane state in both modes, then execute the result.")}</p></div>
         <strong>{Number(completed.dns) + Number(completed.affinity)} / 2</strong>
       </div>
       <div className="service-mode-toolbar" role="group" aria-label={t("service-path mode와 초기화", "Service-path mode and reset")}>
@@ -157,7 +157,7 @@ export function ServicePathLab({
       </div>
 
       <InfrastructureWorkspace
-        label={t("service path 직접 조작 workspace", "Direct service-path workspace")}
+        label={t("service path 직접 조작 작업 공간", "Direct service-path workspace")}
         stage={(
           <ServicePathView
             preview={preview}
@@ -173,7 +173,7 @@ export function ServicePathLab({
         )}
         inspector={(
           <div className="service-command-evidence">
-            <span>{t("현재 control-plane evidence", "Current control-plane evidence")}</span>
+            <span>{t("현재 control-plane 증거", "Current control-plane evidence")}</span>
             <p>{draft.mode === "dns-lifecycle"
               ? t("timeline과 VIP 상태를 직접 바꾸면 이 증거가 즉시 갱신됩니다.", "The evidence updates as you directly change the timeline and VIP state.")
               : t("backend pool과 affinity 동작을 직접 바꾸면 이 증거가 즉시 갱신됩니다.", "The evidence updates as you directly change the backend pool and affinity behavior.")}</p>

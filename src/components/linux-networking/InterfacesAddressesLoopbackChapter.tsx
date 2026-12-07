@@ -120,7 +120,7 @@ export function InterfacesAddressesLoopbackChapter({
                 <li>{t("MAC 주소와 IPv4 주소·프리픽스가 담당하는 정보를 구분할 수 있다.", "Distinguish a MAC address from an IPv4 address and prefix.")}</li>
                 <li>{t("localhost 이름 해석과 lo를 통한 로컬 전달이 별도 단계임을 설명할 수 있다.", "Explain why localhost resolution and local delivery through lo are separate steps.")}</li>
                 <li>{t("인터페이스·링크·주소·루프백 장애를 가장 작은 수정으로 복구할 수 있다.", "Repair interface, link, address, and loopback failures with the smallest change.")}</li>
-                <li>{t("Linux 명령 출력에서 직접 확인한 사실과 아직 추론할 수 없는 사실을 구분할 수 있다.", "Separate facts observed in Linux command output from facts that still cannot be inferred.")}</li>
+                <li>{t("Linux 명령 출력에서 직접 확인한 사실과 아직 추론할 수 없는 사실을 구분할 수 있다.", "Distinguish what Linux command output shows from what it does not let you conclude.")}</li>
               </ul>
             </div>
           </header>
@@ -185,15 +185,15 @@ export function InterfacesAddressesLoopbackChapter({
 
           <section className="article-section" id="required-figure">
             <div className="margin-label">04 — REQUIRED STATE-CHANGE LAB</div>
-            <h2>{t("명령 하나가 어떤 상태만 바꾸는지 직접 비교하세요", "Execute which state—and only which state—each command changes")}</h2>
-            <p>{t("아래 실습에서 명령을 차례로 실행하며 그림, 상태표와 명령 출력이 함께 어떻게 바뀌는지 비교하세요. 마지막에는 주소를 남긴 채 lo를 내려 통신이 막히는 경우까지 확인합니다.", "Run the commands in order and compare how the diagram, state table, and command output change together. Finish by lowering lo while keeping its address and observe why delivery stops.")}</p>
+            <h2>{t("명령 하나가 어떤 상태만 바꾸는지 직접 비교하세요", "See which state each command changes, and that it changes nothing else")}</h2>
+            <p>{t("아래 실습에서 명령을 차례로 실행하며 그림, 상태표와 명령 출력이 함께 어떻게 바뀌는지 비교하세요. 마지막에는 주소를 남긴 채 lo를 내려 통신이 막히는 경우까지 확인합니다.", "Run the commands in order and compare how the diagram, state table, and command output change together. Finish by bringing lo down while keeping its address, and observe why delivery stops.")}</p>
             <LinuxNetworkViewFigure onMasteryChange={setFigureMastered} />
           </section>
 
           <section className="article-section" id="incidents">
             <div className="margin-label">05 — REPAIR THE BROKEN BOUNDARY</div>
             <h2>{t("증상이 비슷해도 고장 난 경계는 다를 수 있습니다", "Similar symptoms can come from different broken boundaries")}</h2>
-            <p>{t("각 사건은 정상 상태에서 한 가지 조건만 고장 납니다. 관찰 결과를 읽고 필요한 최소 조치만 실행하세요. 관련 없는 상태까지 바꾸는 전체 초기화는 정답이 아닙니다.", "Each incident changes one condition from a healthy starting point. Read the observations and apply only the necessary fix. A broad reset that changes unrelated state is not a valid answer.")}</p>
+            <p>{t("각 사례는 정상 상태에서 한 가지 조건만 고장 납니다. 관찰 결과를 읽고 필요한 최소 조치만 실행하세요. 관련 없는 상태까지 바꾸는 전체 초기화는 정답이 아닙니다.", "Each incident changes one condition from a healthy starting point. Read the observations and apply only the necessary fix. A broad reset that changes unrelated state is not a valid answer.")}</p>
             <InterfacesAddressesLoopbackIncidentLab onCompletionChange={setIncidentsComplete} />
           </section>
 
@@ -206,7 +206,7 @@ export function InterfacesAddressesLoopbackChapter({
 
           <section className="article-section" id="transfer">
             <div className="margin-label">07 — TRANSFER TO SUBNETS</div>
-            <h2>{t("다음에는 /24를 same-link 판정에 사용합니다", "Next, use /24 to decide same-link reachability")}</h2>
+            <h2>{t("다음에는 /24를 same-link 판단에 사용합니다", "Next, use /24 to decide same-link reachability")}</h2>
             <div className="network-view-transfer-task">
               <strong>{t("전이 문제", "TRANSFER QUESTION")}</strong>
               <p>{isKo ? <>이 host가 <code>10.0.0.44</code>와 <code>203.0.113.20</code>으로 보낼 때 어느 목적지가 <code>10.0.0.0/24</code> 안에 있을까요? 아직 ARP나 gateway를 추측하지 말고 address와 prefix만으로 답을 준비하세요.</> : <>When this host sends to <code>10.0.0.44</code> and <code>203.0.113.20</code>, which destination belongs to <code>10.0.0.0/24</code>? Do not guess ARP or a gateway yet; prepare the answer from the address and prefix alone.</>}</p>

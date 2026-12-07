@@ -52,7 +52,7 @@ export function VethTopologyView({
     return `${boundary.label}: ${interfaces}`;
   }).join(". ");
   const currentState = visual.gradeState === "not-run"
-    ? t("endpoint·bridge·route state는 live로 반영됐고, 왕복 verdict는 아직 실행하지 않았습니다.", "Endpoint, bridge, and route state is live; the round-trip verdict has not been executed yet.")
+    ? t("endpoint, bridge, route 설정은 지도에 바로 반영됐습니다. 왕복 결과는 아직 실행하지 않았습니다.", "Endpoint, bridge, and route state is live; the round-trip result has not been executed yet.")
     : visual.pathState === "reachable"
       ? t("forward와 return trace가 모두 연결됐습니다.", "Both forward and return traces are connected.")
       : (() => {

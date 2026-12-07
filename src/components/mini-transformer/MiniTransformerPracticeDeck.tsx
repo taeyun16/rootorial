@@ -470,7 +470,7 @@ export function MiniTransformerPracticeDeck() {
           "Can you preserve Mini Transformer state flow outside the guided lab?",
         ),
         description: t(
-          "필수 one-block·loss·generation lab과 다른 prefix·row·cache 예시로 재현·진단·전이를 증명합니다. 완료 진도와는 분리됩니다.",
+          "필수 one-block, loss, generation lab과 다른 prefix·row·cache 예시로 재현·진단·전이를 증명합니다. 완료 진도와는 분리됩니다.",
           "Prove reproduction, diagnosis, and transfer on fresh prefix, row, and cache examples outside the required one-block, loss, and generation lab. This stays separate from chapter completion.",
         ),
         challengeNavigation: t(

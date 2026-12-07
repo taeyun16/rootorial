@@ -78,7 +78,7 @@ test("builds the infrastructure ladder from network namespaces to a platform cap
     {
       number: 2,
       slug: "veth-bridges-and-routing",
-      title: "veth·bridge·routing으로 토폴로지 조립",
+      title: "veth, bridge, routing으로 토폴로지 조립",
       subtitle: "격리된 network view 사이에 의도한 경로만 연결하기",
       runtime: "TypeScript 토폴로지 모델 · 선택 iproute2",
       estimatedMinutes: 80,
@@ -248,7 +248,7 @@ test("builds the infrastructure ladder from network namespaces to a platform cap
   assert.equal(englishObservability.title, "Network Observability and Capacity");
   assert.equal(englishObservability.status, "available");
   assert.equal(englishObservability.developmentStatus, "complete");
-  assert.match(koreanObservability.description, /ip·ss·tcpdump·counter.*포화/);
+  assert.match(koreanObservability.description, /ip, ss, tcpdump, counter.*포화/);
   assert.match(englishObservability.description, /ip, ss, tcpdump, and counter.*saturation/);
   const koreanPlatform = infrastructureChaptersKo[7];
   const englishPlatform = infrastructureChaptersEn[7];
@@ -277,7 +277,7 @@ test("builds the infrastructure ladder from network namespaces to a platform cap
   assert.equal(englishPlatform.title, "Assemble a Namespace Platform");
   assert.equal(englishPlatform.status, "available");
   assert.equal(englishPlatform.developmentStatus, "complete");
-  assert.match(koreanPlatform.description, /client·edge·app·data.*failure evidence/);
+  assert.match(koreanPlatform.description, /client, edge, app, data.*failure 증거/);
   assert.match(englishPlatform.description, /client, edge, app, and data.*failure evidence/);
   const curriculum = getCurriculum("infrastructure-design");
   assert.equal(curriculum?.status, "available");
@@ -553,7 +553,7 @@ test("keeps the bilingual Transformer roadmap structurally aligned", () => {
       subtitle: "Attention만으로는 충분하지 않다",
       runtime: "TypeScript Transformer 블록 모델",
       description:
-        "결정적 absolute 위치 신호를 첫 블록 입력에 한 번 더하고, pre-LayerNorm causal Self-Attention과 position-wise FFN을 residual 경로로 감싸 [T,d_model]을 보존하는 decoder-only block을 실행·디버깅합니다.",
+        "결정적인 절대 위치 신호를 첫 블록 입력에 한 번 더하고, pre-LayerNorm causal Self-Attention과 position-wise FFN을 residual 경로로 감싸 [T,d_model]을 보존하는 decoder-only block을 실행·디버깅합니다.",
       concepts: ["position 위치 · block input 블록 입력", "pre-LayerNorm · residual 잔차", "position-wise FFN · handoff 전달"],
     },
   );
@@ -583,7 +583,7 @@ test("keeps the bilingual Transformer roadmap structurally aligned", () => {
       subtitle: "같은 시퀀스의 토큰들이 서로를 읽는 법",
       runtime: "TypeScript Self-Attention 모델",
       description:
-        "같은 입력에서 Q·K·V를 따로 투영해 모든 token row의 scaled dot-product를 계산하고, causal mask와 multi-head 분할·병합 계약을 실행하며 정보 누출과 shape 결함을 디버깅합니다.",
+        "같은 입력에서 Q·K·V를 따로 투영해 모든 token row의 scaled dot-product를 계산하고, causal mask와 multi-head 분할·병합 규칙을 실행하며 정보 누출과 shape 결함을 디버깅합니다.",
       concepts: ["Q/K/V 투영 · token row 토큰 행", "scaled score 점수 · causal mask 인과 마스크", "multi-head 다중헤드 split 분할 · concat 병합"],
     },
   );
@@ -598,7 +598,7 @@ test("keeps the bilingual Transformer roadmap structurally aligned", () => {
       subtitle: "Letting every token read the same sequence",
       runtime: "TypeScript self-attention model",
       description:
-        "Project Q, K, and V separately from the same input, compute scaled dot products for every token row, then execute causal-masking and multi-head split/merge contracts while debugging information leaks and shape defects.",
+        "Project Q, K, and V separately from the same input, compute scaled dot products for every token row, then execute causal-masking and multi-head split/merge rules while debugging information leaks and shape defects.",
       concepts: ["Q/K/V projections · token rows", "scaled scores · causal mask", "multi-head split · concatenate"],
     },
   );
@@ -611,7 +611,7 @@ test("keeps the bilingual Transformer roadmap structurally aligned", () => {
     {
       runtime: "TypeScript Attention 모델",
       description:
-        "단일 query와 분리된 Key·Value로 점수를 계산하고, key축 Softmax와 value 가중합 문맥을 실행하며 잘못된 Attention 계약을 디버깅합니다.",
+        "단일 query와 분리된 Key·Value로 점수를 계산하고, key축 Softmax와 value 가중합 문맥을 실행하며 잘못된 Attention 규칙을 디버깅합니다.",
       concepts: ["Query · Key 역할", "key축 Softmax", "Value 값 · context 문맥"],
     },
   );
@@ -624,7 +624,7 @@ test("keeps the bilingual Transformer roadmap structurally aligned", () => {
     {
       runtime: "TypeScript attention model",
       description:
-        "Compute scores from a single query and separate keys and values, then run key-axis softmax and a weighted-value context while debugging broken Attention contracts.",
+        "Compute scores from a single query and separate keys and values, then run key-axis softmax and a weighted-value context while debugging broken Attention rules.",
       concepts: ["Query · Key roles", "key-axis Softmax", "Value · context"],
     },
   );
@@ -663,7 +663,7 @@ test("keeps the bilingual Transformer roadmap structurally aligned", () => {
     {
       runtime: "TypeScript 임베딩 모델",
       description:
-        "결정적 subword 토큰화에서 embedding lookup·반복 row gradient·cosine·masked mean까지 직접 계산하고 디버깅합니다.",
+        "결정적 subword 토큰화에서 embedding lookup·반복 row gradient, cosine, masked mean까지 직접 계산하고 디버깅합니다.",
       concepts: ["token ID · lookup", "row gradient · cosine 코사인", "masked mean 마스크 평균"],
     },
   );
@@ -888,7 +888,7 @@ test("keeps the bilingual Linux roadmap structurally aligned", () => {
       concepts: linuxChaptersKo[7].concepts,
     },
     {
-      runtime: "시스템 조립 모델 · 선택 v86",
+      runtime: "시스템 조립 모델 · 선택 실제 커널",
       description:
         "kernel image와 rootfs artifact를 구분하고 PID 1의 mount·최소 권한 service·network 순서를 조립한 뒤, 경계별 증거로 reportd readiness를 진단합니다.",
       concepts: ["artifact · rootfs", "PID 1 · service", "readiness · evidence"],
@@ -901,7 +901,7 @@ test("keeps the bilingual Linux roadmap structurally aligned", () => {
       concepts: linuxChaptersEn[7].concepts,
     },
     {
-      runtime: "System assembly model · optional v86",
+      runtime: "System assembly model · optional real kernel",
       description:
         "Separate kernel-image and rootfs artifacts, assemble PID 1's mounts, least-privilege service, and network order, then diagnose reportd readiness with evidence at each boundary.",
       concepts: ["artifact · rootfs", "PID 1 · service", "readiness · evidence"],

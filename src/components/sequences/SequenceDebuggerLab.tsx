@@ -16,28 +16,28 @@ const scenarioCopy: Record<SequenceDebuggerScenarioId, {
   clue: { ko: string; en: string };
 }> = {
   "order-state": {
-    title: { ko: "사건 01 · 순서를 바꿔도 final state가 같습니다", en: "Incident 01 · Reordering leaves final state unchanged" },
+    title: { ko: "사례 01 · 순서를 바꿔도 final state가 같습니다", en: "Incident 01 · Reordering leaves final state unchanged" },
     clue: {
       ko: "같은 token multiset이라도 recurrence는 앞 state와 현재 입력을 순서대로 결합해야 합니다.",
       en: "Even with the same token multiset, recurrence must combine prior state and current input in order.",
     },
   },
   "causal-prefix": {
-    title: { ko: "사건 02 · prefix state가 미래 token을 알고 있습니다", en: "Incident 02 · A prefix state already knows a future token" },
+    title: { ko: "사례 02 · prefix state가 미래 token을 알고 있습니다", en: "Incident 02 · A prefix state already knows a future token" },
     clue: {
       ko: "단방향 causal recurrence의 h_t는 x_0부터 x_t까지만 읽을 수 있습니다.",
       en: "In a one-way causal recurrence, h_t may read only x_0 through x_t.",
     },
   },
   "cell-update": {
-    title: { ko: "사건 03 · LSTM cell이 기억과 새 후보를 뒤섞습니다", en: "Incident 03 · The LSTM cell mixes old memory and the new candidate" },
+    title: { ko: "사례 03 · LSTM cell이 기억과 새 후보를 뒤섞습니다", en: "Incident 03 · The LSTM cell mixes old memory and the new candidate" },
     clue: {
-      ko: "forget gate는 이전 cell branch에, input gate는 새 candidate branch에 각각 곱해져 더해집니다.",
+      ko: "forget gate는 이전 cell branch에, input gate는 새 후보 branch에 각각 곱해져 더해집니다.",
       en: "The forget gate scales the prior-cell branch; the input gate scales the new-candidate branch; then they add.",
     },
   },
   "output-boundary": {
-    title: { ko: "사건 04 · output gate가 장기 cell을 덮어씁니다", en: "Incident 04 · The output gate overwrites long-term cell memory" },
+    title: { ko: "사례 04 · output gate가 장기 cell을 덮어씁니다", en: "Incident 04 · The output gate overwrites long-term cell memory" },
     clue: {
       ko: "output gate는 tanh(c_t)에서 외부로 보일 hidden만 제어하며 cell 자체를 바꾸지 않습니다.",
       en: "The output gate controls only the visible hidden state from tanh(c_t); it does not modify the cell itself.",
@@ -79,7 +79,7 @@ function resultFeedback(
     }
     if (scenario === "cell-update") {
       return isKo
-        ? "이전 cell 기억과 새 candidate가 서로 다른 gate를 통과한 뒤 덧셈으로 합쳐집니다."
+        ? "이전 cell 기억과 새 후보가 서로 다른 gate를 통과한 뒤 덧셈으로 합쳐집니다."
         : "Prior cell memory and the new candidate pass through separate gates, then combine by addition.";
     }
     return isKo
@@ -88,8 +88,8 @@ function resultFeedback(
   }
   if (result.reason === "repair-not-applicable") {
     return isKo
-      ? "이 repair는 다른 sequence 경계를 다룹니다. 사건의 불변식과 직접 연결된 계산을 선택하세요."
-      : "This repair targets a different sequence boundary. Choose the computation tied directly to this incident's invariant.";
+      ? "이 수리는 다른 sequence 경계를 다룹니다. 사례의 조건과 직접 연결된 계산을 선택하세요."
+      : "This repair targets a different sequence boundary. Choose the computation tied directly to this incident's condition.";
   }
   if (result.reason === "order-erased") {
     return isKo
@@ -98,8 +98,8 @@ function resultFeedback(
   }
   if (result.reason === "order-canonicalized") {
     return isKo
-      ? "정렬은 입력의 실제 순서를 임의의 canonical order로 바꿉니다. 원래 index 순서를 보존하세요."
-      : "Sorting replaces the input's real order with an arbitrary canonical order. Preserve original indices.";
+      ? "정렬은 입력의 실제 순서를 임의의 정렬 순서로 바꿉니다. 원래 index 순서를 보존하세요."
+      : "Sorting replaces the input's real order with an arbitrary sorted order. Preserve original indices.";
   }
   if (result.reason === "future-leakage") {
     return isKo
@@ -108,7 +108,7 @@ function resultFeedback(
   }
   if (result.reason === "cell-branch-swapped") {
     return isKo
-      ? "input과 forget gate의 branch가 뒤바뀌었습니다. forget은 c_{t-1}, input은 새 candidate를 제어합니다."
+      ? "input과 forget gate의 branch가 뒤바뀌었습니다. forget은 c_{t-1}, input은 새 후보를 제어합니다."
       : "The input and forget branches are swapped. Forget controls c_{t-1}; input controls the new candidate.";
   }
   if (result.reason === "cell-branches-multiplied") {
@@ -127,8 +127,8 @@ function resultFeedback(
       : "The forget gate controls prior cell memory. Use the output gate for the exposed hidden state.";
   }
   return isKo
-    ? "실행 결과가 이 사건의 sequence 불변식을 복구하지 못했습니다."
-    : "The computed result did not restore this incident's sequence invariant.";
+    ? "실행 결과가 이 사례의 sequence 조건을 복구하지 못했습니다."
+    : "The computed result did not restore this incident's sequence condition.";
 }
 
 export function SequenceDebuggerLab({
@@ -213,7 +213,7 @@ export function SequenceDebuggerLab({
       kicker={t("별도 활동 · SEQUENCE RULE DEBUGGER", "SEPARATE ACTIVITY · SEQUENCE RULE DEBUGGER")}
       title={t("계산으로 네 sequence 경계를 복구하세요", "Restore four sequence boundaries by computation")}
       description={t(
-        "각 repair는 order sensitivity, causal prefix, LSTM cell update, output boundary를 실제 수치로 다시 실행합니다.",
+        "각 수리는 order sensitivity, causal prefix, LSTM cell update, output 경계를 실제 수치로 다시 실행합니다.",
         "Every repair recomputes order sensitivity, causal prefixes, the LSTM cell update, or its output boundary.",
       )}
       actions={(
@@ -265,8 +265,8 @@ export function SequenceDebuggerLab({
               <DirectChoice
                 compact
                 groupRef={index === 0 ? firstChoiceRef : undefined}
-                label={t("실행할 repair", "Repair to run")}
-                ariaLabel={t(`${index + 1}번 sequence 사건 repair`, `Repair for sequence incident ${index + 1}`)}
+                label={t("실행할 수리", "Repair to run")}
+                ariaLabel={t(`${index + 1}번 sequence 사례 수리`, `Repair for sequence incident ${index + 1}`)}
                 value={answer}
                 options={sequenceRepairOptions[scenario].map((repair) => ({ value: repair, label: repairCopy[repair][locale] }))}
                 onChange={(repair) => chooseRepair(scenario, repair)}
@@ -278,15 +278,15 @@ export function SequenceDebuggerLab({
                   disabled={!answer}
                   onClick={() => runRepair(scenario)}
                 >
-                  {t("repair 적용·규칙 확인", "Apply repair and run rule")}
+                  {t("수리 적용·규칙 확인", "Apply repair and run rule")}
                 </button>
                 <button
                   type="button"
                   className="button button-ghost"
-                  aria-label={t(`${index + 1}번 sequence 사건 초기화`, `Reset sequence incident ${index + 1}`)}
+                  aria-label={t(`${index + 1}번 sequence 사례 초기화`, `Reset sequence incident ${index + 1}`)}
                   onClick={() => resetScenario(scenario)}
                 >
-                  {t("사건 초기화", "Reset incident")}
+                  {t("사례 초기화", "Reset incident")}
                 </button>
               </div>
               {result ? (
