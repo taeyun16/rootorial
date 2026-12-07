@@ -263,11 +263,12 @@ function linkFlags(networkInterface: HostNetworkInterface): string {
     ? ["LOOPBACK"]
     : ["BROADCAST", "MULTICAST"];
   if (networkInterface.adminState === "up") flags.push("UP");
-  if (
-    networkInterface.kind === "loopback"
-      ? networkInterface.adminState === "up"
-      : networkInterface.carrierState === "up"
-  ) flags.push("LOWER_UP");
+  const lowerUp = networkInterface.kind === "loopback"
+    ? networkInterface.adminState === "up"
+    : networkInterface.carrierState === "up";
+  if (lowerUp) flags.push("LOWER_UP");
+  // iproute2 prints NO-CARRIER first when the admin flag is up but the link below is not running.
+  if (networkInterface.adminState === "up" && !lowerUp) flags.unshift("NO-CARRIER");
   return `<${flags.join(",")}>`;
 }
 
@@ -414,7 +415,7 @@ export function projectNetworkViewCommand(
       id,
       "getent ahostsv4 localhost",
       localhost.resolved
-        ? [`${localhost.address}  STREAM localhost`]
+        ? [`${localhost.address}       STREAM localhost`, `${localhost.address}       DGRAM  `, `${localhost.address}       RAW    `]
         : [],
       [
         fact("localhost.resolved", localhost.resolved),
@@ -428,7 +429,9 @@ export function projectNetworkViewCommand(
     ? "Error: localhost is unresolved"
     : localhost.interfaceId !== "lo" || localhost.failure === "loopback-address-missing"
       ? `unreachable ${NETWORK_VIEW_LOOPBACK_ADDRESS}`
-      : `local ${NETWORK_VIEW_LOOPBACK_ADDRESS} dev lo src ${NETWORK_VIEW_LOOPBACK_ADDRESS}${localhost.usable ? "" : " linkdown"}`;
+      // Verified on Linux 6.18: after `ip link set lo down` the address and its local route stay, and
+      // `ip route get 127.0.0.1` prints the same line. Only the link row (DOWN, no UP flag) shows the fault.
+      : `local ${NETWORK_VIEW_LOOPBACK_ADDRESS} dev lo src ${NETWORK_VIEW_LOOPBACK_ADDRESS}`;
   return commandOutput(
     id,
     `ip route get ${NETWORK_VIEW_LOOPBACK_ADDRESS}`,

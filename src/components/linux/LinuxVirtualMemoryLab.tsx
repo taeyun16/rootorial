@@ -210,7 +210,7 @@ export function LinuxVirtualMemoryLab({
             { value: "protection-fault", label: "protection fault" },
             { value: "segmentation-fault", label: "unmapped → SIGSEGV" },
           ]} />
-          <button type="button" className="button button-primary memory-run-access" onClick={runAccess}>{t("CPU 접근 실행·판정", "Run and evaluate CPU access")}</button>
+          <button type="button" className="button button-primary memory-run-access" onClick={runAccess}>{t("CPU 접근 실행·확인", "Run and evaluate CPU access")}</button>
         </div>
 
         {submitted ? (

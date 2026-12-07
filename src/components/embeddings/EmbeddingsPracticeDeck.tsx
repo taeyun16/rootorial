@@ -362,7 +362,7 @@ export function EmbeddingsPracticeDeck() {
         expected: `IDs ${idsText(expectedSecond.ids)} · ${rowsText(expectedSecond.rows)}`,
         actual: `IDs ${idsText(second.ids)} · ${rowsText(second.rows)}`,
         explanation: t(
-          "known cat은 row 2를 유지하고 unseen comet만 공용 [UNK] row 1로 이동합니다.",
+          "알려진 cat은 row 2를 유지하고 unseen comet만 공용 [UNK] row 1로 이동합니다.",
           "Known cat keeps row 2 while only unseen comet maps to the shared [UNK] row 1.",
         ),
       },

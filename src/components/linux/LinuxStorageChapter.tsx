@@ -29,7 +29,7 @@ const tocItems = {
     { id: "lifetime", label: "link와 열린 파일 수명" },
     { id: "durability", label: "cache와 영속성" },
     { id: "storage-lab", label: "필수 경로·저장 실습" },
-    { id: "incidents", label: "파일시스템 사건 진단" },
+    { id: "incidents", label: "파일시스템 사례 진단" },
     { id: "real-linux", label: "실제 Linux 관찰" },
     { id: "transfer", label: "네트워크로 전이" },
     { id: "check", label: "이해 확인" },
@@ -127,7 +127,7 @@ export function LinuxStorageChapter({ learnerCount = 0 }: { learnerCount?: numbe
               <span className="callout-mark">↩</span>
               <div>
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
-                <p>{t("절대 경로와 디렉터리 search 권한, process file descriptor, file-backed mapping의 file offset을 기억하면 충분합니다. memory page와 filesystem block은 별도 크기와 상태를 가질 수 있습니다.", "It is enough to remember absolute paths and directory search permission, process file descriptors, and the file offset of a file-backed mapping. Memory pages and filesystem blocks can have different sizes and states.")}</p>
+                <p>{t("절대 경로와 디렉터리 search 권한, process file descriptor, file-backed mapping의 file offset을 기억하면 충분합니다. memory page와 filesystem block은 별도 크기와 상태를 가질 수 있습니다.", "You need to remember absolute paths, search permission on directories, file descriptors, and the file offset of a file-backed mapping. Memory pages and filesystem blocks can have different sizes and states.")}</p>
                 <PreviousChapterLink />
               </div>
             </div>
@@ -136,7 +136,7 @@ export function LinuxStorageChapter({ learnerCount = 0 }: { learnerCount?: numbe
           <section className="article-section" id="mounts">
             <div className="margin-label">02 — MOUNT NAMESPACE</div>
             <h2>{t("mount point는 그 아래 이름을 다른 filesystem root로 전환합니다", "A mount point switches the names below it to another filesystem root")}</h2>
-            <p>{t("이 장의 fixture에서 rootfs의 /srv/data inode는 datafs의 root로 가는 경계입니다. mount가 활성화되면 기존 rootfs/data 아래의 README.local은 지워지거나 합쳐지지 않고 잠시 가려집니다. unmount하면 다시 보입니다. inode 2가 두 filesystem에 있어도 서로 다른 객체이므로 정체성은 filesystem(실제로는 device)+inode 쌍으로 읽어야 합니다.", "In this chapter's fixture, the rootfs inode at /srv/data is a boundary to the datafs root. While mounted, README.local under the original rootfs directory is hidden—not deleted or merged—and reappears after unmount. Even if inode 2 exists on both filesystems, the objects differ, so identity requires a filesystem (in practice, device) plus inode pair.")}</p>
+            <p>{t("이 장의 예시에서 rootfs의 /srv/data inode는 datafs의 root로 가는 경계입니다. mount가 활성화되면 기존 rootfs/data 아래의 README.local은 지워지거나 합쳐지지 않고 잠시 가려집니다. unmount하면 다시 보입니다. inode 2가 두 filesystem에 있어도 서로 다른 객체이므로 정체성은 filesystem(실제로는 device)+inode 쌍으로 읽어야 합니다.", "In this chapter's example, the rootfs inode at /srv/data is the point where lookup crosses into the root of datafs. While mounted, README.local under the original rootfs directory is hidden—not deleted or merged—and reappears after unmount. Even if inode 2 exists on both filesystems, the objects differ, so identity requires a filesystem (in practice, device) plus inode pair.")}</p>
             <details className="storage-prediction-answer">
               <summary>{t("예측: /srv/data 위에 datafs를 mount하면 rootfs의 README.local이 datafs로 복사될까요?", "Predict: does mounting datafs on /srv/data copy the rootfs README.local into datafs?")}</summary>
               <p>{t("아닙니다. pathname walk가 mount table을 만나 datafs root로 전환되므로 underlay entry가 가려질 뿐입니다. unmount는 그 원래 namespace를 다시 드러냅니다.", "No. The pathname walk meets the mount table and switches to the datafs root, merely hiding the underlay entry. Unmounting exposes the original namespace again.")}</p>
@@ -146,7 +146,7 @@ export function LinuxStorageChapter({ learnerCount = 0 }: { learnerCount?: numbe
           <section className="article-section" id="blocks">
             <div className="margin-label">03 — FILE OFFSET → DEVICE BLOCK</div>
             <h2>{t("offset은 먼저 파일의 logical block으로 나뉩니다", "An offset first splits into a file logical block")}</h2>
-            <p>{t("4 KiB filesystem block fixture에서 offset 0x1340은 logical block 1과 block 내부 offset 0x340입니다. inode 17의 extent가 logical block 1을 /dev/vdb1 block 44에 연결하므로 device byte offset은 44×0x1000+0x340=0x2c340입니다. 이 숫자는 교육용 block address이며 SSD의 물리 셀 위치가 아닙니다. 이 fixture는 extent 밖 접근을 범위 오류로 판정합니다. 실제 파일 크기 안에서 mapping이 없는 영역은 sparse hole일 수 있고 zero로 읽히지만 device block 0을 읽는다는 뜻은 아닙니다.", "With this fixture's 4 KiB filesystem blocks, offset 0x1340 becomes logical block 1 plus in-block offset 0x340. Inode 17's extent maps logical block 1 to /dev/vdb1 block 44, so the device byte offset is 44×0x1000+0x340=0x2c340. This is a teaching block address, not an SSD cell location. This fixture grades access outside its extents as out of range. In a real file, an unmapped range within the file size can be a sparse hole that reads as zeros; it still does not mean reading device block zero.")}</p>
+            <p>{t("4 KiB filesystem block 예시에서 offset 0x1340은 logical block 1과 block 내부 offset 0x340입니다. inode 17의 extent가 logical block 1을 /dev/vdb1 block 44에 연결하므로 device byte offset은 44×0x1000+0x340=0x2c340입니다. 이 숫자는 교육용 block address이며 SSD의 물리 셀 위치가 아닙니다. 이 예시는 extent 밖 접근을 범위 오류로 확인합니다. 실제 파일 크기 안에서 mapping이 없는 영역은 sparse hole일 수 있고 zero로 읽히지만 device block 0을 읽는다는 뜻은 아닙니다.", "With this example's 4 KiB filesystem blocks, offset 0x1340 becomes logical block 1 plus in-block offset 0x340. Inode 17's extent maps logical block 1 to /dev/vdb1 block 44, so the device byte offset is 44×0x1000+0x340=0x2c340. This is a teaching block address, not an SSD cell location. This example grades access outside its extents as out of range. In a real file, an unmapped range within the file size can be a sparse hole that reads as zeros; it still does not mean reading device block zero.")}</p>
             <div className="storage-block-equation" aria-label={t("파일 offset에서 device byte까지의 계산", "Calculation from file offset to device byte")}>
               <span><small>file offset</small><strong>0x1340</strong></span><span aria-hidden="true">→</span>
               <span><small>logical + inner</small><strong>LBN 1 + 0x340</strong></span><span aria-hidden="true">→</span>
@@ -168,14 +168,14 @@ export function LinuxStorageChapter({ learnerCount = 0 }: { learnerCount?: numbe
 
           <section className="article-section" id="durability">
             <div className="margin-label">05 — PAGE CACHE ≠ DURABLE STORAGE</div>
-            <h2>{t("write 성공, 다른 프로세스의 관찰과 crash 뒤 생존은 다른 계약입니다", "A successful write, visibility, and survival after a crash are different contracts")}</h2>
-            <p>{t("write가 반환되면 새 byte가 page cache에서 읽힐 수 있지만 아직 dirty일 수 있습니다. fsync(file)은 그 파일의 data와 필요한 metadata를 영속화하는 경계입니다. 이 fixture처럼 최종 파일과 같은 부모 디렉터리에 temp를 만들면 rename은 같은 filesystem 안에서 이름 전환을 원자적으로 만듭니다. 다른 디렉터리에서 rename하면 두 parent directory의 영속성을 함께 따져야 하므로 여기서는 다루지 않습니다.", "After write returns, new bytes may be visible through the page cache while still dirty. fsync(file) is the boundary that persists the file's data and required metadata. When the temporary file is created in the same parent directory as the destination, as in this fixture, rename makes the name switch atomic within one filesystem. Renaming across directories can require reasoning about persistence of both parent directories and is outside this fixture.")}</p>
+            <h2>{t("write 성공, 다른 프로세스의 관찰과 crash 뒤 생존은 서로 다른 보장입니다", "A successful write, visibility, and survival after a crash are different guarantees")}</h2>
+            <p>{t("write가 반환되면 새 byte가 page cache에서 읽힐 수 있지만 아직 dirty일 수 있습니다. fsync(file)은 그 파일의 data와 필요한 metadata를 영속화하는 경계입니다. 이 예시처럼 최종 파일과 같은 부모 디렉터리에 temp를 만들면 rename은 같은 filesystem 안에서 이름 전환을 원자적으로 만듭니다. 다른 디렉터리에서 rename하면 두 parent directory의 영속성을 함께 따져야 하므로 여기서는 다루지 않습니다.", "After write returns, new bytes may be visible through the page cache while still dirty. fsync(file) is the call that makes the file's data and the metadata it needs persistent. When the temporary file is created in the same parent directory as the destination, as in this example, rename makes the name switch atomic within one filesystem. Renaming across directories requires thinking about the persistence of both parent directories and is outside this example.")}</p>
             <div className="storage-durability-sequence" role="group" aria-label={t("crash-safe 파일 교체 순서", "Crash-safe file replacement sequence")}>
               <span><strong>1</strong> write same-dir temp</span><span><strong>2</strong> fsync(temp)</span><span><strong>3</strong> rename</span><span><strong>4</strong> fsync(parent)</span>
             </div>
             <details className="storage-prediction-answer">
               <summary>{t("예측: rename이 성공했으니 전원 장애 뒤에도 새 이름과 새 data가 반드시 남을까요?", "Predict: because rename succeeded, must the new name and data survive power loss?")}</summary>
-              <p>{t("이 fixture의 temp는 최종 파일과 같은 부모 디렉터리에 있습니다. rename은 관찰 가능한 namespace 전환을 원자적으로 만들지만 곧바로 durability를 뜻하지 않습니다. temp file을 fsync하고 rename한 뒤 그 parent directory도 fsync하는 순서를 분리해 검증합니다.", "The temporary file in this fixture shares the destination's parent directory. Rename makes the visible namespace switch atomic, but that does not itself establish durability. Verify the separate order: fsync the temporary file, rename it, then fsync that parent directory.")}</p>
+              <p>{t("이 예시의 temp는 최종 파일과 같은 부모 디렉터리에 있습니다. rename은 관찰 가능한 namespace 전환을 원자적으로 만들지만 곧바로 durability를 뜻하지 않습니다. temp file을 fsync하고 rename한 뒤 그 parent directory도 fsync하는 순서를 분리해 검증합니다.", "The temporary file in this example shares the destination's parent directory. Rename makes the visible namespace switch atomic, but that does not itself establish durability. Verify the separate order: fsync the temporary file, rename it, then fsync that parent directory.")}</p>
             </details>
           </section>
 
@@ -183,8 +183,8 @@ export function LinuxStorageChapter({ learnerCount = 0 }: { learnerCount?: numbe
 
           <section className="article-section" id="incidents">
             <div className="margin-label">07 — DEBUG FILESYSTEM INCIDENTS</div>
-            <h2>{t("용량 숫자나 파일 이름 하나 대신 수명과 영속성의 불변식을 수리합니다", "Repair lifetime and durability invariants, not a single capacity number or filename")}</h2>
-            <p>{t("다음 활동은 mount shadow, inode 고갈, deleted-open 파일, crash-safe 교체를 각각 의미론적 상태로 판정합니다. 모든 계산은 브라우저 안의 결정론적 TypeScript 모델에서 실행되며 외부 VM이나 네트워크는 완료 조건이 아닙니다.", "The next activity grades mount shadowing, inode exhaustion, a deleted-but-open file, and crash-safe replacement against semantic state. Every calculation runs in a deterministic in-browser TypeScript model; no external VM or network is required for completion.")}</p>
+            <h2>{t("용량 숫자나 파일 이름 하나 대신 수명과 영속성의 조건을 수리합니다", "Repair lifetime and durability conditions, not a single capacity number or filename")}</h2>
+            <p>{t("다음 활동은 mount shadow, inode 고갈, deleted-open 파일, crash-safe 교체를 각각 의미론적 상태로 확인합니다. 모든 계산은 브라우저 안의 결정론적 TypeScript 모델에서 실행되며 외부 VM이나 네트워크는 완료 조건이 아닙니다.", "The next activity covers a mount that hides files, running out of inodes, a file that is deleted but still open, and replacing a file safely across a crash. Each answer is checked against the computed state. Everything runs in the page; no external VM or network is needed.")}</p>
             <LinuxStorageIncidentLab onCompletionChange={setIncidentsComplete} />
           </section>
 
@@ -213,14 +213,14 @@ df -i /path/to/file`}</pre>
             <LinuxStorageConceptCheck onMasteryChange={setConceptsMastered} />
             <div className="storage-completion-checklist" role="status" aria-live="polite">
               <span className={pathLabComplete ? "is-complete" : undefined}>{pathLabComplete ? "✓" : "○"} {t("필수 경로·저장 실습", "Required path and storage lab")}</span>
-              <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("파일시스템 사건 진단", "Filesystem incident diagnosis")}</span>
+              <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("파일시스템 사례 진단", "Filesystem incident diagnosis")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("개념 확인", "Concept check")}</span>
             </div>
             <CompleteChapter
               curriculumSlug={LINUX_CURRICULUM_SLUG}
               slug="storage-and-filesystems"
               canComplete={canComplete}
-              lockedMessage={t("필수 실습, 사건 진단과 다섯 개념 확인을 모두 완료하세요.", "Complete the required lab, incident diagnosis, and all five concept checks.")}
+              lockedMessage={t("필수 실습, 사례 진단과 다섯 개념 확인을 모두 완료하세요.", "Complete the required lab, incident diagnosis, and all five concept checks.")}
             />
           </section>
 

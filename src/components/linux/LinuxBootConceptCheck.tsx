@@ -27,12 +27,12 @@ export function LinuxBootConceptCheck({
       id: "firmware-handoff",
       index: "01",
       prompt: t(
-        "현재 v86 실험처럼 펌웨어 뒤에 커널을 직접 넘기는 모델에서, 다음 단계가 시작되려면 무엇이 있어야 할까요?",
-        "In a model that hands directly from firmware to the kernel, like the current v86 experiment, what must be available next?",
+        "펌웨어 뒤에 커널을 직접 넘기는 이 챕터의 모델에서, 다음 단계가 시작되려면 무엇이 있어야 할까요?",
+        "In this chapter's model, which hands directly from firmware to the kernel, what must be available next?",
       ),
       options: [
-        { value: "kernel-image", label: t("실행할 커널 이미지", "A kernel image to execute") },
         { value: "shell-history", label: t("사용자의 셸 기록", "The user's shell history") },
+        { value: "kernel-image", label: t("실행할 커널 이미지", "A kernel image to execute") },
         { value: "pid-list", label: t("완성된 PID 목록", "A complete PID list") },
       ],
       correctAnswer: "kernel-image",
@@ -53,9 +53,9 @@ export function LinuxBootConceptCheck({
         ? <><code>Linux version 6.x</code> 뒤에 <code>VFS: Unable to mount root fs</code>가 보입니다. 어디까지 진행된 상태일까요?</>
         : <><code>Linux version 6.x</code> is followed by <code>VFS: Unable to mount root fs</code>. How far did the system progress?</>,
       options: [
-        { value: "kernel-only", label: t("커널은 실행됐지만 사용자 공간은 아직", "The kernel is running, but userspace is not") },
-        { value: "firmware-only", label: t("펌웨어도 시작되지 않음", "Firmware never started") },
         { value: "shell-ready", label: t("셸 프롬프트까지 준비됨", "The shell prompt is ready") },
+        { value: "firmware-only", label: t("펌웨어도 시작되지 않음", "Firmware never started") },
+        { value: "kernel-only", label: t("커널은 실행됐지만 사용자 공간은 아직", "The kernel is running, but userspace is not") },
       ],
       correctAnswer: "kernel-only",
       answerLabel: t("정답: 커널 실행, 사용자 공간 전", "Answer: kernel running, before userspace"),
@@ -77,14 +77,14 @@ export function LinuxBootConceptCheck({
       ),
       options: [
         { value: "init-starts-shell", label: t("init이 직렬 콘솔 셸을 시작하는지", "Whether init starts the serial console shell") },
-        { value: "firmware-clock", label: t("펌웨어 시계가 맞는지", "Whether the firmware clock is correct") },
         { value: "root-directory-name", label: t("/ 디렉터리 이름을 바꿨는지", "Whether the / directory was renamed") },
+        { value: "firmware-clock", label: t("펌웨어 시계가 맞는지", "Whether the firmware clock is correct") },
       ],
       correctAnswer: "init-starts-shell",
       answerLabel: t("정답: init의 직렬 콘솔 셸 설정", "Answer: init's serial console shell setting"),
       correctFeedback: t(
-        "맞았습니다. 이 고정 v86 게스트의 정상 프롬프트는 커널 자체가 아니라 BusyBox init이 시작한 직렬 /bin/sh에서 나옵니다.",
-        "Right. In this fixed v86 guest, the expected prompt comes from the serial /bin/sh started by BusyBox init, not from the kernel itself.",
+        "맞았습니다. 정상 프롬프트는 커널 자체가 아니라 init이 콘솔에 시작한 /bin/sh에서 나옵니다.",
+        "Right. The expected prompt comes from the /bin/sh that init starts on the console, not from the kernel itself.",
       ),
       incorrectFeedback: t(
         "init이 이미 실행 중이라는 표식을 사용하세요. 남은 경계는 init에서 콘솔 셸로 넘어가는 과정입니다.",
@@ -99,9 +99,9 @@ export function LinuxBootConceptCheck({
         "When you inspect a process tree in the next chapter, which program begins at PID 1?",
       ),
       options: [
-        { value: "init", label: "init" },
         { value: "firmware", label: t("펌웨어", "firmware") },
         { value: "kernel", label: t("커널", "kernel") },
+        { value: "init", label: "init" },
       ],
       correctAnswer: "init",
       answerLabel: t("정답: init", "Answer: init"),
@@ -121,9 +121,9 @@ export function LinuxBootConceptCheck({
         ? <><code>VFS: Mounted root</code> 뒤에 <code>Failed to execute /sbin/init</code>가 보입니다. 처음 실패한 경계는 어디일까요?</>
         : <><code>VFS: Mounted root</code> is followed by <code>Failed to execute /sbin/init</code>. Which boundary failed first?</>,
       options: [
+        { value: "kernel-decompression", label: t("커널 이미지 압축 해제", "Kernel image decompression") },
         { value: "init-exec", label: t("마운트된 rootfs에서 init 실행", "Executing init from the mounted rootfs") },
         { value: "firmware-handoff", label: t("펌웨어에서 커널 인계", "Firmware-to-kernel handoff") },
-        { value: "kernel-decompression", label: t("커널 이미지 압축 해제", "Kernel image decompression") },
       ],
       correctAnswer: "init-exec",
       answerLabel: t("정답: rootfs → init 실행 경계", "Answer: the rootfs-to-init execution boundary"),

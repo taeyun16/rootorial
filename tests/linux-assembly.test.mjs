@@ -443,10 +443,10 @@ test("requires the assembly lab, incident debugger, and concepts together", () =
   }
 });
 
-test("keeps the prerequisite and optional v86 links at 44px touch targets", async () => {
+test("keeps the prerequisite and optional real-kernel links at 44px touch targets", async () => {
   const styles = await readFile(new URL("../src/styles/globals.css", import.meta.url), "utf8");
   assert.match(
     styles,
-    /\.tiny-system-prerequisite a,\s*\n\.tiny-system-v86-embed a \{[\s\S]*?display: inline-flex;[\s\S]*?min-height: 44px;/,
+    /\.tiny-system-prerequisite a,\s*\n\.tiny-system-kernel-embed a \{[\s\S]*?display: inline-flex;[\s\S]*?min-height: 44px;/,
   );
 });

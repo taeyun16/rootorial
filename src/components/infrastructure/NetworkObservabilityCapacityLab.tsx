@@ -39,7 +39,7 @@ function message(ko: string, en: string, tone: FeedbackTone = "neutral"): Feedba
 }
 
 const initialFeedback = message(
-  "네 probe를 object를 소유한 namespace에 놓고 claim 범위를 좁히세요.",
+  "네 probe를 object를 소유한 namespace에 놓고 주장 범위를 좁히세요.",
   "Place all four probes in the namespace that owns the object and narrow each claim.",
 );
 
@@ -96,7 +96,7 @@ export function NetworkObservabilityCapacityLab({
     setEvidenceResult(null);
     publishCompletion({ evidence: false });
     setFeedback(message(
-      "evidence state가 바뀌었습니다. 같은 flow·window의 네 claim을 다시 판정하세요.",
+      "증거 state가 바뀌었습니다. 같은 flow·window의 네 주장을 다시 확인하세요.",
       "Evidence state changed. Re-grade all four claims from the same flow and window.",
     ));
   }
@@ -109,14 +109,14 @@ export function NetworkObservabilityCapacityLab({
       publishCompletion({ evidence: result.passed });
       if (result.passed) {
         setFeedback(message(
-          `증거 정렬 통과 — 같은 request-17·12:00–12:01에서 edge drop delta ${result.counterDelta}를 판정했습니다.`,
+          `증거 정렬 통과 — 같은 request-17·12:00–12:01에서 edge drop delta ${result.counterDelta}를 확인했습니다.`,
           `Evidence alignment passed — the edge drop delta is ${result.counterDelta} within request-17 and 12:00–12:01.`,
           "success",
         ));
       } else {
         const reason = evidenceReason(result.reason);
         setFeedback(message(
-          `증거 판정 실패: ${reason.ko}. 최초 불일치부터 수리하세요.`,
+          `증거 확인 실패: ${reason.ko}. 최초 불일치부터 수리하세요.`,
           `Evidence grade failed: ${reason.en}. Repair the first mismatch.`,
           "error",
         ));
@@ -174,7 +174,7 @@ export function NetworkObservabilityCapacityLab({
     setPlans((current) => ({ ...current, [activeScenario]: value }));
     invalidateScenario(activeScenario);
     setFeedback(message(
-      "capacity plan을 바꿨습니다. baseline 병목 예측과 30% headroom을 다시 판정하세요.",
+      "capacity plan을 바꿨습니다. baseline 병목 예측과 30% headroom을 다시 확인하세요.",
       "The capacity plan changed. Re-grade the baseline bottleneck and 30% headroom.",
     ));
   }
@@ -184,7 +184,7 @@ export function NetworkObservabilityCapacityLab({
     const plan = plans[activeScenario];
     if (!prediction || !plan) {
       setFeedback(message(
-        "먼저 limiting resource를 예측하고 capacity plan을 선택하세요.",
+        "먼저 병목이 되는 resource를 예측하고 capacity plan을 선택하세요.",
         "Predict the limiting resource and choose a capacity plan first.",
         "error",
       ));
@@ -212,8 +212,8 @@ export function NetworkObservabilityCapacityLab({
         ));
       } else {
         setFeedback(message(
-          "병목 예측은 맞지만 plan 뒤에도 한 resource가 30% headroom contract를 충족하지 못합니다.",
-          "The bottleneck prediction is correct, but one resource still misses the 30% headroom contract after the plan.",
+          "병목 예측은 맞지만 plan 뒤에도 한 resource가 30% headroom 규칙을 충족하지 못합니다.",
+          "The bottleneck prediction is correct, but one resource still misses the 30% headroom requirement after the plan.",
           "error",
         ));
       }
@@ -226,8 +226,8 @@ export function NetworkObservabilityCapacityLab({
       });
       publishCompletion({ [scenarioCompletionKey[activeScenario]]: false });
       setFeedback(message(
-        "capacity fixture를 실행하지 못했습니다. 현재 scenario를 초기화하세요.",
-        "The capacity fixture could not run. Reset the current scenario.",
+        "capacity 예시를 실행하지 못했습니다. 현재 scenario를 초기화하세요.",
+        "The capacity example could not run. Reset the current scenario.",
         "error",
       ));
     }
@@ -246,8 +246,8 @@ export function NetworkObservabilityCapacityLab({
     });
     invalidateScenario(activeScenario);
     setFeedback(message(
-      "현재 capacity fixture를 초기화했습니다. demand와 limit를 비교해 다시 예측하세요.",
-      "The current capacity fixture was reset. Compare demand with limits and predict again.",
+      "현재 capacity 예시를 초기화했습니다. demand와 limit를 비교해 다시 예측하세요.",
+      "The current capacity example was reset. Compare demand with limits and predict again.",
     ));
   }
 
@@ -264,15 +264,15 @@ export function NetworkObservabilityCapacityLab({
       <header className="network-observability-lab-header">
         <div>
           <p className="concept-check-kicker">REQUIRED LAB · ALIGN → CALCULATE → PLAN</p>
-          <h3 id="network-observability-capacity-lab-title">{t("packet path 증거와 세 capacity 한도를 함께 판정", "Judge packet-path evidence and three capacity limits together")}</h3>
-          <p>{t("필수 증거 정렬과 bandwidth·queue·connection scenario 세 개를 모두 통과하세요.", "Complete the required evidence alignment and all three bandwidth, queue, and connection scenarios.")}</p>
+          <h3 id="network-observability-capacity-lab-title">{t("packet path 증거와 세 capacity 한도를 함께 판단", "Judge packet-path evidence and three capacity limits together")}</h3>
+          <p>{t("필수 증거 정렬과 bandwidth, queue, connection scenario 세 개를 모두 통과하세요.", "Complete the required evidence alignment and all three bandwidth, queue, and connection scenarios.")}</p>
         </div>
         <strong>{Number(completed.evidence) + Number(completed.bandwidth) + Number(completed.queue) + Number(completed.connections)} / 4</strong>
       </header>
 
       {runtimeFailed ? (
         <div className="network-observability-runtime-alert" role="alert">
-          {t("브라우저 증거·용량 모델을 실행하지 못했습니다. fixture를 초기화하면 외부 runtime 없이 다시 시작합니다.", "The browser evidence and capacity model could not run. Reset a fixture to restart without an external runtime.")}
+          {t("브라우저 증거·용량 모델을 실행하지 못했습니다. 예시를 초기화하면 외부 runtime 없이 다시 시작합니다.", "The browser evidence and capacity model could not run. Reset an example to restart without an external runtime.")}
         </div>
       ) : null}
 
@@ -280,13 +280,13 @@ export function NetworkObservabilityCapacityLab({
         <header>
           <div>
             <span>01 · EVIDENCE ALIGNMENT</span>
-            <h4 id="network-observability-evidence-title">{t("네 probe의 scope와 claim을 같은 request window에 정렬", "Align four probe scopes and claims to one request window")}</h4>
+            <h4 id="network-observability-evidence-title">{t("네 probe의 scope와 주장을 같은 request window에 정렬", "Align four probe scopes and claims to one request window")}</h4>
           </div>
           <span>{completed.evidence ? "✓" : "○"}</span>
         </header>
         <p className="network-observability-window-key"><code>flow=request-17</code><code>window=12:00–12:01</code></p>
         <InfrastructureWorkspace
-          label={t("패킷 경로와 probe receipt 작업 공간", "Packet path and probe receipt workspace")}
+          label={t("패킷 경로와 probe 기록 작업 공간", "Packet path and probe record workspace")}
           stage={(
             <>
               <NetworkObservabilityCapacityView
@@ -316,7 +316,7 @@ export function NetworkObservabilityCapacityLab({
                     <InfrastructureChoiceRail
                       compact
                       controlId={`evidence-${receipt.probeId}-claim`}
-                      label={t("이 receipt가 지지하는 claim은?", "What claim does this receipt support?")}
+                      label={t("이 기록이 지지하는 주장은?", "What claim does this record support?")}
                       value={receipt.claim}
                       options={claimOptions(receipt.probeId).map((claim) => ({
                         value: claim,
@@ -334,15 +334,15 @@ export function NetworkObservabilityCapacityLab({
           )}
           inspector={(
             <div className="network-observability-evidence-contract">
-              <span>{t("관측 계약", "OBSERVATION CONTRACT")}</span>
+              <span>{t("관측 규칙", "OBSERVATION RULE")}</span>
               <strong>flow=request-17</strong>
               <strong>window=12:00–12:01</strong>
-              <p>{t("probe는 object를 소유한 namespace에서 실행하고 claim은 관측 범위 안에 둡니다.", "Run each probe in the namespace that owns the object and keep its claim inside the observed scope.")}</p>
+              <p>{t("probe는 object를 소유한 namespace에서 실행하고 주장은 관측 범위 안에 둡니다.", "Run each probe in the namespace that owns the object and keep its claim inside the observed scope.")}</p>
             </div>
           )}
         />
         <div className="network-observability-action-row">
-          <button type="button" className="button button-primary" onClick={runEvidence}>{t("네 evidence receipt 판정", "Grade four evidence receipts")}</button>
+          <button type="button" className="button button-primary" onClick={runEvidence}>{t("네 증거 기록 확인", "Grade four evidence records")}</button>
           <button type="button" className="button button-ghost" onClick={resetEvidence}>{t("증거 scaffold 초기화", "Reset evidence scaffold")}</button>
         </div>
       </section>
@@ -379,7 +379,7 @@ export function NetworkObservabilityCapacityLab({
           </div>
           <InfrastructureChoiceRail
             controlId="capacity-bottleneck-prediction"
-            label={t("실행 전 limiting resource를 예측하세요", "Predict the limiting resource before execution")}
+            label={t("실행 전 병목이 되는 resource를 예측하세요", "Predict the limiting resource before execution")}
             value={activePrediction}
             options={(["edge-bandwidth", "edge-queue", "app-connections"] as const).map((resource) => ({
               value: resource,
@@ -399,7 +399,7 @@ export function NetworkObservabilityCapacityLab({
             }))}
             onChange={choosePlan}
           />
-          <button type="button" className="button button-primary" onClick={runCapacityScenario}>{t("baseline 계산·plan 판정", "Calculate baseline and grade plan")}</button>
+          <button type="button" className="button button-primary" onClick={runCapacityScenario}>{t("baseline 계산·plan 확인", "Calculate baseline and grade plan")}</button>
         </div>
       </section>
 
@@ -437,8 +437,8 @@ function claimLabel(claim: ObservationClaim, isKo: boolean): string {
     "route-identifies-egress-only": { ko: "선택 route·egress·next hop만 입증", en: "establishes only the selected route, egress, and next hop" },
     "route-proves-listener": { ko: "destination listener 존재까지 입증", en: "also establishes that the destination listener exists" },
     "counter-delta-localizes-drops": { ko: "같은 window delta가 이 interface의 drop을 입증", en: "the same-window delta establishes drops on this interface" },
-    "absolute-counter-proves-current-incident": { ko: "누적 절대값이 현재 사건의 drop을 입증", en: "the accumulated absolute value proves drops in this incident" },
-    "capture-absence-is-local": { ko: "이 point·flow·window에서 packet을 관측하지 못함", en: "no packet was observed at this point for this flow and window" },
+    "absolute-counter-proves-current-incident": { ko: "누적 절대값이 현재 장애의 drop을 입증", en: "the accumulated absolute value proves drops in this incident" },
+    "capture-absence-is-local": { ko: "이 point, flow, window에서 packet을 관측하지 못함", en: "no packet was observed at this point for this flow and window" },
     "capture-absence-proves-global-silence": { ko: "전체 topology에 packet이 없음을 입증", en: "establishes that no packet exists anywhere in the topology" },
     "socket-table-is-namespace-local": { ko: "이 namespace의 listener·queue만 입증", en: "establishes only this namespace's listeners and queues" },
     "host-sockets-include-every-namespace": { ko: "host table이 모든 namespace socket을 포함", en: "the host table includes sockets from every namespace" },
@@ -454,8 +454,8 @@ function evidenceReason(reason: ObservationFailureReason): Feedback {
     "wrong-observation-point": message("probe의 path stage 또는 interface가 예상 지점과 다름", "a probe's path stage or interface differs from the expected observation point"),
     "flow-window-mismatch": message("flow 또는 window가 서로 다름", "the flow or window differs"),
     "absolute-counter-only": message("동일 window의 counter delta가 없음", "there is no same-window counter delta"),
-    "measurement-claim-mismatch": message("실측값이 선택한 evidence claim과 모순됨", "a measured value contradicts the selected evidence claim"),
-    "capture-claim-too-broad": message("evidence claim이 관측 범위를 넘어감", "an evidence claim exceeds its observation scope"),
+    "measurement-claim-mismatch": message("실측값이 선택한 증거 주장과 모순됨", "a measured value contradicts the selected evidence claim"),
+    "capture-claim-too-broad": message("증거 주장이 관측 범위를 넘어감", "an evidence claim exceeds its observation scope"),
   } as const)[reason];
 }
 

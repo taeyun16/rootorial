@@ -120,8 +120,8 @@ export function VethRoutingIncidentLab({
     }
     return ({
       "dangling-bridge-peer": t("peer 소유권을 겹치게 하지 말고 host-side endpoint를 br0에 명시적으로 연결하세요.", "Do not overlap peer ownership; explicitly attach the host-side endpoint to br0."),
-      "duplicate-bridge-address": t("prefix 변경은 duplicate IP를 수리하지 않습니다. app에 같은 subnet의 고유 주소를 주세요.", "Changing the prefix does not repair a duplicate IP. Give app a unique address in the same subnet."),
-      "forwarding-disabled": t("NAT는 forwarding의 대체물이 아닙니다. router namespace의 IP forwarding을 직접 켜세요.", "NAT is not a substitute for forwarding. Enable IP forwarding in the router namespace."),
+      "duplicate-bridge-address": t("prefix 변경은 중복된 IP를 수리하지 않습니다. app에 같은 subnet의 고유 주소를 주세요.", "Changing the prefix does not repair a duplicate IP. Give app a unique address in the same subnet."),
+      "forwarding-disabled": t("NAT가 forwarding을 대신하지는 않습니다. router namespace의 IP forwarding을 직접 켜세요.", "NAT is not a substitute for forwarding. Enable IP forwarding in the router namespace."),
       "missing-return-route": t("forward route는 이미 있습니다. app에서 client subnet으로 돌아가는 route가 필요합니다.", "The forward route already exists. App needs a route back to the client subnet."),
     } satisfies Record<VethTopologyIncidentId, string>)[result.incidentId];
   };
@@ -135,13 +135,13 @@ export function VethRoutingIncidentLab({
       <div className="veth-lab-header">
         <div>
           <p className="concept-check-kicker">REQUIRED ACTIVITY · TOPOLOGY INCIDENTS</p>
-          <h3 id="veth-routing-incidents-title">{t("L2 edge와 L3 return path의 네 사건 수리", "Repair four Layer 2 edge and Layer 3 return-path incidents")}</h3>
-          <p>{t("각 선택은 같은 topology evaluator로 다시 실행됩니다.", "Every choice is re-executed through the same topology evaluator.")}</p>
+          <h3 id="veth-routing-incidents-title">{t("L2 edge와 L3 return path의 네 사례 수리", "Repair four Layer 2 edge and Layer 3 return-path incidents")}</h3>
+          <p>{t("각 선택은 같은 topology 검사기로 다시 실행됩니다.", "Every choice is re-executed through the same topology checker.")}</p>
         </div>
         <strong>{completed.length} / {incidentIds.length}</strong>
       </div>
       <div className="veth-lab-toolbar">
-        <button type="button" className="button button-ghost" onClick={resetAll}>{t("모든 사건 초기화", "Reset all incidents")}</button>
+        <button type="button" className="button button-ghost" onClick={resetAll}>{t("모든 사례 초기화", "Reset all incidents")}</button>
       </div>
       {runtimeFailed ? <div className="veth-feedback is-error" role="alert">{t("브라우저 topology model을 실행하지 못했습니다. 초기화 후 다시 시도하세요.", "The browser topology model failed. Reset and try again.")}</div> : null}
       <div className="veth-incident-grid">
@@ -164,10 +164,10 @@ export function VethRoutingIncidentLab({
                 onChange={(repair) => chooseRepair(incidentId, repair)}
               />
               <div className="veth-incident-actions">
-                <button type="button" className="button button-primary" disabled={!repairs[incidentId]} onClick={() => diagnose(incidentId)}>{t("상태 재실행·판정", "Re-run state and grade")}</button>
+                <button type="button" className="button button-primary" disabled={!repairs[incidentId]} onClick={() => diagnose(incidentId)}>{t("상태 재실행·확인", "Re-run state and grade")}</button>
               </div>
               <div className={`veth-feedback${result?.passed ? " is-success" : result ? " is-error" : ""}`} role="status" aria-live="polite">
-                {result ? resultMessage(result) : t("증거와 최초 실패 invariant를 연결하세요.", "Connect the evidence to the first failed invariant.")}
+                {result ? resultMessage(result) : t("증거와 최초 실패 조건을 연결하세요.", "Connect the evidence to the first failed condition.")}
               </div>
             </article>
           );

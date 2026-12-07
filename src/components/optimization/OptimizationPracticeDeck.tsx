@@ -183,7 +183,7 @@ export function OptimizationPracticeDeck() {
         expected: vectorText(expectedTransfer),
         actual: vectorText(transfer),
         explanation: t(
-          "같은 두 learner 줄을 새 weight·gradient·학습률에 그대로 적용했습니다.",
+          "같은 두 learner 줄을 새 weight, gradient, 학습률에 그대로 적용했습니다.",
           "The same two lines you completed were applied to new weights, gradients, and learning rate.",
         ),
       },

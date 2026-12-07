@@ -122,7 +122,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
               {isKo ? (
                 <>forward pass logits를 <em>학습 가능한 loop</em>로 바꿉니다. 한 batch의 gradient와 Adam 기억을 분리하고, train loss가 아니라 validation으로 멈출 지점을 고릅니다.</>
               ) : (
-                <>Turn one block of forward-pass logits into a <em>trainable loop</em>. Separate a batch gradient from Adam's memory, then choose where to stop by validation rather than training loss.</>
+                <>Turn a forward pass that produces logits into a <em>loop that trains</em>. Keep the gradient of one batch apart from the state Adam carries between batches, and decide when to stop from validation loss, not training loss.</>
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
@@ -132,7 +132,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
                 <li>{t("X[B,F]→H[B,D]→logits[B,K] shape를 추적하고 stable softmax와 cross entropy를 각 행에 적용할 수 있다.", "Trace X[B,F]→H[B,D]→logits[B,K] and apply stable softmax and cross entropy to each row.")}</li>
                 <li>{t("N개 표본을 mini-batch로 나누고 epoch와 update를 구분해 ceil(N/B)를 계산할 수 있다.", "Partition N samples into mini-batches, distinguish epochs from updates, and compute ceil(N/B).")}</li>
                 <li>{t("zero gradient→forward→mean loss→backward→Adam step을 실행하며 gradient와 optimizer state를 구분할 수 있다.", "Execute zero gradient→forward→mean loss→backward→Adam step while separating gradients from optimizer state.")}</li>
-                <li>{t("train/validation 곡선과 dropout의 train/eval 동작으로 최적화 실패·underfit·overfit을 구분할 수 있다.", "Use train/validation curves and dropout train/eval behavior to distinguish optimization failure, underfitting, and overfitting.")}</li>
+                <li>{t("train/validation 곡선과 dropout의 train/eval 동작으로 최적화 실패, underfit, overfit을 구분할 수 있다.", "Use train/validation curves and dropout train/eval behavior to distinguish optimization failure, underfitting, and overfitting.")}</li>
                 <li>{t("같은 loop를 embedding lookup에 전이해 data-gradient 기여 경로가 생기는 embedding row를 예측할 수 있다.", "Transfer the same loop to an embedding lookup and predict which embedding rows receive data-gradient contributions.")}</li>
               </ul>
             </div>
@@ -145,7 +145,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
             <h2>{t("지난 장의 output 하나를 K개 class logit으로 넓힙니다", "Expand last chapter's single output into K class logits")}</h2>
             <p>{t(
               "신경망의 affine→activation→affine 뼈대는 그대로입니다. 달라지는 것은 한 행이 K개의 제한 없는 점수를 낸다는 점입니다. batch 축 B는 표본을 모으고, class 축 K는 한 표본이 고를 후보를 모읍니다.",
-              "The affine→activation→affine skeleton stays unchanged. The difference is that each row emits K unbounded scores. The batch axis B collects samples; the class axis K collects candidates for one sample.",
+              "The structure affine → activation → affine does not change. The difference is that each row emits K unbounded scores. The batch axis B collects samples; the class axis K collects candidates for one sample.",
             )}</p>
             <div className="concept-callout training-prerequisite">
               <span className="callout-mark">↩</span>
@@ -309,7 +309,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
             <h2>{t("train loss가 계속 내려가도 unseen data는 나빠질 수 있습니다", "Unseen data can worsen while training loss keeps falling")}</h2>
             <p>{t(
               "낮은 train loss 자체는 overfitting의 증거가 아닙니다. train은 좋아지지만 validation이 다시 올라 generalization gap이 벌어질 때 training data의 우연한 패턴까지 맞추고 있다고 판단합니다. test set은 checkpoint를 고르는 데 쓰지 않고 마지막 평가에 남겨 둡니다.",
-              "Low training loss alone is not proof of overfitting. Diagnose it when training improves while validation rises and the generalization gap widens—the model is fitting training-specific accidents. Keep the test set for final evaluation, not checkpoint selection.",
+              "Low training loss alone is not proof of overfitting. The sign of overfitting is that training loss keeps improving while validation loss rises and the gap between them widens: the model is fitting accidents of the training set. Keep the test set for final evaluation, not checkpoint selection.",
             )}</p>
             <div className="training-curve-cases">
               <article><span>{t("최적화 실패", "OPTIMIZATION FAILURE")}</span><strong>train ↔ · val ↔</strong><p>{t("둘 다 높고 거의 움직이지 않음", "Both stay high and nearly flat")}</p></article>
@@ -353,7 +353,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
             <h2>{t("훈련 loop의 경계는 실행 결과로 수리합니다", "Repair training-loop boundaries by executing their rules")}</h2>
             <p>{t(
               "softmax 축, fused CE 입력, gradient와 Adam state의 수명, dropout train/eval 모드를 각각 고쳐 보세요. 모든 patch는 실제 수치를 다시 계산하고 구체적인 실패 원인을 돌려줍니다.",
-              "Repair the softmax axis, fused-CE input, gradient versus Adam-state lifetime, and dropout train/eval mode. Every patch reruns real numbers and reports the specific failure cause.",
+              "Repair the softmax axis, fused-CE input, gradient versus Adam-state lifetime, and dropout train/eval mode. Every patch is run on real numbers, and you are told exactly what failed.",
             )}</p>
             <TrainingLoopDebugger onCompletionChange={setDebuggerComplete} />
           </section>
@@ -367,7 +367,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
               "Rebuild gradients and optimizer state on fresh batches",
             )}</h2>
             <p>{t(
-              "Softmax·CE output gradient를 한 행에서 재현하고, batch 복제에 대한 mean-gradient 불변식을 진단한 뒤, fresh gradient와 persistent Adam state의 수명 규칙을 새 숫자에 전이합니다.",
+              "Softmax·CE output gradient를 한 행에서 재현하고, batch 복제에 대한 mean-gradient 불변성을 진단한 뒤, fresh gradient와 persistent Adam state의 수명 규칙을 새 숫자에 전이합니다.",
               "Reproduce a one-row Softmax-plus-CE output gradient, diagnose mean-gradient invariance under batch duplication, then transfer fresh-gradient and persistent-Adam-state lifetimes to new numbers.",
             )}</p>
             <TrainingPracticeDeck />
@@ -421,7 +421,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
             <p className="eyebrow">CHECKPOINT</p>
             <h2>{t("이제 forward pass를 일반화 가능한 훈련 loop로 운영할 수 있습니다", "You can now operate a forward pass as a generalizable training loop")}</h2>
             <p>{t(
-              "한 batch의 local loss와 full loss가 다르게 움직임을 예측·관찰하고 Adam memory를 파라미터 셀까지 추적하며 다섯 개념을 연결하면 핵심 목표에 도달합니다. 훈련 사건은 선택 보강입니다.",
+              "한 batch의 local loss와 full loss가 다르게 움직임을 예측·관찰하고 Adam memory를 파라미터 셀까지 추적하며 다섯 개념을 연결하면 핵심 목표에 도달합니다. 훈련 사례는 선택 보강입니다.",
               "You reach the core goal after observing local versus full loss movement, tracing Adam memory into a parameter cell, and connecting all five concepts. Training incidents are optional remediation.",
             )}</p>
             <div className="training-completion-checklist" role="status" aria-live="polite">

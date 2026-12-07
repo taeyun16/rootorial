@@ -22,7 +22,7 @@ export function AvailabilityFailureDomainLab({ onCompletionChange }: { onComplet
   const [prediction, setPrediction] = useState<Prediction>("");
   const [evaluation, setEvaluation] = useState<ReturnType<typeof evaluateAvailability> | null>(null);
   const [completion, setCompletion] = useState<Completion>({ placement: false, recovery: false });
-  const [feedback, setFeedback] = useState(t("zone A failure를 견디도록 placement를 조립하세요.", "Assemble placement that survives a zone A failure."));
+  const [feedback, setFeedback] = useState(t("zone A failure를 견디도록 배치를 조립하세요.", "Assemble placement that survives a zone A failure."));
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
 
@@ -39,7 +39,7 @@ export function AvailabilityFailureDomainLab({ onCompletionChange }: { onComplet
 
   function invalidate() { setEvaluation(null); setPrediction(""); setModeCompletion(draft.mode, false); setFeedback(t("설계 revision이 바뀌었습니다. 결과를 다시 예측하고 실행하세요.", "The design revision changed. Predict and run again.")); }
   function setField<K extends keyof AvailabilityDraft>(field: K, value: AvailabilityDraft[K]) { setDraft((current) => ({ ...current, [field]: value })); invalidate(); }
-  function switchMode(mode: AvailabilityMode) { setDraft(scaffold(mode)); setEvaluation(null); setPrediction(""); setModeCompletion(mode, false); setFeedback(mode === "domain-placement" ? t("gateway·replica·standby를 서로 다른 zone에 배치하세요.", "Place gateways, replicas, and standby across distinct zones.") : t("dependency와 failover recovery budget을 조립하세요.", "Assemble dependency and failover recovery budgets.")); }
+  function switchMode(mode: AvailabilityMode) { setDraft(scaffold(mode)); setEvaluation(null); setPrediction(""); setModeCompletion(mode, false); setFeedback(mode === "domain-placement" ? t("gateway, replica, standby를 서로 다른 zone에 배치하세요.", "Place gateways, replicas, and standby across distinct zones.") : t("dependency와 failover recovery budget을 조립하세요.", "Assemble dependency and failover recovery budgets.")); }
   function changePrediction(value: Exclude<Prediction, "">) { setPrediction(value); setEvaluation(null); setModeCompletion(draft.mode, false); setFeedback(t("예측이 바뀌었습니다. 현재 failure trace를 다시 실행하세요.", "Prediction changed. Re-run the current failure trace.")); }
   function run() {
     if (!prediction) { setFeedback(t("먼저 zone failure 결과를 예측하세요.", "Predict the zone-failure result first.")); return; }
@@ -51,10 +51,10 @@ export function AvailabilityFailureDomainLab({ onCompletionChange }: { onComplet
   }
 
   return <section className="interactive-lab availability-lab" aria-labelledby="availability-lab-title" data-interactive-ready={ready ? "true" : "false"} data-active-mode={draft.mode}>
-    <div className="availability-lab-header"><div><p className="concept-check-kicker">REQUIRED LAB · CORRELATED FAILURE AND RECOVERY</p><h3 id="availability-lab-title">{t("domain placement와 dependency recovery를 각각 실행", "Execute domain placement and dependency recovery")}</h3></div><strong>{Number(completion.placement) + Number(completion.recovery)} / 2</strong></div>
+    <div className="availability-lab-header"><div><p className="concept-check-kicker">REQUIRED LAB · CORRELATED FAILURE AND RECOVERY</p><h3 id="availability-lab-title">{t("domain 배치와 dependency recovery를 각각 실행", "Execute domain placement and dependency recovery")}</h3></div><strong>{Number(completion.placement) + Number(completion.recovery)} / 2</strong></div>
     <div className="availability-toolbar" role="group" aria-label={t("가용성 mode", "Availability mode")}><button type="button" className="button button-ghost" aria-pressed={draft.mode === "domain-placement"} onClick={() => switchMode("domain-placement")}>DOMAIN PLACEMENT {completion.placement ? "✓" : ""}</button><button type="button" className="button button-ghost" aria-pressed={draft.mode === "dependency-recovery"} onClick={() => switchMode("dependency-recovery")}>DEPENDENCY RECOVERY {completion.recovery ? "✓" : ""}</button><button type="button" className="button button-ghost" onClick={() => switchMode(draft.mode)}>{t("현재 mode 초기화", "Reset current mode")}</button></div>
     <InfrastructureWorkspace
-      label={t("failure domain 직접 조작 workspace", "Direct failure-domain workspace")}
+      label={t("failure domain 직접 조작 작업 공간", "Direct failure-domain workspace")}
       stage={(
         <AvailabilityFailureDomainView
           draft={draft}
@@ -70,7 +70,7 @@ export function AvailabilityFailureDomainLab({ onCompletionChange }: { onComplet
         <div className="availability-failure-contract">
           <span>FAILURE INJECTION</span>
           <strong>ZONE A → OFFLINE</strong>
-          <p>{t("지도에서 placement와 recovery budget을 바꾸고 10,000 request trace를 실행하세요.", "Change placement and the recovery budget on the map, then run the 10,000-request trace.")}</p>
+          <p>{t("지도에서 배치와 recovery budget을 바꾸고 10,000 request trace를 실행하세요.", "Change placement and the recovery budget on the map, then run the 10,000-request trace.")}</p>
           <dl>
             <div><dt>{t("목표", "Target")}</dt><dd>≥ 99.50%</dd></div>
             <div><dt>{t("허용 손실", "Loss budget")}</dt><dd>≤ 50 / 10,000</dd></div>

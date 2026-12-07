@@ -310,7 +310,7 @@ export function SelfAttentionPracticeDeck() {
       {
         id: "visible-duplicates",
         label: t(
-          "공개 duplicate rows · 0 ↔ 2",
+          "공개 중복된 rows · 0 ↔ 2",
           "Visible duplicate rows · 0 ↔ 2",
         ),
         passed:
@@ -329,7 +329,7 @@ export function SelfAttentionPracticeDeck() {
       {
         id: "second-duplicates",
         label: t(
-          "두 번째 duplicate rows · 1 ↔ 3",
+          "두 번째 중복된 rows · 1 ↔ 3",
           "Second duplicate rows · 1 ↔ 3",
         ),
         passed:
@@ -481,7 +481,7 @@ export function SelfAttentionPracticeDeck() {
           "Can you preserve Self-Attention row semantics outside the guided lab?",
         ),
         description: t(
-          "필수 projection·mask·multi-head lab과 다른 row 순열·duplicate·visibility 예시로 재현·진단·전이를 증명합니다. 완료 진도와는 분리됩니다.",
+          "필수 projection, mask, multi-head lab과 다른 row 순열·중복된·visibility 예시로 재현·진단·전이를 증명합니다. 완료 진도와는 분리됩니다.",
           "Prove reproduction, diagnosis, and transfer with row permutations, duplicates, and visibility examples outside the required projection, mask, and multi-head lab. This stays separate from chapter completion.",
         ),
         challengeNavigation: t(
@@ -502,7 +502,7 @@ export function SelfAttentionPracticeDeck() {
           "Kept only for this browser session and does not change the chapter completion gate.",
         ),
         complete: t(
-          "row 순열·position-free duplicate·causal visibility 전이 증거를 모두 만들었습니다.",
+          "row 순열·position-free 중복된·causal visibility 전이 증거를 모두 만들었습니다.",
           "You produced row-permutation, position-free duplicate, and causal-visibility transfer evidence.",
         ),
         incomplete: t(
@@ -642,7 +642,7 @@ Y = attention(Q, K, V, learnerBoundary)
 visible: X[0] == X[2]
 second:  X[1] == X[3]`}</code></pre>
             <p>{t(
-              "duplicate row와 주변 token은 고정됩니다.",
+              "중복된 row와 주변 token은 고정됩니다.",
               "Duplicate rows and surrounding tokens stay fixed.",
             )}</p>
           </div>

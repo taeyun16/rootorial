@@ -327,7 +327,7 @@ export function segmentTcpPayload(
   assertIntegerInRange(payloadBytes, 0, MAX_TCP_PAYLOAD_BYTES, "TCP payload length");
   assertIntegerInRange(initialSequence, 0, MAX_TCP_SEQUENCE, "Initial TCP sequence");
   if (initialSequence + payloadBytes > MAX_TCP_SEQUENCE) {
-    throw new Error("The teaching fixture does not cross the TCP sequence wrap boundary");
+    throw new Error("The teaching example does not cross the TCP sequence wrap boundary");
   }
   if (payloadBytes === 0) return [];
   const mss = calculateTcpMss(mtu);

@@ -212,7 +212,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
         setFeedback({
           correct: true,
           title: t("예측과 실행 규칙이 맞았습니다", "Prediction and execution rules match"),
-          message: t("이제 안내된 수치 cell을 직접 선택해 이 challenge의 evidence를 기록하세요.", "Now select the required numeric cell to record evidence for this challenge."),
+          message: t("이제 안내된 수치 cell을 직접 선택해 이 challenge의 증거를 기록하세요.", "Now select the required numeric cell to record evidence for this challenge."),
         });
         return;
       }
@@ -245,7 +245,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
   function recordInspection(stage: MiniTransformerInspectStage, row: number, column: number) {
     setSelectedCell({ row, column });
     if (!successfulAttempt || successfulAttempt.challengeId !== challengeId) {
-      setFeedback({ correct: false, title: t("먼저 정답 실행을 만드세요", "Create a correct run first"), message: t("prediction과 canonical 설정이 통과한 현재 attempt에서만 수치 evidence를 기록할 수 있습니다.", "Numeric evidence can be recorded only from the current attempt after prediction and canonical settings pass.") });
+      setFeedback({ correct: false, title: t("먼저 정답 실행을 만드세요", "Create a correct run first"), message: t("예측과 기준 설정이 통과한 현재 attempt에서만 수치 증거를 기록할 수 있습니다.", "Numeric evidence can be recorded only from the current attempt after prediction and reference settings pass.") });
       return;
     }
     const inspection = { stage, rowIndex: row, columnIndex: column };
@@ -327,9 +327,9 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
         </div>
 
         <div className="mini-transformer-control-panel">
-          <p className="challenge-control-summary">{t("end-to-end 경로 전체 대신 현재 challenge의 한 경계만 설정합니다. 나머지는 canonical 실행으로 고정됩니다.", "Configure one boundary for the current challenge instead of the whole end-to-end path. Everything else stays canonical.")}</p>
+          <p className="challenge-control-summary">{t("end-to-end 경로 전체 대신 현재 challenge의 한 경계만 설정합니다. 나머지는 기준 실행으로 고정됩니다.", "Configure one boundary for the current challenge instead of the whole end-to-end path. Everything else stays reference.")}</p>
           {challengeId === "tokenize" ? <DirectChoice compact label={t("Mini Transformer BOS 추가", "Mini Transformer add BOS")} value={configState.addBos ? 1 : 0} options={[{ value: 0, label: t("prompt만", "prompt only") }, { value: 1, label: "BOS + prompt" }]} onChange={(value) => updateConfig({ addBos: value === 1 })} /> : null}
-          {challengeId === "embed-position" ? <label><span>{t("position scale · canonical 1", "Position scale · canonical 1")}</span><input aria-label={t("Mini Transformer position scale", "Mini Transformer position scale")} type="number" inputMode="decimal" min="0" max="2" step="0.25" value={positionScaleInput} onChange={(event) => { setPositionScaleInput(event.currentTarget.value); invalidateRun(); }} /></label> : null}
+          {challengeId === "embed-position" ? <label><span>{t("position scale · reference 1", "Position scale · reference 1")}</span><input aria-label={t("Mini Transformer position scale", "Mini Transformer position scale")} type="number" inputMode="decimal" min="0" max="2" step="0.25" value={positionScaleInput} onChange={(event) => { setPositionScaleInput(event.currentTarget.value); invalidateRun(); }} /></label> : null}
           {challengeId === "causal-block" ? <DirectChoice compact label={t("Mini Transformer causal mask", "Mini Transformer causal mask")} value={configState.causal ? 1 : 0} options={[{ value: 0, label: t("미래 포함", "future visible") }, { value: 1, label: "causal prefix" }]} onChange={(value) => updateConfig({ causal: value === 1 })} /> : null}
           {challengeId === "vocab-projection" ? <DirectChoice compact label={t("Mini Transformer probability axis", "Mini Transformer probability axis")} value={configState.probabilityAxis} options={[{ value: "sequence", label: t("token sequence축", "token sequence") }, { value: "vocabulary", label: t("row별 vocabulary축", "vocabulary within each row") }]} onChange={(value) => updateConfig({ probabilityAxis: value as MiniTransformerConfig["probabilityAxis"] })} /> : null}
           {challengeId === "autoregressive-decode" ? <DirectChoice compact label={t("Mini Transformer prefix 재실행", "Mini Transformer prefix recomputation")} value={configState.recomputePrefix ? 1 : 0} options={[{ value: 0, label: t("첫 hidden 재사용", "reuse first hidden") }, { value: 1, label: t("append 후 전체 재실행", "rerun full prefix after append") }]} onChange={(value) => updateConfig({ recomputePrefix: value === 1 })} /> : null}
@@ -348,7 +348,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
         </div>
 
         <div className={`mini-transformer-live-feedback${feedback ? feedback.correct ? " is-correct" : " is-incorrect" : ""}`} role="status" aria-live="polite" aria-atomic="true">
-          <strong>{feedback?.title ?? t("실행 전 prediction과 모델 설정을 고정하세요", "Lock a prediction and model setup before running")}</strong>
+          <strong>{feedback?.title ?? t("실행 전 예측과 모델 설정을 고정하세요", "Lock a prediction and model setup before running")}</strong>
           <span>{feedback?.message ?? challengeCopy[challengeId].prompt}</span>
         </div>
 
@@ -357,7 +357,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
         <StepExplorer stages={stages} activeStage={activeStage} onStageChange={(stage) => { setActiveStage(stage); setSelectedCell(null); }} ariaLabel={t("Mini Transformer 계산 단계", "Mini Transformer computation stages")} panelId="mini-transformer-stage-panel" />
 
         <div className="mini-transformer-stage-panel" id="mini-transformer-stage-panel">
-          {!trace ? <header><span>{activeStage.toUpperCase()}</span><strong>{t("아직 실행 trace가 없습니다", "No execution trace yet")}</strong><p>{t("prediction을 고르고 모델을 실행하면 이 단계의 ID, matrix와 invariant가 나타납니다.", "Choose a prediction and run the model to reveal IDs, matrices, and invariants for this stage.")}</p></header> : null}
+          {!trace ? <header><span>{activeStage.toUpperCase()}</span><strong>{t("아직 실행 trace가 없습니다", "No execution trace yet")}</strong><p>{t("예측을 고르고 모델을 실행하면 이 단계의 ID, matrix와 조건이 나타납니다.", "Choose a prediction and run the model to reveal IDs, matrices, and conditions for this stage.")}</p></header> : null}
           {trace && activeStage === "tokenize" ? <>
             <header><span>FIXED VOCABULARY TOKEN IDS</span><strong>{t("row 0의 BOS ID cell을 검사하세요", "Inspect the BOS ID cell in row 0")}</strong><p>{t(`prompt “${MINI_TRANSFORMER_LAB_PROMPT}” → [${trace.tokenIds.join(", ")}]`, `Prompt “${MINI_TRANSFORMER_LAB_PROMPT}” becomes [${trace.tokenIds.join(", ")}]`)}</p></header>
             <div className="mini-transformer-matrix-stack"><MatrixGrid values={trace.tokenIds.map((id) => [id]) as number[][]} label="token IDs [T,1]" rowLabels={trace.tokens.map((token, index) => `${index}:${token}`)} columnLabels={["id"]} selectedCell={selectedCell} targetCell={inspectionTarget("tokenize")} tone="terra" formatValue={(value) => String(value)} onSelectCell={(row, column) => recordInspection("tokenize", row, column)} /></div>

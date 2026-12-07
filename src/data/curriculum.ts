@@ -140,7 +140,7 @@ export const chaptersKo: Chapter[] = [
     title: "토큰과 임베딩",
     subtitle: "단어를 계산 가능한 공간에 놓기",
     description:
-      "결정적 subword 토큰화에서 embedding lookup·반복 row gradient·cosine·masked mean까지 직접 계산하고 디버깅합니다.",
+      "결정적 subword 토큰화에서 embedding lookup·반복 row gradient, cosine, masked mean까지 직접 계산하고 디버깅합니다.",
     runtime: "TypeScript 임베딩 모델",
     estimatedMinutes: EMBEDDINGS_CHAPTER_ESTIMATED_MINUTES,
     developmentStatus: "complete",
@@ -166,7 +166,7 @@ export const chaptersKo: Chapter[] = [
     title: "Attention",
     subtitle: "필요한 정보를 직접 찾아보는 방법",
     description:
-      "단일 query와 분리된 Key·Value로 점수를 계산하고, key축 Softmax와 value 가중합 문맥을 실행하며 잘못된 Attention 계약을 디버깅합니다.",
+      "단일 query와 분리된 Key·Value로 점수를 계산하고, key축 Softmax와 value 가중합 문맥을 실행하며 잘못된 Attention 규칙을 디버깅합니다.",
     runtime: "TypeScript Attention 모델",
     estimatedMinutes: ATTENTION_CHAPTER_ESTIMATED_MINUTES,
     developmentStatus: "complete",
@@ -179,7 +179,7 @@ export const chaptersKo: Chapter[] = [
     title: "Self-Attention",
     subtitle: "같은 시퀀스의 토큰들이 서로를 읽는 법",
     description:
-      "같은 입력에서 Q·K·V를 따로 투영해 모든 token row의 scaled dot-product를 계산하고, causal mask와 multi-head 분할·병합 계약을 실행하며 정보 누출과 shape 결함을 디버깅합니다.",
+      "같은 입력에서 Q·K·V를 따로 투영해 모든 token row의 scaled dot-product를 계산하고, causal mask와 multi-head 분할·병합 규칙을 실행하며 정보 누출과 shape 결함을 디버깅합니다.",
     runtime: "TypeScript Self-Attention 모델",
     estimatedMinutes: SELF_ATTENTION_CHAPTER_ESTIMATED_MINUTES,
     developmentStatus: "complete",
@@ -192,7 +192,7 @@ export const chaptersKo: Chapter[] = [
     title: "Transformer 블록",
     subtitle: "Attention만으로는 충분하지 않다",
     description:
-      "결정적 absolute 위치 신호를 첫 블록 입력에 한 번 더하고, pre-LayerNorm causal Self-Attention과 position-wise FFN을 residual 경로로 감싸 [T,d_model]을 보존하는 decoder-only block을 실행·디버깅합니다.",
+      "결정적인 절대 위치 신호를 첫 블록 입력에 한 번 더하고, pre-LayerNorm causal Self-Attention과 position-wise FFN을 residual 경로로 감싸 [T,d_model]을 보존하는 decoder-only block을 실행·디버깅합니다.",
     runtime: "TypeScript Transformer 블록 모델",
     estimatedMinutes: TRANSFORMER_BLOCK_CHAPTER_ESTIMATED_MINUTES,
     developmentStatus: "complete",
@@ -254,13 +254,13 @@ export const chaptersEn: Chapter[] = [
   {
     number: 7, slug: "attention", title: "Attention",
     subtitle: "Finding the information that matters directly",
-    description: "Compute scores from a single query and separate keys and values, then run key-axis softmax and a weighted-value context while debugging broken Attention contracts.",
+    description: "Compute scores from a single query and separate keys and values, then run key-axis softmax and a weighted-value context while debugging broken Attention rules.",
     runtime: "TypeScript attention model", estimatedMinutes: ATTENTION_CHAPTER_ESTIMATED_MINUTES, developmentStatus: "complete", status: "available", concepts: ["Query · Key roles", "key-axis Softmax", "Value · context"],
   },
   {
     number: 8, slug: "self-attention", title: "Self-Attention",
     subtitle: "Letting every token read the same sequence",
-    description: "Project Q, K, and V separately from the same input, compute scaled dot products for every token row, then execute causal-masking and multi-head split/merge contracts while debugging information leaks and shape defects.",
+    description: "Project Q, K, and V separately from the same input, compute scaled dot products for every token row, then execute causal-masking and multi-head split/merge rules while debugging information leaks and shape defects.",
     runtime: "TypeScript self-attention model", estimatedMinutes: SELF_ATTENTION_CHAPTER_ESTIMATED_MINUTES, developmentStatus: "complete", status: "available", concepts: ["Q/K/V projections · token rows", "scaled scores · causal mask", "multi-head split · concatenate"],
   },
   {
@@ -297,8 +297,8 @@ export const linuxChaptersKo: Chapter[] = [
     title: "전원이 켜지고 셸이 뜨기까지",
     subtitle: "BIOS, 커널과 init이 한 줄의 프롬프트를 만드는 과정",
     description:
-      "결정론적 부팅 모델에서 실패 경계를 복구하고, 선택형 v86 실험과 비교하며 펌웨어에서 커널, init과 직렬 콘솔 셸까지 추적합니다.",
-    runtime: "부팅 모델 · 선택 v86",
+      "결정론적 부팅 모델에서 실패 경계를 복구하고, 선택형 실제 커널 실험과 비교하며 펌웨어에서 커널, init과 콘솔 셸까지 추적합니다.",
+    runtime: "부팅 모델 · 선택 실제 커널",
     estimatedMinutes: LINUX_BOOT_CHAPTER_ESTIMATED_MINUTES,
     developmentStatus: "complete",
     status: "available",
@@ -376,7 +376,7 @@ export const linuxChaptersKo: Chapter[] = [
     subtitle: "부팅부터 네트워크까지 배운 층을 하나의 시스템으로",
     description:
       "kernel image와 rootfs artifact를 구분하고 PID 1의 mount·최소 권한 service·network 순서를 조립한 뒤, 경계별 증거로 reportd readiness를 진단합니다.",
-    runtime: "시스템 조립 모델 · 선택 v86",
+    runtime: "시스템 조립 모델 · 선택 실제 커널",
     estimatedMinutes: LINUX_TINY_SYSTEM_CHAPTER_ESTIMATED_MINUTES,
     developmentStatus: "complete",
     status: "available",
@@ -404,8 +404,8 @@ export const linuxChaptersEn: Chapter[] = [
     title: "From Power-On to a Shell",
     subtitle: "How BIOS, the kernel, and init produce one command prompt",
     description:
-      "Repair failed boundaries in a deterministic boot model, compare them with an optional v86 run, and trace firmware through the kernel, init, and the serial console shell.",
-    runtime: "Boot model · optional v86",
+      "Repair failed boundaries in a deterministic boot model, compare them with an optional real-kernel run, and trace firmware through the kernel, init, and the console shell.",
+    runtime: "Boot model · optional real kernel",
     estimatedMinutes: LINUX_BOOT_CHAPTER_ESTIMATED_MINUTES,
     developmentStatus: "complete",
     status: "available",
@@ -483,7 +483,7 @@ export const linuxChaptersEn: Chapter[] = [
     subtitle: "Combine every layer from boot to networking",
     description:
       "Separate kernel-image and rootfs artifacts, assemble PID 1's mounts, least-privilege service, and network order, then diagnose reportd readiness with evidence at each boundary.",
-    runtime: "System assembly model · optional v86",
+    runtime: "System assembly model · optional real kernel",
     estimatedMinutes: LINUX_TINY_SYSTEM_CHAPTER_ESTIMATED_MINUTES,
     developmentStatus: "complete",
     status: "available",
@@ -495,7 +495,7 @@ export const linuxNetworkingChaptersKo: Chapter[] = [
   {
     number: 1,
     slug: "interfaces-addresses-and-loopback",
-    title: "인터페이스·주소·루프백",
+    title: "인터페이스, 주소, 루프백",
     subtitle: "한 호스트의 네트워크를 이루는 가장 작은 상태",
     description:
       "인터페이스의 존재와 링크 상태를 구분하고, MAC 주소·IPv4 주소·프리픽스와 루프백을 배치한 뒤 localhost 통신이 호스트 안에서 어떻게 끝나는지 관찰합니다.",
@@ -508,8 +508,8 @@ export const linuxNetworkingChaptersKo: Chapter[] = [
   {
     number: 2,
     slug: "subnets-neighbors-and-gateways",
-    title: "서브넷·이웃·게이트웨이",
-    subtitle: "목적지가 같은 링크에 있는지 먼저 판정하기",
+    title: "서브넷, 이웃, 게이트웨이",
+    subtitle: "목적지가 같은 링크에 있는지 먼저 확인하기",
     description:
       "IPv4 주소와 프리픽스로 같은 링크인지 계산하고, ARP 이웃과 기본 게이트웨이가 로컬·원격 목적지로 향하는 프레임을 어떻게 결정하는지 실행합니다.",
     runtime: "브라우저 실습 · 실제 Linux 명령으로 확인",
@@ -534,7 +534,7 @@ export const linuxNetworkingChaptersKo: Chapter[] = [
   {
     number: 4,
     slug: "sockets-ports-and-tcp",
-    title: "소켓·포트·TCP",
+    title: "소켓, 포트, TCP",
     subtitle: "프로세스의 바이트가 원격 애플리케이션에 도착하는 경계",
     description:
       "파일 번호(fd)가 가리키는 소켓을 확인하고, 서버가 주소와 포트를 열어 연결을 받아들이는 과정을 추적합니다. 이어 TCP가 바이트를 확인하고 프로그램에 넘기는 경계를 관찰합니다.",
@@ -561,7 +561,7 @@ export const linuxNetworkingChaptersKo: Chapter[] = [
     number: 6,
     slug: "diagnose-a-linux-network",
     title: "Linux 네트워크 진단",
-    subtitle: "증상에서 인터페이스·경로·소켓 경계를 순서대로 찾기",
+    subtitle: "증상에서 인터페이스, 경로, 소켓 경계를 순서대로 찾기",
     description:
       "네트워크 출입구, 주소, 경로, 이웃, 소켓, 이름 해석과 패킷 캡처 순서로 증거를 모읍니다. 여러 결함이 섞여 있어도 가장 먼저 끊긴 경계를 찾습니다.",
     runtime: "브라우저 진단 실습 · 실제 Linux 명령으로 확인",
@@ -670,10 +670,10 @@ export const infrastructureChaptersKo: Chapter[] = [
   {
     number: 2,
     slug: "veth-bridges-and-routing",
-    title: "veth·bridge·routing으로 토폴로지 조립",
+    title: "veth, bridge, routing으로 토폴로지 조립",
     subtitle: "격리된 network view 사이에 의도한 경로만 연결하기",
     description:
-      "veth pair와 bridge 또는 router namespace를 선택하고, 겹치지 않는 CIDR·address·default route·return path를 조립합니다.",
+      "veth pair와 bridge 또는 router namespace를 선택하고, 겹치지 않는 CIDR, address, default route·return path를 조립합니다.",
     runtime: "TypeScript 토폴로지 모델 · 선택 iproute2",
     estimatedMinutes: 80,
     developmentStatus: "complete",
@@ -683,7 +683,7 @@ export const infrastructureChaptersKo: Chapter[] = [
   {
     number: 3,
     slug: "egress-nat-and-conntrack",
-    title: "egress·NAT·conntrack",
+    title: "egress, NAT, conntrack",
     subtitle: "사설 주소의 흐름을 경계에서 상태 있게 번역하기",
     description:
       "router namespace의 forwarding, SNAT·MASQUERADE와 conntrack reply 경로를 연결하고 asymmetric path와 stale state를 진단합니다.",
@@ -699,7 +699,7 @@ export const infrastructureChaptersKo: Chapter[] = [
     title: "네트워크 정책과 firewall",
     subtitle: "연결 가능성 위에 최소 허용 규칙 세우기",
     description:
-      "namespace 경계마다 default-deny 정책을 세우고 stateful nftables chain의 hook·direction·rule order를 검증합니다.",
+      "namespace 경계마다 default-deny 정책을 세우고 stateful nftables chain의 hook, direction, rule order를 검증합니다.",
     runtime: "TypeScript 정책 모델 · 선택 nftables",
     estimatedMinutes: 75,
     developmentStatus: "complete",
@@ -725,7 +725,7 @@ export const infrastructureChaptersKo: Chapter[] = [
     title: "가용성과 failure domain",
     subtitle: "복제 수가 아니라 독립적인 실패 경계를 설계하기",
     description:
-      "서비스 replica와 gateway를 서로 다른 failure domain에 배치하고 dependency budget·failover·degraded mode의 실제 가용성을 계산합니다.",
+      "서비스 replica와 gateway를 서로 다른 failure domain에 배치하고 dependency budget, failover, degraded mode의 실제 가용성을 계산합니다.",
     runtime: "TypeScript failure 시뮬레이터",
     estimatedMinutes: 75,
     developmentStatus: "complete",
@@ -738,7 +738,7 @@ export const infrastructureChaptersKo: Chapter[] = [
     title: "네트워크 관측과 용량",
     subtitle: "증상에서 namespace 경계와 병목을 찾기",
     description:
-      "ip·ss·tcpdump·counter 증거를 한 packet path에 정렬하고 queue·bandwidth·connection limit의 포화 지점을 추정합니다.",
+      "ip, ss, tcpdump, counter 증거를 한 packet path에 정렬하고 queue, bandwidth, connection limit의 포화 지점을 추정합니다.",
     runtime: "TypeScript 증거·용량 모델 · 선택 Linux 관찰",
     estimatedMinutes: 75,
     developmentStatus: "complete",
@@ -749,9 +749,9 @@ export const infrastructureChaptersKo: Chapter[] = [
     number: 8,
     slug: "assemble-a-namespace-platform",
     title: "namespace 플랫폼 조립하기",
-    subtitle: "격리·연결·정책·가용성을 하나의 검증 가능한 설계로",
+    subtitle: "격리, 연결, 정책, 가용성을 하나의 검증 가능한 설계로",
     description:
-      "client·edge·app·data namespace를 요구사항에서 조립하고 route, NAT, policy, discovery와 failure evidence로 설계 결정을 검증합니다.",
+      "client, edge, app, data namespace를 요구사항에서 조립하고 route, NAT, policy, discovery와 failure 증거로 설계 결정을 검증합니다.",
     runtime: "TypeScript 인프라 설계 스튜디오",
     estimatedMinutes: 95,
     developmentStatus: "complete",
@@ -874,7 +874,7 @@ export const systemArchitectureChaptersKo: Chapter[] = [
     title: "요구사항과 품질 속성",
     subtitle: "기능보다 먼저 설계가 지켜야 할 숫자와 제약 정하기",
     description:
-      "workload·latency·availability·durability·cost 요구를 측정 가능한 목표로 바꾸고, 서로 충돌하는 quality attribute의 우선순위를 정합니다.",
+      "workload, latency, availability, durability, cost 요구를 측정 가능한 목표로 바꾸고, 서로 충돌하는 quality attribute의 우선순위를 정합니다.",
     runtime: "TypeScript 요구사항·trade-off 모델",
     estimatedMinutes: 55,
     developmentStatus: "planned",
@@ -885,9 +885,9 @@ export const systemArchitectureChaptersKo: Chapter[] = [
     number: 2,
     slug: "components-and-request-flows",
     title: "컴포넌트 경계와 요청 흐름",
-    subtitle: "한 요청이 지나가는 책임·신뢰·실패 경계 그리기",
+    subtitle: "한 요청이 지나가는 책임, 신뢰, 실패 경계 그리기",
     description:
-      "client에서 edge·service·data store까지 request path를 나누고, 각 component의 책임·API contract·trust boundary와 실패 전파를 검증합니다.",
+      "client에서 edge·service·data store까지 request path를 나누고, 각 component의 책임·API contract·trust 경계와 실패 전파를 검증합니다.",
     runtime: "TypeScript request-flow 설계 보드",
     estimatedMinutes: 60,
     developmentStatus: "planned",
@@ -900,7 +900,7 @@ export const systemArchitectureChaptersKo: Chapter[] = [
     title: "데이터 소유권과 source of truth",
     subtitle: "상태를 어디에 두고 누가 바꿀 수 있는지 결정하기",
     description:
-      "entity와 access pattern에서 저장 경계를 만들고, source of truth·derived state·transaction boundary를 구분해 중복 쓰기와 소유권 충돌을 진단합니다.",
+      "entity와 access pattern에서 저장 경계를 만들고, source of truth·derived state·transaction 경계를 구분해 중복 쓰기와 소유권 충돌을 진단합니다.",
     runtime: "TypeScript data-boundary 모델",
     estimatedMinutes: 65,
     developmentStatus: "planned",
@@ -913,7 +913,7 @@ export const systemArchitectureChaptersKo: Chapter[] = [
     title: "동기·비동기 통신과 idempotency",
     subtitle: "응답 경로와 작업 경로를 분리해 실패를 흡수하기",
     description:
-      "동기 호출과 queue 기반 비동기 흐름을 latency·coupling·delivery semantics로 비교하고, retry·deduplication·idempotency key로 중복 효과를 막습니다.",
+      "동기 호출과 queue 기반 비동기 흐름을 latency, coupling, delivery semantics로 비교하고, retry, deduplication, idempotency key로 중복 효과를 막습니다.",
     runtime: "TypeScript message-flow 시뮬레이터",
     estimatedMinutes: 70,
     developmentStatus: "planned",
@@ -926,7 +926,7 @@ export const systemArchitectureChaptersKo: Chapter[] = [
     title: "cache와 consistency",
     subtitle: "빠른 읽기와 최신 상태 사이의 계약 설계하기",
     description:
-      "cache-aside와 write path를 실행하고 TTL·invalidation·stale read를 관찰한 뒤, 사용자 흐름에 필요한 consistency 수준과 복구 전략을 선택합니다.",
+      "cache-aside와 write path를 실행하고 TTL, invalidation, stale read를 관찰한 뒤, 사용자 흐름에 필요한 consistency 수준과 복구 전략을 선택합니다.",
     runtime: "TypeScript cache·consistency 모델",
     estimatedMinutes: 65,
     developmentStatus: "planned",
@@ -936,10 +936,10 @@ export const systemArchitectureChaptersKo: Chapter[] = [
   {
     number: 6,
     slug: "capacity-scaling-and-partitioning",
-    title: "용량·확장·partitioning",
+    title: "용량, 확장, partitioning",
     subtitle: "평균이 아니라 peak와 병목에서 scale 계획 세우기",
     description:
-      "traffic·storage·bandwidth budget을 계산하고 horizontal scaling과 partition key를 선택해 hot key·skew·rebalancing이 만드는 병목을 진단합니다.",
+      "traffic, storage, bandwidth budget을 계산하고 horizontal scaling과 partition key를 선택해 hot key, skew, rebalancing이 만드는 병목을 진단합니다.",
     runtime: "TypeScript capacity·partition 시뮬레이터",
     estimatedMinutes: 75,
     developmentStatus: "planned",
@@ -949,10 +949,10 @@ export const systemArchitectureChaptersKo: Chapter[] = [
   {
     number: 7,
     slug: "reliability-observability-and-slos",
-    title: "신뢰성·관측성·SLO",
+    title: "신뢰성, 관측성, SLO",
     subtitle: "실패를 숨기지 않고 제한하고 측정하는 시스템 만들기",
     description:
-      "timeout·retry·circuit breaker·degraded mode를 dependency graph에 적용하고, metric·log·trace와 error budget으로 실제 사용자 신뢰성을 판정합니다.",
+      "timeout, retry, circuit breaker·degraded mode를 dependency graph에 적용하고, metric·log·trace와 error budget으로 실제 사용자 신뢰성을 확인합니다.",
     runtime: "TypeScript failure·SLO 시뮬레이터",
     estimatedMinutes: 75,
     developmentStatus: "planned",
@@ -963,9 +963,9 @@ export const systemArchitectureChaptersKo: Chapter[] = [
     number: 8,
     slug: "design-and-review-a-system",
     title: "시스템을 설계하고 리뷰하기",
-    subtitle: "요구사항에서 검증 가능한 architecture decision까지",
+    subtitle: "요구사항에서 검증 가능한 architecture 결정까지",
     description:
-      "실제 서비스 요구에서 component·data·communication·scale·reliability 설계를 조립하고, failure scenario·cost·운영 증거로 architecture decision을 방어합니다.",
+      "실제 서비스 요구에서 component, data, communication, scale, reliability 설계를 조립하고, failure scenario·cost·운영 증거로 architecture 결정을 방어합니다.",
     runtime: "TypeScript 시스템 아키텍처 스튜디오",
     estimatedMinutes: 95,
     developmentStatus: "planned",
@@ -1178,7 +1178,7 @@ export const curricula: Curriculum[] = [
       en: "Linux Network Infrastructure Design from the Ground Up",
     },
     summary: {
-      ko: "Linux network namespace에서 격리·routing·정책·가용성을 직접 조립하고 증거로 설계를 검증합니다.",
+      ko: "Linux network namespace에서 격리, routing, 정책, 가용성을 직접 조립하고 증거로 설계를 검증합니다.",
       en: "Assemble isolation, routing, policy, and availability in Linux network namespaces, then verify the design with evidence.",
     },
     eyebrow: { ko: "완성된 초안 · 공개 검수 중", en: "COMPLETE DRAFT · PUBLICATION REVIEW" },
@@ -1192,7 +1192,7 @@ export const curricula: Curriculum[] = [
     recommendedPrerequisite: {
       curriculumSlug: LINUX_NETWORKING_CURRICULUM_SLUG,
       reason: {
-        ko: "interface·주소·route·socket의 기본 packet path를 먼저 익히면 namespace 격리와 연결 경계를 더 쉽게 설계할 수 있습니다.",
+        ko: "interface, 주소, route, socket의 기본 packet path를 먼저 익히면 namespace 격리와 연결 경계를 더 쉽게 설계할 수 있습니다.",
         en: "Learn interfaces, addresses, routes, sockets, and the basic packet path first so namespace isolation and connectivity boundaries have a clear foundation.",
       },
     },
@@ -1210,7 +1210,7 @@ export const curricula: Curriculum[] = [
     category: { ko: "시스템 설계", en: "SYSTEM DESIGN" },
     title: { ko: "시스템 아키텍처를 바닥부터", en: "System Architecture from the Ground Up" },
     summary: {
-      ko: "요구사항에서 시작해 component·data·통신·확장·신뢰성의 경계를 조립하고 trade-off를 증거로 검증합니다.",
+      ko: "요구사항에서 시작해 component, data, 통신, 확장, 신뢰성의 경계를 조립하고 trade-off를 증거로 검증합니다.",
       en: "Start from requirements, assemble component, data, communication, scale, and reliability boundaries, and verify trade-offs with evidence.",
     },
     eyebrow: { ko: "준비 중", en: "PLANNED" },

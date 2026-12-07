@@ -63,11 +63,11 @@ export function NatConntrackView({
         aria-describedby={topologyDescriptionId}
       >
         <span className="sr-only" id={topologyTitleId}>{t(
-          "private client와 NAT router, external service topology 지도",
+          "private client와 NAT router, 외부 service topology 지도",
           "Private client, NAT router, and external service topology map",
         )}</span>
         <span className="sr-only" id={topologyDescriptionId}>{t(
-          `${draft.mode === "snat" ? "SNAT" : "MASQUERADE"}를 거쳐 private client request와 external service reply가 같은 router conntrack state로 왕복하는 지도`,
+          `${draft.mode === "snat" ? "SNAT" : "MASQUERADE"}를 거쳐 private client request와 외부 service reply가 같은 router conntrack state로 왕복하는 지도`,
           `Map of a private-client request and external-service reply traversing ${draft.mode === "snat" ? "SNAT" : "masquerade"} through the same router conntrack state`,
         )}</span>
         <NatNode

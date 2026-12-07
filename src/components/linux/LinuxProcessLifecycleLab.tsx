@@ -241,7 +241,7 @@ export function LinuxProcessLifecycleLab({
       title={t("두 자식을 만들고 멈추고 거두세요", "Create, stop, resume, and reap two children")}
       description={t(
         "이 모델은 일반적인 셸의 fork→exec→run→exit→wait 인과관계와 작은 round-robin worker queue만 재현합니다. 실제 Linux CFS를 흉내 낸 스케줄러가 아닙니다.",
-        "This model reproduces the causal fork→exec→run→exit→wait path of a typical shell plus a tiny round-robin worker queue. It does not claim to emulate Linux CFS.",
+        "This model follows the fork → exec → run → exit → wait sequence of a typical shell and adds a tiny round-robin worker queue. It does not claim to emulate Linux CFS.",
       )}
       actions={<button type="button" className="button button-secondary" onClick={resetLab}>{t("실습 초기화", "Reset lab")}</button>}
       className="process-lifecycle-lab"

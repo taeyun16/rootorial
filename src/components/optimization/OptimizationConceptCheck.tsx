@@ -30,8 +30,8 @@ export function OptimizationConceptCheck({
       ),
       options: [
         { value: "scalar-summary", label: t("여러 오차를 비교 가능한 스칼라 하나로 요약", "Summarize many errors as one comparable scalar") },
-        { value: "parameter-vector", label: t("잔차를 새 파라미터 벡터로 사용", "Use the residuals as a new parameter vector") },
         { value: "accuracy-label", label: t("각 점을 정답/오답으로만 분류", "Label each point only correct or incorrect") },
+        { value: "parameter-vector", label: t("잔차를 새 파라미터 벡터로 사용", "Use the residuals as a new parameter vector") },
       ],
       correctAnswer: optimizationQuestions["loss-role"].correctAnswer,
       answerLabel: t("정답: 스칼라 손실", "Answer: a scalar loss"),
@@ -52,9 +52,9 @@ export function OptimizationConceptCheck({
         ? <>현재 gradient가 <MathFormula latex={String.raw`\nabla L(\mathbf{W})=[-6,-4]`} />입니다. 손실을 줄이는 기본 업데이트는?</>
         : <>The current gradient is <MathFormula latex={String.raw`\nabla L(\mathbf{W})=[-6,-4]`} />. Which basic update aims to lower loss?</>,
       options: [
-        { value: "subtract-gradient", label: "W ← W − η∇L" },
         { value: "add-gradient", label: "W ← W + η∇L" },
         { value: "ignore-gradient", label: t("W를 바꾸지 않음", "Leave W unchanged") },
+        { value: "subtract-gradient", label: "W ← W − η∇L" },
       ],
       correctAnswer: optimizationQuestions["gradient-direction"].correctAnswer,
       answerLabel: t("정답: gradient를 뺀다", "Answer: subtract the gradient"),
@@ -76,9 +76,9 @@ export function OptimizationConceptCheck({
         "If the update direction is correct but the learning rate is too large, what can happen to the loss trace?",
       ),
       options: [
+        { value: "changes-minimum", label: t("손실함수의 최솟값 위치가 이동", "Move the location of the loss minimum") },
         { value: "overshoot-diverge", label: t("최솟값을 건너뛰며 진동하거나 발산", "Overshoot the minimum and oscillate or diverge") },
         { value: "always-faster", label: t("항상 더 빠르게 0에 도달", "Always reach zero faster") },
-        { value: "changes-minimum", label: t("손실함수의 최솟값 위치가 이동", "Move the location of the loss minimum") },
       ],
       correctAnswer: optimizationQuestions["learning-rate"].correctAnswer,
       answerLabel: t("정답: overshoot·발산", "Answer: overshoot and divergence"),
@@ -99,8 +99,8 @@ export function OptimizationConceptCheck({
         ? <>파라미터가 <MathFormula latex={String.raw`\mathbf{W}=[b,w]`} />인 선형 모델에서 <MathFormula latex={String.raw`\nabla L(\mathbf{W})`} />의 shape는?</>
         : <>For a linear model with parameters <MathFormula latex={String.raw`\mathbf{W}=[b,w]`} />, what is the shape of <MathFormula latex={String.raw`\nabla L(\mathbf{W})`} />?</>,
       options: [
-        { value: "same-as-weights", label: t("W와 같은 2성분 벡터", "A two-component vector matching W") },
         { value: "one-scalar", label: t("loss와 같은 스칼라 하나", "One scalar like the loss") },
+        { value: "same-as-weights", label: t("W와 같은 2성분 벡터", "A two-component vector matching W") },
         { value: "same-as-batch", label: t("데이터 점 수와 같은 3성분 벡터", "A three-component vector matching the data points") },
       ],
       correctAnswer: optimizationQuestions["gradient-shape"].correctAnswer,
@@ -123,9 +123,9 @@ export function OptimizationConceptCheck({
         "When a sum of squared errors over n samples is changed from SSE to its mean, MSE, how does the gradient at the same W change?",
       ),
       options: [
-        { value: "divide-by-batch-size", label: t("SSE gradient를 표본 수 n으로 나눈다", "Divide the SSE gradient by the sample count n") },
-        { value: "unchanged", label: t("최솟값이 같으므로 gradient도 그대로다", "It stays unchanged because the minimum is the same") },
         { value: "multiply-by-batch-size", label: t("SSE gradient에 표본 수 n을 곱한다", "Multiply the SSE gradient by the sample count n") },
+        { value: "unchanged", label: t("최솟값이 같으므로 gradient도 그대로다", "It stays unchanged because the minimum is the same") },
+        { value: "divide-by-batch-size", label: t("SSE gradient를 표본 수 n으로 나눈다", "Divide the SSE gradient by the sample count n") },
       ],
       correctAnswer: optimizationQuestions["sse-mse-scale"].correctAnswer,
       answerLabel: t("정답: n으로 나눈다", "Answer: divide by n"),

@@ -99,10 +99,10 @@ export function NamespacePlatformIncidentLab({
   return (
     <section className="namespace-platform-incident-lab" aria-labelledby="namespace-platform-incidents-title" data-interactive-ready={interactiveReady ? "true" : "false"}>
       <header className="namespace-platform-incident-header">
-        <div><p className="concept-check-kicker">REQUIRED ACTIVITY · PLATFORM INCIDENTS</p><h3 id="namespace-platform-incidents-title">{t("네 platform 사건을 최소 architecture repair로 수리", "Repair four platform incidents with minimal architecture changes")}</h3></div>
+        <div><p className="concept-check-kicker">REQUIRED ACTIVITY · PLATFORM INCIDENTS</p><h3 id="namespace-platform-incidents-title">{t("네 platform 사례를 최소 architecture 수리로 수리", "Repair four platform incidents with minimal architecture changes")}</h3></div>
         <strong>{completed.length} / {namespacePlatformIncidentIds.length}</strong>
       </header>
-      {runtimeFailed ? <div className="namespace-platform-runtime-alert" role="alert">{t("사건 evaluator를 실행하지 못했습니다. 활동을 초기화하세요.", "The incident evaluator could not run. Reset the activity.")}</div> : null}
+      {runtimeFailed ? <div className="namespace-platform-runtime-alert" role="alert">{t("사례 검사기를 실행하지 못했습니다. 활동을 초기화하세요.", "The incident checker could not run. Reset the activity.")}</div> : null}
       <div className="namespace-platform-incident-grid">
         {namespacePlatformIncidentIds.map((incidentId) => {
           const item = copy[incidentId];
@@ -114,19 +114,19 @@ export function NamespacePlatformIncidentLab({
               <h4>{item.title}</h4>
               <pre>{item.evidence}</pre>
               <p>{item.prompt}</p>
-              <InfrastructureChoiceRail compact controlId={`platform-incident-${incidentId}-repair`} label={t("architecture에 적용할 최소 repair", "Minimal architecture repair")} value={repairs[incidentId] ?? ""} options={fixture.repairOptions.map((repair) => ({ value: repair, label: repairLabel(repair) }))} onChange={(repair) => chooseRepair(incidentId, repair)} />
-              <button type="button" className="button button-secondary" disabled={!repairs[incidentId]} onClick={() => runIncident(incidentId)}>{t("repair 후 전체 contract 재실행", "Re-run the full contract after repair")}</button>
+              <InfrastructureChoiceRail compact controlId={`platform-incident-${incidentId}-repair`} label={t("architecture에 적용할 최소 수리", "Minimal architecture repair")} value={repairs[incidentId] ?? ""} options={fixture.repairOptions.map((repair) => ({ value: repair, label: repairLabel(repair) }))} onChange={(repair) => chooseRepair(incidentId, repair)} />
+              <button type="button" className="button button-secondary" disabled={!repairs[incidentId]} onClick={() => runIncident(incidentId)}>{t("수리 후 전체 규칙 재실행", "Re-run the full check after repair")}</button>
               <div className={`namespace-platform-incident-feedback${result ? result.passed ? " is-success" : " is-error" : ""}`} role="status" aria-live="polite">
                 {result ? result.passed
-                  ? t("최소 repair가 전체 platform contract를 복구했습니다.", "The minimal repair restored the full platform contract.")
+                  ? t("최소 수리가 전체 platform 규칙을 복구했습니다.", "The minimal repair restored every platform requirement.")
                   : t(`아직 차단됨: ${result.reason}`, `Still blocked: ${result.reason}`)
-                  : t("repair를 선택하고 같은 incident를 다시 실행하세요.", "Choose a repair and re-run the same incident.")}
+                  : t("수리를 선택하고 같은 사례를 다시 실행하세요.", "Choose a repair and re-run the same incident.")}
               </div>
             </article>
           );
         })}
       </div>
-      <button type="button" className="button button-ghost" onClick={resetAll}>{t("네 incident 초기화", "Reset four incidents")}</button>
+      <button type="button" className="button button-ghost" onClick={resetAll}>{t("네 사례 초기화", "Reset four incidents")}</button>
     </section>
   );
 }

@@ -31,7 +31,7 @@ function watchHeavyRuntimeRequests(page: TestPage) {
     if (
       path.includes("/pyodide-worker.js")
       || url.hostname === "cdn.jsdelivr.net" && path.includes("/pyodide")
-      || path.includes("/api/experiments/linux-assets/")
+      || path.includes("unkernel")
       || path.includes("/api/workers-ai/")
       || path.includes("/api/ai/")
       || /\.(?:wasm|onnx|safetensors|gguf)$/.test(path)
@@ -98,7 +98,7 @@ test("completes five block challenges, four repairs, and concepts in the Korean 
   await expect(page).toHaveTitle("[미리보기] 09. Transformer 블록 · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    "결정적 absolute 위치 신호를 첫 블록 입력에 한 번 더하고, pre-LayerNorm causal Self-Attention과 position-wise FFN을 residual 경로로 감싸 [T,d_model]을 보존하는 decoder-only block을 실행·디버깅합니다.",
+    "결정적인 절대 위치 신호를 첫 블록 입력에 한 번 더하고, pre-LayerNorm causal Self-Attention과 position-wise FFN을 residual 경로로 감싸 [T,d_model]을 보존하는 decoder-only block을 실행·디버깅합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
   await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
@@ -203,8 +203,8 @@ test("completes five block challenges, four repairs, and concepts in the Korean 
   ] as const;
   for (let index = 0; index < incidentCount; index += 1) {
     const incident = incidents.nth(index);
-    const repairLabel = `${index + 1}번 Transformer block 사건 repair`;
-    const applyRepair = incident.getByRole("button", { name: `${index + 1}번 Transformer block 사건 repair 적용 및 계약 실행` });
+    const repairLabel = `${index + 1}번 Transformer block 사례 수리`;
+    const applyRepair = incident.getByRole("button", { name: `${index + 1}번 Transformer block 사례 수리 적용 및 규칙 실행` });
     await choose(incident, repairLabel, wrongRepairs[index]);
     await applyRepair.click();
     await expect(applyRepair).toBeFocused();

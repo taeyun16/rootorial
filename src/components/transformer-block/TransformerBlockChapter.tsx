@@ -103,7 +103,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
             <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">{t(
               "직전 장의 causal multi-head routing을 완성된 decoder block으로 조립합니다. 이 장은 한 가지 명시적인 pre-LayerNorm 구조를 사용해 위치·정규화 branch·skip path·row-wise FFN을 숫자와 shape로 끝까지 추적합니다.",
-              "Assemble the prior chapter's causal multi-head routing into a complete decoder block. This chapter uses one explicit pre-LayerNorm architecture and traces position, normalized branches, skip paths, and the row-wise FFN through numbers and shapes.",
+              "Build a complete decoder block around the previous chapter's causal multi-head attention. This chapter uses one specific architecture, pre-LayerNorm, and follows position, the normalized branches, the skip paths, and the row-wise FFN through their numbers and shapes.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives">
@@ -125,7 +125,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
             <h2>{t("Attention은 token 사이를 읽고, 블록은 그 결과를 학습 가능한 state로 이어 줍니다", "Attention reads across tokens; the block carries that result into a learnable state")}</h2>
             <p>{t(
               "Self-Attention은 [T,d_model] routing 출력을 만들었습니다. 블록은 같은 shape의 skip path를 두 번 보존하면서 정규화된 branch에 Attention과 FFN을 적용합니다. 마지막 장은 tokenizer, 한 block의 실행 가능한 전체 경로, final norm, vocabulary projection, loss와 head update를 연결하고 multi-block 확장은 전이 과제로 다룹니다.",
-              "Self-attention produced a [T,d_model] routing output. A block preserves a same-shaped skip path twice while applying attention and the FFN to normalized branches. The final chapter connects tokenization, an executable one-block model path, final normalization, vocabulary projection, loss, and a head update, then treats multi-block scaling as a transfer task.",
+              "Self-attention produced a [T,d_model] routing output. A block applies attention and the FFN to normalized copies of its input and, each time, adds the result back to a skip path of the same shape. The final chapter connects tokenization, an executable one-block model path, final normalization, vocabulary projection, loss, and a head update, then treats multi-block scaling as a transfer task.",
             )}</p>
             <div className="transformer-block-boundary-grid" role="group" aria-label={t("Self-Attention과 Transformer block 경계", "Boundary between self-attention and a Transformer block")}>
               <article><span>SELF-ATTENTION</span><strong>token routing</strong><p>Q/K/V · mask · heads</p></article>
@@ -136,7 +136,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
               <figcaption>{t("BLOCK SHAPE LEDGER · 실행 전에 각 stage의 입출력과 보존 조건을 읽으세요", "BLOCK SHAPE LEDGER · Read each stage's input, output, and preserved rule before running")}</figcaption>
               <div className="chapter-shape-ledger-scroll">
                 <table>
-                  <thead><tr><th scope="col">STAGE</th><th scope="col">INPUT</th><th scope="col">OUTPUT</th><th scope="col">INVARIANT</th></tr></thead>
+                  <thead><tr><th scope="col">STAGE</th><th scope="col">INPUT</th><th scope="col">OUTPUT</th><th scope="col">PRESERVED RULE</th></tr></thead>
                   <tbody>
                     <tr><th scope="row">E + P</th><td>E, P · [T,d]</td><td>x₀ · [T,d]</td><td>{t("position을 한 번 더함", "add position once")}</td></tr>
                     <tr><th scope="row">LN → MHA</th><td>x₀ · [T,d]</td><td>A · [T,d]</td><td>{t("token 수와 폭 보존", "preserve tokens and width")}</td></tr>
@@ -158,7 +158,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
             <h2>{t("이 예시에서는 첫 블록 전에 absolute sinusoidal position을 더합니다", "This example adds absolute sinusoidal position before the first block")}</h2>
             <p>{t(
               "causal mask는 미래를 볼 수 없게 하지만 token의 절대 위치 vector를 만들지는 않습니다. 이 장은 계산이 투명한 sinusoidal P를 embedding E와 같은 shape로 한 번 더해 x₀를 만듭니다. 실제 모델은 learned position, RoPE 또는 relative bias 같은 다른 방식을 사용할 수 있습니다.",
-              "A causal mask hides the future but does not create an absolute position vector. This chapter adds a transparent sinusoidal P once to same-shaped embeddings E to form x0. Real models may instead use learned positions, RoPE, or relative bias.",
+              "A causal mask hides the future but does not create an absolute position vector. This chapter adds a simple sinusoidal P, once, to embeddings E of the same shape to form x0. Real models may instead use learned positions, RoPE, or relative bias.",
             )}</p>
             <div className="transformer-block-formula-stack">
               <MathFormula latex={String.raw`x_0=E+P,\qquad E,P,x_0\in\mathbb{R}^{T\times d_{model}}`} display />
@@ -177,7 +177,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
               <article><span>FFN BRANCH</span><strong>FFN(LN(x₁))</strong><p>row-wise</p></article><span aria-hidden="true">→</span>
               <article><span>ADD 2</span><strong>y=x₁+F</strong><p>[T,d]</p></article>
             </div>
-            <p className="transformer-block-precision-note">{t("Pre-norm과 post-norm은 모두 존재합니다. 이 장의 수치·문제·디버거는 위 순서 하나만 판정하므로 서로 다른 설계를 섞지 않습니다.", "Both pre-norm and post-norm exist. This chapter's numbers, questions, and debugger grade only the order above so the variants are not mixed.")}</p>
+            <p className="transformer-block-precision-note">{t("Pre-norm과 post-norm은 모두 존재합니다. 이 장의 수치·문제·디버거는 위 순서 하나만 확인하므로 서로 다른 설계를 섞지 않습니다.", "Both pre-norm and post-norm exist. This chapter's numbers, questions, and debugger grade only the order above so the variants are not mixed.")}</p>
           </section>
 
           <section className="article-section" id="residual">
@@ -210,7 +210,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
             <h2>{t("Attention이 token을 섞은 뒤 FFN은 각 token의 feature를 비선형 변환합니다", "After attention mixes tokens, the FFN transforms each token's features nonlinearly")}</h2>
             <p>{t(
               "같은 W₁,b₁,W₂,b₂를 모든 token row에 공유하지만 row끼리 곱하지 않습니다. 이 예시는 작은 d_ff=6과 ReLU를 사용해 활성/비활성 hidden unit을 직접 보입니다. GELU·SiLU를 쓰는 모델도 있지만 여기서는 실행과 설명을 ReLU로 고정합니다.",
-              "The same W1, b1, W2, and b2 are shared across token rows, but rows are never multiplied together. This example uses a small d_ff=6 and ReLU so active and inactive hidden units are directly visible. Some models use GELU or SiLU; execution and explanation here stay fixed to ReLU.",
+              "The same W1, b1, W2, and b2 are shared across token rows, but rows are never multiplied together. This example uses a small d_ff=6 and ReLU so active and inactive hidden units are directly visible. Some models use GELU or SiLU; this chapter uses ReLU throughout.",
             )}</p>
             <MathFormula latex={String.raw`\operatorname{FFN}(z_t)=\operatorname{ReLU}(z_tW_1+b_1)W_2+b_2`} display />
           </section>
@@ -226,7 +226,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
             )}</p>
             <p>{t(
               "이 고정 예시는 이 장의 axis·순서·shape 규칙을 증명하지만, 학습된 실제 모델의 품질이나 attention 의미를 증명하지는 않습니다. 둘째 셀은 그 경계를 더 좁혀 첫 residual에서 만든 x₁을 건너뛰고 x₀를 다시 더하는 버그를 실행 실패로 드러냅니다.",
-              "This fixed example proves the chapter's axis, order, and shape rule; it does not prove the quality or semantics of a trained model. The second cell narrows the boundary further by exposing, as an executed failure, the bug of skipping x1 from the first residual and adding x0 again.",
+              "This fixed example proves the chapter's axis, order, and shape rule; it does not prove the quality or semantics of a trained model. The second cell looks at one bug more closely: the second residual adds x0 again instead of x1, and you see the run fail.",
             )}</p>
             <div className="concept-callout">
               <span className="callout-mark">Py</span>
@@ -262,10 +262,10 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
           <OptionalLearningSection title={t("선택 심화: 원인 찾기", "Optional depth: diagnose a failure")}>
           <section className="article-section" id="debug">
             <div className="margin-label">09 — OPTIONAL REMEDIATION · REPAIR CONSOLE</div>
-            <h2>{t("position·axis·skip source·FFN 경계를 실행 결과로 수리합니다", "Repair position, axis, skip-source, and FFN boundaries from executed results")}</h2>
+            <h2>{t("position, axis, skip source·FFN 경계를 실행 결과로 수리합니다", "Repair position, axis, skip-source, and FFN boundaries from executed results")}</h2>
             <p>{t(
-              "각 사건은 후보 조립을 같은 예시에 적용하고 위치 차이, row 통계, residual identity, token 독립성, 최종 shape를 다시 계산합니다. option 이름이 아니라 결과 invariant가 맞아야 통과합니다.",
-              "Each incident applies a candidate assembly to the same example and recomputes positional differences, row statistics, residual identity, token independence, and final shape. The resulting invariants—not an option label—must pass.",
+              "각 사례는 후보 조립을 같은 예시에 적용하고 위치 차이, row 통계, residual identity, token 독립성, 최종 shape를 다시 계산합니다. option 이름이 아니라 결과 조건이 맞아야 통과합니다.",
+              "Each incident applies a candidate assembly to the same example and recomputes positional differences, row statistics, residual identity, token independence, and final shape. The resulting conditions—not an option label—must pass.",
             )}</p>
             <TransformerBlockDebuggerLab onCompletionChange={setDebuggerComplete} />
           </section>
@@ -295,7 +295,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
             <div className="transformer-block-completion-checklist" role="status" aria-live="polite">
               <strong>{t("완료 조건", "COMPLETION GATE")}</strong>
               <span className={labComplete ? "is-complete" : undefined}>{labComplete ? "✓" : "○"} {t("핵심 challenge 3개", "Three core challenges")}</span>
-              <span className={`is-optional${debuggerComplete ? " is-complete" : ""}`}>{debuggerComplete ? "✓" : t("선택", "Optional")} {t("별도 debugger 4사건", "Four separate debugger incidents")}</span>
+              <span className={`is-optional${debuggerComplete ? " is-complete" : ""}`}>{debuggerComplete ? "✓" : t("선택", "Optional")} {t("별도 debugger 4사례", "Four separate debugger incidents")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
             <CompleteChapter curriculumSlug={TRANSFORMER_CURRICULUM_SLUG} slug="transformer-block" canComplete={canComplete} lockedMessage={t("핵심 challenge 세 개와 다섯 개념 확인을 완료하세요. 나머지 challenge와 debugger는 선택입니다.", "Complete the three core challenges and all five concept checks. The remaining challenges and debugger are optional.")} />

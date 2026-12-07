@@ -37,7 +37,14 @@ export function formatRoute(route: IPv4Route): string {
   return `${route.prefix === "0.0.0.0/0" ? "default" : route.prefix} via ${route.nextHop} dev ${route.device} metric ${route.metric}`;
 }
 
+/** `ip route get <address>`: the kernel's answer for one destination. It never prints a metric. */
 export function formatRouteLookup(lookup: RouteLookup): string {
   const route = lookup.selected;
-  return route ? `${lookup.destination} via ${route.nextHop} dev ${route.device} src 10.20.0.2 metric ${route.metric}` : `${lookup.destination}: no matching route`;
+  return route ? `${lookup.destination} via ${route.nextHop} dev ${route.device} src 10.20.0.2` : "RTNETLINK answers: Network is unreachable";
+}
+
+/** `ip route get fibmatch <address>`: the table row that won, with its prefix and metric. */
+export function formatMatchedRoute(lookup: RouteLookup): string {
+  const route = lookup.selected;
+  return route ? formatRoute(route) : "RTNETLINK answers: Network is unreachable";
 }

@@ -223,7 +223,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
             </div>
             <p className="embeddings-precision-note">{t(
               "이 장의 2차원 좌표는 원리를 보이기 위한 작은 학습 table입니다. 실제 embedding은 훨씬 큰 D를 쓰며 개별 축 하나를 사람의 단일 의미로 이름 붙일 수 없습니다.",
-              "This chapter's two-dimensional coordinates form a small learned table for exposing the mechanism. Real embeddings use much larger D, and a single axis does not carry one human-nameable meaning.",
+              "The two-dimensional coordinates in this chapter are a small table chosen to make the mechanism visible. Real embeddings use a much larger D, and a single axis does not carry one meaning a person could name.",
             )}</p>
           </section>
 
@@ -263,7 +263,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
             <h2>{t("cosine은 크기가 아니라 두 vector의 방향을 비교합니다", "Cosine compares vector direction rather than magnitude")}</h2>
             <p>{t(
               "dot product는 방향과 크기를 함께 포함합니다. cosine은 두 norm을 나눠 양의 scale을 제거합니다. 이 table에서 cat과 dog는 비슷한 방향이지만, 높은 cosine이 보편적인 동의어·인과·공정성을 보장하지는 않습니다.",
-              "A dot product mixes direction with magnitude. Cosine divides by both norms to remove positive scale. Cat and dog point similarly in this table, but high cosine guarantees neither universal synonymy, causality, nor fairness.",
+              "A dot product mixes direction with magnitude. Cosine divides by both norms to remove positive scale. In this table cat and dog point in similar directions, but a high cosine does not mean two words are synonyms everywhere, and it says nothing about causality or fairness.",
             )}</p>
             <div className="embeddings-cosine-card">
               <MathFormula latex={String.raw`\cos(\mathbf a,\mathbf b)=\frac{\mathbf a\cdot\mathbf b}{\lVert\mathbf a\rVert\lVert\mathbf b\rVert}`} display />
@@ -300,7 +300,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
               <div>
                 <strong>{t("plain mean은 문맥화된 sentence embedding이 아닙니다", "A plain mean is not a contextual sentence embedding")}</strong>
                 <p>{t(
-                  "static lookup row를 평균하면 간단한 baseline은 되지만 token interaction과 순서를 모델링하지 않습니다. pretrained contextual model을 실행했다고 부르지 않습니다.",
+                  "고정 lookup row를 평균하면 간단한 baseline은 되지만 token interaction과 순서를 모델링하지 않습니다. pretrained contextual model을 실행했다고 부르지 않습니다.",
                   "A mean of static lookup rows is a useful baseline, but it models neither token interactions nor order. We do not call it pretrained contextual inference.",
                 )}</p>
               </div>
@@ -311,7 +311,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
             <div className="margin-label">07 — NUMPY BRIDGE · OPTIONAL</div>
             <h2>{t("forward gather와 backward scatter-add를 실제 NumPy로 연결합니다", "Connect forward gather to backward scatter-add in real NumPy")}</h2>
             <p>{t(
-              "forward의 E[ids]는 token 위치마다 table row를 gather합니다. backward는 그 경로를 거꾸로 따라 각 위치의 upstream gradient를 원래 row에 scatter-add하며, 같은 ID가 반복되면 한 row에 모든 기여가 누적되어야 합니다. 첫 셀은 lookup·one-hot·masked mean을 한 trace로 검증하고, 둘째 셀은 반복 index 누적 버그를 직접 수리합니다.",
+              "forward의 E[ids]는 token 위치마다 table row를 gather합니다. backward는 그 경로를 거꾸로 따라 각 위치의 upstream gradient를 원래 row에 scatter-add하며, 같은 ID가 반복되면 한 row에 모든 기여가 누적되어야 합니다. 첫 셀은 lookup, one-hot, masked mean을 한 trace로 검증하고, 둘째 셀은 반복 index 누적 버그를 직접 수리합니다.",
               "Forward E[ids] gathers one table row per token position. Backward follows those paths in reverse and scatter-adds each upstream gradient into its source row, so repeated IDs must accumulate every contribution in one row. The first cell verifies lookup, one-hot equivalence, and masked mean in one trace; the second repairs a repeated-index accumulation bug.",
             )}</p>
             <div className="concept-callout">
@@ -325,9 +325,9 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
               </div>
             </div>
             <NotebookCell
-              title={t("lookup·one-hot·masked mean 동치 증명", "Prove lookup, one-hot, and masked-mean equivalence")}
+              title={t("lookup, one-hot, masked mean 동치 증명", "Prove lookup, one-hot, and masked-mean equivalence")}
               initialCode={embeddingsLookupMaskedMeanCode}
-              description={<p>{t("교육용 E[11,2]와 IDs[2,3]를 직접 실행합니다. direct lookup과 one-hot 곱의 최대 차이가 0인지, PAD 0을 뺀 두 문장의 평균이 [2,2] shape인지 확인하세요.", "Execute the didactic E[11,2] and IDs[2,3]. Verify that direct lookup and one-hot multiplication have zero maximum difference, then confirm that excluding PAD 0 produces two means with shape [2,2].")}</p>}
+              description={<p>{t("교육용 E[11,2]와 IDs[2,3]를 직접 실행합니다. direct lookup과 one-hot 곱의 최대 차이가 0인지, PAD 0을 뺀 두 문장의 평균이 [2,2] shape인지 확인하세요.", "Run the small teaching example with E[11,2] and IDs[2,3]. Verify that direct lookup and one-hot multiplication have zero maximum difference, then confirm that excluding PAD 0 produces two means with shape [2,2].")}</p>}
               hint={<p>{t("둘째 문장의 마지막 ID 0을 3으로 바꿔 mask와 분모가 결과에 어떻게 반영되는지 비교한 뒤 셀을 초기화하세요.", "Change the final ID in the second sentence from 0 to 3, compare how the mask and denominator affect the result, then reset the cell.")}</p>}
               editorMinHeight={650}
               ariaLabel={t("embedding lookup과 masked mean NumPy 코드", "NumPy code for embedding lookup and masked mean")}
@@ -345,10 +345,10 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
           <OptionalLearningSection title={t("선택 심화: 원인 찾기", "Optional depth: diagnose a failure")}>
           <section className="article-section" id="debug">
             <div className="margin-label">08 — OPTIONAL REMEDIATION · DEBUG</div>
-            <h2>{t("lookup·gradient·geometry·pooling 경계를 숫자로 복구합니다", "Restore lookup, gradient, geometry, and pooling boundaries with numbers")}</h2>
+            <h2>{t("lookup, gradient, geometry, pooling 경계를 숫자로 복구합니다", "Restore lookup, gradient, geometry, and pooling boundaries with numbers")}</h2>
             <p>{t(
-              "각 사건의 repair는 실제 vector를 다시 계산합니다. softmax로 embedding 좌표를 확률화하거나 반복 token을 dedupe하는 등 그럴듯한 오답이 어떤 불변식을 깨는지 확인하세요.",
-              "Each incident recomputes real vectors. See which invariant is broken by plausible mistakes such as turning embedding coordinates into probabilities or deduplicating repeated tokens.",
+              "각 사례의 수리는 실제 vector를 다시 계산합니다. softmax로 embedding 좌표를 확률화하거나 반복 token을 dedupe하는 등 그럴듯한 오답이 어떤 조건을 깨는지 확인하세요.",
+              "Each incident recomputes real vectors. See which condition is broken by plausible mistakes such as turning embedding coordinates into probabilities or deduplicating repeated tokens.",
             )}</p>
             <EmbeddingDebuggerLab onCompletionChange={setDebuggerComplete} />
           </section>
@@ -387,7 +387,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
                 <strong>{t("전이 과제", "Transfer task")}</strong>
                 <p>{t(
                   "두 row 배열의 t0와 t2는 어떻게 다른데 평균은 왜 같은지 index와 식으로 설명하세요. 다음 장에서 필요한 최소 장치를 position별 hidden state 또는 order-aware update로 제안하세요.",
-                  "Explain with indices and an equation how t0 and t2 differ while the means match. Propose the minimal next mechanism as position-wise hidden state or an order-aware update.",
+                  "Explain with indices and an equation how t0 and t2 differ while the means match. Then propose the smallest addition that would fix this: a hidden state per position, or an update that depends on order.",
                 )}</p>
               </div>
             </div>
@@ -402,7 +402,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
             <p className="eyebrow">CHECKPOINT</p>
             <h2>{t("이제 token을 trainable vector row로 바꾸고 그 한계를 읽을 수 있습니다", "You can now turn tokens into trainable vector rows and read their limits")}</h2>
             <p>{t(
-              "Shape를 예측하고 one-hot 동치와 반복 gradient를 증명한 뒤 다섯 개념을 연결하면 핵심 목표에 도달합니다. Embedding 사건은 선택 보강입니다.",
+              "Shape를 예측하고 one-hot 동치와 반복 gradient를 증명한 뒤 다섯 개념을 연결하면 핵심 목표에 도달합니다. Embedding 사례는 선택 보강입니다.",
               "You reach the core goal after predicting shapes, proving one-hot equivalence and repeated gradients, and connecting all five concepts. Embedding incidents are optional remediation.",
             )}</p>
             <div className="embeddings-completion-checklist" role="status" aria-live="polite">

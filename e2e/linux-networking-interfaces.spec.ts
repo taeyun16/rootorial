@@ -20,10 +20,10 @@ function watchHeavyRuntimeRequests(page: TestPage) {
     if (
       path.includes("/pyodide-worker.js")
       || url.hostname === "cdn.jsdelivr.net" && path.includes("/pyodide")
-      || path.includes("/api/experiments/linux-assets/")
+      || path.includes("unkernel")
       || path.includes("/api/workers-ai/")
       || path.includes("/api/ai/")
-      || path.includes("/v86/")
+      || path.includes("/unkernel/")
       || /\.(?:wasm|onnx|safetensors|gguf)$/.test(path)
       || /\/(?:models?|webgpu)\//.test(path)
     ) requests.push(request.url());
@@ -66,10 +66,10 @@ async function completeFigure(figure: Locator) {
 async function repairAllIncidents(page: TestPage) {
   const lab = page.locator(".network-view-incident-lab");
   const incidents = [
-    { incident: /사건 1 · eth0 행이 없다/, repair: "device/driver 복구 → eth0 생성" },
-    { incident: /사건 2 · eth0 DOWN/, repair: "ip link set eth0 up" },
-    { incident: /사건 3 · UP, NO-CARRIER/, repair: "cable/virtual peer 복구" },
-    { incident: /사건 4 · localhost delivery 실패/, repair: "127.0.0.1/8을 lo에 복구" },
+    { incident: /사례 1 · eth0 행이 없다/, repair: "device/driver 복구 → eth0 생성" },
+    { incident: /사례 2 · eth0 DOWN/, repair: "ip link set eth0 up" },
+    { incident: /사례 3 · UP, NO-CARRIER/, repair: "cable/virtual peer 복구" },
+    { incident: /사례 4 · localhost delivery 실패/, repair: "127.0.0.1/8을 lo에 복구" },
   ] as const;
 
   await expect(lab.locator(".network-view-incident-rail > li")).toHaveCount(4);
@@ -143,7 +143,7 @@ test("completes the executable host view, four repairs, and concepts in the Kore
   await page.evaluate(() => localStorage.removeItem("rootorial-progress"));
   const response = await page.goto(previewPath);
   expect(response?.status()).toBe(200);
-  await expect(page).toHaveTitle("[미리보기] 01. 인터페이스·주소·루프백 · Rootorial");
+  await expect(page).toHaveTitle("[미리보기] 01. 인터페이스, 주소, 루프백 · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
     "인터페이스의 존재와 링크 상태를 구분하고, MAC 주소·IPv4 주소·프리픽스와 루프백을 배치한 뒤 localhost 통신이 호스트 안에서 어떻게 끝나는지 관찰합니다.",
@@ -152,7 +152,7 @@ test("completes the executable host view, four repairs, and concepts in the Kore
   await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
   await expect(page.locator(".lesson-article").getByRole("heading", {
-    name: "인터페이스·주소·루프백",
+    name: "인터페이스, 주소, 루프백",
     exact: true,
   })).toBeVisible();
   await expect(page.locator("select")).toHaveCount(0);
@@ -160,7 +160,7 @@ test("completes the executable host view, four repairs, and concepts in the Kore
   const figure = page.getByTestId("linux-network-view-figure");
   await expect(page.locator('figure[data-testid="linux-network-view-figure"]')).toHaveCount(1);
   await expect(figure).toHaveClass(/\bexecutable-figure\b/);
-  await expect(figure).toHaveAccessibleName("인터페이스·주소·루프백을 한 화면에서 분리해 보세요");
+  await expect(figure).toHaveAccessibleName("인터페이스, 주소, 루프백을 한 화면에서 분리해 보세요");
   await expect(figure).toHaveAccessibleDescription(
     "명령을 실행할 때마다 한 호스트에서 바뀐 상태가 그림과 상태표에 함께 표시됩니다. 무엇이 생겼고, 바뀌었으며, 그대로인지 비교하세요.",
   );
@@ -296,7 +296,7 @@ test("keeps the English executable figure keyboard-usable at 390px with reduced 
   await answerAllConcepts(page, "en");
   expect(
     await findUndersizedVisibleTouchTargets(page.locator(".lesson-article"), 44),
-    "every currently visible enabled lesson target should meet the 44px mobile contract",
+    "every currently visible enabled lesson target should meet the 44px mobile rule",
   ).toEqual([]);
 
   expect(await figure.evaluate(
