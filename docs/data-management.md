@@ -1,0 +1,166 @@
+# 데이터 관리
+
+rootorial 의 데이터가 어디에 있고, 누가 주인이고, 얼마나 남고, 어떻게 되살리는지를 2026-12-07 의 코드(`3f8ac43`)에서
+읽어 적었다. 코드에서 확인하지 못한 것은 "모른다"고 적었다(5절). 스키마나 저장 위치를 바꾸는 변경은 이 문서도 같이 고친다.
+
+## 1. 무엇이 어디에 있는가
+
+### 1.1 D1 (`DB`, 운영 데이터베이스 이름 `rootorial`)
+
+스키마의 원본은 `db/schema.ts`, 적용되는 것은 `drizzle/0000…0010` 의 11개 파일이다. 표는 19개다.
+
+| 표 | 담는 것 | 쓰는 곳 | 사람을 가리키는가 | 지워지는 때 |
+|---|---|---|---|---|
+| `content_publication_overrides` | 커리큘럼·챕터의 공개 상태(draft/published/archived), 목록 노출, 예약 발행 시각, `version`(낙관적 잠금), 고친 관리자 | `publication.server.ts`(관리자 화면, 2분마다 도는 cron 의 예약 발행) | 관리자 ID 만 | 관리자가 "기본값으로" 되돌릴 때 그 줄만 |
+| `learning_completions` | 사용자가 끝낸 챕터 | `progress-repository.ts` | 예(Clerk userId) | 지우는 코드가 없다 |
+| `learning_resume` | 사용자마다 이어 볼 자리 하나 | 같음 | 예 | 덮어쓴다. 지우는 코드는 없다 |
+| `learning_progress_imports` | Clerk `privateMetadata` 의 옛 진도를 한 번 가져왔다는 표시 | 같음 | 예 | 없다 |
+| `learning_sessions` | 학습 세션 하나의 머문 시간·활동 시간(초) | `LearningSession` Durable Object 가 세션이 끝나면 내보낸다 | 예 | 없다 |
+| `learning_attempts` | 이해 확인 문제에 고른 답과 정오 | `learning-analytics.functions.ts` | 예 | 없다 |
+| `course_visitors`, `content_visitors` | 로그인한 사용자가 커리큘럼·경로에 처음/마지막 온 때와 횟수 | 같음 | 예 | 없다 |
+| `content_impressions` | 경로별 조회수 합계(전체, 로그인) | 같음 | 아니오(합계). 익명 방문은 여기에만 남는다 | 없다 |
+| `discussion_profiles` | 토론에 보이는 이름·사진 주소·사진 공개 여부 | `discussion.functions.ts` | 예 | 없다 |
+| `discussion_questions`, `discussion_answers` | 질문·답변 본문, 상태, 숨김 처리한 관리자 | 같음 | 예(작성자) | 줄은 지워지지 않는다. 작성자가 지우면 본문을 비우고 상태를 `deleted` 로 바꾼다(작성자 ID 는 남는다) |
+| `discussion_answer_likes`, `discussion_user_blocks` | 좋아요, 사용자별 차단 | 같음 | 예 | 취소할 때 |
+| `discussion_moderation_events` | 관리자의 숨김·복구 기록과 사유(감사 기록) | 같음 | 관리자 ID | 없다 |
+| `discussion_rate_limits` | 글쓰기 횟수 제한의 창 | 같음 | 예 | 이틀 지난 창은 치운다(`cleanupPostingWindows`) |
+| `content_feedback` | 내용 오류·혼란·제안 신고(본문 2,000자까지), 처리 상태, 관리자 메모 | `feedback.functions.ts` | 예(작성자) | 없다 |
+| `system_events` | 알림으로 내보낼 사건(신고, 새 질문, 가입)과 전달 상태 | `system-events.ts`, `clerk-webhook.ts` | 행위자 ID | 없다 |
+| `notification_deliveries` | 사건마다 Discord 로 보낸 시도와 결과 | `system-events.ts` | 아니오 | 사건을 따라 지워지게 돼 있지만 사건을 지우는 코드가 없다 |
+
+공개 상태의 기본값은 D1 이 아니라 코드에 있다(`src/data/curriculum.ts`, 챕터 등록부). D1 에는 관리자가 바꾼 것만
+덮어쓰기로 있다. 그래서 `content_publication_overrides` 가 비어도 기본 공개 상태로 돌아갈 뿐 내용이 사라지지 않는다.
+다만 그 표(또는 D1 자체)를 읽지 못하면 공개 사이트는 닫힌다(CLAUDE.md 2절).
+
+### 1.2 Durable Objects (SQLite 저장소)
+
+| 클래스 | 담는 것 | 남는 기간 |
+|---|---|---|
+| `LearningSession` (세션마다 하나) | 진행 중인 세션의 누적 시간. 90초 동안 신호가 없으면 닫고 `learning_sessions` 로 내보낸다 | 내보낸 뒤에도 객체의 저장소를 지우지 않는다(`deleteAll` 이 없다). 세션 수만큼 작은 객체가 쌓인다 |
+| `LearningPresence` | 지금 배우는 사람 수를 세기 위한 userId 와 만료 시각 | 만료되면 알람이 지운다 |
+
+D1 로 내보내기 전의 세션은 Durable Object 에만 있다. 내보내기가 실패하면 알람이 던진 오류로 다시 시도되는지는
+플랫폼의 알람 재시도에 기대고 있다(코드에 따로 재시도는 없다).
+
+### 1.3 Queues
+
+`rootorial-system-events`(재시도 5번, 30초 간격) → 실패하면 `rootorial-system-events-dlq`. 메시지는 `{ eventId }` 뿐이고
+내용은 D1 의 `system_events` 에 있다. 큐가 비어도 D1 에서 다시 만들 수 있다: cron 이 2분마다 `pending` 인 사건을 다시 넣는다.
+큐는 전달 수단이지 보관소가 아니다.
+
+### 1.4 브라우저 (localStorage)
+
+| 키 | 담는 것 | 서버로 가는가 |
+|---|---|---|
+| `rootorial-progress`, `…:resume` | 익명 학습자의 끝낸 챕터, 이어 볼 자리 | 아니오. 로그인하면 계정 진도와 합친다 |
+| `rootorial-progress:account:<userId>`, `…:resume`, `…:outbox:v1` | 로그인한 학습자의 진도 사본과 아직 서버에 못 보낸 변경 | 예. D1 의 `learning_*` 과 맞춘다(끝낸 챕터는 더하기만 한다) |
+| `rootorial-progress:rehearsal:v1` | 로컬 학습 모드(`npm run dev:content`)의 연습 진도 | 아니오. 다른 진도와 합치지 않는다 |
+| `<진도 키>:drafts:v1` | 실습 입력의 초안 | 아니오. 완료의 근거로 쓰지 않는다 |
+| `rootorial.locale` | 고른 언어 | 아니오 |
+
+익명 진도의 주인은 그 브라우저다. 브라우저 자료를 지우면 사라지고 되살릴 길이 없다(계정으로 옮기는 것이 유일한 보존 수단).
+
+### 1.5 저장소 밖에 있는 것
+
+| 무엇 | 어디 | 비고 |
+|---|---|---|
+| 계정(이메일, 로그인 수단, 프로필 사진) | Clerk | rootorial 의 D1 에는 Clerk userId 와 토론용 이름·사진 주소만 있다. 옛 진도가 `privateMetadata` 에 남아 있고 읽기만 한다 |
+| 알림 | Discord 채널의 스레드 3개(웹훅) | 신고·질문의 내용이 Discord 로 나간다. 거기서의 보관은 Discord 의 것이다 |
+| 시크릿 | Cloudflare Worker secret (`CLERK_*`, `ROOTORIAL_ADMIN_USER_IDS`, `DISCORD_WEBHOOK_URL`, `CLERK_WEBHOOK_SIGNING_SECRET`) | Git 에 없다. `.dev.vars*`·`.env*` 는 무시된다 |
+| Worker 로그 | Cloudflare Observability(`observability.enabled`) | 보관 기간은 플랜을 따른다 |
+| Linux 실험의 v86·BIOS·Buildroot 이미지 | 공식 upstream(unpkg, GitHub, copy.sh)에서 Worker 가 받아 넘긴다 | 저장하지 않는다. 버전·커밋은 `linux-assets.ts` 에 고정 |
+
+R2, KV, Vectorize 는 쓰지 않는다.
+
+### 1.6 Git 에 있는 데이터
+
+- 커리큘럼의 내용과 공개 기본값: `src/data/`, `src/features/*`, `src/components/*`. 내용의 원본은 Git 이다.
+- `public/llms.txt`: 코드에서 만든 견본. 손으로 고치지 않는다.
+- `drizzle/`: 마이그레이션과 drizzle 의 장부·스냅샷. 운영 스키마의 이력이다.
+- `scripts/seed.local.sql`: 로컬 확인용 데모 자료. 운영에 넣지 않는다.
+- Git 밖: `public/python-runtime/`(고정 버전 Pyodide 자산, 받아서 만든다), `.wrangler/`(로컬 D1 상태. 브라우저 시험은
+  `.wrangler/e2e-state`, 로컬 학습 모드는 `.wrangler/rehearsal-state` 로 따로 쓴다).
+
+## 2. 스키마를 바꾸는 법
+
+1. `db/schema.ts` 를 고친다.
+2. `npm run db:generate` 로 `drizzle/NNNN_*.sql` 과 장부를 만든다. 이미 있는 파일은 고치지 않는다.
+   손으로 쓴 마이그레이션(`0002` 가 그렇다)은 장부(`drizzle/meta/_journal.json`)에도 올린다.
+3. `npm run db:migrate:local` 로 로컬에 올려 본다.
+4. `node tools/migrations_gate.mjs --base-rev origin/main`(`npm run check:migrations`)이 통과하는지 본다.
+5. 마이그레이션은 **옛 코드가 그대로 돌 수 있게** 쓴다. 운영 D1 에 먼저 적용되고 코드는 나중에 배포되기 때문이다(3절).
+   열·표·색인을 더하는 것은 된다. 열을 지우거나 이름을 바꾸거나 `NOT NULL` 을 기본값 없이 더하는 것은 두 번에 나눈다:
+   먼저 그것을 쓰지 않는 코드를 배포하고, 다음 변경에서 스키마를 줄인다.
+6. D1 에는 되돌리는 마이그레이션이 없다. 잘못 적용했으면 고치는 마이그레이션을 새로 더한다.
+
+## 3. 배포 순서: D1 먼저, 확인, 그 다음에 합친다
+
+main 에 합치면 Cloudflare Workers Builds 가 `npm run build` → `npx wrangler deploy` 로 바로 배포한다(Cloudflare 쪽 설정이라
+저장소에는 적혀 있지 않다). 이 길은 D1 마이그레이션을 **적용하지 않는다**. `npm run deploy`(build → 원격 D1 migration → deploy)는
+손으로 배포할 때의 길이고 자동 배포는 그것을 거치지 않는다. PR #53 에서 `0010_learning_progress.sql` 을 합치기 전에
+손으로 적용해야 했던 것이 이 때문이다.
+
+새 `drizzle/*.sql` 이 든 PR 은 게이트 7 이 BLOCKED 로 세운다. owner 가 합치기 전에:
+
+    git fetch origin && git checkout <PR 브랜치>      # 적용할 파일이 있는 트리에서
+    npm run db:status:remote                         # 1. 적용할 것이 이 PR 의 파일뿐인지 본다
+    npm run db:migrate:remote                        # 2. 운영 D1 에 적용한다
+    npm run db:status:remote                         # 3. 남은 것이 없는지 본다 ("No migrations to apply")
+
+4. PR 본문에 `D1-Applied: 0011_이름.sql` 한 줄을 적고 CI 의 `Gates` job 을 다시 돌린다(본문은 실행할 때 다시 읽는다).
+   판정은 ACCEPTED 가 된다: 사람이 적용했다고 적은 것이고 게이트가 운영 D1 을 들여다본 것은 아니다.
+   Cloudflare 에 로그인한 곳에서는 `node tools/d1_apply_gate.mjs --base-rev origin/main --check remote` 가
+   `wrangler d1 migrations list` 로 직접 본다(이 경로는 로컬 D1 로만 시험했다. 6절).
+5. 합친다. Workers Builds 가 배포한다.
+6. 배포 뒤 확인(시험은 Clerk·운영 D1·Discord 를 가짜로 바꿔 끼우므로 실제 환경에서 본다):
+   - `https://rootorial.com/` 에 커리큘럼 목록이 나오고 `https://rootorial.com/llms.txt` 가 503 이 아니라 200 인가(공개 상태가 읽힌다).
+   - 새 스키마를 쓰는 기능 하나(예: 진도라면 로그인해서 챕터 하나를 끝내고 새로고침).
+   - 본 것과 배포 버전을 `docs/gates-progress.md` 에 적는다. 못 봤으면 못 봤다고 적는다.
+
+순서를 거꾸로 하면(합치고 나서 적용) 그 사이의 요청은 없는 표·열을 읽다 실패한다. 공개 상태 조회는 닫힌 쪽으로
+실패하므로 공개 사이트 전체가 비어 보일 수 있다.
+
+되돌리기: 코드는 Cloudflare 대시보드나 `wrangler rollback` 으로 앞 버전으로 돌린다. 마이그레이션이 더하기만 했다면
+옛 코드는 새 스키마 위에서 그대로 돈다(2절의 5가 이것을 위한 것이다). 자료를 되돌려야 하면 4절.
+
+검토할 것(owner 의 결정): Workers Builds 의 배포 명령을 `npx wrangler d1 migrations apply DB --remote && npx wrangler deploy`
+로 바꾸면 이 손 단계가 없어진다. 빌드 토큰에 D1 쓰기 권한이 있어야 하고, 마이그레이션이 사람의 눈을 거치지 않고
+운영에 적용된다. 지금은 사람이 적용하는 쪽을 규칙으로 적었다.
+
+## 4. 백업과 되살리기
+
+- 저장소에는 백업을 만드는 코드나 일정이 없다(`wrangler d1 export` 를 부르는 스크립트도 없다).
+- D1 에는 플랫폼의 Time Travel(시점 복구)이 있다: `npx wrangler d1 time-travel info rootorial`,
+  `npx wrangler d1 time-travel restore rootorial --timestamp <시각>`. 되돌릴 수 있는 기간은 플랜에 따라 다르다. 이 저장소의
+  어느 문서에도 복구를 해 본 기록이 없다.
+- 위험한 마이그레이션(자료를 옮기거나 지우는 것) 앞에서는 손으로 떠 둔다:
+  `npx wrangler d1 export rootorial --remote --output backup-<날짜>.sql`. 파일에는 사용자 자료가 들어 있으므로 Git 에 넣지 않는다.
+- Durable Object 의 저장소와 큐의 메시지는 따로 떠 둘 길이 없다. 둘 다 D1 로 흘러가는 중간 상태다(1.2, 1.3).
+- 커리큘럼 내용은 Git 이 백업이다.
+
+## 5. 모르는 것, 정해지지 않은 것
+
+코드에서 답을 찾지 못한 것들이다. 정해지면 위의 표로 옮긴다.
+
+- **보관 기간이 없다.** 이틀 지난 글쓰기 제한 창과 만료된 presence 말고는 아무것도 저절로 지워지지 않는다. 학습 세션·시도·
+  방문 기록·시스템 이벤트는 계속 쌓인다. 얼마나 둘지 정한 것이 없다.
+- **탈퇴한 사용자의 자료.** Clerk 웹훅은 `user.created` 만 받는다. `user.deleted` 를 받아 그 사용자의 진도·세션·토론·신고를
+  지우거나 익명으로 바꾸는 길이 없다. 사용자가 제 자료를 내려받거나 지워 달라고 할 때의 절차도 없다.
+- **D1 의 플랜과 Time Travel 기간, 운영 D1 의 크기.** 이 세션에서는 운영 D1 에 닿지 않았다.
+- **Workers Builds 의 설정**(빌드·배포 명령, 빌드 토큰의 권한). Cloudflare 대시보드에 있고 저장소에 없다. 3절의 설명은
+  PR #53 의 경험에서 온 것이다.
+- **끝난 `LearningSession` 객체의 정리.** 내보낸 뒤에도 저장소가 남는다. 쌓이는 양과 비용을 재지 않았다.
+- **DLQ 로 간 사건.** `dead` 가 된 사건을 다시 보내는 절차가 코드에 없다(관리자 화면에 보이기는 한다).
+- **Discord 로 나간 내용의 보관.** 신고 본문이 스레드에 남는다. 지우는 것은 Discord 에서 손으로 한다.
+- **Observability 로그의 보관 기간과 그 안의 개인 정보.** 코드의 로그는 사용자 ID 를 피하려는 흔적이 있지만
+  (`reportDatabaseFailure`) 전부 확인하지는 않았다.
+
+## 6. 이 문서를 쓰며 확인한 것과 못 한 것
+
+확인한 것: `db/schema.ts` 와 `drizzle/` 가 같다(`drizzle-kit generate` 가 새 파일을 내지 않는다). 11개 마이그레이션이
+빈 SQLite(node:sqlite)와 로컬 D1(`wrangler d1 migrations apply DB --local`)에 차례로 올라가고 표가 19개 생긴다.
+표를 쓰는 곳과 지우는 곳은 `src/` 를 `prepare(`·`.delete(`·`DELETE FROM` 으로 찾아 읽었다.
+
+못 한 것: 운영 D1 의 실제 상태(적용된 마이그레이션, 줄 수), Workers Builds 의 설정, Clerk·Discord 쪽의 보관,
+`d1_apply_gate.mjs --check remote`(운영에 닿으므로 돌리지 않았다. 같은 코드를 `--check local` 로 돌려, 새 마이그레이션을
+적용하기 전에는 BLOCKED(종료 코드 2), 로컬 D1 에 적용한 뒤에는 통과(0)하는 것만 봤다).

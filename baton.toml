@@ -1,0 +1,144 @@
+# rootorial 의 게이트. CLAUDE.md 1절을 기계가 읽는 꼴로 옮긴 것이고, 규칙을 새로 만들지 않는다.
+# 꼴은 Sillok 의 baton.toml(baton, taeyun16/baton 의 정책 파일)을 따랐다. baton 자체로는 돌려 보지 않았다:
+# 정본은 아래 실행기다. `accepted`(사람의 확인을 뜻하는 종료 코드)는 이 실행기에만 있는 키다.
+#
+#   node tools/gates.mjs --base <기준> --plan    무엇이 왜 발동하는지
+#   node tools/gates.mjs --base <기준>           발동한 게이트를 돌리고 판정
+#
+# 판정에는 작업 폴더의 이 파일이 아니라 기준 커밋의 것을 쓴다. 이 파일과 아래 protected 의
+# 경로를 바꾼 변경은 게이트가 모두 통과해도 초록이 되지 않고, 사람이 따로 본다.
+
+protected = [
+    "tools/",
+    "biome.json",
+    "tsconfig.json",
+    "tsconfig.e2e.json",
+    "tsconfig.runtime.json",
+    "drizzle.config.ts",
+    # 시험이 서는 바닥(Worker 환경의 가짜). 약하게 고치면 시험이 아무것도 보지 않게 된다.
+    "tests/worker-test-env.mjs",
+    "tests/cloudflare-workers-loader.mjs",
+    # 커리큘럼 검사기. 느슨하게 고치면 `npm test` 와 CI 의 커리큘럼 검사가 아무것도 막지 않는다.
+    "scripts/report-curriculum-quality.ts",
+    "scripts/report-curriculum-interactions.ts",
+    ".github/",
+]
+toolchain = ["node", "--version"]
+# node:sqlite(게이트 3)와 타입 지우기(--experimental-strip-types)가 22 에 든다. CI 의 Node 와 같아야 한다.
+toolchain_expect = "v22."
+
+[[gate]]
+id = "1"
+name = "타입"
+when = ["src/", "db/", "e2e/", "tests/", "scripts/", "package.json", "package-lock.json", "tsconfig.json", "tsconfig.e2e.json", "tsconfig.runtime.json", "playwright*.config.ts", "vite.config.ts", "drizzle.config.ts", "worker-configuration.d.ts"]
+
+[[gate.step]]
+run = ["npx", "--no-install", "tsc", "--noEmit"]
+quote = ["error TS"]
+timeout_secs = 600
+
+# 브라우저 시험(e2e/, playwright 설정)의 타입. 시험 자체는 CI 가 돌린다(로컬 Playwright 는 Clerk 키와 포트가 필요하다).
+[[gate.step]]
+run = ["npx", "--no-install", "tsc", "--noEmit", "-p", "tsconfig.e2e.json"]
+quote = ["error TS"]
+
+[[gate.step]]
+run = ["npx", "--no-install", "tsc", "--noEmit", "-p", "tsconfig.runtime.json"]
+quote = ["error TS"]
+
+[[gate]]
+id = "2"
+name = "테스트"
+when = ["src/", "db/", "drizzle/", "tests/", "scripts/", "tools/", "public/", "package.json", "package-lock.json", "wrangler.jsonc", "vite.config.ts", "baton.toml", "biome.json"]
+
+# Python 자산(public/python-runtime, Git 밖)이 없으면 빌드를 못 한다. 시험이 실패한 것이 아니라 돌리지 못한 것이다.
+[[gate.step]]
+run = ["node", "scripts/prepare-python-assets.mjs", "--check"]
+when = ["src/", "db/", "drizzle/", "tests/", "scripts/", "public/", "package.json", "package-lock.json", "wrangler.jsonc", "vite.config.ts"]
+blocked = [1]
+
+# llms.txt 견본, 커리큘럼 품질, 빌드, 그리고 빌드한 Worker 를 불러 보는 시험(tests/*.test.mjs).
+[[gate.step]]
+run = ["npm", "test"]
+when = ["src/", "db/", "drizzle/", "tests/", "scripts/", "public/", "package.json", "package-lock.json", "wrangler.jsonc", "vite.config.ts"]
+quote = ["# tests", "# pass", "# fail", "not ok"]
+timeout_secs = 1200
+
+[[gate.step]]
+run = ["npm", "run", "check:curriculum-interactions"]
+when = ["src/", "scripts/", "package.json"]
+timeout_secs = 600
+
+# 게이트 자신이 나쁜 변경을 아직 거부하는지. 게이트 도구나 정책이 바뀔 때만 돈다.
+[[gate.step]]
+run = ["node", "tools/test_gates.mjs"]
+when = ["tools/", "baton.toml", "biome.json", "drizzle/", "db/"]
+quote = ["test result:", "... FAILED"]
+timeout_secs = 900
+
+[[gate]]
+id = "3"
+name = "마이그레이션"
+when = ["drizzle/", "db/", "drizzle.config.ts"]
+
+# 이미 적용된 마이그레이션은 그대로, 새 파일은 번호가 이어지고, 장부와 맞고, 전체가 빈 DB 에 올라가고,
+# db/schema.ts 와 같아야 한다.
+[[gate.step]]
+run = ["node", "tools/migrations_gate.mjs", "--base-rev", "{base}"]
+blocked = [2]
+quote = ["migrations:", "migrations gate:", "  FAIL "]
+
+[[gate]]
+id = "4"
+name = "층 구조"
+when = ["src/", "db/"]
+# 기준 커밋의 허용 목록을 읽으려고 기준 작업 트리를 꺼낸다.
+base_tree = true
+# 새 진단을 받아들이려면 왜 서버 모듈 뒤로 둘 수 없는지 적고, 같은 변경에서 허용 목록에 더한다.
+accept = true
+
+[[gate.step]]
+run = ["node", "tools/structure.mjs", "--allow", "{base_dir}/tools/structure.allow"]
+blocked = [2]
+quote = ["error[", "structure:"]
+
+[[gate]]
+id = "5"
+name = "린트"
+when = ["src/", "db/", "tests/", "e2e/", "scripts/", "tools/", "biome.json", "*.ts", "package.json", "package-lock.json"]
+base_tree = true
+# Sillok 과 다른 점: 받아들일 수 있다. 처음 들일 때 경고가 809건이고(주로 접근성 규칙) 새 화면이 같은 꼴을 따르면
+# 늘 수 있다. 늘릴 때는 어느 규칙이 왜 느는지 적는다. 오류(새 종류의 진단)는 받아들이지 말고 고친다.
+accept = true
+
+[[gate.step]]
+run = ["node", "tools/lint_gate.mjs", "--allow", "{base_dir}/tools/lint.allow"]
+blocked = [2]
+quote = ["error[", "lint:"]
+
+[[gate]]
+id = "6"
+name = "번들 크기"
+when = ["src/", "db/", "package.json", "package-lock.json", "wrangler.jsonc", "vite.config.ts"]
+base_tree = true
+# Worker 업로드(gzip)가 한 변경에서 +10% 를 넘으면 어디서 늘었는지 적어 받아들인다.
+accept = true
+
+[[gate.step]]
+run = ["node", "tools/bundle_gate.mjs", "--base-dir", "{base_dir}", "--output", "{logs}/6-bundle"]
+blocked = [2]
+quote = ["| Worker", "Cloudflare 한도", "bundle gate:", "bundle:"]
+timeout_secs = 900
+
+[[gate]]
+id = "7"
+name = "배포 순서 (D1 먼저)"
+when = ["drizzle/"]
+
+# 합치면 바로 배포되고 배포는 마이그레이션을 적용하지 않는다. 새 마이그레이션은 합치기 전에 사람이 운영 D1 에 적용한다.
+# 확인이 없으면 BLOCKED(2), `D1-Applied:` 줄이 있으면 ACCEPTED(3: 사람의 말이고 게이트가 검증하지 못한다).
+[[gate.step]]
+run = ["node", "tools/d1_apply_gate.mjs", "--base-rev", "{base}"]
+blocked = [2]
+accepted = [3]
+quote = ["d1-apply:", "    "]

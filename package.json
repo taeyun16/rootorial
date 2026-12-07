@@ -32,7 +32,10 @@
     "test:e2e": "npm run db:migrate:e2e && node e2e/run-local-e2e.mjs",
     "check": "tsc --noEmit",
     "check:e2e": "tsc --noEmit -p tsconfig.e2e.json",
-    "lint": "npm run check",
+    "lint": "node tools/lint_gate.mjs",
+    "gates": "node tools/gates.mjs",
+    "gates:test": "node tools/test_gates.mjs",
+    "check:migrations": "node tools/migrations_gate.mjs --base-rev origin/main",
     "db:generate": "drizzle-kit generate",
     "test:e2e:anonymous": "node e2e/run-anonymous-e2e.mjs",
     "python:prepare": "node scripts/prepare-python-assets.mjs",
@@ -68,6 +71,7 @@
     "unkernel": "0.3.0-261202-b033dc7"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.10",
     "@clerk/backend": "3.11.4",
     "@clerk/testing": "2.2.7",
     "@cloudflare/vite-plugin": "^1.72.1",
@@ -79,6 +83,7 @@
     "@vitejs/plugin-react": "6.3.1",
     "drizzle-kit": "0.31.11",
     "pyodide": "0.27.7",
+    "smol-toml": "^1.9.1",
     "typescript": "5.9.3",
     "vite": "8.4.1",
     "wrangler": "4.171.0"
