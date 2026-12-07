@@ -9,6 +9,8 @@ import {
 } from "../../data/curriculum";
 import { canCompleteNetworkPolicyChapter } from "../../features/infrastructure/network-policy";
 import { useLocale } from "../../features/localization/localization";
+import { kernelLabs } from "../../features/linux-runtime/kernel-labs";
+import { RealLinuxTerminal } from "../linux/RealLinuxTerminal";
 import { AuthControls } from "../AuthControls";
 import { ChapterToc } from "../ChapterToc";
 import { CitationSection } from "../CitationSection";
@@ -31,7 +33,7 @@ const tocItems = {
     { id: "stateful-return", label: "stateful reply" },
     { id: "policy-lab", label: "필수 policy builder" },
     { id: "incidents", label: "네 firewall 사례" },
-    { id: "real-linux", label: "선택 nftables 관찰" },
+    { id: "real-linux", label: "선택 실제 커널 실습" },
     { id: "transfer", label: "discovery·LB로 전이" },
     { id: "check", label: "이해 확인" },
   ],
@@ -43,7 +45,7 @@ const tocItems = {
     { id: "stateful-return", label: "Stateful replies" },
     { id: "policy-lab", label: "Required policy builder" },
     { id: "incidents", label: "Four firewall incidents" },
-    { id: "real-linux", label: "Optional nftables observation" },
+    { id: "real-linux", label: "Optional real kernel lab" },
     { id: "transfer", label: "Transfer to discovery and LB" },
     { id: "check", label: "Concept check" },
   ],
@@ -208,16 +210,10 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
           </section>
 
           <section className="article-section" id="real-linux">
-            <div className="margin-label">08 — OPTIONAL REAL NFTABLES OBSERVATION</div>
-            <h2>{t("실제 Linux에서는 hook 선언, handle, counter를 함께 기록합니다", "On real Linux, record hook declarations, handles, and counters together")}</h2>
-            <p>{t(
-              "아래의 읽기 전용 명령은 마음대로 써도 되는 일회용 Linux 환경에서, 권한이 있을 때만 실행해 보세요. ruleset 이름과 counter 값은 환경마다 다르고, root shell은 완료 조건이 아닙니다. 필요한 것은 모두 브라우저의 policy 모델로 할 수 있습니다.",
-              "Try the read-only observations below only in a disposable Linux environment with suitable permission. Ruleset names and counters vary, and a root shell is not a completion requirement. Everything required can be done with the policy model in the browser.",
-            )}</p>
-            <pre className="network-observation-command" aria-label={t("선택 nftables 관찰 명령", "Optional nftables observation commands")}>{`nft -nn -a list ruleset
-nft -nn -a list chain inet filter input
-nft -nn -a list chain inet filter forward
-conntrack -L -o extended`}</pre>
+            <div className="margin-label">08 — OPTIONAL REAL KERNEL LAB</div>
+            <h2>{t("실제 커널에서 forward와 input hook에 최소 허용 정책을 걸어 봅니다", "Put a least-allow policy on the forward and input hooks of a real kernel")}</h2>
+            <p>{t("아래 실습은 이 브라우저에서 실제 Linux 커널을 부팅하고, 이 셸을 router로 둔 채 client, app, 외부 호스트를 namespace로 만들어 둡니다. 규칙을 하나씩 더할 때마다 어떤 연결이 열리고 닫히는지, 그리고 router 자신으로 오는 packet은 다른 hook을 지난다는 것을 확인하세요. 챕터 완료 조건에는 들어가지 않습니다.", "The lab below boots a real Linux kernel in this browser, makes this shell the router, and builds the client, the app and an outside host as namespaces. As you add each rule, check which connections open and close, and that packets addressed to the router itself take a different hook. It is not required for chapter completion.")}</p>
+            <div className="linux-kernel-section network-kernel-lab"><RealLinuxTerminal locale={locale} lab={kernelLabs["network-policy-and-firewalls"]} fallbackHref="#incidents" /></div>
           </section>
 
           <section className="article-section" id="transfer">

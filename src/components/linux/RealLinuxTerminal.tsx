@@ -4,6 +4,7 @@ import type { Locale } from "../../data/curriculum";
 import type { KernelLab } from "../../features/linux-runtime/kernel-labs";
 import networkImage from "../../features/linux-runtime/network-image.json";
 import { ChunkedImageDisk } from "./chunked-image-disk";
+import { withInlineCode } from "../InlineCode";
 
 const MAX_TERMINAL_CHARACTERS = 60_000;
 const BOOT_TIMEOUT_MS = 60_000;
@@ -443,7 +444,7 @@ export function RealLinuxTerminal({
         <div>
           <p className="section-index">UNKERNEL · LINUX → WASM</p>
           <h2 id={titleId}>{lab ? lab.title[locale] : c.title}</h2>
-          <p>{lab ? lab.intro[locale] : c.summary}</p>
+          <p>{lab ? withInlineCode(lab.intro[locale]) : c.summary}</p>
         </div>
         <span className={`linux-runtime-state is-${status}`} role="status">
           <span aria-hidden="true" /> {labState === "preparing" ? c.labPreparing : statusLabel}
@@ -524,7 +525,7 @@ export function RealLinuxTerminal({
                 <span aria-hidden="true">{String(number).padStart(2, "0")}</span>
                 <code>{step.command}</code>
               </button>
-              <p>{step.note[locale]}</p>
+              <p>{withInlineCode(step.note[locale])}</p>
             </li>
           ))}
         </ol>

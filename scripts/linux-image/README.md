@@ -14,7 +14,12 @@ unkernel 의 기본 Alpine 이미지에는 BusyBox `ip`(netns 없음)만 있고 
 
 - 압축하지 않는다. 게스트 커널이 lz4 가 쓰는 여러 페이지 매핑을 못 하고(`vmap: cannot map 4 non-contiguous pages`),
   Alpine 의 mkfs.erofs 에는 zstd 가 없다. 크기는 약 17.5MB 이고 브라우저는 범위 요청으로 필요한 블록만 읽는다.
-- `masquerade` 는 이 커널에 없다(`No such file or directory`). NAT 는 `snat to <주소>` 로 한다.
+- 이 커널(unkernel 0.3.0)의 nftables 에 없는 것. 규칙을 넣으면 `Error: Could not process rule: No such file or directory` 가 난다.
+  - `masquerade`: NAT 는 `snat to <주소>` 로 한다.
+  - `ct` 표현(`ct state established` 등): conntrack 자체(NAT, `conntrack -L`)는 동작하지만 규칙에서 연결 상태를 볼 수 없다.
+    방화벽 실습은 응답 방향을 규칙으로 따로 적고, 보통의 커널에서는 `ct state established accept` 가 그 일을 한다고 알려 준다.
+  - `inet` 계열 table: `ip` 계열(`nft add table ip filter`)을 쓴다.
+  새 unkernel 버전에서 이것들이 생기면 실습을 원래 꼴로 되돌린다(`verify-labs.mjs` 가 바로 알려 준다).
 - 패키지는 스크립트 없이(`--no-scripts`) 설치한다. 아키텍처가 달라 컨테이너에서 실행할 수 없기 때문이다.
 
 ## 실습 정의와 검증
