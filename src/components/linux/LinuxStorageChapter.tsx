@@ -127,7 +127,7 @@ export function LinuxStorageChapter({ learnerCount = 0 }: { learnerCount?: numbe
               <span className="callout-mark">↩</span>
               <div>
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
-                <p>{t("절대 경로와 디렉터리 search 권한, process file descriptor, file-backed mapping의 file offset을 기억하면 충분합니다. memory page와 filesystem block은 별도 크기와 상태를 가질 수 있습니다.", "It is enough to remember absolute paths and directory search permission, process file descriptors, and the file offset of a file-backed mapping. Memory pages and filesystem blocks can have different sizes and states.")}</p>
+                <p>{t("절대 경로와 디렉터리 search 권한, process file descriptor, file-backed mapping의 file offset을 기억하면 충분합니다. memory page와 filesystem block은 별도 크기와 상태를 가질 수 있습니다.", "You need to remember absolute paths, search permission on directories, file descriptors, and the file offset of a file-backed mapping. Memory pages and filesystem blocks can have different sizes and states.")}</p>
                 <PreviousChapterLink />
               </div>
             </div>
@@ -136,7 +136,7 @@ export function LinuxStorageChapter({ learnerCount = 0 }: { learnerCount?: numbe
           <section className="article-section" id="mounts">
             <div className="margin-label">02 — MOUNT NAMESPACE</div>
             <h2>{t("mount point는 그 아래 이름을 다른 filesystem root로 전환합니다", "A mount point switches the names below it to another filesystem root")}</h2>
-            <p>{t("이 장의 예시에서 rootfs의 /srv/data inode는 datafs의 root로 가는 경계입니다. mount가 활성화되면 기존 rootfs/data 아래의 README.local은 지워지거나 합쳐지지 않고 잠시 가려집니다. unmount하면 다시 보입니다. inode 2가 두 filesystem에 있어도 서로 다른 객체이므로 정체성은 filesystem(실제로는 device)+inode 쌍으로 읽어야 합니다.", "In this chapter's example, the rootfs inode at /srv/data is a boundary to the datafs root. While mounted, README.local under the original rootfs directory is hidden—not deleted or merged—and reappears after unmount. Even if inode 2 exists on both filesystems, the objects differ, so identity requires a filesystem (in practice, device) plus inode pair.")}</p>
+            <p>{t("이 장의 예시에서 rootfs의 /srv/data inode는 datafs의 root로 가는 경계입니다. mount가 활성화되면 기존 rootfs/data 아래의 README.local은 지워지거나 합쳐지지 않고 잠시 가려집니다. unmount하면 다시 보입니다. inode 2가 두 filesystem에 있어도 서로 다른 객체이므로 정체성은 filesystem(실제로는 device)+inode 쌍으로 읽어야 합니다.", "In this chapter's example, the rootfs inode at /srv/data is the point where lookup crosses into the root of datafs. While mounted, README.local under the original rootfs directory is hidden—not deleted or merged—and reappears after unmount. Even if inode 2 exists on both filesystems, the objects differ, so identity requires a filesystem (in practice, device) plus inode pair.")}</p>
             <details className="storage-prediction-answer">
               <summary>{t("예측: /srv/data 위에 datafs를 mount하면 rootfs의 README.local이 datafs로 복사될까요?", "Predict: does mounting datafs on /srv/data copy the rootfs README.local into datafs?")}</summary>
               <p>{t("아닙니다. pathname walk가 mount table을 만나 datafs root로 전환되므로 underlay entry가 가려질 뿐입니다. unmount는 그 원래 namespace를 다시 드러냅니다.", "No. The pathname walk meets the mount table and switches to the datafs root, merely hiding the underlay entry. Unmounting exposes the original namespace again.")}</p>
@@ -169,7 +169,7 @@ export function LinuxStorageChapter({ learnerCount = 0 }: { learnerCount?: numbe
           <section className="article-section" id="durability">
             <div className="margin-label">05 — PAGE CACHE ≠ DURABLE STORAGE</div>
             <h2>{t("write 성공, 다른 프로세스의 관찰과 crash 뒤 생존은 서로 다른 보장입니다", "A successful write, visibility, and survival after a crash are different guarantees")}</h2>
-            <p>{t("write가 반환되면 새 byte가 page cache에서 읽힐 수 있지만 아직 dirty일 수 있습니다. fsync(file)은 그 파일의 data와 필요한 metadata를 영속화하는 경계입니다. 이 예시처럼 최종 파일과 같은 부모 디렉터리에 temp를 만들면 rename은 같은 filesystem 안에서 이름 전환을 원자적으로 만듭니다. 다른 디렉터리에서 rename하면 두 parent directory의 영속성을 함께 따져야 하므로 여기서는 다루지 않습니다.", "After write returns, new bytes may be visible through the page cache while still dirty. fsync(file) is the boundary that persists the file's data and required metadata. When the temporary file is created in the same parent directory as the destination, as in this example, rename makes the name switch atomic within one filesystem. Renaming across directories can require reasoning about persistence of both parent directories and is outside this example.")}</p>
+            <p>{t("write가 반환되면 새 byte가 page cache에서 읽힐 수 있지만 아직 dirty일 수 있습니다. fsync(file)은 그 파일의 data와 필요한 metadata를 영속화하는 경계입니다. 이 예시처럼 최종 파일과 같은 부모 디렉터리에 temp를 만들면 rename은 같은 filesystem 안에서 이름 전환을 원자적으로 만듭니다. 다른 디렉터리에서 rename하면 두 parent directory의 영속성을 함께 따져야 하므로 여기서는 다루지 않습니다.", "After write returns, new bytes may be visible through the page cache while still dirty. fsync(file) is the call that makes the file's data and the metadata it needs persistent. When the temporary file is created in the same parent directory as the destination, as in this example, rename makes the name switch atomic within one filesystem. Renaming across directories requires thinking about the persistence of both parent directories and is outside this example.")}</p>
             <div className="storage-durability-sequence" role="group" aria-label={t("crash-safe 파일 교체 순서", "Crash-safe file replacement sequence")}>
               <span><strong>1</strong> write same-dir temp</span><span><strong>2</strong> fsync(temp)</span><span><strong>3</strong> rename</span><span><strong>4</strong> fsync(parent)</span>
             </div>
@@ -184,7 +184,7 @@ export function LinuxStorageChapter({ learnerCount = 0 }: { learnerCount?: numbe
           <section className="article-section" id="incidents">
             <div className="margin-label">07 — DEBUG FILESYSTEM INCIDENTS</div>
             <h2>{t("용량 숫자나 파일 이름 하나 대신 수명과 영속성의 불변식을 수리합니다", "Repair lifetime and durability conditions, not a single capacity number or filename")}</h2>
-            <p>{t("다음 활동은 mount shadow, inode 고갈, deleted-open 파일, crash-safe 교체를 각각 의미론적 상태로 확인합니다. 모든 계산은 브라우저 안의 결정론적 TypeScript 모델에서 실행되며 외부 VM이나 네트워크는 완료 조건이 아닙니다.", "The next activity grades mount shadowing, inode exhaustion, a deleted-but-open file, and crash-safe replacement against semantic state. Every calculation runs in a deterministic in-browser TypeScript model; no external VM or network is required for completion.")}</p>
+            <p>{t("다음 활동은 mount shadow, inode 고갈, deleted-open 파일, crash-safe 교체를 각각 의미론적 상태로 확인합니다. 모든 계산은 브라우저 안의 결정론적 TypeScript 모델에서 실행되며 외부 VM이나 네트워크는 완료 조건이 아닙니다.", "The next activity covers a mount that hides files, running out of inodes, a file that is deleted but still open, and replacing a file safely across a crash. Each answer is checked against the computed state. Everything runs in the page; no external VM or network is needed.")}</p>
             <LinuxStorageIncidentLab onCompletionChange={setIncidentsComplete} />
           </section>
 

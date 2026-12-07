@@ -106,7 +106,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
               {isKo ? (
                 <>앞선 일곱 장의 층을 한 번에 다시 외우지 않습니다. <em>kernel image와 rootfs artifact</em>가 어떤 runtime state를 만들고, PID 1이 그 의존성을 어떤 순서로 조립해야 report 파일의 byte가 remote <code>recv</code>까지 가는지 하나의 규칙 사슬로 연결합니다.</>
               ) : (
-                <>This chapter does not ask you to memorize all seven earlier layers again. Instead, connect the <em>kernel image and rootfs artifacts</em> to the runtime state they create, then order PID 1&apos;s dependencies so bytes from the report file reach remote <code>recv</code>.</>
+                <>You do not need to memorize the seven earlier layers again. Instead, connect the <em>kernel image and the rootfs</em> to the runtime state they create, then put PID 1&apos;s steps in an order that lets bytes from the report file reach <code>recv</code> on the remote side.</>
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
@@ -115,7 +115,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
               <ul>
                 <li>{t("kernel image·rootfs의 build artifact와 PID, mount, route, listener의 runtime state를 구분할 수 있다.", "Distinguish kernel-image and rootfs build artifacts from runtime state such as PIDs, mounts, routes, and listeners.")}</li>
                 <li>{t("firmware → kernel → rootfs → PID 1 → mount·network → service 인계를 의존성 순서로 조립하고 첫 실패 경계를 찾을 수 있다.", "Assemble firmware → kernel → rootfs → PID 1 → mount and network → service in dependency order and locate the first failed boundary.")}</li>
-                <li>{t("non-root reportd가 executable을 map하고 /srv/report.txt를 읽어 listener·accepted fd·send·remote recv까지 가는 경로를 추적할 수 있다.", "Trace a non-root reportd process as it maps its executable, reads /srv/report.txt, and crosses listener, accepted-fd, send, and remote-recv boundaries.")}</li>
+                <li>{t("non-root reportd가 executable을 map하고 /srv/report.txt를 읽어 listener·accepted fd·send·remote recv까지 가는 경로를 추적할 수 있다.", "Trace a non-root reportd process as it maps its executable, reads /srv/report.txt, listens, accepts a connection, sends, and is read by recv on the remote side.")}</li>
                 <li>{t("boot log, ps, mount, credentials, ip, ss와 event trace가 각각 어디까지 readiness를 증명하는지 구분할 수 있다.", "Distinguish how far boot logs, ps, mounts, credentials, ip, ss, and event traces establish readiness.")}</li>
                 <li>{t("이미 통과한 규칙과 최소 권한을 보존하면서 cross-layer 장애의 최초 원인만 수리할 수 있다.", "Repair only the earliest cause of a cross-layer failure while preserving passed rules and least privilege.")}</li>
               </ul>
@@ -158,7 +158,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
               <span className="callout-mark">↩</span>
               <div>
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
-                <p>{t("부팅의 마지막 성공 표식, PID 1과 자식 process, credentials와 path search, file-backed mapping, mount, inode, regular-file fd, socket, route, listener, recv 경계를 사용합니다. 각 층의 세부 계산은 다시 풀지 않고 조립 규칙의 입력으로 재사용합니다.", "Use the last good boot marker, PID 1 and child processes, credentials and path search, file-backed mappings, mounts, inodes, regular-file fds, and socket, route, listener, and recv boundaries. Their detailed calculations are reused as assembly inputs rather than retaught.")}</p>
+                <p>{t("부팅의 마지막 성공 표식, PID 1과 자식 process, credentials와 path search, file-backed mapping, mount, inode, regular-file fd, socket, route, listener, recv 경계를 사용합니다. 각 층의 세부 계산은 다시 풀지 않고 조립 규칙의 입력으로 재사용합니다.", "This chapter uses everything from the earlier ones: the last good boot marker, PID 1 and its children, credentials and path search, file-backed mappings, mounts, inodes, file descriptors, sockets, routes, listeners, and recv. The detailed calculations are not taught again; their results are the parts you assemble here.")}</p>
                 <PreviousChapterLink />
               </div>
             </div>
@@ -170,7 +170,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
             <p>
               {t(
                 "kernel이 /init을 실행했다는 사실은 userspace 시작만 증명합니다. 이 예시의 PID 1은 /proc와 /srv를 준비하고, eth0을 up으로 바꾸고 10.0.0.20/24와 default via 10.0.0.1을 설정한 뒤, UID 1100·GID 4000인 reportd 자식을 fork·exec합니다. 앞 단계가 실패하면 뒷 단계의 오류를 넓게 고치지 않고 그 최초 경계에서 멈춥니다.",
-                "The kernel executing /init establishes only the start of userspace. In this example, PID 1 prepares /proc and /srv, brings eth0 up, configures 10.0.0.20/24 and default via 10.0.0.1, then forks and execs reportd as UID 1100 and GID 4000. If an earlier stage fails, the system stops at that first boundary instead of broadly patching later symptoms.",
+                "When the kernel executes /init, userspace has only just started. In this example, PID 1 prepares /proc and /srv, brings eth0 up, configures 10.0.0.20/24 and default via 10.0.0.1, then forks and execs reportd as UID 1100 and GID 4000. If an earlier stage fails, the system stops there. Later symptoms are consequences and should not be patched one by one.",
               )}
             </p>
             <ol className="tiny-system-boot-pipeline">
@@ -184,7 +184,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
               <span className="callout-mark">!</span>
               <div>
                 <strong>{t("작다 ≠ 파일 수가 가장 적다", "Tiny does not mean the fewest possible files")}</strong>
-                <p>{t("이 챕터에서 최소 시스템은 목표 규칙을 만족하는 가장 작은 충분한 집합입니다. /init이나 필요한 driver, binary, data를 지워 boot를 짧게 만드는 것은 최적화가 아니라 규칙 위반입니다. 반대로 권한 오류를 root나 0777로 덮는 것도 불필요한 capability를 추가합니다.", "A minimal system here is the smallest sufficient set that satisfies the target rules. Removing /init or a required driver, binary, or data file is a rule violation, not an optimization. Likewise, masking permission failures with root or 0777 adds unnecessary capability.")}</p>
+                <p>{t("이 챕터에서 최소 시스템은 목표 규칙을 만족하는 가장 작은 충분한 집합입니다. /init이나 필요한 driver, binary, data를 지워 boot를 짧게 만드는 것은 최적화가 아니라 규칙 위반입니다. 반대로 권한 오류를 root나 0777로 덮는 것도 불필요한 capability를 추가합니다.", "A minimal system here means the smallest set of parts that still meets the requirements. Removing /init, or a driver, binary, or data file the service needs, breaks a requirement; it is not an optimization. In the same way, hiding a permission failure by running as root or using 0777 grants more than the service needs.")}</p>
               </div>
             </div>
           </section>
@@ -195,7 +195,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
             <p>
               {t(
                 "exec는 rootfs의 /usr/bin/reportd를 같은 자식 PID의 새 program image로 바꾸고 file-backed mapping을 만듭니다. 첫 instruction 접근은 그 executable byte를 가져오는 page fault를 만들 수 있습니다. 이어 reportd의 credentials가 /srv 경로를 탐색하고 report.txt의 group-read를 통과하면 regular-file fd에서 user buffer로 byte를 읽습니다. socket fd로 넘긴 byte는 listener가 accept한 connected fd와 remote recv라는 별도 경계를 지나갑니다.",
-                "Exec replaces the child PID's program image with /usr/bin/reportd from the rootfs and creates file-backed mappings. First instruction access may fault while fetching those executable bytes. Reportd's credentials then traverse /srv and, after passing group-read on report.txt, read bytes from a regular-file fd into a user buffer. Passing them to a socket fd begins separate listener, accepted-connection, and remote-recv boundaries.",
+                "Exec replaces the child PID's program image with /usr/bin/reportd from the rootfs and creates file-backed mappings. The first instruction it runs may cause a page fault while those executable bytes are loaded. Reportd's credentials then traverse /srv and, after passing group-read on report.txt, read bytes from a regular-file fd into a user buffer. Writing them to a socket fd starts a separate chain: the listener, the accepted connection, and recv on the remote side.",
               )}
             </p>
             <div className="tiny-system-service-path" role="group" aria-label={t("reportd executable에서 remote recv까지의 경로", "Path from the reportd executable to remote recv")}>
@@ -218,7 +218,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
           <section className="article-section" id="evidence">
             <div className="margin-label">04 — CLAIM → PROBE → BOUNDARY</div>
             <h2>{t("한 명령의 성공을 전체 시스템 readiness로 확대하지 않습니다", "Do not expand one successful command into whole-system readiness")}</h2>
-            <p>{t("probe는 관찰한 경계까지만 주장할 수 있습니다. 아래 예시에서 같은 target을 여러 독립 증거로 확인해야 ‘reportd가 report byte를 remote application에 전달했다’고 말할 수 있습니다.", "A probe supports a claim only through the boundary it observes. In this example, several independent pieces of evidence are required before claiming that reportd delivered report bytes to the remote application.")}</p>
+            <p>{t("probe는 관찰한 경계까지만 주장할 수 있습니다. 아래 예시에서 같은 target을 여러 독립 증거로 확인해야 ‘reportd가 report byte를 remote application에 전달했다’고 말할 수 있습니다.", "A probe can support a claim only about the boundary it observes. In this example you need several independent observations before you can say that reportd delivered the report bytes to the remote application.")}</p>
             <div className="tiny-system-evidence-grid">
               <article><code>boot log · ps</code><strong>{t("kernel · PID 1 · child", "kernel · PID 1 · child")}</strong><p>{t("어디까지 실행됐는가", "How far execution progressed")}</p></article>
               <article><code>mount · credentials · trace</code><strong>{t("namespace · 권한 · read", "namespace · permission · read")}</strong><p>{t("report byte를 소유했는가", "Whether reportd acquired the report bytes")}</p></article>
@@ -238,7 +238,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
             <p>
               {t(
                 "다음 별도 활동은 잘못된 init handoff, PID 1의 zombie supervision, report file의 group-read, 원격 listener와 fd 경계를 독립 예시로 확인합니다. last-good marker, 실패 경계, 최소 수리와 검증 probe가 같은 원인을 가리키고, 수리를 적용한 전체 상태가 target을 만족해야 통과합니다. root 실행이나 0777처럼 더 넓은 우회는 성공으로 세지 않습니다.",
-                "The separate activity grades a wrong init handoff, PID 1 zombie supervision, report-file group read, and remote-listener and fd boundaries as independent examples. The last-good marker, failed boundary, minimal repair, and verification probe must identify the same cause, and the repaired state must satisfy the target. Broad bypasses such as running as root or using 0777 do not count.",
+                "The separate activity grades a wrong init handoff, PID 1 zombie supervision, report-file group read, and remote-listener and fd boundaries as independent examples. Your last good marker, failed boundary, smallest repair, and verification probe must all point to the same cause, and the repaired state must meet the target. Broad bypasses such as running as root or using 0777 do not count.",
               )}
             </p>
             <LinuxTinySystemIncidentLab onCompletionChange={setIncidentsComplete} />
@@ -308,7 +308,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
           <section className="chapter-finish tiny-system-finish">
             <p className="eyebrow">LINUX SYSTEMS · ASSEMBLED</p>
             <h2>{t("이제 prompt가 아니라 증거 사슬로 작은 Linux를 설명할 수 있습니다", "You can now explain a tiny Linux system through an evidence chain, not a prompt")}</h2>
-            <p>{t("kernel image와 rootfs에서 시작해 PID 1의 순서, non-root service의 file read와 network delivery까지 각 경계를 독립 상태와 probe로 연결했습니다. 이것이 이 커리큘럼에서 말하는 ‘바닥부터 조립’입니다.", "You connected kernel and rootfs artifacts to PID 1's order, then to a non-root service's file read and network delivery through independent state and probes. That is what assembling Linux from the ground up means in this curriculum.")}</p>
+            <p>{t("kernel image와 rootfs에서 시작해 PID 1의 순서, non-root service의 file read와 network delivery까지 각 경계를 독립 상태와 probe로 연결했습니다. 이것이 이 커리큘럼에서 말하는 ‘바닥부터 조립’입니다.", "You connected the kernel image and rootfs to the order of PID 1's work, and then to a non-root service reading a file and delivering it over the network, checking each step with its own probe. That is what assembling Linux from the ground up means in this curriculum.")}</p>
           </section>
 
         </article>

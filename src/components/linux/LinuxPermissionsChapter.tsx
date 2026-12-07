@@ -154,7 +154,7 @@ export function LinuxPermissionsChapter({ learnerCount = 0 }: { learnerCount?: n
               <span className="callout-mark">↩</span>
               <div>
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
-                <p>{t("프로그램과 프로세스를 구분하고 PID·부모·자식, fork·exec와 실행 중인 프로세스의 상태를 이해하면 충분합니다. 이번 장은 그 프로세스에 UID·GID를 더합니다.", "It is enough to distinguish a program from a process and understand PID, parent and child, fork and exec, and a running process's state. This chapter adds UID and GID to that process.")}</p>
+                <p>{t("프로그램과 프로세스를 구분하고 PID·부모·자식, fork·exec와 실행 중인 프로세스의 상태를 이해하면 충분합니다. 이번 장은 그 프로세스에 UID·GID를 더합니다.", "You need to know the difference between a program and a process, and understand PIDs, parent and child, fork and exec, and process states. This chapter adds UID and GID to that process.")}</p>
                 <PreviousChapterLink />
               </div>
             </div>
@@ -220,7 +220,7 @@ octal       6       4       0`}</pre>
                 <p>{t("디렉터리 w만으로는 변경할 수 없습니다. 이 장의 생성·삭제 모델에서는 부모 디렉터리의 w+x가 함께 필요합니다.", "Directory w alone is insufficient. In this chapter's create and delete model, the parent directory requires both w and x.")}</p>
               </article>
             </div>
-            <p>{t("/srv/release/plan.txt를 열려면 파일 r을 보기 전에 /srv와 /srv/release를 차례로 search할 x가 필요합니다. 어느 상위 디렉터리에서든 x가 없으면 검사는 그곳에서 멈춥니다. 아래 교육 예시는 /와 /srv를 이미 통과했다고 가정하고 /srv/release부터 trace합니다. 반대로 plan.txt가 0440이어도 부모 release에 w+x가 있다면 directory entry인 plan.txt를 unlink할 수 있습니다. chmod로 target file만 반복해서 바꾸기 전에 첫 실패 경계를 찾으세요.", "Opening /srv/release/plan.txt requires x to search /srv and /srv/release before file r is considered. Missing x on any ancestor stops evaluation there. The teaching example below assumes / and /srv are already searchable and traces from /srv/release. Conversely, plan.txt can be unlinked even at 0440 if its parent release directory grants w+x, because unlink changes the directory entry. Find the first failed boundary before repeatedly changing only the target file.")}</p>
+            <p>{t("/srv/release/plan.txt를 열려면 파일 r을 보기 전에 /srv와 /srv/release를 차례로 search할 x가 필요합니다. 어느 상위 디렉터리에서든 x가 없으면 검사는 그곳에서 멈춥니다. 아래 교육 예시는 /와 /srv를 이미 통과했다고 가정하고 /srv/release부터 trace합니다. 반대로 plan.txt가 0440이어도 부모 release에 w+x가 있다면 directory entry인 plan.txt를 unlink할 수 있습니다. chmod로 target file만 반복해서 바꾸기 전에 첫 실패 경계를 찾으세요.", "Opening /srv/release/plan.txt requires x to search /srv and /srv/release before file r is considered. Missing x on any ancestor stops evaluation there. The teaching example below assumes / and /srv are already searchable and traces from /srv/release. Conversely, plan.txt can be unlinked even at 0440 if its parent release directory grants w+x, because unlink changes the directory entry. Find the first place where access fails before you change the target file again and again.")}</p>
             <details className="permission-prediction-answer">
               <summary>{t("예측: plan.txt의 group r은 있는데 /srv/release의 group x가 없다면?", "Predict: plan.txt has group r but /srv/release lacks group x")}</summary>
               <p>{t("파일 비트에 도달하기 전에 directory search가 거부됩니다. 아래 필수 실습은 바로 이 상태에서 시작하며, 예측과 실제 결과 trace를 비교한 뒤 최소 정책을 조립합니다.", "Directory search is denied before evaluation reaches the file bits. The required lab begins in exactly this state: compare a prediction with the decision trace, then assemble the smallest sufficient policy.")}</p>
@@ -234,14 +234,14 @@ octal       6       4       0`}</pre>
           <section className="article-section" id="incidents">
             <div className="margin-label">06 — DEBUG PERMISSION INCIDENTS</div>
             <h2>{t("접근이 되기만 하는 수정과 올바른 정책을 구분합니다", "Distinguish a repair that merely works from a correct policy")}</h2>
-            <p>{t("chmod 777은 많은 거부를 숨기지만 의도하지 않은 주체와 동작까지 함께 엽니다. 각 문제에서 필요한 allow·deny 결과와 owner·group·mode 자체를 다시 계산해, 첫 실패만 고치고 새로운 overgrant가 없는지 확인하세요.", "chmod 777 hides many denials by opening unintended subjects and operations as well. For each incident, recompute the required allow and deny outcomes plus the owner, group, and mode metadata; repair only the first failure and verify that no new overgrant appears.")}</p>
+            <p>{t("chmod 777은 많은 거부를 숨기지만 의도하지 않은 주체와 동작까지 함께 엽니다. 각 문제에서 필요한 allow·deny 결과와 owner·group·mode 자체를 다시 계산해, 첫 실패만 고치고 새로운 overgrant가 없는지 확인하세요.", "chmod 777 makes many denials disappear, but only by also allowing users and operations you never intended. For each incident, recompute the required allow and deny outcomes plus the owner, group, and mode metadata; repair only the first failure and verify that no new overgrant appears.")}</p>
             <LinuxPermissionIncidentLab onCompletionChange={setIncidentsComplete} />
           </section>
 
           <section className="article-section linux-real-bridge" id="real-linux">
             <div className="margin-label">07 — REAL LINUX BOUNDARY</div>
             <h2>{t("이 모델은 기본 rwx 결과를 정확히 좁혀 연습합니다", "This model deliberately narrows practice to basic rwx evaluation")}</h2>
-            <p>{t("필수 활동은 네트워크나 가상 머신 없이 결정론적으로 owner·group·other, 파일·디렉터리 mode와 경로 search를 계산합니다. 실제 Linux에서는 id로 프로세스에 전달될 identity와 group을, stat으로 객체의 owner·group·mode를 관찰한 뒤 같은 질문을 시작할 수 있습니다. 이 교육 모델은 filesystem UID·GID가 effective UID·GID와 같다고 두며, 별도의 fsuid·fsgid 변경은 모델링하지 않습니다.", "The required activities deterministically compute owner, group, other, file and directory modes, and path search without a network or virtual machine. On real Linux, id can show identity and groups supplied to a process while stat shows an object's owner, group, and mode; those observations begin the same line of questioning. This teaching model treats the filesystem UID and GID as equal to the effective UID and GID and does not model separate fsuid or fsgid changes.")}</p>
+            <p>{t("필수 활동은 네트워크나 가상 머신 없이 결정론적으로 owner·group·other, 파일·디렉터리 mode와 경로 search를 계산합니다. 실제 Linux에서는 id로 프로세스에 전달될 identity와 group을, stat으로 객체의 owner·group·mode를 관찰한 뒤 같은 질문을 시작할 수 있습니다. 이 교육 모델은 filesystem UID·GID가 effective UID·GID와 같다고 두며, 별도의 fsuid·fsgid 변경은 모델링하지 않습니다.", "The required activities deterministically compute owner, group, other, file and directory modes, and path search without a network or virtual machine. On real Linux, id can show identity and groups supplied to a process while stat shows an object's owner, group, and mode; with those two you can ask the same questions this chapter asks. This teaching model treats the filesystem UID and GID as equal to the effective UID and GID and does not model separate fsuid or fsgid changes.")}</p>
             <div className="permission-observation-commands">
               <article><code>id</code><p>{t("현재 프로세스가 사용할 UID·GID와 group 집합", "UID, GID, and group set available to the current process")}</p></article>
               <article><code>stat -c &apos;%U %G %A %a&apos; PATH</code><p>{t("객체의 owner, group, symbolic, octal mode", "The object's owner, group, symbolic mode, and octal mode")}</p></article>
@@ -251,7 +251,7 @@ octal       6       4       0`}</pre>
               <span className="callout-mark">∂</span>
               <div>
                 <strong>{t("이번 장의 명시적 경계", "Explicit scope of this chapter")}</strong>
-                <p>{t("root와 Linux capabilities에 의한 우회·세분화, POSIX ACL, LSM(SELinux·AppArmor), set-ID 비트, sticky bit, 새 객체의 초기 mode를 바꾸는 umask는 다루지 않습니다. 실제 시스템에서 기본 rwx 예상과 결과가 다르면 이 추가 계층과 mount 옵션을 확인해야 합니다. 이 장의 모델을 그 기능들까지 지원한다고 해석하지 마세요.", "This chapter does not model root and Linux capability bypasses or refinements, POSIX ACLs, LSMs such as SELinux or AppArmor, set-ID bits, the sticky bit, or umask shaping a new object's initial mode. If basic rwx predicts a different result on a real system, inspect these extra layers and mount options. Do not treat the chapter model as support for them.")}</p>
+                <p>{t("root와 Linux capabilities에 의한 우회·세분화, POSIX ACL, LSM(SELinux·AppArmor), set-ID 비트, sticky bit, 새 객체의 초기 mode를 바꾸는 umask는 다루지 않습니다. 실제 시스템에서 기본 rwx 예상과 결과가 다르면 이 추가 계층과 mount 옵션을 확인해야 합니다. 이 장의 모델을 그 기능들까지 지원한다고 해석하지 마세요.", "This chapter does not model root and Linux capability bypasses or refinements, POSIX ACLs, LSMs such as SELinux or AppArmor, set-ID bits, the sticky bit, or umask shaping a new object's initial mode. If basic rwx predicts a different result on a real system, inspect these extra layers and mount options. The chapter's model does not cover them.")}</p>
               </div>
             </div>
           </section>

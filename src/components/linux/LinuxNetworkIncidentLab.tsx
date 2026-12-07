@@ -130,7 +130,7 @@ export function LinuxNetworkIncidentLab({ onCompletionChange }: { onCompletionCh
     <InteractiveLab
       kicker={t("별도 활동 · NETWORK INCIDENTS", "SEPARATE ACTIVITY · NETWORK INCIDENTS")}
       title={t("어느 경계가 실패했는지 네 문제를 수리하세요", "Repair the failed boundary in four incidents")}
-      description={t("각 카드는 route, frame, TCP byte range 또는 listener state를 같은 순수 모델로 다시 계산합니다. 모든 문제는 독립 reset과 field별 피드백을 제공합니다.", "Each card recomputes route, frame, TCP byte-range, or listener state through the same pure model. Every incident has an independent reset and field-specific feedback.")}
+      description={t("각 카드는 route, frame, TCP byte range 또는 listener state를 같은 순수 모델로 다시 계산합니다. 모든 문제는 독립 reset과 field별 피드백을 제공합니다.", "Each card recomputes its route, frame, TCP byte range, or listener state with the same model. Every incident can be reset on its own and gives feedback for each field.")}
       className="network-incident-lab"
       actions={<button type="button" className="button button-secondary" onClick={resetAll}>{t("모든 문제 초기화", "Reset all incidents")}</button>}
     >

@@ -268,7 +268,7 @@ export function LinuxTinySystemAssemblyLab({
       title={t("같은 artifact에서 최초 실패만 세 번 수리하세요", "Repair only the earliest failure three times in the same artifact")}
       description={t(
         "필수 예시는 /init execute bit → SYN-ACK return route → report group-read 순서로 막힙니다. 실행 전 예측, 한 값의 최소 수리, 최종 다섯 probe가 모두 journal에서 재현돼야 완료됩니다.",
-        "The required example stops at the /init execute bit, then the SYN-ACK return route, then report group read. Completion requires a pre-run prediction, one-value repair, and five final probes, all replayable from the journal.",
+        "The required example stops at the /init execute bit, then the SYN-ACK return route, then report group read. To complete it, predict before each run, repair one value at a time, and record five final probes. Every step can be replayed from the journal.",
       )}
       actions={<button ref={firstControlRef} type="button" className="button button-secondary" onClick={resetRequired}>{t("필수 실습 초기화", "Reset required lab")}</button>}
       className="tiny-system-assembly-lab"

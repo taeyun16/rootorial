@@ -105,7 +105,7 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
             <p className="lesson-deck">
               {t(
                 "Linux networking 장에서 하나의 process가 packet을 socket과 route로 보냈습니다. 이제 같은 kernel 안에 여러 network view를 만들고, process, interface, socket이 어느 view에 속하는지 추적해 격리 경계를 설계합니다.",
-                "The Linux networking chapter followed one process as it sent a packet through a socket and route. Now create several network views inside the same kernel and trace which view owns each process, interface, and socket to design an isolation boundary.",
+                "The Linux networking chapter followed one process as it sent a packet through a socket and route. Now create several network views inside one kernel and work out which view owns each process, interface, and socket. That ownership is what isolation is built from.",
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
@@ -158,7 +158,7 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
                 <strong>{t("선행 개념: Linux의 packet 경로", "Prerequisite: the Linux packet path")}</strong>
                 <p>{t(
                   "socket fd, local·remote endpoint, longest-prefix route, next-hop neighbor와 listener를 기억하세요. 이번 장에서는 그 object가 전역으로 하나뿐이라고 가정하지 않고 먼저 어느 namespace의 view인지 묻습니다.",
-                  "Recall socket file descriptors, local and remote endpoints, longest-prefix routes, next-hop neighbors, and listeners. This chapter stops treating those objects as one global set and first asks which namespace owns the view.",
+                  "Recall socket file descriptors, local and remote endpoints, longest-prefix routes, next-hop neighbors, and listeners. Until now those objects formed one global set. From this chapter on, the first question is which namespace they belong to.",
                 )}</p>
                 <PreviousChapterLink />
               </div>
@@ -173,7 +173,7 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
             )}</h2>
             <p>{t(
               "connect(127.0.0.1:8080)은 호출 thread가 속한 network namespace의 lo interface와 socket table만 조회합니다. host의 curl은 app namespace의 listener를 찾지 못하고, app namespace 안에서 실행한 curl만 그 listener에 도달합니다. 새 namespace의 lo가 down이면 그 namespace 내부의 loopback 연결도 먼저 실패하므로 interface 상태 역시 증거에 포함해야 합니다.",
-              "connect(127.0.0.1:8080) consults only the lo interface and socket table in the calling thread's network namespace. A host curl cannot discover a listener in the app namespace; only a curl executed inside app can reach it. A new namespace also starts with lo down, so even an internal loopback connection fails until that interface state is established and included in the evidence.",
+              "connect(127.0.0.1:8080) consults only the lo interface and socket table in the calling thread's network namespace. A host curl cannot discover a listener in the app namespace; only a curl executed inside app can reach it. A new namespace also starts with lo down, so even a loopback connection inside it fails until lo is brought up. Check that state too.",
             )}</p>
             <div className="namespace-loopback-strip" role="group" aria-label={t("host와 app namespace의 loopback 비교", "Comparison of host and app namespace loopback")}>
               <span><small>HOST PROCESS</small><strong>127.0.0.1</strong><p>host lo → host sockets</p></span>
@@ -200,12 +200,12 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
             )}</h2>
             <p>{t(
               "실행 thread는 특정 network namespace에서 network syscall을 수행합니다. interface 객체는 한 번에 정확히 한 network namespace에만 속하며 이동하면 원래 view에서 사라집니다. socket은 생성 당시 thread의 network namespace에 고정됩니다. listener를 host에서 먼저 만든 뒤 thread만 app namespace로 옮겨도 기존 listener는 host socket table에 남고, app 안에서 새 socket을 만들어 bind·listen해야 app listener가 됩니다.",
-              "An executing thread performs network syscalls in a particular network namespace. An interface object belongs to exactly one network namespace at a time and disappears from the old view when moved. A socket is pinned to the creating thread's network namespace. If a listener is created on the host before only the thread enters app, the existing listener remains in the host socket table; a new socket must be created, bound, and listened on inside app.",
+              "An executing thread performs network syscalls in a particular network namespace. An interface object belongs to exactly one network namespace at a time and disappears from the old view when moved. A socket is pinned to the creating thread's network namespace. If a process creates a listener on the host and only then enters app, the listener stays in the host's socket table. To listen inside app, the process must create, bind, and listen on a new socket after it has entered.",
             )}</p>
             <NetworkNamespaceOwnershipStory />
             <p>{t(
               "veth pair는 하나의 interface를 두 namespace에 복제한 것이 아니라 연결된 두 interface 객체입니다. 이 구분이 다음 장에서 각 endpoint를 서로 다른 namespace에 두는 토대가 됩니다.",
-              "A veth pair is not one interface copied into two namespaces; it is two connected interface objects. That distinction is the foundation for placing one endpoint in each namespace in the next chapter.",
+              "A veth pair is not one interface copied into two namespaces; it is two connected interface objects. The next chapter relies on this: it places one endpoint in each namespace.",
             )}</p>
           </section>
 
@@ -217,7 +217,7 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
             )}</h2>
             <p>{t(
               "ip와 ss도 network namespace에 속한 process입니다. host에서 실행한 ss -lnt는 host listener의 증거일 뿐 app listener의 부재를 증명하지 않습니다. app의 경계를 확인하려면 observer를 app namespace 안에서 실행하고 namespace ID, command, 핵심 output과 확인할 조건을 한 묶음으로 남깁니다.",
-              "ip and ss are processes that also belong to a network namespace. Running ss -lnt on the host proves only host listeners; it does not prove the absence of an app listener. To verify app's boundary, execute the observer inside app and record the namespace identity, command, relevant output, and the condition being checked as one evidence unit.",
+              "ip and ss are processes that also belong to a network namespace. Running ss -lnt on the host proves only host listeners; it does not prove the absence of an app listener. To check app, run the command inside app, and record together the namespace, the command, the relevant output, and what you were checking.",
             )}</p>
             <ol className="namespace-evidence-pipeline">
               <li><span>01</span><strong>{t("관측 위치 고정", "FIX THE OBSERVATION SCOPE")}</strong><p>host / app / PID network namespace</p></li>
@@ -239,7 +239,7 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
             )}</h2>
             <p>{t(
               "별도 문제 활동에서는 down 상태의 lo, 잘못된 namespace에서 만든 listener, namespace-local wildcard bind와 host에서만 수집한 ss 증거를 실제 state 조건으로 확인합니다. preset 이름이나 설명 문구가 아니라 제출한 수리가 같은 모델에서 다시 실행되어 local health·socket ownership·관측 범위를 모두 만족해야 통과합니다.",
-              "The separate incident activity diagnoses a down lo device, a listener created in the wrong namespace, a namespace-local wildcard bind, and ss evidence collected only on the host. A repair passes only when re-execution in the same model satisfies local-health, socket-ownership, and observation-scope conditions—not because its label sounds plausible.",
+              "The separate incident activity diagnoses a down lo device, a listener created in the wrong namespace, a namespace-local wildcard bind, and ss evidence collected only on the host. A repair passes only when running the model again shows that local health works, the socket is in the right namespace, and the observation was made in the right place. A label that merely sounds right does not pass.",
             )}</p>
             <NetworkNamespaceIncidentLab onCompletionChange={setIncidentsComplete} />
           </section>
@@ -252,7 +252,7 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
             )}</h2>
             <p>{t(
               "named namespace와 필요한 권한이 있는 Linux 환경에서만 아래 read-only 관찰을 시도하세요. app은 예시 이름입니다. 배포판, container runtime과 권한에 따라 출력이 달라질 수 있으며, shell·root·외부 network는 이 챕터의 완료 조건이 아닙니다. command가 실패하면 브라우저 lab의 결정적 fallback으로 모든 필수 학습을 계속할 수 있습니다.",
-              "Try the read-only observations below only on Linux with a named namespace and suitable permission; app is an example name. Output varies by distribution, container runtime, and privilege. A shell, root access, and an external network are not chapter requirements. If a command fails, the deterministic browser lab remains the complete required fallback.",
+              "Try the read-only observations below only on Linux with a named namespace and suitable permission; app is an example name. Output varies by distribution, container runtime, and privilege. A shell, root access, and an external network are not chapter requirements. If a command fails, the lab in the browser covers everything that is required.",
             )}</p>
             <pre className="network-observation-command" aria-label={t("선택 network namespace 관찰 명령", "Optional network namespace observation commands")}>{`ip netns list
 ip -br link

@@ -87,7 +87,7 @@ export function ServiceDiscoveryChapter({ learnerCount = 0 }: { learnerCount?: n
             <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">{t(
               "앞 장까지 namespace 사이의 path와 policy를 만들었습니다. 이제 움직이는 app endpoint를 직접 외우지 않고 stable name과 VIP 뒤에 두되, DNS cache 수명·health eligibility·L4 affinity를 서로 다른 상태로 실행해 stale endpoint가 선택되는 최초 경계를 찾습니다.",
-              "The prior chapters built paths and policy between namespaces. Now place changing app endpoints behind a stable name and VIP, then execute DNS cache lifetime, health eligibility, and Layer 4 affinity as separate states to locate the first boundary that selects a stale endpoint.",
+              "The prior chapters built paths and policy between namespaces. Now place changing app endpoints behind a stable name and VIP, then treat DNS cache lifetime, health, and Layer 4 affinity as three separate pieces of state, so that you can find which one chose a stale endpoint.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives"><span>{t("학습 목표", "LEARNING OBJECTIVES")}</span><ul>
@@ -105,7 +105,7 @@ export function ServiceDiscoveryChapter({ learnerCount = 0 }: { learnerCount?: n
             <h2>{t("service name, entry point와 backend 주소는 같은 값이 아닙니다", "A service name, entry point, and backend address are not the same value")}</h2>
             <p>{withInlineCode(t(
               "client는 `api.internal`이라는 name을 알고, resolver는 그 name을 stable VIP 10.40.0.20으로 해석합니다. L4 load balancer는 VIP로 들어온 새 connection을 app-a·app-b·app-c 중 eligible endpoint 하나로 보냅니다. 이 세 identity를 합치면 DNS answer가 있다는 이유만으로 backend health까지 통과했다고 오판하게 됩니다.",
-              "The client knows the name `api.internal`; the resolver maps that name to the stable VIP 10.40.0.20. A Layer 4 load balancer sends each new VIP connection to one eligible endpoint among app-a, app-b, and app-c. Collapsing these three identities incorrectly turns a DNS answer into proof of backend health.",
+              "The client knows the name `api.internal`; the resolver maps that name to the stable VIP 10.40.0.20. A Layer 4 load balancer sends each new VIP connection to one eligible endpoint among app-a, app-b, and app-c. If you treat these three as one, a DNS answer starts to look like proof that a backend is healthy, which it is not.",
             ))}</p>
             <div className="service-contract-grid"><article><span>DISCOVERY</span><strong>api.internal</strong><p>{t("resolver가 cache할 name→address record", "A name-to-address record cached by the resolver")}</p></article><article><span>ENTRY</span><strong>10.40.0.20:8080</strong><p>{t("client connection이 향하는 stable VIP listener", "The stable VIP listener reached by client connections")}</p></article><article><span>DELIVERY</span><strong>app-a / b / c</strong><p>{t("health state로 후보가 바뀌는 backend pool", "A backend pool whose candidates change with health state")}</p></article></div>
           </section>
@@ -151,21 +151,21 @@ export function ServiceDiscoveryChapter({ learnerCount = 0 }: { learnerCount?: n
           <section className="article-section" id="service-lab">
             <div className="margin-label">06 — REQUIRED SERVICE-PATH LAB</div>
             <h2>{t("TTL handoff와 health-aware affinity를 둘 다 실행하세요", "Execute both TTL handoff and health-aware affinity")}</h2>
-            <p>{t("첫 mode는 정확한 TTL 경계 전후의 answer와 VIP drain window를 확인합니다. 두 번째 mode는 unhealthy backend를 제외하고 같은 client flow를 유지한 뒤 sticky target 실패를 재매핑합니다.", "The first mode judges answers and the VIP drain window around the exact TTL boundary. The second excludes unhealthy backends, preserves same-client affinity, then remaps after the sticky target fails.")}</p>
+            <p>{t("첫 mode는 정확한 TTL 경계 전후의 answer와 VIP drain window를 확인합니다. 두 번째 mode는 unhealthy backend를 제외하고 같은 client flow를 유지한 뒤 sticky target 실패를 재매핑합니다.", "The first mode checks which answer the resolver gives just before and just at TTL expiry, and how long the old VIP must stay. The second excludes unhealthy backends, preserves same-client affinity, then remaps after the sticky target fails.")}</p>
             <ServicePathLab onCompletionChange={setLabCompletion} />
           </section>
 
           <section className="article-section" id="incidents">
             <div className="margin-label">07 — DEBUG FOUR SERVICE-PATH INCIDENTS</div>
             <h2>{t("stale endpoint 증상을 최초 실패 control-plane 조건으로 수리합니다", "Repair stale-endpoint symptoms at the first failed control-plane condition")}</h2>
-            <p>{t("DNS cache, probe scope, health 후보 set과 affinity mapping은 독립적으로 실패할 수 있습니다. 넓은 restart나 retry 대신 해당 state만 바꾸세요.", "DNS cache, probe scope, the health candidate set, and affinity mapping can fail independently. Change the failing state instead of reaching for a broad restart or retry.")}</p>
+            <p>{t("DNS cache, probe scope, health 후보 set과 affinity mapping은 독립적으로 실패할 수 있습니다. 넓은 restart나 retry 대신 해당 state만 바꾸세요.", "DNS cache, probe scope, the health candidate set, and affinity mapping can fail independently. Change the state that failed; do not reach for a restart or a retry.")}</p>
             <ServiceDiscoveryIncidentLab onCompletionChange={setIncidentsComplete} />
           </section>
 
           <section className="article-section" id="real-linux">
             <div className="margin-label">08 — OPTIONAL LINUX OBSERVATION</div>
             <h2>{t("resolver, VIP, backend 증거를 각각의 namespace에서 읽습니다", "Read resolver, VIP, and backend evidence in their own namespaces")}</h2>
-            <p>{t("named namespace와 필요한 권한이 있을 때만 아래 read-only 관찰을 시도하세요. 실제 DNS cache 구현과 health checker는 환경마다 다르며 외부 network나 root access는 완료 조건이 아닙니다. 브라우저 model이 모든 필수 학습의 결정적 fallback입니다.", "Try these read-only observations only with named namespaces and suitable permission. Real DNS caches and health checkers vary by environment; external networking and root access are not completion requirements. The browser model is the deterministic fallback for all required learning.")}</p>
+            <p>{t("named namespace와 필요한 권한이 있을 때만 아래 read-only 관찰을 시도하세요. 실제 DNS cache 구현과 health checker는 환경마다 다르며 외부 network나 root access는 완료 조건이 아닙니다. 브라우저 model이 모든 필수 학습의 결정적 fallback입니다.", "Try these read-only observations only with named namespaces and suitable permission. Real DNS caches and health checkers vary by environment; external networking and root access are not completion requirements. Everything required can be done with the model in the browser.")}</p>
             <pre className="network-observation-command" aria-label={t("선택 service discovery 관찰 명령", "Optional service-discovery observation commands")}>{`dig +noall +answer api.internal
 getent ahostsv4 api.internal
 ip netns exec edge ss -lnt '( sport = :8080 )'

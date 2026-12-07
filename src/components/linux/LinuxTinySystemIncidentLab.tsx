@@ -178,7 +178,7 @@ export function LinuxTinySystemIncidentLab({
       title={t("마지막 성공 표식 뒤의 한 규칙만 수리하세요", "Repair one rule after the last good marker")}
       description={t(
         "각 제출은 예시에 적용되어 전체 상태가 다시 계산됩니다. root·chmod 777 같은 넓은 우회나 fd 혼동은 일부 값이 맞아도 통과하지 않습니다.",
-        "Every submission is applied to its example and the full state is recomputed. Broad root or chmod 777 bypasses and fd confusion fail even when some values happen to match.",
+        "Every submission is applied to its example and the full state is recomputed. Bypassing with root or chmod 777, or confusing one fd with another, fails even when some values happen to match.",
       )}
       actions={<button type="button" className="button button-secondary" onClick={resetIncidents}>{t("문제 초기화", "Reset incidents")}</button>}
       className="tiny-system-incident-lab"

@@ -157,7 +157,7 @@ export function LinuxShellChapter({ learnerCount = 0 }: { learnerCount?: number 
               <span className="callout-mark">!</span>
               <div>
                 <strong>{t("오류도 결과입니다", "An error is still a result")}</strong>
-                <p>{t("Permission denied는 명령이 무의미했다는 뜻이 아니라, 대상 파일이나 상위 디렉터리에 현재 사용자가 필요한 권한을 갖지 못했다는 단서입니다. 실습 마지막 과제에서는 존재하는 /etc/os-release 파일의 쓰기 경계를 직접 확인합니다.", "Permission denied does not mean the command was meaningless. It tells you that the current user lacks a required permission on the target or one of its parent directories. The final task observes that boundary on the existing /etc/os-release file.")}</p>
+                <p>{t("Permission denied는 명령이 무의미했다는 뜻이 아니라, 대상 파일이나 상위 디렉터리에 현재 사용자가 필요한 권한을 갖지 못했다는 단서입니다. 실습 마지막 과제에서는 존재하는 /etc/os-release 파일의 쓰기 경계를 직접 확인합니다.", "Permission denied does not mean the command was meaningless. It tells you that the current user lacks a required permission on the target or one of its parent directories. In the final task you will see this happen with the existing file /etc/os-release.")}</p>
               </div>
             </div>
             <p>

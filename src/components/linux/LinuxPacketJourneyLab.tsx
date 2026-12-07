@@ -292,7 +292,7 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
     <InteractiveLab
       kicker={t("필수 실습 · SOCKET → ROUTE → TCP → RECV", "REQUIRED LAB · SOCKET → ROUTE → TCP → RECV")}
       title={t("한 payload의 경로를 예측하고 유실을 복구하세요", "Predict one payload's path and recover its loss")}
-      description={t("같은 link와 gateway 경로를 먼저 예측한 뒤, socket fd 4 생성부터 handshake, accept, send, 세 segment, RTO, remote recv를 인과 순서로 실행해야 완료됩니다.", "First predict both on-link and gateway paths, then execute socket fd 4 creation, the handshake, accept, send, three segments, RTO, and remote recv in causal order.")}
+      description={t("같은 link와 gateway 경로를 먼저 예측한 뒤, socket fd 4 생성부터 handshake, accept, send, 세 segment, RTO, remote recv를 인과 순서로 실행해야 완료됩니다.", "First predict the on-link path and the gateway path. Then run the steps in order: create socket fd 4, complete the handshake, accept, send, transmit three segments, retransmit after the timeout, and recv on the remote side.")}
       className="network-journey-lab"
       actions={<button type="button" className="button button-secondary" onClick={reset}>{t("실습 초기화", "Reset lab")}</button>}
     >

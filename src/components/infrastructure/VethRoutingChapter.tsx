@@ -103,7 +103,7 @@ export function VethRoutingChapter({ learnerCount = 0 }: { learnerCount?: number
             <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">{t(
               "앞 장에서 host·client·app network view가 서로 닫혀 있음을 확인했습니다. 이제 두 endpoint로 이루어진 veth를 배치하고, bridge의 L2 path와 router namespace의 L3 path를 각각 조립해 request뿐 아니라 reply까지 돌아오는지 실행합니다.",
-              "The prior chapter proved that host, client, and app network views are closed by default. Now place the two endpoints of each veth pair and assemble both a bridge Layer 2 path and a router-namespace Layer 3 path, verifying that replies—not only requests—can return.",
+              "The previous chapter showed that the host, client, and app network views are closed to one another by default. Now place the two endpoints of each veth pair and assemble both a bridge Layer 2 path and a router-namespace Layer 3 path, verifying that replies—not only requests—can return.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives">
@@ -152,7 +152,7 @@ export function VethRoutingChapter({ learnerCount = 0 }: { learnerCount?: number
             <h2>{t("router namespace는 서로 다른 두 subnet을 가진 두 interface 사이를 전달합니다", "A router namespace forwards between two interfaces on different subnets")}</h2>
             <p>{t(
               "router mode에서는 client-side와 app-side veth peer가 모두 router namespace에 있지만 서로 다른 interface와 subnet으로 남습니다. client gateway 10.20.0.1은 client link에서 on-link이고, app gateway 10.30.0.1은 app link에서 on-link여야 합니다. 두 leg의 CIDR이 겹치면 어느 egress가 맞는지 설계가 모호해집니다.",
-              "In router mode, the client-side and app-side peers both live in the router namespace but remain separate interfaces and subnets. Client gateway 10.20.0.1 must be on-link on the client leg, and app gateway 10.30.0.1 must be on-link on the app leg. Overlapping leg CIDRs make the intended egress ambiguous.",
+              "In router mode, the client-side and app-side peers both live in the router namespace but remain separate interfaces and subnets. Client gateway 10.20.0.1 must be on-link on the client leg, and app gateway 10.30.0.1 must be on-link on the app leg. If the two subnets overlap, the router cannot tell which interface a packet should leave through.",
             )}</p>
             <pre className="network-observation-command" aria-label={t("router namespace 핵심 state", "Core router-namespace state")}>{`client: 10.20.0.2/24  route 10.30.0.0/24 via 10.20.0.1
 router: 10.20.0.1/24 ↔ 10.30.0.1/24  net.ipv4.ip_forward=1
@@ -164,7 +164,7 @@ app:    10.30.0.2/24  route 10.20.0.0/24 via 10.30.0.1`}</pre>
             <h2>{t("forward path가 열려도 reply route가 없으면 TCP 연결은 완성되지 않습니다", "An open forward path cannot complete TCP without a reply route")}</h2>
             <p>{t(
               "client SYN이 app listener까지 도착하는 것은 절반의 증거입니다. app의 SYN-ACK도 client subnet으로 돌아갈 route와 on-link gateway를 가져야 합니다. 이 장의 검사기는 forward와 return trace를 별도로 실행하고, 가장 먼저 막힌 hop을 표시합니다.",
-              "A client SYN reaching the app listener is only half the evidence. The app's SYN-ACK also needs a route and on-link gateway back to the client subnet. This chapter's checker executes forward and return traces separately and exposes the first blocked hop.",
+              "A client SYN that reaches the app listener is only half the story. The app's SYN-ACK also needs a route and on-link gateway back to the client subnet. This chapter's checker executes forward and return traces separately and exposes the first blocked hop.",
             )}</p>
           </section>
 
@@ -173,7 +173,7 @@ app:    10.30.0.2/24  route 10.20.0.0/24 via 10.30.0.1`}</pre>
             <h2>{t("같은 두 service를 bridge와 router 두 방식으로 연결하세요", "Connect the same two services through both a bridge and a router")}</h2>
             <p>{t(
               "control을 바꿀 때마다 topology와 command 증거가 브라우저 안에서 다시 계산됩니다. 실행 전에는 reachability 결과를 숨기고, 제출 뒤에만 forward·return path의 실제 첫 실패 경계를 공개합니다. bridge와 router mode를 각각 한 번 통과해야 활동이 완료됩니다.",
-              "Every control change recomputes the topology and command evidence inside the browser. Reachability remains hidden before execution; only submission reveals the actual first failed boundary on the forward or return path. Complete both bridge and router modes to finish the activity.",
+              "Each change you make updates the topology and the command output in the browser. Whether the path works stays hidden until you run it; then you see the first hop that failed on the forward or the return path. Complete both bridge and router modes to finish the activity.",
             )}</p>
             <VethTopologyLab onCompletionChange={setTopologyCompletion} />
           </section>
@@ -183,7 +183,7 @@ app:    10.30.0.2/24  route 10.20.0.0/24 via 10.30.0.1`}</pre>
             <h2>{t("증상을 넓은 우회책이 아니라 최초 실패 조건으로 수리합니다", "Repair the first failed condition instead of applying a broad workaround")}</h2>
             <p>{t(
               "dangling bridge port, 중복된 address, 꺼진 forwarding과 빠진 return route를 같은 모델로 다시 실행합니다. NAT를 추가하거나 subnet을 하나로 합쳐 요구사항을 지우는 선택은 통과하지 않습니다.",
-              "Re-execute a dangling bridge port, duplicate address, disabled forwarding, and a missing return route through the same model. Choices that add NAT or collapse the subnets to erase the requirement do not pass.",
+              "Four faults are run again here: a peer not attached to the bridge, a duplicate address, disabled forwarding, and a missing return route. Adding NAT, or merging the subnets so that the problem disappears, does not pass.",
             )}</p>
             <VethRoutingIncidentLab onCompletionChange={setIncidentsComplete} />
           </section>
@@ -193,7 +193,7 @@ app:    10.30.0.2/24  route 10.20.0.0/24 via 10.30.0.1`}</pre>
             <h2>{t("실제 Linux에서는 owner namespace와 transit device를 함께 기록합니다", "On real Linux, record both owner namespace and transit device")}</h2>
             <p>{t(
               "권한이 있는 disposable Linux 환경에서만 아래 read-only 관찰을 시도하세요. 이름과 output은 환경마다 다를 수 있으며 root shell이나 외부 network는 완료 조건이 아닙니다. 브라우저 topology model이 모든 필수 학습의 결정적 가상 환경입니다.",
-              "Try the read-only observations below only in a disposable Linux environment with suitable permission. Names and output vary by environment; a root shell and external network are not completion requirements. The browser topology model is the deterministic virtual environment for every required objective.",
+              "Try the read-only observations below only in a disposable Linux environment with suitable permission. Names and output vary by environment; a root shell and external network are not completion requirements. Everything required can be done with the topology model in the browser.",
             )}</p>
             <pre className="network-observation-command" aria-label={t("선택 veth bridge routing 관찰 명령", "Optional veth bridge routing observation commands")}>{`ip -d link show type veth
 bridge link show
@@ -212,7 +212,7 @@ ip netns exec app ss -lnt '( sport = :8080 )'`}</pre>
               <strong>{t("전이 과제", "TRANSFER TASK")}</strong>
               <p>{t(
                 "router의 app-side path는 유지한 채 client를 private subnet으로 보고 외부 egress를 하나 더 추가한다고 가정하세요. 어떤 경계에서 source address를 번역할지, reply를 어느 original flow와 연결할지, route failure와 conntrack failure를 어떤 증거로 구분할지 적으세요. NAT를 빠진 route의 대체물로 사용해서는 안 됩니다.",
-                "Keep the router's app-side path and add one external egress while treating the client as a private subnet. Identify where to translate the source address, how a reply maps back to the original flow, and which evidence separates route failure from conntrack failure. NAT cannot stand in for a missing route.",
+                "Keep the router's app-side path and add one external egress while treating the client as a private subnet. Identify where to translate the source address, how a reply maps back to the original flow, and what output tells a route failure apart from a conntrack failure. NAT cannot stand in for a missing route.",
               )}</p>
             </div>
           </section>

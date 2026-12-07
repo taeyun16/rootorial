@@ -98,7 +98,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
               {isKo ? (
                 <>지난 장의 PID와 credentials는 <em>누가 접근하는가</em>를 정했습니다. 이제 같은 주소 숫자도 어느 프로세스가 요청했는지에 따라 다른 page table을 지나며, 커널은 그 mapping으로 격리와 의도적인 공유를 함께 만듭니다.</>
               ) : (
-                <>The previous chapter's PID and credentials established <em>who is accessing</em>. Now the same address number can traverse a different page table depending on the requesting process, letting the kernel build both isolation and intentional sharing.</>
+                <>The previous chapter's PID and credentials told you <em>who is making a request</em>. Here you see that the same address number is looked up in a different page table for each process, which is how the kernel provides both isolation and deliberate sharing.</>
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
@@ -118,7 +118,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
           <section className="article-section" id="address-space">
             <div className="margin-label">01 — PER-PROCESS ADDRESS SPACE</div>
             <h2>{t("주소 숫자는 PID의 주소 공간 안에서 해석됩니다", "An address number is interpreted inside a PID's address space")}</h2>
-            <p>{t("프로그램의 load·store 명령은 가상 주소를 냅니다. CPU와 커널은 현재 프로세스의 page table을 써서 그 주소를 물리 frame으로 번역합니다. 그래서 부모와 자식이 모두 0x4018을 출력해도 같은 물리 저장소라고 단정할 수 없습니다. 서로 다른 frame일 수도 있고, 함께 쓰는 mapping이나 COW 첫 쓰기 전처럼 같은 frame을 의도적으로 가리킬 수도 있습니다.", "A program's load and store instructions produce virtual addresses. The CPU and kernel use the current process's page table to translate each address into a physical frame. Therefore, a parent and child both printing 0x4018 does not prove identical physical storage. Their PTEs may point to different frames, or intentionally share one through a shared mapping or before the first COW write.")}</p>
+            <p>{t("프로그램의 load·store 명령은 가상 주소를 냅니다. CPU와 커널은 현재 프로세스의 page table을 써서 그 주소를 물리 frame으로 번역합니다. 그래서 부모와 자식이 모두 0x4018을 출력해도 같은 물리 저장소라고 단정할 수 없습니다. 서로 다른 frame일 수도 있고, 함께 쓰는 mapping이나 COW 첫 쓰기 전처럼 같은 frame을 의도적으로 가리킬 수도 있습니다.", "A program's load and store instructions produce virtual addresses. The CPU and kernel use the current process's page table to translate each address into a physical frame. So when a parent and a child both print 0x4018, that does not prove they use the same physical memory. Their PTEs may point to different frames, or intentionally share one through a shared mapping or before the first COW write.")}</p>
             <div className="memory-address-space-figure" role="group" aria-label={t("같은 가상 주소의 프로세스별 번역", "Process-specific translation of the same virtual address")}>
               <article><span>PID 420</span><strong>VA 0x4018</strong><p>PTE[0x4] → F7</p></article>
               <span aria-hidden="true">≠ / =</span>
@@ -130,7 +130,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
               <span className="callout-mark">↩</span>
               <div>
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
-                <p>{t("프로그램과 실행 중인 프로세스, fork로 생긴 부모·자식, PID와 프로세스 credentials를 이해하면 충분합니다. 이번 장은 각 프로세스에 독립적인 주소 번역 상태를 더합니다.", "It is enough to understand programs versus running processes, parent and child from fork, PIDs, and process credentials. This chapter adds independent address-translation state to each process.")}</p>
+                <p>{t("프로그램과 실행 중인 프로세스, fork로 생긴 부모·자식, PID와 프로세스 credentials를 이해하면 충분합니다. 이번 장은 각 프로세스에 독립적인 주소 번역 상태를 더합니다.", "You need to know the difference between a program and a running process, how fork creates a parent and a child, and what PIDs and process credentials are. This chapter adds one more thing each process owns: its own address translation.")}</p>
                 <PreviousChapterLink />
               </div>
             </div>
@@ -143,7 +143,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
           <section className="article-section" id="regions">
             <div className="margin-label">02 — VIRTUAL MEMORY AREAS</div>
             <h2>{t("maps는 가상 영역의 규칙을 보여 줍니다", "maps shows the rules of each virtual region")}</h2>
-            <p>{t("/proc/<pid>/maps의 각 행은 [start, end) 가상 범위와 read, write, execute, private/shared 구분, file offset과 pathname을 기록합니다. 아래 주소·page 크기·frame ID는 계산을 위한 교육 예시이며 ASLR과 다양한 실제 page 크기를 생략합니다. 특히 maps에는 물리 frame 번호나 각 page의 현재 RAM residency가 없습니다.", "Each /proc/<pid>/maps row records a [start, end) virtual range, read/write/execute permissions, private/shared flag, file offset, and pathname. The addresses, page size, and frame IDs below are teaching examples for calculation; they omit ASLR and the range of real page sizes. Crucially, maps contains neither physical frame numbers nor each page's current RAM residency.")}</p>
+            <p>{t("/proc/<pid>/maps의 각 행은 [start, end) 가상 범위와 read, write, execute, private/shared 구분, file offset과 pathname을 기록합니다. 아래 주소·page 크기·frame ID는 계산을 위한 교육 예시이며 ASLR과 다양한 실제 page 크기를 생략합니다. 특히 maps에는 물리 frame 번호나 각 page의 현재 RAM residency가 없습니다.", "Each /proc/<pid>/maps row records a [start, end) virtual range, read/write/execute permissions, private/shared flag, file offset, and pathname. The addresses, page size, and frame IDs below are teaching examples for calculation; they omit ASLR and the range of real page sizes. Note that maps shows neither physical frame numbers nor whether each page is currently in RAM.")}</p>
             <div className="memory-maps-card">
               <pre aria-label={t("교육용 proc maps 예시", "Teaching proc maps example")}>{`00001000-00003000 r-xp 00000000 08:01 120 /opt/demo
 00004000-00006000 rw-p 00000000 00:00   0 [heap]
@@ -173,7 +173,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
               <span aria-hidden="true">→</span>
               <span><small>PA</small><strong>0x7 | 018</strong></span>
             </div>
-            <p>{t("PTE는 frame뿐 아니라 present와 read/write/execute 권한도 가집니다. VMA가 rw-p여도 fork 직후 private page의 현재 PTE는 COW를 위해 write-protected일 수 있습니다. VMA 규칙과 순간적인 PTE 상태를 같은 writable 값으로 합치지 않는 이유입니다.", "A PTE carries present and read/write/execute state in addition to the frame. Even when a VMA says rw-p, a private page's current PTE may be write-protected after fork to implement COW. That is why the VMA rule and momentary PTE state must not be collapsed into one writable value.")}</p>
+            <p>{t("PTE는 frame뿐 아니라 present와 read/write/execute 권한도 가집니다. VMA가 rw-p여도 fork 직후 private page의 현재 PTE는 COW를 위해 write-protected일 수 있습니다. VMA 규칙과 순간적인 PTE 상태를 같은 writable 값으로 합치지 않는 이유입니다.", "A PTE carries present and read/write/execute state in addition to the frame. Even when a VMA says rw-p, a private page's current PTE may be write-protected after fork to implement COW. That is why you must not merge what the VMA allows and what the PTE currently says into a single \"writable\" value.")}</p>
           </section>
 
           <section className="article-section" id="tlb-fault">
@@ -183,7 +183,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
               <li><span>01</span><strong>TLB lookup</strong><p>{t("translation cache hit이면 PTE 정보를 빠르게 재사용합니다. TLB는 데이터 cache가 아닙니다.", "A translation-cache hit reuses PTE information quickly. The TLB is not a data cache.")}</p></li>
               <li><span>02</span><strong>page-table walk</strong><p>{t("TLB miss이면 현재 프로세스의 page table에서 VPN을 찾습니다. present PTE라면 TLB를 채우고 계속할 수 있습니다.", "On a TLB miss, walk the current process's page table for the VPN. A present PTE can fill the TLB and continue.")}</p></li>
               <li><span>03</span><strong>present · permission</strong><p>{t("not-present 또는 허용되지 않은 write/execute라면 CPU가 page-fault exception을 커널에 전달합니다.", "A not-present entry or disallowed write/execute makes the CPU deliver a page-fault exception to the kernel.")}</p></li>
-              <li><span>04</span><strong>resolve or signal</strong><p>{t("demand allocation·file load·COW는 커널이 해결하고 명령을 재개할 수 있습니다. 유효 VMA가 없거나 정책상 복구할 수 없으면 signal로 이어질 수 있습니다.", "The kernel can resolve demand allocation, file loading, or COW and resume the instruction. A missing valid VMA or unrecoverable protection violation can lead to a signal.")}</p></li>
+              <li><span>04</span><strong>resolve or signal</strong><p>{t("demand allocation·file load·COW는 커널이 해결하고 명령을 재개할 수 있습니다. 유효 VMA가 없거나 정책상 복구할 수 없으면 signal로 이어질 수 있습니다.", "The kernel can resolve demand allocation, file loading, or COW and resume the instruction. If no valid VMA covers the address, or the access violates protection in a way the kernel cannot resolve, the process receives a signal.")}</p></li>
             </ol>
             <details className="memory-prediction-answer">
               <summary>{t("예측: page fault가 발생했다면 프로그램 버그가 확정일까요?", "Predict: does a page fault prove the program has a bug?")}</summary>
@@ -196,7 +196,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
           <section className="article-section" id="incidents">
             <div className="margin-label">06 — DEBUG MEMORY INCIDENTS</div>
             <h2>{t("주소 숫자보다 translation의 인과 증거를 수리합니다", "Repair causal translation evidence, not just address numbers")}</h2>
-            <p>{t("다음 활동은 VPN·offset 계산, TLB miss trace, COW 이후 PTE·값, maps와 residency 수치를 각각 입력받습니다. 일부 값만 맞거나 ‘더 넓게 허용’한 상태는 통과하지 않습니다. 모든 결과는 외부 VM 없이 같은 입력에 같은 결과를 내므로 필수 완료 경로에서 네트워크·WASM 실패를 만들지 않습니다.", "The next activity collects VPN and offset calculations, a TLB-miss trace, post-COW PTEs and values, and maps-versus-residency counts. Partial answers or broadly permissive states do not pass. Every decision is deterministic without an external VM, keeping network and WASM failure out of the required completion path.")}</p>
+            <p>{t("다음 활동은 VPN·offset 계산, TLB miss trace, COW 이후 PTE·값, maps와 residency 수치를 각각 입력받습니다. 일부 값만 맞거나 ‘더 넓게 허용’한 상태는 통과하지 않습니다. 모든 결과는 외부 VM 없이 같은 입력에 같은 결과를 내므로 필수 완료 경로에서 네트워크·WASM 실패를 만들지 않습니다.", "The next activity collects VPN and offset calculations, a TLB-miss trace, post-COW PTEs and values, and maps-versus-residency counts. Partial answers do not pass, and neither do states that simply allow everything. Everything is computed in the page without an external VM, so a network or WebAssembly failure cannot block completion.")}</p>
             <LinuxMemoryDebuggerLab onCompletionChange={setIncidentsComplete} />
           </section>
 
@@ -213,7 +213,7 @@ $ getconf PAGESIZE`}</pre>
           <section className="article-section" id="transfer">
             <div className="margin-label">08 — TRANSFER TO STORAGE</div>
             <h2>{t("file-backed VA를 계산하면 다음 질문은 byte가 어디에서 오는가입니다", "After computing a file-backed VA, ask where its bytes come from")}</h2>
-            <p>{t("maps 행이 0x2000에서 시작하고 file offset이 0x1000이라면 VA 0x2340의 file offset은 0x1000+(0x2340−0x2000)=0x1340입니다. 첫 접근은 그 file-backed page를 읽는 fault를 만들 수 있습니다. 그러나 그 byte가 어느 장치 block에 있는지, pathname이 어떤 inode를 가리키고 어느 mount를 통과하는지는 page table이 답하지 않습니다. 다음 장이 그 저장 계층을 연결합니다.", "If a maps row begins at 0x2000 with file offset 0x1000, VA 0x2340 corresponds to file offset 0x1000+(0x2340−0x2000)=0x1340. First access may fault while loading that file-backed page. But the page table cannot say which device block contains the byte, which inode the pathname names, or which mount is crossed. The next chapter connects that storage layer.")}</p>
+            <p>{t("maps 행이 0x2000에서 시작하고 file offset이 0x1000이라면 VA 0x2340의 file offset은 0x1000+(0x2340−0x2000)=0x1340입니다. 첫 접근은 그 file-backed page를 읽는 fault를 만들 수 있습니다. 그러나 그 byte가 어느 장치 block에 있는지, pathname이 어떤 inode를 가리키고 어느 mount를 통과하는지는 page table이 답하지 않습니다. 다음 장이 그 저장 계층을 연결합니다.", "If a maps row begins at 0x2000 with file offset 0x1000, VA 0x2340 corresponds to file offset 0x1000+(0x2340−0x2000)=0x1340. The first access may cause a page fault while that file-backed page is loaded. But the page table cannot say which device block contains the byte, which inode the pathname names, or which mount is crossed. The next chapter connects that storage layer.")}</p>
             <div className="memory-transfer-task">
               <strong>{t("전이 과제", "TRANSFER TASK")}</strong>
               <p>{t("file-backed maps 행 하나에서 VA의 file offset과 private/shared 구분을 계산한 뒤, ‘pathname → mount → directory entry → inode → block’ 중 page table 다음에 필요한 정보를 한 문장으로 적어 보세요.", "Given one file-backed maps row, compute the VA's file offset and private/shared flag, then write one sentence naming what must be learned next along pathname → mount → directory entry → inode → block.")}</p>
