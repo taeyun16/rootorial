@@ -62,7 +62,7 @@ export function LinuxProcessesConceptCheck({
       ),
       incorrectFeedback: t(
         "새 PID를 만드는 경계는 fork입니다. exec는 이미 존재하는 호출 프로세스를 다른 프로그램으로 바꿉니다.",
-        "fork is the boundary that creates a new PID. exec changes the program inside an existing calling process.",
+        "fork is the step that creates a new PID. exec changes the program inside an existing calling process.",
       ),
     },
     {
@@ -144,11 +144,11 @@ export function LinuxProcessesConceptCheck({
         kicker: "READ THE PROCESS STATE",
         title: t("PID, stdio, signal, wait를 하나의 수명주기로 연결하세요", "Connect PID, stdio, signals, and wait into one lifecycle"),
         description: t("다섯 문제와 필수 활동 두 개를 모두 마치면 챕터를 완료할 수 있습니다.", "Finish all five questions and both required activities to complete the chapter."),
-        correct: t("상태 근거를 정확히 읽었습니다", "State evidence read correctly"),
+        correct: t("상태 근거를 정확히 읽었습니다", "You read the process states correctly"),
         incorrect: t("상태 전이를 다시 확인하세요", "Recheck the state transition"),
         checkAnswers: t("프로세스 수명주기 확인하기", "Check the process lifecycle"),
-        completed: t("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", "Concept check complete — now confirm both activity states."),
-        retry: t("아직 섞인 경계가 있습니다. 생성은 fork, 교체는 exec, 종료 정보 회수는 wait입니다.", "Some boundaries are still mixed up: fork creates, exec replaces, and wait collects termination status."),
+        completed: t("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", "Concept check complete — now make sure both activities are done."),
+        retry: t("아직 섞인 경계가 있습니다. 생성은 fork, 교체는 exec, 종료 정보 회수는 wait입니다.", "Some steps are still mixed up: fork creates, exec replaces, and wait collects termination status."),
         idle: t("다섯 답을 고른 뒤 수명주기를 확인하세요.", "Choose all five answers, then check the lifecycle."),
       }}
     />

@@ -189,7 +189,7 @@ test("keeps the English draft keyboard-usable at 390px and the public URL closed
   const mobileMissions = page.locator(".boot-failure-mission");
   await expect(mobileMissions).toHaveCount(4);
   const firstMission = mobileMissions.nth(0);
-  await firstMission.getByRole("group", { name: "Earliest failed boundary" })
+  await firstMission.getByRole("group", { name: "Earliest failed handoff" })
     .getByRole("button", { name: "Kernel rootfs mount" }).click();
   await firstMission.getByRole("group", { name: "Smallest repair" })
     .getByRole("button", { name: "Attach the kernel image" }).click();

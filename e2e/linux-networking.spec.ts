@@ -161,7 +161,7 @@ async function completeEnglishJourneyWithKeyboard(page: TestPage) {
   await expect(visual.getByRole("img", { name: /Packet path topology/ })).toBeVisible();
   await expect(visual.getByRole("list", { name: "TCP ACK timeline" })).toBeVisible();
   await expect(visual).toHaveAttribute("data-network-phase", "idle");
-  await choose(lab, "When fd, connect, and send are done", "Fd is local · connect waits for handshake · send enqueues locally");
+  await choose(lab, "When fd, connect, and send are done", "The fd is local · connect waits for the handshake · send queues locally");
   await choose(lab, "Same-link 10.0.0.42", "/24 direct · next hop 10.0.0.42 · peer MAC");
   await choose(lab, "Remote route and frame", "/0 via 10.0.0.1 · gateway MAC · IP dst 203.0.113.20");
   await choose(lab, "MTU, MSS, and sequence", "MSS 1460 · payload 1460/1460/80 · seq 1001/2461/3921");
@@ -337,7 +337,7 @@ test("keeps the English draft keyboard-usable at 390px without untranslated or h
     page
       .locator(".network-journey-lab")
       .getByRole("group", { name: "When fd, connect, and send are done", exact: true })
-      .getByRole("button", { name: "Fd is local · connect waits for handshake · send enqueues locally", exact: true }),
+      .getByRole("button", { name: "The fd is local · connect waits for the handshake · send queues locally", exact: true }),
   ).toHaveAttribute("aria-pressed", "false");
 
   await completeEnglishJourneyWithKeyboard(page);

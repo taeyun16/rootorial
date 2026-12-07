@@ -161,7 +161,7 @@ export function LinuxConceptCheck({
         ),
         retry: t(
           "아직 연결되지 않은 규칙이 있습니다. 설명을 읽고 다시 답해 보세요.",
-          "One or more rules are still disconnected. Read the explanations and try again.",
+          "Some rules are still mixed up. Read the explanations and try again.",
         ),
         idle: t(
           "다섯 답을 고른 뒤 확인해 보세요.",

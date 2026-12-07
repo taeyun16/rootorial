@@ -41,11 +41,11 @@ export function LinuxMemoryConceptCheck({
       index: "02",
       prompt: t(
         "PID 420과 PID 421이 둘 다 0x4018을 읽습니다. 주소 숫자만 보고 무엇을 결론 내릴 수 있을까요?",
-        "PID 420 and PID 421 both read 0x4018. What can the address number alone establish?",
+        "PID 420 and PID 421 both read 0x4018. What can you conclude from the address number alone?",
       ),
       options: [
         { value: "same-va-means-same-frame", label: t("같은 VA이면 항상 같은 물리 frame", "The same VA always means the same physical frame") },
-        { value: "pid-does-not-affect-mapping", label: t("PID는 mapping 해석과 무관함", "The PID is irrelevant to mapping interpretation") },
+        { value: "pid-does-not-affect-mapping", label: t("PID는 mapping 해석과 무관함", "The PID does not affect how the address is mapped") },
         { value: "same-va-can-map-different-frames", label: t("각 프로세스 PTE를 봐야 하며 서로 다른 frame일 수 있음", "Inspect each process's PTE; the frames can differ") },
       ],
       correctAnswer: linuxMemoryQuestions["process-isolation"].correctAnswer,
@@ -117,7 +117,7 @@ export function LinuxMemoryConceptCheck({
         correct: t("메모리의 단계를 정확히 읽었습니다", "You read each memory step correctly"),
         incorrect: t("VA부터 frame까지 다시 추적하세요", "Trace again from the VA to the frame"),
         checkAnswers: t("메모리 판단 확인하기", "Check the memory decisions"),
-        completed: t("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", "Concept check complete — now confirm both activity states."),
+        completed: t("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", "Concept check complete — now make sure both activities are done."),
         retry: t("주소 공간, VPN·offset, PTE present·권한, frame 순서로 다시 분리하세요.", "Separate the address space, VPN and offset, PTE present and permissions, then the frame."),
         idle: t("다섯 답을 고른 뒤 translation과 fault 순서를 확인하세요.", "Choose all five answers, then check the translation and fault sequence."),
       }}

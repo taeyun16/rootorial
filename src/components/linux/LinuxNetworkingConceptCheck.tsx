@@ -188,7 +188,7 @@ export function LinuxNetworkingConceptCheck({
       ),
       incorrectFeedback: t(
         "ACK를 packet 개수나 application이 일을 끝냈다는 신호로 읽지 마세요. TCP의 ACK는 바이트 흐름을 어디까지 끊김 없이 받았는지를 알릴 뿐이고, application이 receive queue에서 바이트를 읽었는지는 다른 문제입니다.",
-        "Do not read an ACK as a packet count or application-completion signal. TCP acknowledges a contiguous byte-stream boundary; whether the application consumed those bytes from its receive queue is separate state.",
+        "Do not read an ACK as a packet count or as a sign that the application is done. TCP acknowledges the byte stream up to the first gap; whether the application has read those bytes from its receive queue is a separate question.",
       ),
     },
     {
@@ -265,7 +265,7 @@ export function LinuxNetworkingConceptCheck({
         ),
         completed: t(
           "이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.",
-          "Concept check complete — now confirm both activity states.",
+          "Concept check complete — now make sure both activities are done.",
         ),
         retry: t(
           "가장 긴 prefix, next hop, 누적 ACK, recv 가운데 아직 헷갈리는 것이 있습니다.",

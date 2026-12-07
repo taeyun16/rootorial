@@ -481,7 +481,7 @@ test("keeps the English draft keyboard-usable and resettable at 390px without ov
   await expect(firstIncident.locator(".namespace-feedback")).not.toHaveClass(/is-success/);
 
   await answerConcepts(page, "en");
-  await expect(page.getByText("Concept check complete — now confirm both activity states.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Concept check complete — now make sure both activities are done.", { exact: true })).toBeVisible();
   await expect(completionButton).toHaveAttribute("data-completion-ready", "false");
 
   const undersizedTargets = await page

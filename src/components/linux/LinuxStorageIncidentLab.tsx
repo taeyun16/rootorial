@@ -144,10 +144,10 @@ export function LinuxStorageIncidentLab({
   const completed = storageIncidentIds.filter((id) => evaluations[id]?.correct).length;
   const stepOptions = (index: number) => [
     { value: "", label: `${index}. —` },
-    { value: "write-temp", label: `${index}. ${t("같은 부모에 temp 쓰기", "write same-parent temp")}` },
+    { value: "write-temp", label: `${index}. ${t("같은 부모에 temp 쓰기", "write temp in the same directory")}` },
     { value: "fsync-temp", label: `${index}. ${t("temp fsync", "fsync temp")}` },
     { value: "rename", label: `${index}. ${t("최종 이름으로 rename", "rename to final name")}` },
-    { value: "fsync-directory", label: `${index}. ${t("그 parent directory fsync", "fsync that parent directory")}` },
+    { value: "fsync-directory", label: `${index}. ${t("그 parent directory fsync", "fsync the directory")}` },
   ];
 
   return (

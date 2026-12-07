@@ -286,7 +286,7 @@ test("keeps the English draft keyboard-usable at 390px without overflow or untra
   await expect(runIncident).toBeFocused();
   await expect(firstIncident.locator(".service-feedback")).toHaveClass(/is-success/);
   await answerConcepts(page, "en");
-  await expect(page.getByText("Concept check complete — now confirm both activity states.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Concept check complete — now make sure both activities are done.", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Completion is disabled in preview" })).toHaveAttribute("data-completion-ready", "false");
   expect(await serviceOverflow(page)).toEqual([]);
   expect(await documentOverflow()).toBeLessThanOrEqual(1);

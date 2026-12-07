@@ -49,7 +49,7 @@ const presetCopy: ReadonlyArray<{
   en: string;
   required?: boolean;
 }> = [
-  { id: "layered-recovery", ko: "필수 · 3단계 복구", en: "Required · three-layer recovery", required: true },
+  { id: "layered-recovery", ko: "필수 · 3단계 복구", en: "Required · fix three layers", required: true },
   { id: "missing-kernel", ko: "연습 · kernel 없음", en: "Practice · missing kernel" },
   { id: "missing-initramfs", ko: "연습 · initramfs 없음", en: "Practice · missing initramfs" },
   { id: "healthy", ko: "관찰 · 정상", en: "Observe · healthy" },
@@ -215,7 +215,7 @@ export function LinuxTinySystemAssemblyLab({
           ? t("마지막 실행이 아직 이 단계까지 오지 않았습니다. 앞 단계부터 고치세요.", "The latest run has not reached this stage. Fix the earlier one first.")
           : transition.error === "stage-already-inspected"
             ? t("이 probe는 이번 실행 기록에 이미 들어 있습니다.", "This probe is already recorded for this run.")
-            : t("먼저 예시를 실행해 상태를 만드세요.", "Run the example first to create runtime state.");
+            : t("먼저 예시를 실행해 상태를 만드세요.", "Run the example first to see its state.");
         setFeedback({ correct: false, text });
         return;
       }

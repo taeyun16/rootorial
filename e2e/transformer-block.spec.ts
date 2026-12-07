@@ -400,7 +400,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   const checkConcepts = page.getByRole("button", { name: "Check the Transformer block rule" });
   await checkConcepts.focus();
   await checkConcepts.press("Enter");
-  await expect(page.getByText("Concept check complete — now confirm both activity states.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Concept check complete — now make sure all three core challenges are done.", { exact: true })).toBeVisible();
 
   expect(await transformerBlockOverflow(page)).toEqual([]);
   expect(await documentOverflow()).toBeLessThanOrEqual(1);

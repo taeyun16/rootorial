@@ -148,7 +148,7 @@ export function VethRoutingConceptCheck({
         correct: t("L2와 L3 경계를 정확히 구분했습니다", "The Layer 2 and Layer 3 boundaries are separated correctly"),
         incorrect: t("veth peer, bridge, gateway, return path를 다시 추적하세요", "Retrace the veth peers, bridge, gateway, and return path"),
         checkAnswers: t("토폴로지 판단 확인", "Check topology decisions"),
-        completed: t("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", "Concept check complete — now confirm both activity states."),
+        completed: t("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", "Concept check complete — now make sure both activities are done."),
         retry: t("forward path와 return path 중 하나가 아직 섞여 있습니다.", "One of the forward or return paths is still mixed."),
         idle: t("다섯 답을 고른 뒤 왕복 topology를 확인하세요.", "Choose all five answers, then check the round-trip topology."),
       }}

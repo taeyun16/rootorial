@@ -306,7 +306,7 @@ export function LinuxProcessLifecycleLab({
         <span>{complete ? t("두 자식의 PID·stdio·상태·종료 정보를 모두 근거로 확인했습니다.", "You checked both children's PID, stdio, state, and how they ended.") : feedback}</span>
       </div>
 
-      <div className="process-evidence-checklist" aria-label={t("필수 실습 증거", "Required lab evidence")}>
+      <div className="process-evidence-checklist" aria-label={t("필수 실습 증거", "Required lab progress")}>
         {evidenceRows.map(([done, label]) => <span className={done ? "is-complete" : undefined} key={label}>{done ? "✓" : "○"} {label}</span>)}
       </div>
     </InteractiveLab>

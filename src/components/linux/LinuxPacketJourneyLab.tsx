@@ -175,7 +175,7 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
       setFeedback({
         correct: transition.ok,
         text: transition.ok
-          ? t(`${label} 상태 전이가 기록됐습니다. 아래 event와 socket·segment 상태에서 다음 경계를 확인하세요.`, `${label} was recorded. Inspect the event and socket or segment state below before crossing the next boundary.`)
+          ? t(`${label} 상태 전이가 기록됐습니다. 아래 event와 socket·segment 상태에서 다음 경계를 확인하세요.`, `${label} was recorded. Inspect the event and the socket or segment state below before the next step.`)
           : t(`${label}을 실행할 수 없습니다: ${transition.reason}. 앞선 event와 현재 socket 상태를 확인하세요.`, `${label} cannot run: ${transition.reason}. Inspect the preceding event and current socket state.`),
       });
     } catch {
@@ -211,7 +211,7 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
             ? segment.index === 1
               ? t("두 번째 segment가 유실되어 ACK는 2461에 머뭅니다. 세 번째 segment를 보내 gap 뒤의 누적 ACK를 관찰하세요.", "The second segment was dropped, so ACK remains at 2461. Send the third segment and observe the cumulative ACK behind the gap.")
               : t(`segment ${segment.index + 1}을 전달했습니다. 받는 쪽이 다음에 기다리는 바이트와 ACK가 어떻게 바뀌었는지 보세요.`, `Segment ${segment.index + 1} was delivered. Inspect how the receiver's next expected byte and ACK changed.`)
-            : t("이 선택으로도 실제 모델 상태는 바뀌었지만 필수 loss 예시와 다릅니다. event trace를 읽고 실습을 초기화해 첫째·셋째는 전달, 둘째는 유실로 인과를 다시 만드세요.", "The model recorded this choice, but it differs from the required loss example. Read the event trace, reset, and rebuild the causal path with the first and third delivered and the second dropped."),
+            : t("이 선택으로도 실제 모델 상태는 바뀌었지만 필수 loss 예시와 다릅니다. event trace를 읽고 실습을 초기화해 첫째·셋째는 전달, 둘째는 유실로 인과를 다시 만드세요.", "The model recorded this choice, but it differs from the required loss example. Read the event trace, reset, and run it again with the first and third segments delivered and the second dropped."),
       });
     } catch {
       setEngineError(t("segment 전송 모델이 실패했습니다. 실습을 초기화해 다시 시작하세요.", "The segment transmission model failed. Reset the lab and start again."));
@@ -227,7 +227,7 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
     setSelectedLayer(layer);
     setInspectedLayers(nextLayers);
     publishCompletion(machine, evidence, localRouteCorrect, nextLayers);
-    setFeedback({ correct: true, text: t(`${layer} 층의 주소와 상태를 열었습니다. 색이 아니라 아래 field 이름과 숫자로 경계를 확인하세요.`, `Opened the ${layer} layer. Use the field names and numbers below, not color alone, to inspect the boundary.`) });
+    setFeedback({ correct: true, text: t(`${layer} 층의 주소와 상태를 열었습니다. 색이 아니라 아래 field 이름과 숫자로 경계를 확인하세요.`, `Opened the ${layer} layer. Use the field names and numbers below, not color alone, to inspect it.`) });
   };
 
   const receiveApplication = () => {
@@ -303,7 +303,7 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
       <fieldset className="network-prediction-fieldset">
         <legend>{t("실행 전 예측 — 모든 결과는 제출 뒤에만 공개됩니다", "Pre-run prediction — results appear only after submission")}</legend>
         <div className="network-prediction-grid">
-          <ChoiceField label={t("fd · connect · send가 끝나는 시점", "When fd, connect, and send are done")} value={answers.boundaryPath} onValueChange={(value) => updateAnswer("boundaryPath", value)} options={[{ value: "", label: "—" }, { value: "fd-handshake-queue", label: t("fd는 프로세스 안의 번호 · connect는 handshake까지 · send는 내 쪽 queue까지", "Fd is local · connect waits for handshake · send enqueues locally") }, { value: "wire-dns-delivered", label: t("fd가 wire로 이동 · 이름 해석 뒤 연결 · send는 remote 처리", "Fd travels on wire · name resolution connects · send proves remote processing") }]} />
+          <ChoiceField label={t("fd · connect · send가 끝나는 시점", "When fd, connect, and send are done")} value={answers.boundaryPath} onValueChange={(value) => updateAnswer("boundaryPath", value)} options={[{ value: "", label: "—" }, { value: "fd-handshake-queue", label: t("fd는 프로세스 안의 번호 · connect는 handshake까지 · send는 내 쪽 queue까지", "The fd is local · connect waits for the handshake · send queues locally") }, { value: "wire-dns-delivered", label: t("fd가 wire로 이동 · 이름 해석 뒤 연결 · send는 remote 처리", "The fd travels on the wire · name resolution connects · send proves remote processing") }]} />
           <ChoiceField label={t("same-link 10.0.0.42", "Same-link 10.0.0.42")} value={answers.localRoute} onValueChange={(value) => updateAnswer("localRoute", value)} options={[{ value: "", label: "—" }, { value: "direct-24-peer", label: "/24 direct · next hop 10.0.0.42 · peer MAC" }, { value: "default-gateway", label: "/0 via 10.0.0.1 · gateway MAC" }]} />
           <ChoiceField label={t("remote route · frame", "Remote route and frame")} value={answers.remoteRoute} onValueChange={(value) => updateAnswer("remoteRoute", value)} options={[{ value: "", label: "—" }, { value: "default-gateway-preserve-ip", label: "/0 via 10.0.0.1 · gateway MAC · IP dst 203.0.113.20" }, { value: "direct-server-rewrite-ip", label: "/24 direct · server MAC · IP dst 10.0.0.1" }]} />
           <ChoiceField label={t("MTU · MSS · sequence", "MTU, MSS, and sequence")} value={answers.segmentation} onValueChange={(value) => updateAnswer("segmentation", value)} options={[{ value: "", label: "—" }, { value: "mss-1460-syn-consumes-one", label: "MSS 1460 · payload 1460/1460/80 · seq 1001/2461/3921" }, { value: "mtu-1500-syn-free", label: "MSS 1486 · payload 1500/1500 · seq 1000/2460/3920" }]} />

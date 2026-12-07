@@ -105,7 +105,7 @@ export function ServiceDiscoveryConceptCheck({
         correct: t("DNS, health, affinity 경계를 정확히 분리했습니다", "DNS, health, and affinity boundaries are separated correctly"),
         incorrect: t("cache 수명과 backend eligibility를 다시 추적하세요", "Retrace cache lifetime and backend eligibility"),
         checkAnswers: t("service path 판단 확인", "Check service path decisions"),
-        completed: t("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", "Concept check complete — now confirm both activity states."),
+        completed: t("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", "Concept check complete — now make sure both activities are done."),
         retry: t("name resolution과 connection selection 중 하나가 아직 섞여 있습니다.", "Name resolution and connection selection are still mixed somewhere."),
         idle: t("다섯 답을 고른 뒤 service path를 확인하세요.", "Choose all five answers, then check the service path."),
       }}

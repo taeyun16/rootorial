@@ -148,7 +148,7 @@ export function NetworkNamespacesConceptCheck({
         correct: t("namespace 경계를 정확히 추적했습니다", "The namespace boundary is traced correctly"),
         incorrect: t("process, interface, socket의 소유 namespace를 다시 추적하세요", "Retrace the owning namespace of the process, interface, and socket"),
         checkAnswers: t("namespace 경계 판단 확인", "Check namespace-boundary decisions"),
-        completed: t("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", "Concept check complete — now confirm both activity states."),
+        completed: t("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", "Concept check complete — now make sure both activities are done."),
         retry: t("localhost 또는 network object 소유권이 아직 섞여 있습니다.", "Localhost or network-object ownership is still mixed."),
         idle: t("다섯 답을 고른 뒤 network view가 어떻게 나뉘는지 확인하세요.", "Choose all five answers, then check how the network views are separated."),
       }}

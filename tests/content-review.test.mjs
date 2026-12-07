@@ -409,3 +409,20 @@ test("Transformer English short strings avoid harness words", () => {
   }
   assert.deepEqual(failures, []);
 });
+
+test("Linux Systems and Infrastructure English short strings avoid harness words", () => {
+  const files = [...sources("src/components/linux"), ...sources("src/components/infrastructure")].filter((file) => !file.endsWith("RealLinuxTerminal.tsx"));
+  const forbidden = [
+    [/activity states|chapter gate|[Bb]oundary read correctly|[Ss]tate evidence read correctly/, "say what the learner should check, in plain words"],
+    [/fork is the boundary|recorded as learning evidence|recording the target transition|"Fd (?:is local|travels)/, "plain wording for steps and records"],
+  ];
+  const failures = [];
+  for (const file of files) {
+    const text = read(file);
+    for (const [pattern, why] of forbidden) {
+      const found = text.match(pattern);
+      if (found) failures.push(`${file}: "${found[0]}" (${why})`);
+    }
+  }
+  assert.deepEqual(failures, []);
+});
