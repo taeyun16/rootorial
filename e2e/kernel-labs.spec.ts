@@ -44,3 +44,17 @@ test("NAT lab: replies return only after the snat rule, and conntrack records bo
   const lab = await bootLab(page, "/admin/preview/curricula/infrastructure-design/chapters/egress-nat-and-conntrack", id);
   for (let index = 0; index < kernelLabs[id].steps.length; index += 1) await runStep(lab, id, index);
 });
+
+test("interfaces lab: admin state, carrier and loopback change independently", async ({ page }) => {
+  test.setTimeout(150_000);
+  const id = "interfaces-addresses-and-loopback";
+  const lab = await bootLab(page, "/admin/preview/curricula/linux-networking/chapters/interfaces-addresses-and-loopback", id);
+  for (let index = 0; index < kernelLabs[id].steps.length; index += 1) await runStep(lab, id, index);
+});
+
+test("firewall lab: default drop, one allowed flow with its replies, and the input hook", async ({ page }) => {
+  test.setTimeout(180_000);
+  const id = "network-policy-and-firewalls";
+  const lab = await bootLab(page, "/admin/preview/curricula/infrastructure-design/chapters/network-policy-and-firewalls", id);
+  for (let index = 0; index < kernelLabs[id].steps.length; index += 1) await runStep(lab, id, index);
+});

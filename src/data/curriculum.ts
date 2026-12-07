@@ -700,7 +700,7 @@ export const infrastructureChaptersKo: Chapter[] = [
     subtitle: "연결 가능성 위에 최소 허용 규칙 세우기",
     description:
       "namespace 경계마다 default-deny 정책을 세우고 stateful nftables chain의 hook, direction, rule order를 검증합니다.",
-    runtime: "TypeScript 정책 모델 · 선택 nftables",
+    runtime: "TypeScript 정책 모델 · 실제 커널 nftables 실습",
     estimatedMinutes: 75,
     developmentStatus: "complete",
     status: "available",
@@ -807,7 +807,7 @@ export const infrastructureChaptersEn: Chapter[] = [
     subtitle: "Add least-allow rules on top of reachability",
     description:
       "Establish default-deny policy at namespace boundaries and verify hook, direction, and rule order in stateful nftables chains.",
-    runtime: "TypeScript policy model · optional nftables",
+    runtime: "TypeScript policy model · real-kernel nftables lab",
     estimatedMinutes: 75,
     developmentStatus: "complete",
     status: "available",

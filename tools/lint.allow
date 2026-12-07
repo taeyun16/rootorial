@@ -6,7 +6,7 @@ lint/a11y/noNoninteractiveElementToInteractiveRole 1
 lint/a11y/noNoninteractiveTabindex 2
 lint/a11y/noStaticElementInteractions 1
 lint/a11y/noSvgWithoutTitle 3
-lint/a11y/useAriaPropsSupportedByRole 128
+lint/a11y/useAriaPropsSupportedByRole 126
 lint/a11y/useFocusableInteractive 33
 lint/a11y/useKeyWithClickEvents 1
 lint/a11y/useSemanticElements 195

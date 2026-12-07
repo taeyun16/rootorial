@@ -7,6 +7,8 @@ import {
 } from "../../data/curriculum";
 import { canCompleteInterfacesAddressesLoopbackChapter } from "../../features/linux-networking/interfaces-addresses-and-loopback";
 import { useLocale } from "../../features/localization/localization";
+import { kernelLabs } from "../../features/linux-runtime/kernel-labs";
+import { RealLinuxTerminal } from "../linux/RealLinuxTerminal";
 import { AuthControls } from "../AuthControls";
 import { ChapterToc } from "../ChapterToc";
 import { CitationSection } from "../CitationSection";
@@ -30,7 +32,7 @@ const tocItems = {
     { id: "address-prefix", label: "주소와 프리픽스" },
     { id: "required-figure", label: "필수 상태 변화 실습" },
     { id: "incidents", label: "경계별 장애 복구" },
-    { id: "real-linux", label: "실제 Linux 관찰" },
+    { id: "real-linux", label: "실제 커널 실습" },
     { id: "transfer", label: "subnet으로 전이" },
     { id: "check", label: "이해 확인" },
   ],
@@ -40,7 +42,7 @@ const tocItems = {
     { id: "address-prefix", label: "Addresses and prefixes" },
     { id: "required-figure", label: "Required state-change lab" },
     { id: "incidents", label: "Repair boundary failures" },
-    { id: "real-linux", label: "Observe real Linux" },
+    { id: "real-linux", label: "Real kernel lab" },
     { id: "transfer", label: "Transfer to subnets" },
     { id: "check", label: "Concept check" },
   ],
@@ -198,10 +200,10 @@ export function InterfacesAddressesLoopbackChapter({
           </section>
 
           <section className="article-section" id="real-linux">
-            <div className="margin-label">06 — OPTIONAL REAL LINUX OBSERVATION</div>
-            <h2>{t("실제 Linux에서도 같은 상태를 확인해 보세요", "Check the same states on a real Linux system")}</h2>
-            <p>{t("로컬 Linux나 VM이 있다면 다음 조회 명령으로 인터페이스 이름, 링크 상태, 주소와 로컬 경로를 따로 확인할 수 있습니다. 인터페이스 이름과 출력은 배포판·VM·네트워크 네임스페이스에 따라 달라집니다. 이 선택 실습은 챕터 완료에 필요하지 않으며 root 권한이나 외부 네트워크도 요구하지 않습니다.", "If a local Linux machine or VM is available, these read-only commands inspect interface names, link state, addresses, and the local route separately. Interface names and output vary by distribution, VM, and network namespace. This optional lab is not required for completion and needs neither root nor external network access.")}</p>
-            <pre className="network-view-observation-command" aria-label={t("선택 Linux 네트워크 관찰 명령", "Optional Linux network observation commands")}><code>{`ip -br link\nip -details link show dev eth0\ncat /sys/class/net/eth0/operstate\nip -br -4 address\nip route get 127.0.0.1\ngetent ahostsv4 localhost`}</code></pre>
+            <div className="margin-label">06 — OPTIONAL REAL KERNEL LAB</div>
+            <h2>{t("실제 커널에서도 같은 상태를 하나씩 바꿔 보세요", "Change the same states one at a time on a real kernel")}</h2>
+            <p>{t("아래 실습은 이 브라우저에서 실제 Linux 커널을 부팅하고, 위 모델과 같은 주소의 eth0을 케이블 건너편 장비와 이어 둡니다. 관리 상태, 연결 신호, 주소, loopback을 하나씩 바꾸고 출력이 어떻게 달라지는지 보세요. 챕터 완료 조건에는 들어가지 않습니다.", "The lab below boots a real Linux kernel in this browser and cables an eth0 with the model's address to a device at the other end. Change the admin state, the carrier, the address, and loopback one at a time and watch how the output changes. It is not required for chapter completion.")}</p>
+            <div className="linux-kernel-section network-kernel-lab"><RealLinuxTerminal locale={locale} lab={kernelLabs["interfaces-addresses-and-loopback"]} fallbackHref="#incidents" /></div>
           </section>
 
           <section className="article-section" id="transfer">

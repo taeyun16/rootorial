@@ -17,6 +17,8 @@ test("the pinned image names its release by its own checksum", () => {
 
 test("every lab is shown in the chapter it was written for", async () => {
   const chapters = {
+    "interfaces-addresses-and-loopback": "src/components/linux-networking/InterfacesAddressesLoopbackChapter.tsx",
+    "network-policy-and-firewalls": "src/components/infrastructure/NetworkPolicyChapter.tsx",
     "subnets-neighbors-and-gateways": "src/components/linux-networking/SubnetsNeighborsGatewaysChapter.tsx",
     "routes-and-packet-paths": "src/components/linux-networking/AdvancedLinuxNetworkingChapter.tsx",
     "sockets-ports-and-tcp": "src/components/linux-networking/AdvancedLinuxNetworkingChapter.tsx",
