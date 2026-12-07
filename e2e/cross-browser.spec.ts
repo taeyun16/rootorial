@@ -12,12 +12,17 @@ const chapters = [
   "linux-networking/chapters/routes-and-packet-paths",
   "infrastructure-design/chapters/egress-nat-and-conntrack",
   "infrastructure-design/chapters/network-policy-and-firewalls",
+  "infrastructure-design/chapters/service-discovery-and-load-balancing",
 ] as const;
 
 for (const chapter of chapters) {
   test(`${chapter} renders without errors or sideways scrolling`, async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
+    // The preview runs React's development build, which reports list children without keys.
+    page.on("console", (message) => {
+      if (message.type() === "error" && message.text().includes('unique "key"')) errors.push(message.text().split("\n")[0]);
+    });
     await page.goto(`/admin/preview/curricula/${chapter}?lang=en`);
     await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true", { timeout: 60_000 });
     await expect(page.locator("h1").first()).toBeVisible();
