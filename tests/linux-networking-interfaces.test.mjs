@@ -83,7 +83,7 @@ test("builds six cumulative figure phases from observable network state", () => 
   assert.equal(counterfactual.localhostTrace.leavesHost, false);
   assert.equal(
     counterfactual.commands["getent-localhost-v4"].lines[0],
-    `${NETWORK_VIEW_LOOPBACK_ADDRESS}  STREAM localhost`,
+    `${NETWORK_VIEW_LOOPBACK_ADDRESS}       STREAM localhost`,
   );
 });
 

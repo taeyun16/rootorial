@@ -23,12 +23,12 @@ export function NetworkObservabilityCapacityConceptCheck({
       id: "observation-scope",
       index: "01",
       prompt: t(
-        "host의 `ss -lnt`에 :8080이 없지만 app namespace에는 listener가 있을 수 있습니다. 어떤 관측이 그 존재를 판정할까요?",
-        "Host `ss -lnt` has no :8080, but the app namespace may still contain the listener. Which observation can judge its presence?",
+        "host의 ss -lnt에 :8080이 없지만 app namespace에는 listener가 있을 수 있습니다. 어떤 관측이 그 존재를 판정할까요?",
+        "Host ss -lnt has no :8080, but the app namespace may still contain the listener. Which observation can judge its presence?",
       ),
       options: [
         { value: "host-output-is-global", label: t("host 출력은 모든 namespace의 socket을 합칩니다", "Host output combines sockets from every namespace") },
-        { value: "probe-in-owning-namespace", label: t("app namespace 안에서 `ss`를 실행합니다", "Run `ss` inside the app namespace") },
+        { value: "probe-in-owning-namespace", label: t("app namespace 안에서 ss를 실행합니다", "Run ss inside the app namespace") },
         { value: "tool-name-defines-scope", label: t("도구 이름이 같으면 실행 위치는 중요하지 않습니다", "The execution location does not matter when the tool name is the same") },
       ],
       correctAnswer: infrastructureNetworkObservabilityQuestions["observation-scope"].correctAnswer,

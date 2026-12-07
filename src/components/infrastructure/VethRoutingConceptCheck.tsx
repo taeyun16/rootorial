@@ -69,7 +69,7 @@ export function VethRoutingConceptCheck({
       id: "gateway-reachability",
       index: "03",
       prompt: t(
-        "client가 10.30.0.0/24를 `via 10.99.0.1`로 보내려 하지만 eth0은 10.20.0.2/24입니다. 최초 실패 조건은?",
+        "client가 10.30.0.0/24를 via 10.99.0.1로 보내려 하지만 eth0은 10.20.0.2/24입니다. 최초 실패 조건은?",
         "The client routes 10.30.0.0/24 via 10.99.0.1, while eth0 is 10.20.0.2/24. What fails first?",
       ),
       options: [

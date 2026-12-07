@@ -38,7 +38,7 @@ export function ServiceDiscoveryConceptCheck({
     {
       id: "dns-health-boundary",
       index: "02",
-      prompt: t("`api.internal`이 주소를 반환했습니다. 이 증거만으로 알 수 없는 것은?", "`api.internal` returned an address. What does that evidence not establish?"),
+      prompt: t("api.internal이 주소를 반환했습니다. 이 증거만으로 알 수 없는 것은?", "api.internal returned an address. What does that evidence not establish?"),
       options: [
         { value: "dns-answer-is-address-not-readiness", label: t("backend가 request를 받을 준비가 됐는지", "whether a backend is ready to receive requests") },
         { value: "dns-ttl-is-health-probe", label: t("query한 이름과 answer 주소", "the queried name and answer address") },

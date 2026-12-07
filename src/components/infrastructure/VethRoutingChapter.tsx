@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { withInlineCode } from "../InlineCode";
 import { useState } from "react";
 import {
   INFRASTRUCTURE_CURRICULUM_SLUG,
@@ -121,10 +122,10 @@ export function VethRoutingChapter({ learnerCount = 0 }: { learnerCount?: number
           <section className="article-section" id="veth-pair">
             <div className="margin-label">01 — TWO ENDPOINTS, TWO OWNERS</div>
             <h2>{t("veth는 한 interface를 복제하지 않고 두 interface object를 연결합니다", "veth connects two interface objects; it does not copy one interface")}</h2>
-            <p>{t(
+            <p>{withInlineCode(t(
               "`ip link add ... type veth peer ...`는 항상 endpoint 두 개를 만듭니다. 각 endpoint는 한 번에 정확히 하나의 network namespace에 속하고, 한쪽으로 들어간 Ethernet frame은 peer에서 나옵니다. 따라서 이름, owner namespace와 admin UP 상태를 endpoint마다 따로 추적해야 합니다.",
               "`ip link add ... type veth peer ...` always creates two endpoints. Each endpoint belongs to exactly one network namespace at a time, and an Ethernet frame entering one endpoint emerges from its peer. Track the name, owner namespace, and administrative UP state of each endpoint separately.",
-            )}</p>
+            ))}</p>
             <div className="veth-contract-grid">
               <article><span>client netns</span><strong>eth0</strong><p>10.20.0.2/24 · endpoint A</p></article>
               <div aria-hidden="true">⇄</div>

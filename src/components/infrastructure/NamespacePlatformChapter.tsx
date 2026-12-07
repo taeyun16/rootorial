@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { withInlineCode } from "../InlineCode";
 import { useState } from "react";
 import "./NamespacePlatformChapter.css";
 import {
@@ -24,7 +25,7 @@ import { BreakableTitle } from "../BreakableTitle";
 const tocItems = {
   ko: [
     { id: "requirements", label: "요구사항을 executable 규칙으로" },
-    { id: "evidence", label: "versioned evidence record" },
+    { id: "evidence", label: "주장마다 관찰 하나" },
     { id: "boundaries", label: "client·edge·app·data 경계" },
     { id: "paths", label: "ingress·service·egress path" },
     { id: "failure-capacity", label: "zone 장애·900 rps" },
@@ -36,7 +37,7 @@ const tocItems = {
   ],
   en: [
     { id: "requirements", label: "Requirements as runnable checks" },
-    { id: "evidence", label: "Versioned evidence records" },
+    { id: "evidence", label: "One claim, one observation" },
     { id: "boundaries", label: "Client, edge, app, and data boundaries" },
     { id: "paths", label: "Ingress, service, and egress paths" },
     { id: "failure-capacity", label: "Zone failure and 900 rps" },
@@ -130,29 +131,42 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
           </section>
 
           <section className="article-section" id="evidence">
-            <div className="margin-label">02 — VERSIONED EVIDENCE RECORDS</div>
-            <h2>{t("기록의 `passed`를 신뢰하지 않고 현재 검사기를 다시 실행합니다", "Do not trust a stored `passed`; re-run the current checker")}</h2>
+            <div className="margin-label">02 — ONE CLAIM, ONE OBSERVATION</div>
+            <h2>{t("플랫폼은 주장 하나씩 확인하고, 바꿀 때마다 다시 확인합니다", "A platform is verified claim by claim, and again after every change")}</h2>
             <p>{t(
-              "각 기록은 chapter id, schema version, adapter revision, 기준 예시 목록, assertion 수와 deterministic fingerprint를 담습니다. capstone은 일곱 chapter가 정확히 한 번씩 있는지 확인하고, 현재 adapter revision의 기준 검사기를 재실행해 fingerprint를 비교합니다. 누락, 중복, stale, tampered와 검사기 regression은 서로 다른 실패입니다. 여기서 FNV-1a fingerprint는 결정적 실습의 drift와 우발 변경을 찾기 위한 비암호학적 checksum이며, 적대적 변경에 대한 서명·출처 인증·보안 경계가 아닙니다.",
-              "Each record carries a chapter id, schema version, adapter revision, reference example list, assertion count, and deterministic fingerprint. The capstone requires exactly one record from each of seven chapters, re-runs every reference checker at the current adapter revision, and compares fingerprints. Missing, duplicate, stale, tampered, and evaluator-regression states are distinct failures. Here the FNV-1a fingerprint is a non-cryptographic checksum for deterministic drift and accidental-change detection, not a signature, origin authentication, or security boundary against an active adversary.",
+              "\"app은 private이다\" 같은 문장은 확인한 그 설정에 대해, 확인한 그 시점에만 참입니다. 지난주의 통과 결과는 오늘의 rule, route, listener에 대해 아무것도 말해 주지 않습니다. 그래서 아래 실습은 저장된 passed를 받아들이지 않고 1–7장의 확인을 지금 모델에 다시 실행하는 것으로 시작합니다. 배포한 뒤 어제의 dashboard를 읽지 않고 health probe를 다시 돌리는 것과 같은 습관입니다.",
+              "A statement such as \"the app is private\" is true only for the configuration that was checked, at the time it was checked. Last week's pass says nothing about today's rules, routes, or listeners. That is why the studio below begins by running the checks of chapters 1–7 again against the current models instead of accepting a stored passed. It is the same habit as running a health probe again after a deploy rather than reading yesterday's dashboard.",
             )}</p>
-            <pre className="namespace-platform-contract-code" aria-label={t("evidence 기록 예시", "Evidence record example")}>{[
-              "schemaVersion: 1",
-              "chapterId: egress-nat-and-conntrack",
-              "adapterRevision: egress-nat-and-conntrack/v1",
-              "fixtures: snat-working, masquerade-working",
-              "verdict: passed",
-              "fingerprint: fnv1a32:…",
+            <p>{t(
+              "이 플랫폼의 요구사항은 각각 한 곳에서 실행하는 관찰 하나와 짝을 이룹니다. 아래 목록은 주장, 명령, 그 명령을 실행해야 하는 namespace 순서로 읽습니다.",
+              "Each requirement of this platform is paired with one observation made from one place. Read the list below as claim, command, and the namespace the command must run in.",
+            )}</p>
+            <pre className="namespace-platform-contract-code" aria-label={t("주장과 관찰의 짝", "Claims and their observations")}>{[
+              "isolation     ss -lnt '( sport = :8080 )'        app      ch 1",
+              "path          ip route get 10.30.0.10            edge     ch 2",
+              "egress state  conntrack -L                       edge     ch 3",
+              "policy        nft list ruleset                   edge     ch 4",
+              "discovery     getent ahostsv4 app.internal       edge     ch 5",
+              "zone failure  remove zone A, repeat the request  client   ch 6",
+              "capacity      ip -s link; ss -s (one window)     edge/app ch 7",
             ].join("\n")}</pre>
+            <p>{t(
+              "관찰 하나는 자기 주장만 증명합니다. capacity 계산이 통과했다고 data가 private이라는 뜻은 아니고, firewall이 올바르다고 route가 생기지는 않습니다. 그래서 capstone은 일곱 가지를 모두 요구하고, 그다음에 조립한 플랫폼에서 네 가지 scenario를 따로 실행합니다.",
+              "An observation proves only its own claim. A capacity calculation that passes does not show that data is private, and a correct firewall does not create a route. The capstone therefore asks for all seven, and then runs four scenarios on the assembled platform.",
+            )}</p>
+            <p>{t(
+              "실습은 다시 실행한 결과 옆에 fingerprint를 보여 줍니다. 이 FNV-1a fingerprint는 우발적인 변경을 알아채기 위한 비암호학적 checksum입니다. 서명도, 출처 인증도, 보안 경계도 아닙니다.",
+              "The studio shows a fingerprint beside each result it ran again. This FNV-1a fingerprint is a non-cryptographic checksum for noticing accidental change. It is not a signature, origin authentication, or security boundary.",
+            )}</p>
           </section>
 
           <section className="article-section" id="boundaries">
             <div className="margin-label">03 — FOUR NETWORK VIEWS</div>
             <h2>{t("namespace를 box가 아니라 ownership과 exposure의 경계로 읽습니다", "Read namespaces as ownership and exposure boundaries, not merely boxes")}</h2>
-            <p>{t(
+            <p>{withInlineCode(t(
               "client는 platform 밖의 요청자입니다. edge만 public address와 TCP 443 listener를 소유합니다. app의 8080과 data의 5432는 private route와 exact allow rule 안에 남습니다. `0.0.0.0` listener도 자신의 namespace 주소 전체에 bind할 뿐 다른 namespace의 public exposure를 만들지 않습니다.",
               "Client is the requester outside the platform. Only edge owns a public address and TCP 443 listener. App 8080 and data 5432 remain inside private routes and exact allow rules. Even a `0.0.0.0` listener binds all addresses in its own namespace; it does not create public exposure in another namespace.",
-            )}</p>
+            ))}</p>
             <div className="network-invariant-table" role="table" aria-label={t("namespace별 ownership과 listener", "Ownership and listeners by namespace") }>
               <div role="row"><strong role="cell">edge</strong><span role="cell">public tcp/443 · routing · firewall · NAT/conntrack</span></div>
               <div role="row"><strong role="cell">app</strong><span role="cell">private tcp/8080 · external update client</span></div>
@@ -177,10 +191,10 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
           <section className="article-section" id="failure-capacity">
             <div className="margin-label">05 — FAILURE AND CAPACITY ARE FIRST-CLASS SCENARIOS</div>
             <h2>{t("정상 요청 성공 뒤에 zone 상관관계와 포화를 숨기지 않습니다", "Do not hide zone correlation and saturation behind happy-path success")}</h2>
-            <p>{t(
+            <p>{withInlineCode(t(
               "zone A failure scenario는 zone A의 모든 node를 동시에 제거하고 zone B에 edge, app과 data standby가 모두 있는지 확인합니다. peak-load scenario는 Chapter 7의 `calculateCapacity`를 직접 호출합니다. 900 rps, 12 KB/transaction, 200 ms connection에서 결과는 bandwidth 54%, burst queue 62.5%, app connections 60%이며 세 값 모두 70% 이하입니다.",
               "The Zone A failure scenario removes every Zone A node at once and checks for edge, app, and data standby capacity in Zone B. The peak-load scenario directly calls Chapter 7's `calculateCapacity`. At 900 rps, 12 KB per transaction, and 200-ms connections, utilization is 54% bandwidth, 62.5% burst queue, and 60% app connections—all at or below 70%.",
-            )}</p>
+            ))}</p>
           </section>
 
           <section className="article-section" id="namespace-platform-lab">

@@ -46,7 +46,7 @@ const copy = {
       "loopback-address-missing": {
         title: "사건 4 · localhost delivery 실패",
         symptom: "이름은 127.0.0.1로 해석되지만 lo에 주소가 없습니다.",
-        evidence: "$ getent ahostsv4 localhost\n127.0.0.1       STREAM localhost\n$ ip -br address show lo\nlo               UNKNOWN        \n# no 127.0.0.1/8 on lo",
+        evidence: "$ getent ahostsv4 localhost\n127.0.0.1       STREAM localhost\n127.0.0.1       DGRAM  \n127.0.0.1       RAW    \n$ ip -br address show lo\nlo               UNKNOWN        \n# no 127.0.0.1/8 on lo",
         correct: "이름 연결은 이미 정상입니다. lo에 host 범위 주소 127.0.0.1/8만 복구했습니다.",
         incorrect: "localhost 이름 해석과 lo 주소 할당은 별도입니다. 관찰 결과에서 비어 있는 항목을 복구하세요.",
       },
@@ -94,7 +94,7 @@ const copy = {
       "loopback-address-missing": {
         title: "Incident 4 · localhost delivery fails",
         symptom: "The name resolves to 127.0.0.1, but lo has no address.",
-        evidence: "$ getent ahostsv4 localhost\n127.0.0.1       STREAM localhost\n$ ip -br address show lo\nlo               UNKNOWN        \n# no 127.0.0.1/8 on lo",
+        evidence: "$ getent ahostsv4 localhost\n127.0.0.1       STREAM localhost\n127.0.0.1       DGRAM  \n127.0.0.1       RAW    \n$ ip -br address show lo\nlo               UNKNOWN        \n# no 127.0.0.1/8 on lo",
         correct: "The name mapping was healthy. Only the host-scope 127.0.0.1/8 assignment on lo was restored.",
         incorrect: "localhost resolution and the lo address assignment are separate. Repair the empty axis shown by the evidence.",
       },

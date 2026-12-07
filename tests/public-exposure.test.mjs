@@ -232,3 +232,17 @@ test("lessons explain in lesson words, not in the words of their test harness", 
   }
   assert.deepEqual(failures, []);
 });
+
+test("prose does not show Markdown backticks as literal characters", async () => {
+  // Review finding: infrastructure prose showed `accept`, `0.0.0.0`, `passed` with the backtick characters,
+  // because the strings were written as Markdown but rendered as plain text.
+  const failures = [];
+  for (const entry of pages) {
+    const markup = visibleMarkup((await page(entry)).html)
+      .replace(/<(pre|code|textarea)\b[\s\S]*?<\/\1>/g, " ")
+      .replace(/<[^>]+>/g, " ");
+    const found = markup.match(/`[^`\n]{1,60}`/);
+    if (found) failures.push(`${entry.path}: ${found[0]}`);
+  }
+  assert.deepEqual(failures, []);
+});

@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { withInlineCode } from "../InlineCode";
 import { useState } from "react";
 import "./network-policy.css";
 import {
@@ -122,10 +123,10 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
           <section className="article-section" id="reachability-first">
             <div className="margin-label">01 — REACHABILITY BEFORE AUTHORIZATION</div>
             <h2>{t("firewall은 연결 가능한 path를 제한하지만 route를 만들지는 않습니다", "A firewall constrains a reachable path; it does not create one")}</h2>
-            <p>{t(
+            <p>{withInlineCode(t(
               "route lookup, on-link gateway, IP forwarding, NAT binding과 return path 중 하나라도 실패하면 `accept` rule을 추가해도 packet은 도착하지 않습니다. 이 장의 가상 환경은 Chapter 3까지 검증된 topology를 고정하고 filter policy만 바꿉니다. 따라서 drop counter가 0일 때는 먼저 packet이 해당 hook까지 도달했는지 확인해야 합니다.",
               "If route lookup, an on-link gateway, IP forwarding, the NAT binding, or the return path fails, adding an `accept` rule cannot deliver the packet. This chapter's virtual environment fixes the topology proven through Chapter 3 and changes only filter policy. When a drop counter stays at zero, first ask whether the packet reached that hook at all.",
-            )}</p>
+            ))}</p>
             <div className="network-policy-preflight" role="list" aria-label={t("policy 이전 reachability preflight", "Reachability preflight before policy")}>
               <span role="listitem">✓ route · gateway</span>
               <span role="listitem">✓ ip_forward</span>
@@ -137,10 +138,10 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
           <section className="article-section" id="hooks">
             <div className="margin-label">02 — FINAL DESTINATION SELECTS THE HOOK</div>
             <h2>{t("interface에 들어왔다는 사실만으로 INPUT packet이 되지는 않습니다", "Arriving on an interface does not by itself make a packet INPUT traffic")}</h2>
-            <p>{t(
+            <p>{withInlineCode(t(
               "routing decision 뒤 destination이 router 자신의 local address이면 INPUT, 다른 namespace나 host로 전달되면 FORWARD입니다. router process가 만든 packet은 OUTPUT을 통과합니다. chain 이름은 임의 문자열일 수 있으므로 실제 의미는 이름이 아니라 base chain의 `hook` 선언에서 읽어야 합니다.",
               "After routing, traffic destined for the router's own local address uses INPUT; traffic forwarded to another namespace or host uses FORWARD. Packets created by a router process use OUTPUT. Chain names are arbitrary strings, so read behavior from the base chain's `hook` declaration rather than its name.",
-            )}</p>
+            ))}</p>
             <div className="network-policy-hook-grid">
               <article><span>INPUT</span><strong>admin → router:22</strong><p>{t("router-local listener가 소비", "consumed by a router-local listener")}</p></article>
               <article><span>FORWARD</span><strong>client → app:8080</strong><p>{t("router를 지나 다른 endpoint로", "transits the router to another endpoint")}</p></article>
@@ -151,10 +152,10 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
           <section className="article-section" id="default-deny">
             <div className="margin-label">03 — EXPLICIT ALLOW · FAIL-CLOSED DEFAULT</div>
             <h2>{t("default-deny는 known bad 목록이 아니라 unmatched traffic의 규칙입니다", "Default deny is a rule for unmatched traffic, not a known-bad list")}</h2>
-            <p>{t(
+            <p>{withInlineCode(t(
               "필요한 flow를 source, destination, protocol, port와 connection state로 좁혀 allow한 뒤 base chain policy를 drop으로 둡니다. `tcp dport 22 drop`처럼 현재 아는 port만 막고 policy accept를 남기면 새로운 UDP service와 untracked packet이 계속 통과합니다. 표본 probe 통과와 fail-closed invariant를 둘 다 검사해야 합니다.",
               "Narrow required flows by source, destination, protocol, port, and connection state, then set the base-chain policy to drop. Denying only a known port such as `tcp dport 22 drop` while leaving policy accept still permits new UDP services and untracked packets. Validate both sampled probes and the fail-closed invariant.",
-            )}</p>
+            ))}</p>
             <pre className="network-observation-command" aria-label={t("최소 허용 FORWARD chain 예시", "Least-allow FORWARD chain example")}>{`chain forward {
   type filter hook forward priority filter; policy drop;
   ct state established accept

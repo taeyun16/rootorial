@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { withInlineCode } from "../InlineCode";
 import { useState } from "react";
 import "./NetworkObservabilityCapacityChapter.css";
 import {
@@ -122,20 +123,20 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
           <section className="article-section" id="coordinate">
             <div className="margin-label">01 — PACKET PATH AS COORDINATES</div>
             <h2>{t("증거는 명령 이름이 아니라 packet이 지나간 경계에 놓습니다", "Place evidence at packet boundaries, not under tool names")}</h2>
-            <p>{t(
+            <p>{withInlineCode(t(
               "client의 route lookup, edge egress의 queue와 capture, app의 socket table은 서로 다른 질문에 답합니다. 네 출력이 같은 request를 말하려면 flow key, observation window와 실행 network view가 함께 기록돼야 합니다. `curl failed` 같은 증상 하나를 곧바로 app failure로 바꾸지 않습니다.",
               "A client route lookup, an edge-egress queue and capture, and an app socket table answer different questions. To describe the same request, all outputs need a flow key, observation window, and execution network view. A symptom such as `curl failed` is not automatically an application failure.",
-            )}</p>
+            ))}</p>
             <div className="network-observability-coordinate-strip"><span>client · route</span><span>edge · counter / capture</span><span>app · sockets</span><span>data · dependency</span></div>
           </section>
 
           <section className="article-section" id="scope">
             <div className="margin-label">02 — NAMESPACE-SCOPED IP · SS</div>
             <h2>{t("host output은 다른 namespace의 object 부재를 증명하지 않습니다", "Host output does not establish absence of objects in another namespace")}</h2>
-            <p>{t(
+            <p>{withInlineCode(t(
               "`ip route`, `ip -s link`와 `ss`는 실행한 process의 current network namespace view를 읽습니다. host의 `ss -lnt`가 비어 있어도 app namespace의 listener는 정상일 수 있습니다. 모든 기록에 `observer=app`처럼 observation scope를 명시해야 재현 가능한 증거가 됩니다.",
               "`ip route`, `ip -s link`, and `ss` read the current network-namespace view of the executing process. An empty host `ss -lnt` can coexist with a healthy app listener. Every record needs an observation scope such as `observer=app` to become reproducible evidence.",
-            )}</p>
+            ))}</p>
             <div className="network-invariant-table" role="table" aria-label={t("관측 명령과 직접 claim", "Observation commands and direct claims")}>
               <div role="row"><strong role="cell">ip route get</strong><span role="cell">egress · next hop · source address</span></div>
               <div role="row"><strong role="cell">ss -lnt</strong><span role="cell">{t("현재 namespace의 listener·queue", "listeners and queues in the current namespace")}</span></div>
@@ -218,10 +219,10 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
             <h2>{t("다음 장은 이전 lab을 반복하지 않고 versioned evidence 기록을 소비합니다", "The next chapter consumes versioned evidence records instead of repeating prior labs")}</h2>
             <div className="network-transfer-task">
               <strong>{t("전이 과제", "TRANSFER TASK")}</strong>
-              <p>{t(
+              <p>{withInlineCode(t(
                 "이번 장의 기록에 `chapter=7`, `flow=request-17`, `window=12:00–12:01`, 세 utilization과 `verdict=passed`를 기록한다고 가정하세요. 이 기록은 capacity와 observation coverage를 입증하지만 namespace isolation, NAT 또는 policy를 대신 입증하지는 않습니다. capstone에서 각 claim이 어느 장의 evidence를 필요로 하는지 구분하세요.",
                 "Assume this chapter's record stores `chapter=7`, `flow=request-17`, `window=12:00–12:01`, all three utilizations, and `verdict=passed`. It establishes capacity and observation coverage, but it does not independently establish namespace isolation, NAT, or policy. In the capstone, keep each claim attached to evidence from the chapter that proves it.",
-              )}</p>
+              ))}</p>
             </div>
           </section>
 

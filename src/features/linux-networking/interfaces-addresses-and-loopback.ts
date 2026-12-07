@@ -415,7 +415,7 @@ export function projectNetworkViewCommand(
       id,
       "getent ahostsv4 localhost",
       localhost.resolved
-        ? [`${localhost.address}  STREAM localhost`]
+        ? [`${localhost.address}       STREAM localhost`, `${localhost.address}       DGRAM  `, `${localhost.address}       RAW    `]
         : [],
       [
         fact("localhost.resolved", localhost.resolved),

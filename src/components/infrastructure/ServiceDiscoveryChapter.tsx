@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { withInlineCode } from "../InlineCode";
 import { useState } from "react";
 import {
   INFRASTRUCTURE_CURRICULUM_SLUG,
@@ -102,20 +103,20 @@ export function ServiceDiscoveryChapter({ learnerCount = 0 }: { learnerCount?: n
           <section className="article-section" id="stable-name">
             <div className="margin-label">01 — THREE DIFFERENT IDENTITIES</div>
             <h2>{t("service name, entry point와 backend 주소는 같은 값이 아닙니다", "A service name, entry point, and backend address are not the same value")}</h2>
-            <p>{t(
+            <p>{withInlineCode(t(
               "client는 `api.internal`이라는 name을 알고, resolver는 그 name을 stable VIP 10.40.0.20으로 해석합니다. L4 load balancer는 VIP로 들어온 새 connection을 app-a·app-b·app-c 중 eligible endpoint 하나로 보냅니다. 이 세 identity를 합치면 DNS answer가 있다는 이유만으로 backend health까지 통과했다고 오판하게 됩니다.",
               "The client knows the name `api.internal`; the resolver maps that name to the stable VIP 10.40.0.20. A Layer 4 load balancer sends each new VIP connection to one eligible endpoint among app-a, app-b, and app-c. Collapsing these three identities incorrectly turns a DNS answer into proof of backend health.",
-            )}</p>
+            ))}</p>
             <div className="service-contract-grid"><article><span>DISCOVERY</span><strong>api.internal</strong><p>{t("resolver가 cache할 name→address record", "A name-to-address record cached by the resolver")}</p></article><article><span>ENTRY</span><strong>10.40.0.20:8080</strong><p>{t("client connection이 향하는 stable VIP listener", "The stable VIP listener reached by client connections")}</p></article><article><span>DELIVERY</span><strong>app-a / b / c</strong><p>{t("health state로 후보가 바뀌는 backend pool", "A backend pool whose candidates change with health state")}</p></article></div>
           </section>
 
           <section className="article-section" id="ttl">
             <div className="margin-label">02 — DNS TTL IS A CACHE RULE</div>
             <h2>{t("authority 변경은 fresh resolver cache를 원격으로 지우지 않습니다", "An authority change does not remotely erase a fresh resolver cache")}</h2>
-            <p>{t(
+            <p>{withInlineCode(t(
               "cached_at=100, TTL=60이면 record는 `now < 160` 동안 fresh입니다. 따라서 t=159에는 기존 10.40.0.10을 쓰고 t=160부터 authority의 10.40.0.20을 다시 얻습니다. 이 결정적 실습은 authority가 응답하고 resolver의 serve-stale 정책이 꺼진 정상 refresh 경계를 모델링합니다. refresh 실패 때 만료 데이터를 제한적으로 다시 쓰는 RFC 8767 정책은 별도 운영 예외입니다. migration은 이 최대 cache lifetime을 고려해 기존 VIP를 적어도 t=160까지 유지해야 합니다. TTL을 짧게 하는 것과 health check는 서로 대체할 수 없습니다.",
               "With cached_at=100 and TTL=60, the record is fresh while `now < 160`. The resolver therefore uses the old 10.40.0.10 at t=159 and refreshes to the authority's 10.40.0.20 at t=160. This deterministic lab models a normal refresh with a reachable authority and serve-stale disabled; RFC 8767 permits limited reuse of expired data as a separate refresh-failure policy. A migration must keep the old VIP through that maximum cache lifetime. A short TTL and a health check do not replace each other.",
-            )}</p>
+            ))}</p>
             <div className="service-invariant-table" role="table" aria-label={t("DNS TTL invariant", "DNS TTL invariants")}><div role="row"><strong role="cell">FRESH</strong><span role="cell">now &lt; cached_at + TTL</span></div><div role="row"><strong role="cell">EXPIRED</strong><span role="cell">now ≥ cached_at + TTL → authority refresh</span></div><div role="row"><strong role="cell">MODEL</strong><span role="cell">{t("authority 응답 · serve-stale 끔", "authority reachable · serve-stale off")}</span></div><div role="row"><strong role="cell">ROLLOUT</strong><span role="cell">old VIP lifetime ≥ maximum valid cache lifetime</span></div></div>
           </section>
 
@@ -131,10 +132,10 @@ export function ServiceDiscoveryChapter({ learnerCount = 0 }: { learnerCount?: n
           <section className="article-section" id="health">
             <div className="margin-label">04 — REGISTRATION IS NOT READINESS</div>
             <h2>{t("pool에 존재하는 backend와 신규 flow를 받을 backend를 분리합니다", "Separate backends present in the pool from backends eligible for new flows")}</h2>
-            <p>{t(
+            <p>{withInlineCode(t(
               "registered는 control plane이 endpoint를 알고 있다는 뜻입니다. health probe는 실제 backend namespace의 service port에서 readiness를 관찰해야 하며, draining은 기존 connection을 마치되 새 connection을 받지 않는 상태입니다. 이 챕터의 candidate invariant는 `registered && healthy && !draining`입니다.",
               "Registered means the control plane knows the endpoint. A health probe must observe readiness at the real service port in the backend namespace. Draining allows existing connections to finish while rejecting new ones. This chapter's candidate invariant is `registered && healthy && !draining`.",
-            )}</p>
+            ))}</p>
             <div className="service-health-grid"><article><span>REGISTERED</span><strong>discovered</strong><p>{t("pool membership 사실", "Pool-membership fact")}</p></article><article><span>HEALTHY</span><strong>probe passed</strong><p>{t("현재 service readiness 증거", "Current service-readiness evidence")}</p></article><article><span>DRAINING</span><strong>no new flow</strong><p>{t("기존 flow만 종료", "Only existing flows finish")}</p></article></div>
           </section>
 

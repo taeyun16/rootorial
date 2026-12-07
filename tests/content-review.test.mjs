@@ -15,7 +15,7 @@ import {
   projectNetworkViewCommand,
 } from "../src/features/linux-networking/interfaces-addresses-and-loopback.ts";
 import { subnetPhaseIds, subnetPhaseSnapshot } from "../src/features/linux-networking/subnets-neighbors-and-gateways.ts";
-import { namespacePlatformPresets } from "../src/features/infrastructure/namespace-platform.ts";
+import { evaluateNamespacePlatformScenario, namespacePlatformPresets } from "../src/features/infrastructure/namespace-platform.ts";
 
 const root = new URL("../", import.meta.url).pathname;
 const read = (path) => readFileSync(join(root, path), "utf8");
@@ -73,9 +73,12 @@ test("lines that a command does not print are marked as notes", () => {
   // "ICMP time exceeded" shown as if ip, getent and traceroute had printed them.
   const realOutput = [
     /^inet \d/, /^[\d.]+ (via|dev) /, /^[\d.]+ dev \S+ lladdr /, /^RTNETLINK answers: /, /^(default|[\d./]+) via /,
-    /^[0-9a-f:]{17} > [0-9a-f:]{17}, ethertype IPv4/, /^ {4}\(ttl \d+, proto TCP\) /, /^ ?\d+ {2}[\d.]+ {2}[\d.]+ ms$/,
+    // Shapes captured with tcpdump -env / -nn and traceroute -n between namespaces.
+    /^[0-9a-f:]{17} > [0-9a-f:]{17}, ethertype IPv4 \(0x0800\), length \d+: \(tos 0x0, ttl \d+, .*proto TCP \(6\), length \d+\)$/,
+    /^ {4}[\d.]+\.\d+ > [\d.]+\.\d+: Flags \[\S+\], /, /^IP [\d.]+\.\d+ > [\d.]+\.\d+: Flags \[\S+\], /,
+    /^traceroute to [\d.]+ \([\d.]+\), \d+ hops max, 60 byte packets$/, /^ ?\d+ {2}[\d.]+( {2}[\d.]+ ms){3}$/, /^[\d.]+ +(DGRAM|RAW) +$/,
     /^LISTEN \d+ \d+ \S+ \S+ users:/, /^(SYN|SYN-ACK) /, /^listener fd|^accepted fd|^seq \d|^server receive queue/,
-    /^[\d.]+ > [\d.]+: /, /^[\d.]+\.\d+ > [\d.]+\.\d+: /, /^[\d.]+ +(STREAM )?\S+$/, /^\S+\. \d+ IN A [\d.]+$/, /^Connection to /,
+    /^[\d.]+ +(STREAM )?\S+$/, /^\S+\. \d+ IN A [\d.]+$/, /^Connection to [\d.]+ \d+ port \[tcp\/http-alt\] succeeded!$/,
     /^\{"status":"ok"\}$/, /^HTTP \d+$/, /^(lo|eth0) +(UNKNOWN|UP|DOWN) +[\d./]+$/,
   ];
   const lines = [
@@ -207,4 +210,15 @@ test("concept checks do not put the correct answer first in every question", () 
     if (positions.length >= 5 && positions.every((position) => position === 0)) failures.push(file);
   }
   assert.deepEqual(failures, []);
+});
+
+test("a capstone route matches on destination address, as in Linux Networking chapter 3", () => {
+  // Was: `route tcp/8080` with a "wrong port" variant. A route has no port; listeners and policy rules do.
+  const working = namespacePlatformPresets.working;
+  const wrongAddress = { ...working, routes: working.routes.map((item) => item.id === "edge-app" ? { ...item, destinationAddress: "10.30.9.10" } : item) };
+  assert.equal(evaluateNamespacePlatformScenario(working, "normal-request").passed, true);
+  assert.equal(evaluateNamespacePlatformScenario(wrongAddress, "normal-request").passed, false);
+  const lab = read("src/components/infrastructure/NamespacePlatformLab.tsx");
+  assert.doesNotMatch(lab, /label: "route tcp\//);
+  assert.match(lab, /label: "route 10\.30\.0\.10"/);
 });

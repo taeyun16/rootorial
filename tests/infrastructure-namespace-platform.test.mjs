@@ -159,7 +159,7 @@ test("rejects every architecture boundary at its own failure reason", () => {
     [(draft) => ({ ...draft, listeners: [...draft.listeners, { id: "app-public", namespaceId: "app", address: "10.30.0.10", port: 443, exposure: "public", up: true }] }), "public-ingress-exposed"],
     [(draft) => ({ ...draft, namespaces: draft.namespaces.map((item) => item.id === "app" ? { ...item, addressScope: "public" } : item) }), "app-exposed"],
     [(draft) => ({ ...draft, namespaces: draft.namespaces.map((item) => item.id === "data" ? { ...item, addressScope: "public" } : item) }), "data-exposed"],
-    [(draft) => ({ ...draft, routes: draft.routes.map((item) => item.id === "edge-app" ? { ...item, destinationPort: 8443 } : item) }), "edge-app-path-broken"],
+    [(draft) => ({ ...draft, routes: draft.routes.map((item) => item.id === "edge-app" ? { ...item, destinationAddress: "10.30.9.10" } : item) }), "edge-app-path-broken"],
     [(draft) => ({ ...draft, routes: draft.routes.filter((item) => item.id !== "app-data") }), "app-data-path-broken"],
     [(draft) => ({ ...draft, nat: { ...draft.nat, conntrackEnabled: false } }), "egress-state-missing"],
     [(draft) => ({ ...draft, placements: draft.placements.map((item) => ({ ...item, zone: "zone-a" })) }), "zone-a-correlated"],

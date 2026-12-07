@@ -152,7 +152,8 @@ export function NamespacePlatformLab({
             ...current,
             routes: value === "missing"
               ? retainedRoutes
-              : [...retainedRoutes, { ...workingRoute, destinationPort: value === "correct" ? workingRoute.destinationPort : wrongPort }],
+              // A wrong route points at the wrong address; a route has no port to get wrong.
+              : [...retainedRoutes, value === "correct" ? { ...workingRoute } : { ...workingRoute, destinationAddress: routeId === "edge-app" ? "10.30.9.10" : "10.40.9.10" }],
           };
         }
         if (kind.endsWith("-listener")) {
@@ -427,8 +428,8 @@ export function NamespacePlatformLab({
                     label={t("edge → app route", "Edge → app route")}
                     value={edgeAppChoices.route}
                     options={[
-                      { value: "correct", label: "route tcp/8080", detail: "edge → 10.30.0.10" },
-                      { value: "mismatch", label: "route tcp/8443", detail: t("route만 잘못된 port로 변경", "Change only the route to a wrong port") },
+                      { value: "correct", label: "route 10.30.0.10", detail: "edge → app" },
+                      { value: "mismatch", label: "route 10.30.9.10", detail: t("route만 잘못된 주소로 변경", "Change only the route to a wrong address") },
                       { value: "missing", label: "missing", detail: t("route 없음", "No route") },
                     ]}
                     onChange={(value) => applyDesignChoice("edge-app-route", value)}
@@ -479,8 +480,8 @@ export function NamespacePlatformLab({
                     label={t("app → data route", "App → data route")}
                     value={appDataChoices.route}
                     options={[
-                      { value: "correct", label: "route tcp/5432", detail: "app → 10.40.0.10" },
-                      { value: "mismatch", label: "route tcp/3306", detail: t("route만 잘못된 port로 변경", "Change only the route to a wrong port") },
+                      { value: "correct", label: "route 10.40.0.10", detail: "app → data" },
+                      { value: "mismatch", label: "route 10.40.9.10", detail: t("route만 잘못된 주소로 변경", "Change only the route to a wrong address") },
                       { value: "missing", label: "missing", detail: t("route 없음", "No route") },
                     ]}
                     onChange={(value) => applyDesignChoice("app-data-route", value)}

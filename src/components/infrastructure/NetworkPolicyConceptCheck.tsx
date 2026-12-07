@@ -69,8 +69,8 @@ export function NetworkPolicyConceptCheck({
       id: "terminal-verdict-order",
       index: "03",
       prompt: t(
-        "specific allow보다 앞선 `counter drop`이 packet과 match하면 뒤의 allow는 어떻게 될까요?",
-        "What happens when `counter drop` matches before a later specific allow?",
+        "specific allow보다 앞선 counter drop이 packet과 match하면 뒤의 allow는 어떻게 될까요?",
+        "What happens when counter drop matches before a later specific allow?",
       ),
       options: [
         { value: "rule-order-only-affects-counters", label: t("counter 값만 달라지고 verdict는 같음", "only counters change; the verdict is unchanged") },
@@ -115,8 +115,8 @@ export function NetworkPolicyConceptCheck({
       id: "firewall-vs-reachability",
       index: "05",
       prompt: t(
-        "return route가 없고 forwarding도 꺼진 topology에 `policy accept`를 적용하면 무엇이 수리될까요?",
-        "What is repaired by applying `policy accept` to a topology with no return route and forwarding disabled?",
+        "return route가 없고 forwarding도 꺼진 topology에 policy accept를 적용하면 무엇이 수리될까요?",
+        "What is repaired by applying policy accept to a topology with no return route and forwarding disabled?",
       ),
       options: [
         { value: "firewall-does-not-repair-route-or-nat", label: t("아무것도 수리되지 않음 — route·forwarding·NAT는 별도 invariant", "nothing—routes, forwarding, and NAT are separate invariants") },
