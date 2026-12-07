@@ -47,7 +47,7 @@ export function TransformerBlockConceptCheck({
         "Right. The causal mask limits future visibility; the positional signal represents where each input row occurs in the sequence.",
       ),
       incorrectFeedback: t(
-        "visibility와 position을 분리하세요. 이 장의 deterministic position은 첫 블록 입력에서 embedding과 같은 [T,d_model] shape로 더해집니다.",
+        "무엇이 보이는지와 위치를 나눠 생각하세요. 이 장의 위치 값은 계산으로 정해지며, 첫 block 입력에서 embedding과 같은 [T,d_model] shape로 더해집니다.",
         "Separate visibility from position. This chapter's deterministic position is added at the first block input with the same [T,d_model] shape as the embeddings.",
       ),
     },
@@ -65,7 +65,7 @@ export function TransformerBlockConceptCheck({
         },
         {
           value: "normalize-run-add-original",
-          label: t("LN(x)로 Attention을 실행하고 결과를 원래 x에 element-wise로 더한다", "run attention on LN(x), then add the result element-wise to the original x"),
+          label: t("LN(x)로 Attention을 실행하고, 결과를 원래 x에 같은 자리끼리 더한다", "run attention on LN(x), then add the result element-wise to the original x"),
         },
         {
           value: "normalize-token-axis",
@@ -79,7 +79,7 @@ export function TransformerBlockConceptCheck({
         "Right. The sublayer transforms the normalized branch while the skip path carries the original [T,d_model] input to the addition point.",
       ),
       incorrectFeedback: t(
-        "정규화되는 branch와 보존되는 skip path를 따로 추적하세요. pre-norm에서 residual의 기준은 LN(x)가 아니라 원래 x입니다.",
+        "정규화하는 branch와 그대로 지나가는 skip path를 따로 따라가 보세요. pre-norm에서 residual로 더하는 기준은 LN(x)가 아니라 원래 x입니다.",
         "Track the normalized branch separately from the preserved skip path. In pre-norm, the residual base is the original x, not LN(x).",
       ),
     },
@@ -97,7 +97,7 @@ export function TransformerBlockConceptCheck({
         },
         {
           value: "features-within-token",
-          label: t("각 token row 안의 d_model feature를 묶는다", "group the d_model features within each token row"),
+          label: t("token 행 하나 안의 feature d_model개를 묶는다", "group the d_model features within each token row"),
         },
         {
           value: "all-cells-global",
@@ -111,7 +111,7 @@ export function TransformerBlockConceptCheck({
         "Right. With this example's gamma=1 and beta=0, each token row gets mean near zero and variance near one without mixing statistics from other token rows.",
       ),
       incorrectFeedback: t(
-        "LayerNorm은 BatchNorm이나 token pooling이 아닙니다. 한 token이 가진 feature vector 하나를 정규화합니다.",
+        "LayerNorm은 BatchNorm도, token을 모으는 pooling도 아닙니다. token 하나가 가진 feature vector 하나를 정규화합니다.",
         "LayerNorm is neither BatchNorm nor token pooling. It normalizes one token's feature vector at a time.",
       ),
     },
@@ -119,7 +119,7 @@ export function TransformerBlockConceptCheck({
       id: "positionwise-ffn",
       index: "04",
       prompt: t(
-        "Transformer block의 position-wise FFN이 token row를 처리하는 방식은?",
+        "Transformer block의 position-wise FFN은 token 행을 어떻게 처리할까요?",
         "How does a Transformer block's position-wise FFN process token rows?",
       ),
       options: [
@@ -137,9 +137,9 @@ export function TransformerBlockConceptCheck({
         },
       ],
       correctAnswer: transformerBlockQuestions["positionwise-ffn"].correctAnswer,
-      answerLabel: t("정답: 공유 row-wise MLP", "Answer: a shared row-wise MLP"),
+      answerLabel: t("정답: 모든 행이 함께 쓰는 MLP를 행마다 적용", "Answer: a shared row-wise MLP"),
       correctFeedback: t(
-        "맞았습니다. token 사이 routing은 Attention이 맡고, FFN은 같은 가중치로 각 token의 feature를 비선형 변환합니다.",
+        "맞았습니다. token 사이에서 정보를 옮기는 일은 Attention이 맡고, FFN은 같은 가중치로 token마다 feature를 비선형으로 바꿉니다.",
         "Right. Attention handles routing between tokens; the FFN uses shared weights to transform each token's features nonlinearly.",
       ),
       incorrectFeedback: t(
@@ -161,7 +161,7 @@ export function TransformerBlockConceptCheck({
         },
         {
           value: "hidden-state-same-token-model-shape",
-          label: t("token row와 d_model 폭을 보존한 [T,d_model] state", "a [T,d_model] state that preserves token rows and model width"),
+          label: t("token 행 수와 d_model 폭이 그대로인 [T,d_model] state", "a [T,d_model] state that preserves token rows and model width"),
         },
         {
           value: "block-emits-vocabulary-probabilities",
@@ -171,11 +171,11 @@ export function TransformerBlockConceptCheck({
       correctAnswer: transformerBlockQuestions["block-handoff"].correctAnswer,
       answerLabel: t("정답: [T,d_model] hidden state", "Answer: a [T,d_model] hidden state"),
       correctFeedback: t(
-        "맞았습니다. residual 덧셈은 shape를 보존합니다. 다음 장은 한 block을 final norm, vocabulary projection과 loss에 연결하고, 더 깊은 stack은 같은 shape 규칙을 반복하는 전이 과제로 다룹니다.",
+        "맞았습니다. residual 덧셈은 shape를 바꾸지 않습니다. 다음 장은 block 하나를 final norm, vocab projection, loss에 잇고, block을 더 쌓는 것은 같은 shape 규칙을 되풀이하는 전이 과제로 다룹니다.",
         "Right. Residual additions preserve shape. The next chapter connects one block to final normalization, vocabulary projection, and loss, then treats a deeper stack as a transfer exercise that repeats the same shape rule.",
       ),
       incorrectFeedback: t(
-        "block과 language-model head의 경계를 구분하세요. 이 장은 [T,d_model] state를 만들 뿐 tokenizer나 vocabulary 확률을 실행하지 않습니다.",
+        "block과 language-model head가 맡는 일을 나누세요. 이 장은 [T,d_model] state를 만들 뿐, tokenizer를 돌리거나 vocab 확률을 계산하지 않습니다.",
         "Separate the block from the language-model head. This chapter produces a [T,d_model] state; it does not run tokenization or vocabulary probabilities.",
       ),
     },
@@ -188,16 +188,16 @@ export function TransformerBlockConceptCheck({
       onSubmitAttempt={recordAnswers}
       copy={{
         kicker: "TRACE THE PRE-NORM BLOCK",
-        title: t("position에서 residual FFN handoff까지 추적하세요", "Trace position through the residual FFN handoff"),
+        title: t("위치 더하기부터 residual, FFN, 다음 block으로 넘기기까지 따라가세요", "Trace from position through the residual FFN handoff"),
         description: t(
-          "다섯 문제와 workbench의 핵심 challenge 세 개를 모두 마쳐야 챕터 완료 조건이 열립니다.",
-          "Finish all five questions and the three core workbench challenges to unlock the chapter gate.",
+          "다섯 문제와 핵심 과제 세 개를 모두 마치면 챕터를 완료할 수 있습니다.",
+          "Finish all five questions and the three core challenges to complete the chapter.",
         ),
-        correct: t("Transformer block 규칙을 정확히 추적했습니다", "Transformer block rule traced correctly"),
-        incorrect: t("position, pre-norm, residual, FFN 경계를 다시 추적하세요", "Retrace the position, pre-norm, residual, and FFN boundaries"),
+        correct: t("Transformer block 규칙을 정확히 따라갔습니다", "Transformer block rules traced correctly"),
+        incorrect: t("위치, pre-norm, residual, FFN을 다시 차례로 따라가 보세요", "Trace position, pre-norm, residuals, and the FFN again"),
         checkAnswers: t("Transformer block 규칙 확인하기", "Check the Transformer block rule"),
-        completed: t("이해 확인 완료 — 핵심 challenge 세 개의 완료 상태를 확인하세요.", "Concept check complete — now confirm all three core challenge states."),
-        retry: t("LayerNorm 축, residual 기준 또는 FFN token 경계가 아직 섞여 있습니다.", "The LayerNorm axis, residual base, or FFN token boundary is still mixed."),
+        completed: t("이해 확인 완료 — 핵심 과제 세 개도 끝났는지 확인하세요.", "Concept check complete — now make sure all three core challenges are done."),
+        retry: t("LayerNorm의 축, residual로 더하는 기준, FFN이 token을 섞는지 가운데 아직 헷갈리는 것이 있습니다.", "The LayerNorm axis, the residual base, or whether the FFN mixes tokens is still mixed up."),
         idle: t("다섯 답을 고른 뒤 Transformer block 규칙을 확인하세요.", "Choose all five answers, then check the Transformer block rule."),
       }}
     />

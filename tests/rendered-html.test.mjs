@@ -562,7 +562,7 @@ test("SSR-renders the split Adam notebook with fixed setup and learner code", as
   );
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.match(html, /한 epoch Adam 상태 trace/);
+  assert.match(html, /한 epoch 동안의 Adam 상태 추적/);
   assert.match(html, /고정 실행 준비/);
   assert.match(html, /27줄 · 실행 시 자동 포함/);
   assert.match(html, /핵심 코드 보기/);
@@ -604,10 +604,10 @@ test("SSR-renders the bilingual Self-Attention chapter with an explicit test-onl
   const html = await response.text();
   assert.match(
     html,
-    /한 query가 바깥 memory를 읽던 Attention을, 같은 token sequence의 모든 row가 서로를 읽는 계산으로 확장합니다/,
+    /query 하나가 바깥 memory를 읽던 Attention을, 같은 token sequence의 모든 행이 서로를 읽는 계산으로 넓힙니다/,
   );
   assert.match(html, /raw = \[2, 1, 0, 1\]/);
-  assert.match(html, /고정 trace와 mask 수리를 실제 NumPy로 다시 실행합니다/);
+  assert.match(html, /위의 수치 추적과 mask 고치기를 실제 NumPy로 다시 실행합니다/);
   assert.match(html, /고정 실행 준비/);
   assert.match(html, /43줄 · 실행 시 자동 포함/);
   assert.match(html, /50줄 · 실행 시 자동 포함/);
@@ -626,7 +626,7 @@ test("SSR-renders the bilingual Self-Attention chapter with an explicit test-onl
     /Now every row of a token sequence reads that same sequence/,
   );
   assert.match(englishHtml, /raw = \[2, 1, 0, 1\]/);
-  assert.match(englishHtml, /Re-execute the fixed trace and mask repair in real NumPy/);
+  assert.match(englishHtml, /Rerun the worked trace and the mask fix in real NumPy/);
   assert.match(englishHtml, /Fixed runtime setup/);
   assert.match(englishHtml, /43 lines · included automatically/);
   assert.match(englishHtml, /50 lines · included automatically/);
@@ -659,7 +659,7 @@ test("SSR-renders the bilingual Transformer Block chapter with an explicit test-
   const html = await response.text();
   assert.match(
     html,
-    /직전 장의 causal multi-head routing을 완성된 decoder block으로 조립합니다/,
+    /직전 장의 causal multi-head attention을 완성된 decoder block으로 조립합니다/,
   );
   assert.match(html, /08 — NUMPY BLOCK LEDGER · OPTIONAL/);
   assert.match(html, /09 — OPTIONAL REMEDIATION · REPAIR CONSOLE/);
@@ -706,10 +706,10 @@ test("SSR-renders the bilingual Mini Transformer chapter with an explicit test-o
   const html = await response.text();
   assert.match(
     html,
-    /앞의 아홉 장을 작은 decoder-only next-token 모델 하나로 닫습니다/,
+    /앞의 아홉 장을, 다음 token을 예측하는 작은 decoder-only 모델 하나로 마무리합니다/,
   );
   assert.match(html, /07 — NUMPY BRIDGE · OPTIONAL/);
-  assert.match(html, /shifted loss와 generation controller를 실제 NumPy로 분리해 검증합니다/);
+  assert.match(html, /한 칸 민 loss와 생성 loop를 실제 NumPy로 따로 확인합니다/);
   assert.match(html, /08 — OPTIONAL REMEDIATION · REPAIR CONSOLE/);
   assert.match(html, /CORE LAB · 핵심 3 \+ 선택 2/);
 

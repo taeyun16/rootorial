@@ -73,7 +73,7 @@ test("presents three required Self-Attention challenges with localized optional 
     "utf8",
   );
 
-  assert.match(conceptSource, /the three core workbench challenges to unlock/);
+  assert.match(conceptSource, /the three core challenges to complete the chapter/);
   assert.doesNotMatch(conceptSource, /both required activities|both activity states/);
   assert.match(chapterSource, /t\("선택", "Optional"\)/);
   assert.match(styles, /\.self-attention-prerequisite a \{[\s\S]*?min-height: 44px;/);

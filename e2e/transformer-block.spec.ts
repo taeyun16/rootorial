@@ -79,7 +79,7 @@ async function completeChallenge({
   await preset.click();
   await expect(preset).toHaveAttribute("aria-pressed", "true");
   await configure();
-  await choose(lab, "Transformer block challenge 예측", prediction);
+  await choose(lab, "Transformer block 과제 예측", prediction);
   await lab.getByRole("button", { name: "Transformer block 조립 실행" }).click();
   await expect(lab.locator(".transformer-block-live-feedback")).toContainText("예측과 실행 규칙이 맞았습니다");
   await lab.getByRole("button", { name: requiredCell }).click();
@@ -107,9 +107,9 @@ test("completes five block challenges, four repairs, and concepts in the Korean 
   expect(await page.locator(".lesson-article select").count()).toBe(0);
   await expect(page.getByText("필수 LAB · PREDICT → CONFIGURE → ASSEMBLE → INSPECT", { exact: true })).toBeVisible();
   await expect(page.getByText("별도 활동 · PRE-NORM BLOCK REPAIR CONSOLE", { exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "한 token을 E+P부터 두 번째 residual까지 숫자로 추적합니다" })).toBeVisible();
-  await expect(page.getByText("Pre-norm 블록 stage 원장 검증", { exact: true })).toBeVisible();
-  await expect(page.getByText("두 번째 residual 기준 수리", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "token 하나를 E+P부터 두 번째 residual까지 숫자로 따라갑니다" })).toBeVisible();
+  await expect(page.getByText("pre-norm block의 단계별 값 확인", { exact: true })).toBeVisible();
+  await expect(page.getByText("두 번째 residual에 더하는 값 고치기", { exact: true })).toBeVisible();
   await expect(page.locator(".transformer-block-python-bridge .notebook-cell")).toHaveCount(2);
 
   const completionButton = page.getByRole("button", { name: "미리보기에서는 완료할 수 없습니다" });
@@ -118,15 +118,15 @@ test("completes five block challenges, four repairs, and concepts in the Korean 
 
   const lab = page.locator(".transformer-block-workbench");
   await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1, { timeout: 30_000 });
-  const prediction = choiceGroup(lab, "Transformer block challenge 예측");
+  const prediction = choiceGroup(lab, "Transformer block 과제 예측");
   const run = lab.getByRole("button", { name: "Transformer block 조립 실행" });
   const positionScale = lab.getByLabel("Transformer block position scale");
 
   await positionScale.fill("3");
-  await choose(lab, "Transformer block challenge 예측", "position-added-before-attention");
+  await choose(lab, "Transformer block 과제 예측", "position-added-before-attention");
   await run.click();
-  await expect(lab.locator(".transformer-block-runtime-fallback")).toContainText("로컬 Transformer block runtime 실패");
-  const recover = lab.getByRole("button", { name: "challenge 시작 preset으로 안전하게 복구" });
+  await expect(lab.locator(".transformer-block-runtime-fallback")).toContainText("브라우저에서 Transformer block을 계산하지 못했습니다");
+  const recover = lab.getByRole("button", { name: "이 과제의 시작 설정으로 되돌리기" });
   await expect(recover).toBeFocused();
   await recover.click();
   await expect(prediction.getByRole("button").first()).toBeFocused();
@@ -137,15 +137,15 @@ test("completes five block challenges, four repairs, and concepts in the Korean 
   const positionPreset = lab.locator('[data-transformer-block-preset="position-input"]');
   await positionPreset.click();
   await positionScale.fill("1");
-  await choose(lab, "Transformer block challenge 예측", "position-omitted");
+  await choose(lab, "Transformer block 과제 예측", "position-omitted");
   await run.click();
-  await expect(lab.locator(".transformer-block-live-feedback")).toContainText("causal mask는 미래 visibility만 제한");
+  await expect(lab.locator(".transformer-block-live-feedback")).toContainText("causal mask는 미래를 가릴 뿐");
   await expect(lab.locator(".transformer-block-evidence .is-complete")).toHaveCount(0);
-  await choose(lab, "Transformer block challenge 예측", "position-added-before-attention");
+  await choose(lab, "Transformer block 과제 예측", "position-added-before-attention");
   await run.click();
   await expect(lab.locator(".transformer-block-live-feedback")).toContainText("예측과 실행 규칙이 맞았습니다");
   await lab.getByRole("button", { name: /^target x₀ = E \+ P \[4,4\], the, d0:/ }).click();
-  await expect(lab.locator(".transformer-block-live-feedback")).toContainText("아직 필수 수치 증거가 아닙니다");
+  await expect(lab.locator(".transformer-block-live-feedback")).toContainText("아직 이 과제에서 볼 수치가 아닙니다");
   await expect(lab.locator(".transformer-block-evidence .is-complete")).toHaveCount(0);
   await lab.getByRole("button", { name: /^target x₀ = E \+ P \[4,4\], cat, d0:/ }).click();
   await expect(lab.locator(".transformer-block-evidence .is-complete")).toHaveCount(1);
@@ -258,7 +258,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   expect(await page.locator(".lesson-article select").count()).toBe(0);
   await expect(page.getByRole("heading", { name: "Trace one token numerically from E+P through the second residual" })).toBeVisible();
   await expect(page.getByText("Verify the pre-norm block stage ledger", { exact: true })).toBeVisible();
-  await expect(page.getByText("Repair the second residual base", { exact: true })).toBeVisible();
+  await expect(page.getByText("Fix the second residual base", { exact: true })).toBeVisible();
   await expect(page.locator(".transformer-block-python-bridge .notebook-cell")).toHaveCount(2);
 
   const untranslated = await page.locator(".lesson-article").evaluate((root) => {
@@ -301,8 +301,8 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   await choose(lab, "Transformer block challenge prediction", "position-added-before-attention");
   await run.focus();
   await run.press("Enter");
-  await expect(lab.locator(".transformer-block-runtime-fallback")).toContainText("Local Transformer block runtime failure");
-  const recover = lab.getByRole("button", { name: "Recover safely to the challenge starting preset" });
+  await expect(lab.locator(".transformer-block-runtime-fallback")).toContainText("The Transformer block failed to compute in the browser");
+  const recover = lab.getByRole("button", { name: "Return to this challenge's starting setup" });
   await expect(recover).toBeFocused();
   await recover.press("Enter");
   await expect(prediction.getByRole("button").first()).toBeFocused();
@@ -425,7 +425,7 @@ test("retries and completes independent Transformer Block practice on fresh exam
   const practice = page.locator(".transformer-block-practice-deck");
   expect(await practice.locator("select").count()).toBe(0);
   await expect(practice.getByRole("heading", {
-    name: "Can you preserve Transformer Block state outside the guided lab?",
+    name: "Can you keep the Transformer block state intact without the guided lab?",
   })).toBeVisible();
   await expect(practice.locator(".practice-deck-header > strong")).toHaveText("0 / 3");
   const completionButton = page.getByRole("button", {
@@ -447,7 +447,7 @@ test("retries and completes independent Transformer Block practice on fresh exam
     "reuse-x0-second-skip",
   );
   await practice.getByRole("button", {
-    name: "Run both fresh residual ledgers",
+    name: "Run both new residual examples",
   }).click();
   await expect(practice.locator(".practice-result")).toHaveClass(/is-failed/);
   await expect(practice.locator(".practice-result")).toContainText(
@@ -461,7 +461,7 @@ test("retries and completes independent Transformer Block practice on fresh exam
   );
   await choose(practice, "learnerResiduals", "two-residual-updates");
   await practice.getByRole("button", {
-    name: "Run both fresh residual ledgers",
+    name: "Run both new residual examples",
   }).click();
   await expect(practice.locator(".practice-result")).toHaveClass(/is-passed/);
 
@@ -483,7 +483,7 @@ test("retries and completes independent Transformer Block practice on fresh exam
   await navigation.nth(2).press("Space");
   await choose(
     practice,
-    "Predict the two-block position and state boundary",
+    "Predict how position and state pass between two blocks",
     "position-once-then-handoff-y",
   );
   await choose(practice, "learnerHandoff", "position-once-handoff-y");
@@ -493,7 +493,7 @@ test("retries and completes independent Transformer Block practice on fresh exam
   await expect(practice.locator(".practice-result")).toHaveClass(/is-passed/);
   await expect(practice.locator(".practice-deck-header > strong")).toHaveText("3 / 3");
   await expect(practice.locator(".practice-deck-evidence")).toContainText(
-    "You produced residual-ledger, pre-norm-shift, and two-block-handoff evidence.",
+    "You completed the residual-flow, pre-norm-shift, and two-block-handoff challenges.",
   );
   await expect(completionButton).toHaveAttribute(
     "data-completion-ready",

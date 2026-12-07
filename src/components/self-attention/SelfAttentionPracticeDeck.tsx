@@ -100,33 +100,33 @@ export function SelfAttentionPracticeDeck() {
         "reproduce-row-equivariance": {
           skillId: t("재현", "reproduce"),
           title: t(
-            "token-row 순열 등변성을 재현하세요",
+            "token 행의 순서를 바꾸면 출력도 똑같이 바뀌는지 재현하세요",
             "Reproduce token-row permutation equivariance",
           ),
           summary: t(
-            "모든 row-wise projection 전에 X를 한 번 순열하고 출력 row가 같은 순열을 따르는지 확인합니다.",
+            "행마다 하는 projection보다 먼저 X의 행 순서를 한 번 바꾸고, 출력 행도 같은 순서로 바뀌는지 확인합니다.",
             "Permute X once before every row-wise projection and verify that output rows follow the same permutation.",
           ),
         },
         "diagnose-position-free-duplicates": {
           skillId: t("진단", "diagnose"),
           title: t(
-            "의도하지 않은 position 누출을 진단하세요",
+            "위치 정보가 몰래 새어 들어간 곳을 찾으세요",
             "Diagnose an accidental position leak",
           ),
           summary: t(
-            "position과 visibility가 구분하지 않는 동일 token row는 동일 context를 받아야 합니다.",
+            "위치 정보도 mask도 구별하지 않는 똑같은 token 행이라면 똑같은 context를 받아야 합니다.",
             "Identical token rows receive identical contexts when neither position nor visibility distinguishes them.",
           ),
         },
         "transfer-causal-visibility": {
           skillId: t("전이", "transfer"),
           title: t(
-            "순열 등변성을 causal visibility 경계로 전이하세요",
-            "Transfer equivariance across a causal visibility boundary",
+            "순서 바꾸기 규칙을 causal mask가 있을 때로 넓히세요",
+            "Extend the permutation rule to a causal mask",
           ),
           summary: t(
-            "token만 재배치하는 경우와 token·query-key visibility를 함께 relabel하는 경우를 구분합니다.",
+            "token만 옮기는 경우와, token과 mask의 query·key 번호를 함께 바꾸는 경우를 구분합니다.",
             "Separate token-only reordering from jointly relabeling tokens and their query-key visibility relation.",
           ),
         },
@@ -219,7 +219,7 @@ export function SelfAttentionPracticeDeck() {
           ),
         }[equivariancePrediction],
         explanation: t(
-          "공유 projection과 attention은 row label을 보지 않으므로 X의 순열은 Y의 같은 순열로 이동합니다.",
+          "모든 행이 같은 projection과 attention을 쓰고 행 번호는 보지 않으므로, X의 행 순서를 바꾸면 Y도 같은 순서로 바뀝니다.",
           "Shared projections and attention do not inspect row labels, so a permutation of X produces the same permutation of Y.",
         ),
       },
@@ -238,7 +238,7 @@ export function SelfAttentionPracticeDeck() {
         expected: `max|Y'−P·Y|=0.000000 · row0=${vectorText(visible.expectedContexts[0])}`,
         actual: `max|Y'−P·Y|=${format(maximumError(visible.permuted.contexts, visible.expectedContexts))} · row0=${vectorText(visible.permuted.contexts[0])}`,
         explanation: t(
-          "X를 한 번 순열한 뒤 Q/K/V를 모두 다시 만들면 query·key·value row identity가 함께 이동합니다.",
+          "X의 순서를 한 번 바꾼 뒤 Q/K/V를 모두 다시 만들면, query, key, value의 같은 행이 함께 움직입니다.",
           "Permuting X once before rebuilding Q, K, and V moves query, key, and value row identity together.",
         ),
       },
@@ -278,23 +278,23 @@ export function SelfAttentionPracticeDeck() {
       {
         id: "duplicate-prediction",
         label: t(
-          "동일 token row의 context 예측",
+          "똑같은 token 행의 context 예측",
           "Predict contexts for identical token rows",
         ),
         passed:
           duplicatePrediction
           === "duplicate-rows-produce-duplicate-contexts",
         expected: t(
-          "동일 row · 동일 context",
+          "같은 행 · 같은 context",
           "identical rows · identical contexts",
         ),
         actual: {
           "duplicate-rows-produce-duplicate-contexts": t(
-            "동일 row · 동일 context",
+            "같은 행 · 같은 context",
             "identical rows · identical contexts",
           ),
           "duplicate-rows-produce-different-contexts": t(
-            "동일 row · 다른 context",
+            "같은 행 · 다른 context",
             "identical rows · different contexts",
           ),
           "only-duplicate-keys-match": t(
@@ -303,7 +303,7 @@ export function SelfAttentionPracticeDeck() {
           ),
         }[duplicatePrediction],
         explanation: t(
-          "동일 query row는 같은 K/V 집합에 같은 score row를 만들므로 같은 context를 얻습니다.",
+          "똑같은 query 행은 같은 K/V에 대해 같은 score 행을 만들므로 같은 context를 얻습니다.",
           "Identical query rows produce the same score row over the same K/V set and therefore the same context.",
         ),
       },
@@ -322,7 +322,7 @@ export function SelfAttentionPracticeDeck() {
         expected: `c0=c2=${vectorText(visible.firstContext)}`,
         actual: `c0=${vectorText(visible.firstContext)} · c2=${vectorText(visible.secondContext)}`,
         explanation: t(
-          "row index를 query에 몰래 더하거나 causal prefix를 적용하면 두 위치가 구분되어 이 규칙이 깨집니다.",
+          "행 번호를 query에 몰래 더하거나 causal mask를 적용하면 두 위치가 구별되어 이 규칙이 깨집니다.",
           "Secretly adding row index to queries or applying a causal prefix distinguishes the two positions and breaks this rule.",
         ),
       },
@@ -362,18 +362,18 @@ export function SelfAttentionPracticeDeck() {
       {
         id: "causal-prediction",
         label: t(
-          "causal 순열 경계 예측",
-          "Predict the causal permutation boundary",
+          "causal mask가 있을 때 순서를 바꾸면 어떻게 될지 예측",
+          "Predict what a permutation does under a causal mask",
         ),
         passed:
           causalPrediction === "token-only-changes-joint-relabel-restores",
         expected: t(
-          "token만 이동하면 prefix가 바뀜 · X와 M을 함께 relabel하면 복구",
+          "token만 옮기면 보이는 앞부분이 바뀜 · X와 M의 번호를 함께 바꾸면 그대로",
           "token-only changes the prefix · jointly relabeling X and M restores the trace",
         ),
         actual: {
           "token-only-changes-joint-relabel-restores": t(
-            "token만 이동하면 prefix가 바뀜 · X와 M을 함께 relabel하면 복구",
+            "token만 옮기면 보이는 앞부분이 바뀜 · X와 M의 번호를 함께 바꾸면 그대로",
             "token-only changes the prefix · jointly relabeling X and M restores the trace",
           ),
           "token-only-preserves-equivariance": t(
@@ -405,7 +405,7 @@ export function SelfAttentionPracticeDeck() {
         expected: `max|Y'−P·Y|=0.000000 · row0=${vectorText(visible.expectedContexts[0])}`,
         actual: `max|Y'−P·Y|=${format(maximumError(visible.transferred.contexts, visible.expectedContexts))} · row0=${vectorText(visible.transferred.contexts[0])}`,
         explanation: t(
-          "token row와 mask의 query·key 두 축을 함께 이동하면 같은 허용 edge가 새 label 아래 보존됩니다.",
+          "token 행과 mask의 query·key 두 축을 함께 옮기면, 허용된 연결이 새 번호 아래에서도 그대로 남습니다.",
           "Moving token rows and both query/key axes of the mask preserves the same allowed edges under new labels.",
         ),
       },
@@ -424,7 +424,7 @@ export function SelfAttentionPracticeDeck() {
         expected: `max|Y'−P·Y|=0.000000 · row0=${vectorText(second.expectedContexts[0])}`,
         actual: `max|Y'−P·Y|=${format(maximumError(second.transferred.contexts, second.expectedContexts))} · row0=${vectorText(second.transferred.contexts[0])}`,
         explanation: t(
-          "T=4에서도 동일한 edge relabel 규칙을 재현해야 mask shape와 token axis의 결합을 설명할 수 있습니다.",
+          "T=4에서도 같은 번호 바꾸기 규칙을 재현해야, mask의 shape가 token 축과 어떻게 묶여 있는지 설명할 수 있습니다.",
           "Reproducing the same edge-relabeling rule at T=4 connects mask shape to the token axis.",
         ),
       },
@@ -477,20 +477,20 @@ export function SelfAttentionPracticeDeck() {
           "OPTIONAL PRACTICE · INDEPENDENT PERFORMANCE",
         ),
         title: t(
-          "guided lab 밖에서도 Self-Attention row 의미를 보존할 수 있나요?",
-          "Can you preserve Self-Attention row semantics outside the guided lab?",
+          "안내가 없는 곳에서도 Self-Attention 행의 뜻을 지킬 수 있나요?",
+          "Can you keep Self-Attention rows straight without the guided lab?",
         ),
         description: t(
-          "필수 projection, mask, multi-head lab과 다른 row 순열·중복된·visibility 예시로 재현·진단·전이를 증명합니다. 완료 진도와는 분리됩니다.",
-          "Prove reproduction, diagnosis, and transfer with row permutations, duplicates, and visibility examples outside the required projection, mask, and multi-head lab. This stays separate from chapter completion.",
+          "필수 실습(projection, mask, multi-head)과 다른 행 순서 바꾸기, 중복 행, mask 예시로 재현, 진단, 전이를 해 봅니다. 챕터 완료와는 상관없습니다.",
+          "Reproduce, diagnose, and transfer with row permutations, duplicate rows, and mask examples that the required lab (projection, mask, multi-head) did not use. This does not affect chapter completion.",
         ),
         challengeNavigation: t(
           "Self-Attention 독립 연습 문제",
           "Self-Attention independent practice challenges",
         ),
         levelLabels: {
-          "single-boundary": t("단일 경계", "Single boundary"),
-          "multi-boundary": t("복합 경계", "Multi-boundary"),
+          "single-boundary": t("한 단계", "One step"),
+          "multi-boundary": t("여러 단계", "Several steps"),
           transfer: t("전이", "Transfer"),
         },
         evidenceTitle: t(
@@ -499,11 +499,11 @@ export function SelfAttentionPracticeDeck() {
         ),
         evidenceDescription: t(
           "이 브라우저 세션에서만 유지되며 챕터 완료 조건을 바꾸지 않습니다.",
-          "Kept only for this browser session and does not change the chapter completion gate.",
+          "Kept only in this browser session; it does not affect chapter completion.",
         ),
         complete: t(
-          "row 순열·position-free 중복된·causal visibility 전이 증거를 모두 만들었습니다.",
-          "You produced row-permutation, position-free duplicate, and causal-visibility transfer evidence.",
+          "행 순서 바꾸기, 위치 정보 없는 중복 행, causal mask로의 전이를 모두 마쳤습니다.",
+          "You completed the row-permutation, position-free-duplicate, and causal-mask challenges.",
         ),
         incomplete: t(
           "원하는 문제만 풀어도 됩니다. 결과는 각 조작 바로 아래에 나타납니다.",
@@ -533,8 +533,8 @@ actual = selfAttention(learnerPermute(X))
 visible: T=3, P=[2,0,1]
 second:  T=4, P=[1,3,0,2]`}</code></pre>
             <p>{t(
-              "공유 WQ·WK·WV와 full visibility는 고정됩니다.",
-              "Shared WQ, WK, WV, and full visibility stay fixed.",
+              "모든 행이 함께 쓰는 WQ·WK·WV와, 모든 key가 보이는 설정은 고정입니다.",
+              "The shared WQ, WK, WV and the no-mask setting stay fixed.",
             )}</p>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
@@ -642,7 +642,7 @@ Y = attention(Q, K, V, learnerBoundary)
 visible: X[0] == X[2]
 second:  X[1] == X[3]`}</code></pre>
             <p>{t(
-              "중복된 row와 주변 token은 고정됩니다.",
+              "중복된 행과 주변 token은 고정입니다.",
               "Duplicate rows and surrounding tokens stay fixed.",
             )}</p>
           </div>
@@ -650,7 +650,7 @@ second:  X[1] == X[3]`}</code></pre>
             <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
             <DirectChoice
               label={t(
-                "동일 token row의 context 예측",
+                "똑같은 token 행의 context 예측",
                 "Predict contexts for identical token rows",
               )}
               value={duplicatePrediction}
@@ -658,14 +658,14 @@ second:  X[1] == X[3]`}</code></pre>
                 {
                   value: "duplicate-rows-produce-duplicate-contexts",
                   label: t(
-                    "동일 row · 동일 context",
+                    "같은 행 · 같은 context",
                     "Identical rows · identical contexts",
                   ),
                 },
                 {
                   value: "duplicate-rows-produce-different-contexts",
                   label: t(
-                    "동일 row · 다른 context",
+                    "같은 행 · 다른 context",
                     "Identical rows · different contexts",
                   ),
                 },
@@ -761,8 +761,8 @@ M'[r,c] = M[P[r], P[c]]`}</code></pre>
             <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
             <DirectChoice
               label={t(
-                "causal 순열 경계 예측",
-                "Predict the causal permutation boundary",
+                "causal mask가 있을 때 순서를 바꾸면 어떻게 될지 예측",
+                "Predict what a permutation does under a causal mask",
               )}
               value={causalPrediction}
               options={[

@@ -621,8 +621,8 @@ export const selfAttentionDebuggerScenarioIds = Object.freeze([
 export const selfAttentionDebuggerScenarios = Object.freeze({
   "qkv-projections": Object.freeze({ id: "qkv-projections", labelKo: "Q/K/V projection", labelEn: "Q/K/V projections", options: Object.freeze([
     repair("reuse-query-for-kv", "Q를 K/V로 복사", "Reuse Q as K and V"),
-    repair("project-qkv-independently", "XWQ · XWK · XWV를 각각 계산", "Compute XWQ, XWK, and XWV independently"),
-    repair("use-raw-x-for-qkv", "raw X를 Q/K/V로 재사용", "Reuse raw X as Q, K, and V"),
+    repair("project-qkv-independently", "XWQ, XWK, XWV를 따로 계산", "Compute XWQ, XWK, and XWV independently"),
+    repair("use-raw-x-for-qkv", "X를 그대로 Q/K/V로 사용", "Reuse raw X as Q, K, and V"),
   ]) }),
   "score-scaling": Object.freeze({ id: "score-scaling", labelKo: "score scaling", labelEn: "Score scaling", options: Object.freeze([
     repair("divide-by-head-dimension", "d_h로 나누기", "Divide by d_h"),
@@ -630,14 +630,14 @@ export const selfAttentionDebuggerScenarios = Object.freeze({
     repair("divide-by-sqrt-head-dimension", "√d_h로 나누기", "Divide by sqrt(d_h)"),
   ]) }),
   "mask-softmax": Object.freeze({ id: "mask-softmax", labelKo: "mask와 Softmax 순서", labelEn: "Mask and softmax order", options: Object.freeze([
-    repair("mask-before-softmax", "causal·padding logit 차단 후 row Softmax", "Block causal and padding logits before row softmax"),
-    repair("softmax-then-zero", "Softmax 뒤 미래·padding weight만 0", "Zero future and padding weights after softmax"),
+    repair("mask-before-softmax", "미래와 padding의 logit을 막은 뒤 행마다 Softmax", "Block causal and padding logits before row softmax"),
+    repair("softmax-then-zero", "Softmax 뒤에 미래와 padding의 weight만 0으로", "Zero future and padding weights after softmax"),
     repair("causal-only", "causal mask만 적용", "Apply only the causal mask"),
     repair("padding-only", "padding mask만 적용", "Apply only the padding mask"),
   ]) }),
-  "head-merge-handoff": Object.freeze({ id: "head-merge-handoff", labelKo: "head merge와 handoff", labelEn: "Head merge and handoff", options: Object.freeze([
+  "head-merge-handoff": Object.freeze({ id: "head-merge-handoff", labelKo: "head 합치기와 넘겨주기", labelEn: "Head merge and handoff", options: Object.freeze([
     repair("average-heads", "head context를 평균", "Average head contexts"),
-    repair("concat-features-then-output", "token별 head feature concat 후 W_O", "Concatenate head features per token, then apply W_O"),
+    repair("concat-features-then-output", "token마다 head feature를 concat한 뒤 W_O", "Concatenate head features per token, then apply W_O"),
     repair("concat-token-axis", "head를 token 축으로 이어 붙임", "Concatenate heads on the token axis"),
   ]) }),
 }) satisfies Readonly<Record<SelfAttentionDebuggerScenarioId, SelfAttentionDebuggerScenario>>;

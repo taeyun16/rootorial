@@ -23,7 +23,7 @@ export function AttentionConceptCheck({
       id: "qk-roles",
       index: "01",
       prompt: t(
-        "한 decoder query가 세 source row를 읽을 때 query, key, value의 역할을 올바르게 구분한 것은?",
+        "decoder query 하나가 source 행 세 개를 읽을 때 query, key, value의 역할을 올바르게 나눈 것은?",
         "When one decoder query reads three source rows, which statement correctly separates query, key, and value roles?",
       ),
       options: [
@@ -41,9 +41,9 @@ export function AttentionConceptCheck({
         },
       ],
       correctAnswer: attentionQuestions["qk-roles"].correctAnswer,
-      answerLabel: t("정답: query는 key를 비교하고 value를 라우팅합니다", "Answer: the query compares keys and routes values"),
+      answerLabel: t("정답: query가 key와 비교해 어느 value를 얼마나 읽을지 정합니다", "Answer: the query compares keys and routes values"),
       correctFeedback: t(
-        "맞았습니다. key는 source row가 현재 query와 얼마나 맞는지 점수화하고, value는 그 row가 context에 보낼 내용입니다. key와 value의 row 대응은 유지되어야 합니다.",
+        "맞았습니다. key는 그 source 행이 지금 query와 얼마나 맞는지 점수를 매기는 데 쓰이고, value는 그 행이 context에 보낼 내용입니다. key와 value는 같은 행끼리 짝이 맞아야 합니다.",
         "Right. A key scores how well its source row matches the current query, while the value is the content that row contributes to context. Key-value row identity must stay aligned.",
       ),
       incorrectFeedback: t(
@@ -88,7 +88,7 @@ export function AttentionConceptCheck({
         },
         {
           value: "queries-within-each-key",
-          label: t("각 key 안에서 query 축으로 적용해 key가 query를 선택하게 한다", "apply it across queries within each key so each key selects a query"),
+          label: t("key마다 query 축으로 적용해 key가 query를 고르게 한다", "apply it across queries within each key so each key selects a query"),
         },
         {
           value: "all-cells-globally",
@@ -96,7 +96,7 @@ export function AttentionConceptCheck({
         },
       ],
       correctAnswer: attentionQuestions["softmax-axis"].correctAnswer,
-      answerLabel: t("정답: query별 key-axis softmax", "Answer: key-axis softmax per query"),
+      answerLabel: t("정답: query마다 key 축으로 softmax", "Answer: key-axis softmax per query"),
       correctFeedback: t(
         "맞았습니다. 각 query는 자신의 source routing 분포를 가집니다. 안정적 softmax는 같은 row의 최댓값을 먼저 빼도 결과 분포를 바꾸지 않습니다.",
         "Right. Every query owns its own source-routing distribution. Stable softmax can subtract that row's maximum without changing the resulting distribution.",
@@ -116,11 +116,11 @@ export function AttentionConceptCheck({
       options: [
         {
           value: "weights-pick-one-value",
-          label: t("weight로 key를 섞어 value 폭 dᵥ를 사용하지 않는다", "mix keys with the weights and never use value width d_v"),
+          label: t("weight로 key를 섞고, value의 폭 dᵥ는 쓰지 않는다", "mix keys with the weights and never use value width d_v"),
         },
         {
           value: "weights-mix-values",
-          label: t("같은 source row의 value들을 weight로 가중합해 [Nq,dᵥ]를 만든다", "take a weighted sum of values from matching source rows to produce [Nq,d_v]"),
+          label: t("각 weight와 같은 source 행의 value를 곱해 더하고 [Nq,dᵥ]를 만든다", "take a weighted sum of values from matching source rows to produce [Nq,d_v]"),
         },
         {
           value: "keys-become-context",
@@ -128,9 +128,9 @@ export function AttentionConceptCheck({
         },
       ],
       correctAnswer: attentionQuestions["value-context"].correctAnswer,
-      answerLabel: t("정답: αV는 value들의 soft mixture입니다", "Answer: alpha V is a soft mixture of values"),
+      answerLabel: t("정답: αV는 value들을 비율대로 섞은 것입니다", "Answer: alpha V is a soft mixture of values"),
       correctFeedback: t(
-        "맞았습니다. 여러 양수 weight가 남으면 여러 value가 기여합니다. attention은 기본적으로 argmax hard retrieval이 아닙니다.",
+        "맞았습니다. 양수 weight가 여럿 남으면 value 여러 개가 함께 기여합니다. attention은 기본적으로 가장 큰 하나만 꺼내는(argmax) 방식이 아닙니다.",
         "Right. When several positive weights remain, several values contribute. Attention is not an argmax hard-retrieval operation by default.",
       ),
       incorrectFeedback: t(
@@ -152,11 +152,11 @@ export function AttentionConceptCheck({
         },
         {
           value: "multi-head-and-mask-now",
-          label: t("이 장의 완료 조건에 scaling, causal mask와 multi-head 조립까지 포함한다", "this chapter's completion gate includes scaling, causal masking, and multi-head assembly"),
+          label: t("이 장을 마치려면 scaling, causal mask, multi-head 조립까지 해야 한다", "completing this chapter requires scaling, causal masking, and multi-head assembly"),
         },
         {
           value: "single-query-cross-attention-first",
-          label: t("이 장은 decoder query 하나가 encoder K/V를 읽고, 모든-token query·learned projection, scaling, mask, multi-head는 다음으로 미룬다", "this chapter lets one decoder query read encoder K/V, deferring all-token queries, learned projections, scaling, masks, and multiple heads"),
+          label: t("이 장은 decoder query 하나가 encoder K/V를 읽는 데까지 하고, 모든 token의 query, 학습되는 projection, scaling, mask, multi-head는 다음 장으로 미룬다", "this chapter lets one decoder query read encoder K/V, deferring all-token queries, learned projections, scaling, masks, and multiple heads"),
         },
       ],
       correctAnswer: attentionQuestions["attention-boundary"].correctAnswer,
@@ -166,7 +166,7 @@ export function AttentionConceptCheck({
         "Right. This chapter isolates Q/K/V roles and soft routing. The next chapter assembles every query from the same sequence plus the additional rules.",
       ),
       incorrectFeedback: t(
-        "현재 완료 조건은 decoder query 하나와 source memory만 사용합니다. scaling, causal mask, learned all-token projections와 multi-head를 실행했다면 다음 장의 범위를 앞당긴 것입니다.",
+        "이 장의 완료 조건에는 decoder query 하나와 source memory만 쓰입니다. scaling, causal mask, 모든 token의 학습되는 projection, multi-head를 실행했다면 다음 장의 내용을 미리 한 것입니다.",
         "The current completion path uses one decoder query and source memory only. Executing scaling, causal masking, learned all-token projections, or multiple heads would pull the next chapter forward.",
       ),
     },
@@ -179,16 +179,16 @@ export function AttentionConceptCheck({
       onSubmitAttempt={recordAnswers}
       copy={{
         kicker: "TRACE THE ATTENTION RULE",
-        title: t("query·key·value의 경계를 끝까지 추적하세요", "Trace query, key, and value boundaries end to end"),
+        title: t("query, key, value가 맡는 일을 끝까지 따라가 보세요", "Trace the roles of query, key, and value end to end"),
         description: t(
-          "다섯 문제와 필수 Attention routing lab을 마치면 챕터 완료 조건이 열립니다.",
-          "Finish all five questions and the required Attention routing lab to unlock the chapter gate.",
+          "다섯 문제와 필수 Attention 실습을 마치면 챕터를 완료할 수 있습니다.",
+          "Finish all five questions and the required Attention lab to complete the chapter.",
         ),
         correct: t("Attention 규칙을 정확히 추적했습니다", "Attention rule traced correctly"),
-        incorrect: t("score, softmax, value 경계를 다시 추적하세요", "Retrace score, softmax, and value boundaries"),
+        incorrect: t("score, softmax, value를 다시 차례로 따라가 보세요", "Trace scores, softmax, and values again"),
         checkAnswers: t("Attention 규칙 확인하기", "Check the Attention rule"),
-        completed: t("이해 확인 완료 — 필수 Attention routing lab의 완료 상태를 확인하세요.", "Concept check complete — now confirm the required Attention routing lab."),
-        retry: t("Q/K/V 역할, shape 또는 장 경계가 아직 섞여 있습니다.", "Some Q/K/V roles, shapes, or chapter boundaries are still mixed."),
+        completed: t("이해 확인 완료 — 필수 Attention 실습도 끝났는지 확인하세요.", "Concept check complete — now make sure the required Attention lab is done."),
+        retry: t("Q/K/V의 역할, shape, 이 장이 다루는 범위 가운데 아직 헷갈리는 것이 있습니다.", "Some Q/K/V roles, shapes, or the chapter's scope are still mixed up."),
         idle: t("다섯 답을 고른 뒤 Attention 규칙을 확인하세요.", "Choose all five answers, then check the Attention rule."),
       }}
     />

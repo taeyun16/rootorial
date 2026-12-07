@@ -88,7 +88,7 @@ readonly PracticeChallengeDefinition<TrainingPracticeChallengeId>[] = [
     label: "Adam memory",
     title: "Carry optimizer memory across a new batch gradient",
     summary:
-      "Refresh the ordinary gradient while preserving m, v, and t on two optimizer states.",
+      "For two optimizer states, recompute the gradient while keeping m, v, and t.",
   },
 ] as const;
 

@@ -61,7 +61,7 @@ test("completes lookup evidence, four repairs, and concepts in the Korean admin 
   await expect(page).toHaveTitle("[미리보기] 05. 토큰과 임베딩 · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    "결정적 subword 토큰화에서 embedding lookup·반복 row gradient, cosine, masked mean까지 직접 계산하고 디버깅합니다.",
+    "늘 같은 결과를 내는 subword 토큰화에서 시작해 embedding lookup, 반복된 행의 gradient, cosine, masked mean까지 직접 계산하고 디버깅합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
   await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
@@ -69,9 +69,9 @@ test("completes lookup evidence, four repairs, and concepts in the Korean admin 
   await expect(page.locator(".lesson-article").getByRole("heading", { name: "토큰과 임베딩" })).toBeVisible();
   await expect(page.getByText("필수 LAB · TOKEN → ROW → GRADIENT", { exact: true })).toBeVisible();
   await expect(page.getByText("별도 활동 · EMBEDDING RULE DEBUGGER", { exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "forward gather와 backward scatter-add를 실제 NumPy로 연결합니다" })).toBeVisible();
-  await expect(page.getByText("lookup, one-hot, masked mean 동치 증명", { exact: true })).toBeVisible();
-  await expect(page.getByText("반복 token의 scatter-add 수리", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "forward의 gather와 backward의 scatter-add를 실제 NumPy로 이어 봅니다" })).toBeVisible();
+  await expect(page.getByText("lookup, one-hot, masked mean이 같은 값을 내는지 확인", { exact: true })).toBeVisible();
+  await expect(page.getByText("반복되는 token의 scatter-add 고치기", { exact: true })).toBeVisible();
   await expect(page.locator(".embeddings-python-bridge .notebook-cell")).toHaveCount(2);
 
   const lab = page.locator(".embeddings-lookup-lab");
@@ -104,10 +104,10 @@ test("completes lookup evidence, four repairs, and concepts in the Korean admin 
   const compareLookup = lab.getByRole("button", { name: "one-hot × E와 lookup 비교" });
   await compareLookup.click();
   await expect(compareLookup).toBeFocused();
-  await expect(lab.locator(".embeddings-live-feedback")).toContainText("direct lookup과 같습니다");
+  await expect(lab.locator(".embeddings-live-feedback")).toContainText("직접 lookup한 값과 같습니다");
   await expect(lab.locator(".embeddings-evidence .is-complete")).toHaveCount(2);
 
-  const affectedRows = lab.getByLabel("바뀔 unique row IDs 예측 (쉼표 구분)");
+  const affectedRows = lab.getByLabel("바뀔 행 번호 예측 (겹치지 않게, 쉼표로 구분)");
   await expect(affectedRows).toHaveAttribute("inputmode", "text");
   await affectedRows.fill("2");
   const runUpdate = lab.getByRole("button", { name: "embedding update 실행" });
@@ -142,7 +142,7 @@ test("completes lookup evidence, four repairs, and concepts in the Korean admin 
 
   await choose(lab, "바뀌지 않은 row 직접 검사", "4");
   await lab.getByRole("button", { name: "update 전후 비교" }).click();
-  await expect(lab.locator(".embeddings-live-feedback")).toContainText("data-gradient update 전후");
+  await expect(lab.locator(".embeddings-live-feedback")).toContainText("update 전과 후가");
   await expect(lab.locator(".embeddings-evidence .is-complete")).toHaveCount(4);
 
   await openOptionalDepth(page, "debug");
@@ -203,8 +203,8 @@ test("keeps the English draft keyboard-usable at 390px with fallback and no heav
   await expect(page).toHaveTitle("[Preview] 05. Tokens and Embeddings · Rootorial");
   await expect(page.getByRole("heading", { name: "Tokens and Embeddings" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Connect forward gather to backward scatter-add in real NumPy" })).toBeVisible();
-  await expect(page.getByText("Prove lookup, one-hot, and masked-mean equivalence", { exact: true })).toBeVisible();
-  await expect(page.getByText("Repair scatter-add for repeated tokens", { exact: true })).toBeVisible();
+  await expect(page.getByText("Check that lookup, one-hot, and masked mean agree", { exact: true })).toBeVisible();
+  await expect(page.getByText("Fix scatter-add for repeated tokens", { exact: true })).toBeVisible();
   await expect(page.locator(".embeddings-python-bridge .notebook-cell")).toHaveCount(2);
 
   const untranslated = await page.locator(".lesson-article").evaluate((root) => {
@@ -261,7 +261,7 @@ test("keeps the English draft keyboard-usable at 390px with fallback and no heav
   await expect(lab.locator(".embeddings-live-feedback")).toContainText("Prediction confirmed");
 
   await lab.getByRole("button", { name: "Compare one-hot × E with lookup" }).click();
-  const affectedRows = lab.getByLabel("Predict unique row IDs that change (comma-separated)");
+  const affectedRows = lab.getByLabel("Predict the row IDs that change (each once, comma-separated)");
   await expect(affectedRows).toHaveAttribute("inputmode", "text");
   await affectedRows.fill("2,5");
   await lab.getByRole("button", { name: "Run embedding update" }).click();
@@ -324,7 +324,7 @@ test("retries and completes the independent Embeddings practice on fresh tokens"
 
   await openOptionalDepth(page, "practice");
   const practice = page.getByRole("region", {
-    name: "Can you rebuild lookup and gradient boundaries on fresh tokens?",
+    name: "Can you rebuild lookup and gradients on new tokens?",
   });
   await expect(practice).toBeVisible();
 
@@ -353,7 +353,7 @@ test("retries and completes the independent Embeddings practice on fresh tokens"
   await expect(practice.getByText("✓ E[ids]", { exact: true })).toBeVisible();
 
   const scatterChallenge = practice.getByRole("button", {
-    name: "02 · Multi-boundary scatter-add",
+    name: "02 · Several steps scatter-add",
     exact: true,
   });
   await scatterChallenge.press("Enter");

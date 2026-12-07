@@ -289,3 +289,37 @@ test("chapter titles do not join three or more items with a middle dot", () => {
     .filter((title) => /[^\s·]+·[^\s·]+·[^\s·]+/.test(title));
   assert.deepEqual(failures, []);
 });
+
+// Fourth pass: lesson wording read and rewritten by hand (Korean stacked English, then English short strings).
+// Each entry below was removed by that pass; the list keeps the stiff or jargon forms from coming back.
+const transformerSources = [
+  "optimization", "neural-networks", "vectors", "training", "embeddings", "sequences", "attention", "self-attention",
+  "transformer-block", "mini-transformer",
+].flatMap((dir) => sources(`src/components/${dir}`)).concat(["src/components/AttentionPipelineExplorer.tsx", "src/data/transformerLearningGuide.ts"]);
+
+const fourthPassForbidden = [
+  [/핵심 3 challenge lab|Three-core-challenge lab|핵심 challenge/, "say 핵심 과제 / three core challenges"],
+  [/필수 [A-Za-z·-]+(?: [A-Za-z·-]+)? lab[을과이은의 ,"]/, "a Korean sentence calls the lab 실습"],
+  [/챕터 완료 조건이 열립니다|to unlock the chapter gate|completion gate/, "completion is not a gate the learner unlocks"],
+  [/완료 진도와는 분리됩니다|This stays separate from chapter completion|Prove reproduction, diagnosis, and transfer/, "practice-deck descriptions say what the learner does"],
+  [/"단일 경계"|"복합 경계"|"Single boundary"|"Multi-boundary"/, "practice levels are 한 단계 / 여러 단계"],
+  [/You produced [^"]*evidence\./, "say which challenges were completed"],
+  [/로컬 [A-Za-z ]*runtime 실패|Local [A-Za-z ]*runtime failure/, "say what failed, in words"],
+  [/안전하게 복구|안전하게 복귀|Recover safely|Return safely/, "a reset is not 'safe recovery'"],
+  [/결정적 (?:검사|sandbox)|deterministic (?:check|test)/, "the learner does not need 'deterministic' to read a check result"],
+  [/unseen data ?[가-힣]|fresh gradient|ordinary gradient|data-gradient|didactic/, "plain words for unseen, new, teaching"],
+  [/원장/, "ledger is not a Korean lesson word"],
+  [/challenge 시작 preset/, "say 이 과제의 시작 설정"],
+];
+
+test("Transformer lessons keep the fourth-pass wording", () => {
+  const failures = [];
+  for (const file of transformerSources) {
+    const text = read(file);
+    for (const [pattern, why] of fourthPassForbidden) {
+      const found = text.match(pattern);
+      if (found) failures.push(`${file}: "${found[0]}" (${why})`);
+    }
+  }
+  assert.deepEqual(failures, []);
+});

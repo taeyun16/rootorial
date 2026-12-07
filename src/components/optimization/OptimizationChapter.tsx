@@ -227,8 +227,8 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
           <OptionalLearningSection title={t("선택 심화: NumPy로 재현하기", "Optional depth: reproduce with NumPy")}>
           <section className="article-section optimization-notebook-section" id="numpy-check">
             <div className="margin-label">05 — NUMPY · OPTIONAL</div>
-            <h2>{t("실제 NumPy에서 trace와 gradient 규칙을 함께 확인하세요", "Check both the trace and gradient rule in real NumPy")}</h2>
-            <p>{t("첫 셀은 필수 실습과 같은 경사하강 trace를 재현합니다. 두 번째 셀은 analytic gradient를 중앙차분 수치 gradient와 대조하고, SSE 식을 MSE에 그대로 쓴 한 줄을 직접 수리하게 합니다. 두 셀은 독립적이며 실행 순서가 결과를 바꾸지 않습니다.", "The first cell reproduces the required gradient-descent trace. The second compares an analytic gradient with a central finite-difference probe and asks you to repair one line that incorrectly carries an SSE expression into MSE. The cells are independent, so execution order does not change their results.")}</p>
+            <h2>{t("실제 NumPy로 경사하강 과정과 gradient 식을 함께 확인하세요", "Check the descent trace and the gradient rule in real NumPy")}</h2>
+            <p>{t("첫 셀은 필수 실습의 경사하강 과정을 그대로 재현합니다. 두 번째 셀은 식으로 구한 gradient를 중앙차분으로 잰 값과 견주고, SSE 식을 MSE에 그대로 옮겨 쓴 한 줄을 직접 고치게 합니다. 두 셀은 서로 독립이라 실행 순서가 결과를 바꾸지 않습니다.", "The first cell reproduces the descent trace from the required lab. The second compares the analytic gradient with a central finite-difference estimate and asks you to fix one line that wrongly uses the SSE formula for MSE. The cells are independent, so the order you run them in does not change the results.")}</p>
             <div className="concept-callout">
               <span className="callout-mark">ε</span>
               <div>
@@ -245,7 +245,7 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
             <div className="concept-callout">
               <span className="callout-mark">Py</span>
               <div>
-                <strong>{t("선택 심화는 완료 조건과 분리됩니다", "The optional extension stays outside the completion gate")}</strong>
+                <strong>{t("선택 심화는 챕터 완료와 상관없습니다", "This optional extension does not affect chapter completion")}</strong>
                 <p>{t("두 셀은 공유 Pyodide worker와 NumPy를 처음 실행할 때만 지연 로드합니다. 런타임 다운로드 실패는 필수 실습이나 챕터 완료를 막지 않습니다.", "Both cells lazily load the shared Pyodide worker and NumPy only when first run. A runtime download failure never blocks the required lab or chapter completion.")}</p>
               </div>
             </div>
@@ -260,12 +260,12 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
                 ariaLabel={t("최적화 NumPy 코드", "Optimization NumPy code")}
               />
               <NotebookCell
-                title={t("finite difference로 MSE gradient 수리", "Repair the MSE gradient with finite differences")}
+                title={t("중앙차분으로 MSE gradient 고치기", "Fix the MSE gradient with finite differences")}
                 initialCode={optimizationGradientRepairCode}
-                description={<p>{t("첫 실행은 analytic [-9, -6]과 numerical [-6, -4]가 달라 assertion이 실패합니다. REPAIR 아래 한 줄만 바꿔 두 gradient를 일치시키세요.", "The first run fails because analytic [-9, -6] disagrees with numerical [-6, -4]. Change only the line below REPAIR so the two gradients agree.")}</p>}
-                hint={<p>{t("MSE는 squared error의 합이 아니라 평균입니다. gradient = (2 / len(y)) * X.T @ residual을 완성한 뒤 다시 실행하세요.", "MSE is the mean, not the sum, of squared errors. Complete gradient = (2 / len(y)) * X.T @ residual, then run again.")}</p>}
+                description={<p>{t("처음 실행하면 식으로 구한 [-9, -6]과 수치로 잰 [-6, -4]가 달라 assertion이 실패합니다. REPAIR 아래 한 줄만 바꿔 두 gradient를 맞추세요.", "The first run fails because analytic [-9, -6] disagrees with numerical [-6, -4]. Change only the line below REPAIR so the two gradients agree.")}</p>}
+                hint={<p>{t("MSE는 오차 제곱의 합이 아니라 평균입니다. gradient = (2 / len(y)) * X.T @ residual을 완성한 뒤 다시 실행하세요.", "MSE is the mean, not the sum, of squared errors. Complete gradient = (2 / len(y)) * X.T @ residual, then run again.")}</p>}
                 editorMinHeight={500}
-                ariaLabel={t("MSE gradient finite difference 수리 코드", "MSE gradient finite-difference repair code")}
+                ariaLabel={t("MSE gradient를 중앙차분으로 고치는 코드", "Code for fixing the MSE gradient with finite differences")}
               />
             </div>
           </section>

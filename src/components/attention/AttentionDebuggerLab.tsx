@@ -33,7 +33,7 @@ const incidentCopy: Record<AttentionDebuggerScenarioId, {
       en: "Incident 02 · Context width shrank from d_v=3 to d_k=2",
     },
     clue: {
-      ko: "weight는 주소인 key가 아니라 같은 source row의 content인 value를 합성해야 합니다.",
+      ko: "weight로 섞어야 하는 것은 주소 역할의 key가 아니라, 같은 source 행의 내용인 value입니다.",
       en: "Weights must combine the content values from matching source rows, not their address keys.",
     },
   },
@@ -93,22 +93,22 @@ function resultFeedback(result: AttentionRepairResult, locale: "ko" | "en") {
     }
     if (result.scenarioId === "context-source") {
       return isKo
-        ? `실행한 context ${formatShape(result)}의 폭은 ${result.metrics.contextDimension}으로 dᵥ=3과 같습니다. weight가 같은 row의 value content를 섞었습니다.`
+        ? `실행한 context ${formatShape(result)}의 폭은 ${result.metrics.contextDimension}으로 dᵥ=3과 같습니다. weight가 같은 행의 value를 섞었습니다.`
         : `The executed context ${formatShape(result)} has width ${result.metrics.contextDimension}, matching d_v=3. The weights mixed value content from matching rows.`;
     }
     if (result.scenarioId === "qk-shape") {
       return isKo
-        ? `QKᵀ가 score ${formatShape(result)}를 만들었습니다. 행은 query, 열은 key이며 query별 top slot은 ${formatTopSlots(result, locale)}입니다.`
+        ? `QKᵀ가 score ${formatShape(result)}를 만들었습니다. 행은 query, 열은 key이고, query마다 가장 많이 읽는 slot은 ${formatTopSlots(result, locale)}입니다.`
         : `QK transpose produced scores ${formatShape(result)}. Rows are queries, columns are keys, and the per-query top slots are ${formatTopSlots(result, locale)}.`;
     }
     return isKo
-      ? `query별 weight 행 합은 ${formatRowSums(result)}이고 top slot은 ${formatTopSlots(result, locale)}로 달라집니다.`
+      ? `query마다 weight 행의 합은 ${formatRowSums(result)}이고, 가장 많이 읽는 slot은 ${formatTopSlots(result, locale)}로 서로 다릅니다.`
       : `The per-query weight rows sum to ${formatRowSums(result)}, and their top slots differ: ${formatTopSlots(result, locale)}.`;
   }
 
   if (result.reason === "softmax-over-value-features") {
     return isKo
-      ? `후보 ${formatShape(result)}의 합 ${formatRowSums(result)}는 value feature를 정규화한 결과입니다. 합이 1이어도 query-key routing weight가 아니므로 score의 key 축을 정규화하세요.`
+      ? `후보 ${formatShape(result)}의 합 ${formatRowSums(result)}는 value의 feature를 정규화한 결과입니다. 합이 1이어도 query와 key를 비교한 weight가 아니므로, score를 key 축으로 정규화하세요.`
       : `Candidate ${formatShape(result)} with sums ${formatRowSums(result)} normalizes value features. Sum-one alone does not make it query-key routing; normalize the key axis of scores.`;
   }
   if (result.reason === "softmax-across-queries") {
@@ -123,7 +123,7 @@ function resultFeedback(result: AttentionRepairResult, locale: "ko" | "en") {
   }
   if (result.reason === "argmax-key-drops-values") {
     return isKo
-      ? `argmax key를 그대로 반환해 폭이 ${result.metrics.contextDimension}이고 나머지 value 기여가 사라졌습니다. context는 hard key 선택이 아니라 αV soft mixture입니다.`
+      ? `점수가 가장 큰 key를 그대로 돌려줘서 폭이 ${result.metrics.contextDimension}이고, 나머지 value의 기여가 사라졌습니다. context는 key 하나를 고르는 것이 아니라 value를 비율대로 섞은 αV입니다.`
       : `Returning the argmax key gives width ${result.metrics.contextDimension} and drops every other value contribution. Context is the soft mixture alpha V, not a hard key selection.`;
   }
   if (result.reason === "query-key-axes-swapped") {
@@ -243,16 +243,16 @@ export function AttentionDebuggerLab({
     <InteractiveLab
       className="attention-debugger-lab"
       kicker={t("별도 활동 · ATTENTION ROUTING DEBUGGER", "SEPARATE ACTIVITY · ATTENTION ROUTING DEBUGGER")}
-      title={t("숫자로 실행해 네 routing 규칙을 복구하세요", "Execute the numbers and restore four routing rules")}
+      title={t("숫자로 실행해 보며 routing 규칙 네 가지를 되살리세요", "Run the numbers and restore four routing rules")}
       description={t(
-        "각 수리는 같은 Q·K·V로 score, weight, context를 다시 계산합니다. 이름이 아니라 shape·행 합·top slot·context 폭으로 확인합니다.",
+        "고칠 때마다 같은 Q·K·V로 score, weight, context를 다시 계산합니다. 이름이 아니라 shape, 행의 합, 가장 많이 읽는 slot, context의 폭으로 확인합니다.",
         "Every repair recomputes scores, weights, or context from the same Q, K, and V. Shape, row sums, top slots, and context width—not the label—decide the result.",
       )}
       actions={(
         <button
           type="button"
           className="button button-ghost"
-          aria-label={t("Attention debugger 전체 초기화", "Reset the entire Attention debugger")}
+          aria-label={t("Attention 디버거 전체 초기화", "Reset the entire Attention debugger")}
           onClick={resetAll}
         >
           {t("debugger 전체 초기화", "Reset debugger")}
@@ -269,13 +269,13 @@ export function AttentionDebuggerLab({
           <strong>{solved} / {attentionDebuggerScenarioIds.length}</strong>
         </div>
         <span>{complete
-          ? t("네 routing 경계가 모두 결정적 검사를 통과했습니다.", "All four routing boundaries passed their deterministic checks.")
-          : t("오답은 실제 후보 shape와 깨진 축을 설명합니다.", "Wrong repairs explain the actual candidate shape and broken axis.")}</span>
+          ? t("routing 규칙 네 가지가 모두 검사를 통과했습니다.", "All four routing rules passed their checks.")
+          : t("틀린 답을 고르면 실제로 나온 shape와 잘못된 축을 알려 줍니다.", "A wrong fix shows the shape it actually produced and which axis broke.")}</span>
       </div>
 
       {runtimeFailure ? (
         <div className="attention-runtime-fallback" role="alert">
-          <strong>{t("로컬 Attention debugger runtime 실패", "Local Attention debugger runtime failure")}</strong>
+          <strong>{t("브라우저에서 Attention 디버거를 실행하지 못했습니다", "The Attention debugger failed to run in the browser")}</strong>
           <p>{t(
             "해당 수리를 결정적으로 계산하지 못했습니다. 기존 정답은 보존하고 이 사례의 실행 버튼으로 안전하게 돌아갈 수 있습니다.",
             "This repair could not be computed deterministically. Existing correct work is preserved, and you can safely return to this incident's run button.",
@@ -286,7 +286,7 @@ export function AttentionDebuggerLab({
             className="button button-secondary"
             onClick={recoverRuntime}
           >
-            {t("사례 실행으로 안전하게 복귀", "Return safely to incident run")}
+            {t("사례로 돌아가기", "Return to the incident")}
           </button>
         </div>
       ) : null}
@@ -313,7 +313,7 @@ export function AttentionDebuggerLab({
               <p id={clueId}>{copy.clue[locale]}</p>
               <DirectChoice
                 compact
-                label={`${scenario[isKo ? "labelKo" : "labelEn"]} · ${t("실행할 repair", "Repair to execute")}`}
+                label={`${scenario[isKo ? "labelKo" : "labelEn"]} · ${t("실행할 고치기", "Repair to run")}`}
                 ariaLabel={t(`${index + 1}번 Attention 사례 수리`, `Repair for Attention incident ${index + 1}`)}
                 value={answer}
                 options={scenario.options.map((option) => ({ value: option.id, label: option[isKo ? "labelKo" : "labelEn"] }))}

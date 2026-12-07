@@ -408,7 +408,7 @@ test("presents one required Attention activity and rejects an empty query compon
     "utf8",
   );
 
-  assert.match(conceptSource, /the required Attention routing lab to unlock/);
+  assert.match(conceptSource, /the required Attention lab to complete the chapter/);
   assert.doesNotMatch(conceptSource, /both required activities|both activity states/);
   assert.match(chapterSource, /t\("선택", "Optional"\)/);
   assert.match(explorerSource, /value\.trim\(\) === "" \? Number\.NaN : Number\(value\)/);

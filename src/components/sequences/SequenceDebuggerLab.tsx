@@ -18,12 +18,12 @@ const scenarioCopy: Record<SequenceDebuggerScenarioId, {
   "order-state": {
     title: { ko: "사례 01 · 순서를 바꿔도 final state가 같습니다", en: "Incident 01 · Reordering leaves final state unchanged" },
     clue: {
-      ko: "같은 token multiset이라도 recurrence는 앞 state와 현재 입력을 순서대로 결합해야 합니다.",
+      ko: "같은 token들이라도 recurrence는 앞 state와 지금 입력을 순서대로 합쳐야 합니다.",
       en: "Even with the same token multiset, recurrence must combine prior state and current input in order.",
     },
   },
   "causal-prefix": {
-    title: { ko: "사례 02 · prefix state가 미래 token을 알고 있습니다", en: "Incident 02 · A prefix state already knows a future token" },
+    title: { ko: "사례 02 · 앞부분의 state가 뒤에 올 token을 이미 알고 있습니다", en: "Incident 02 · A prefix state already knows a future token" },
     clue: {
       ko: "단방향 causal recurrence의 h_t는 x_0부터 x_t까지만 읽을 수 있습니다.",
       en: "In a one-way causal recurrence, h_t may read only x_0 through x_t.",
@@ -32,26 +32,26 @@ const scenarioCopy: Record<SequenceDebuggerScenarioId, {
   "cell-update": {
     title: { ko: "사례 03 · LSTM cell이 기억과 새 후보를 뒤섞습니다", en: "Incident 03 · The LSTM cell mixes old memory and the new candidate" },
     clue: {
-      ko: "forget gate는 이전 cell branch에, input gate는 새 후보 branch에 각각 곱해져 더해집니다.",
+      ko: "forget gate는 이전 cell 쪽에, input gate는 새 후보 쪽에 곱해진 뒤 둘이 더해집니다.",
       en: "The forget gate scales the prior-cell branch; the input gate scales the new-candidate branch; then they add.",
     },
   },
   "output-boundary": {
-    title: { ko: "사례 04 · output gate가 장기 cell을 덮어씁니다", en: "Incident 04 · The output gate overwrites long-term cell memory" },
+    title: { ko: "사례 04 · output gate가 오래 남을 cell 기억을 덮어씁니다", en: "Incident 04 · The output gate overwrites long-term cell memory" },
     clue: {
-      ko: "output gate는 tanh(c_t)에서 외부로 보일 hidden만 제어하며 cell 자체를 바꾸지 않습니다.",
+      ko: "output gate는 tanh(c_t)에서 바깥으로 내보낼 hidden만 정하고, cell 자체는 바꾸지 않습니다.",
       en: "The output gate controls only the visible hidden state from tanh(c_t); it does not modify the cell itself.",
     },
   },
 };
 
 const repairCopy: Record<SequenceRepair, { ko: string; en: string }> = {
-  "ordered-recurrence": { ko: "입력 순서대로 state recurrence", en: "recur state in input order" },
+  "ordered-recurrence": { ko: "입력 순서대로 state를 이어 감", en: "recur state in input order" },
   "mean-pooling": { ko: "모든 입력을 먼저 평균", en: "mean-pool every input first" },
   "sorted-recurrence": { ko: "token을 정렬한 뒤 recurrence", en: "sort tokens before recurrence" },
   "prefix-only": { ko: "각 h_t는 현재까지의 prefix만 읽기", en: "let each h_t read only its prefix" },
-  "broadcast-final": { ko: "final state를 모든 timestep에 복사", en: "broadcast final state to every timestep" },
-  "bidirectional-lookahead": { ko: "역방향 state를 causal output에 합치기", en: "merge backward lookahead into causal output" },
+  "broadcast-final": { ko: "마지막 state를 모든 시점에 복사", en: "broadcast final state to every timestep" },
+  "bidirectional-lookahead": { ko: "역방향 state를 causal 출력에 합치기", en: "merge backward lookahead into causal output" },
   "forget-old-plus-input-candidate": { ko: "f_t·c_{t-1} + i_t·g_t", en: "f_t·c_{t-1} + i_t·g_t" },
   "input-old-plus-forget-candidate": { ko: "i_t·c_{t-1} + f_t·g_t", en: "i_t·c_{t-1} + f_t·g_t" },
   "multiply-cell-branches": { ko: "(f_t·c_{t-1}) × (i_t·g_t)", en: "(f_t·c_{t-1}) × (i_t·g_t)" },
@@ -74,7 +74,7 @@ function resultFeedback(
     }
     if (scenario === "causal-prefix") {
       return isKo
-        ? "미래 suffix를 바꿔도 이미 계산된 prefix state는 그대로여서 causal 경계가 복구됐습니다."
+        ? "뒷부분을 바꿔도 이미 계산한 앞부분의 state가 그대로입니다. 앞부분이 미래를 보지 않게 되었습니다."
         : "Changing a future suffix leaves an already-computed prefix state unchanged, restoring the causal boundary.";
     }
     if (scenario === "cell-update") {
@@ -83,7 +83,7 @@ function resultFeedback(
         : "Prior cell memory and the new candidate pass through separate gates, then combine by addition.";
     }
     return isKo
-      ? "output gate는 외부 hidden만 가리고 cell memory는 다음 timestep으로 그대로 전달합니다."
+      ? "output gate는 바깥으로 나가는 hidden만 가리고, cell의 기억은 다음 시점으로 그대로 넘깁니다."
       : "The output gate masks only the exposed hidden state while cell memory continues to the next timestep.";
   }
   if (result.reason === "repair-not-applicable") {
@@ -103,12 +103,12 @@ function resultFeedback(
   }
   if (result.reason === "future-leakage") {
     return isKo
-      ? "prefix state가 아직 오지 않은 suffix에 따라 바뀌었습니다. 단방향 causal trace에서 미래 경로를 제거하세요."
+      ? "앞부분의 state가 아직 오지 않은 뒷부분에 따라 바뀌었습니다. 한 방향으로만 읽는 계산에서 미래로부터 오는 경로를 없애세요."
       : "The prefix state changed with an unseen suffix. Remove the future path from the one-way causal trace.";
   }
   if (result.reason === "cell-branch-swapped") {
     return isKo
-      ? "input과 forget gate의 branch가 뒤바뀌었습니다. forget은 c_{t-1}, input은 새 후보를 제어합니다."
+      ? "input gate와 forget gate가 곱해지는 자리가 뒤바뀌었습니다. forget은 c_{t-1}에, input은 새 후보에 곱합니다."
       : "The input and forget branches are swapped. Forget controls c_{t-1}; input controls the new candidate.";
   }
   if (result.reason === "cell-branches-multiplied") {
@@ -123,7 +123,7 @@ function resultFeedback(
   }
   if (result.reason === "wrong-hidden-gate") {
     return isKo
-      ? "forget gate는 cell의 이전 기억을 제어합니다. 외부 hidden에는 output gate를 사용하세요."
+      ? "forget gate는 cell의 이전 기억을 조절합니다. 바깥으로 나가는 hidden에는 output gate를 쓰세요."
       : "The forget gate controls prior cell memory. Use the output gate for the exposed hidden state.";
   }
   return isKo
@@ -211,9 +211,9 @@ export function SequenceDebuggerLab({
     <InteractiveLab
       className="sequences-debugger-lab"
       kicker={t("별도 활동 · SEQUENCE RULE DEBUGGER", "SEPARATE ACTIVITY · SEQUENCE RULE DEBUGGER")}
-      title={t("계산으로 네 sequence 경계를 복구하세요", "Restore four sequence boundaries by computation")}
+      title={t("계산해 보며 sequence 규칙 네 가지를 되살리세요", "Restore four sequence rules by computing them")}
       description={t(
-        "각 수리는 order sensitivity, causal prefix, LSTM cell update, output 경계를 실제 수치로 다시 실행합니다.",
+        "고칠 때마다 순서에 따른 차이, 앞부분이 미래를 모르는지, LSTM cell update, 출력을 실제 수치로 다시 계산합니다.",
         "Every repair recomputes order sensitivity, causal prefixes, the LSTM cell update, or its output boundary.",
       )}
       actions={(
@@ -231,16 +231,16 @@ export function SequenceDebuggerLab({
           <strong>{solved} / {sequenceDebuggerScenarioIds.length}</strong>
         </div>
         <span>{complete
-          ? t("모든 sequence 경계가 결정적 검사를 통과했습니다.", "Every sequence boundary passed its deterministic check.")
-          : t("오답은 깨진 state 경로와 원인을 즉시 설명합니다.", "Wrong repairs immediately explain the broken state path and cause.")}</span>
+          ? t("모든 sequence 규칙이 검사를 통과했습니다.", "Every sequence rule passed its check.")
+          : t("틀린 답을 고르면 state 경로가 어디서 왜 끊겼는지 바로 알려 줍니다.", "A wrong fix immediately shows where the state path broke and why.")}</span>
       </div>
 
       {runtimeError ? (
         <div className="sequences-runtime-fallback" role="alert">
-          <strong>{t("로컬 debugger runtime 실패", "Local debugger runtime failure")}</strong>
+          <strong>{t("브라우저에서 디버거를 실행하지 못했습니다", "The debugger failed to run in the browser")}</strong>
           <p>{t(
-            "규칙 계산을 완료하지 못했습니다. 네트워크 없는 초기 상태로 돌아가 다시 실행하세요.",
-            "The rule computation did not complete. Return to the network-free initial state and run again.",
+            "규칙을 끝까지 계산하지 못했습니다. 처음 상태로 되돌린 뒤 다시 실행하세요.",
+            "The rule computation did not finish. Return to the initial state and run it again.",
           )}</p>
           <button type="button" className="button button-ghost" onClick={recoverFromRuntimeError}>
             {t("안전하게 초기화", "Reset safely")}

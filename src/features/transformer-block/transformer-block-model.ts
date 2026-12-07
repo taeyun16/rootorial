@@ -1058,12 +1058,12 @@ export const transformerBlockDebuggerScenarioIds = Object.freeze([
 export const transformerBlockDebuggerScenarios = deepFreeze({
   "position-placement": {
     id: "position-placement",
-    labelKo: "position 신호 배치",
+    labelKo: "위치 신호를 더하는 자리",
     labelEn: "Position signal placement",
     options: [
-      repair("add-position-before-norm1", "embedding에 position을 더한 뒤 norm1", "Add position to embeddings before norm1"),
-      repair("omit-position-signal", "position 신호 생략", "Omit the position signal"),
-      repair("add-position-after-block", "block 출력 뒤 position 추가", "Add position after the block"),
+      repair("add-position-before-norm1", "embedding에 위치 신호를 더한 뒤 norm1", "Add position to embeddings before norm1"),
+      repair("omit-position-signal", "위치 신호 생략", "Omit the position signal"),
+      repair("add-position-after-block", "block 출력 뒤에 위치 신호 더하기", "Add position after the block"),
     ],
   },
   "layernorm-contract": {
@@ -1071,30 +1071,30 @@ export const transformerBlockDebuggerScenarios = deepFreeze({
     labelKo: "LayerNorm 축과 epsilon",
     labelEn: "LayerNorm axis and epsilon",
     options: [
-      repair("token-axis-with-epsilon", "feature별 token축 정규화", "Normalize the token axis per feature"),
-      repair("feature-axis-no-epsilon", "token별 feature축, epsilon 제거", "Feature axis per token without epsilon"),
-      repair("feature-axis-with-epsilon", "token별 feature축, epsilon 포함", "Feature axis per token with epsilon"),
+      repair("token-axis-with-epsilon", "feature마다 token 축으로 정규화", "Normalize the token axis per feature"),
+      repair("feature-axis-no-epsilon", "token마다 feature 축으로, epsilon 없이", "Feature axis per token without epsilon"),
+      repair("feature-axis-with-epsilon", "token마다 feature 축으로, epsilon 포함", "Feature axis per token with epsilon"),
     ],
   },
   "attention-residual": {
     id: "attention-residual",
-    labelKo: "Attention residual 기준",
+    labelKo: "Attention 출력을 더할 기준",
     labelEn: "Attention residual base",
     options: [
-      repair("replace-x0-with-attention", "x0를 Attention 출력으로 교체", "Replace x0 with the Attention output"),
+      repair("replace-x0-with-attention", "x0를 Attention 출력으로 바꿔치기", "Replace x0 with the Attention output"),
       repair("add-norm1-to-attention", "norm1에 Attention 출력 더하기", "Add the Attention output to norm1"),
       repair("add-x0-to-attention", "x0에 Attention 출력 더하기", "Add the Attention output to x0"),
     ],
   },
   "ffn-second-skip": {
     id: "ffn-second-skip",
-    labelKo: "position-wise FFN과 두 번째 skip",
+    labelKo: "행마다 도는 FFN과 두 번째 skip",
     labelEn: "Position-wise FFN and second skip",
     options: [
-      repair("per-position-parameters-plus-skip", "position마다 다른 FFN 뒤 skip", "Use per-position FFN parameters, then add the skip"),
-      repair("shared-rowwise-relu-replace", "공유 row-wise ReLU FFN으로 stream 교체", "Replace the stream with the shared row-wise ReLU FFN"),
-      repair("shared-rowwise-linear-plus-second-skip", "ReLU 없이 공유 2층 FFN 뒤 skip", "Use a shared two-layer FFN without ReLU, then add the skip"),
-      repair("shared-rowwise-relu-plus-second-skip", "공유 row-wise ReLU FFN 뒤 두 번째 skip", "Use a shared row-wise ReLU FFN, then add the second skip"),
+      repair("per-position-parameters-plus-skip", "위치마다 다른 FFN 뒤 skip", "Use per-position FFN parameters, then add the skip"),
+      repair("shared-rowwise-relu-replace", "모든 행이 함께 쓰는 ReLU FFN으로 stream을 바꿔치기", "Replace the stream with the shared row-wise ReLU FFN"),
+      repair("shared-rowwise-linear-plus-second-skip", "ReLU 없는 2층 공유 FFN 뒤 skip", "Use a shared two-layer FFN without ReLU, then add the skip"),
+      repair("shared-rowwise-relu-plus-second-skip", "모든 행이 함께 쓰는 ReLU FFN 뒤 두 번째 skip", "Use a shared row-wise ReLU FFN, then add the second skip"),
     ],
   },
 }) satisfies Readonly<Record<TransformerBlockDebuggerScenarioId, TransformerBlockDebuggerScenario>>;

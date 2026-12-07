@@ -83,30 +83,30 @@ export function AttentionPracticeDeck() {
         "reproduce-fresh-routing": {
           skillId: t("재현", "reproduce"),
           title: t(
-            "새 memory row에서 routing을 재현하세요",
-            "Reproduce routing on fresh memory rows",
+            "새 memory 행으로 attention 계산을 재현하세요",
+            "Reproduce routing on new memory rows",
           ),
           summary: t(
-            "key마다 weight 하나를 만들고 짝이 맞는 value를 value 공간의 context로 합칩니다.",
+            "key마다 weight를 하나씩 만들고, 짝이 되는 value를 섞어 value 공간의 context를 만듭니다.",
             "Build one weight per key, then combine paired values into a context in value space.",
           ),
         },
         "diagnose-row-pairing": {
           skillId: t("진단", "diagnose"),
           title: t(
-            "깨진 key-value row 순열을 진단하세요",
-            "Diagnose a broken key-value row permutation",
+            "key와 value의 행 짝이 어긋난 곳을 찾으세요",
+            "Diagnose a permutation that breaks key-value pairs",
           ),
           summary: t(
-            "주소·내용·label을 source row 한 단위로 두 memory에서 함께 재정렬합니다.",
+            "두 memory에서 주소(key), 내용(value), label을 source 행 단위로 묶어 함께 다시 정렬합니다.",
             "Reorder addresses, content, and labels as one source-row unit across two memories.",
           ),
         },
         "transfer-score-shift": {
           skillId: t("전이", "transfer"),
           title: t(
-            "극단적 score offset에서도 stable routing을 전이하세요",
-            "Transfer stable routing across extreme score offsets",
+            "score에 아주 큰 값을 더해도 안정적으로 계산되게 하세요",
+            "Keep routing stable under extreme score offsets",
           ),
           summary: t(
             "모든 score에 같은 큰 상수를 더해도 weight와 context를 그대로 보존합니다.",
@@ -179,7 +179,7 @@ export function AttentionPracticeDeck() {
     updateAttempt("reproduce-fresh-routing", [
       {
         id: "routing-boundary",
-        label: t("routing 출력 경계 예측", "Predict the routing output boundary"),
+        label: t("출력이 무엇인지 예측", "Predict what routing outputs"),
         passed:
           routingPrediction === "weights-per-key-context-in-value-space",
         expected: t(
@@ -191,11 +191,11 @@ export function AttentionPracticeDeck() {
             "key마다 weight · value 공간 context",
             "one weight per key · context in value space",
           ),
-          "single-hard-row": t("top value row 하나", "one hard top-value row"),
+          "single-hard-row": t("가장 큰 value 행 하나만", "one hard top-value row"),
           "context-in-key-space": t("key 공간 context", "context in key space"),
         }[routingPrediction],
         explanation: t(
-          "softmax는 source key마다 coefficient를 만들고 αV는 dᵥ 폭의 soft mixture를 반환합니다.",
+          "softmax는 source key마다 계수를 만들고, αV는 value를 그 비율대로 섞은 폭 dᵥ의 값을 돌려줍니다.",
           "Softmax creates one coefficient per source key, while alpha V returns a d_v-wide soft mixture.",
         ),
       },
@@ -209,7 +209,7 @@ export function AttentionPracticeDeck() {
         expected: `top=${expectedVisible.topSlotId} · α=${vectorText(expectedVisible.weights)} · c=${vectorText(expectedVisible.context)}`,
         actual: `top=${visible.topSlotId} · α=${vectorText(visible.weights)} · c=${vectorText(visible.context)}`,
         explanation: t(
-          "score를 안정적으로 정규화한 뒤 같은 row의 value를 weight로 합쳐야 합니다.",
+          "score를 안정적으로 정규화한 뒤, 같은 행의 value를 weight대로 섞어야 합니다.",
           "Normalize scores stably, then combine values from the matching rows with those weights.",
         ),
       },
@@ -223,7 +223,7 @@ export function AttentionPracticeDeck() {
         expected: `top=${expectedSecond.topSlotId} · α=${vectorText(expectedSecond.weights)} · c=${vectorText(expectedSecond.context)}`,
         actual: `top=${second.topSlotId} · α=${vectorText(second.weights)} · c=${vectorText(second.context)}`,
         explanation: t(
-          "query·key·value 숫자가 모두 바뀌어도 qKᵀ→softmax→αV 경계는 같습니다.",
+          "query, key, value의 숫자가 모두 바뀌어도 qKᵀ→softmax→αV 순서는 같습니다.",
           "The qK transpose, softmax, and alpha V boundaries stay the same when every example value changes.",
         ),
       },
@@ -237,23 +237,23 @@ export function AttentionPracticeDeck() {
     updateAttempt("diagnose-row-pairing", [
       {
         id: "pairing-invariance",
-        label: t("paired row 순열 결과 예측", "Predict a paired-row permutation"),
+        label: t("짝지은 행을 함께 섞었을 때의 결과 예측", "Predict the result of permuting paired rows"),
         passed:
           pairingPrediction === "context-and-top-label-stable",
         expected: t(
-          "context·top label 유지",
+          "context와 가장 큰 label 그대로",
           "context and top label stay stable",
         ),
         actual: {
           "context-and-top-label-stable": t(
-            "context·top label 유지",
+            "context와 가장 큰 label 그대로",
             "context and top label stay stable",
           ),
           "context-changes": t("context 변경", "context changes"),
           "top-label-changes": t("top label 변경", "top label changes"),
         }[pairingPrediction],
         explanation: t(
-          "source row 순서 자체는 의미가 없지만 key·value·label의 row identity는 함께 움직여야 합니다.",
+          "source 행의 순서 자체에는 뜻이 없지만, key, value, label은 같은 행끼리 함께 움직여야 합니다.",
           "Source-row order itself is arbitrary, but key, value, and label identity must move together.",
         ),
       },
@@ -307,12 +307,12 @@ export function AttentionPracticeDeck() {
     updateAttempt("transfer-score-shift", [
       {
         id: "shift-invariance",
-        label: t("공통 score offset 결과 예측", "Predict a shared score offset"),
+        label: t("모든 score에 같은 값을 더했을 때의 결과 예측", "Predict the effect of a shared score offset"),
         passed: shiftPrediction === "weights-context-invariant",
-        expected: t("weight·context 동일", "weights and context unchanged"),
+        expected: t("weight와 context 그대로", "weights and context unchanged"),
         actual: {
           "weights-context-invariant": t(
-            "weight·context 동일",
+            "weight와 context 그대로",
             "weights and context unchanged",
           ),
           "weights-become-uniform": t(
@@ -320,7 +320,7 @@ export function AttentionPracticeDeck() {
             "weights become uniform",
           ),
           "top-weight-becomes-one": t(
-            "top weight가 1이 됨",
+            "가장 큰 weight가 1이 됨",
             "top weight becomes one",
           ),
         }[shiftPrediction],
@@ -365,7 +365,7 @@ export function AttentionPracticeDeck() {
         expected: `α=${vectorText(second.baselineWeights)} · c=${vectorText(second.baselineContext)}`,
         actual: `α'=${vectorText(second.shiftedWeights)} · c'=${vectorText(second.shiftedContext)}`,
         explanation: t(
-          "큰 음수 offset에서도 max-shift는 모든 exp가 0으로 underflow해 0/0이 되는 실패를 피합니다.",
+          "아주 큰 음수를 더해도, 최댓값을 먼저 빼면 exp가 모두 0으로 underflow해 0/0이 되는 일을 막습니다.",
           "Under a large negative offset, max shifting avoids every exponential underflowing to zero and producing 0/0.",
         ),
       },
@@ -418,30 +418,30 @@ export function AttentionPracticeDeck() {
           "OPTIONAL PRACTICE · INDEPENDENT PERFORMANCE",
         ),
         title: t(
-          "guided lab 밖에서도 Attention routing을 보존할 수 있나요?",
-          "Can you preserve Attention routing outside the guided lab?",
+          "안내가 없는 곳에서도 Attention 계산을 바르게 할 수 있나요?",
+          "Can you route Attention correctly without the guided lab?",
         ),
         description: t(
-          "필수 lab과 다른 Q·K·V, row 순열, score offset으로 재현·진단·전이를 증명합니다. 완료 진도와는 분리됩니다.",
-          "Prove reproduction, diagnosis, and transfer with Q/K/V rows, permutations, and score offsets outside the required lab. This stays separate from chapter completion.",
+          "필수 실습과 다른 Q·K·V, 행 순서 바꾸기, score에 더하는 값으로 재현, 진단, 전이를 해 봅니다. 챕터 완료와는 상관없습니다.",
+          "Reproduce, diagnose, and transfer with Q/K/V rows, permutations, and score offsets that the required lab did not use. This does not affect chapter completion.",
         ),
         challengeNavigation: t(
           "Attention 독립 연습 문제",
           "Attention independent practice challenges",
         ),
         levelLabels: {
-          "single-boundary": t("단일 경계", "Single boundary"),
-          "multi-boundary": t("복합 경계", "Multi-boundary"),
+          "single-boundary": t("한 단계", "One step"),
+          "multi-boundary": t("여러 단계", "Several steps"),
           transfer: t("전이", "Transfer"),
         },
         evidenceTitle: t("독립 수행 증거", "Independent performance evidence"),
         evidenceDescription: t(
           "이 브라우저 세션에서만 유지되며 챕터 완료 조건을 바꾸지 않습니다.",
-          "Kept only for this browser session and does not change the chapter completion gate.",
+          "Kept only in this browser session; it does not affect chapter completion.",
         ),
         complete: t(
-          "fresh routing·row pairing·stable score-shift 전이 증거를 모두 만들었습니다.",
-          "You produced fresh-routing, row-pairing, and stable score-shift transfer evidence.",
+          "새 memory에서의 계산, 행 짝 지키기, 안정적인 score 이동을 모두 마쳤습니다.",
+          "You completed the new-memory routing, row-pairing, and stable score-shift challenges.",
         ),
         incomplete: t(
           "원하는 문제만 풀어도 됩니다. 결과는 각 조작 바로 아래에 나타납니다.",
@@ -465,7 +465,7 @@ context = learnerRead(weights, K, V)
 visible: q=[1.2,-0.4], rows=3, d_v=3
 second:  q=[-0.5,1.1], rows=3, d_v=3`}</code></pre>
             <p>{t(
-              "Q·K·V와 source row 순서는 고정됩니다.",
+              "Q·K·V와 source 행의 순서는 고정입니다.",
               "Q, K, V, and source-row order stay fixed.",
             )}</p>
           </div>
@@ -473,7 +473,7 @@ second:  q=[-0.5,1.1], rows=3, d_v=3`}</code></pre>
             <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
             <DirectChoice
               label={t(
-                "routing 출력 shape·의미 예측",
+                "출력의 shape와 뜻 예측",
                 "Predict routing output shape and meaning",
               )}
               value={routingPrediction}
@@ -530,7 +530,7 @@ second:  q=[-0.5,1.1], rows=3, d_v=3`}</code></pre>
               onClick={runReproduce}
             >
               {t(
-                "두 Attention routing 예시 실행",
+                "두 Attention 예시 실행",
                 "Run both Attention routing examples",
               )}
             </button>
@@ -563,7 +563,7 @@ visible permutation: [2,0,1]
 second permutation:  [1,2,0]`}</code></pre>
             <p>{t(
               "query와 순열은 고정되고 learner가 함께 움직일 배열만 선택합니다.",
-              "Queries and permutations stay fixed; the learner chooses which arrays move together.",
+              "Queries and permutations stay fixed; you choose which arrays move together.",
             )}</p>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
@@ -578,7 +578,7 @@ second permutation:  [1,2,0]`}</code></pre>
                 {
                   value: "context-and-top-label-stable",
                   label: t(
-                    "context·top label 유지",
+                    "context와 가장 큰 label 그대로",
                     "Context and top label stay stable",
                   ),
                 },
@@ -682,7 +682,7 @@ second offset:  -800`}</code></pre>
                 {
                   value: "weights-context-invariant",
                   label: t(
-                    "weight·context 동일",
+                    "weight와 context 그대로",
                     "Weights and context unchanged",
                   ),
                 },
@@ -696,7 +696,7 @@ second offset:  -800`}</code></pre>
                 {
                   value: "top-weight-becomes-one",
                   label: t(
-                    "top weight가 1이 됨",
+                    "가장 큰 weight가 1이 됨",
                     "Top weight becomes one",
                   ),
                 },

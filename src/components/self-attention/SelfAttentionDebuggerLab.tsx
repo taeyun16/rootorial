@@ -31,8 +31,8 @@ const incidentCopy: Record<SelfAttentionDebuggerScenarioId, {
       en: "Incident 02 · One key saturated too early",
     },
     clue: {
-      ko: "head 차원 d_h=2인 score의 크기를 Softmax 전에 안정화해야 합니다.",
-      en: "Stabilize scores for head dimension d_h=2 before applying softmax.",
+      ko: "head 차원이 d_h=2인 score의 크기를 Softmax 전에 알맞게 줄여야 합니다.",
+      en: "Scale the scores for head dimension d_h=2 before applying softmax.",
     },
   },
   "mask-softmax": {
@@ -51,7 +51,7 @@ const incidentCopy: Record<SelfAttentionDebuggerScenarioId, {
       en: "Incident 04 · The [T,d_model] handoff to the next block broke",
     },
     clue: {
-      ko: "같은 token의 head feature를 합쳐 T=4와 d_model=4를 모두 보존해야 합니다.",
+      ko: "같은 token의 head feature를 합쳐 T=4와 d_model=4를 모두 지켜야 합니다.",
       en: "Join head features for the same token while preserving both T=4 and d_model=4.",
     },
   },
@@ -95,7 +95,7 @@ function resultFeedback(result: SelfAttentionRepairResult, locale: "ko" | "en") 
   }
   if (result.reason === "raw-input-bypassed-projections") {
     return isKo
-      ? `raw X를 그대로 재사용해 shape만 [4,${metrics.qColumns}]로 맞았습니다. shape 일치만으로는 projection 규칙이 아니므로 XW_Q, XW_K, XW_V를 실행하세요.`
+      ? `X를 그대로 다시 써서 shape만 [4,${metrics.qColumns}]로 맞았습니다. shape가 맞는다고 projection이 된 것은 아니므로 XW_Q, XW_K, XW_V를 계산하세요.`
       : `Reusing raw X happens to keep shape [4,${metrics.qColumns}], but shape equality alone does not satisfy the projection rule. Execute XW_Q, XW_K, and XW_V.`;
   }
   if (result.reason === "wrong-scale-divisor") {
@@ -110,12 +110,12 @@ function resultFeedback(result: SelfAttentionRepairResult, locale: "ko" | "en") 
   }
   if (result.reason === "future-leak") {
     return isKo
-      ? `미래 key에 ${formatNumber(metrics.futureMass)}의 질량이 남았습니다. causal logit을 Softmax 전에 차단하고 허용된 key만 다시 정규화하세요.`
+      ? `미래 key에 ${formatNumber(metrics.futureMass)}만큼의 몫이 남았습니다. 미래 logit을 Softmax 전에 막고, 허용된 key끼리만 정규화하세요.`
       : `Future keys retain mass ${formatNumber(metrics.futureMass)}. Block causal logits before softmax, then renormalize only the allowed keys.`;
   }
   if (result.reason === "padding-leak") {
     return isKo
-      ? `padding key에 ${formatNumber(metrics.paddingMass)}의 질량이 남았습니다. causal mask만으로는 padding을 알 수 없으므로 두 visibility 조건을 함께 적용하세요.`
+      ? `padding key에 ${formatNumber(metrics.paddingMass)}만큼의 몫이 남았습니다. causal mask만으로는 padding을 알 수 없으므로 두 mask를 함께 적용하세요.`
       : `The padding key retains mass ${formatNumber(metrics.paddingMass)}. A causal mask cannot identify padding, so apply both visibility conditions together.`;
   }
   if (result.reason === "row-mass-lost") {
@@ -129,7 +129,7 @@ function resultFeedback(result: SelfAttentionRepairResult, locale: "ko" | "en") 
       : `Averaging heads shrank the output to [${metrics.outputRows},${metrics.outputColumns}]. Concatenate along each token's feature axis to restore d_model=4, then apply W_O.`;
   }
   return isKo
-    ? `head를 token 축에 이어 출력이 [${metrics.outputRows},${metrics.outputColumns}]가 됐습니다. token 수 T=4를 유지하고 같은 token row의 head feature를 concat하세요.`
+    ? `head를 token 축으로 이어 붙여 출력이 [${metrics.outputRows},${metrics.outputColumns}]가 됐습니다. token 수 T=4는 그대로 두고, 같은 token 행의 head feature를 concat하세요.`
     : `Concatenating heads on the token axis produced [${metrics.outputRows},${metrics.outputColumns}]. Keep T=4 and concatenate head features within the same token row.`;
 }
 
@@ -226,7 +226,7 @@ export function SelfAttentionDebuggerLab({
     <InteractiveLab
       className="self-attention-debugger-lab"
       kicker={t("별도 활동 · CAUSAL MULTI-HEAD REPAIR CONSOLE", "SEPARATE ACTIVITY · CAUSAL MULTI-HEAD REPAIR CONSOLE")}
-      title={t("실행 결과로 네 Self-Attention 규칙을 수리하세요", "Repair four Self-Attention rules from executed results")}
+      title={t("실행 결과를 보며 Self-Attention 규칙 네 가지를 고치세요", "Fix four Self-Attention rules by running them")}
       description={t(
         "각 수리는 고정된 4-token 예시에 후보 연산을 실제 적용합니다. Q/K/V projection, scale, mask 질량과 output shape가 의미론적으로 맞아야 통과합니다.",
         "Each repair executes a candidate operation against a fixed four-token example. Q/K/V projections, scaling, mask mass, and output shape must be semantically correct to pass.",
@@ -235,7 +235,7 @@ export function SelfAttentionDebuggerLab({
         <button
           type="button"
           className="button button-ghost"
-          aria-label={t("Self-Attention debugger 전체 초기화", "Reset the entire Self-Attention debugger")}
+          aria-label={t("Self-Attention 디버거 전체 초기화", "Reset the entire Self-Attention debugger")}
           onClick={resetAll}
         >
           {t("예시·debugger 초기화", "Reset example and debugger")}
@@ -255,13 +255,13 @@ export function SelfAttentionDebuggerLab({
           <strong>{solved} / {selfAttentionDebuggerScenarioIds.length}</strong>
         </div>
         <span>{complete
-          ? t("네 projection, scaling, mask, handoff 규칙이 모두 결정적 검사를 통과했습니다.", "All projection, scaling, mask, and handoff rules passed deterministic checks.")
-          : t("오답은 실제 질량·entropy·shape와 다음 수리 방향을 설명합니다.", "Wrong repairs explain the resulting mass, entropy, shape, and next repair direction.")}</span>
+          ? t("projection, scaling, mask, 넘겨주기 규칙 네 가지가 모두 검사를 통과했습니다.", "All four rules (projection, scaling, mask, handoff) passed their checks.")
+          : t("틀린 답을 고르면 실제로 나온 몫, entropy, shape와 다음에 고칠 방향을 알려 줍니다.", "A wrong fix shows the resulting mass, entropy, and shape, and what to try next.")}</span>
       </div>
 
       {runtimeFailure ? (
         <div className="self-attention-runtime-fallback" role="alert">
-          <strong>{t("로컬 Self-Attention debugger runtime 실패", "Local Self-Attention debugger runtime failure")}</strong>
+          <strong>{t("브라우저에서 Self-Attention 디버거를 실행하지 못했습니다", "The Self-Attention debugger failed to run in the browser")}</strong>
           <p>{t(
             "해당 후보를 결정적으로 계산하지 못했습니다. 다른 사례의 정답은 보존되며, 예시를 바꾸지 않고 이 사례의 실행 버튼으로 돌아갈 수 있습니다.",
             "This candidate could not be computed deterministically. Correct work in other incidents is preserved, and you can return to this incident's run button without changing the example.",
@@ -272,7 +272,7 @@ export function SelfAttentionDebuggerLab({
             className="button button-secondary"
             onClick={recoverRuntime}
           >
-            {t("기본 예시로 안전하게 복귀", "Return safely to the default example")}
+            {t("기본 예시로 돌아가기", "Return to the default example")}
           </button>
         </div>
       ) : null}

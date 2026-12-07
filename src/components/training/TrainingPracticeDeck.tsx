@@ -76,11 +76,11 @@ export function TrainingPracticeDeck() {
           skillId: t("재현", "reproduce"),
           label: "∂CE/∂logits",
           title: t(
-            "Softmax와 CE의 output gradient를 한 행에서 재현하세요",
+            "한 행에서 Softmax와 CE의 출력 gradient를 재현하세요",
             "Reproduce one Softmax-plus-CE output gradient",
           ),
           summary: t(
-            "새 class row 두 개에서 loss를 낮추는 learner gradient를 선택합니다.",
+            "새로운 class 행 두 개에서 loss를 낮추는 gradient를 직접 고릅니다.",
             "Choose the gradient that lowers loss on two unseen class rows.",
           ),
         },
@@ -88,24 +88,24 @@ export function TrainingPracticeDeck() {
           skillId: t("진단", "diagnose"),
           label: t("Mean reduction", "Mean reduction"),
           title: t(
-            "batch를 복제해도 parameter gradient를 보존하세요",
+            "batch를 복제해도 parameter gradient가 그대로이게 하세요",
             "Keep a parameter gradient unchanged when a batch is duplicated",
           ),
           summary: t(
             "새 batch 두 개에서 Hᵀ @ grad_logits 뒤의 reduction 경계를 진단합니다.",
-            "Diagnose the reduction boundary after Hᵀ @ grad_logits on two fresh batches.",
+            "On two new batches, diagnose where the mean is taken after Hᵀ @ grad_logits.",
           ),
         },
         "transfer-adam-state": {
           skillId: t("전이", "transfer"),
           label: t("Adam 기억", "Adam memory"),
           title: t(
-            "새 batch gradient에 optimizer memory를 이어 붙이세요",
+            "새 batch의 gradient에 optimizer가 기억하던 값을 이어 붙이세요",
             "Carry optimizer memory across a new batch gradient",
           ),
           summary: t(
-            "ordinary gradient는 새로 계산하고 m·v·t는 두 optimizer state에서 보존합니다.",
-            "Refresh the ordinary gradient while preserving m, v, and t on two optimizer states.",
+            "gradient는 새로 계산하고, 두 optimizer state 모두에서 m·v·t는 그대로 이어 갑니다.",
+            "For two optimizer states, recompute the gradient while keeping m, v, and t.",
           ),
         },
       }[challenge.id];
@@ -218,7 +218,7 @@ export function TrainingPracticeDeck() {
           `g=${gradientText(second.gradient)} · Σg=${formatNumber(second.gradientSum)} · `
           + `CE ${formatNumber(second.beforeLoss)} → ${formatNumber(second.afterLoss)}`,
         explanation: t(
-          "logit 순서와 정답 class가 바뀌어도 같은 fused Softmax·CE gradient 규칙을 적용합니다.",
+          "logit 순서와 정답 class가 바뀌어도 Softmax·CE를 합친 gradient 규칙은 같습니다.",
           "The same fused Softmax-plus-CE gradient applies when both logit order and true class change.",
         ),
       },
@@ -328,8 +328,8 @@ export function TrainingPracticeDeck() {
           "keep-step-reset-moments": t("새 g · m,v만 초기화", "fresh g · reset only m,v"),
         }[adamPrediction],
         explanation: t(
-          "zero_grad는 ordinary gradient buffer만 비우고 optimizer의 m·v·t는 다음 step으로 이어집니다.",
-          "zero_grad clears only the ordinary gradient buffer; optimizer m, v, and t continue into the next step.",
+          "zero_grad는 gradient buffer만 비우고, optimizer의 m·v·t는 다음 step으로 이어집니다.",
+          "zero_grad clears only the gradient buffer; the optimizer's m, v, and t carry into the next step.",
         ),
       },
       {
@@ -345,7 +345,7 @@ export function TrainingPracticeDeck() {
           `g=${formatNumber(visible.gradient)} · t=${visible.stateAfter.step} · `
           + `θ′=${formatNumber(visible.nextParameter)}`,
         explanation: t(
-          "현재 batch의 fresh gradient를 이전 moment와 섞은 뒤 이어진 step 번호로 bias correction을 계산합니다.",
+          "지금 batch에서 새로 구한 gradient를 이전 moment와 섞은 뒤, 이어지는 step 번호로 bias correction을 계산합니다.",
           "The fresh batch gradient mixes with prior moments, and bias correction uses the continued step number.",
         ),
       },
@@ -362,7 +362,7 @@ export function TrainingPracticeDeck() {
           `g=${formatNumber(second.gradient)} · t=${second.stateAfter.step} · `
           + `θ′=${formatNumber(second.nextParameter)}`,
         explanation: t(
-          "parameter, gradient, moment 부호가 달라도 fresh gradient와 persistent state의 수명 규칙은 같습니다.",
+          "parameter, gradient, moment의 부호가 달라도, 매번 새로 구하는 gradient와 계속 남는 state의 수명 규칙은 같습니다.",
           "Parameter, gradient, and moment signs changed, but fresh-gradient and persistent-state lifetimes stay the same.",
         ),
       },
@@ -419,16 +419,16 @@ export function TrainingPracticeDeck() {
           "Can you rebuild a training step on fresh batches?",
         ),
         description: t(
-          "필수 mini-batch lab과 다른 class row, batch, optimizer state로 재현·진단·전이를 증명합니다. 완료 진도와는 분리됩니다.",
-          "Prove reproduction, diagnosis, and transfer with class rows, batches, and optimizer states outside the required lab. This stays separate from chapter completion.",
+          "필수 mini-batch 실습과 다른 class 행, batch, optimizer state로 재현, 진단, 전이를 해 봅니다. 챕터 완료와는 상관없습니다.",
+          "Reproduce, diagnose, and transfer with class rows, batches, and optimizer states that the required lab did not use. This does not affect chapter completion.",
         ),
         challengeNavigation: t(
           "훈련 독립 연습 문제",
           "Training independent practice challenges",
         ),
         levelLabels: {
-          "single-boundary": t("단일 경계", "Single boundary"),
-          "multi-boundary": t("복합 경계", "Multi-boundary"),
+          "single-boundary": t("한 단계", "One step"),
+          "multi-boundary": t("여러 단계", "Several steps"),
           transfer: t("전이", "Transfer"),
         },
         evidenceTitle: t(
@@ -437,11 +437,11 @@ export function TrainingPracticeDeck() {
         ),
         evidenceDescription: t(
           "이 브라우저 세션에서만 유지되며 챕터 완료 조건을 바꾸지 않습니다.",
-          "Kept only for this browser session and does not change the chapter completion gate.",
+          "Kept only in this browser session; it does not affect chapter completion.",
         ),
         complete: t(
-          "Softmax gradient·mean reduction·Adam state 전이 증거를 모두 만들었습니다.",
-          "You produced Softmax-gradient, mean-reduction, and Adam-state transfer evidence.",
+          "Softmax gradient, 평균 reduction, Adam state 전이를 모두 마쳤습니다.",
+          "You completed the Softmax-gradient, mean-reduction, and Adam-state transfer challenges.",
         ),
         incomplete: t(
           "원하는 문제만 풀어도 됩니다. 결과는 각 조작 바로 아래에 나타납니다.",
@@ -476,7 +476,7 @@ second:  logits=[-0.3,1.4,0.2], y=0`}</code></pre>
             <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
             <DirectChoice
               label={t(
-                "두 row에서 class gradient 합 예측",
+                "두 행에서 class gradient의 합 예측",
                 "Predict the class-gradient sum for both rows",
               )}
               value={gradientPrediction}
@@ -624,7 +624,7 @@ parameter = adamStep(parameter, m, v, t)`}</code></pre>
             <strong>{t("전이 영역", "TRANSFER REGION")}</strong>
             <DirectChoice
               label={t(
-                "새 batch 경계의 gradient·state 예측",
+                "새 batch로 넘어갈 때의 gradient와 state 예측",
                 "Predict gradient and state at the new batch boundary",
               )}
               value={adamPrediction}
@@ -663,15 +663,15 @@ parameter = adamStep(parameter, m, v, t)`}</code></pre>
                 {
                   value: "preserve-state",
                   label: t(
-                    "fresh gradient · m,v,t 보존",
-                    "fresh gradient · preserve m,v,t",
+                    "gradient 새로 계산 · m,v,t 유지",
+                    "new gradient · keep m,v,t",
                   ),
                 },
                 {
                   value: "reset-state",
                   label: t(
-                    "fresh gradient · m,v,t 초기화",
-                    "fresh gradient · reset m,v,t",
+                    "gradient 새로 계산 · m,v,t 초기화",
+                    "new gradient · reset m,v,t",
                   ),
                 },
                 {

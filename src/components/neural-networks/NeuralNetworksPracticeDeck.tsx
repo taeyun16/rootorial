@@ -71,10 +71,10 @@ export function NeuralNetworksPracticeDeck() {
           label: "δ² = ?",
           title: t(
             "새 뉴런 두 개에서 output signal을 재현하세요",
-            "Reproduce the output signal on two fresh neurons",
+            "Reproduce the output signal on two new neurons",
           ),
           summary: t(
-            "BCE와 output sigmoid가 합쳐진 신호 하나로 두 one-step update의 loss를 모두 낮춥니다.",
+            "BCE와 출력 sigmoid를 합친 신호 하나로, 한 걸음 update 두 개의 loss를 모두 낮춥니다.",
             "Choose the BCE-plus-sigmoid signal that makes both one-step updates descend.",
           ),
         },
@@ -86,7 +86,7 @@ export function NeuralNetworksPracticeDeck() {
             "Find the missing factor with a numerical gradient",
           ),
           summary: t(
-            "hidden weight의 analytic gradient를 중앙차분 결과와 비교해 끊어진 chain-rule edge를 진단합니다.",
+            "hidden weight의 gradient를 식으로 구한 값과 중앙차분으로 잰 값으로 견주어, chain rule이 끊어진 곳을 찾습니다.",
             "Compare one analytic hidden gradient with a central finite-difference probe.",
           ),
         },
@@ -98,7 +98,7 @@ export function NeuralNetworksPracticeDeck() {
             "Transfer one learned boundary to the complementary rule",
           ),
           summary: t(
-            "hidden 표현은 유지하고 output logit 규칙만 바꿔 XNOR을 만듭니다.",
+            "hidden 표현은 그대로 두고 출력 logit의 규칙만 바꿔 XNOR을 만듭니다.",
             "Keep the hidden representation and change only the output-logit rule.",
           ),
         },
@@ -170,7 +170,7 @@ export function NeuralNetworksPracticeDeck() {
           "both-increase": t("둘 다 증가", "both increase"),
         }[lossPrediction],
         explanation: t(
-          "같은 local signal이 label 1에서는 음수, label 0에서는 양수가 되어 두 update를 각자의 내리막으로 보냅니다.",
+          "같은 식의 신호가 label 1에서는 음수, label 0에서는 양수가 되어, 두 update를 각각 자기 쪽 내리막으로 보냅니다.",
           "The same local signal is negative for label 1 and positive for label 0, sending both updates downhill.",
         ),
       },
@@ -185,7 +185,7 @@ export function NeuralNetworksPracticeDeck() {
           `δ²=${formatNumber(visible.outputSignal)} · loss `
           + `${formatNumber(visible.before.loss)} → ${formatNumber(visible.after.loss)}`,
         explanation: t(
-          "sigmoid output과 BCE를 함께 미분하면 output logit 신호는 p−y로 단순화됩니다.",
+          "sigmoid 출력과 BCE를 함께 미분하면 출력 logit의 신호는 p−y로 간단해집니다.",
           "Differentiating sigmoid output and BCE together simplifies the output-logit signal to p−y.",
         ),
       },
@@ -200,7 +200,7 @@ export function NeuralNetworksPracticeDeck() {
           `δ²=${formatNumber(second.outputSignal)} · loss `
           + `${formatNumber(second.before.loss)} → ${formatNumber(second.after.loss)}`,
         explanation: t(
-          "label과 parameter가 바뀌어도 같은 output signal과 θ−η∇θ update를 사용합니다.",
+          "label과 parameter가 바뀌어도 같은 출력 신호와 θ−η∇θ update를 씁니다.",
           "The label and parameters changed, but the same output signal and θ−η∇θ update apply.",
         ),
       },
@@ -214,7 +214,7 @@ export function NeuralNetworksPracticeDeck() {
     updateAttempt("diagnose-hidden-gradient", [
       {
         id: "check-prediction",
-        label: t("analytic·numeric 일치 예측", "Predict analytic-to-numeric agreement"),
+        label: t("식으로 구한 값과 수치로 잰 값이 맞을지 예측", "Predict whether analytic and numeric values agree"),
         passed: gradientPrediction === "both-match",
         expected: t("두 예시 모두 일치", "both examples match"),
         actual: {
@@ -223,7 +223,7 @@ export function NeuralNetworksPracticeDeck() {
           "neither-match": t("둘 다 불일치", "neither matches"),
         }[gradientPrediction],
         explanation: t(
-          "중앙차분은 구현한 analytic chain과 독립적으로 같은 dL/dw¹을 근사합니다.",
+          "중앙차분은 구현한 chain rule 식과 상관없이 같은 dL/dw¹을 근사합니다.",
           "Central differences approximate the same dL/dw¹ independently of the analytic chain implementation.",
         ),
       },
@@ -236,7 +236,7 @@ export function NeuralNetworksPracticeDeck() {
           `${formatNumber(visible.analytic)} vs `
           + `${formatNumber(visible.numerical)}`,
         explanation: t(
-          "hidden logit으로 돌아오려면 output weight W²와 sigmoid local derivative H(1−H)를 모두 지나야 합니다.",
+          "hidden logit까지 돌아오려면 출력 weight W²와 sigmoid의 국소 미분 H(1−H)를 모두 지나야 합니다.",
           "Returning to the hidden logit requires both output weight W² and sigmoid local derivative H(1−H).",
         ),
       },
@@ -297,7 +297,7 @@ export function NeuralNetworksPracticeDeck() {
         expected: labelsText(xnorLabels),
         actual: labelsText(second),
         explanation: t(
-          "confidence margin이 달라도 logit 부호를 뒤집는 같은 규칙이 네 label을 전이합니다.",
+          "확신의 크기가 달라도, logit 부호를 뒤집는 같은 규칙이 네 label을 모두 바꿉니다.",
           "The same sign-negation rule transfers all four labels even when confidence margins change.",
         ),
       },
@@ -351,29 +351,29 @@ export function NeuralNetworksPracticeDeck() {
         ),
         title: t(
           "새 입력에서도 forward와 backward 규칙을 다시 만들 수 있나요?",
-          "Can you rebuild the forward and backward rules on fresh inputs?",
+          "Can you rebuild the forward and backward rules on new inputs?",
         ),
         description: t(
-          "필수 XOR·backprop lab과 다른 scalar·logit 예시로 재현·진단·전이를 증명합니다. 완료 진도와는 분리됩니다.",
-          "Prove reproduction, diagnosis, and transfer with scalar and logit examples that differ from the required labs. This stays separate from chapter completion.",
+          "필수 XOR·backprop 실습과 다른 스칼라와 logit 예시로 재현, 진단, 전이를 해 봅니다. 챕터 완료와는 상관없습니다.",
+          "Reproduce, diagnose, and transfer with scalar and logit examples that differ from the required labs. This does not affect chapter completion.",
         ),
         challengeNavigation: t(
           "신경망 독립 연습 문제",
           "Neural-network independent practice challenges",
         ),
         levelLabels: {
-          "single-boundary": t("단일 경계", "Single boundary"),
-          "multi-boundary": t("복합 경계", "Multi-boundary"),
+          "single-boundary": t("한 단계", "One step"),
+          "multi-boundary": t("여러 단계", "Several steps"),
           transfer: t("전이", "Transfer"),
         },
         evidenceTitle: t("독립 수행 증거", "Independent performance evidence"),
         evidenceDescription: t(
           "이 브라우저 세션에서만 유지되며 챕터 완료 조건을 바꾸지 않습니다.",
-          "Kept only for this browser session and does not change the chapter completion gate.",
+          "Kept only in this browser session; it does not affect chapter completion.",
         ),
         complete: t(
-          "output signal 재현·gradient 진단·XNOR 전이 증거를 모두 만들었습니다.",
-          "You produced output-signal, gradient-diagnosis, and XNOR-transfer evidence.",
+          "출력 신호 재현, gradient 진단, XNOR 전이를 모두 마쳤습니다.",
+          "You completed the output-signal, gradient-diagnosis, and XNOR-transfer challenges.",
         ),
         incomplete: t(
           "원하는 문제만 풀어도 됩니다. 결과는 각 조작 바로 아래에 나타납니다.",
@@ -407,7 +407,7 @@ second:  x=-1.25, y=0`}</code></pre>
             <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
             <DirectChoice
               label={t(
-                "one-step update 뒤 loss 방향 예측",
+                "update 한 번 뒤 loss가 어느 쪽으로 갈지 예측",
                 "Predict loss direction after one update",
               )}
               value={lossPrediction}
@@ -481,7 +481,7 @@ analytic = x * (p - y) * learnerHiddenPath`}</code></pre>
             <strong>{t("진단 영역", "DIAGNOSIS REGION")}</strong>
             <DirectChoice
               label={t(
-                "analytic·numeric 결과 예측",
+                "식으로 구한 값과 수치로 잰 값 예측",
                 "Predict analytic-to-numeric results",
               )}
               value={gradientPrediction}
@@ -525,7 +525,7 @@ analytic = x * (p - y) * learnerHiddenPath`}</code></pre>
               disabled={!gradientPrediction || !hiddenPath}
               onClick={runDiagnose}
             >
-              {t("analytic·numeric gradient 비교", "Compare analytic and numeric gradients")}
+              {t("식으로 구한 gradient와 수치 gradient 비교", "Compare analytic and numeric gradients")}
             </button>
             <button
               type="button"

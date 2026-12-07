@@ -92,7 +92,7 @@ test("presents three required Transformer Block challenges with localized option
     "utf8",
   );
 
-  assert.match(conceptSource, /the three core workbench challenges to unlock/);
+  assert.match(conceptSource, /the three core challenges to complete the chapter/);
   assert.doesNotMatch(conceptSource, /both required activities|both activity states/);
   assert.match(chapterSource, /t\("선택", "Optional"\)/);
   assert.match(styles, /\.transformer-block-prerequisite a \{[\s\S]*?min-height: 44px;/);

@@ -523,7 +523,7 @@ test("keeps the bilingual Transformer roadmap structurally aligned", () => {
       subtitle: "배운 조각을 하나의 작동하는 모델로",
       runtime: "TypeScript Mini Transformer 모델",
       description:
-        "결정적 tokenizer→embedding+position→pre-LayerNorm decoder block→final norm→vocabulary logits를 연결하고, shifted target loss·한 번의 LM-head update와 EOS/max-length autoregressive decoding을 실행·디버깅합니다.",
+        "tokenizer, embedding+position, pre-LayerNorm decoder block, final norm, vocab logits를 차례로 잇고, 한 칸 민 target의 loss, LM head 한 번 update, EOS나 최대 길이에서 멈추는 생성까지 실행하며 디버깅합니다.",
       concepts: ["shifted target 이동 목표 · causal prefix 인과 접두사", "final norm 최종 정규화 · vocabulary logits 어휘 로짓", "loss 손실 · autoregressive decode 자기회귀 디코딩"],
     },
   );
@@ -583,7 +583,7 @@ test("keeps the bilingual Transformer roadmap structurally aligned", () => {
       subtitle: "같은 시퀀스의 토큰들이 서로를 읽는 법",
       runtime: "TypeScript Self-Attention 모델",
       description:
-        "같은 입력에서 Q·K·V를 따로 투영해 모든 token row의 scaled dot-product를 계산하고, causal mask와 multi-head 분할·병합 규칙을 실행하며 정보 누출과 shape 결함을 디버깅합니다.",
+        "같은 입력에서 Q·K·V를 따로 투영해 모든 token 행의 scaled dot-product를 계산하고, causal mask와 multi-head를 나누고 합치는 규칙을 실행하며 정보가 새는 곳과 shape 오류를 디버깅합니다.",
       concepts: ["Q/K/V 투영 · token row 토큰 행", "scaled score 점수 · causal mask 인과 마스크", "multi-head 다중헤드 split 분할 · concat 병합"],
     },
   );
@@ -611,7 +611,7 @@ test("keeps the bilingual Transformer roadmap structurally aligned", () => {
     {
       runtime: "TypeScript Attention 모델",
       description:
-        "단일 query와 분리된 Key·Value로 점수를 계산하고, key축 Softmax와 value 가중합 문맥을 실행하며 잘못된 Attention 규칙을 디버깅합니다.",
+        "query 하나와 따로 둔 Key·Value로 점수를 계산하고, key 축 Softmax와 value를 비율대로 섞은 문맥을 실행하며 잘못된 Attention 규칙을 디버깅합니다.",
       concepts: ["Query · Key 역할", "key축 Softmax", "Value 값 · context 문맥"],
     },
   );
@@ -637,7 +637,7 @@ test("keeps the bilingual Transformer roadmap structurally aligned", () => {
     {
       runtime: "TypeScript 시퀀스 모델",
       description:
-        "결정적 RNN unroll에서 hidden state와 공유 recurrence를 조작하고, 시간축 gradient와 LSTM cell update를 계산해 causal prefix를 디버깅합니다.",
+        "RNN을 시간축으로 펼쳐 hidden state와 같은 cell의 recurrence를 직접 다루고, 시간축 gradient와 LSTM cell update를 계산하며, 앞부분이 미래를 보지 않는지 디버깅합니다.",
       concepts: ["hidden state 은닉상태 · recurrence 순환", "temporal gradient 시간축 기울기", "LSTM · causal prefix 인과 접두사"],
     },
   );
@@ -663,7 +663,7 @@ test("keeps the bilingual Transformer roadmap structurally aligned", () => {
     {
       runtime: "TypeScript 임베딩 모델",
       description:
-        "결정적 subword 토큰화에서 embedding lookup·반복 row gradient, cosine, masked mean까지 직접 계산하고 디버깅합니다.",
+        "늘 같은 결과를 내는 subword 토큰화에서 시작해 embedding lookup, 반복된 행의 gradient, cosine, masked mean까지 직접 계산하고 디버깅합니다.",
       concepts: ["token ID · lookup", "row gradient · cosine 코사인", "masked mean 마스크 평균"],
     },
   );
@@ -689,7 +689,7 @@ test("keeps the bilingual Transformer roadmap structurally aligned", () => {
     {
       runtime: "TypeScript 수학 모델",
       description:
-        "3-class logits의 Softmax·Cross Entropy를 mini-batch와 Adam update로 연결하고, validation·Dropout 경계를 실행하며 디버깅합니다.",
+        "class 3개의 logits에 Softmax와 Cross Entropy를 적용해 mini-batch와 Adam update로 학습하고, validation과 Dropout이 어디서 달라지는지 실행하며 디버깅합니다.",
       concepts: ["mini-batch · CE", "Adam state 상태", "validation 검증 · Dropout"],
     },
   );

@@ -86,7 +86,7 @@ test("completes five traces, four repairs, and concepts in the Korean draft prev
   await expect(page).toHaveTitle("[미리보기] 08. Self-Attention · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    "같은 입력에서 Q·K·V를 따로 투영해 모든 token row의 scaled dot-product를 계산하고, causal mask와 multi-head 분할·병합 규칙을 실행하며 정보 누출과 shape 결함을 디버깅합니다.",
+    "같은 입력에서 Q·K·V를 따로 투영해 모든 token 행의 scaled dot-product를 계산하고, causal mask와 multi-head를 나누고 합치는 규칙을 실행하며 정보가 새는 곳과 shape 오류를 디버깅합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
   await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
@@ -95,15 +95,15 @@ test("completes five traces, four repairs, and concepts in the Korean draft prev
   expect(await page.locator(".lesson-article select").count()).toBe(0);
   await expect(page.getByText("필수 LAB · PREDICT → CONFIGURE → RUN → INSPECT", { exact: true })).toBeVisible();
   await expect(page.getByText("별도 활동 · CAUSAL MULTI-HEAD REPAIR CONSOLE", { exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "sat query 한 행을 score에서 concat까지 끝까지 추적합니다" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "sat query 한 행을 score부터 concat까지 끝까지 따라갑니다" })).toBeVisible();
   const workedTrace = page.locator(".self-attention-worked-trace");
   await expect(workedTrace).toContainText("raw = [2, 1, 0, 1]");
   await expect(workedTrace).toContainText("weights = [0.575975, 0.283995, 0.140029, 0]");
   await expect(workedTrace).toContainText("context₁ = [0.716005, 0.424025]");
   await expect(workedTrace).toContainText("concat = [0.744765, 0.503490, 0.716005, 0.424025]");
-  await expect(page.getByRole("heading", { name: "고정 trace와 mask 수리를 실제 NumPy로 다시 실행합니다" })).toBeVisible();
-  await expect(page.getByText("Q/K/V 투영부터 two-head concat까지 실행", { exact: true })).toBeVisible();
-  await expect(page.getByText("Softmax 뒤 mask 버그 수리", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "위의 수치 추적과 mask 고치기를 실제 NumPy로 다시 실행합니다" })).toBeVisible();
+  await expect(page.getByText("Q/K/V projection부터 head 두 개의 concat까지 실행", { exact: true })).toBeVisible();
+  await expect(page.getByText("Softmax 뒤에 mask하는 버그 고치기", { exact: true })).toBeVisible();
   await expect(page.locator(".self-attention-python-bridge .notebook-cell")).toHaveCount(2);
   await expect(page.locator(".self-attention-python-bridge .notebook-cell-support-code")).toHaveCount(2);
   await expect(page.getByRole("button", { name: "핵심 코드 보기" })).toHaveCount(2);
@@ -115,15 +115,15 @@ test("completes five traces, four repairs, and concepts in the Korean draft prev
   const lab = page.locator(".self-attention-workbench");
   await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1, { timeout: 30_000 });
   await lab.locator(".challenge-advanced-settings summary").click();
-  const prediction = choiceGroup(lab, "Self-Attention challenge 예측");
-  const run = lab.getByRole("button", { name: "Self-Attention pipeline 실행" });
+  const prediction = choiceGroup(lab, "Self-Attention 과제 예측");
+  const run = lab.getByRole("button", { name: "Self-Attention 계산 실행" });
   const gain = lab.getByLabel("Self-Attention 입력 gain");
 
   await gain.fill("5");
-  await choose(lab, "Self-Attention challenge 예측", "same-x-separate-qkv");
+  await choose(lab, "Self-Attention 과제 예측", "same-x-separate-qkv");
   await run.click();
-  await expect(lab.locator(".self-attention-runtime-fallback")).toContainText("로컬 Self-Attention runtime 실패");
-  const recover = lab.getByRole("button", { name: "challenge 시작 preset으로 안전하게 복구" });
+  await expect(lab.locator(".self-attention-runtime-fallback")).toContainText("브라우저에서 Self-Attention을 계산하지 못했습니다");
+  const recover = lab.getByRole("button", { name: "이 과제의 시작 설정으로 되돌리기" });
   await expect(recover).toBeFocused();
   await recover.click();
   await expect(prediction.getByRole("button").first()).toBeFocused();
@@ -131,15 +131,15 @@ test("completes five traces, four repairs, and concepts in the Korean draft prev
   await expect(lab.locator(".self-attention-runtime-fallback")).toHaveCount(0);
   await expect(lab.locator(".self-attention-evidence .is-complete")).toHaveCount(0);
 
-  const projectionPrediction = await choose(lab, "Self-Attention challenge 예측", "same-x-separate-qkv");
+  const projectionPrediction = await choose(lab, "Self-Attention 과제 예측", "same-x-separate-qkv");
   await run.click();
   await expect(projectionPrediction).toBeFocused();
   await expect(lab.locator(".self-attention-live-feedback")).toContainText("예측과 실행 규칙이 맞았습니다");
-  const inspectProjection = lab.getByRole("button", { name: "선택 token의 Q/K/V row 검사" });
+  const inspectProjection = lab.getByRole("button", { name: "고른 token의 Q/K/V 행 살펴보기" });
   await choose(lab, "관찰할 Self-Attention head", "0");
   await choose(lab, "관찰할 query token", "1");
   await inspectProjection.click();
-  await expect(lab.locator(".self-attention-live-feedback")).toContainText("아직 필수 수치 증거가 아닙니다");
+  await expect(lab.locator(".self-attention-live-feedback")).toContainText("아직 이 과제에서 볼 수치가 아닙니다");
   await expect(lab.locator(".self-attention-evidence .is-complete")).toHaveCount(0);
   await choose(lab, "관찰할 Self-Attention head", "1");
   await choose(lab, "관찰할 query token", "0");
@@ -150,16 +150,16 @@ test("completes five traces, four repairs, and concepts in the Korean draft prev
   await scalingPreset.click();
   await expect(scalingPreset).toHaveAttribute("aria-pressed", "true");
   await choose(lab, "Self-Attention score scaling", "1");
-  await choose(lab, "Self-Attention challenge 예측", "same-top-higher-entropy");
+  await choose(lab, "Self-Attention 과제 예측", "same-top-higher-entropy");
   await run.click();
-  await lab.getByRole("button", { name: "선택 row의 raw/scaled score 비교" }).click();
+  await lab.getByRole("button", { name: "고른 행의 scaling 전후 score 비교" }).click();
   await expect(lab.locator(".self-attention-evidence .is-complete")).toHaveCount(2);
 
   const causalPreset = lab.locator('[data-self-attention-preset="causal-mask"]');
   await causalPreset.click();
   await expect(causalPreset).toHaveAttribute("aria-pressed", "true");
   await choose(lab, "Self-Attention causal mask", "1");
-  await choose(lab, "Self-Attention challenge 예측", "future-zero-row-renormalized");
+  await choose(lab, "Self-Attention 과제 예측", "future-zero-row-renormalized");
   await run.click();
   const futureCell = lab.getByRole("button", { name: "query 1의 미래 또는 padding key 2 차단" });
   await futureCell.click();
@@ -170,7 +170,7 @@ test("completes five traces, four repairs, and concepts in the Korean draft prev
   await paddingPreset.click();
   await expect(paddingPreset).toHaveAttribute("aria-pressed", "true");
   await choose(lab, "Self-Attention padding key visibility", "1");
-  await choose(lab, "Self-Attention challenge 예측", "padding-gains-mass-active-renormalizes-pad-query-zero");
+  await choose(lab, "Self-Attention 과제 예측", "padding-gains-mass-active-renormalizes-pad-query-zero");
   await run.click();
   const exposedPaddingCell = lab.getByRole("button", { name: /weights · head 1, the, k3:/ });
   await exposedPaddingCell.click();
@@ -180,9 +180,9 @@ test("completes five traces, four repairs, and concepts in the Korean draft prev
   const multiHeadPreset = lab.locator('[data-self-attention-preset="multi-head"]');
   await multiHeadPreset.click();
   await expect(multiHeadPreset).toHaveAttribute("aria-pressed", "true");
-  await choose(lab, "Self-Attention challenge 예측", "concat-preserves-token-shape");
+  await choose(lab, "Self-Attention 과제 예측", "concat-preserves-token-shape");
   await run.click();
-  await lab.getByRole("button", { name: "선택 token의 두 head와 [T,4] handoff 검사" }).click();
+  await lab.getByRole("button", { name: "고른 token의 두 head와 넘겨줄 [T,4] 살펴보기" }).click();
   await expect(lab.locator(".self-attention-evidence .is-complete")).toHaveCount(5);
   await expect(lab.locator(".self-attention-evidence")).toHaveAttribute("data-mastered", "true");
 
@@ -218,7 +218,7 @@ test("completes five traces, four repairs, and concepts in the Korean draft prev
   await chooseConceptOption(page, "multi-head-contract", 1);
   await chooseConceptOption(page, "position-boundary", 2);
   await page.getByRole("button", { name: "Self-Attention 규칙 확인하기" }).click();
-  await expect(page.getByText("이해 확인 완료 — 핵심 challenge 세 개의 완료 상태를 확인하세요.")).toBeVisible();
+  await expect(page.getByText("이해 확인 완료 — 핵심 과제 세 개도 끝났는지 확인하세요.")).toBeVisible();
 
   await expect(page.locator(".self-attention-completion-checklist .is-complete")).toHaveCount(3);
   await expect(completionButton).toHaveAttribute("data-completion-ready", "true");
@@ -254,9 +254,9 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   const workedTrace = page.locator(".self-attention-worked-trace");
   await expect(workedTrace).toContainText("masked = [1.414214, 0.707107, 0, -inf]");
   await expect(workedTrace).toContainText("concat = [0.744765, 0.503490, 0.716005, 0.424025]");
-  await expect(page.getByRole("heading", { name: "Re-execute the fixed trace and mask repair in real NumPy" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Rerun the worked trace and the mask fix in real NumPy" })).toBeVisible();
   await expect(page.getByText("Run Q/K/V projections through two-head concat", { exact: true })).toBeVisible();
-  await expect(page.getByText("Repair the mask-after-softmax bug", { exact: true })).toBeVisible();
+  await expect(page.getByText("Fix the mask-after-softmax bug", { exact: true })).toBeVisible();
   await expect(page.locator(".self-attention-python-bridge .notebook-cell")).toHaveCount(2);
   await expect(page.locator(".self-attention-python-bridge .notebook-cell-support-code")).toHaveCount(2);
   await expect(page.getByRole("button", { name: "Show learner code" })).toHaveCount(2);
@@ -432,7 +432,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   await chooseConceptOption(page, "multi-head-contract", 1);
   await chooseConceptOption(page, "position-boundary", 2);
   await checkConcepts.press("Enter");
-  await expect(page.getByText("Concept check complete — now confirm all three core challenge states.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Concept check complete — now make sure all three core challenges are done.", { exact: true })).toBeVisible();
 
   await expect(page.locator(".self-attention-completion-checklist .is-complete")).toHaveCount(3);
   expect(await findUndersizedVisibleTouchTargets(page.locator(".lesson-article"), 44)).toEqual([]);
@@ -459,7 +459,7 @@ test("retries and completes the independent Self-Attention practice on fresh exa
   const practice = page.locator(".self-attention-practice-deck");
   expect(await practice.locator("select").count()).toBe(0);
   await expect(practice.getByRole("heading", {
-    name: "Can you preserve Self-Attention row semantics outside the guided lab?",
+    name: "Can you keep Self-Attention rows straight without the guided lab?",
   })).toBeVisible();
   await expect(practice.locator(".practice-deck-header > strong")).toHaveText("0 / 3");
   const completionButton = page.getByRole("button", {
@@ -517,7 +517,7 @@ test("retries and completes the independent Self-Attention practice on fresh exa
   await navigation.nth(2).press("Space");
   await choose(
     practice,
-    "Predict the causal permutation boundary",
+    "Predict what a permutation does under a causal mask",
     "token-only-changes-joint-relabel-restores",
   );
   await choose(
@@ -531,7 +531,7 @@ test("retries and completes the independent Self-Attention practice on fresh exa
   await expect(practice.locator(".practice-result")).toHaveClass(/is-passed/);
   await expect(practice.locator(".practice-deck-header > strong")).toHaveText("3 / 3");
   await expect(practice.locator(".practice-deck-evidence")).toContainText(
-    "You produced row-permutation, position-free duplicate, and causal-visibility transfer evidence.",
+    "You completed the row-permutation, position-free-duplicate, and causal-mask challenges.",
   );
   await expect(completionButton).toHaveAttribute(
     "data-completion-ready",

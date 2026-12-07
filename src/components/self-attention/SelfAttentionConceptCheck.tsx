@@ -43,7 +43,7 @@ export function SelfAttentionConceptCheck({
       correctAnswer: selfAttentionQuestions["qkv-source"].correctAnswer,
       answerLabel: t("정답: 같은 X, 서로 다른 projection", "Answer: the same X, separate projections"),
       correctFeedback: t(
-        "맞았습니다. Self-Attention의 self는 Q·K·V의 token row가 같은 sequence에서 온다는 뜻입니다. 서로 다른 projection은 찾을 기준과 전달할 내용을 분리합니다.",
+        "맞았습니다. Self-Attention의 self는 Q·K·V의 token 행이 같은 sequence에서 온다는 뜻입니다. projection이 서로 달라서, 무엇을 찾을지와 무엇을 전할지가 나뉩니다.",
         "Right. Self means the Q, K, and V token rows come from the same sequence. Separate projections distinguish how information is matched from what is carried.",
       ),
       incorrectFeedback: t(
@@ -55,7 +55,7 @@ export function SelfAttentionConceptCheck({
       id: "scaled-score",
       index: "02",
       prompt: t(
-        "head 하나의 score가 QKᵀ이고 key/query 폭이 d_h일 때 Softmax 전에 적용할 scaling은?",
+        "head 하나의 score가 QKᵀ이고 key와 query의 폭이 d_h일 때, Softmax 전에 적용할 scaling은?",
         "For one head with scores QK transpose and key/query width d_h, which scaling belongs before softmax?",
       ),
       options: [
@@ -87,13 +87,13 @@ export function SelfAttentionConceptCheck({
       id: "causal-mask",
       index: "03",
       prompt: t(
-        "autoregressive Self-Attention에서 query i가 미래 key j>i를 읽지 못하게 하는 올바른 규칙은?",
+        "앞에서부터 하나씩 생성하는(autoregressive) Self-Attention에서 query i가 미래 key j>i를 읽지 못하게 하는 올바른 규칙은?",
         "Which rule prevents autoregressive self-attention query i from reading future key j greater than i?",
       ),
       options: [
         {
           value: "block-future-logits-before-softmax",
-          label: t("미래 logit을 Softmax 전에 차단해 미래 weight를 0으로 만든다", "block future logits before softmax so their weights become zero"),
+          label: t("미래 logit을 Softmax 전에 막아 미래 weight를 0으로 만든다", "block future logits before softmax so their weights become zero"),
         },
         {
           value: "zero-future-context-after-merge",
@@ -105,7 +105,7 @@ export function SelfAttentionConceptCheck({
         },
       ],
       correctAnswer: selfAttentionQuestions["causal-mask"].correctAnswer,
-      answerLabel: t("정답: future logit 차단 후 key-axis Softmax", "Answer: block future logits, then apply key-axis softmax"),
+      answerLabel: t("정답: 미래 logit을 막은 뒤 key 축으로 Softmax", "Answer: block future logits, then apply key-axis softmax"),
       correctFeedback: t(
         "맞았습니다. 각 query row는 현재와 과거 key만으로 합 1이 되고, 모든 미래 weight는 정확히 0이어야 합니다.",
         "Right. Each query row sums to one over its current and past keys, while every future weight is exactly zero.",
@@ -119,7 +119,7 @@ export function SelfAttentionConceptCheck({
       id: "multi-head-contract",
       index: "04",
       prompt: t(
-        "d_model=H·d_h인 multi-head Self-Attention의 분할·병합 순서는?",
+        "d_model=H·d_h인 multi-head Self-Attention에서 나누고 합치는 순서는?",
         "When d_model equals H times d_h, what is the multi-head self-attention split-and-merge order?",
       ),
       options: [
@@ -129,21 +129,21 @@ export function SelfAttentionConceptCheck({
         },
         {
           value: "split-features-run-heads-concat",
-          label: t("feature를 H개 head로 나누어 각각 실행한 뒤 head feature를 이어 붙인다", "split features into H heads, run each head, then concatenate head features"),
+          label: t("feature를 head H개로 나눠 각각 실행한 뒤 head feature를 이어 붙인다", "split features into H heads, run each head, then concatenate head features"),
         },
         {
           value: "share-one-weight-row-all-heads",
-          label: t("첫 head의 weight row를 모든 head에 재사용하고 평균낸다", "reuse the first head's weight row for every head, then average them"),
+          label: t("첫 head의 weight 행을 모든 head에 다시 쓰고 평균 낸다", "reuse the first head's weight row for every head, then average them"),
         },
       ],
       correctAnswer: selfAttentionQuestions["multi-head-contract"].correctAnswer,
-      answerLabel: t("정답: split → head별 Attention → concat", "Answer: split, attend per head, then concatenate"),
+      answerLabel: t("정답: 나누기 → head마다 Attention → concat", "Answer: split, attend per head, then concatenate"),
       correctFeedback: t(
         "맞았습니다. head마다 [N,N] routing 분포와 [N,d_h] context를 만들고, token 순서를 유지한 채 [N,H·d_h]로 이어 붙입니다.",
         "Right. Each head creates [N,N] routing distributions and [N,d_h] context, then concatenates features into [N,H·d_h] without changing token order.",
       ),
       incorrectFeedback: t(
-        "multi-head는 token을 평균내거나 한 head의 분포를 복사하는 연산이 아닙니다. feature/head 축과 token 축을 따로 추적하세요.",
+        "multi-head는 token을 평균 내거나 한 head의 분포를 복사하는 연산이 아닙니다. feature·head 축과 token 축을 따로 따라가 보세요.",
         "Multi-head attention neither averages tokens nor copies one head's distribution. Track the feature/head axis separately from the token axis.",
       ),
     },
@@ -165,11 +165,11 @@ export function SelfAttentionConceptCheck({
         },
         {
           value: "mask-limits-visibility-position-next",
-          label: t("mask는 미래 visibility를 제한하고, token 위치 표현은 다음 block의 positional signal이 담당한다", "the mask limits future visibility, while a positional signal in the next block represents token position"),
+          label: t("mask는 미래가 보이지 않게 하고, token의 위치는 다음 장 block에서 더하는 위치 신호가 나타낸다", "the mask limits future visibility, while a positional signal in the next block represents token position"),
         },
       ],
       correctAnswer: selfAttentionQuestions["position-boundary"].correctAnswer,
-      answerLabel: t("정답: visibility와 position은 다른 규칙", "Answer: visibility and position are separate rules"),
+      answerLabel: t("정답: 보이는 범위와 위치는 서로 다른 규칙", "Answer: visibility and position are separate rules"),
       correctFeedback: t(
         "맞았습니다. 이 장은 causal routing과 [N,d_model] 출력까지 완성합니다. 위치 신호, residual, normalization, FFN 조립은 다음 장의 범위입니다.",
         "Right. This chapter completes causal routing through an [N,d_model] output. Positional signals, residuals, normalization, and FFN assembly belong to the next chapter.",
@@ -188,16 +188,16 @@ export function SelfAttentionConceptCheck({
       onSubmitAttempt={recordAnswers}
       copy={{
         kicker: "TRACE THE SELF-ATTENTION RULE",
-        title: t("token row에서 causal multi-head 출력까지 추적하세요", "Trace token rows through causal multi-head output"),
+        title: t("token 행에서 causal multi-head 출력까지 따라가 보세요", "Follow token rows to the causal multi-head output"),
         description: t(
-          "다섯 문제와 workbench의 핵심 challenge 세 개를 모두 마쳐야 챕터 완료 조건이 열립니다.",
-          "Finish all five questions and the three core workbench challenges to unlock the chapter gate.",
+          "다섯 문제와 핵심 과제 세 개를 모두 마치면 챕터를 완료할 수 있습니다.",
+          "Finish all five questions and the three core challenges to complete the chapter.",
         ),
         correct: t("Self-Attention 규칙을 정확히 추적했습니다", "Self-attention rule traced correctly"),
-        incorrect: t("projection, scaling, mask, head 경계를 다시 추적하세요", "Retrace the projection, scaling, mask, and head boundaries"),
+        incorrect: t("projection, scaling, mask, head를 다시 차례로 따라가 보세요", "Trace projection, scaling, masking, and heads again"),
         checkAnswers: t("Self-Attention 규칙 확인하기", "Check the self-attention rule"),
-        completed: t("이해 확인 완료 — 핵심 challenge 세 개의 완료 상태를 확인하세요.", "Concept check complete — now confirm all three core challenge states."),
-        retry: t("Q/K/V 정보원, causal visibility 또는 head shape가 아직 섞여 있습니다.", "Some Q/K/V sources, causal visibility, or head shapes are still mixed."),
+        completed: t("이해 확인 완료 — 핵심 과제 세 개도 끝났는지 확인하세요.", "Concept check complete — now make sure all three core challenges are done."),
+        retry: t("Q/K/V가 어디서 오는지, causal mask로 무엇이 보이는지, head의 shape 가운데 아직 헷갈리는 것이 있습니다.", "Q/K/V sources, causal visibility, or head shapes are still mixed up."),
         idle: t("다섯 답을 고른 뒤 Self-Attention 규칙을 확인하세요.", "Choose all five answers, then check the self-attention rule."),
       }}
     />

@@ -26,7 +26,7 @@ const scenarioCopy: Record<TrainingDebuggerScenarioId, {
   "loss-contract": {
     title: { ko: "사례 02 · 확신한 오답이 싸게 계산됩니다", en: "Incident 02 · A confidently wrong row looks cheap" },
     clue: {
-      ko: "loss가 정답 label 대신 argmax를 읽거나, batch를 복제했을 때 두 배가 됩니다. fused CE의 입력, target, reduction을 함께 복구하세요.",
+      ko: "loss가 정답 label 대신 argmax를 읽거나, batch를 복제했을 때 두 배가 됩니다. fused CE에 넣는 값, target, 평균 내는 방식을 함께 바로잡으세요.",
       en: "Loss reads argmax instead of the true label, or doubles when the batch is duplicated. Restore fused CE input, target, and reduction together.",
     },
     options: ["true-class-mean-logits", "argmax-mean", "true-class-sum", "double-softmax"],
@@ -34,8 +34,8 @@ const scenarioCopy: Record<TrainingDebuggerScenarioId, {
   "state-lifetime": {
     title: { ko: "사례 03 · zero_grad가 Adam 기억까지 지웁니다", en: "Incident 03 · zero_grad erases Adam memory" },
     clue: {
-      ko: "두 번째 batch 전에 일반 gradient buffer는 비워야 하지만 m·v와 t는 이어져야 합니다. 둘의 수명을 분리하세요.",
-      en: "Before batch two, clear the ordinary gradient buffer while preserving m, v, and t. Separate their lifetimes.",
+      ko: "두 번째 batch 전에 gradient buffer는 비워야 하지만 m·v와 t는 이어져야 합니다. 둘의 수명을 나눠 생각하세요.",
+      en: "Before batch two, clear the gradient buffer but keep m, v, and t. Their lifetimes differ.",
     },
     options: ["clear-gradient-keep-moments", "accumulate-gradient", "reset-all-state"],
   },
@@ -50,18 +50,18 @@ const scenarioCopy: Record<TrainingDebuggerScenarioId, {
 };
 
 const repairCopy: Record<TrainingRepair, { ko: string; en: string }> = {
-  "row-stable": { ko: "row마다 max-shift softmax", en: "max-shift softmax per row" },
-  "column-softmax": { ko: "class별 column softmax", en: "column softmax per class" },
-  "global-softmax": { ko: "batch 전체 global softmax", en: "global softmax over the batch" },
-  "true-class-mean-logits": { ko: "raw logits → true-label mean CE", en: "raw logits → true-label mean CE" },
-  "argmax-mean": { ko: "argmax 확률의 mean -log", en: "mean -log of argmax probability" },
-  "true-class-sum": { ko: "true-label CE 합계", en: "sum of true-label CE" },
+  "row-stable": { ko: "행마다 최댓값을 뺀 softmax", en: "max-shift softmax per row" },
+  "column-softmax": { ko: "class마다 열 방향 softmax", en: "column softmax per class" },
+  "global-softmax": { ko: "batch 전체를 한 번에 softmax", en: "global softmax over the batch" },
+  "true-class-mean-logits": { ko: "softmax 전 logits → 정답 label의 평균 CE", en: "raw logits → true-label mean CE" },
+  "argmax-mean": { ko: "argmax 확률의 -log 평균", en: "mean -log of argmax probability" },
+  "true-class-sum": { ko: "정답 label CE의 합계", en: "sum of true-label CE" },
   "double-softmax": { ko: "softmax 확률 → fused CE", en: "softmax probabilities → fused CE" },
   "clear-gradient-keep-moments": { ko: "grad=0, Adam m·v 유지, t++", en: "grad=0, keep Adam m·v, increment t" },
-  "accumulate-gradient": { ko: "이전 grad를 다음 batch에 누적", en: "accumulate the prior gradient into the next batch" },
+  "accumulate-gradient": { ko: "이전 gradient를 다음 batch에 누적", en: "accumulate the prior gradient into the next batch" },
   "reset-all-state": { ko: "grad·m·v·t 모두 초기화", en: "reset grad, m, v, and t" },
-  "inverted-train-eval-off": { ko: "train: mask/(1-p) · eval: identity", en: "train: mask/(1-p) · eval: identity" },
-  "no-inverted-scale": { ko: "train: mask만 적용 · eval: identity", en: "train: mask only · eval: identity" },
+  "inverted-train-eval-off": { ko: "train: mask/(1-p) · eval: 그대로 통과", en: "train: mask/(1-p) · eval: identity" },
+  "no-inverted-scale": { ko: "train: mask만 적용 · eval: 그대로 통과", en: "train: mask only · eval: identity" },
   "dropout-during-eval": { ko: "train·eval 모두 mask 적용", en: "apply masks in both train and eval" },
 };
 
@@ -76,12 +76,12 @@ function feedback(result: TrainingRepairResult, locale: "ko" | "en") {
   if (result.reason === "contract-restored") {
     if (result.metrics.rowSums) {
       return isKo
-        ? `각 sample row 합은 ${metric(result.metrics.rowSums)}이고 큰 logits도 finite입니다.`
+        ? `표본 행마다 합이 ${metric(result.metrics.rowSums)}이고, 큰 logits에서도 값이 유한합니다.`
         : `Each sample row sums to ${metric(result.metrics.rowSums)}, and large logits remain finite.`;
     }
     if (result.metrics.duplicatedLoss !== undefined) {
       return isKo
-        ? `true-label mean CE ${metric(result.metrics.loss)}는 batch를 복제해도 ${metric(result.metrics.duplicatedLoss)}로 같습니다.`
+        ? `정답 label의 평균 CE ${metric(result.metrics.loss)}는 batch를 복제해도 ${metric(result.metrics.duplicatedLoss)}로 같습니다.`
         : `True-label mean CE ${metric(result.metrics.loss)} stays ${metric(result.metrics.duplicatedLoss)} when the batch is duplicated.`;
     }
     if (result.metrics.moment !== undefined) {
@@ -110,13 +110,13 @@ function feedback(result: TrainingRepairResult, locale: "ko" | "en") {
   }
   if (result.reason === "non-fused-input") {
     return isKo
-      ? `fused CE는 raw logits에서 stable log-sum-exp를 수행합니다. 미리 softmax하면 double softmax가 되어 loss가 ${metric(result.metrics.loss)}로 왜곡됩니다.`
+      ? `fused CE는 softmax 전의 logits로 stable log-sum-exp를 계산합니다. 미리 softmax를 하면 softmax가 두 번 걸려 loss가 ${metric(result.metrics.loss)}로 틀어집니다.`
       : `Fused CE performs stable log-sum-exp on raw logits. Pre-softmaxing causes double softmax and distorts loss to ${metric(result.metrics.loss)}.`;
   }
   if (result.reason === "gradient-accumulated") {
     return isKo
-      ? `batch 2 buffer가 ${metric(result.metrics.gradientBuffer)}로 batch 1 gradient까지 포함합니다. 일반 gradient만 update 사이에 비우세요.`
-      : `The batch-two buffer is ${metric(result.metrics.gradientBuffer)}, still containing batch-one gradient. Clear only the ordinary gradient between updates.`;
+      ? `batch 2의 buffer가 ${metric(result.metrics.gradientBuffer)}로, batch 1의 gradient까지 들어 있습니다. update 사이에는 gradient만 비우세요.`
+      : `The batch-two buffer is ${metric(result.metrics.gradientBuffer)}, still containing the batch-one gradient. Between updates, clear only the gradient.`;
   }
   if (result.reason === "optimizer-memory-reset") {
     return isKo
@@ -130,7 +130,7 @@ function feedback(result: TrainingRepairResult, locale: "ko" | "en") {
   }
   if (result.reason === "stochastic-validation") {
     return isKo
-      ? `eval 결과가 seed에 따라 ${metric(result.metrics.evalSeedOne)} / ${metric(result.metrics.evalSeedTwo)}로 바뀝니다. validation 전에 eval mode로 전환하세요.`
+      ? `eval 결과가 seed에 따라 ${metric(result.metrics.evalSeedOne)} / ${metric(result.metrics.evalSeedTwo)}로 바뀝니다. validation 전에 eval 모드로 바꾸세요.`
       : `Eval changes by seed: ${metric(result.metrics.evalSeedOne)} / ${metric(result.metrics.evalSeedTwo)}. Switch to eval mode before validation.`;
   }
   return isKo ? "이 사례에 맞는 patch를 선택하세요." : "Choose a patch that matches this incident.";
@@ -174,7 +174,7 @@ export function TrainingLoopDebugger({
     } catch {
       setRuntimeError(t(
         "결정적 규칙 확인에 실패했습니다. debugger를 초기화한 뒤 다시 시도하세요.",
-        "The deterministic rule run failed. Reset the debugger and try again.",
+        "The rule check failed to run. Reset the debugger and try again.",
       ));
     }
   }
@@ -204,7 +204,7 @@ export function TrainingLoopDebugger({
       kicker={t("별도 활동 · TRAINING LOOP DEBUGGER", "SEPARATE ACTIVITY · TRAINING LOOP DEBUGGER")}
       title={t("숫자로 실행해 네 훈련 규칙을 복구하세요", "Run the numbers and restore four training rules")}
       description={t(
-        "각 patch는 실제 row sum, loss, gradient buffer·Adam state, dropout 출력을 계산합니다. 이름이 그럴듯한지가 아니라 조건이 복구됐는지 확인합니다.",
+        "고칠 때마다 행의 합, loss, gradient buffer와 Adam state, dropout 출력을 실제로 계산합니다. 이름이 그럴듯한지가 아니라 조건이 되살아났는지를 봅니다.",
         "Each patch computes real row sums, loss, gradient-buffer and Adam state, or dropout outputs. The condition—not the patch name—determines the result.",
       )}
       actions={(
@@ -219,7 +219,7 @@ export function TrainingLoopDebugger({
           <strong>{solved} / {trainingDebuggerScenarioIds.length}</strong>
         </div>
         <span>{complete
-          ? t("모든 훈련 경계가 deterministic test를 통과했습니다.", "Every training boundary passed its deterministic test.")
+          ? t("모든 훈련 규칙이 검사를 통과했습니다.", "Every training rule passed its check.")
           : t("오답은 실제로 깨진 수치와 원인을 설명합니다.", "Wrong patches report the broken numbers and their cause.")}</span>
       </div>
 

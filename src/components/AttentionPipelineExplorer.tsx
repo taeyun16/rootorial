@@ -93,7 +93,7 @@ export function AttentionPipelineExplorer({
   const [counterfactualRevealed, setCounterfactualRevealed] = useState(false);
   const [evidence, setEvidence] = useState<AttentionEvidence>(EMPTY_EVIDENCE);
   const [feedback, setFeedback] = useState(t(
-    "query가 가장 많이 읽을 source row를 먼저 예측하세요.",
+    "query가 가장 많이 읽을 source 행을 먼저 예측하세요.",
     "First predict which source row the query will read most.",
   ));
   const [feedbackTone, setFeedbackTone] = useState<"idle" | "correct" | "error">("idle");
@@ -155,7 +155,7 @@ export function AttentionPipelineExplorer({
     setPresetId(nextPresetId);
     setQueryValues(attentionPresets[nextPresetId].query.map(String));
     clearCurrentRun(t(
-      `${attentionPresets[nextPresetId].labelKo} query를 불러왔습니다. 실행 전에 top source row를 예측하세요.`,
+      `${attentionPresets[nextPresetId].labelKo} query를 불러왔습니다. 실행하기 전에 가장 많이 읽을 source 행을 예측하세요.`,
       `Loaded the ${attentionPresets[nextPresetId].labelEn} query. Predict its top source row before running.`,
     ));
   }
@@ -173,8 +173,8 @@ export function AttentionPipelineExplorer({
     setRuntimeError("");
     setFeedbackTone("idle");
     setFeedback(t(
-      "query를 직접 바꿨습니다. 이 실행은 인과 조작 연습이며 고정 preset 숙달 증거에는 포함되지 않습니다.",
-      "You changed the query directly. This run is causal-manipulation practice and does not count as fixed-preset mastery evidence.",
+      "query를 직접 바꿨습니다. 이 실행은 원인과 결과를 살펴보는 연습이며, 고정 예시의 완료 증거로는 세지 않습니다.",
+      "You changed the query directly. This run is for exploring cause and effect; it does not count as completion evidence for the fixed example.",
     ));
   }
 
@@ -183,7 +183,7 @@ export function AttentionPipelineExplorer({
       setStage("memory");
       setFeedbackTone("error");
       setFeedback(t(
-        "점수 이후 단계는 실행 결과입니다. top source row를 먼저 예측하고 Attention routing을 실행하세요.",
+        "점수 다음 단계는 실행해야 보입니다. 가장 많이 읽을 source 행을 먼저 예측하고 Attention을 실행하세요.",
         "Stages after memory are computed results. Predict the top source row, then run Attention routing first.",
       ));
       return;
@@ -208,8 +208,8 @@ export function AttentionPipelineExplorer({
     focusPredictionAfterRecovery.current = true;
     setQueryValues(attentionPresets[presetId].query.map(String));
     clearCurrentRun(t(
-      "고정된 로컬 preset으로 복구했습니다. top source row를 다시 예측하세요.",
-      "Recovered the fixed local preset. Predict the top source row again.",
+      "브라우저에 있는 고정 예시로 되돌렸습니다. 가장 많이 읽을 source 행을 다시 예측하세요.",
+      "Returned to the built-in fixed example. Predict the top source row again.",
     ));
   }
 
@@ -217,7 +217,7 @@ export function AttentionPipelineExplorer({
     if (!prediction) {
       setFeedbackTone("error");
       setFeedback(t(
-        "결과를 열기 전에 top source row 예측을 선택하세요.",
+        "결과를 열기 전에 가장 많이 읽을 source 행을 고르세요.",
         "Choose a top-source-row prediction before revealing the result.",
       ));
       predictionRef.current?.querySelector("button")?.focus();
@@ -265,11 +265,11 @@ export function AttentionPipelineExplorer({
       setFeedbackTone(grade.correct ? "correct" : "error");
       setFeedback(grade.correct
         ? t(
-          `예측이 맞았습니다. ${slotLabels[attentionMemorySlots.findIndex(({ id }) => id === grade.expected)]} row가 top입니다. 이제 서로 다른 두 value 기여를 검사하세요.`,
+          `예측이 맞았습니다. ${slotLabels[attentionMemorySlots.findIndex(({ id }) => id === grade.expected)]} 행을 가장 많이 읽습니다. 이제 서로 다른 두 value의 기여를 살펴보세요.`,
           `Correct. The ${slotLabels[attentionMemorySlots.findIndex(({ id }) => id === grade.expected)]} row is top. Now inspect two different value contributions.`,
         )
         : t(
-          `예측은 ${slotLabels[attentionMemorySlots.findIndex(({ id }) => id === grade.predicted)]}, 실제 top은 ${slotLabels[attentionMemorySlots.findIndex(({ id }) => id === grade.expected)]}입니다. q·k 부호와 크기를 직접 비교하세요. 이 preset의 재실행은 연습용입니다.`,
+          `예측은 ${slotLabels[attentionMemorySlots.findIndex(({ id }) => id === grade.predicted)]}, 실제 top은 ${slotLabels[attentionMemorySlots.findIndex(({ id }) => id === grade.expected)]}입니다. q·k의 부호와 크기를 직접 견줘 보세요. 이 예시를 다시 실행하는 것은 연습용입니다.`,
           `You predicted ${slotLabels[attentionMemorySlots.findIndex(({ id }) => id === grade.predicted)]}; the actual top row is ${slotLabels[attentionMemorySlots.findIndex(({ id }) => id === grade.expected)]}. Compare q·k signs and magnitudes. Replaying this preset is practice-only.`,
         ));
     } catch {
@@ -280,7 +280,7 @@ export function AttentionPipelineExplorer({
         `Query [${queryValues.map((value) => value || "empty").join(", ")}] must contain two finite numbers. Recover to the fixed preset without any external runtime.`,
       ));
       setFeedbackTone("error");
-      setFeedback(t("로컬 Attention 계산이 중단됐습니다.", "The local Attention calculation stopped."));
+      setFeedback(t("Attention 계산이 중간에 멈췄습니다.", "The Attention calculation stopped."));
     }
   }
 
@@ -306,7 +306,7 @@ export function AttentionPipelineExplorer({
 
     setFeedbackTone("correct");
     setFeedback(t(
-      `${attentionMemorySlots[slotIndex].labelKo} row: weight ${format(run.weights[0][slotIndex])} × value [${run.values[slotIndex].map(format).join(", ")}]가 context에 [${run.valueContributions[0][slotIndex].map(format).join(", ")}]를 보냅니다.`,
+      `${attentionMemorySlots[slotIndex].labelKo} 행: weight ${format(run.weights[0][slotIndex])} × value [${run.values[slotIndex].map(format).join(", ")}]가 context에 [${run.valueContributions[0][slotIndex].map(format).join(", ")}]를 보냅니다.`,
       `${attentionMemorySlots[slotIndex].labelEn} row: weight ${format(run.weights[0][slotIndex])} × value [${run.values[slotIndex].map(format).join(", ")}] contributes [${run.valueContributions[0][slotIndex].map(format).join(", ")}] to context.`,
     ));
   }
@@ -363,8 +363,8 @@ export function AttentionPipelineExplorer({
         ));
     } catch {
       setRuntimeError(t(
-        "value counterfactual을 계산하지 못했습니다. 고정 preset으로 안전하게 복구하세요.",
-        "The value counterfactual could not be calculated. Recover safely to the fixed preset.",
+        "value만 바꾼 경우를 계산하지 못했습니다. 고정 예시로 되돌리세요.",
+        "The value-only change could not be computed. Return to the fixed example.",
       ));
       setFeedbackTone("error");
     }
@@ -380,21 +380,21 @@ export function AttentionPipelineExplorer({
     <InteractiveLab
       className="attention-pipeline attention-routing-lab"
       kicker={t("필수 LAB · PREDICT → ROUTE → INSPECT", "REQUIRED LAB · PREDICT → ROUTE → INSPECT")}
-      title={t("한 decoder query가 source memory를 읽는 경로", "How one decoder query reads source memory")}
+      title={t("decoder query 하나가 source memory를 읽는 길", "How one decoder query reads source memory")}
       description={t(
         "top row를 결과 전에 예측하고, qKᵀ·key축 softmax·αV를 직접 추적한 뒤 value-only 반사실을 실행하세요.",
         "Predict the top row before revealing it, trace qK transpose, key-axis softmax, and alpha V, then run a value-only counterfactual.",
       )}
       actions={(
         <button type="button" className="button button-ghost attention-lab-reset" onClick={resetLab}>
-          {t("Attention lab 전체 초기화", "Reset Attention lab")}
+          {t("Attention 실습 전체 초기화", "Reset the Attention lab")}
         </button>
       )}
     >
       <span className="sr-only" data-interactive-ready={interactiveReady ? "true" : "false"}>
         {interactiveReady
-          ? t("Attention routing lab 조작 준비 완료", "Attention routing lab controls ready")
-          : t("Attention routing lab 준비 중", "Preparing the Attention routing lab")}
+          ? t("Attention 실습을 조작할 수 있습니다", "Attention lab controls ready")
+          : t("Attention 실습을 준비하는 중", "Preparing the Attention lab")}
       </span>
 
       <div className="attention-preset-bar" role="group" aria-label={t("decoder query preset", "Decoder query presets")}>
@@ -431,17 +431,17 @@ export function AttentionPipelineExplorer({
             </label>
           ))}
           <small>{exactPresetQuery
-            ? t("고정 preset · 새 설정이면 숙달 증거 가능", "Fixed preset · eligible for mastery evidence when fresh")
-            : t("직접 바꾼 query · 인과 조작 연습용", "Custom query · causal-manipulation practice")}</small>
+            ? t("고정 예시 · 새로 시작하면 완료 증거로 기록", "Fixed example · counts toward completion on a fresh attempt")
+            : t("직접 바꾼 query · 원인과 결과 살펴보기 연습", "Custom query · cause-and-effect practice")}</small>
         </fieldset>
 
         <fieldset className="attention-prediction-controls">
-          <legend>{t("실행 전 top source row 예측", "Predict the top source row before running")}</legend>
+          <legend>{t("실행 전에 가장 많이 읽을 source 행 예측", "Predict the top source row before running")}</legend>
           <DirectChoice
             compact
             groupRef={predictionRef}
             label={t("q와 가장 큰 내적을 만들 key", "Key with the largest dot product with q")}
-            ariaLabel={t("top source row 예측", "Top source row prediction")}
+            ariaLabel={t("가장 많이 읽을 source 행 예측", "Top source row prediction")}
             value={prediction}
             disabled={Boolean(run)}
             options={attentionMemorySlots.map((slot) => ({ value: slot.id, label: isKo ? slot.labelKo : slot.labelEn }))}
@@ -449,7 +449,7 @@ export function AttentionPipelineExplorer({
           />
           <div className="attention-run-actions">
             <button type="button" className="button button-primary attention-run-button" onClick={runAttention}>
-              {t("Attention routing 실행", "Run Attention routing")}
+              {t("Attention 실행", "Run Attention")}
             </button>
             <button type="button" className="button button-ghost attention-retry-button" onClick={() => clearCurrentRun()}>
               {t("현재 설정 다시 예측", "Retry current setup")}
@@ -460,10 +460,10 @@ export function AttentionPipelineExplorer({
 
       {runtimeError ? (
         <div className="attention-runtime-fallback" role="alert">
-          <strong>{t("로컬 Attention runtime 실패", "Local Attention runtime failure")}</strong>
+          <strong>{t("브라우저에서 Attention을 실행하지 못했습니다", "Attention failed to run in the browser")}</strong>
           <p>{runtimeError}</p>
           <button type="button" className="button button-ghost attention-runtime-recover" onClick={recoverFromRuntimeError}>
-            {t("고정 preset으로 안전하게 복구", "Recover the fixed preset safely")}
+            {t("고정 예시로 되돌리기", "Return to the fixed example")}
           </button>
         </div>
       ) : null}
@@ -547,7 +547,7 @@ export function AttentionPipelineExplorer({
           <DirectChoice
             compact
             label={t("변화 예측", "Change prediction")}
-            ariaLabel={t("value-only counterfactual 예측", "Value-only counterfactual prediction")}
+            ariaLabel={t("value만 바꿨을 때의 결과 예측", "Value-only counterfactual prediction")}
             value={counterfactualPrediction}
             disabled={counterfactualRevealed}
             options={counterfactualOrder.map((candidate) => ({

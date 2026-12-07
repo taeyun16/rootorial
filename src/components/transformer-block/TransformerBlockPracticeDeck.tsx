@@ -75,33 +75,33 @@ export function TransformerBlockPracticeDeck() {
         "reproduce-residual-ledger": {
           skillId: t("재현", "reproduce"),
           title: t(
-            "두 residual update를 새 state에서 재현하세요",
-            "Reproduce both residual updates on fresh states",
+            "새 state에서 residual 덧셈 두 번을 재현하세요",
+            "Reproduce both residual updates on new states",
           ),
           summary: t(
-            "하나의 state stream에 Attention과 FFN branch 출력을 각 residual 경계에서 더합니다.",
+            "하나의 state stream에, residual 자리마다 Attention branch와 FFN branch의 출력을 더합니다.",
             "Keep one state stream and add the Attention and FFN branch outputs at their matching residual boundaries.",
           ),
         },
         "diagnose-prenorm-shift": {
           skillId: t("진단", "diagnose"),
           title: t(
-            "공통 feature 이동에서 pre-norm residual을 진단하세요",
+            "모든 feature에 같은 값을 더했을 때 pre-norm residual을 진단하세요",
             "Diagnose a pre-norm residual under a common feature shift",
           ),
           summary: t(
-            "LayerNorm branch는 공통 이동을 제거하지만 skip path는 그 이동을 출력까지 운반해야 합니다.",
+            "LayerNorm branch는 모든 feature에 똑같이 더한 값을 지우지만, skip path는 그 값을 출력까지 실어 날라야 합니다.",
             "The LayerNorm branch removes a common shift while the skip path must carry that shift to the output.",
           ),
         },
         "transfer-two-block-handoff": {
           skillId: t("전이", "transfer"),
           title: t(
-            "첫 block state를 두 번째 block으로 전이하세요",
-            "Transfer the first block state into a second block",
+            "첫 block의 state를 두 번째 block으로 넘기세요",
+            "Hand the first block's state to a second block",
           ),
           summary: t(
-            "position은 한 번만 더하고 첫 block의 y를 다음 block 입력으로 넘깁니다.",
+            "위치 신호는 한 번만 더하고, 첫 block의 y를 다음 block의 입력으로 넘깁니다.",
             "Add position once and hand the first block's y to the next block.",
           ),
         },
@@ -201,15 +201,15 @@ export function TransformerBlockPracticeDeck() {
           "second-branch-reuses-x0": "x₁=x₀+A · y=x₀+F",
         }[residualPrediction],
         explanation: t(
-          "각 branch는 같은 폭의 stream을 교체하지 않고 현재 state에 residual update로 더합니다.",
+          "branch는 같은 폭의 stream을 바꿔치기하지 않고, 지금 state에 residual로 더해집니다.",
           "Each branch adds a residual update to the current same-width stream instead of replacing it.",
         ),
       },
       {
         id: "visible-residual-ledger",
         label: t(
-          "공개 residual 원장",
-          "Visible residual ledger",
+          "보이는 residual 흐름",
+          "Visible residual flow",
         ),
         passed:
           residualPolicy === "two-residual-updates"
@@ -220,15 +220,15 @@ export function TransformerBlockPracticeDeck() {
         actual:
           `x₁=${vectorText(visible.actualX1)} · y=${vectorText(visible.actualOutput)} · max error=${format(Math.max(visibleX1Error, visibleOutputError))}`,
         explanation: t(
-          "두 번째 skip는 FFN branch를 만든 x₁과 같은 state를 기준으로 합니다.",
+          "두 번째 skip은 FFN branch의 입력을 만든 x₁을 기준으로 더합니다.",
           "The second skip uses the same x1 state that produced the FFN branch.",
         ),
       },
       {
         id: "second-residual-ledger",
         label: t(
-          "두 번째 residual 원장",
-          "Second residual ledger",
+          "두 번째 residual 흐름",
+          "Second residual flow",
         ),
         passed:
           residualPolicy === "two-residual-updates"
@@ -239,8 +239,8 @@ export function TransformerBlockPracticeDeck() {
         actual:
           `x₁=${vectorText(second.actualX1)} · y=${vectorText(second.actualOutput)} · max error=${format(Math.max(secondX1Error, secondOutputError))}`,
         explanation: t(
-          "새 숫자에서도 두 skip source를 보존해야 고정 원장을 외운 결과가 아닙니다.",
-          "Preserving both skip sources on new numbers rules out memorizing the guided ledger.",
+          "새 숫자에서도 두 skip이 더하는 값을 맞혀야, 안내된 예시를 외운 것이 아님을 보일 수 있습니다.",
+          "Getting both skip sources right on new numbers shows you did not just memorize the guided example.",
         ),
       },
     ]);
@@ -300,7 +300,7 @@ export function TransformerBlockPracticeDeck() {
           ),
         }[shiftPrediction],
         explanation: t(
-          "LN(x+c·1)=LN(x)이지만 residual의 identity path는 c·1을 지우지 않습니다.",
+          "LN(x+c·1)=LN(x)이지만, residual로 그대로 지나가는 길은 c·1을 지우지 않습니다.",
           "LN(x+c·1)=LN(x), but the residual identity path does not erase c·1.",
         ),
       },
@@ -318,7 +318,7 @@ export function TransformerBlockPracticeDeck() {
         actual:
           `branch drift=${format(visibleBranchError)} · output shift error=${format(visibleOutputError)} · y'=${vectorText(visible.shifted.output)}`,
         explanation: t(
-          "branch-only는 이동을 잃고, ADD 뒤 post-norm은 identity 이동을 다시 정규화합니다.",
+          "branch만 쓰면 더한 값을 잃고, ADD 뒤에 정규화하는 post-norm은 skip으로 지나온 값까지 다시 정규화해 버립니다.",
           "A branch-only path loses the shift, while post-norm after ADD normalizes the identity shift away again.",
         ),
       },
@@ -359,8 +359,8 @@ export function TransformerBlockPracticeDeck() {
       {
         id: "stack-prediction",
         label: t(
-          "두 block position·state 경계 예측",
-          "Predict the two-block position and state boundary",
+          "두 block 사이에서 위치와 state가 어떻게 넘어갈지 예측",
+          "Predict how position and state pass between two blocks",
         ),
         passed:
           stackPrediction === "position-once-then-handoff-y",
@@ -383,7 +383,7 @@ export function TransformerBlockPracticeDeck() {
           ),
         }[stackPrediction],
         explanation: t(
-          "stack은 state update를 누적합니다. 이 예시의 absolute position은 첫 block 입력에서만 더합니다.",
+          "block을 쌓으면 state에 더해지는 값이 차곡차곡 쌓입니다. 이 예시의 절대 위치 신호는 첫 block의 입력에서만 더합니다.",
           "A stack accumulates state updates. This example adds absolute position only at the first block input.",
         ),
       },
@@ -472,20 +472,20 @@ export function TransformerBlockPracticeDeck() {
           "OPTIONAL PRACTICE · INDEPENDENT PERFORMANCE",
         ),
         title: t(
-          "guided lab 밖에서도 Transformer Block state를 보존할 수 있나요?",
-          "Can you preserve Transformer Block state outside the guided lab?",
+          "안내가 없는 곳에서도 Transformer block의 state를 지킬 수 있나요?",
+          "Can you keep the Transformer block state intact without the guided lab?",
         ),
         description: t(
-          "필수 position, norm, residual, FFN 조립 lab과 다른 state·shift·stack 예시로 재현·진단·전이를 증명합니다. 완료 진도와는 분리됩니다.",
-          "Prove reproduction, diagnosis, and transfer on fresh state, shift, and stack examples outside the required position, norm, residual, and FFN assembly lab. This stays separate from chapter completion.",
+          "필수 조립 실습(위치, norm, residual, FFN)과 다른 state, 더한 값, block 쌓기 예시로 재현, 진단, 전이를 해 봅니다. 챕터 완료와는 상관없습니다.",
+          "Reproduce, diagnose, and transfer on new state, shift, and stacking examples that the required assembly lab (position, norm, residual, FFN) did not use. This does not affect chapter completion.",
         ),
         challengeNavigation: t(
           "Transformer Block 독립 연습 문제",
-          "Transformer Block independent practice challenges",
+          "Transformer block independent practice challenges",
         ),
         levelLabels: {
-          "single-boundary": t("단일 경계", "Single boundary"),
-          "multi-boundary": t("복합 경계", "Multi-boundary"),
+          "single-boundary": t("한 단계", "One step"),
+          "multi-boundary": t("여러 단계", "Several steps"),
           transfer: t("전이", "Transfer"),
         },
         evidenceTitle: t(
@@ -494,11 +494,11 @@ export function TransformerBlockPracticeDeck() {
         ),
         evidenceDescription: t(
           "이 브라우저 세션에서만 유지되며 챕터 완료 조건을 바꾸지 않습니다.",
-          "Kept only for this browser session and does not change the chapter completion gate.",
+          "Kept only in this browser session; it does not affect chapter completion.",
         ),
         complete: t(
-          "residual 원장·pre-norm shift·두 block handoff 증거를 모두 만들었습니다.",
-          "You produced residual-ledger, pre-norm-shift, and two-block-handoff evidence.",
+          "residual 흐름, pre-norm에서 같은 값 더하기, 두 block 사이 넘기기를 모두 마쳤습니다.",
+          "You completed the residual-flow, pre-norm-shift, and two-block-handoff challenges.",
         ),
         incomplete: t(
           "원하는 문제만 풀어도 됩니다. 결과는 각 조작 바로 아래에 나타납니다.",
@@ -525,7 +525,7 @@ y  = learnerResidual2(x0, x1, F)
 
 visible and second: fresh 3-feature states`}</code></pre>
             <p>{t(
-              "branch 출력과 shape는 고정되고 두 skip source만 선택합니다.",
+              "branch 출력과 shape는 고정이고, 두 skip이 무엇을 더할지만 고릅니다.",
               "Branch outputs and shapes stay fixed; only the two skip sources are yours to choose.",
             )}</p>
           </div>
@@ -587,7 +587,7 @@ visible and second: fresh 3-feature states`}</code></pre>
               >
                 {t(
                   "두 residual 예시 실행",
-                  "Run both fresh residual ledgers",
+                  "Run both new residual examples",
                 )}
               </button>
               <button type="button" className="button button-secondary" onClick={resetCurrent}>
@@ -723,8 +723,8 @@ second:  T=3, distinct block1/block2 parameters`}</code></pre>
             <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
             <DirectChoice
               label={t(
-                "두 block position·state 경계 예측",
-                "Predict the two-block position and state boundary",
+                "두 block 사이에서 위치와 state가 어떻게 넘어갈지 예측",
+                "Predict how position and state pass between two blocks",
               )}
               value={stackPrediction}
               options={[
@@ -739,7 +739,7 @@ second:  T=3, distinct block1/block2 parameters`}</code></pre>
                   value: "position-before-every-block",
                   label: t(
                     "각 block 전에 P 재주입",
-                    "Reinject P before every block",
+                    "Re-add P before every block",
                   ),
                 },
                 {
@@ -785,7 +785,7 @@ second:  T=3, distinct block1/block2 parameters`}</code></pre>
                 onClick={runStack}
               >
                 {t(
-                  "두 two-block handoff 실행",
+                  "block 두 개 넘기기 예시 두 개 실행",
                   "Run both two-block handoffs",
                 )}
               </button>

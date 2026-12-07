@@ -337,23 +337,23 @@ export function VectorsPracticeDeck() {
         kicker: t("선택 연습 · 독립 수행", "OPTIONAL PRACTICE · INDEPENDENT PERFORMANCE"),
         title: t("shape 규칙을 새 입력에서도 다시 만들 수 있나요?", "Can you rebuild the shape rules with new inputs?"),
         description: t(
-          "reshape, broadcasting, 내적 shape를 안내 없이 재현·진단·전이합니다. 완료 진도와는 분리됩니다.",
-          "Reproduce, diagnose, and transfer reshape, broadcasting, and dot-product shape without the walkthrough. This stays separate from chapter completion.",
+          "reshape, broadcasting, 내적 shape를 안내 없이 재현, 진단, 전이합니다. 챕터 완료와는 상관없습니다.",
+          "Reproduce, diagnose, and transfer reshape, broadcasting, and dot-product shapes without the walkthrough. This does not affect chapter completion.",
         ),
         challengeNavigation: t("벡터 독립 연습 문제", "Vector independent practice challenges"),
         levelLabels: {
-          "single-boundary": t("단일 경계", "Single boundary"),
-          "multi-boundary": t("복합 경계", "Multi-boundary"),
+          "single-boundary": t("한 단계", "One step"),
+          "multi-boundary": t("여러 단계", "Several steps"),
           transfer: t("전이", "Transfer"),
         },
         evidenceTitle: t("독립 수행 증거", "Independent performance evidence"),
         evidenceDescription: t(
           "이 브라우저 세션에서만 유지되며 챕터 완료 조건을 바꾸지 않습니다.",
-          "Kept only for this browser session and does not change the chapter completion gate.",
+          "Kept only in this browser session; it does not affect chapter completion.",
         ),
         complete: t(
           "reshape 재현·broadcast 진단·Attention 전이 증거를 모두 만들었습니다.",
-          "You produced reshape, broadcast diagnosis, and Attention transfer evidence.",
+          "You completed the reshape, broadcast-diagnosis, and Attention-transfer challenges.",
         ),
         incomplete: t(
           "원하는 문제만 풀어도 됩니다. 결과는 각 조작 바로 아래에 나타납니다.",
@@ -479,7 +479,7 @@ output = left + right`}</code></pre>
               disabled={!broadcastPrediction || !broadcastAxis || !broadcastRepair}
               onClick={runBroadcast}
             >
-              {t("실행하고 첫 실패 경계 확인", "Run and inspect the first failed boundary")}
+              {t("실행하고 처음 틀린 곳 확인", "Run and inspect the first failure")}
             </button>
             <button type="button" className="button button-secondary" onClick={resetCurrent}>
               {t("현재 문제 초기화", "Reset current challenge")}
