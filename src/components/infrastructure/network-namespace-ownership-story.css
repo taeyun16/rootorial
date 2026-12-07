@@ -565,7 +565,7 @@
 
 .namespace-ownership-delta-row > p {
   color: var(--muted);
-  font-size: 0.6875rem;
+  font-size: var(--text-caption);
   line-height: 1.45;
 }
 
@@ -590,7 +590,7 @@
 
 .namespace-ownership-invariant > p {
   color: var(--muted);
-  font-size: 0.74rem;
+  font-size: var(--text-caption);
   line-height: 1.5;
 }
 
@@ -610,7 +610,7 @@
 
 .namespace-ownership-story > figcaption > p {
   margin: 0;
-  font-size: 0.72rem;
+  font-size: var(--text-caption);
   line-height: 1.5;
 }
 

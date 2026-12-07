@@ -223,7 +223,7 @@
   display: grid;
   gap: 0.2rem;
   color: color-mix(in srgb, var(--code-text) 72%, transparent);
-  font-size: 0.74rem;
+  font-size: var(--text-caption);
   line-height: 1.45;
 }
 

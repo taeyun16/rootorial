@@ -4,47 +4,61 @@ A design pass before more chapters are published. It covers the home page, the f
 pages and every implemented chapter (32) of `transformer-from-zero`, `linux-systems`, `linux-networking`
 and `infrastructure-design`, at 1440px and 390px, in Korean and English.
 
-Scope of the change that came with this review: CSS and layout only. Lesson wording, the Linux runtime
-(`RealLinuxTerminal`, `V86LinuxTerminal`) and dependencies were not touched.
+Scope of the change that came with this review: CSS and layout, plus the scroll rule of the floating
+feedback button. Lesson wording, the Linux runtime (`RealLinuxTerminal`, `V86LinuxTerminal`,
+`LinuxBrowserLab`) and dependencies were not touched.
+
+The review was done in two passes. The first fixed what was clearly broken or below a standard and listed
+the differences that might have been deliberate. The owner then said they were not, and the second pass
+unified them.
 
 ## How it was measured
 
 Pages were rendered in the local content preview (`vite dev --mode content-preview`) with system Chrome
-through Playwright. Two scripts were used (kept outside the repository):
+through Playwright. The scripts are kept outside the repository.
 
 - **survey**: for each page, the WCAG contrast ratio of every visible text node against its composited
-  background, every link and control smaller than 44×44px, the heading scale, characters per line of every
-  paragraph longer than 160 characters, and horizontal overflow. Two sets were run before and after:
-  - *sample set* — home, 4 curriculum homes, 10 chapters; ko and en; 1440 and 390 (64 renders);
-  - *full set* — home, 4 curriculum homes, all 32 chapters; ko; 1440 and 390 (74 renders).
+  background, every link and control smaller than 44×44px, characters per line of every paragraph longer
+  than 160 characters, and horizontal overflow.
+  - *before*: home, 4 curriculum homes, all 32 chapters; ko; 1440 and 390 (74 renders), plus a 16-page
+    ko/en sample (64 renders).
+  - *final*: the same 37 pages in ko **and en**, 1440 and 390 (148 renders), run once after the last change.
+- **heading census**: every visible h2–h5 of the 37 pages with its computed size, weight, face and leading.
+- **lab states**: all 32 chapters, ko, 1440px. A script chooses the first (then, in a second run, the last)
+  option of every choice group and select, presses every check/run/apply button, three rounds, and then
+  measures contrast: 64 renders, 1,590 clicks.
+- **touch**: all 32 chapters, ko, 820px with touch emulation (`pointer: coarse`), and the same without.
 - **audit**: the existing pre-publication audit (32 chapters × ko/en × 1440/390 = 128 renders: overflow,
   text under 11px, controls under 32px on phones, console and page errors).
 
-Limits: the survey looks at each page in its first state with every `<details>` opened. States reached
-only by using a lab (results, errors, solved incidents) were not measured. The contrast count below leaves
-out disabled controls, the decorative chapter numeral, screen-reader-only text, and the Neural Networks
-hero (light text on a gradient the script cannot read; checked by eye). Characters per line is an average
-(length ÷ lines), so the last short line pulls it down slightly.
+Limits: contrast counts leave out disabled controls, the decorative chapter numeral and screen-reader-only
+text. Characters per line is an average (length ÷ lines). The lab-state pass is generic (see O5). Nothing was
+checked on a real phone or in Safari or Firefox. The public home page with a filled catalogue was not seen
+(the local `/` has none published).
 
 ## Result in numbers
 
-| Measure | Before | After |
+| Measure | Before | Final |
 |---|---|---|
-| Full set: text nodes under WCAG AA | 767 on 59 of 71 measured renders | 4 on 4 of 74 (all one sentence in the v86 placeholder, see N1) |
-| Sample set: text nodes under WCAG AA | 524 on 42 of 64 renders | 0 |
-| Full set: links/controls under 44px | 188 (64 at 390px) | 82 (16 at 390px) |
-| Sample set: paragraphs over 80 characters per line | 25 | 8 at the sample run; 0 on the six pages re-measured after F9's last step |
-| Sample set: long paragraphs set under 14px | 16 | 2 (a 12px caption list, N4) |
-| Audit: pages with horizontal overflow | 0 | 0 |
+| Text nodes under WCAG AA, 37 pages, ko, 1440/390 | 767 on 59 of 71 measured renders | 4 on 4 of 74 — one v86 placeholder sentence (N1) |
+| The same in en | not measured before | 4 on 4 of 74 — the same sentence |
+| Text nodes under AA in lab states, 32 chapters | 42 in 9 selectors on a 12-chapter sample, then 4 more in 3 selectors when all 32 were run | 0 in 64 renders |
+| Links/controls under 44px at 390px, ko | 64 | 0 |
+| Links/controls under 44px at 820px with touch, 32 chapters | 356 (66 lab controls, 289 table-of-contents links, 1 runtime link) | 1 (the runtime link, N1) |
+| Links/controls under 44px at 1440px with a mouse, ko | 124 | 66 (54 lab controls, O1; 12 v86, N1) |
+| Distinct heading styles (h2–h5), 37 pages, 1440px / 390px | 40 / 38 | 16 / 15 |
+| Paragraphs over 80 characters per line, ko | 19 | 0 |
+| The same in en | 25 on the 16-page sample | 3 on all 37 pages (1 measuring artefact, O4; 2 runtime notes, N1) |
+| Long paragraphs set under 14px, ko / en | 17 / 16 on the sample | 0 / 4 (runtime notes, N1) |
+| Pages with horizontal overflow (survey 148, touch 32, audit 128) | 0 | 0 |
 | Audit: text under 11px | 0 | 0 |
-| Audit: controls under 32px at 390px | 34 | 34 (native radio/checkbox inputs inside larger labels, and sliders; N3) |
-| Infrastructure home, ko, page height at 390px | 8461px | 7998px |
+| Audit: controls under 32px at 390px | 34 | 26 (native radios and checkboxes, each inside a label of 44px or more) |
+| Audit: render errors | 2 of 128 | 0 of 128 |
 
-Three of the 74 renders of the full set crashed the browser tab in the "before" run (self-attention 1440,
-transformer-block 390, mini-transformer 1440), so "before" counts 71 pages and understates the starting point.
-Two fixes were made after the final full run and re-measured only on the pages they touch: inline code
-inside callouts (F7; that run still counted its 2 nodes, the optimization chapter alone then measured 0) and
-the narrower support measure (F9; the sample run before it still had 8 paragraphs at 82–92 characters).
+Three of the 74 "before" renders crashed the browser tab (self-attention 1440, transformer-block 390,
+mini-transformer 1440), so "before" counts 71 pages and understates the starting point. The paragraph
+size change (E1) makes pages longer: the 37 ko pages together went from 666,212px to 691,088px at 390px
+(the "before" sum misses one crashed page).
 
 ## Findings
 
@@ -74,23 +88,41 @@ Severity: **A** unreadable or broken, **B** below a standard (WCAG AA, 44px, 60�
 | F18 | C | The chapter loading placeholder was one unstyled line at the top left. | `.chapter-loading-shell` had no rule. | Centred, on the canvas, holding 70vh. |
 | F19 | B | The shared focus ring did not cover `<summary>`. | Rule listed `button, a, input, select, textarea`; folded learning objectives, glossaries and prediction answers open from a summary. Browsers' default ring applied instead. | `summary:focus-visible` and `[tabindex="0"]:focus-visible` added to the shared 3px ring. |
 
-### Not fixed
+### Not fixed in the first pass — fixed in the second
 
-| # | Sev | Finding | Why not here |
+The owner read the first report and said there was no special reason for the remaining differences, so they
+were unified in a second pass on the same branch.
+
+| # | Finding | Evidence (before) | Fix |
 |---|---|---|---|
-| N1 | B | v86 placeholder sentence is `#9bac9f` at 11px, 1.98:1 (`boot-to-shell`, `assemble-a-tiny-linux`); its command buttons are 46×32 and 75×34. | Linux runtime, being replaced on another branch. |
-| N2 | C | The Neural Networks hero is dark purple; every other chapter hero is paper. Its own text contrast is fine by eye. | A brand decision for one chapter, not a defect; needs the owner's call. |
-| N3 | B | Desktop-only: lab buttons of 29–42px height in the vectors chapter and the simulated shell (file tree rows 29px, command chips 34px, mission buttons 38px). Range sliders are 16px tall. Native radios are 13px inside labels of 44px or more. | At 390px these are already 44px or stacked; on a desktop pointer they meet WCAG 2.5.8 (24px). Raising them changes dense lab layouts chapter by chapter. |
-| N4 | C | Heading scale inside labs differs by curriculum: figure titles are 37px/700–800 serif in networking and infrastructure, next to 43px/500 section headings; lab h3 are 34, 27, 26, 23 and 22px in Transformer chapters; the chapter compass h2 is 38px/700 in Linux/infrastructure and 38px/500 in Transformer. Step captions in the memory pipeline are 12px. | Needs one heading token set applied across about 20 lab components; too wide for a safe CSS-only pass. Proposed next step: `--heading-section`, `--heading-lab`, `--heading-card` tokens. |
-| N5 | C | Home page mixes two display voices: serif 500 (catalogue heading, 57.6px) and sans 700 (method 70px, follow 76px). | Looks deliberate; restyling it is a brand change. |
-| N6 | C | Phones: the floating feedback button covers the right edge of the lede until the first scroll (it then tucks away). | Behaviour was set on main last week; moving it needs a decision on where feedback lives on phones. |
-| N7 | C | Long tokens still break inside a word on phones ("route·forwarding·NAT·conntrack으 / 로"). | The token is wider than the column; only wording can change that. |
-| N8 | C | Chapter prose shows literal backticks (`` `accept` ``, `` `0.0.0.0` ``) in infrastructure chapters, and display math is centred on the full section while prose is left-aligned at 640px. | First is content (other branch). Second is cosmetic and touches every formula. |
-| N9 | — | Lab states after interaction (results, errors) were not measured for contrast. | Outside what the survey can reach without scripting each lab. |
+| N2 | The Neural Networks hero alone was a dark violet gradient with light ink. | `.neural-networks-hero`: `linear-gradient(#17131f … #352458)`, h1 `#fbf7ed`. | A paper hero with the light violet wash the neighbouring Transformer chapters use; the ink overrides are gone. |
+| N3 | Lab controls under 44px wherever the layout is the desktop one but the pointer is a finger. | At 820px, all 32 chapters: 66 lab controls of 29–42px (file-tree rows 778×29, command chips 42×34, mission buttons 173×38, sliders 161×16) and 289 table-of-contents links of 38px. | One block, `@media (pointer: coarse), (max-width: 760px)`: buttons, selects, summaries, tabs, text inputs and sliders in a lesson are at least `--touch-target` in both directions; the tablet table of contents too. Native radios and checkboxes stay 13–22px but every one sits in a label of 44px or more (0 exceptions in the survey). |
+| N4 | Equivalent headings were sized per chapter. | 40 distinct heading styles (size/weight/face/leading) at 1440px, 38 at 390px. Lab titles: 18.72px sans 700 (infrastructure), 36px sans 700 (service discovery), 26–37px serif 500–800 (others). Chapter compass 38px/700 next to the Transformer guide 38px/500. Panel titles 25–32px, 500–700. | Heading tokens in `:root` (`--heading-display-size`, `-section-`, `-guide-`, `-lab-`, `-panel-`, `-card-`, `-label-`, one `--heading-family` and `--heading-weight`) and one "Heading scale" block that is the only place those headings are sized; competing declarations were removed from eight component stylesheets. After: 16 distinct styles at 1440px, 15 at 390px; every lab, figure, practice-deck and check title is 34px/500 serif (27px on phones). |
+| N5 | The home page set two section headings in 70–76px sans 700 and one in 57.6px serif 500. | `.platform-method > h2` 70px/700, `.platform-footer h2` 76px/700, catalogue 57.6px/500. | All three use `--heading-display-size` in the serif display voice, like the curriculum home pages. The `Rootorial` h1 stays in the wordmark's sans: it is the logotype, repeated from the header. |
+| N6 | On a phone the floating feedback button covered the right edge of the lede until the first scroll. | 48px button over the text column at 390px (`before/shots/*__390__fold.jpg`). | It starts tucked on phones, comes out when the reader scrolls back up inside the lesson or reaches the end, and tucks again on the way down and over the opening screen. Focus always shows it; in-page "this is confusing" buttons still open it. The rule is a pure function (`feedbackTuckedAfterScroll`) with tests. |
+| N9 | Lab states reached by interaction had not been measured. | A scripted pass over all 32 chapters (ko, 1440px, two answer patterns, 1,590 clicks) found: pending steps of evidence ladders, boundary sequences and state timelines at opacity .5–.58 (2.4–3.9:1); command-rail step numbers 2.69:1 and 1.89:1 on the active step; terminal panels drawing commands with the inline-code chip (2.14:1, 1.85:1); heatmap cells at full intensity under ink values (3.3–3.8:1); the capstone's "ready" status 3.86:1. | Pending steps are muted by colour, not opacity; rail numbers use a text token; `code` in terminal panels inherits; heatmap intensity is capped so the darkest cell keeps ink at 4.5:1; lighter status colour. Re-run: 0 failing nodes in 64 renders. |
+| E1 | (Found by the English run of all 32 chapters.) 124 stylesheet rules set a paragraph at 11–13px, among them whole explanations in the training, attention, permission, memory and packet labs. | e.g. `.training-adam-card > p` 11px, `.attention-ledger-example > p` 12px at 102 characters per line, `.permission-object-comparison article > p` 11px. | Every paragraph rule under 14px now uses `--text-caption` (14px), unless the paragraph is styled as a label (tracked, uppercase or bold mono). 124 rules changed; 9 label rules left. |
+| E2 | Two networking chapters set the lede 920px wide. | `dns-and-service-reachability`, `diagnose-a-linux-network`: 23px lede at 97 characters per line (en, 1440). | The lede keeps `--measure-reading` in every chapter. |
+
+### Still open
+
+| # | Sev | Finding | Why |
+|---|---|---|---|
+| N1 | B | v86 placeholder sentence 1.98:1 at 11px (8 nodes: `boot-to-shell`, `assemble-a-tiny-linux`, ko/en, both widths); its buttons 46×32 and 75×34 on a desktop pointer; one runtime note link 41px wide on touch; the runtime heading is 64px, outside the heading scale. | That component is being replaced by PR #57; `RealLinuxTerminal`, `V86LinuxTerminal` and `LinuxBrowserLab` were left alone. |
+| N7 | C | Long tokens still break inside a word on phones ("route·forwarding·NAT·conntrack으 / 로"). | Wording; the content branch is fixing it. |
+| N8 | C | Literal backticks in infrastructure prose. | Wording; the content branch is fixing it. |
+| O1 | C | With a mouse, lab controls of 29–42px remain (106 in the final survey at 1440px, all in the vectors chapter and the simulated shell). | Deliberate: they meet WCAG 2.5.8 (24px) for a fine pointer, and the 44px rule applies wherever the pointer is coarse. |
+| O2 | C | Mono caption headings inside diagrams (`h4`/`h5` at 11–14px mono in the process, veth, NAT and availability maps) are not part of the heading scale. | They are captions of a diagram cell, styled as labels like the eyebrows. |
+| O3 | C | Display math is centred on the full section while prose is left-aligned at 640px. | Cosmetic; touches every formula. Not asked for. |
+| O4 | — | One survey item is a measuring artefact: a callout in the optimization chapter reads 86 characters per line because its inline formulas add hidden text. The training preset note (a full-width band) is 14px now but is not capped to the measure. | — |
+| O5 | — | The interaction pass clicks generically (choose first or last option, press every check/run button, three rounds). Labs that need a specific sequence were only partly driven: 1 click each in `routes-and-packet-paths` and `diagnose-a-linux-network`. | Driving each lab to every state needs a script per lab. |
 
 ## Rules now checked by tests
 
-`tests/design-rules.test.mjs` (7 tests, all failing on the stylesheets before this change):
+`tests/design-rules.test.mjs` (14 tests) and `tests/content-feedback-visibility.test.mjs` (3 new). Every one
+fails on the stylesheets before the change that introduced it.
+
+First pass:
 
 1. every text token is 4.5:1 or better on every paper surface;
 2. a curriculum `--accent` override is 4.5:1 or better on paper and under white;
@@ -100,7 +132,20 @@ Severity: **A** unreadable or broken, **B** below a standard (WCAG AA, 44px, 60�
 6. inline code tokens are 4.5:1 or better on the chip over every paper surface;
 7. the shared focus ring covers `summary` and `[tabindex="0"]`.
 
+Second pass:
+
+8. every heading named in a role is sized by the heading scale with that role's token, and no component stylesheet sizes it again;
+9. no chapter hero paints a dark background or light ink;
+10. the coarse-pointer block raises lab controls and sliders to `--touch-target`;
+11. phones tuck the feedback button until asked (`feedbackTuckedAfterScroll`: starts tucked, comes out on scroll-up and at the end, tucked over the opening screen, ignores jitter);
+12. the strongest heatmap cell keeps its ink value at 4.5:1;
+13. a pending step is not faded by opacity;
+14. no paragraph rule is under 14px unless it is styled as a label.
+
 ## Deploy check
 
-Nothing here changes runtime behaviour. After deploy, look at: one Linux chapter (accent is a darker green),
-the egress NAT incident cards, a networking chapter's command block, and the home page footer at phone width.
+Nothing here changes data or server behaviour. After deploy, look at: one Linux chapter (accent is a darker
+green), the Neural Networks chapter's hero (paper, not violet), the egress NAT incident cards, a networking
+chapter's command block, one infrastructure lab header (serif title), the home page's method and footer
+headings, and on a phone that the feedback button is hidden at the top of a chapter, appears on scrolling
+back up, and is there at the end.

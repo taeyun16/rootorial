@@ -149,7 +149,7 @@
   color: var(--ink);
 }
 
-.service-control-grid p { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+.service-control-grid p { margin: 8px 0 0; color: var(--muted); font-size: var(--text-caption); }
 .service-check-control { display: flex !important; align-items: center; grid-template-columns: auto 1fr; gap: 9px !important; color: var(--text); font-size: 13px; }
 .service-check-control input { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
 
@@ -182,7 +182,7 @@
 .service-path-lab .infrastructure-workspace-inspector .service-command-evidence > p {
   margin: 0 0 12px;
   color: var(--code-muted);
-  font-size: 12px;
+  font-size: var(--text-caption);
   line-height: 1.55;
 }
 

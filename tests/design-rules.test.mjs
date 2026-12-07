@@ -294,3 +294,23 @@ test("a step that is not reached yet is muted by colour, not by fading its text"
   const faded = rules(css).filter((rule) => /\bli\b/.test(rule.selectors.join(",")) && /opacity\s*:\s*0?\.\d/.test(rule.body));
   assert.deepEqual(faded.map((rule) => rule.selectors.join(", ")), []);
 });
+
+test("a paragraph is never set under caption size unless it is styled as a label", async () => {
+  // Review finding (English run of all 32 chapters): 124 rules set `p` at 11–13px, among them whole
+  // explanations in the training, attention, permission and memory labs. A paragraph that is a label
+  // (tracked, uppercase or bold) may stay at label size.
+  const isParagraph = (selector) => /(?:^|[ >])p(?:\.[\w-]+|:[\w-]+(?:\([^)]*\))?)*$/.test(selector);
+  const isLabel = (body) => /letter-spacing\s*:\s*(?:0?\.(?:0[4-9]|[1-9])\d*em|[1-9])|text-transform\s*:\s*uppercase/.test(body)
+    || /font(?:-weight)?\s*:[^;]*\b[78]\d0\b/.test(body);
+  const failures = [];
+  for (const { file, css } of await stylesheets()) {
+    for (const rule of rules(css)) {
+      if (!rule.selectors.some(isParagraph) || isLabel(rule.body)) continue;
+      const px = rule.body.match(/font(?:-size)?\s*:[^;]*?\b(\d+(?:\.\d+)?)px/);
+      const rem = rule.body.match(/font(?:-size)?\s*:[^;]*?(0?\.\d+)rem/);
+      const size = px ? Number(px[1]) : rem ? Number(rem[1]) * 16 : null;
+      if (size !== null && size < 14) failures.push(`${file}: ${rule.selectors.join(", ").slice(0, 100)} { ${size}px }`);
+    }
+  }
+  assert.deepEqual(failures, []);
+});
