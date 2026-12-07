@@ -127,7 +127,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
 
   const misconceptionHints: Partial<Record<TransformerBlockPrediction, string>> = {
     "position-omitted": t("causal mask는 미래를 가릴 뿐, 절대 위치를 담은 vector를 만들지 않습니다. 이 예시에서는 첫 block 전에 E와 P를 더하세요.", "A causal mask only limits future visibility; it does not create an absolute position vector. Add E and P before the first block in this example."),
-    "position-added-after-output": t("block 출력 뒤에 P를 더하면 Attention과 FFN이 위치를 읽지 못합니다. P는 첫 norm보다 앞, 입력에서 더해야 합니다.", "Adding P after the block prevents attention and the FFN from reading position. P belongs at the input boundary before the first normalization."),
+    "position-added-after-output": t("block 출력 뒤에 P를 더하면 Attention과 FFN이 위치를 읽지 못합니다. P는 첫 norm보다 앞, 입력에서 더해야 합니다.", "Adding P after the block keeps attention and the FFN from reading position. P belongs at the input, before the first normalization."),
     "token-axis-normalized": t("LayerNorm은 feature마다 여러 token을 묶지 않습니다. token 행 하나 안의 feature d_model개로 평균과 분산을 구하세요.", "LayerNorm does not group multiple tokens per feature. Compute mean and variance over d_model features within each token row."),
     "epsilon-unnecessary": t("값이 모두 같거나 분산이 아주 작은 행에서는, epsilon이 없으면 분모가 0에 가까워져 무한대나 NaN이 나올 수 있습니다. sqrt(variance+epsilon)을 쓰세요.", "A constant or tiny-variance row can produce a zero-like denominator and non-finite values without epsilon. Use sqrt(variance+epsilon)."),
     "attention-replaces-x0": t("Attention 출력이 stream을 대신하지 않습니다. branch의 결과를 원래 x₀의 같은 [T,d_model] 자리에 더하세요.", "Attention output does not replace the stream. Add the branch update to the original x0 at matching [T,d_model] coordinates."),
@@ -216,7 +216,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
       setFeedback(grade.correct ? {
         correct: true,
         title: t("예측과 실행 규칙이 맞았습니다", "Prediction and executed rule match"),
-        message: t(`이제 token ${required.tokenIndex}, feature ${required.featureIndex}의 ${required.stage} 수치를 직접 눌러 증거를 기록하세요.`, `Now select token ${required.tokenIndex}, feature ${required.featureIndex} in ${required.stage} to record numeric evidence.`),
+        message: t(`이제 token ${required.tokenIndex}, feature ${required.featureIndex}의 ${required.stage} 수치를 직접 눌러 증거를 기록하세요.`, `Now select token ${required.tokenIndex}, feature ${required.featureIndex} in ${required.stage} to record the check.`),
       } : {
         correct: false,
         title: grade.predictionCorrect ? t("조립 설정이 아직 깨져 있습니다", "The assembly setup is still broken") : t("예측과 실행 결과가 다릅니다", "The prediction differs from the executed result"),
@@ -263,7 +263,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
     setSuccessfulAttempt(null);
     setFeedback({
       correct: true,
-      title: t("수치 관찰 증거를 기록했습니다", "Numeric inspection evidence recorded"),
+      title: t("수치 관찰 증거를 기록했습니다", "Numeric inspection recorded"),
       message: t("다음 과제로 넘어가 block의 다른 부분을 예측하고 고치세요.", "Move to the next challenge to predict and fix another part of the block."),
     });
   };
@@ -341,12 +341,12 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
     <InteractiveLab
       kicker={t("CORE LAB · 핵심 3 + 선택 2 · PREDICT → CONFIGURE → ASSEMBLE → INSPECT", "CORE LAB · 3 CORE + 2 OPTIONAL · PREDICT → CONFIGURE → ASSEMBLE → INSPECT")}
       title={t("Pre-Norm Block Assembly Workbench", "Pre-Norm Block Assembly Workbench")}
-      description={t("LayerNorm, FFN, 다음 block으로 넘기기, 이 세 핵심 과제를 마치면 통과합니다. 나머지 두 과제는 선택입니다.", "Complete the three core LayerNorm, FFN, and block-handoff presets. The other two presets are optional exploration.")}
+      description={t("LayerNorm, FFN, 다음 block으로 넘기기, 이 세 핵심 과제를 마치면 통과합니다. 나머지 두 과제는 선택입니다.", "Complete the three core challenges: LayerNorm, FFN, and block handoff. The other two are optional.")}
       className="transformer-block-workbench"
       actions={<button ref={resetButtonRef} type="button" className="button button-ghost" aria-label={t("실습 전체 초기화 · Transformer block 실습 전체 초기화", "Reset entire lab · Reset the entire Transformer block lab")} onClick={resetAll}>{t("실습 전체 초기화", "Reset entire lab")}</button>}
     >
       <div data-interactive-ready={interactiveReady ? "true" : "false"}>
-        <div className="transformer-block-preset-row" role="group" aria-label={t("Transformer block challenge preset", "Transformer block challenge presets")}>
+        <div className="transformer-block-preset-row" role="group" aria-label={t("Transformer block challenge preset", "Transformer block challenges")}>
           <span>CHALLENGE PRESETS</span>
           {transformerBlockChallengeIds.map((id) => {
             const core = transformerBlockCoreChallengeIds.some((coreId) => coreId === id);
@@ -355,7 +355,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
         </div>
 
         <div className="transformer-block-control-panel">
-          <p className="challenge-control-summary">{t("이 과제에서 망가진 곳 하나만 고칩니다. block의 다른 조건은 기준 값으로 고정됩니다.", "Repair the one broken boundary for this challenge. The preset keeps every other part of the block at its reference value.")}</p>
+          <p className="challenge-control-summary">{t("이 과제에서 망가진 곳 하나만 고칩니다. block의 다른 조건은 기준 값으로 고정됩니다.", "Fix the one broken part for this challenge; every other part of the block stays at its reference value.")}</p>
           {challengeId === "position-input" ? <label><span>{t("position scale · reference 1", "Position scale · reference 1")}</span><input aria-label={t("Transformer block position scale", "Transformer block position scale")} type="number" inputMode="decimal" min="0" max="2" step="0.25" value={positionScaleInput} onChange={(event) => { setPositionScaleInput(event.currentTarget.value); invalidateRun(); }} /></label> : null}
           {challengeId === "layernorm" ? <DirectChoice compact label={t("Transformer block pre-norm", "Transformer block pre-norm")} value={configState.preNorm ? 1 : 0} options={[{ value: 0, label: t("LN을 건너뜀", "bypass normalization") }, { value: 1, label: "pre-LayerNorm" }]} onChange={(value) => updateConfig({ preNorm: value === 1 })} /> : null}
           {challengeId === "attention-residual" ? <DirectChoice compact label={t("Transformer block 첫 residual", "Transformer block first residual")} value={configState.firstResidual ? 1 : 0} options={[{ value: 0, label: t("x₀를 대신함", "replace x0") }, { value: 1, label: "x₀ + MHA" }]} onChange={(value) => updateConfig({ firstResidual: value === 1 })} /> : null}
@@ -377,14 +377,14 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
           <span>{feedback?.message ?? challengeCopy[challengeId].prompt}</span>
         </div>
 
-        {runtimeFailure ? <div className="transformer-block-runtime-fallback" role="alert"><strong>{t("브라우저에서 Transformer block을 계산하지 못했습니다", "The Transformer block failed to compute in the browser")}</strong><p>{t("위치 배율, epsilon, 또는 계산한 값이 유한한 범위를 벗어났습니다. 이미 기록한 완료 증거는 그대로 두고 이 과제의 시작 설정으로 되돌릴 수 있습니다.", "The position scale, epsilon, or a derived value left the finite range. Existing mastery evidence is preserved while you recover to this challenge's starting preset.")}</p><button ref={recoveryButtonRef} type="button" className="button button-secondary" onClick={recoverRuntime}>{t("이 과제의 시작 설정으로 되돌리기", "Return to this challenge's starting setup")}</button></div> : null}
+        {runtimeFailure ? <div className="transformer-block-runtime-fallback" role="alert"><strong>{t("브라우저에서 Transformer block을 계산하지 못했습니다", "The Transformer block failed to compute in the browser")}</strong><p>{t("위치 배율, epsilon, 또는 계산한 값이 유한한 범위를 벗어났습니다. 이미 기록한 완료 증거는 그대로 두고 이 과제의 시작 설정으로 되돌릴 수 있습니다.", "The position scale, epsilon, or a value computed from them is no longer finite. Your completed work is kept, and you can return to this challenge's starting setup.")}</p><button ref={recoveryButtonRef} type="button" className="button button-secondary" onClick={recoverRuntime}>{t("이 과제의 시작 설정으로 되돌리기", "Return to this challenge's starting setup")}</button></div> : null}
 
         <StepExplorer stages={stages} activeStage={activeStage} onStageChange={(stage) => { setActiveStage(stage); setSelectedCell(null); }} ariaLabel={t("Transformer block 계산 단계", "Transformer block computation stages")} panelId="transformer-block-stage-panel" />
 
         <div className="transformer-block-stage-panel" id="transformer-block-stage-panel">
           {!trace ? <header><span>{activeStage.toUpperCase()}</span><strong>{t("아직 조립해 실행한 결과가 없습니다", "No assembly trace yet")}</strong><p>{t("예측을 고르고 block을 실행하면 이 단계의 행렬과 조건이 나타납니다.", "Choose a prediction and run the block to reveal this stage's matrices and conditions.")}</p></header> : null}
           {trace && activeStage === "position-input" ? <>
-            <header><span>EMBEDDING + SCALED SINUSOIDAL POSITION</span><strong>{t(`token 1, feature 0에서 실제로 계산된 E + ${trace.config.positionScale}·P = x₀를 확인하세요`, `Inspect the executed E plus ${trace.config.positionScale} times P equals x0 at token 1, feature 0`)}</strong><p>{t("배율 1로 올바르게 실행한 뒤 x₀의 목표 칸을 눌러야 증거가 기록됩니다.", "Evidence is recorded only by selecting the x0 target cell after a correct canonical-scale-1 run.")}</p></header>
+            <header><span>EMBEDDING + SCALED SINUSOIDAL POSITION</span><strong>{t(`token 1, feature 0에서 실제로 계산된 E + ${trace.config.positionScale}·P = x₀를 확인하세요`, `Inspect the executed E plus ${trace.config.positionScale} times P equals x0 at token 1, feature 0`)}</strong><p>{t("배율 1로 올바르게 실행한 뒤 x₀의 목표 칸을 눌러야 증거가 기록됩니다.", "The check is recorded only when you select the x0 target cell after a correct run at scale 1.")}</p></header>
             <div className="transformer-block-matrix-stack"><MatrixGrid values={trace.tokenEmbeddings as number[][]} label="token embeddings E [4,4]" rowLabels={rowLabels} columnLabels={featureLabels} tone="terra" formatValue={formatValue} /><MatrixGrid values={trace.scaledPositionSignal as number[][]} label={`position signal ${trace.config.positionScale}·P [4,4]`} rowLabels={rowLabels} columnLabels={featureLabels} tone="forest" formatValue={formatValue} />{targetGrid(trace.x0, trace.config.positionScale === 1 ? "target x₀ = E + P [4,4]" : `executed x₀ = E + ${trace.config.positionScale}·P [4,4]`, "position-input")}</div>
           </> : null}
           {trace && activeStage === "norm1" ? <>
@@ -411,7 +411,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
         </div>
 
         <div className="transformer-block-evidence" data-mastered={mastery.mastered ? "true" : "false"} role="status" aria-live="polite">
-          <strong>MASTERY EVIDENCE · PREDICTION → ASSEMBLY → NUMERIC CELL</strong>
+          <strong>CHALLENGE PROGRESS · PREDICTION → ASSEMBLY → NUMERIC CELL</strong>
           {transformerBlockChallengeIds.map((id) => {
             const core = transformerBlockCoreChallengeIds.some((coreId) => coreId === id);
             const complete = mastery.completedChallengeIds.includes(id);

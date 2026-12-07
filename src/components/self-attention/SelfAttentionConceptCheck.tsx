@@ -193,7 +193,7 @@ export function SelfAttentionConceptCheck({
           "다섯 문제와 핵심 과제 세 개를 모두 마치면 챕터를 완료할 수 있습니다.",
           "Finish all five questions and the three core challenges to complete the chapter.",
         ),
-        correct: t("Self-Attention 규칙을 정확히 추적했습니다", "Self-attention rule traced correctly"),
+        correct: t("Self-Attention 규칙을 정확히 추적했습니다", "You traced the self-attention rules correctly"),
         incorrect: t("projection, scaling, mask, head를 다시 차례로 따라가 보세요", "Trace projection, scaling, masking, and heads again"),
         checkAnswers: t("Self-Attention 규칙 확인하기", "Check the self-attention rule"),
         completed: t("이해 확인 완료 — 핵심 과제 세 개도 끝났는지 확인하세요.", "Concept check complete — now make sure all three core challenges are done."),

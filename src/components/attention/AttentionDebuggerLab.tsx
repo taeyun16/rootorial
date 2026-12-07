@@ -278,7 +278,7 @@ export function AttentionDebuggerLab({
           <strong>{t("브라우저에서 Attention 디버거를 실행하지 못했습니다", "The Attention debugger failed to run in the browser")}</strong>
           <p>{t(
             "해당 수리를 결정적으로 계산하지 못했습니다. 기존 정답은 보존하고 이 사례의 실행 버튼으로 안전하게 돌아갈 수 있습니다.",
-            "This repair could not be computed deterministically. Existing correct work is preserved, and you can safely return to this incident's run button.",
+            "This repair could not be computed. Your other correct answers are kept, and you can run this incident again.",
           )}</p>
           <button
             ref={recoveryButtonRef}

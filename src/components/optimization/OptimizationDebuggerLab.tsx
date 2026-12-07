@@ -144,7 +144,7 @@ export function OptimizationDebuggerLab({
       title={t("공식이 아니라 실제 손실 변화로 업데이트를 확인하세요", "Judge each update by its actual loss change")}
       description={t(
         "각 사례에서 동작과 학습률을 고르면 엔진이 다음 w와 loss를 계산합니다. 네 사례를 모두 실제 내리막 조건으로 해결하세요.",
-        "Choose an action and learning rate for each incident. The engine computes the next w and loss; solve all four using the actual downhill condition.",
+        "Choose an action and a learning rate for each incident. The lab computes the next w and its loss; an update passes only if the loss actually goes down.",
       )}
       actions={<button type="button" className="button button-secondary" onClick={resetDebugger}>{t("디버거 초기화", "Reset debugger")}</button>}
       className="optimization-debugger-lab"
@@ -152,7 +152,7 @@ export function OptimizationDebuggerLab({
       <div className="optimization-debug-progress" role="status" aria-live="polite">
         <strong>{solvedCount} / {optimizerDebuggerScenarioIds.length}</strong>
         <span>{solvedCount === optimizerDebuggerScenarioIds.length
-          ? t("네 업데이트를 모두 loss 감소로 검증했습니다.", "All four updates were verified by loss reduction.")
+          ? t("네 업데이트를 모두 loss 감소로 검증했습니다.", "All four updates lowered the loss.")
           : t("해결한 optimizer 사례", "Optimizer incidents solved")}</span>
       </div>
 
@@ -204,7 +204,7 @@ export function OptimizationDebuggerLab({
               </button>
               {result ? (
                 <div className="optimization-debug-feedback" id={feedbackId} role="status" aria-live="polite">
-                  <strong>{result.correct ? t("loss 감소 확인", "Loss decrease verified") : t("업데이트를 다시 설계하세요", "Redesign the update")}</strong>
+                  <strong>{result.correct ? t("loss 감소 확인", "Loss decrease verified") : t("업데이트를 다시 설계하세요", "Try a different update")}</strong>
                   <p>{resultMessage(result, locale)}</p>
                 </div>
               ) : null}

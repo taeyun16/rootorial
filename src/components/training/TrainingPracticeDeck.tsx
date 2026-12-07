@@ -81,7 +81,7 @@ export function TrainingPracticeDeck() {
           ),
           summary: t(
             "새로운 class 행 두 개에서 loss를 낮추는 gradient를 직접 고릅니다.",
-            "Choose the gradient that lowers loss on two unseen class rows.",
+            "Choose the gradient that lowers loss on two new class rows.",
           ),
         },
         "diagnose-mean-reduction": {
@@ -121,11 +121,11 @@ export function TrainingPracticeDeck() {
   const resultLabels = {
     idle: t(
       "예측과 선택 영역을 채운 뒤 실행하세요.",
-      "Make your prediction and fill in your controls, then run.",
+      "Make a prediction, set the controls, then run.",
     ),
     passed: t(
       "이 문제의 증거가 완성되었습니다.",
-      "Evidence for this challenge is complete.",
+      "This challenge is complete.",
     ),
     failed: t(
       "첫 실패 규칙을 확인하고 같은 문제를 다시 실행하세요.",
@@ -320,12 +320,12 @@ export function TrainingPracticeDeck() {
         passed: adamPrediction === "continue-moments",
         expected: t(
           "새 g · m,v 유지 · t+1",
-          "fresh g · keep m,v · increment t",
+          "new g · keep m,v · increment t",
         ),
         actual: {
-          "continue-moments": t("새 g · m,v 유지 · t+1", "fresh g · keep m,v · t+1"),
-          "restart-step-one": t("새 g · 모두 초기화 · t=1", "fresh g · reset all · t=1"),
-          "keep-step-reset-moments": t("새 g · m,v만 초기화", "fresh g · reset only m,v"),
+          "continue-moments": t("새 g · m,v 유지 · t+1", "new g · keep m,v · t+1"),
+          "restart-step-one": t("새 g · 모두 초기화 · t=1", "new g · reset all · t=1"),
+          "keep-step-reset-moments": t("새 g · m,v만 초기화", "new g · reset only m,v"),
         }[adamPrediction],
         explanation: t(
           "zero_grad는 gradient buffer만 비우고, optimizer의 m·v·t는 다음 step으로 이어집니다.",
@@ -346,7 +346,7 @@ export function TrainingPracticeDeck() {
           + `θ′=${formatNumber(visible.nextParameter)}`,
         explanation: t(
           "지금 batch에서 새로 구한 gradient를 이전 moment와 섞은 뒤, 이어지는 step 번호로 bias correction을 계산합니다.",
-          "The fresh batch gradient mixes with prior moments, and bias correction uses the continued step number.",
+          "The new batch gradient mixes with the earlier moments, and bias correction uses the continued step number.",
         ),
       },
       {
@@ -363,7 +363,7 @@ export function TrainingPracticeDeck() {
           + `θ′=${formatNumber(second.nextParameter)}`,
         explanation: t(
           "parameter, gradient, moment의 부호가 달라도, 매번 새로 구하는 gradient와 계속 남는 state의 수명 규칙은 같습니다.",
-          "Parameter, gradient, and moment signs changed, but fresh-gradient and persistent-state lifetimes stay the same.",
+          "Parameter, gradient, and moment signs changed, but the rule is the same: a new gradient each batch, Adam state kept.",
         ),
       },
     ]);
@@ -416,7 +416,7 @@ export function TrainingPracticeDeck() {
         ),
         title: t(
           "새 batch에서도 훈련 step을 다시 만들 수 있나요?",
-          "Can you rebuild a training step on fresh batches?",
+          "Can you rebuild a training step on new batches?",
         ),
         description: t(
           "필수 mini-batch 실습과 다른 class 행, batch, optimizer state로 재현, 진단, 전이를 해 봅니다. 챕터 완료와는 상관없습니다.",
@@ -433,7 +433,7 @@ export function TrainingPracticeDeck() {
         },
         evidenceTitle: t(
           "독립 수행 증거",
-          "Independent performance evidence",
+          "Challenge progress",
         ),
         evidenceDescription: t(
           "이 브라우저 세션에서만 유지되며 챕터 완료 조건을 바꾸지 않습니다.",
@@ -445,7 +445,7 @@ export function TrainingPracticeDeck() {
         ),
         incomplete: t(
           "원하는 문제만 풀어도 됩니다. 결과는 각 조작 바로 아래에 나타납니다.",
-          "Complete any challenge you want. Results appear directly below the relevant controls.",
+          "Do the challenges in any order. Results appear right below each set of controls.",
         ),
         resetAll: t(
           "세 문제 모두 초기화",
@@ -633,21 +633,21 @@ parameter = adamStep(parameter, m, v, t)`}</code></pre>
                   value: "continue-moments",
                   label: t(
                     "새 g · m,v 유지 · t+1",
-                    "Fresh g · keep m,v · t+1",
+                    "New g · keep m,v · t+1",
                   ),
                 },
                 {
                   value: "restart-step-one",
                   label: t(
                     "새 g · 모두 초기화 · t=1",
-                    "Fresh g · reset all · t=1",
+                    "New g · reset all · t=1",
                   ),
                 },
                 {
                   value: "keep-step-reset-moments",
                   label: t(
                     "새 g · m,v만 초기화",
-                    "Fresh g · reset only m,v",
+                    "New g · reset only m,v",
                   ),
                 },
               ]}

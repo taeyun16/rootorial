@@ -95,7 +95,7 @@ export function EmbeddingsPracticeDeck() {
           label: "E[ids]",
           title: t(
             "새 token ID로 직접 lookup을 재현하세요",
-            "Reproduce direct lookup on fresh token IDs",
+            "Reproduce direct lookup on new token IDs",
           ),
           summary: t(
             "ID와 sequence 길이가 바뀌어도 token 위치마다 출력 행이 하나씩 나옵니다.",
@@ -139,11 +139,11 @@ export function EmbeddingsPracticeDeck() {
   const resultLabels = {
     idle: t(
       "예측과 선택 영역을 채운 뒤 실행하세요.",
-      "Make your prediction and fill in your controls, then run.",
+      "Make a prediction, set the controls, then run.",
     ),
     passed: t(
       "이 문제의 증거가 완성되었습니다.",
-      "Evidence for this challenge is complete.",
+      "This challenge is complete.",
     ),
     failed: t(
       "첫 실패 규칙을 확인하고 같은 문제를 다시 실행하세요.",
@@ -433,7 +433,7 @@ export function EmbeddingsPracticeDeck() {
         },
         evidenceTitle: t(
           "독립 수행 증거",
-          "Independent performance evidence",
+          "Challenge progress",
         ),
         evidenceDescription: t(
           "이 브라우저 세션에서만 유지되며 챕터 완료 조건을 바꾸지 않습니다.",
@@ -445,7 +445,7 @@ export function EmbeddingsPracticeDeck() {
         ),
         incomplete: t(
           "원하는 문제만 풀어도 됩니다. 결과는 각 조작 바로 아래에 나타납니다.",
-          "Complete any challenge you want. Results appear directly below the relevant controls.",
+          "Do the challenges in any order. Results appear right below each set of controls.",
         ),
         resetAll: t(
           "세 문제 모두 초기화",

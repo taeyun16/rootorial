@@ -328,7 +328,7 @@ test("retries and completes independent Mini Transformer practice on fresh examp
   await navigation.nth(2).press("Space");
   await choose(
     practice,
-    "Predict KV-cache semantics",
+    "Predict what the KV cache must keep",
     "cache-kv-preserves-context",
   );
   await choose(practice, "learnerKvCache", "append-keys-and-values");

@@ -134,7 +134,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
                 <li>{t("qKᵀ를 계산해 source key마다 score [S]를 만들고, query가 바뀌면 순위가 어떻게 바뀔지 예측할 수 있다.", "Compute qK transpose to produce one score per source key [S], then predict how changing the query changes the alignment ranking.")}</li>
                 <li>{t("query마다 key 축으로 stable softmax를 적용하고, weight가 유한하고 음수가 아니며 합이 1인지 확인할 수 있다.", "Apply stable softmax across keys within each query and verify that weights are finite, nonnegative, and sum to one.")}</li>
                 <li>{t("context=αV를 계산해, 여러 value를 섞는 것(soft mixture)과 가장 큰 하나만 꺼내는 것(argmax)을 구분할 수 있다.", "Compute context=alpha V and distinguish a soft mixture of values from argmax hard retrieval.")}</li>
-                <li>{t("key와 value의 행 짝을 지키고, query 하나로 하는 이 cross-attention을 다음 장의 Self-Attention과 구분할 수 있다.", "Preserve key-value row identity and distinguish this single-query cross-attention from the next chapter's Self-Attention.")}</li>
+                <li>{t("key와 value의 행 짝을 지키고, query 하나로 하는 이 cross-attention을 다음 장의 Self-Attention과 구분할 수 있다.", "Keep each key paired with its value row, and tell this single-query cross-attention apart from the next chapter's Self-Attention.")}</li>
               </ul>
             </div>
           </header>
@@ -375,7 +375,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
               canComplete={canComplete}
               lockedMessage={t(
                 "필수 Attention 실습과 이해 확인 다섯 문제를 마치세요. Attention 디버거는 선택 보강입니다.",
-                "Complete the required Attention lab and all five concept checks. The routing debugger is optional remediation.",
+                "Complete the required Attention lab and all five concept checks. The routing debugger is optional extra practice.",
               )}
             />
           </section>

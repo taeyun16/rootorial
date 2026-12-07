@@ -277,7 +277,7 @@ test("keeps the English draft keyboard-usable at 390px and its public URL closed
   await choose(firstIncident, "Optimizer action", "add-gradient");
   await choose(firstIncident, "Learning rate η", "0.25");
   await firstIncident.getByRole("button", { name: "Run and grade update" }).click();
-  await expect(firstIncident.getByText("Redesign the update", { exact: true })).toBeVisible();
+  await expect(firstIncident.getByText("Try a different update", { exact: true })).toBeVisible();
   const resetDebugger = page.getByRole("button", { name: "Reset debugger" });
   await resetDebugger.focus();
   await resetDebugger.press("Enter");
@@ -294,7 +294,7 @@ test("keeps the English draft keyboard-usable at 390px and its public URL closed
   await runTransfer.focus();
   await runTransfer.press("Enter");
   await expect(practice.getByText("w′=1.5 · loss=0", { exact: true })).toBeVisible();
-  await expect(practice.getByText("Evidence for this challenge is complete.")).toBeVisible();
+  await expect(practice.getByText("This challenge is complete.")).toBeVisible();
   expect(await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   )).toBeLessThanOrEqual(1);

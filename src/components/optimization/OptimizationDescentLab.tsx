@@ -206,7 +206,7 @@ export function OptimizationDescentLab({
     );
     if (mastered) return t(
       "필수 실습 완료 — 실패한 학습률을 근거로 고쳐 손실을 안정적으로 줄였습니다.",
-      "Required lab complete — you used evidence to repair a bad learning rate and reduce loss steadily.",
+      "Required lab complete — you fixed a bad learning rate from its trace and reduced the loss steadily.",
     );
     if (prediction === simulation.outcome && simulation.outcome === "converging") {
       if (!badRunConfig) return t(
@@ -219,7 +219,7 @@ export function OptimizationDescentLab({
       );
       if (!repairedAfterBadRate) return t(
         "같은 학습률로는 복구 증거가 되지 않습니다. 실패 trace의 η를 바꾸고 다시 실행하세요.",
-        "The same learning rate is not repair evidence. Change η from the failed trace and run again.",
+        "Running the same learning rate again is not a fix. Change η from the failed trace and run again.",
       );
       if (simulation.initialLoss <= 0.01) return t(
         "이미 정답에 가까운 W에서 시작해 줄일 손실이 거의 없습니다. 실패 trace와 같은 시작 W로 돌아가세요.",
@@ -339,7 +339,7 @@ export function OptimizationDescentLab({
 
       <AttemptComparison executed={Boolean(simulation)} previous={comparisonBefore ? attemptValues(comparisonBefore) : null} current={{ 'η': config.learningRate.toFixed(2), 'W₀': '[' + config.initialWeights.bias + ', ' + config.initialWeights.slope + ']', [t("횟수", "Updates")]: String(config.steps), [t("예측", "Prediction")]: prediction ? outcomeCopy[prediction][locale] : '—', [t("실제", "Actual")]: simulation ? outcomeCopy[simulation.outcome][locale] : t("미실행", "Not run"), [t("마지막 loss", "Final loss")]: simulation ? formatNumber(simulation.finalLoss) : '—' }} />
 
-      <div className="optimization-evidence" aria-label={t("실습 완료 증거", "Lab completion evidence")}>
+      <div className="optimization-evidence" aria-label={t("실습 완료 증거", "Lab progress")}>
         <span className={observedBadRate ? "is-complete" : undefined}>{observedBadRate ? "✓" : "○"} {t("나쁜 학습률을 정확히 예측·관찰", "Correctly predicted and observed a bad rate")}</span>
         <span className={repairedAfterBadRate ? "is-complete" : undefined}>{repairedAfterBadRate ? "✓" : "○"} {t("학습률 변경", "Changed the learning rate")}</span>
         <span className={mastered ? "is-complete" : undefined}>{mastered ? "✓" : "○"} {t("안정적 수렴", "Reached steady convergence")}</span>

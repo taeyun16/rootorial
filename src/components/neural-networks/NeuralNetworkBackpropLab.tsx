@@ -132,7 +132,7 @@ export function NeuralNetworkBackpropLab({
     if (outcome === "complete" && step) {
       return t(
         `네 행의 평균 BCE가 ${formatNumber(step.before.meanLoss)} → ${formatNumber(step.after.meanLoss)}로 감소했고 XOR 4/4를 유지했습니다. forward cache를 역순으로 읽어 W¹까지 실제 gradient가 도달했습니다.`,
-        `Mean BCE across all four rows fell from ${formatNumber(step.before.meanLoss)} to ${formatNumber(step.after.meanLoss)} while XOR stayed 4/4. Reading the forward cache in reverse delivered a real gradient to W¹.`,
+        `Mean BCE across all four rows fell from ${formatNumber(step.before.meanLoss)} to ${formatNumber(step.after.meanLoss)} while XOR stayed 4/4. Reading the forward cache backward carried a real gradient to W¹.`,
       );
     }
     if (outcome === "incorrect") {
@@ -281,7 +281,7 @@ export function NeuralNetworkBackpropLab({
         </div>
       ) : null}
 
-      <div className="neural-evidence" role="group" aria-label={t("필수 hidden backprop 실습의 완료 증거", "Completion evidence for the required hidden backprop lab")}>
+      <div className="neural-evidence" role="group" aria-label={t("필수 hidden backprop 실습의 진행", "Progress in the required hidden backprop lab")}>
         <span className={upstreamCorrect ? "is-complete" : undefined}>{upstreamCorrect ? "✓" : "○"} {t("W²ᵀ upstream 경로", "W²ᵀ upstream path")}</span>
         <span className={localCorrect ? "is-complete" : undefined}>{localCorrect ? "✓" : "○"} {t("sigmoid local derivative", "Sigmoid local derivative")}</span>
         <span className={gradientsValid ? "is-complete" : undefined}>{gradientsValid ? "✓" : "○"} {t("gradient shape = parameter shape", "Gradient shape = parameter shape")}</span>

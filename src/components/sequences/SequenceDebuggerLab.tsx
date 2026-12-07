@@ -214,7 +214,7 @@ export function SequenceDebuggerLab({
       title={t("계산해 보며 sequence 규칙 네 가지를 되살리세요", "Restore four sequence rules by computing them")}
       description={t(
         "고칠 때마다 순서에 따른 차이, 앞부분이 미래를 모르는지, LSTM cell update, 출력을 실제 수치로 다시 계산합니다.",
-        "Every repair recomputes order sensitivity, causal prefixes, the LSTM cell update, or its output boundary.",
+        "Every repair recomputes order sensitivity, causal prefixes, the LSTM cell update, or what the output gate exposes.",
       )}
       actions={(
         <button type="button" className="button button-ghost" onClick={resetAll}>

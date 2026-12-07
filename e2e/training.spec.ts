@@ -262,7 +262,7 @@ test("retries and completes the independent Training practice on fresh batches",
   expect(response?.status()).toBe(200);
 
   const practice = page.getByRole("region", {
-    name: "Can you rebuild a training step on fresh batches?",
+    name: "Can you rebuild a training step on new batches?",
   });
   await expect(practice).toBeVisible();
 

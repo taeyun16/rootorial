@@ -47,7 +47,7 @@ export function MiniTransformerConceptCheck({
       index: "02",
       prompt: t(
         "decoder block 하나의 [T,d_model] state를 [T,V] vocab logits로 바꾸는 곳은?",
-        "Which boundary converts one decoder block's [T,d_model] state into [T,V] vocabulary logits?",
+        "What turns one decoder block's [T,d_model] state into [T,V] vocabulary logits?",
       ),
       options: [
         { value: "block-output-is-probability", label: t("block 출력이 이미 vocab 확률이다", "the block output is already a vocabulary probability") },

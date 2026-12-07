@@ -212,7 +212,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
         setFeedback({
           correct: true,
           title: t("예측과 실행 규칙이 맞았습니다", "Prediction and execution rules match"),
-          message: t("이제 안내된 수치 cell을 직접 선택해 이 challenge의 증거를 기록하세요.", "Now select the required numeric cell to record evidence for this challenge."),
+          message: t("이제 안내된 수치 cell을 직접 선택해 이 challenge의 증거를 기록하세요.", "Now select the required numeric cell to record this challenge."),
         });
         return;
       }
@@ -245,7 +245,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
   function recordInspection(stage: MiniTransformerInspectStage, row: number, column: number) {
     setSelectedCell({ row, column });
     if (!successfulAttempt || successfulAttempt.challengeId !== challengeId) {
-      setFeedback({ correct: false, title: t("먼저 정답 실행을 만드세요", "Create a correct run first"), message: t("예측과 기준 설정이 통과한 현재 attempt에서만 수치 증거를 기록할 수 있습니다.", "Numeric evidence can be recorded only from the current attempt after prediction and reference settings pass.") });
+      setFeedback({ correct: false, title: t("먼저 정답 실행을 만드세요", "Create a correct run first"), message: t("예측과 기준 설정이 통과한 현재 attempt에서만 수치 증거를 기록할 수 있습니다.", "A cell can be recorded only from the current attempt, after the prediction and the reference settings pass.") });
       return;
     }
     const inspection = { stage, rowIndex: row, columnIndex: column };
@@ -265,7 +265,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
     };
     setEvidence((current) => ({ events: Object.freeze([...current.events, event]) }));
     setSuccessfulAttempt(null);
-    setFeedback({ correct: true, title: t("수치 관찰 증거를 기록했습니다", "Numeric inspection evidence recorded"), message: t("다음 과제로 넘어가 모델의 다른 단계를 예측하고 고치세요.", "Move to the next challenge to predict and fix another stage of the model.") });
+    setFeedback({ correct: true, title: t("수치 관찰 증거를 기록했습니다", "Numeric inspection recorded"), message: t("다음 과제로 넘어가 모델의 다른 단계를 예측하고 고치세요.", "Move to the next challenge to predict and fix another stage of the model.") });
   }
 
   function resetCurrent() {
@@ -313,12 +313,12 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
     <InteractiveLab
       kicker={t("CORE LAB · 핵심 3 + 선택 2 · PREDICT → CONFIGURE → RUN → INSPECT", "CORE LAB · 3 CORE + 2 OPTIONAL · PREDICT → CONFIGURE → RUN → INSPECT")}
       title={t("Mini Transformer End-to-End Workbench", "Mini Transformer End-to-End Workbench")}
-      description={t("causal block, LM head, 생성, 이 세 핵심 과제를 마치면 통과합니다. tokenize와 position 과제는 선택 복습입니다.", "Complete the three core causal-block, LM-head, and generation presets. Tokenization and position are optional review.")}
+      description={t("causal block, LM head, 생성, 이 세 핵심 과제를 마치면 통과합니다. tokenize와 position 과제는 선택 복습입니다.", "Complete the three core challenges: causal block, LM head, and generation. Tokenization and position are optional review.")}
       className="mini-transformer-workbench"
       actions={<button ref={resetButtonRef} type="button" className="button button-ghost" aria-label={t("실습 전체 초기화 · Mini Transformer 실습 전체 초기화", "Reset entire lab · Reset the entire Mini Transformer lab")} onClick={resetAll}>{t("실습 전체 초기화", "Reset entire lab")}</button>}
     >
       <div data-interactive-ready={interactiveReady ? "true" : "false"}>
-        <div className="mini-transformer-preset-row" role="group" aria-label={t("Mini Transformer challenge preset", "Mini Transformer challenge presets")}>
+        <div className="mini-transformer-preset-row" role="group" aria-label={t("Mini Transformer challenge preset", "Mini Transformer challenges")}>
           <span>CHALLENGE PRESETS</span>
           {miniTransformerChallengeIds.map((id) => {
             const core = miniTransformerCoreChallengeIds.some((coreId) => coreId === id);
@@ -352,7 +352,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
           <span>{feedback?.message ?? challengeCopy[challengeId].prompt}</span>
         </div>
 
-        {runtimeFailure ? <div className="mini-transformer-runtime-fallback" role="alert"><strong>{t("브라우저에서 Mini Transformer를 계산하지 못했습니다", "The Mini Transformer failed to compute in the browser")}</strong><p>{t("position 배율이나 context 설정이 예시가 다룰 수 있는 범위를 벗어났습니다. 이미 기록한 완료 증거는 그대로 두고 이 과제의 시작 설정으로 되돌릴 수 있습니다.", "The position scale or context settings left the deterministic example range. Existing mastery evidence is preserved while you recover to this challenge's starting preset.")}</p><button ref={recoveryButtonRef} type="button" className="button button-secondary" onClick={recoverRuntime}>{t("이 과제의 시작 설정으로 되돌리기", "Return to this challenge's starting setup")}</button></div> : null}
+        {runtimeFailure ? <div className="mini-transformer-runtime-fallback" role="alert"><strong>{t("브라우저에서 Mini Transformer를 계산하지 못했습니다", "The Mini Transformer failed to compute in the browser")}</strong><p>{t("position 배율이나 context 설정이 예시가 다룰 수 있는 범위를 벗어났습니다. 이미 기록한 완료 증거는 그대로 두고 이 과제의 시작 설정으로 되돌릴 수 있습니다.", "The position scale or context settings are outside this example's range. Your completed work is kept, and you can return to this challenge's starting setup.")}</p><button ref={recoveryButtonRef} type="button" className="button button-secondary" onClick={recoverRuntime}>{t("이 과제의 시작 설정으로 되돌리기", "Return to this challenge's starting setup")}</button></div> : null}
 
         <StepExplorer stages={stages} activeStage={activeStage} onStageChange={(stage) => { setActiveStage(stage); setSelectedCell(null); }} ariaLabel={t("Mini Transformer 계산 단계", "Mini Transformer computation stages")} panelId="mini-transformer-stage-panel" />
 
@@ -383,7 +383,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
         </div>
 
         <div className="mini-transformer-evidence" data-mastered={mastery.mastered ? "true" : "false"} role="status" aria-live="polite">
-          <strong>MASTERY EVIDENCE · PREDICTION → EXECUTION → NUMERIC CELL</strong>
+          <strong>CHALLENGE PROGRESS · PREDICTION → EXECUTION → NUMERIC CELL</strong>
           {miniTransformerChallengeIds.map((id) => {
             const core = miniTransformerCoreChallengeIds.some((coreId) => coreId === id);
             const complete = mastery.completedChallengeIds.includes(id);

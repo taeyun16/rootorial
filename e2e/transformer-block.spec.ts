@@ -257,7 +257,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   await expect(page.getByRole("heading", { name: "The Transformer Block", exact: true })).toBeVisible();
   expect(await page.locator(".lesson-article select").count()).toBe(0);
   await expect(page.getByRole("heading", { name: "Trace one token numerically from E+P through the second residual" })).toBeVisible();
-  await expect(page.getByText("Verify the pre-norm block stage ledger", { exact: true })).toBeVisible();
+  await expect(page.getByText("Check the pre-norm block, stage by stage", { exact: true })).toBeVisible();
   await expect(page.getByText("Fix the second residual base", { exact: true })).toBeVisible();
   await expect(page.locator(".transformer-block-python-bridge .notebook-cell")).toHaveCount(2);
 

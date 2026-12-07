@@ -204,7 +204,7 @@ export function EmbeddingDebuggerLab({
       title={t("계산 결과로 네 embedding 규칙을 복구하세요", "Restore four embedding rules from computed results")}
       description={t(
         "고칠 때마다 꺼낸 행, gradient로 바뀐 양, 유사도, pooling 결과를 실제로 다시 계산합니다. 이름이 아니라 조건으로 확인합니다.",
-        "Every repair recomputes actual rows, gradient deltas, similarity, and pooled vectors. The condition—not the label—determines success.",
+        "Every repair recomputes the actual rows, gradient changes, similarity, and pooled vectors. The computed result decides success, not the label.",
       )}
       actions={(
         <button type="button" className="button button-ghost" onClick={resetAll}>

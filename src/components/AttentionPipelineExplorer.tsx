@@ -147,7 +147,7 @@ export function AttentionPipelineExplorer({
     setFeedbackTone("idle");
     setFeedback(nextFeedback ?? t(
       "현재 결과를 닫았습니다. 같은 공개 preset은 연습용이며 다른 preset을 예측하면 새 증거가 됩니다.",
-      "Closed the current result. The revealed preset is practice-only; predict a different preset for new evidence.",
+      "Closed the current result. A query you have already seen counts only as practice; predict a different query to make progress.",
     ));
   }
 
@@ -174,7 +174,7 @@ export function AttentionPipelineExplorer({
     setFeedbackTone("idle");
     setFeedback(t(
       "query를 직접 바꿨습니다. 이 실행은 원인과 결과를 살펴보는 연습이며, 고정 예시의 완료 증거로는 세지 않습니다.",
-      "You changed the query directly. This run is for exploring cause and effect; it does not count as completion evidence for the fixed example.",
+      "You changed the query directly. This run is for exploring cause and effect; it does not count toward completing the fixed example.",
     ));
   }
 
@@ -200,7 +200,7 @@ export function AttentionPipelineExplorer({
     setQueryValues(attentionPresets["find-subject"].query.map(String));
     clearCurrentRun(t(
       "lab 증거와 공개 기록을 초기화했습니다. 결과를 보기 전에 다시 예측하세요.",
-      "Reset the lab evidence and reveal history. Predict again before seeing any result.",
+      "Cleared the lab progress and the results you had seen. Predict again before seeing any result.",
     ));
   }
 
@@ -277,7 +277,7 @@ export function AttentionPipelineExplorer({
       setAttempt(null);
       setRuntimeError(t(
         `query [${queryValues.map((value) => value || "빈 값").join(", ")}]는 유한한 두 숫자여야 합니다. 외부 runtime 없이 고정 preset으로 복구할 수 있습니다.`,
-        `Query [${queryValues.map((value) => value || "empty").join(", ")}] must contain two finite numbers. Recover to the fixed preset without any external runtime.`,
+        `Query [${queryValues.map((value) => value || "empty").join(", ")}] must contain two finite numbers. Return to the fixed example query.`,
       ));
       setFeedbackTone("error");
       setFeedback(t("Attention 계산이 중간에 멈췄습니다.", "The Attention calculation stopped."));
@@ -397,7 +397,7 @@ export function AttentionPipelineExplorer({
           : t("Attention 실습을 준비하는 중", "Preparing the Attention lab")}
       </span>
 
-      <div className="attention-preset-bar" role="group" aria-label={t("decoder query preset", "Decoder query presets")}>
+      <div className="attention-preset-bar" role="group" aria-label={t("decoder query preset", "Decoder query examples")}>
         {attentionPresetIds.map((candidate) => (
           <button
             type="button"
@@ -567,7 +567,7 @@ export function AttentionPipelineExplorer({
       ) : null}
 
       <div className="attention-evidence" data-mastered={mastery.mastered ? "true" : "false"}>
-        <strong>{t("숙달 증거", "MASTERY EVIDENCE")}</strong>
+        <strong>{t("진행", "PROGRESS")}</strong>
         <span className={mastery.correctPresetIds.length >= 2 ? "is-complete" : undefined}>
           {mastery.correctPresetIds.length >= 2 ? "✓" : "○"} {t(`서로 다른 올바른 예측 ${mastery.correctPresetIds.length}/2`, `Distinct correct predictions ${mastery.correctPresetIds.length}/2`)}
         </span>

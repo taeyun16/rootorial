@@ -385,7 +385,7 @@ export function SequenceMemoryLab({
             />
             <small>{t(
               "gain을 낮추면 먼 신호의 hidden·gradient가 더 빨리 감쇠합니다. 규칙 밖 값은 안전 fallback을 엽니다.",
-              "A lower gain makes distant hidden state and gradients decay faster. An out-of-contract value opens the safe fallback.",
+              "A lower gain makes distant hidden state and gradients decay faster. A value outside the allowed range is rejected with a message.",
             )}</small>
           </label>
         </fieldset>
@@ -475,7 +475,7 @@ export function SequenceMemoryLab({
                 <strong>{tokenLabel(selected.tokenId, selected.input, locale)}</strong>
                 <p>{t(
                   "색이 아니라 아래 수치와 gate 이름으로 상태 변화를 읽으세요. 서로 다른 두 timestep을 골라야 비교 증거가 됩니다.",
-                  "Read the state change from the values and gate names below, not from color alone. Choose two different timesteps for comparison evidence.",
+                  "Read the state change from the values and gate names below, not from color alone. Choose two different timesteps to compare.",
                 )}</p>
               </div>
               <dl>
@@ -518,7 +518,7 @@ export function SequenceMemoryLab({
         {feedbackText(feedback, locale)}
       </p>
 
-      <div className="sequences-evidence" aria-label={t("필수 sequence 실습의 완료 증거", "Required sequence-lab evidence")}>
+      <div className="sequences-evidence" aria-label={t("필수 sequence 실습의 완료 증거", "Required sequence-lab progress")}>
         <span className={evidence.correctOrderPrediction ? "is-complete" : undefined}>{evidence.correctOrderPrediction ? "✓" : "○"} {t("순서 반전 예측", "reverse-order prediction")}</span>
         <span className={evidence.rnnDecayObserved ? "is-complete" : undefined}>{evidence.rnnDecayObserved ? "✓" : "○"} {t("RNN 감쇠 관찰", "RNN decay observed")}</span>
         <span className={evidence.lstmRetentionObserved ? "is-complete" : undefined}>{evidence.lstmRetentionObserved ? "✓" : "○"} {t("LSTM 유지 관찰", "LSTM retention observed")}</span>

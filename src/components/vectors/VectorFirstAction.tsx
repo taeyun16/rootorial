@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useLocale } from "../../features/localization/localization";
 
-/** A short introduction, independent of the required completion evidence. */
+/** A short introduction; it does not count toward chapter completion. */
 export function VectorFirstAction() {
   const { locale } = useLocale();
   const t = (ko: string, en: string) => locale === "ko" ? ko : en;
@@ -16,6 +16,6 @@ export function VectorFirstAction() {
     <button type="button" className="button button-secondary" disabled={!prediction} onClick={() => setChecked(true)}>{t("예측 확인", "Check prediction")}</button>
     {checked && <p role="status">{t("예측", "Prediction")}: {prediction} · {t("실제", "Actual")}: [6, 4]. {t("좌표마다 2를 곱해 크기는 두 배, 방향은 같습니다.", "Each coordinate doubles: twice the magnitude, same direction.")}</p>}
     <nav><a href="#basics">{t("숫자를 바꿔 더 실험하기", "Experiment with other values")}</a><a href="#orientation">{t("첫 필수 실습 · 배열 구조 맞히기", "First required exercise · array shapes")}</a></nav>
-    <small>{t("이 첫 조작은 완료 조건이 아닙니다. 필수 경로는 배열 구조 → 축 조립 → 이해 확인입니다.", "This introduction is outside completion. The required path is array shapes → axis assembly → concept check.")}</small>
+    <small>{t("이 첫 조작은 완료 조건이 아닙니다. 필수 경로는 배열 구조 → 축 조립 → 이해 확인입니다.", "This warm-up does not count toward completion. The required path is array shapes → axis assembly → concept check.")}</small>
   </section>;
 }

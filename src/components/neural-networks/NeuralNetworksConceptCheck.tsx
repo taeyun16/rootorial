@@ -149,7 +149,7 @@ export function NeuralNetworksConceptCheck({
         kicker: "READ FORWARD AND BACKWARD",
         title: t("logit, hidden feature, gradient와 XOR 확률을 연결하세요", "Connect logits, hidden features, gradients, and XOR probabilities"),
         description: t("다섯 문제와 필수 실습 두 개를 마치면 챕터를 완료할 수 있습니다.", "Finish the five questions and both required labs to complete the chapter."),
-        correct: t("forward와 backward를 정확히 읽었습니다", "Forward and backward passes read correctly"),
+        correct: t("forward와 backward를 정확히 읽었습니다", "You read the forward and backward passes correctly"),
         incorrect: t("shape와 forward·backward에서 맡는 역할을 다시 따라가 보세요", "Trace the shapes and the forward and backward roles again"),
         checkAnswers: t("신경망 왕복 흐름 확인하기", "Check the round-trip network flow"),
         completed: t("이해 확인 완료 — 필수 실습 두 개도 끝났는지 확인하세요.", "Concept check complete — now make sure both required labs are done."),
