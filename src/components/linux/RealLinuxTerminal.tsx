@@ -1,11 +1,20 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { Locale } from "../../data/curriculum";
+import type { KernelLab } from "../../features/linux-runtime/kernel-labs";
+import networkImage from "../../features/linux-runtime/network-image.json";
+import { ChunkedImageDisk } from "./chunked-image-disk";
 
 const MAX_TERMINAL_CHARACTERS = 60_000;
 const BOOT_TIMEOUT_MS = 60_000;
 const GUEST_MEMORY_MIB = 256;
-const SHELL_PROMPT = "base ~ # ";
+const BASE_PROMPT = "base ~ # ";
+// The networking image boots Alpine; kw.user=root makes its console shell root, so lab commands
+// need no sudo. Its prompt differs from the base shell's.
+const LAB_PROMPT = "~ ⇒ ";
+const LAB_CMDLINE = "console=hvc0 rdinit=/init kw.user=root";
+// Parts written by scripts/ensure-linux-image.mjs (static assets on Cloudflare ignore Range requests).
+const NETWORK_IMAGE_BASE = `/linux/rootorial-net-${networkImage.sha256.slice(0, 12)}/`;
 
 // The slice of the unkernel SDK this component uses. The SDK's own types cover displays, disks
 // and networks this lab never attaches.
@@ -14,11 +23,16 @@ type GuestKernel = {
   write: (data: string) => unknown;
   stop: () => unknown;
   exited: Promise<unknown>;
+  exec?: (
+    file: string,
+    args: string[],
+    options: { user: string },
+  ) => Promise<{ stdout: string; stderr: string; exitCode: number | null }>;
 };
 
 type KernelSdk = {
   checkSupport: () => Promise<{ ok: boolean; problems: string[] }>;
-  createKernel: (options: { kernel: Uint8Array; memoryMiB: number }) => Promise<GuestKernel>;
+  createKernel: (options: { kernel: Uint8Array; memoryMiB: number; distro?: ChunkedImageDisk; cmdline?: string }) => Promise<GuestKernel>;
 };
 
 type EmulatorStatus = "idle" | "loading" | "booting" | "ready" | "stopping" | "stopped" | "error";
@@ -50,6 +64,13 @@ const copy = {
     run: "실행",
     tryCommands: "부팅 후 확인할 명령",
     bootHint: "처음 실행할 때 이 사이트에서 커널 파일 약 5MB(압축 전 12MB)를 내려받습니다. 내려받은 뒤 부팅은 보통 1초 안에 끝납니다.",
+    labBootHint: "처음 실행할 때 커널 약 5MB를 내려받고, 실습용 Alpine 이미지(iproute2, nftables 포함)는 필요한 부분만 읽습니다. 부팅 뒤 실습 환경을 자동으로 준비합니다.",
+    labPreparing: "실습 환경을 준비하는 중",
+    labReady: "실습 환경을 준비했습니다. 아래 단계를 위에서부터 눌러 실행하세요. 직접 입력해도 됩니다.",
+    labSetupFailed: "실습 환경을 준비하지 못했습니다.",
+    labSteps: "실습 단계",
+    labRun: "실행",
+    labNetworkHint: "이 게스트는 바깥 인터넷에 연결되지 않습니다. 실습의 다른 컴퓨터는 모두 이 커널 안의 network namespace입니다. 다시 부팅하면 처음 상태로 돌아갑니다.",
     networkHint: "이 게스트에는 바깥으로 나가는 네트워크를 연결하지 않았습니다. 대신 커널 안에서는 network namespace, veth, bridge를 실제로 만들고 서로 통신시킬 수 있습니다.",
     errorHint: "커널을 내려받거나 시작하지 못했습니다. 네트워크 상태를 확인한 뒤 다시 시도하세요.",
     timeoutError: "60초 안에 Linux 셸이 준비되지 않아 부팅을 중단했습니다.",
@@ -81,6 +102,13 @@ const copy = {
     run: "Run",
     tryCommands: "Commands to try after boot",
     bootHint: "The first run downloads the kernel from this site: about 5 MB over the wire, 12 MB unpacked. After the download, boot usually finishes within a second.",
+    labBootHint: "The first run downloads about 5 MB of kernel, then reads only the parts it needs of the lab's Alpine image (with iproute2 and nftables). After boot the lab is set up automatically.",
+    labPreparing: "Setting up the lab",
+    labReady: "The lab is ready. Run the steps below from the top, or type commands yourself.",
+    labSetupFailed: "The lab could not be set up.",
+    labSteps: "Lab steps",
+    labRun: "Run",
+    labNetworkHint: "This guest is not connected to the internet. Every other machine in the lab is a network namespace inside this kernel. Rebooting returns to the starting state.",
     networkHint: "No outside network is attached to this guest. Inside the kernel you can still create real network namespaces, veth pairs and bridges and make them talk to each other.",
     errorHint: "The kernel could not be downloaded or started. Check the network and try again.",
     timeoutError: "Linux did not reach the shell within 60 seconds, so the boot was stopped.",
@@ -154,11 +182,28 @@ async function fetchBootAsset(
 export function RealLinuxTerminal({
   locale,
   fallbackHref = "#shell-lab",
+  lab,
 }: {
   locale: Locale;
   fallbackHref?: string;
+  /** A lab from kernel-labs.ts: boots the networking image as root, runs its setup, and lists its steps. */
+  lab?: KernelLab;
 }) {
   const c = copy[locale];
+  const idBase = useId();
+  const titleId = `${idBase}-title`;
+  const commandId = `${idBase}-command`;
+  const shellPrompt = lab ? LAB_PROMPT : BASE_PROMPT;
+  const [labState, setLabState] = useState<"idle" | "preparing" | "ready" | "failed">("idle");
+  // A step may repeat a command (a ping before and after a fix), so its key counts earlier repeats.
+  const labStepKeys = useMemo(() => {
+    const seen = new Map<string, number>();
+    return (lab?.steps ?? []).map((step, position) => {
+      const repeat = (seen.get(step.command) ?? 0) + 1;
+      seen.set(step.command, repeat);
+      return { key: `${step.command}#${repeat}`, step, number: position + 1 };
+    });
+  }, [lab]);
   const kernelRef = useRef<GuestKernel | null>(null);
   const outputRef = useRef("");
   const frameRef = useRef<number | null>(null);
@@ -272,7 +317,12 @@ export function RealLinuxTerminal({
       setStatus("booting");
       bootStartedAtRef.current = performance.now();
 
-      const kernel = await sdk.createKernel({ kernel: new Uint8Array(kernelBytes), memoryMiB: GUEST_MEMORY_MIB });
+      setLabState("idle");
+      const distro = lab ? await ChunkedImageDisk.open(NETWORK_IMAGE_BASE, networkImage.sha256) : undefined;
+      if (bootGenerationRef.current !== bootGeneration) return;
+      const kernel = await sdk.createKernel(distro
+        ? { kernel: new Uint8Array(kernelBytes), memoryMiB: GUEST_MEMORY_MIB, distro, cmdline: LAB_CMDLINE }
+        : { kernel: new Uint8Array(kernelBytes), memoryMiB: GUEST_MEMORY_MIB });
       if (bootGenerationRef.current !== bootGeneration) {
         stopKernel(kernel);
         return;
@@ -285,11 +335,34 @@ export function RealLinuxTerminal({
       kernel.onOutput((bytes) => {
         if (!isCurrentKernel()) return;
         appendOutput(decoder.decode(bytes, { stream: true }).replaceAll("\r", ""));
-        if (!readyDetectedRef.current && stripAnsi(outputRef.current).endsWith(SHELL_PROMPT)) {
+        if (!readyDetectedRef.current && stripAnsi(outputRef.current).endsWith(shellPrompt)) {
           readyDetectedRef.current = true;
           clearBootWatchdog();
           setBootElapsedMs(performance.now() - bootStartedAtRef.current);
-          setStatus("ready");
+          if (!lab) {
+            setStatus("ready");
+            return;
+          }
+          // The lab's machines are namespaces this script creates. It runs beside the console, so the
+          // learner's terminal stays clean; the result is reported in the terminal below.
+          setLabState("preparing");
+          void (async () => {
+            try {
+              if (!kernel.exec) throw new Error("exec is not available");
+              const result = await kernel.exec("sh", ["-c", `set -e\n${lab.setup}`], { user: "root" });
+              if (!isCurrentKernel()) return;
+              if (result.exitCode !== 0) throw new Error((result.stderr || result.stdout).trim().slice(-400));
+              appendOutput(`\n[rootorial] ${c.labReady}\n`);
+              setLabState("ready");
+              setStatus("ready");
+              kernel.write("\n");
+            } catch (error) {
+              if (!isCurrentKernel()) return;
+              setLabState("failed");
+              setErrorMessage(error instanceof Error ? error.message : String(error));
+              setStatus("error");
+            }
+          })();
         }
       });
       void kernel.exited.then(() => {
@@ -307,7 +380,7 @@ export function RealLinuxTerminal({
       setErrorMessage(error instanceof Error ? error.message : String(error));
       setStatus("error");
     }
-  }, [appendOutput, c.timeoutError, clearBootWatchdog, stopKernel]);
+  }, [appendOutput, c.labReady, c.timeoutError, clearBootWatchdog, lab, shellPrompt, stopKernel]);
 
   const sendCommand = useCallback((source: string) => {
     const line = source.trim();
@@ -365,15 +438,15 @@ export function RealLinuxTerminal({
   const canStart = wasmSupported !== false && (status === "idle" || status === "stopped" || status === "error");
 
   return (
-    <section className="linux-runtime-card linux-runtime-card-kernel" aria-labelledby="kernel-linux-title">
+    <section className={`linux-runtime-card linux-runtime-card-kernel${lab ? " linux-runtime-card-lab" : ""}`} aria-labelledby={titleId} data-lab={lab?.id}>
       <div className="linux-runtime-heading">
         <div>
           <p className="section-index">UNKERNEL · LINUX → WASM</p>
-          <h2 id="kernel-linux-title">{c.title}</h2>
-          <p>{c.summary}</p>
+          <h2 id={titleId}>{lab ? lab.title[locale] : c.title}</h2>
+          <p>{lab ? lab.intro[locale] : c.summary}</p>
         </div>
         <span className={`linux-runtime-state is-${status}`} role="status">
-          <span aria-hidden="true" /> {statusLabel}
+          <span aria-hidden="true" /> {labState === "preparing" ? c.labPreparing : statusLabel}
         </span>
       </div>
 
@@ -382,7 +455,7 @@ export function RealLinuxTerminal({
       ) : (
         <div className="kernel-terminal-placeholder">
           <span aria-hidden="true">$</span>
-          <p>{c.bootHint}</p>
+          <p>{lab ? c.labBootHint : c.bootHint}</p>
         </div>
       )}
 
@@ -398,7 +471,7 @@ export function RealLinuxTerminal({
 
       {status === "error" ? (
         <div className="linux-runtime-error" role="alert">
-          <strong>{c.errorHint}</strong>
+          <strong>{labState === "failed" ? c.labSetupFailed : c.errorHint}</strong>
           {errorMessage ? <code>{errorMessage}</code> : null}
         </div>
       ) : null}
@@ -427,11 +500,11 @@ export function RealLinuxTerminal({
       </div>
 
       <form className="kernel-command-form" onSubmit={submitCommand}>
-        <label htmlFor="kernel-command">{c.commandLabel}</label>
+        <label htmlFor={commandId}>{c.commandLabel}</label>
         <div>
-          <span aria-hidden="true">#</span>
+          <span aria-hidden="true">{lab ? "⇒" : "#"}</span>
           <input
-            id="kernel-command"
+            id={commandId}
             value={command}
             onChange={(event) => setCommand(event.target.value)}
             placeholder={c.commandPlaceholder}
@@ -443,19 +516,33 @@ export function RealLinuxTerminal({
         </div>
       </form>
 
-      <div className="kernel-suggestions">
-        <span>{c.tryCommands}</span>
-        <div>
-          {suggestedCommands.map((suggestion) => (
-            <button type="button" key={suggestion} onClick={() => sendCommand(suggestion)} disabled={status !== "ready"}>
-              {suggestion}
-            </button>
+      {lab ? (
+        <ol className="kernel-lab-steps" aria-label={c.labSteps}>
+          {labStepKeys.map(({ key, step, number }) => (
+            <li key={key}>
+              <button type="button" onClick={() => sendCommand(step.command)} disabled={status !== "ready"} aria-label={`${c.labRun} ${number}: ${step.command}`}>
+                <span aria-hidden="true">{String(number).padStart(2, "0")}</span>
+                <code>{step.command}</code>
+              </button>
+              <p>{step.note[locale]}</p>
+            </li>
           ))}
+        </ol>
+      ) : (
+        <div className="kernel-suggestions">
+          <span>{c.tryCommands}</span>
+          <div>
+            {suggestedCommands.map((suggestion) => (
+              <button type="button" key={suggestion} onClick={() => sendCommand(suggestion)} disabled={status !== "ready"}>
+                {suggestion}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="linux-runtime-notes">
-        <p>{c.networkHint}</p>
+        <p>{lab ? c.labNetworkHint : c.networkHint}</p>
         <a href="https://github.com/pithings/unkernel" target="_blank" rel="noreferrer">{c.source} ↗</a>
         <a href="/licenses/unkernel/THIRD-PARTY.md" target="_blank" rel="noreferrer">{c.licenses} ↗</a>
       </div>

@@ -53,3 +53,4 @@ next-env.d.ts
 
 # prepared local WASM Python runtime and package assets
 /public/python-runtime/
+/public/linux/
