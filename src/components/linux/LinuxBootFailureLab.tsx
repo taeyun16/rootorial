@@ -60,7 +60,7 @@ const scenarioCopy: Record<
     },
     correct: {
       ko: "정확합니다. 커널에 읽을 수 있는 rootfs를 제공하면 다음 경계로 진행합니다.",
-      en: "Correct. A reachable rootfs lets the kernel continue to the next boundary.",
+      en: "Correct. Once the rootfs is reachable, the kernel can move on to the next step.",
     },
   },
   "missing-init": {
@@ -72,7 +72,7 @@ const scenarioCopy: Record<
     },
     boundaryHint: {
       ko: "rootfs mounted 표식 뒤이므로 커널은 이미 실행 중입니다. kernel→init 경계가 실패했습니다.",
-      en: "The rootfs marker means the kernel is already running. The kernel-to-init boundary failed.",
+      en: "The rootfs marker means the kernel is already running. The handoff from kernel to init failed.",
     },
     repairHint: {
       ko: "셸 서비스보다 먼저 PID 1이 필요합니다. 실행 가능한 /sbin/init을 복구하세요.",
@@ -92,7 +92,7 @@ const scenarioCopy: Record<
     },
     boundaryHint: {
       ko: "PID 1 ready가 보이므로 펌웨어·커널·init 시작은 통과했습니다. init→셸 경계를 확인하세요.",
-      en: "PID 1 ready proves firmware, kernel, and init startup passed. Inspect the init-to-shell boundary.",
+      en: "PID 1 ready shows that firmware, kernel, and init startup all passed. Look at the handoff from init to the shell.",
     },
     repairHint: {
       ko: "커널을 바꾸는 대신 init이 직렬 콘솔 셸을 시작하도록 구성해야 합니다.",
@@ -177,11 +177,11 @@ export function LinuxBootFailureLab({
       kicker={t("별도 활동 · LAST GOOD MARKER", "SEPARATE ACTIVITY · LAST GOOD MARKER")}
       title={t(
         "마지막 성공 표식으로 가장 이른 고장 경계를 찾으세요",
-        "Use the last good marker to find the earliest failed boundary",
+        "Use the last good marker to find the earliest failure",
       )}
       description={t(
         "각 로그에서 마지막으로 성공한 층을 읽고, 고장 경계와 최소 수정을 한 쌍으로 제출하세요. 네 사례를 모두 해결해야 합니다.",
-        "Read the last successful layer in each log, then submit the failed boundary and smallest repair as a pair. Solve all four incidents.",
+        "Find the last layer that succeeded in each log, then submit the failed stage together with the smallest fix. Solve all four incidents.",
       )}
       actions={(
         <button type="button" className="button button-secondary" onClick={resetMissions}>
@@ -194,7 +194,7 @@ export function LinuxBootFailureLab({
         <strong>{completedCount} / {bootFailureScenarioIds.length}</strong>
         <span>
           {completedCount === bootFailureScenarioIds.length
-            ? t("네 고장 경계를 모두 근거로 진단했습니다.", "All four failed boundaries were diagnosed from evidence.")
+            ? t("네 고장 경계를 모두 근거로 진단했습니다.", "You diagnosed all four failures from the logs.")
             : t("완료한 부팅 장애 사례", "Boot incidents solved")}
         </span>
       </div>

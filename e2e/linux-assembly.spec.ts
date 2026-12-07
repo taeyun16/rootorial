@@ -77,18 +77,18 @@ async function completeAssembly(
   await expect(lab.locator(".tiny-system-attempt strong")).toHaveText("synack-no-return-route");
 
   await choose(lab, isKo ? "default return route" : "Default return route", "default via 10.0.0.1");
-  await choose(lab, isKo ? "다음 stop code" : "Next stop code", isKo ? "report file group read 거부" : "Group read of the report file is denied");
+  await choose(lab, isKo ? "다음 stop code" : "Next stop code", isKo ? "report 파일의 group 읽기 거부" : "Group read of the report file is denied");
   await activate(run, useKeyboard);
   await expect(lab.locator(".tiny-system-attempt strong")).toHaveText("report-read-denied");
 
   await choose(lab, "/srv/report.txt mode", "0640 · group read");
-  await choose(lab, isKo ? "다음 stop code" : "Next stop code", isKo ? "remote recv까지 18 byte 전달" : "All 18 bytes reach remote recv");
+  await choose(lab, isKo ? "다음 stop code" : "Next stop code", isKo ? "상대의 recv까지 18바이트 전달" : "All 18 bytes reach remote recv");
   await activate(run, useKeyboard);
   await expect(lab.locator(".tiny-system-attempt strong")).toHaveText("served");
   await expect(lab.locator(".tiny-system-live-feedback")).toContainText(
     isKo
-      ? "예측이 맞았습니다. 이제 다섯 probe를 직접 열어 경계별 증거를 수집하세요."
-      : "Prediction correct. Now open all five probes and collect boundary-specific evidence.",
+      ? "예측이 맞았습니다. 이제 다섯 probe를 직접 열어 단계마다 확인한 것을 기록하세요."
+      : "Prediction correct. Now open all five probes and record what each one shows.",
   );
 
   const explorer = lab.getByRole("tablist", {
@@ -201,8 +201,8 @@ async function completeConceptChecks(
   const isKo = locale === "ko";
   const questions = page.locator(".concept-question");
   const correctAnswers = isKo
-    ? [/initramfs manifest에 \/init/, /필요한 filesystem mount/, /reportd의 egid/, /mount·credentials/, /고정 guest의 실제 kernel/]
-    : [/Add \/init and the required userspace/, /Mount required filesystems/, /Give reportd GID 4000/, /Check mounts, credentials/, /It lets us compare real kernel/];
+    ? [/initramfs manifest에 \/init/, /필요한 filesystem mount/, /reportd의 egid/, /mount·credentials/, /고정된 guest의 실제 kernel/]
+    : [/Add \/init and the required userspace/, /Mount required filesystems/, /Give reportd GID 4000/, /Check mounts, credentials/, /It lets you compare real kernel/];
   for (let index = 0; index < correctAnswers.length; index += 1) {
     await questions.nth(index).getByRole("button", { name: correctAnswers[index] }).click();
   }
@@ -265,9 +265,9 @@ test("completes assembly, incidents, and concepts in the Korean admin draft prev
   await conceptQuestions.nth(1).getByRole("button", { name: /필요한 filesystem mount/ }).click();
   await conceptQuestions.nth(2).getByRole("button", { name: /reportd의 egid/ }).click();
   await conceptQuestions.nth(3).getByRole("button", { name: /mount·credentials/ }).click();
-  await conceptQuestions.nth(4).getByRole("button", { name: /고정 guest의 실제 kernel/ }).click();
+  await conceptQuestions.nth(4).getByRole("button", { name: /고정된 guest의 실제 kernel/ }).click();
   await page.getByRole("button", { name: "작은 Linux 규칙 확인하기" }).click();
-  await expect(conceptQuestions.nth(0)).toContainText("artifact, PID 1, 권한과 readiness 증거를 다시 나누세요");
+  await expect(conceptQuestions.nth(0)).toContainText("만드는 파일, PID 1, 권한, 준비 확인을 다시 나눠 보세요");
   await expect(page.locator(".tiny-system-completion-checklist .is-complete")).toHaveCount(2);
   await completeConceptChecks(page, "ko");
   await expect(page.locator(".tiny-system-completion-checklist .is-complete")).toHaveCount(3);

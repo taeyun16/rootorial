@@ -23,43 +23,43 @@ export function LinuxTinySystemConceptCheck({
       id: "artifact-runtime-boundary",
       index: "01",
       prompt: isKo
-        ? <><code>kernel</code>은 initramfs를 풀었지만 이 예시의 <code>/init</code>을 찾지 못했습니다. artifact와 runtime state의 경계를 지키는 수리는 무엇일까요?</>
+        ? <><code>kernel</code>은 initramfs를 풀었지만 이 예시의 <code>/init</code>을 찾지 못했습니다. 만들어 두는 파일(artifact)과 실행 중에 생기는 상태를 구분한 수리는 무엇일까요?</>
         : <>The <code>kernel</code> unpacked the initramfs but could not find this example&apos;s <code>/init</code>. Which repair respects the boundary between artifacts and runtime state?</>,
       options: [
         {
           value: "rootfs-carries-userspace",
           label: t(
-            "initramfs manifest에 /init과 필요한 userspace binary를 넣고 archive를 다시 만든다",
+            "initramfs manifest에 /init과 필요한 userspace 프로그램을 넣고 archive를 다시 만든다",
             "Add /init and the required userspace binaries to the initramfs manifest, then rebuild the archive",
           ),
         },
         {
           value: "runtime-state-persisted-in-image",
           label: t(
-            "실행 중인 PID, route, listener를 image에 저장하면 다음 boot에서 init 없이 복원된다",
-            "Store live PIDs, routes, and listeners in the image so the next boot restores them without init",
+            "실행 중인 PID, route, listener를 image에 저장해 두면 다음 부팅 때 init 없이 되살아난다",
+            "Save the running PIDs, routes, and listeners in the image so the next boot restores them without init",
           ),
         },
         {
           value: "kernel-config-creates-binaries",
           label: t(
-            "kernel config에서 init과 reportd를 켜면 커널이 userspace binary를 자동 생성한다",
-            "Enable init and reportd in the kernel configuration so the kernel creates the userspace binaries",
+            "kernel config에서 init과 reportd를 켜면 kernel이 userspace 프로그램을 알아서 만든다",
+            "Enable init and reportd in the kernel config so the kernel builds the userspace binaries",
           ),
         },
       ],
       correctAnswer: linuxTinySystemQuestions["artifact-runtime-boundary"].correctAnswer,
       answerLabel: t(
-        "정답: kernel image와 rootfs userspace는 서로 다른 artifact",
+        "정답: kernel image와 rootfs의 userspace는 따로 만드는 파일",
         "Answer: the kernel image and rootfs userspace are separate artifacts",
       ),
       correctFeedback: t(
-        "맞았습니다. 커널은 준비된 rootfs에서 init을 실행할 뿐 userspace 프로그램을 만들어 주지 않습니다. PID, mount, route와 listener는 그 artifact들이 부팅된 뒤 생기는 runtime state입니다.",
-        "Right. The kernel executes init from the supplied rootfs; it does not create userspace programs. PIDs, mounts, routes, and listeners are runtime state created after those artifacts boot.",
+        "맞았습니다. kernel은 주어진 rootfs에서 init을 실행할 뿐, userspace 프로그램을 만들어 주지 않습니다. PID, mount, route, listener는 그 파일들로 부팅한 뒤에 생기는 실행 중 상태입니다.",
+        "Right. The kernel runs init from the rootfs it is given; it does not create userspace programs. PIDs, mounts, routes, and listeners are runtime state that appears after the system boots from those files.",
       ),
       incorrectFeedback: t(
-        "build artifact와 실행 중 상태를 분리하세요. /init과 reportd 같은 파일은 initramfs에 있어야 하며, PID, route, listener는 PID 1의 동작으로 부팅 뒤 다시 만들어집니다.",
-        "Separate build artifacts from live state. Files such as /init and reportd belong in the initramfs, while PID 1 recreates PIDs, routes, and listeners after boot.",
+        "미리 만드는 파일과 실행 중 상태를 나누세요. /init과 reportd 같은 파일은 initramfs에 들어 있어야 하고, PID, route, listener는 부팅 뒤 PID 1이 다시 만듭니다.",
+        "Separate build artifacts from runtime state. Files such as /init and reportd belong in the initramfs; PID 1 recreates PIDs, routes, and listeners after boot.",
       ),
     },
     {
@@ -72,166 +72,166 @@ export function LinuxTinySystemConceptCheck({
         {
           value: "service-before-prerequisites",
           label: t(
-            "reportd를 먼저 시작하고, 실패하면 그 뒤에 mount와 network를 임의 순서로 추가",
+            "reportd를 먼저 시작하고, 실패하면 그때 mount와 network를 아무 순서로 더한다",
             "Start reportd first, then add mounts and networking in any order after it fails",
           ),
         },
         {
           value: "prompt-proves-service-ready",
           label: t(
-            "직렬 shell prompt가 보이면 service도 준비됐으므로 PID 1의 추가 설정은 불필요",
-            "A serial shell prompt proves the service is ready, so PID 1 needs no further setup",
+            "serial console에 shell prompt가 보이면 service도 준비된 것이니 PID 1은 더 할 일이 없다",
+            "A shell prompt on the serial console means the service is ready, so PID 1 has nothing left to do",
           ),
         },
         {
           value: "mount-network-then-service",
           label: t(
-            "필요한 filesystem mount → link up·address·route → reportd fork/exec → bind/listen",
+            "필요한 filesystem mount → link up, address, route 설정 → reportd를 fork/exec → bind/listen",
             "Mount required filesystems → configure link, address, and route → fork/exec reportd → bind/listen",
           ),
         },
       ],
       correctAnswer: linuxTinySystemQuestions["pid-one-service-order"].correctAnswer,
       answerLabel: t(
-        "정답: service보다 먼저 storage와 network 규칙을 만족",
-        "Answer: satisfy storage and network rules before starting the service",
+        "정답: service를 띄우기 전에 storage와 network를 준비",
+        "Answer: prepare storage and networking before starting the service",
       ),
       correctFeedback: t(
-        "맞았습니다. PID 1은 단지 첫 프로세스가 아니라 userspace 의존성을 순서대로 만드는 주체입니다. prompt는 shell 준비만 증명하며 reportd의 파일, network, listener 준비를 대신하지 않습니다.",
-        "Right. PID 1 is not merely the first process; it establishes userspace dependencies in order. A prompt proves only shell readiness, not reportd's file, network, or listener readiness.",
+        "맞았습니다. PID 1은 첫 프로세스이기만 한 것이 아니라, userspace가 기대는 것들을 순서대로 준비합니다. prompt는 shell이 떴다는 것만 보여 줄 뿐, reportd의 파일, network, listener가 준비됐다는 뜻은 아닙니다.",
+        "Right. PID 1 is more than the first process; it sets up what userspace depends on, in order. A prompt shows only that the shell is up, not that reportd's files, network, or listener are ready.",
       ),
       incorrectFeedback: t(
-        "service가 소비하는 상태를 먼저 찾으세요. mount와 path, link, address, route가 준비된 뒤 자식 process를 exec하고 listener를 만들어야 실패 경계를 정확히 읽을 수 있습니다.",
-        "Identify the state consumed by the service first. Prepare mounts and paths plus the link, address, and route before execing the child process and creating its listener.",
+        "service가 기대는 상태부터 찾으세요. mount와 경로, link, address, route를 준비한 뒤에 자식 process를 exec하고 listener를 만들어야 어디서 실패했는지 정확히 읽을 수 있습니다.",
+        "Start with the state the service depends on. Set up mounts and paths, then the link, address, and route, before you exec the child process and open its listener.",
       ),
     },
     {
       id: "least-privilege-service",
       index: "03",
       prompt: isKo
-        ? <><code>reportd</code>는 UID 1100으로 실행되고 <code>/srv/report.txt</code>는 <code>root:report(4000) 0640</code>입니다. 필요한 읽기만 복구하는 최소 권한 수리는?</>
-        : <><code>reportd</code> runs as UID 1100, while <code>/srv/report.txt</code> is <code>root:report(4000) 0640</code>. Which least-privilege repair restores only the required read?</>,
+        ? <><code>reportd</code>는 UID 1100으로 실행되고 <code>/srv/report.txt</code>는 <code>root:report(4000) 0640</code>입니다. 필요한 읽기 권한만 되살리는 최소한의 수리는?</>
+        : <><code>reportd</code> runs as UID 1100, while <code>/srv/report.txt</code> is <code>root:report(4000) 0640</code>. Which least-privilege fix restores only the read access it needs?</>,
       options: [
         {
           value: "chmod-world-writable",
           label: t(
-            "읽기 오류를 확실히 없애도록 파일과 상위 디렉터리를 0777로 변경",
-            "Change the file and parent directories to 0777 to eliminate the read error",
+            "읽기 오류가 다시 나지 않게 파일과 상위 디렉터리를 0777로 바꾼다",
+            "Change the file and its parent directories to 0777 so the read error goes away",
           ),
         },
         {
           value: "group-read-without-world-write",
           label: t(
-            "reportd의 egid 또는 supplementary group에 GID 4000을 부여하고 0640은 유지",
-            "Give reportd GID 4000 as its egid or a supplementary group and retain mode 0640",
+            "reportd의 egid나 보조 group으로 GID 4000을 주고, mode 0640은 그대로 둔다",
+            "Give reportd GID 4000 as its egid or a supplementary group, and keep mode 0640",
           ),
         },
         {
           value: "run-service-as-root",
           label: t(
-            "모든 파일을 읽을 수 있도록 reportd를 UID 0으로 실행",
+            "모든 파일을 읽을 수 있게 reportd를 UID 0으로 실행한다",
             "Run reportd as UID 0 so it can read every file",
           ),
         },
       ],
       correctAnswer: linuxTinySystemQuestions["least-privilege-service"].correctAnswer,
       answerLabel: t(
-        "정답: 필요한 group read만 부여하고 root·world write는 열지 않음",
-        "Answer: grant the required group read without opening root or world write",
+        "정답: 필요한 group 읽기만 주고, root 실행이나 world 쓰기는 열지 않음",
+        "Answer: grant the group read it needs, without root or world write",
       ),
       correctFeedback: t(
-        "맞았습니다. process credentials가 group class를 선택하게 하면 파일의 기존 group-read bit로 요구를 충족합니다. root 실행이나 0777은 관계없는 권한까지 넓혀 최소 수정 규칙을 깨뜨립니다.",
-        "Right. Letting the process credentials select the group class satisfies the requirement through the existing group-read bit. Running as root or using 0777 widens unrelated authority and violates the minimal-repair rule.",
+        "맞았습니다. process의 credentials가 group 쪽 권한을 쓰게 하면, 파일에 이미 있는 group 읽기 bit로 충분합니다. root로 실행하거나 0777로 바꾸면 상관없는 권한까지 넓어져 최소 권한 원칙을 어깁니다.",
+        "Right. Once the process credentials put reportd in the file's group, the existing group-read bit is enough. Running as root or using 0777 grants unrelated access and breaks least privilege.",
       ),
       incorrectFeedback: t(
-        "성공 여부뿐 아니라 수리 뒤 남는 권한도 검사하세요. reportd가 필요한 group에 속하면 0640의 read를 사용할 수 있고 다른 사용자나 쓰기 권한은 넓힐 필요가 없습니다.",
-        "Inspect the authority left after the repair, not only whether it succeeds. Membership in the required group uses the read bit in 0640 without widening access for other users or granting writes.",
+        "되는지만 보지 말고 고친 뒤에 남는 권한도 보세요. reportd가 그 group에 속하면 0640의 읽기 권한을 쓸 수 있으니, 다른 사용자나 쓰기 권한까지 넓힐 필요가 없습니다.",
+        "Check what access remains after the fix, not just whether it works. Membership in the file's group uses the read bit in 0640 without opening access to other users or granting writes.",
       ),
     },
     {
       id: "readiness-evidence",
       index: "04",
       prompt: isKo
-        ? <>shell prompt가 보이고 client TCP가 ACK를 받았습니다. <code>reportd</code>가 report 파일을 읽어 remote application에 전달했다는 결론에 필요한 증거는?</>
-        : <>A shell prompt is visible and the client TCP received an ACK. What evidence is required to conclude that <code>reportd</code> read the report file and delivered it to the remote application?</>,
+        ? <>shell prompt가 보이고 client의 TCP가 ACK를 받았습니다. <code>reportd</code>가 report 파일을 읽어 상대 application까지 전달했다고 말하려면 무엇을 확인해야 할까요?</>
+        : <>A shell prompt is visible and the client TCP received an ACK. What must you check before concluding that <code>reportd</code> read the report file and delivered it to the remote application?</>,
       options: [
         {
           value: "prompt-proves-all",
           label: t(
-            "prompt는 kernel, filesystem, network, service, remote application 전체가 준비됐다는 단일 증거",
-            "The prompt alone proves that the kernel, filesystem, network, service, and remote application are all ready",
+            "prompt 하나로 kernel, filesystem, network, service, 상대 application이 모두 준비됐다고 볼 수 있다",
+            "The prompt alone shows that the kernel, filesystem, network, service, and remote application are all ready",
           ),
         },
         {
           value: "probe-each-boundary",
           label: t(
-            "mount, credentials, file read trace, ip address·route, ss listener/connection, send event와 peer recv를 경계별로 확인",
-            "Check mounts, credentials, and the file-read trace; IP address and route; listener and connection state; the send event; and peer recv at their own boundaries",
+            "mount·credentials·파일 읽기 기록, ip address와 route, ss의 listener와 연결, send 기록과 상대의 recv를 단계마다 따로 확인한다",
+            "Check mounts, credentials, and the file-read trace; the IP address and route; listener and connection state; the send event; and the peer's recv, each on its own",
           ),
         },
         {
           value: "tcp-ack-proves-app",
           label: t(
-            "TCP ACK는 remote process가 recv와 업무 처리까지 끝냈음을 직접 증명",
-            "A TCP ACK directly proves that the remote process completed recv and business processing",
+            "TCP ACK가 왔다면 상대 process가 recv하고 처리까지 끝낸 것이다",
+            "A TCP ACK shows that the remote process has called recv and finished processing the data",
           ),
         },
       ],
       correctAnswer: linuxTinySystemQuestions["readiness-evidence"].correctAnswer,
       answerLabel: t(
-        "정답: 각 probe는 자기 경계까지만 증명",
-        "Answer: every probe establishes only its own boundary",
+        "정답: probe마다 자기 단계까지만 보여 준다",
+        "Answer: each probe shows only its own stage",
       ),
       correctFeedback: t(
-        "맞았습니다. prompt, route, listener, send, transport ACK와 application recv는 서로 다른 상태입니다. 마지막 결론은 그 경계들의 ordered 증거가 모두 있을 때만 성립합니다.",
-        "Right. A prompt, route, listener, send, transport ACK, and application recv are distinct states. The final claim requires ordered evidence across every boundary.",
+        "맞았습니다. prompt, route, listener, send, TCP의 ACK, application의 recv는 서로 다른 상태입니다. 마지막 결론은 이 단계들을 차례로 모두 확인했을 때만 내릴 수 있습니다.",
+        "Right. The prompt, route, listener, send, TCP ACK, and application recv are separate states. You can draw the final conclusion only after checking every stage, in order.",
       ),
       incorrectFeedback: t(
-        "한 표식을 전체 readiness로 확대하지 마세요. prompt는 shell, ACK는 peer TCP까지만 말하며, file read와 remote recv는 application trace로 따로 확인해야 합니다.",
-        "Do not expand one marker into total readiness. A prompt speaks to the shell and an ACK to peer TCP; file read and remote recv require separate application evidence.",
+        "표식 하나로 전체가 준비됐다고 보지 마세요. prompt는 shell까지, ACK는 상대의 TCP까지만 말해 줍니다. 파일 읽기와 상대의 recv는 application의 기록으로 따로 확인해야 합니다.",
+        "One marker does not mean everything is ready. A prompt speaks only for the shell, and an ACK only for the peer's TCP; the file read and the remote recv need their own application-level checks.",
       ),
     },
     {
       id: "optional-v86-scope",
       index: "05",
       prompt: isKo
-        ? <>선택 실험이 미리 빌드된 고정 Linux 커널을 브라우저에서 부팅했습니다. 이 관찰이 이 챕터에서 직접 증명하는 것은?</>
-        : <>The optional experiment booted a fixed, prebuilt Linux kernel in the browser. What does this observation directly establish in this chapter?</>,
+        ? <>선택 실험에서 미리 빌드해 둔 Linux kernel을 브라우저에서 부팅했습니다. 이 관찰로 이 챕터에서 바로 알 수 있는 것은?</>
+        : <>The optional experiment booted a fixed, prebuilt Linux kernel in the browser. What does this observation actually show, for this chapter?</>,
       options: [
         {
           value: "v86-proves-network-path",
           label: t(
-            "guest 안에서 interface가 보이므로 실제 NIC·route·reportd end-to-end 경로가 검증됐다는 증거",
-            "Because interfaces are visible inside the guest, it proves a real NIC, route, and end-to-end reportd path",
+            "guest 안에 interface가 보이니, 실제 NIC와 route를 거쳐 reportd까지 가는 경로가 확인된 것이다",
+            "Interfaces are visible inside the guest, so a real NIC, route, and end-to-end path to reportd are confirmed",
           ),
         },
         {
           value: "v86-builds-student-artifact",
           label: t(
-            "브라우저가 학습자의 kernel config를 compile하고 custom rootfs를 만들었다는 증거",
-            "It proves that the browser compiled the learner's kernel configuration and produced a custom rootfs",
+            "브라우저가 학습자의 kernel config로 compile하고 rootfs도 새로 만들었다는 뜻이다",
+            "It shows that the browser compiled the learner's kernel config and built a custom rootfs",
           ),
         },
         {
           value: "fixed-guest-observation-only",
           label: t(
-            "고정 guest의 실제 kernel·PID 1·mount·shell 표식을 비교할 수 있지만 학습자 artifact build나 network 경로는 증명하지 않음",
-            "It lets us compare real kernel, PID 1, mount, and shell markers in the fixed guest, but proves neither a learner-built artifact nor a network path",
+            "고정된 guest의 실제 kernel, PID 1, mount, shell 표식을 모델과 견줄 수 있지만, 학습자가 만든 파일이나 network 경로를 확인한 것은 아니다",
+            "It lets you compare real kernel, PID 1, mount, and shell markers in the fixed guest, but confirms neither a learner-built image nor a network path",
           ),
         },
       ],
       correctAnswer: linuxTinySystemQuestions["optional-v86-scope"].correctAnswer,
       answerLabel: t(
-        "정답: 실제 고정 guest 관찰이며 build·network 완료 증거는 아님",
-        "Answer: observation of a real fixed guest, not evidence of a completed build or network path",
+        "정답: 고정된 실제 guest를 관찰한 것일 뿐, build나 network를 확인한 것은 아님",
+        "Answer: it observes a real, fixed guest; it confirms no build and no network path",
       ),
       correctFeedback: t(
-        "맞았습니다. 선택 심화는 실제 kernel 표식을 모델과 비교하는 데 유용하지만 미리 빌드된 kernel을 부팅하며 guest에 바깥 network를 연결하지 않습니다. 그래서 외부 service 경로는 증명되지 않고 필수 조립과 완료 여부는 결정론적 모델에 남습니다.",
-        "Right. The optional run is useful for comparing real kernel markers with the model, but it boots a prebuilt kernel and attaches no outside network to the guest. It therefore proves no external service path, and required assembly and completion remain in the deterministic model.",
+        "맞았습니다. 선택 실험은 실제 kernel 표식을 모델과 견주는 데 쓸모가 있지만, 미리 빌드한 kernel을 부팅하고 guest에 바깥 network를 잇지 않습니다. 그래서 바깥 service까지의 경로는 확인되지 않고, 필수 조립과 챕터 완료는 모델에서 판정합니다.",
+        "Right. The optional run is useful for comparing real kernel markers with the model, but it boots a prebuilt kernel and gives the guest no outside network. It confirms no path to an external service; the required assembly and chapter completion are still graded by the model.",
       ),
       incorrectFeedback: t(
-        "관찰한 것과 만들거나 검증한 것을 구분하세요. 고정 kernel 부팅은 kernel·PID 1·mount·shell을 보여 주지만 custom build 또는 실제 network service 경로를 만들지 않습니다.",
-        "Separate what was observed from what was built or verified. Booting a fixed kernel exposes the kernel, PID 1, mounts, and shell; it does not create a custom build or a real network service path.",
+        "본 것과, 만들거나 확인한 것을 나누세요. 고정된 kernel을 부팅하면 kernel, PID 1, mount, shell을 볼 수 있지만, 직접 빌드하거나 실제 network service 경로를 만드는 것은 아닙니다.",
+        "Separate what you observed from what was built or verified. Booting a fixed kernel shows the kernel, PID 1, mounts, and shell; it does not produce a custom build or a real network path to a service.",
       ),
     },
   ];
@@ -244,20 +244,20 @@ export function LinuxTinySystemConceptCheck({
       copy={{
         kicker: "ASSEMBLE ARTIFACT → PID 1 → SERVICE → EVIDENCE",
         title: t(
-          "작은 Linux의 artifact와 readiness 규칙을 연결하세요",
-          "Connect artifact and readiness rules in a tiny Linux system",
+          "작은 Linux를 만드는 파일과, 준비됐는지 확인하는 규칙을 연결하세요",
+          "Connect build artifacts and readiness checks in a tiny Linux system",
         ),
         description: t(
-          "다섯 문제와 두 필수 활동을 모두 마치면 마지막 챕터 완료 조건이 열립니다.",
-          "Complete all five questions and both required activities to unlock the final chapter gate.",
+          "다섯 문제와 필수 활동 두 개를 모두 마치면 마지막 챕터를 완료할 수 있습니다.",
+          "Finish all five questions and both required activities to complete the final chapter.",
         ),
         correct: t(
-          "시스템 조립 경계를 정확히 연결했습니다",
-          "The system assembly boundaries are connected correctly",
+          "시스템 조립의 단계를 정확히 연결했습니다",
+          "You connected each stage of the system assembly correctly",
         ),
         incorrect: t(
-          "artifact, PID 1, 권한과 readiness 증거를 다시 나누세요",
-          "Separate artifacts, PID 1, permissions, and readiness evidence again",
+          "만드는 파일, PID 1, 권한, 준비 확인을 다시 나눠 보세요",
+          "Sort out build artifacts, PID 1, permissions, and readiness checks again",
         ),
         checkAnswers: t(
           "작은 Linux 규칙 확인하기",
@@ -268,11 +268,11 @@ export function LinuxTinySystemConceptCheck({
           "Concept check complete — now confirm the assembly and incident activity states.",
         ),
         retry: t(
-          "build artifact와 runtime state 또는 부분 표식과 end-to-end readiness가 아직 섞여 있습니다.",
-          "Build artifacts and runtime state, or partial markers and end-to-end readiness, are still mixed.",
+          "미리 만드는 파일과 실행 중 상태, 또는 표식 하나와 전체 준비가 아직 섞여 있습니다.",
+          "Build artifacts and runtime state, or a single marker and end-to-end readiness, are still mixed up.",
         ),
         idle: t(
-          "다섯 답을 고른 뒤 kernel image에서 remote recv까지의 규칙을 확인하세요.",
+          "다섯 답을 고른 뒤 kernel image부터 상대의 recv까지 규칙을 확인하세요.",
           "Choose all five answers, then check the rules from the kernel image through remote recv.",
         ),
       }}

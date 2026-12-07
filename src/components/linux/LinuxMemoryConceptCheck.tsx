@@ -23,7 +23,7 @@ export function LinuxMemoryConceptCheck({
       id: "address-translation",
       index: "01",
       prompt: t(
-        "4 KiB page 모델에서 가상 주소를 물리 주소로 번역할 때 무엇이 바뀌고 무엇이 유지될까요?",
+        "4 KiB page 모델에서 가상 주소를 물리 주소로 바꿀 때 무엇이 바뀌고 무엇이 그대로일까요?",
         "In the 4 KiB-page model, what changes and what stays unchanged when translating a virtual address?",
       ),
       options: [
@@ -33,8 +33,8 @@ export function LinuxMemoryConceptCheck({
       ],
       correctAnswer: linuxMemoryQuestions["address-translation"].correctAnswer,
       answerLabel: t("정답: VPN → frame, offset 보존", "Answer: VPN → frame, offset preserved"),
-      correctFeedback: t("맞았습니다. page table은 가상 page 번호를 frame으로 매핑하고, page 내부 위치인 offset은 그대로 결합합니다.", "Right. The page table maps the virtual page number to a frame, then combines it with the unchanged in-page offset."),
-      incorrectFeedback: t("VA를 page 크기로 나눠 VPN과 offset을 먼저 분리하세요. PTE lookup에는 VPN을 쓰며 offset은 frame 안의 같은 byte 위치입니다.", "First split the VA into VPN and offset using the page size. The VPN looks up the PTE; the offset selects the same byte position inside the frame."),
+      correctFeedback: t("맞았습니다. page table은 가상 page 번호(VPN)를 frame 번호로 바꾸고, page 안의 위치인 offset은 그대로 붙입니다.", "Right. The page table maps the virtual page number to a frame number; the offset within the page is carried over unchanged."),
+      incorrectFeedback: t("VA를 page 크기로 나눠 VPN과 offset을 먼저 분리하세요. PTE lookup에는 VPN을 쓰며 offset은 frame 안의 같은 byte 위치입니다.", "First split the VA into a VPN and offset using the page size. The VPN selects the PTE; the offset is the same byte position inside the frame."),
     },
     {
       id: "process-isolation",
@@ -50,25 +50,25 @@ export function LinuxMemoryConceptCheck({
       ],
       correctAnswer: linuxMemoryQuestions["process-isolation"].correctAnswer,
       answerLabel: t("정답: 같은 VA도 프로세스별 PTE가 다를 수 있음", "Answer: the same VA can have process-specific PTEs"),
-      correctFeedback: t("맞았습니다. 주소 숫자는 프로세스의 주소 공간 안에서 해석됩니다. 공유 mapping이나 COW 전에는 같은 frame일 수도 있으므로 PTE를 확인해야 합니다.", "Right. An address number is interpreted inside a process's address space. Shared mappings or pre-write COW can also share a frame, so inspect the PTE."),
-      incorrectFeedback: t("같은 VA가 항상 같거나 항상 다른 frame이라는 규칙은 없습니다. 어느 프로세스의 page table인지가 translation의 일부입니다.", "The same VA is neither always the same nor always a different frame. Which process owns the page table is part of translation."),
+      correctFeedback: t("맞았습니다. 주소는 각 프로세스의 주소 공간 안에서 읽습니다. shared mapping이거나 COW로 아직 복사되기 전이라면 같은 frame일 수도 있으니 PTE를 확인해야 합니다.", "Right. An address is read within one process's address space. A shared mapping, or a COW page that has not been written yet, can still share a frame, so check the PTE."),
+      incorrectFeedback: t("같은 VA라고 늘 같은 frame이거나 늘 다른 frame인 것은 아닙니다. 어느 프로세스의 page table을 쓰는지가 주소 변환에 들어갑니다.", "The same VA is not always the same frame, nor always a different one. Which process's page table is used is part of the translation."),
     },
     {
       id: "page-fault",
       index: "03",
       prompt: t(
-        "TLB에서 translation을 찾지 못했지만 PTE는 present=1이고 read를 허용합니다. 다음 단계는?",
+        "TLB에 이 주소의 변환이 없지만, PTE는 present=1이고 read를 허용합니다. 다음은?",
         "A translation is absent from the TLB, but the PTE has present=1 and permits reading. What happens next?",
       ),
       options: [
-        { value: "page-fault-always-kills-process", label: t("즉시 SIGSEGV로 프로세스 종료", "Immediately terminate the process with SIGSEGV") },
+        { value: "page-fault-always-kills-process", label: t("바로 SIGSEGV로 프로세스가 끝남", "The process is killed immediately with SIGSEGV") },
         { value: "tlb-miss-is-not-page-fault", label: t("page table walk 후 TLB를 채우고 접근 계속", "Walk the page table, fill the TLB, and continue") },
         { value: "every-tlb-miss-is-page-fault", label: t("모든 TLB miss는 page fault", "Every TLB miss is a page fault") },
       ],
       correctAnswer: linuxMemoryQuestions["page-fault"].correctAnswer,
       answerLabel: t("정답: TLB miss ≠ page fault", "Answer: TLB miss ≠ page fault"),
-      correctFeedback: t("맞았습니다. TLB는 translation cache입니다. miss는 page table walk를 유발하지만 present하고 허용된 PTE라면 fault 없이 계속합니다.", "Right. The TLB is a translation cache. A miss triggers a page-table walk, but a present, permitted PTE lets the access continue without a fault."),
-      incorrectFeedback: t("translation cache miss와 PTE의 not-present/protection 상태를 분리하세요. page fault도 demand paging이나 COW라면 커널이 처리해 명령을 재개할 수 있습니다.", "Separate a translation-cache miss from not-present or protection state in the PTE. Even a page fault may be resolved by demand paging or COW so the instruction can resume."),
+      correctFeedback: t("맞았습니다. TLB는 주소 변환을 저장해 두는 cache입니다. miss가 나면 page table을 찾아보지만, PTE가 present이고 접근이 허용되면 fault 없이 계속합니다.", "Right. The TLB caches address translations. A miss triggers a page-table walk, and if the PTE is present and allows the access, execution continues without a fault."),
+      incorrectFeedback: t("TLB miss와, PTE가 present가 아니거나 권한이 없는 상태를 나누세요. page fault라도 demand paging이나 COW라면 kernel이 처리하고 명령을 다시 실행할 수 있습니다.", "Separate a TLB miss from a PTE that is not present or does not allow the access. Even a page fault may be handled by demand paging or COW, after which the instruction resumes."),
     },
     {
       id: "region-lifetime",
@@ -78,13 +78,13 @@ export function LinuxMemoryConceptCheck({
         : <>A 16 KiB heap VMA appears in <code>/proc/421/maps</code>. What cannot be inferred from this alone?</>,
       options: [
         { value: "maps-shows-only-resident-pages", label: t("VMA의 가상 주소 범위와 permission", "The VMA's virtual-address range and permissions") },
-        { value: "maps-shows-vmas-not-residency", label: t("각 page가 지금 물리 RAM에 resident인지", "Whether each page is currently resident in physical RAM") },
+        { value: "maps-shows-vmas-not-residency", label: t("각 page가 지금 물리 RAM에 올라와 있는지", "Whether each page is currently in physical RAM") },
         { value: "maps-is-physical-memory-layout", label: t("mapping이 private인지 shared인지", "Whether the mapping is private or shared") },
       ],
       correctAnswer: linuxMemoryQuestions["region-lifetime"].correctAnswer,
-      answerLabel: t("정답: maps는 VMA이지 residency 표가 아님", "Answer: maps lists VMAs, not residency"),
-      correctFeedback: t("맞았습니다. maps는 범위, 권한, private/shared, file 정보 같은 VMA 규칙을 보여 주지만 PTE, frame과 현재 residency는 직접 보여 주지 않습니다.", "Right. maps shows VMA rules such as ranges, permissions, private/shared state, and file information; it does not directly expose PTEs, frames, or current residency."),
-      incorrectFeedback: t("maps 행의 범위와 rwxp 표기는 가상 mapping의 규칙입니다. mapped virtual size를 resident physical memory와 같다고 두지 마세요.", "The range and rwxp fields in a maps row describe a virtual-mapping rule. Do not equate mapped virtual size with resident physical memory."),
+      answerLabel: t("정답: maps는 VMA 목록이지, RAM에 무엇이 있는지 보여 주지 않음", "Answer: maps lists VMAs; it does not show what is in RAM"),
+      correctFeedback: t("맞았습니다. maps는 범위, 권한, private/shared, 파일 정보처럼 VMA에 정해진 것을 보여 줄 뿐, PTE나 frame, page가 지금 RAM에 있는지는 보여 주지 않습니다.", "Right. maps shows what each VMA allows, such as its range, permissions, private/shared flag, and file; it does not show PTEs, frames, or which pages are in RAM right now."),
+      incorrectFeedback: t("maps 행의 범위와 rwxp는 가상 mapping에 정한 규칙입니다. mapping된 가상 크기를 실제로 RAM을 차지한 크기와 같다고 보지 마세요.", "The range and rwxp fields in a maps row describe the virtual mapping. Do not equate the mapped size with the memory actually resident in RAM."),
     },
     {
       id: "copy-on-write",
@@ -94,14 +94,14 @@ export function LinuxMemoryConceptCheck({
         "Immediately after fork, parent and child share a private heap page through COW. What happens on the child's first write?",
       ),
       options: [
-        { value: "write-changes-parent-page", label: t("공유 frame을 그대로 써서 부모 값도 변경", "Write the shared frame and change the parent value too") },
-        { value: "fork-copies-all-pages-eagerly", label: t("fork 시점에 주소 공간 전체를 미리 복사", "Eagerly copy the whole address space at fork") },
-        { value: "first-write-copies-that-page", label: t("그 page만 복사해 자식 PTE를 새 frame으로 연결", "Copy that page and point the child PTE to a new frame") },
+        { value: "write-changes-parent-page", label: t("공유하던 frame에 그대로 써서 부모의 값도 바뀜", "It writes the shared frame, so the parent's value changes too") },
+        { value: "fork-copies-all-pages-eagerly", label: t("fork할 때 이미 주소 공간 전체를 복사해 둠", "The whole address space was already copied at fork") },
+        { value: "first-write-copies-that-page", label: t("그 page만 복사하고 자식의 PTE가 새 frame을 가리키게 함", "Only that page is copied, and the child's PTE points to the new frame") },
       ],
       correctAnswer: linuxMemoryQuestions["copy-on-write"].correctAnswer,
-      answerLabel: t("정답: 첫 쓰기가 해당 private page만 분리", "Answer: the first write separates that private page"),
-      correctFeedback: t("맞았습니다. write-protection fault를 커널이 COW로 해결해 자식용 frame을 만들고 부모 PTE와 값은 유지한 뒤 명령을 재개합니다.", "Right. The kernel resolves the write-protection fault through COW, creates a child-private frame, preserves the parent PTE and value, then resumes the instruction."),
-      incorrectFeedback: t("fork의 독립 주소 공간 의미와 물리 page의 초기 공유를 함께 보세요. 복사는 전체 heap이 아니라 쓰기가 발생한 private page 단위로 지연됩니다.", "Combine fork's independent-address-space semantics with initial physical-page sharing. Copying is deferred and occurs for the written private page, not the entire heap."),
+      answerLabel: t("정답: 첫 쓰기 때 그 private page만 따로 복사", "Answer: the first write copies only that private page"),
+      correctFeedback: t("맞았습니다. 쓰기 금지 때문에 난 fault를 kernel이 COW로 처리합니다. 자식에게 새 frame을 주고, 부모의 PTE와 값은 그대로 둔 채 명령을 다시 실행합니다.", "Right. The kernel handles the write-protection fault with COW: it gives the child its own frame, leaves the parent's PTE and value alone, and resumes the instruction."),
+      incorrectFeedback: t("fork 뒤 두 프로세스의 주소 공간은 따로지만, 처음에는 물리 page를 함께 씁니다. 복사는 heap 전체가 아니라 쓰기가 일어난 private page 하나씩, 필요할 때 합니다.", "After fork, the two address spaces are separate but start out sharing physical pages. Copying is deferred and happens one written private page at a time, not for the whole heap."),
     },
   ];
 
@@ -112,9 +112,9 @@ export function LinuxMemoryConceptCheck({
       onSubmitAttempt={recordAnswers}
       copy={{
         kicker: "TRACE VA → PTE → FRAME",
-        title: t("주소 공간, translation cache와 fault 경계를 연결하세요", "Connect address spaces, the translation cache, and fault boundaries"),
-        description: t("다섯 문제와 두 활동을 모두 마치면 챕터 완료 조건이 열립니다.", "Complete all five questions and both activities to unlock the chapter gate."),
-        correct: t("메모리 경계를 정확히 읽었습니다", "Memory boundary read correctly"),
+        title: t("주소 공간, TLB, fault를 연결하세요", "Connect address spaces, the TLB, and page faults"),
+        description: t("다섯 문제와 활동 두 개를 모두 마치면 챕터를 완료할 수 있습니다.", "Finish all five questions and both activities to complete the chapter."),
+        correct: t("메모리의 단계를 정확히 읽었습니다", "You read each memory step correctly"),
         incorrect: t("VA부터 frame까지 다시 추적하세요", "Trace again from the VA to the frame"),
         checkAnswers: t("메모리 판단 확인하기", "Check the memory decisions"),
         completed: t("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", "Concept check complete — now confirm both activity states."),

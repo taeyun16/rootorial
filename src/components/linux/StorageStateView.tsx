@@ -12,7 +12,7 @@ export function StorageStateView({
   const mount = machine.mounts.find(({ path }) => path === "/srv/data");
 
   return (
-    <div className="storage-machine-view" role="group" aria-label={t("파일시스템 namespace, inode와 cache 상태", "Filesystem namespace, inode, and cache state")}>
+    <div className="storage-machine-view" role="group" aria-label={t("mount와 이름, inode, cache 상태", "Mounts and names, inodes, and cache state")}>
       <header>
         <span>MOUNT NAMESPACE</span>
         <strong>/srv/data → {mount?.active ? "datafs" : t("rootfs underlay", "rootfs underlay")}</strong>

@@ -63,99 +63,99 @@ export function NetworkPacketTopologyView({ machine, locale }: Props) {
     switch (visual.phase) {
       case "idle":
         return t(
-          "아직 client 경로를 실행하지 않았습니다. remote listener fd 3만 LISTEN 중입니다.",
-          "The client path has not run yet. Only remote listener fd 3 is in LISTEN.",
+          "client 쪽은 아직 아무것도 하지 않았습니다. 상대 server의 listener fd 3만 LISTEN 상태입니다.",
+          "The client has not done anything yet. Only listener fd 3 on the server is in LISTEN.",
         );
       case "resolved":
         return t(
-          `고정 resolver가 ${NETWORK_REMOTE_ADDRESS}를 반환했습니다. 아직 socket과 packet은 없습니다.`,
+          `고정된 resolver가 ${NETWORK_REMOTE_ADDRESS}를 돌려주었습니다. socket과 packet은 아직 없습니다.`,
           `The fixed resolver returned ${NETWORK_REMOTE_ADDRESS}. There is no socket or packet yet.`,
         );
       case "socket-created":
         return t(
-          `PID 73에 local socket fd ${visual.client.fd ?? 4}가 생겼습니다. fd 자체는 wire를 건너지 않습니다.`,
-          `PID 73 now owns local socket fd ${visual.client.fd ?? 4}. The fd itself never crosses the wire.`,
+          `PID 73에 socket을 가리키는 fd ${visual.client.fd ?? 4}가 생겼습니다. fd 번호는 이 프로세스 안에서만 쓰이고 network로 나가지 않습니다.`,
+          `PID 73 now has socket fd ${visual.client.fd ?? 4}. The fd number is local to the process and never goes on the wire.`,
         );
       case "connected":
         return t(
-          "TCP handshake가 끝났지만 application recv와는 아직 별개입니다.",
-          "The TCP handshake completed, but application recv is still a separate boundary.",
+          "TCP handshake는 끝났지만, application이 recv로 받는 것은 아직 다른 단계입니다.",
+          "The TCP handshake is done, but the application receiving data with recv is a separate step.",
         );
       case "accept-queued":
         return t(
-          `handshake가 끝나 연결이 listener fd ${visual.server.listenerFd ?? 3}의 accept queue에 있습니다.`,
+          `handshake가 끝난 연결이 listener fd ${visual.server.listenerFd ?? 3}의 accept queue에서 기다립니다.`,
           `The handshake completed and the connection is waiting in listener fd ${visual.server.listenerFd ?? 3}'s accept queue.`,
         );
       case "accepted":
         return t(
-          `remote PID 91에 accepted fd ${visual.server.acceptedFd ?? 5}가 생겼습니다. payload는 아직 send queue에 없습니다.`,
-          `Remote PID 91 now owns accepted fd ${visual.server.acceptedFd ?? 5}. No payload is in the send queue yet.`,
+          `상대 PID 91이 accept해 fd ${visual.server.acceptedFd ?? 5}가 생겼습니다. 보낼 데이터는 아직 send queue에 없습니다.`,
+          `Server PID 91 accepted the connection as fd ${visual.server.acceptedFd ?? 5}. No data is in the send queue yet.`,
         );
       case "queued":
         return t(
-          "send(3000)은 세 TCP 구간을 local queue에 넣었습니다. 아직 wire 전달은 증명되지 않았습니다.",
-          "send(3000) put three TCP ranges in the local queue. Wire delivery is not proven yet.",
+          "send(3000)이 TCP 구간 셋을 내 쪽 queue에 넣었습니다. network로 전달됐는지는 아직 모릅니다.",
+          "send(3000) put three TCP ranges in the local queue. Nothing shows yet that they reached the other side.",
         );
       case "transmitting":
         return t(
-          `연속 수신 구간까지 누적 ACK ${latestAck ?? visual.transport.sendUnacknowledged}가 돌아왔습니다.`,
-          `Cumulative ACK ${latestAck ?? visual.transport.sendUnacknowledged} covers the contiguous received range.`,
+          `빠짐없이 받은 데까지 누적 ACK ${latestAck ?? visual.transport.sendUnacknowledged}가 돌아왔습니다.`,
+          `Cumulative ACK ${latestAck ?? visual.transport.sendUnacknowledged} came back for everything received without gaps.`,
         );
       case "gap":
         return duplicateAck
           ? t(
-              `두 번째 구간이 비어 세 번째 구간은 순서 밖 buffer에 있습니다. duplicate ACK ${latestAck ?? 2461}가 gap을 가리킵니다.`,
+              `두 번째 구간이 빠져 세 번째 구간은 순서가 맞을 때까지 buffer에 있습니다. 중복 ACK ${latestAck ?? 2461}가 빠진 곳을 가리킵니다.`,
               `The second range is missing, so the third is buffered out of order. Duplicate ACK ${latestAck ?? 2461} points to the gap.`,
             )
           : t(
-              `두 번째 구간이 유실되었습니다. 누적 ACK ${latestAck ?? visual.transport.sendUnacknowledged}는 첫 gap에서 멈춥니다.`,
+              `두 번째 구간을 잃었습니다. 누적 ACK ${latestAck ?? visual.transport.sendUnacknowledged}는 처음 빠진 곳에서 멈춥니다.`,
               `The second range was dropped. Cumulative ACK ${latestAck ?? visual.transport.sendUnacknowledged} stops at the first gap.`,
             );
       case "recovered":
         return t(
-          `RTO가 [${visual.transport.timeoutSequence ?? 2461}, 3921)을 재전송했고 누적 ACK ${latestAck ?? 4001}가 전체 byte stream을 확인했습니다.`,
-          `RTO retransmitted [${visual.transport.timeoutSequence ?? 2461}, 3921), and cumulative ACK ${latestAck ?? 4001} confirmed the full byte stream.`,
+          `RTO가 지나 [${visual.transport.timeoutSequence ?? 2461}, 3921)을 다시 보냈고, 누적 ACK ${latestAck ?? 4001}가 byte stream 전체를 확인했습니다.`,
+          `After the RTO, [${visual.transport.timeoutSequence ?? 2461}, 3921) was retransmitted, and cumulative ACK ${latestAck ?? 4001} confirmed the whole byte stream.`,
         );
       case "received":
         return t(
-          `recv(fd ${visual.server.acceptedFd ?? 5})가 kernel queue에서 ${visual.server.applicationReceivedBytes} B를 application으로 옮겼습니다.`,
+          `recv(fd ${visual.server.acceptedFd ?? 5})가 kernel의 queue에서 ${visual.server.applicationReceivedBytes} B를 application으로 가져왔습니다.`,
           `recv(fd ${visual.server.acceptedFd ?? 5}) moved ${visual.server.applicationReceivedBytes} B from the kernel queue to the application.`,
         );
       case "reset":
         return t(
-          "route와 neighbor는 찾았지만 matching listener가 없어 RST를 받았습니다.",
-          "The route and neighbor resolved, but no matching listener existed, so the socket received RST.",
+          "route와 neighbor는 찾았지만 받아 줄 listener가 없어 RST가 돌아왔습니다.",
+          "The route and neighbor resolved, but nothing was listening on that port, so the client got RST.",
         );
     }
   })();
 
   const topologyDescription = t(
-    `${currentState} Ethernet 관측 범위는 client eth0에서 gateway ${visual.route.nextHop ?? NETWORK_GATEWAY_ADDRESS}까지이며, end-to-end IPv4 목적지는 ${NETWORK_REMOTE_ADDRESS}입니다.`,
-    `${currentState} The observed Ethernet scope runs from client eth0 to gateway ${visual.route.nextHop ?? NETWORK_GATEWAY_ADDRESS}, while the end-to-end IPv4 destination remains ${NETWORK_REMOTE_ADDRESS}.`,
+    `${currentState} 그림의 Ethernet frame은 client eth0에서 gateway ${visual.route.nextHop ?? NETWORK_GATEWAY_ADDRESS}까지만 가고, IPv4 목적지는 끝까지 ${NETWORK_REMOTE_ADDRESS}입니다.`,
+    `${currentState} The Ethernet frame shown runs only from client eth0 to gateway ${visual.route.nextHop ?? NETWORK_GATEWAY_ADDRESS}; the IPv4 destination stays ${NETWORK_REMOTE_ADDRESS} end to end.`,
   );
 
   const segmentState = (segment: NetworkPacketVisualSegment) => {
     switch (segment.status) {
       case "queued":
-        return t("send queue 대기", "Waiting in send queue");
+        return t("send queue에서 대기", "Waiting in send queue");
       case "sent":
-        return t("wire 전송", "Sent on wire");
+        return t("보냄", "Sent");
       case "buffered":
         return t(
-          `순서 밖 buffer · duplicate ACK ${latestAck ?? 2461}`,
-          `Out-of-order buffer · duplicate ACK ${latestAck ?? 2461}`,
+          `순서 맞추려 buffer에 둠 · 중복 ACK ${latestAck ?? 2461}`,
+          `Buffered out of order · duplicate ACK ${latestAck ?? 2461}`,
         );
       case "dropped":
         return t(
-          `첫 전송 유실 · ACK ${latestAck ?? visual.transport.sendUnacknowledged}에서 정지`,
-          `First transmission dropped · ACK stopped at ${latestAck ?? visual.transport.sendUnacknowledged}`,
+          `처음 보낸 것을 잃음 · ACK는 ${latestAck ?? visual.transport.sendUnacknowledged}에서 멈춤`,
+          `First send lost · ACK stuck at ${latestAck ?? visual.transport.sendUnacknowledged}`,
         );
       case "acknowledged":
-        return t("전달 · 누적 ACK 완료", "Delivered · cumulatively acknowledged");
+        return t("전달됨 · 누적 ACK로 확인", "Delivered · covered by cumulative ACK");
       case "recovered":
         return t(
-          "첫 전송 유실 · RTO 재전송 · ACK 완료",
-          "First transmission dropped · RTO retransmission · acknowledged",
+          "처음 보낸 것을 잃음 · RTO 뒤 재전송 · ACK로 확인",
+          "First send lost · retransmitted after RTO · acknowledged",
         );
     }
   };
@@ -178,14 +178,14 @@ export function NetworkPacketTopologyView({ machine, locale }: Props) {
       data-network-phase={visual.phase}
     >
       <figcaption className="network-packet-visual-heading">
-        <span>{t("LIVE PROJECTION · NETWORKMACHINE 1개", "LIVE PROJECTION · ONE NETWORKMACHINE")}</span>
+        <span>{t("실시간 그림 · 모델 하나", "LIVE VIEW · ONE MODEL")}</span>
         <div>
-          <strong>{t("packet 경로와 TCP ACK gap", "Packet path and TCP ACK gap")}</strong>
+          <strong>{t("packet 경로와 빠진 TCP 구간", "Packet path and TCP gaps")}</strong>
           <em data-phase={visual.phase}>{t(...phaseNames[visual.phase])}</em>
         </div>
         <p>{t(
-          "아래 그림은 별도 animation 상태가 아니라 이 실습의 socket, route, frame, ACK 상태를 그대로 투영합니다.",
-          "The view below projects this lab's socket, route, frame, and ACK state without separate animation state.",
+          "아래 그림은 따로 움직이는 animation이 아니라, 이 실습의 socket, route, frame, ACK 상태를 그대로 보여 줍니다.",
+          "The view below is not a separate animation; it draws this lab's socket, route, frame, and ACK state directly.",
         )}</p>
       </figcaption>
 
@@ -193,7 +193,7 @@ export function NetworkPacketTopologyView({ machine, locale }: Props) {
         <section className="network-topology-panel" aria-label={t("packet 경로 패널", "Packet path panel")}>
           <header>
             <span>01 · TOPOLOGY</span>
-            <strong>{t("L2 first hop과 end-to-end L3/L4", "L2 first hop and end-to-end L3/L4")}</strong>
+            <strong>{t("L2는 첫 hop까지, L3/L4는 끝까지", "L2 to the first hop, L3/L4 end to end")}</strong>
           </header>
           <svg
             className="network-packet-topology"
@@ -216,8 +216,8 @@ export function NetworkPacketTopologyView({ machine, locale }: Props) {
 
             <text className="network-topology-edge-label" x="318" y="128" textAnchor="middle">L2 FRAME</text>
             <text className="network-topology-edge-value" x="318" y="164" textAnchor="middle">{visual.route.nextHopMac ?? "MAC —"}</text>
-            <text className="network-topology-edge-label" x="582" y="128" textAnchor="middle">{t("개념적 forwarding", "CONCEPTUAL FORWARDING")}</text>
-            <text className="network-topology-edge-value" x="582" y="164" textAnchor="middle">{t("추가 frame 미모델링", "NO SECOND FRAME MODELED")}</text>
+            <text className="network-topology-edge-label" x="582" y="128" textAnchor="middle">{t("router가 전달(개념)", "ROUTER FORWARDS (CONCEPT)")}</text>
+            <text className="network-topology-edge-value" x="582" y="164" textAnchor="middle">{t("다음 frame은 그리지 않음", "NEXT FRAME NOT SHOWN")}</text>
             <text className="network-topology-edge-label" x="450" y="286" textAnchor="middle">END-TO-END IPv4/TCP · {clientEndpoint} → {serverEndpoint}</text>
 
             <g className={`network-topology-node network-topology-client ${visual.client.fd !== null ? "is-active" : ""}`}>
@@ -277,7 +277,7 @@ export function NetworkPacketTopologyView({ machine, locale }: Props) {
               <p>{visual.route.nextHopMac ?? NETWORK_GATEWAY_MAC}<br />{visual.route.resolution === "cache-hit" ? "NEIGHBOR CACHE" : visual.route.resolution === "arp" ? "ARP RESOLVED" : "ROUTE WAITING"}</p>
             </article>
             <div className={serverActive ? "network-topology-mobile-link is-active" : "network-topology-mobile-link"} aria-hidden="true">
-              <span>↓</span><small>{t("개념적 forwarding · 추가 frame 미모델링", "Conceptual forwarding · no second frame modeled")}</small>
+              <span>↓</span><small>{t("router가 전달(개념) · 다음 frame은 그리지 않음", "Router forwards (concept) · next frame not shown")}</small>
             </div>
             <article className={serverActive ? "is-active" : undefined}>
               <span>REMOTE · PID 91</span>
@@ -289,11 +289,11 @@ export function NetworkPacketTopologyView({ machine, locale }: Props) {
           <dl className="network-topology-facts">
             <div><dt>ETHERNET dst</dt><dd>{visual.frame?.destinationMac ?? visual.route.nextHopMac ?? "—"}</dd></div>
             <div><dt>IPv4 dst</dt><dd>{visual.frame?.destinationIp ?? NETWORK_REMOTE_ADDRESS}</dd></div>
-            <div><dt>{t("remote 경계", "Remote boundary")}</dt><dd>{visual.server.acceptedFd !== null ? `fd ${visual.server.acceptedFd}` : visual.server.acceptQueueDepth > 0 ? "accept queue" : "LISTEN"}</dd></div>
+            <div><dt>{t("상대 쪽 상태", "Server side")}</dt><dd>{visual.server.acceptedFd !== null ? `fd ${visual.server.acceptedFd}` : visual.server.acceptQueueDepth > 0 ? "accept queue" : "LISTEN"}</dd></div>
           </dl>
         </section>
 
-        <section className="network-timeline-panel" aria-label={t("TCP ACK timeline 패널", "TCP ACK timeline panel")}>
+        <section className="network-timeline-panel" aria-label={t("TCP ACK 타임라인 패널", "TCP ACK timeline panel")}>
           <header>
             <span>02 · BYTE STREAM</span>
             <strong>seq {TIMELINE_START} → {TIMELINE_END} · snd_una {visual.transport.sendUnacknowledged}</strong>
@@ -305,7 +305,7 @@ export function NetworkPacketTopologyView({ machine, locale }: Props) {
             aria-labelledby={`${timelineTitleId} ${timelineDescriptionId}`}
             focusable="false"
           >
-            <title id={timelineTitleId}>{t("TCP byte 범위와 누적 ACK", "TCP byte ranges and cumulative ACKs")}</title>
+            <title id={timelineTitleId}>{t("TCP 바이트 범위와 누적 ACK", "TCP byte ranges and cumulative ACKs")}</title>
             <desc id={timelineDescriptionId}>{currentState}</desc>
             <defs>
               <pattern id={recoveredPatternId} width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -318,7 +318,7 @@ export function NetworkPacketTopologyView({ machine, locale }: Props) {
             {visual.segments.length === 0 ? (
               <g className="network-ack-empty">
                 <rect x={TIMELINE_X} y="82" width={TIMELINE_WIDTH} height="60" rx="6" />
-                <text x="450" y="117" textAnchor="middle">{t("send(3000) 뒤 세 sequence 범위가 나타납니다", "Three sequence ranges appear after send(3000)")}</text>
+                <text x="450" y="117" textAnchor="middle">{t("send(3000)을 하면 sequence 범위 세 개가 나타납니다", "Three sequence ranges appear after send(3000)")}</text>
               </g>
             ) : visual.segments.map((segment) => {
               const x = timelineX(segment.sequenceStart);
@@ -353,7 +353,7 @@ export function NetworkPacketTopologyView({ machine, locale }: Props) {
 
           <ol className="network-ack-timeline" aria-label={t("TCP ACK 타임라인", "TCP ACK timeline")}>
             {visual.segments.length === 0 ? (
-              <li className="is-empty"><span>WAITING</span><strong>[1001, 4001) · 3000 B</strong><p>{t("아직 segment 없음 · send queue도 비어 있음", "No segments yet · send queue is empty")}</p></li>
+              <li className="is-empty"><span>WAITING</span><strong>[1001, 4001) · 3000 B</strong><p>{t("아직 보낸 segment 없음 · send queue도 비어 있음", "No segments yet · send queue is empty")}</p></li>
             ) : visual.segments.map((segment) => (
               <li key={segment.index} className={`is-${segment.status}`} data-segment-index={segment.index + 1} data-segment-state={segment.status}>
                 <span>SEGMENT {segment.index + 1}</span>

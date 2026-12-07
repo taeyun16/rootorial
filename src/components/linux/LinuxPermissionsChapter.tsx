@@ -115,7 +115,7 @@ export function LinuxPermissionsChapter({ learnerCount = 0 }: { learnerCount?: n
                 <li>{t("접근 요청의 주체가 프로세스이며 effective UID·GID와 supplementary group을 사용함을 설명할 수 있다.", "Explain that a process is the subject of an access request and uses its effective UID and GID plus supplementary groups.")}</li>
                 <li>{t("owner → group → other 순서로 정확히 한 권한 클래스만 선택하고 결과를 예측할 수 있다.", "Select exactly one permission class in owner → group → other order and predict the result.")}</li>
                 <li>{t("rwx를 8진수 mode로 변환하고 같은 비트가 일반 파일과 디렉터리에서 다른 동작을 허용함을 구분할 수 있다.", "Convert rwx to an octal mode and distinguish what the same bits authorize on files and directories.")}</li>
-                <li>{t("모든 상위 디렉터리의 search 권한과 삭제의 부모 w+x 경계를 따라 첫 Permission denied 원인을 진단할 수 있다.", "Trace search permission on every ancestor and the parent's w+x deletion boundary to diagnose the first Permission denied cause.")}</li>
+                <li>{t("모든 상위 디렉터리의 search 권한과 삭제의 부모 w+x 경계를 따라 첫 Permission denied 원인을 진단할 수 있다.", "Find the first cause of Permission denied by checking search permission on every ancestor directory and, for deletion, w+x on the parent.")}</li>
                 <li>{t("필요한 접근은 복구하면서 다른 사용자와 쓰기 권한을 넓히지 않는 최소 권한 정책을 조립하고 검증할 수 있다.", "Assemble and verify a least-privilege policy that restores required access without widening writes or access for other users.")}</li>
               </ul>
             </div>
@@ -171,7 +171,7 @@ export function LinuxPermissionsChapter({ learnerCount = 0 }: { learnerCount?: n
             </p>
             <ol className="permission-class-ladder">
               <li><span>01</span><strong>euid === owner?</strong><p>{t("예: Mina(1001)는 owner 클래스만 검사", "Example: Mina (1001) checks only owner")}</p></li>
-              <li><span>02</span><strong>file group ∈ process groups?</strong><p>{t("예: Joon은 supplementary reviewers(2000)로 group 선택", "Example: Joon selects group via supplementary reviewers (2000)")}</p></li>
+              <li><span>02</span><strong>file group ∈ process groups?</strong><p>{t("예: Joon은 보조 그룹 reviewers(2000)로 group 권한을 받음", "Example: Joon matches the group through his supplementary group reviewers (2000)")}</p></li>
               <li><span>03</span><strong>otherwise</strong><p>{t("일치가 없는 Guest는 other 선택", "Guest, with no match, selects other")}</p></li>
             </ol>
             <details className="permission-prediction-answer">
@@ -192,7 +192,7 @@ export function LinuxPermissionsChapter({ learnerCount = 0 }: { learnerCount?: n
               <article><strong>r-x</strong><span>5</span><p>4 + 1</p></article>
               <article><strong>rwx</strong><span>7</span><p>4 + 2 + 1</p></article>
             </div>
-            <pre className="permission-mode-example" aria-label={t("0640 mode를 owner group other로 분해", "Break mode 0640 into owner group and other")}>{`          owner   group   other
+            <pre className="permission-mode-example" aria-label={t("mode 0640을 owner, group, other로 나눈 모습", "Mode 0640 split into owner, group, and other")}>{`          owner   group   other
 symbolic   rw-     r--     ---
 octal       6       4       0`}</pre>
           </section>
@@ -241,7 +241,7 @@ octal       6       4       0`}</pre>
           <section className="article-section linux-real-bridge" id="real-linux">
             <div className="margin-label">07 — REAL LINUX BOUNDARY</div>
             <h2>{t("이 모델은 기본 rwx 판단을 정확히 좁혀 연습합니다", "This model deliberately narrows practice to basic rwx evaluation")}</h2>
-            <p>{t("필수 활동은 네트워크나 가상 머신 없이 결정론적으로 owner·group·other, 파일·디렉터리 mode와 경로 search를 계산합니다. 실제 Linux에서는 id로 프로세스에 전달될 identity와 group을, stat으로 객체의 owner·group·mode를 관찰한 뒤 같은 질문을 시작할 수 있습니다. 이 교육 모델은 filesystem UID·GID가 effective UID·GID와 같다고 두며, 별도의 fsuid·fsgid 변경은 모델링하지 않습니다.", "The required activities deterministically compute owner, group, other, file and directory modes, and path search without a network or virtual machine. On real Linux, id can show identity and groups supplied to a process while stat shows an object's owner, group, and mode; with those two you can ask the same questions this chapter asks. This teaching model treats the filesystem UID and GID as equal to the effective UID and GID and does not model separate fsuid or fsgid changes.")}</p>
+            <p>{t("필수 활동은 network나 가상 머신 없이 브라우저에서 owner·group·other, 파일과 directory의 mode, 경로 탐색을 계산합니다. 실제 Linux에서는 id로 프로세스가 받을 사용자와 group을, stat으로 파일의 owner·group·mode를 확인한 뒤 같은 질문을 던질 수 있습니다. 이 학습용 모델은 filesystem UID·GID가 effective UID·GID와 같다고 보고, fsuid·fsgid를 따로 바꾸는 경우는 다루지 않습니다.", "The required activities compute owner, group, and other, file and directory modes, and path search in the browser, with no network or virtual machine. On real Linux, id can show identity and groups supplied to a process while stat shows an object's owner, group, and mode; with those two you can ask the same questions this chapter asks. This teaching model treats the filesystem UID and GID as equal to the effective UID and GID and does not model separate fsuid or fsgid changes.")}</p>
             <div className="permission-observation-commands">
               <article><code>id</code><p>{t("현재 프로세스가 사용할 UID·GID와 group 집합", "UID, GID, and group set available to the current process")}</p></article>
               <article><code>stat -c &apos;%U %G %A %a&apos; PATH</code><p>{t("객체의 owner, group, symbolic, octal mode", "The object's owner, group, symbolic mode, and octal mode")}</p></article>
@@ -286,7 +286,7 @@ octal       6       4       0`}</pre>
 
           <section className="chapter-finish">
             <p className="eyebrow">CHECKPOINT</p>
-            <h2>{t("이제 Permission denied를 첫 경계부터 설명할 수 있습니다", "You can now explain Permission denied from its first failed boundary")}</h2>
+            <h2>{t("이제 Permission denied를 첫 경계부터 설명할 수 있습니다", "You can now explain Permission denied from its first cause")}</h2>
             <p>{t("경로 거부를 직접 관찰하고 symbolic·octal chmod로 release 정책을 조립하고, 네 사례를 overgrant 없이 수리하며 다섯 개념을 연결하면 이 챕터의 목표에 도달했습니다.", "You have reached the goal after observing a path denial, assembling the release policy with symbolic and octal chmod, repairing four incidents without overgrants, and connecting all five concepts.")}</p>
             <div className="permission-completion-checklist" role="status" aria-live="polite">
               <span className={accessLabComplete ? "is-complete" : undefined}>{accessLabComplete ? "✓" : "○"} {t("권한 정책 실습", "Permission policy lab")}</span>

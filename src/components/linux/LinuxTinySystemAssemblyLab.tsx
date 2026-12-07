@@ -30,17 +30,17 @@ const predictionOptions: ReadonlyArray<{
   { id: "init-missing", ko: "rootfs에 PID 1 경로가 없음", en: "The PID 1 path is absent from the rootfs" },
   { id: "init-not-executable", ko: "/init 실행 bit가 없음", en: "/init has no execute bit" },
   { id: "init-interpreter-missing", ko: "/init interpreter가 없음", en: "The /init interpreter is missing" },
-  { id: "pid1-exited", ko: "PID 1이 supervision 전에 종료", en: "PID 1 exits before supervision" },
+  { id: "pid1-exited", ko: "PID 1이 자식을 돌보기 전에 종료", en: "PID 1 exits before it can supervise children" },
   { id: "network-interface-missing", ko: "eth0 device가 없음", en: "The eth0 device is missing" },
   { id: "network-link-down", ko: "eth0 link가 down", en: "The eth0 link is down" },
   { id: "network-address-missing", ko: "service address가 없음", en: "The service address is missing" },
   { id: "synack-no-return-route", ko: "SYN-ACK return route가 없음", en: "The SYN-ACK has no return route" },
   { id: "service-exec-denied", ko: "reportd exec 권한 거부", en: "Executing reportd is denied" },
-  { id: "listener-not-found", ko: "원격 target과 맞는 listener가 없음", en: "No listener matches the remote target" },
-  { id: "report-path-search-denied", ko: "/srv path search 권한 거부", en: "Path search under /srv is denied" },
-  { id: "report-read-denied", ko: "report file group read 거부", en: "Group read of the report file is denied" },
-  { id: "accepted-fd-missing", ko: "accepted connection fd가 없음", en: "The accepted connection fd is missing" },
-  { id: "served", ko: "remote recv까지 18 byte 전달", en: "All 18 bytes reach remote recv" },
+  { id: "listener-not-found", ko: "원격 요청을 받을 listener가 없음", en: "No listener matches the remote target" },
+  { id: "report-path-search-denied", ko: "/srv 경로 탐색 권한 거부", en: "Path search under /srv is denied" },
+  { id: "report-read-denied", ko: "report 파일의 group 읽기 거부", en: "Group read of the report file is denied" },
+  { id: "accepted-fd-missing", ko: "accept한 연결의 fd가 없음", en: "The accepted connection fd is missing" },
+  { id: "served", ko: "상대의 recv까지 18바이트 전달", en: "All 18 bytes reach remote recv" },
 ] as const;
 
 const presetCopy: ReadonlyArray<{
@@ -52,7 +52,7 @@ const presetCopy: ReadonlyArray<{
   { id: "layered-recovery", ko: "필수 · 3단계 복구", en: "Required · three-layer recovery", required: true },
   { id: "missing-kernel", ko: "연습 · kernel 없음", en: "Practice · missing kernel" },
   { id: "missing-initramfs", ko: "연습 · initramfs 없음", en: "Practice · missing initramfs" },
-  { id: "healthy", ko: "관찰 · healthy", en: "Observe · healthy" },
+  { id: "healthy", ko: "관찰 · 정상", en: "Observe · healthy" },
 ] as const;
 
 function actualBoundaryCopy(
@@ -80,7 +80,7 @@ function stageReceipt(
   if (stage === "pid1") {
     return {
       title: "rootfs → PID 1",
-      claim: isKo ? "PID 1이 살아 있으며 mount와 child supervision을 소유합니다." : "PID 1 remains alive and owns mounts and child supervision.",
+      claim: isKo ? "PID 1이 살아 있고, mount와 자식 프로세스 관리를 맡고 있습니다." : "PID 1 is alive and in charge of mounts and child processes.",
       probe: "ps · cat /proc/1/status · mount",
       value: `pid=${runtime.pid1.pid ?? "—"} · ${runtime.pid1.path} · supervising=${String(runtime.pid1.supervising)}`,
     };
@@ -88,7 +88,7 @@ function stageReceipt(
   if (stage === "listener") {
     return {
       title: "network → listener",
-      claim: isKo ? "eth0의 service address와 원격 주소에 맞는 listener가 있습니다. return route는 별도 값으로 아직 없을 수 있습니다." : "The eth0 service address and a listener match the remote address. The separate return-route value may still be absent.",
+      claim: isKo ? "eth0에 service address가 있고, 원격에서 오는 요청을 받을 listener가 있습니다. 응답이 돌아갈 route는 따로 보는 값이라 아직 없을 수 있습니다." : "eth0 has the service address, and a listener accepts requests from the remote address. The return route is checked separately and may still be missing.",
       probe: "ip address · ip route get · ss -lntp",
       value: `${runtime.network.address ?? "no-address"} · via ${runtime.network.defaultGateway ?? "no-route"} · fd=${runtime.descriptors.listenerFd ?? "—"}`,
     };
@@ -96,14 +96,14 @@ function stageReceipt(
   if (stage === "report") {
     return {
       title: "credentials → report fd",
-      claim: isKo ? "non-root reportd가 group read만 사용해 report byte를 읽었습니다." : "Non-root reportd read the report bytes through group read only.",
+      claim: isKo ? "root가 아닌 reportd가 group 읽기 권한만으로 report 바이트를 읽었습니다." : "Non-root reportd read the report bytes using group read only.",
       probe: "id · namei -l · open/read trace",
       value: `uid=${runtime.service.uid} gid=${runtime.service.gid} · mode=${runtime.report.mode} · fd=${runtime.descriptors.reportFd ?? "—"}`,
     };
   }
   return {
     title: "accepted fd → remote recv",
-    claim: isKo ? "listener와 accepted fd를 구분하고, accepted fd의 byte가 remote recv와 보존됩니다." : "The listener and accepted fd stay distinct, and bytes on the accepted fd are conserved at remote recv.",
+    claim: isKo ? "listener와 accept한 fd를 구분하고, accept한 fd로 보낸 바이트가 상대의 recv에 빠짐없이 도착합니다." : "The listener and accepted fd stay separate, and every byte sent on the accepted fd arrives at the remote recv.",
     probe: "accept/send trace · peer recv",
     value: `listen=${runtime.descriptors.listenerFd ?? "—"} · accepted=${runtime.descriptors.acceptedFd ?? "—"} · send=${runtime.descriptors.sendFd ?? "—"} · ${runtime.delivery.sentBytes}/${runtime.delivery.receivedBytes} B`,
   };
@@ -145,8 +145,8 @@ export function LinuxTinySystemAssemblyLab({
     setFeedback({
       correct: preset === "layered-recovery",
       text: preset === "layered-recovery"
-        ? t("필수 예시를 복원했습니다. 먼저 상태를 바꾸지 말고 최초 실패를 예측·실행하세요.", "Required example restored. Predict and run the first failure before changing state.")
-        : t("연습 preset은 경계 관찰용이며 완료 증거에는 포함되지 않습니다. 필수 preset으로 돌아오면 새 이력으로 시작합니다.", "Practice presets expose one boundary and do not count toward completion. Returning to the required preset starts a new journal."),
+        ? t("필수 예시로 되돌렸습니다. 상태를 바꾸기 전에 처음 멈출 곳을 예측하고 실행하세요.", "Back to the required example. Before changing anything, predict the first failure and run.")
+        : t("연습 예시는 한 단계를 살펴보는 용도이고 완료에는 세지 않습니다. 필수 예시로 돌아오면 기록을 새로 시작합니다.", "Practice examples show one stage each and do not count toward completion. Returning to the required example starts a fresh journal."),
     });
     setEngineError("");
     onCompletionChange(false);
@@ -165,9 +165,9 @@ export function LinuxTinySystemAssemblyLab({
       acceptMachine(transition.machine);
       setEngineError("");
       const repairCopy = {
-        initMode: t("/init mode를 바꿨습니다. 같은 artifact에서 다음 최초 실패를 다시 예측하세요.", "Changed the /init mode. Predict the next earliest failure in the same artifact."),
-        defaultGateway: t("return route를 바꿨습니다. listener 이후 request가 어느 경계까지 가는지 다시 예측하세요.", "Changed the return route. Predict how far a request proceeds after the listener."),
-        reportMode: t("report mode를 바꿨습니다. root 권한을 넓히지 않은 최종 경로를 예측하세요.", "Changed the report mode. Predict the final path without widening root authority."),
+        initMode: t("/init의 mode를 바꿨습니다. 같은 이미지에서 이제 처음 멈출 곳을 다시 예측하세요.", "Changed the /init mode. Predict where the same image now stops first."),
+        defaultGateway: t("응답 route를 바꿨습니다. listener 다음에 요청이 어디까지 가는지 다시 예측하세요.", "Changed the return route. Predict how far a request now gets past the listener."),
+        reportMode: t("report의 mode를 바꿨습니다. root 권한을 넓히지 않고 끝까지 가는지 예측하세요.", "Changed the report mode. Predict whether the request now goes all the way without extra root access."),
       } as const;
       setFeedback({ correct: true, text: repairCopy[field] });
     } catch {
@@ -179,14 +179,14 @@ export function LinuxTinySystemAssemblyLab({
     if (!prediction) {
       setFeedback({
         correct: false,
-        text: t("상태 전이 전에 최초로 멈출 경계를 예측하세요.", "Predict the earliest stopping boundary before running the transition."),
+        text: t("실행하기 전에 처음 멈출 곳을 예측하세요.", "Predict where it will stop first before you run it."),
       });
       return;
     }
     try {
       const transition = runTinyLinux(machine, prediction);
       if (!transition.ok) {
-        setFeedback({ correct: false, text: t("예측 값을 확인하지 못했습니다. preset을 다시 시작하세요.", "The prediction could not be graded. Restart the preset.") });
+        setFeedback({ correct: false, text: t("예측을 채점하지 못했습니다. 예시를 다시 시작하세요.", "The prediction could not be graded. Restart the example.") });
         return;
       }
       const attempt = transition.machine.attempts.at(-1);
@@ -198,9 +198,9 @@ export function LinuxTinySystemAssemblyLab({
         correct: attempt.predictionCorrect,
         text: attempt.predictionCorrect
           ? attempt.stopCode === "served"
-            ? t("예측이 맞았습니다. 이제 다섯 probe를 직접 열어 경계별 증거를 수집하세요.", "Prediction correct. Now open all five probes and collect boundary-specific evidence.")
-            : t(`예측이 맞았습니다: ${actualBoundaryCopy(attempt.stopCode, true)}. 이미 통과한 규칙은 유지하고 이 경계의 한 값만 수리하세요.`, `Prediction correct: ${actualBoundaryCopy(attempt.stopCode, false)}. Preserve passed rules and repair one value at this boundary.`)
-          : t(`예측은 ${actualBoundaryCopy(prediction, true)}였지만 실제 최초 중단은 ${actualBoundaryCopy(attempt.stopCode, true)}입니다. 상태는 바뀌지 않았으므로 같은 경계를 다시 예측할 수 있습니다.`, `You predicted ${actualBoundaryCopy(prediction, false)}, but the first actual stop is ${actualBoundaryCopy(attempt.stopCode, false)}. State is unchanged, so you can predict the same boundary again.`),
+            ? t("예측이 맞았습니다. 이제 다섯 probe를 직접 열어 단계마다 확인한 것을 기록하세요.", "Prediction correct. Now open all five probes and record what each one shows.")
+            : t(`예측이 맞았습니다: ${actualBoundaryCopy(attempt.stopCode, true)}. 이미 맞는 설정은 그대로 두고, 이 단계의 값 하나만 고치세요.`, `Prediction correct: ${actualBoundaryCopy(attempt.stopCode, false)}. Leave what already works alone and fix one value at this stage.`)
+          : t(`예측은 ${actualBoundaryCopy(prediction, true)}였지만 실제 최초 중단은 ${actualBoundaryCopy(attempt.stopCode, true)}입니다. 상태는 바뀌지 않았으니 다시 예측할 수 있습니다.`, `You predicted ${actualBoundaryCopy(prediction, false)}, but the first actual stop is ${actualBoundaryCopy(attempt.stopCode, false)}. Nothing changed, so you can predict again.`),
       });
     } catch {
       failEngine();
@@ -212,10 +212,10 @@ export function LinuxTinySystemAssemblyLab({
       const transition = inspectTinyLinuxStage(machine, stage);
       if (!transition.ok) {
         const text = transition.error === "stage-not-reached"
-          ? t("최근 실행이 아직 이 경계에 도달하지 않았습니다. 앞선 규칙부터 수리하세요.", "The latest run has not reached this boundary. Repair the earlier rule first.")
+          ? t("마지막 실행이 아직 이 단계까지 오지 않았습니다. 앞 단계부터 고치세요.", "The latest run has not reached this stage. Fix the earlier one first.")
           : transition.error === "stage-already-inspected"
-            ? t("이 probe의 증거는 이미 이 실행 이력에 기록됐습니다.", "This probe is already recorded in the current run journal.")
-            : t("먼저 예시를 실행해 runtime state를 만드세요.", "Run the example first to create runtime state.");
+            ? t("이 probe는 이번 실행 기록에 이미 들어 있습니다.", "This probe is already recorded for this run.")
+            : t("먼저 예시를 실행해 상태를 만드세요.", "Run the example first to create runtime state.");
         setFeedback({ correct: false, text });
         return;
       }
@@ -223,7 +223,7 @@ export function LinuxTinySystemAssemblyLab({
       setEngineError("");
       setFeedback({
         correct: true,
-        text: t("이 probe가 증명하는 경계만 증거 journal에 기록했습니다.", "Recorded only the boundary established by this probe in the evidence journal."),
+        text: t("이 probe로 확인한 단계만 기록에 남겼습니다.", "Recorded only the stage this probe confirms."),
       });
     } catch {
       failEngine();
@@ -232,8 +232,8 @@ export function LinuxTinySystemAssemblyLab({
 
   function failEngine() {
     setEngineError(t(
-      "시스템 조립 모델을 실행하지 못했습니다. 외부 runtime 없이 같은 필수 예시를 다시 시작할 수 있습니다.",
-      "The system assembly model could not run. Restart the same required example without an external runtime.",
+      "시스템 조립 모델을 실행하지 못했습니다. 같은 필수 예시로 다시 시작할 수 있습니다.",
+      "The system assembly model could not run. You can restart the same required example.",
     ));
     onCompletionChange(false);
   }
@@ -265,9 +265,9 @@ export function LinuxTinySystemAssemblyLab({
   return (
     <InteractiveLab
       kicker={t("필수 실습 · ASSEMBLE → PREDICT → PROBE", "REQUIRED LAB · ASSEMBLE → PREDICT → PROBE")}
-      title={t("같은 artifact에서 최초 실패만 세 번 수리하세요", "Repair only the earliest failure three times in the same artifact")}
+      title={t("같은 이미지에서 처음 멈추는 곳만 세 번 고치세요", "Fix only the first failure, three times, in the same image")}
       description={t(
-        "필수 예시는 /init execute bit → SYN-ACK return route → report group-read 순서로 막힙니다. 실행 전 예측, 한 값의 최소 수리, 최종 다섯 probe가 모두 journal에서 재현돼야 완료됩니다.",
+        "필수 예시는 /init의 실행 bit → SYN-ACK의 응답 route → report의 group 읽기 순서로 막힙니다. 실행할 때마다 먼저 예측하고, 한 번에 값 하나만 고치고, 마지막에 probe 다섯 개를 기록해야 마칠 수 있습니다. 모든 단계는 기록에서 다시 볼 수 있습니다.",
         "The required example stops at the /init execute bit, then the SYN-ACK return route, then report group read. To complete it, predict before each run, repair one value at a time, and record five final probes. Every step can be replayed from the journal.",
       )}
       actions={<button ref={firstControlRef} type="button" className="button button-secondary" onClick={resetRequired}>{t("필수 실습 초기화", "Reset required lab")}</button>}
@@ -278,11 +278,11 @@ export function LinuxTinySystemAssemblyLab({
         <div className="tiny-system-runtime-fallback" role="alert">
           <strong>{t("runtime fallback", "Runtime fallback")}</strong>
           <p>{engineError}</p>
-          <button type="button" className="button button-secondary" onClick={resetRequired}>{t("결정론적 예시 다시 시작", "Restart deterministic example")}</button>
+          <button type="button" className="button button-secondary" onClick={resetRequired}>{t("예시 다시 시작", "Restart example")}</button>
         </div>
       ) : null}
 
-      <div className="tiny-system-preset-row" role="group" aria-label={t("작은 Linux 예시 preset", "Tiny Linux example presets") }>
+      <div className="tiny-system-preset-row" role="group" aria-label={t("작은 Linux 예시 고르기", "Tiny Linux examples") }>
         {presetCopy.map((preset) => (
           <button
             type="button"
@@ -347,8 +347,8 @@ export function LinuxTinySystemAssemblyLab({
       </fieldset>
 
       <div className={`tiny-system-live-feedback${feedback ? feedback.correct ? " is-correct" : " is-incorrect" : ""}`} role="status" aria-live="polite">
-        <strong>{feedback ? feedback.correct ? t("상태 전이 확인", "State transition verified") : t("예측을 다시 좁히세요", "Narrow the prediction") : t("현재 mission", "Current mission")}</strong>
-        <p>{feedback?.text ?? t("상태를 바꾸기 전에 0644인 /init이 어디에서 멈출지 예측하세요.", "Before changing state, predict where /init with mode 0644 will stop.")}</p>
+        <strong>{feedback ? feedback.correct ? t("상태 변화 확인", "State change verified") : t("예측을 다시 좁히세요", "Narrow the prediction") : t("지금 할 일", "Current task")}</strong>
+        <p>{feedback?.text ?? t("상태를 바꾸기 전에 0644인 /init이 어디에서 멈출지 예측하세요.", "Before changing anything, predict where the system stops with /init at mode 0644.")}</p>
       </div>
 
       {latestAttempt ? (
@@ -366,7 +366,7 @@ export function LinuxTinySystemAssemblyLab({
       <div className="tiny-system-inspection-workspace">
         <header>
           <span>{t("최종 실행 증거", "Final-run evidence")}</span>
-          <p>{t("tab을 여는 것과 probe 증거를 기록하는 것은 별도 동작입니다. 도달하지 못한 stage는 확인되지 않습니다.", "Opening a tab and recording probe evidence are separate actions. An unreached stage cannot be credited.")}</p>
+          <p>{t("탭을 여는 것과 probe 결과를 기록하는 것은 따로입니다. 실행이 닿지 않은 단계는 확인한 것으로 치지 않습니다.", "Opening a tab and recording a probe are separate actions. A stage the run never reached does not count.")}</p>
         </header>
         <StepExplorer
           stages={stages}
@@ -391,16 +391,16 @@ export function LinuxTinySystemAssemblyLab({
               </button>
             </>
           ) : <p>{latestAttempt
-            ? t(`최근 실행은 ${activeStage} 경계에 도달하지 않았습니다. 긍정적인 readiness 증거를 만들지 않고 앞선 최초 실패를 수리하세요.`, `The latest run did not reach the ${activeStage} boundary. Repair the earlier first failure without creating affirmative readiness evidence.`)
-            : t("먼저 예시를 실행하면 각 stage의 실제 state가 나타납니다.", "Run the example first to expose actual state at each stage.")}</p>}
+            ? t(`마지막 실행은 ${activeStage} 단계까지 오지 않았습니다. 여기서 준비됐다고 기록하지 말고, 앞에서 처음 멈춘 곳을 고치세요.`, `The latest run did not reach the ${activeStage} stage. Do not record it as ready; fix the earlier failure first.`)
+            : t("예시를 먼저 실행하면 단계마다 실제 상태가 나타납니다.", "Run the example first to see the actual state at each stage.")}</p>}
         </section>
       </div>
 
       <div className="tiny-system-assembly-evidence" role="status" aria-live="polite">
         {evidenceRows.map(({ stage, complete }) => <span className={complete ? "is-complete" : undefined} key={stage}>{complete ? "✓" : "○"} {stage}</span>)}
       </div>
-      {mastered ? <p className="tiny-system-lab-mastered" role="status">{t("필수 조립 완료 — 세 최초 실패를 순서대로 수리하고 다섯 readiness 경계를 독립 probe로 증명했습니다.", "Required assembly complete — you repaired three first failures in order and established five readiness boundaries with independent probes.")}</p> : null}
-      <noscript><p>{t("JavaScript가 없어도 위 규칙 설명은 읽을 수 있습니다. 상호작용을 켜면 로컬 결정론적 모델로 완료 증거를 만들 수 있습니다.", "The rule explanation remains readable without JavaScript. Enable interaction to build completion evidence in the local deterministic model.")}</p></noscript>
+      {mastered ? <p className="tiny-system-lab-mastered" role="status">{t("필수 조립 완료 — 처음 멈추는 곳 세 군데를 차례로 고치고, 다섯 단계가 준비됐음을 각각의 probe로 확인했습니다.", "Required assembly complete — you fixed three failures in order and confirmed all five stages with their own probes.")}</p> : null}
+      <noscript><p>{t("JavaScript가 없어도 위 설명은 읽을 수 있습니다. JavaScript를 켜면 브라우저 안의 모델로 실습을 마칠 수 있습니다.", "The explanation above stays readable without JavaScript. Turn it on to complete the lab with the in-browser model.")}</p></noscript>
     </InteractiveLab>
   );
 }

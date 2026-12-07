@@ -43,7 +43,7 @@ const eventCopy: Record<BootEventCode, { ko: string; en: string }> = {
   },
   "shell-ready": {
     ko: "직렬 셸 준비 완료 — 이 모델의 정상 프롬프트가 네 인계 경계를 모두 통과했음을 보여 줍니다.",
-    en: "Serial shell ready — this model's expected prompt shows that all four handoff boundaries passed.",
+    en: "Serial shell ready — the prompt this model expects shows that all four handoffs succeeded.",
   },
   "shell-not-started": {
     ko: "init은 실행 중이지만 직렬 셸 서비스를 시작하지 않아 프롬프트가 없습니다.",
@@ -196,8 +196,8 @@ export function LinuxBootSequenceLab({
           ? t("부팅 실습 조작 준비 완료", "Boot lab controls ready")
           : t("부팅 실습 준비 중", "Preparing boot lab controls")}
       </span>
-      <div className="boot-preset-bar" aria-label={t("고장 프리셋", "Failure presets")}>
-        <span>{t("고장 프리셋", "FAILURE PRESETS")}</span>
+      <div className="boot-preset-bar" aria-label={t("고장 예시", "Failure examples")}>
+        <span>{t("고장 예시", "FAILURE EXAMPLES")}</span>
         <button type="button" onClick={() => applyPreset("missing-kernel")}>
           {t("커널 없음", "Missing kernel")}
         </button>
@@ -325,9 +325,9 @@ export function LinuxBootSequenceLab({
         })}
       </ol>
 
-      <div className="boot-observation-checks" aria-label={t("실습 증거", "Lab evidence")}>
+      <div className="boot-observation-checks" aria-label={t("실습 진행", "Lab progress")}>
         <span className={observedFailure ? "is-complete" : undefined}>
-          {observedFailure ? "✓" : "○"} {t("실패 경계 관찰", "Observed a failed boundary")}
+          {observedFailure ? "✓" : "○"} {t("실패한 단계 관찰", "Observed a failed stage")}
         </span>
         <span className={repairedAfterFailure ? "is-complete" : undefined}>
           {repairedAfterFailure ? "✓" : "○"} {t("원인 설정 변경", "Changed the causal setting")}

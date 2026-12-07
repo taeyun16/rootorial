@@ -127,8 +127,8 @@ export function LinuxPermissionPolicyLab({
     setExpression("");
     setEvidence(emptyEvidence());
     setFeedback(t(
-      "프리셋을 불러왔습니다. actor와 요청을 고르고 현재 결과를 예측하세요.",
-      "Preset loaded. Choose an actor and request, then predict the current result.",
+      "예시를 불러왔습니다. 누가 어떤 요청을 할지 고르고, 지금 결과를 예측하세요.",
+      "Example loaded. Choose who makes which request, then predict the result.",
     ));
     setTone("idle");
     setInputError("");
@@ -179,8 +179,8 @@ export function LinuxPermissionPolicyLab({
       setEngineError("");
     } catch {
       setEngineError(t(
-        "권한 모델을 실행하지 못했습니다. 실습을 초기화해 네트워크 없이 다시 시작하세요.",
-        "The permission model could not run. Reset the lab to restart without a network runtime.",
+        "권한 모델을 실행하지 못했습니다. 실습을 초기화해 다시 시작하세요.",
+        "The permission model could not run. Reset the lab to start again.",
       ));
       onCompletionChange?.(false);
     }
@@ -227,8 +227,8 @@ export function LinuxPermissionPolicyLab({
         && !chmodEvidence.octalChmodApplied
       ) {
         setFeedback(t(
-          `${target === "directory" ? "디렉터리" : "파일"} mode는 ${previousMode} → ${nextWorkspace[target].mode}로 바뀌었지만 완료 증거는 아닙니다. symbolic은 상위 x 거부를 read 허용으로 바꾸고, octal은 file을 0640으로 최소화해야 합니다.`,
-          `${target === "directory" ? "Directory" : "File"} mode changed from ${previousMode} to ${nextWorkspace[target].mode}, but it is not completion evidence. Symbolic chmod must turn the ancestor-x denial into an allowed read; octal chmod must minimize the file to 0640.`,
+          `${target === "directory" ? "디렉터리" : "파일"} mode는 ${previousMode} → ${nextWorkspace[target].mode}로 바뀌었지만, 이것만으로 완료되지는 않습니다. symbolic chmod로는 상위 directory의 x 거부를 풀어 read가 되게 하고, octal chmod로는 파일을 0640까지 줄여야 합니다.`,
+          `${target === "directory" ? "Directory" : "File"} mode changed from ${previousMode} to ${nextWorkspace[target].mode}, but that alone does not complete the lab. Use symbolic chmod to fix the missing x on the parent directory so the read succeeds, and octal chmod to narrow the file to 0640.`,
         ));
         setTone("incorrect");
       } else {
@@ -302,7 +302,7 @@ export function LinuxPermissionPolicyLab({
       <span className="sr-only" data-interactive-ready={interactiveReady ? "true" : "false"} />
       {engineError ? <div className="permission-engine-error" role="alert">{engineError}</div> : null}
 
-      <div className="permission-preset-bar" role="group" aria-label={t("깨진 권한 프리셋", "Broken permission presets")}>
+      <div className="permission-preset-bar" role="group" aria-label={t("권한이 잘못된 예시", "Broken permission examples")}>
         <span>{t("깨진 상태", "BROKEN STATE")}</span>
         {([
           ["missing-traversal", t("경로 x 누락", "Missing path x")],
@@ -355,7 +355,7 @@ export function LinuxPermissionPolicyLab({
         <button type="button" className="button button-primary permission-audit-button" onClick={auditPolicy}>{t("최소 권한 정책 감사", "Audit least-privilege policy")}</button>
       </fieldset>
 
-      <div className="permission-evidence" role="group" aria-label={t("필수 실습 완료 증거", "Required lab completion evidence")}>
+      <div className="permission-evidence" role="group" aria-label={t("필수 실습 진행", "Required lab progress")}>
         <span className={evidence.pathDenialObserved ? "is-complete" : undefined}>{evidence.pathDenialObserved ? "✓" : "○"} {t("상위 x 실패 관찰", "Observe ancestor x denial")}</span>
         <span className={evidence.symbolicChmodApplied ? "is-complete" : undefined}>{evidence.symbolicChmodApplied ? "✓" : "○"} {t("symbolic chmod 적용", "Apply symbolic chmod")}</span>
         <span className={evidence.octalChmodApplied ? "is-complete" : undefined}>{evidence.octalChmodApplied ? "✓" : "○"} {t("octal chmod 적용", "Apply octal chmod")}</span>
@@ -363,7 +363,7 @@ export function LinuxPermissionPolicyLab({
       </div>
 
       <div className={`permission-live-feedback is-${tone}`} role="status" aria-live="polite" aria-atomic="true">
-        <strong>{complete ? t("필수 실습 완료", "Required lab complete") : tone === "incorrect" ? t("첫 실패와 과도 권한을 다시 확인하세요", "Recheck the first failure and overgrants") : t("판단 근거", "Decision evidence")}</strong>
+        <strong>{complete ? t("필수 실습 완료", "Required lab complete") : tone === "incorrect" ? t("첫 실패와 과도 권한을 다시 확인하세요", "Recheck the first failure and overgrants") : t("판단 근거", "Reasoning")}</strong>
         <p>{feedback}</p>
       </div>
     </InteractiveLab>

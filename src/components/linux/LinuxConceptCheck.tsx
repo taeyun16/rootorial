@@ -125,10 +125,10 @@ export function LinuxConceptCheck({
         { value: "command-never-ran", label: t("명령 자체가 실행되지 않음", "The command itself never ran") },
       ],
       correctAnswer: "operation-denied-at-path",
-      answerLabel: t("정답: 현재 자격·경로·연산의 거부", "Answer: denial at the credential, path, and operation boundary"),
+      answerLabel: t("정답: 현재 자격·경로·연산의 거부", "Answer: denied for these credentials, this path, and this operation"),
       correctFeedback: t(
         "맞았습니다. 오류는 실패 경계를 좁혀 주지만 파일 손상이나 명령 미실행까지 증명하지는 않습니다.",
-        "Right. The error narrows the failed boundary but does not prove corruption or that the command never started.",
+        "Right. The error narrows down where it failed, but it does not mean the file is corrupt or that the command never started.",
       ),
       incorrectFeedback: t(
         "오류 문구가 직접 보여 주는 사실만 주장하세요. 현재 사용자로 해당 경로의 연산이 거부됐다는 증거입니다.",

@@ -323,3 +323,27 @@ test("Transformer lessons keep the fourth-pass wording", () => {
   }
   assert.deepEqual(failures, []);
 });
+
+const linuxSystemsSources = sources("src/components/linux").filter((file) => !file.endsWith("RealLinuxTerminal.tsx"));
+const linuxSystemsForbidden = [
+  [/수리 완료\.|Repair complete\./, "incident feedback says 바로잡았습니다 / Fixed"],
+  [/의미론적|semantically|의미 규칙을 통과/, "say what is checked, not that it is checked 'semantically'"],
+  [/결정론적|deterministic|Deterministic/, "the learner does not need 'deterministic' to use a lab"],
+  [/프리셋|정답 preset|preset 이름|name of an answer preset|Preset loaded|(?:FAILURE|Failure|permission|scenario|connection) presets?\b/, "examples are 예시 / examples"],
+  [/(?:외부 )?네트워크 없이 다시|without (?:a|an|any) (?:network|external)/, "a reset message does not mention the network"],
+  [/경계별 증거|boundary-specific evidence|completion evidence|완료 증거/, "say what the learner records or completes"],
+  [/commissioning/, "say 가동 점검 / start-up"],
+  [/runtime state를|old-or-new (?:crash|완성본)|accepted connection fd가/, "write these in plain Korean"],
+];
+
+test("Linux Systems lessons keep the fourth-pass wording", () => {
+  const failures = [];
+  for (const file of linuxSystemsSources) {
+    const text = read(file);
+    for (const [pattern, why] of linuxSystemsForbidden) {
+      const found = text.match(pattern);
+      if (found) failures.push(`${file}: "${found[0]}" (${why})`);
+    }
+  }
+  assert.deepEqual(failures, []);
+});

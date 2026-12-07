@@ -757,8 +757,8 @@ test("SSR-renders the bilingual packet topology and ACK timeline from the initia
   assert.match(html, /data-network-phase="idle"/);
   assert.match(html, /<title[^>]*>패킷 경로 토폴로지<\/title>/);
   assert.match(html, /aria-label="TCP ACK 타임라인"/);
-  assert.match(html, /remote listener fd 3만 LISTEN 중입니다/);
-  assert.match(html, /아직 segment 없음 · send queue도 비어 있음/);
+  assert.match(html, /상대 server의 listener fd 3만 LISTEN 상태입니다/);
+  assert.match(html, /아직 보낸 segment 없음 · send queue도 비어 있음/);
   assert.match(html, /ETHERNET dst/);
   assert.match(html, /IPv4 dst/);
 
@@ -772,7 +772,7 @@ test("SSR-renders the bilingual packet topology and ACK timeline from the initia
   assert.match(englishHtml, /data-testid="network-packet-visualization"/);
   assert.match(englishHtml, /<title[^>]*>Packet path topology<\/title>/);
   assert.match(englishHtml, /aria-label="TCP ACK timeline"/);
-  assert.match(englishHtml, /Only remote listener fd 3 is in LISTEN/);
+  assert.match(englishHtml, /Only listener fd 3 on the server is in LISTEN/);
   assert.match(englishHtml, /No segments yet · send queue is empty/);
   assert.doesNotMatch(englishHtml, /<title[^>]*>패킷 경로 토폴로지<\/title>/);
 });

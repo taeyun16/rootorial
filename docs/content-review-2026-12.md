@@ -241,3 +241,37 @@ Examples:
 Not changed on purpose: concept-question ids and answer values; registry keys; ALL-CAPS kickers; code identifiers and
 command text; the chapter-1 (public) body text, which the third pass had already settled; terms such as causal prefix,
 teacher forcing, scatter-add, recurrent gain, which a learner meets in papers and library docs.
+
+### Linux Systems (chapters 1–8)
+
+| | In scope (on `origin/main`) | Rewritten |
+|---|---|---|
+| Korean literals | 1,816 (562 stacked by the rule above) | 488 (292 of the stacked ones) |
+| English literals, multi-word, ≤ 220 chars | 1,674 | 349 |
+
+Counted over `src/components/linux` (39 files). `RealLinuxTerminal.tsx` was left alone. Most of the work is in the main
+path of chapters 5–8 (memory, storage, networking, tiny Linux): objectives, body text, concept checks, the required labs'
+feedback and the four-incident debuggers.
+
+Examples:
+
+- "수리 완료. 최종 파일과 같은 부모의 temp data를 먼저 fsync하고 rename 뒤 그 parent directory를 fsync해 old-or-new crash 보장을
+  만들었습니다." → "바로잡았습니다. 같은 directory의 임시 파일을 먼저 fsync하고, rename 뒤 그 directory를 fsync했습니다. 이제 crash가
+  나도 온전한 이전 파일이나 온전한 새 파일 중 하나가 남습니다." ("Repair complete. You fsynced same-parent temporary data … establishing
+  the old-or-new crash guarantee." → "Fixed. … A crash now leaves either the complete old file or the complete new one.")
+- "PID 73에 local socket fd 4가 생겼습니다. fd 자체는 wire를 건너지 않습니다." → "PID 73에 socket을 가리키는 fd 4가 생겼습니다. fd 번호는
+  이 프로세스 안에서만 쓰이고 network로 나가지 않습니다."
+- "mount, credentials, file read trace, ip address·route, ss listener/connection, send event와 peer recv를 경계별로 확인" →
+  "mount·credentials·파일 읽기 기록, ip address와 route, ss의 listener와 연결, send 기록과 상대의 recv를 단계마다 따로 확인한다"
+- "TLB miss를 fault로 오진" / "TLB miss misdiagnosed as a fault" → "TLB miss를 fault로 본 오진" / "TLB miss mistaken for a fault"
+- English: "Linux boot is a sequence of boundaries, not one program" → "Linux boot is a chain of handoffs, not one program";
+  "Grading computes mount lookup, capacity values, …—not an answer preset name." → "Grading works out the mount lookup,
+  remaining capacity, … there is no preset answer to pick."; reset messages lose "without a network runtime".
+
+`tests/content-review.test.mjs` gains "Linux Systems lessons keep the fourth-pass wording" (eight patterns; each matches
+`origin/main` and none matches the branch).
+
+Not changed on purpose: stop codes and option values; labels that are command output or field names (`prefix length`,
+`Ethernet dst`, `touch outcome`, `ACK after gap`); the word 경계 / boundary where it names a real kernel boundary
+(kernel/userspace, mount point). Pinned browser-spec strings were updated where the source changed (`linux-*.spec.ts`,
+`linux-result-provenance.spec.ts`); `linux-assembly.spec.ts` had a stale regex (`/mount·credentials/`) that now matches.

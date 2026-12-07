@@ -20,8 +20,8 @@ const incidentCopy = {
     title: { ko: "사례 1 · rootfs는 열렸지만 PID 1이 없다", en: "Incident 1 · Rootfs opened, but PID 1 is missing" },
     log: "[kernel] initramfs unpacked at /\nRun /sbin/init as init process\nFailed to execute /sbin/init (error -2)",
     clue: {
-      ko: "커널과 같은 initramfs를 보존하면서 실제 artifact 안의 첫 userspace 경로를 골라야 합니다.",
-      en: "Keep the same kernel and initramfs while selecting the first-userspace path that actually exists in the artifact.",
+      ko: "kernel과 initramfs는 그대로 두고, archive 안에 실제로 있는 첫 userspace 프로그램 경로를 골라야 합니다.",
+      en: "Keep the same kernel and initramfs, and pick the init path that actually exists in the archive.",
     },
   },
   "pid1-supervision": {
@@ -36,7 +36,7 @@ const incidentCopy = {
     title: { ko: "사례 3 · non-root reportd가 EACCES를 받는다", en: "Incident 3 · Non-root reportd receives EACCES" },
     log: "reportd[7]: open('/srv/report.txt', O_RDONLY) = -1 EACCES\n/srv       root:report 0750\nreport.txt root:root   0600",
     clue: {
-      ko: "root 실행이나 world-write 없이 service에는 path search와 read만, guest에는 둘 다 거부해야 합니다.",
+      ko: "root로 실행하거나 world 쓰기를 열지 않고, service에는 경로 탐색과 읽기만 허용하고 guest에는 둘 다 막아야 합니다.",
       en: "Without running as root or granting world write, allow only path search and read to the service while denying both to guests.",
     },
   },
@@ -44,8 +44,8 @@ const incidentCopy = {
     title: { ko: "사례 4 · localhost에서는 되지만 원격 SYN은 RST", en: "Incident 4 · Localhost works, but remote SYN receives RST" },
     log: "LISTEN 0 16 127.0.0.1:8080 0.0.0.0:* users:((\"reportd\",pid=7,fd=3))\nremote probe 10.0.0.20:8080 -> RST",
     clue: {
-      ko: "listener fd는 유지하고 remote 주소에 match한 뒤 별도 accepted fd로만 payload를 보내야 합니다.",
-      en: "Keep the listener fd, match the remote address, then send payload only through a distinct accepted fd.",
+      ko: "listener fd는 그대로 두고, 원격에서 오는 주소로도 받을 수 있게 한 뒤, accept로 받은 별도의 fd로만 데이터를 보내야 합니다.",
+      en: "Keep the listener fd, make it reachable from the remote address, and send data only through the separate accepted fd.",
     },
   },
 } as const;
@@ -111,8 +111,8 @@ export function LinuxTinySystemIncidentLab({
       );
     } catch {
       setEngineError(t(
-        "사례 판단 모델을 실행하지 못했습니다. 네트워크 없이 같은 예시를 다시 시작할 수 있습니다.",
-        "The incident checker could not run. Restart the same example without a network runtime.",
+        "사례 검사기를 실행하지 못했습니다. 같은 예시로 다시 시작할 수 있습니다.",
+        "The incident checker could not run. You can restart the same example.",
       ));
       onCompletionChange(false);
     }
@@ -131,8 +131,8 @@ export function LinuxTinySystemIncidentLab({
       const copy = {
         "init-handoff": t("같은 kernel·initramfs에서 /init을 PID 1로 실행했습니다.", "The same kernel and initramfs now execute /init as PID 1."),
         "pid1-supervision": t("PID 1이 wait로 zombie를 회수하고 PID 8 child를 다시 시작했습니다.", "PID 1 collected the zombie with wait and restarted child PID 8."),
-        "report-access": t("reportd에는 group read만, append와 guest 접근은 거부하는 최소 권한입니다.", "The service receives group read only, while append and guest access remain denied."),
-        "remote-listener": t("listener fd 3은 LISTEN을 유지하고 accepted fd 4만 payload를 전송합니다.", "Listener fd 3 stays in LISTEN while only accepted fd 4 sends the payload."),
+        "report-access": t("reportd에는 group 읽기만 주고, 덧붙여 쓰기와 guest 접근은 막은 최소 권한입니다.", "The service gets group read only; append and guest access stay denied."),
+        "remote-listener": t("listener fd 3은 LISTEN 상태로 남고, accept한 fd 4로만 데이터를 보냅니다.", "Listener fd 3 stays in LISTEN, and only the accepted fd 4 sends data."),
       } as const;
       return copy[id];
     }
@@ -140,15 +140,15 @@ export function LinuxTinySystemIncidentLab({
     const messages: Record<string, { ko: string; en: string }> = {
       "init-path": { ko: "initramfs manifest에는 /init만 있습니다. kernel이나 archive를 바꾸지 말고 그 경로를 선택하세요.", en: "The initramfs manifest contains only /init. Select that path without replacing the kernel or archive." },
       "artifact-preservation": { ko: "이미 통과한 kernel과 initramfs artifact는 보존해야 합니다.", en: "Preserve the kernel and initramfs artifacts that already passed." },
-      "reap-action": { ko: "zombie의 부모 PID 1이 wait 계열 호출로 종료 상태를 회수해야 합니다.", en: "Parent PID 1 must collect the zombie's exit status with a wait-family call." },
+      "reap-action": { ko: "zombie의 부모 PID 1이 wait 계열 호출로 종료 상태를 회수해야 합니다.", en: "PID 1, the zombie's parent, must collect its exit status with a wait-family call." },
       "restart-parent": { ko: "새 reportd는 PID 1의 child여야 합니다. PID 8, PPID 1을 다시 확인하세요.", en: "The new reportd must be a child of PID 1. Recheck PID 8 and PPID 1." },
-      "service-identity": { ko: "root 우회가 아니라 UID 1100, GID 4000인 reportd를 유지하세요.", en: "Keep reportd at UID 1100 and GID 4000 instead of bypassing the rule as root." },
-      "directory-contract": { ko: "/srv는 root:report 0750이어야 path search는 service group에만 열립니다.", en: "/srv must be root:report 0750 so path search is available only to the service group." },
+      "service-identity": { ko: "root로 우회하지 말고 reportd를 UID 1100, GID 4000으로 두세요.", en: "Keep reportd at UID 1100 and GID 4000; do not work around the rule with root." },
+      "directory-contract": { ko: "/srv가 root:report 0750이어야 service의 group만 그 경로를 지나갈 수 있습니다.", en: "/srv must be root:report 0750 so only the service group can traverse it." },
       "report-contract": { ko: "report.txt를 root:report 0640으로 만들어 group read만 허용하세요.", en: "Set report.txt to root:report 0640 to grant group read only." },
-      "least-privilege": { ko: "service read는 허용하되 append와 guest read는 모두 거부되어야 합니다.", en: "Allow service read while denying both append and guest read." },
-      "listener-address": { ko: "127.0.0.1은 원격 목적지와 match하지 않습니다. 0.0.0.0:8080 경계를 확인하세요.", en: "127.0.0.1 does not match the remote destination. Check the 0.0.0.0:8080 boundary." },
-      "descriptor-boundary": { ko: "listener fd 3, accepted fd 4, regular-file fd 5를 분리하고 send에는 fd 4만 사용하세요.", en: "Separate listener fd 3, accepted fd 4, and regular-file fd 5; use only fd 4 for send." },
-      incomplete: { ko: "모든 상태 값을 채운 뒤 가장 작은 복구가 각 조건을 만족하는지 다시 계산하세요.", en: "Fill every state value, then recompute whether the smallest repair satisfies each condition." },
+      "least-privilege": { ko: "service의 읽기는 허용하고, 덧붙여 쓰기와 guest의 읽기는 모두 막아야 합니다.", en: "Allow the service to read, but deny both append and guest read." },
+      "listener-address": { ko: "127.0.0.1로 listen하면 원격에서 온 연결을 받지 못합니다. 0.0.0.0:8080으로 listen하는지 확인하세요.", en: "A listener on 127.0.0.1 does not accept remote connections. Check that it listens on 0.0.0.0:8080." },
+      "descriptor-boundary": { ko: "listener fd 3, accept한 fd 4, 파일 fd 5를 구분하고, send에는 fd 4만 쓰세요.", en: "Keep listener fd 3, accepted fd 4, and file fd 5 apart; send only on fd 4." },
+      incomplete: { ko: "모든 값을 채운 뒤, 가장 작은 수리로 조건을 모두 만족하는지 다시 계산하세요.", en: "Fill in every value, then recheck whether the smallest fix meets every condition." },
     };
     return (messages[first] ?? messages.incomplete)[locale];
   }
@@ -175,9 +175,9 @@ export function LinuxTinySystemIncidentLab({
   return (
     <InteractiveLab
       kicker={t("별도 활동 · CROSS-LAYER INCIDENTS", "SEPARATE ACTIVITY · CROSS-LAYER INCIDENTS")}
-      title={t("마지막 성공 표식 뒤의 한 규칙만 수리하세요", "Repair one rule after the last good marker")}
+      title={t("마지막으로 정상이던 표식 바로 뒤의 규칙 하나만 고치세요", "Fix the one rule right after the last good marker")}
       description={t(
-        "각 제출은 예시에 적용되어 전체 상태가 다시 계산됩니다. root·chmod 777 같은 넓은 우회나 fd 혼동은 일부 값이 맞아도 통과하지 않습니다.",
+        "제출하면 그 예시에 적용해 전체 상태를 다시 계산합니다. root나 chmod 777 같은 넓은 우회, fd를 헷갈린 답은 일부 값이 맞아도 통과하지 않습니다.",
         "Every submission is applied to its example and the full state is recomputed. Bypassing with root or chmod 777, or confusing one fd with another, fails even when some values happen to match.",
       )}
       actions={<button type="button" className="button button-secondary" onClick={resetIncidents}>{t("사례 초기화", "Reset incidents")}</button>}
@@ -188,12 +188,12 @@ export function LinuxTinySystemIncidentLab({
         <div className="tiny-system-runtime-fallback" role="alert">
           <strong>{t("runtime fallback", "Runtime fallback")}</strong>
           <p>{engineError}</p>
-          <button type="button" className="button button-secondary" onClick={resetIncidents}>{t("결정론적 사례 다시 시작", "Restart deterministic incidents")}</button>
+          <button type="button" className="button button-secondary" onClick={resetIncidents}>{t("사례 다시 시작", "Restart incidents")}</button>
         </div>
       ) : null}
       <div className="tiny-system-incident-progress" role="status" aria-live="polite">
         <strong>{completedCount} / {tinyLinuxIncidentIds.length}</strong>
-        <span>{completedCount === tinyLinuxIncidentIds.length ? t("네 경계를 모두 최소 수정으로 복구했습니다.", "All four boundaries were recovered with minimal repairs.") : t("완료한 commissioning 사례", "Commissioning incidents solved")}</span>
+        <span>{completedCount === tinyLinuxIncidentIds.length ? t("네 사례를 모두 가장 작은 수리로 바로잡았습니다.", "You fixed all four incidents with minimal repairs.") : t("해결한 가동 점검 사례", "Start-up incidents solved")}</span>
       </div>
       <div className="tiny-system-incident-grid">
         {tinyLinuxIncidentIds.map((id, index) => {
@@ -247,7 +247,7 @@ export function LinuxTinySystemIncidentLab({
               ) : null}
 
               <button type="button" className="button button-secondary" onClick={() => checkIncident(id)}>{t("상태 재계산·진단", "Recompute state and diagnose")}</button>
-              {result ? <div className="tiny-system-incident-feedback" id={feedbackId} role="status" aria-live="polite"><strong>{result.correct ? t("복구 규칙 통과", "Repair rule passed") : t("규칙을 다시 추적하세요", "Trace the rule again")}</strong><p>{feedback(id, result)}</p></div> : null}
+              {result ? <div className="tiny-system-incident-feedback" id={feedbackId} role="status" aria-live="polite"><strong>{result.correct ? t("수리 규칙 통과", "Repair rule passed") : t("규칙을 다시 추적하세요", "Trace the rule again")}</strong><p>{feedback(id, result)}</p></div> : null}
             </fieldset>
           );
         })}

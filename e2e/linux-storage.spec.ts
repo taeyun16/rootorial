@@ -196,14 +196,14 @@ test("completes path, durability, incidents, and concepts in the Korean admin dr
   await completeStorageLab(page);
   await completeStorageIncidents(page);
 
-  await page.getByRole("button", { name: "inode가 /srv/data/report.bin이라는 전체 경로와 이름을 직접 저장", exact: true }).click();
-  await page.getByRole("button", { name: "마운트된 파일시스템의 root가 보이며, 기존 내용은 삭제되지 않고 가려짐", exact: true }).click();
-  await page.getByRole("button", { name: "latest.txt와 fd는 같은 데이터를 읽고, link count와 open reference가 모두 0일 때 회수", exact: true }).click();
-  await page.getByRole("button", { name: "파일 내용 공간은 남았지만 새 파일 객체를 나타낼 free inode가 없음", exact: true }).click();
-  await page.getByRole("button", { name: "같은 부모에 임시 파일 쓰기 → 임시 파일 fsync → config로 rename → 그 parent directory fsync", exact: true }).click();
+  await page.getByRole("button", { name: "inode 안에 /srv/data/report.bin이라는 전체 경로와 이름이 저장돼 있다", exact: true }).click();
+  await page.getByRole("button", { name: "mount된 filesystem의 root가 보이고, 원래 내용은 지워지지 않고 가려진다", exact: true }).click();
+  await page.getByRole("button", { name: "latest.txt와 fd는 같은 데이터를 읽고, link count와 열린 fd 수가 모두 0이 되어야 회수된다", exact: true }).click();
+  await page.getByRole("button", { name: "내용을 담을 공간은 남았지만, 새 파일에 줄 inode가 남아 있지 않다", exact: true }).click();
+  await page.getByRole("button", { name: "같은 directory에 임시 파일 쓰기 → 임시 파일 fsync → config로 rename → 그 directory fsync", exact: true }).click();
   await page.getByRole("button", { name: "파일시스템 판단 확인하기" }).click();
-  await expect(page.getByText("경로와 지속성 경계를 다시 확인하세요", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "마운트된 root → report.bin 디렉터리 엔트리 → inode → data block", exact: true }).click();
+  await expect(page.getByText("경로와, 디스크에 남는 것을 다시 확인하세요", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "mount된 filesystem의 root → report.bin directory entry → inode → data block", exact: true }).click();
   await page.getByRole("button", { name: "파일시스템 판단 확인하기" }).click();
   await expect(page.getByText("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.")).toBeVisible();
 
@@ -257,7 +257,7 @@ test("keeps the English storage draft keyboard-usable at 390px without heavy run
   expect(await horizontalOverflow()).toBeLessThanOrEqual(1);
   const lab = page.locator(".storage-path-lab");
   await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1, { timeout: 30_000 });
-  const underlay = lab.getByRole("button", { name: "Observe unmounted underlay" });
+  const underlay = lab.getByRole("button", { name: "Unmount to see what was hidden" });
   expect(await underlay.evaluate((element) => getComputedStyle(element).transitionDuration)).toBe("0s");
   await underlay.focus();
   await underlay.press("Enter");
@@ -371,11 +371,11 @@ test("keeps the English storage draft keyboard-usable at 390px without heavy run
 
   await page.getByRole("button", { name: "The inode stores the full /srv/data/report.bin path and name directly", exact: true }).click();
   await page.getByRole("button", { name: "The mounted filesystem root is visible; the old contents remain but are hidden", exact: true }).click();
-  await page.getByRole("button", { name: "latest.txt and the fd read the same data; reclaim waits for zero links and zero open references", exact: true }).click();
-  await page.getByRole("button", { name: "Content space remains, but no free inode can represent a new file object", exact: true }).click();
-  await page.getByRole("button", { name: "Write a temporary file in the same parent → fsync the file → rename it to config → fsync that parent directory", exact: true }).click();
+  await page.getByRole("button", { name: "latest.txt and the fd read the same data; it is reclaimed only once there are no links and no open references", exact: true }).click();
+  await page.getByRole("button", { name: "There is room for contents, but no free inode is left for a new file", exact: true }).click();
+  await page.getByRole("button", { name: "Write a temporary file in the same directory → fsync the file → rename it to config → fsync the directory", exact: true }).click();
   await page.getByRole("button", { name: "Check the filesystem decisions" }).click();
-  await expect(page.getByText("Recheck the path and durability boundaries", { exact: true })).toBeVisible();
+  await expect(page.getByText("Recheck the path and what reaches disk", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Mounted root → report.bin directory entry → inode → data block", exact: true }).click();
   await page.getByRole("button", { name: "Check the filesystem decisions" }).click();
   await expect(page.locator(".storage-completion-checklist .is-complete")).toHaveCount(3);

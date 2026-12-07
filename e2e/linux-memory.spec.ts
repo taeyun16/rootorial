@@ -54,7 +54,7 @@ async function completeMemoryLab(page: TestPage) {
   await lab.getByRole("button", { name: "3. demand page" }).click();
   await prediction.getByRole("button", { name: "demand-zero + resume", exact: true }).click();
   await run.click();
-  await expect(lab.locator(".memory-live-feedback")).toContainText("private zero-filled page 할당");
+  await expect(lab.locator(".memory-live-feedback")).toContainText("0으로 채운 새 private page를 할당");
   await expect(lab.locator(".memory-evidence .is-complete")).toHaveCount(5);
   await expect(lab.getByText("필수 실습 완료", { exact: false })).toBeVisible();
 }
@@ -139,8 +139,8 @@ test("completes translation, four incidents, and concepts in the Korean admin dr
     "가상 주소 전체가 frame 번호로 바뀜",
     "각 프로세스 PTE를 봐야 하며 서로 다른 frame일 수 있음",
     "page table walk 후 TLB를 채우고 접근 계속",
-    "각 page가 지금 물리 RAM에 resident인지",
-    "그 page만 복사해 자식 PTE를 새 frame으로 연결",
+    "각 page가 지금 물리 RAM에 올라와 있는지",
+    "그 page만 복사하고 자식의 PTE가 새 frame을 가리키게 함",
   ]) {
     await page.getByRole("button", { name: answer, exact: true }).click();
   }

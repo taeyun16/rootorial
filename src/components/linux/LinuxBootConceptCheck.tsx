@@ -88,7 +88,7 @@ export function LinuxBootConceptCheck({
       ),
       incorrectFeedback: t(
         "init이 이미 실행 중이라는 표식을 사용하세요. 남은 경계는 init에서 콘솔 셸로 넘어가는 과정입니다.",
-        "Use the marker that init is already running. The remaining boundary is from init to the console shell.",
+        "The marker shows init is already running. What remains is the step from init to the console shell.",
       ),
     },
     {
@@ -126,14 +126,14 @@ export function LinuxBootConceptCheck({
         { value: "firmware-handoff", label: t("펌웨어에서 커널 인계", "Firmware-to-kernel handoff") },
       ],
       correctAnswer: "init-exec",
-      answerLabel: t("정답: rootfs → init 실행 경계", "Answer: the rootfs-to-init execution boundary"),
+      answerLabel: t("정답: rootfs → init 실행 경계", "Answer: the step from rootfs to running init"),
       correctFeedback: t(
         "맞았습니다. rootfs 마운트 성공은 앞 경계를 통과했다는 증거이고, 다음 init 실행이 첫 실패입니다.",
-        "Right. A mounted rootfs proves the earlier boundary passed; executing init is the first failure.",
+        "Right. A mounted rootfs shows the earlier steps passed; running init is the first failure.",
       ),
       incorrectFeedback: t(
         "마지막 성공 표식부터 읽으세요. 커널과 rootfs는 이미 준비됐으므로 그 다음 init 실행을 확인해야 합니다.",
-        "Start at the last successful marker. The kernel and rootfs are ready, so inspect the next init execution boundary.",
+        "Start from the last successful marker. The kernel and rootfs are ready, so look at the next step: running init.",
       ),
     },
   ];
@@ -147,7 +147,7 @@ export function LinuxBootConceptCheck({
         kicker: "TRACE THE HANDOFF",
         title: t(
           "프롬프트를 결과로 보고 그 앞의 경계를 설명하세요",
-          "Treat the prompt as evidence and explain the boundaries before it",
+          "Read the prompt as evidence and explain the steps that led to it",
         ),
         description: t(
           "다섯 문제를 모두 맞히고 두 필수 활동을 마치면 챕터 완료 조건이 충족됩니다.",
@@ -162,7 +162,7 @@ export function LinuxBootConceptCheck({
         ),
         retry: t(
           "아직 섞인 경계가 있습니다. 각 로그에서 마지막으로 성공한 주체를 다시 찾으세요.",
-          "One or more boundaries are still mixed up. Find the last successful actor in each log.",
+          "Some steps are still mixed up. Find the last component that succeeded in each log.",
         ),
         idle: t(
           "다섯 답을 고른 뒤 부팅 흐름을 확인하세요.",

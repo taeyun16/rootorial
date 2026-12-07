@@ -128,7 +128,7 @@ export function LinuxVirtualMemoryLab({
       access = accessVirtualMemory(machine, processId, parsedAddress, operation, parsedWriteValue);
       setEngineError("");
     } catch {
-      setEngineError(t("가상 메모리 모델을 실행하지 못했습니다. 실습 초기화 후 네트워크 없이 다시 시작하세요.", "The virtual-memory model could not run. Reset the lab to restart without a network runtime."));
+      setEngineError(t("가상 메모리 모델을 실행하지 못했습니다. 실습을 초기화해 다시 시작하세요.", "The virtual-memory model could not run. Reset the lab to start again."));
       onCompletionChange(false);
       return;
     }
@@ -152,8 +152,8 @@ export function LinuxVirtualMemoryLab({
         ? t("쓰기 보호 fault를 커널이 COW로 처리해 자식 전용 프레임을 만든 뒤 명령을 재개했습니다.", "The kernel handled the write-protection fault with COW, created a private child frame, then resumed the instruction.")
         : access.prediction === "demand-zero"
           ? access.operation === "read"
-            ? t("not-present read fault를 커널이 공유 read-only zero page mapping으로 처리한 뒤 명령을 재개했습니다.", "The kernel handled the not-present read fault by mapping a shared read-only zero page, then resumed the instruction.")
-            : t("not-present write fault를 커널이 private zero-filled page 할당으로 처리하고 값을 쓴 뒤 명령을 재개했습니다.", "The kernel handled the not-present write fault by allocating a private zero-filled page, writing the value, then resuming the instruction.")
+            ? t("page가 없어 난 read fault를 kernel이 공용 읽기 전용 zero page를 mapping해 처리하고, 명령을 다시 실행했습니다.", "The kernel handled the not-present read fault by mapping a shared read-only zero page, then resumed the instruction.")
+            : t("page가 없어 난 write fault를 kernel이 0으로 채운 새 private page를 할당해 처리하고, 값을 쓴 뒤 명령을 다시 실행했습니다.", "The kernel handled the not-present write fault by allocating a private zero-filled page, writing the value, then resuming the instruction.")
           : access.prediction === "protection-fault"
             ? t("페이지는 있지만 요청한 동작의 PTE 권한이 없어 명령을 재개하지 못했습니다.", "The page exists, but its PTE does not permit this operation, so the instruction did not resume.")
             : t("해당 VPN의 유효한 mapping이 없어 이 모델에서는 SIGSEGV로 끝납니다.", "No valid mapping covers that VPN, so this model ends with SIGSEGV.");
@@ -185,7 +185,7 @@ export function LinuxVirtualMemoryLab({
       <span className="sr-only" data-interactive-ready={interactiveReady ? "true" : "false"} />
       {engineError ? <div className="memory-engine-error" role="alert">{engineError}</div> : null}
       <div className="virtual-memory-lab-body">
-        <div className="memory-preset-row" role="group" aria-label={t("학습 시나리오 preset", "Learning scenario presets")}>
+        <div className="memory-preset-row" role="group" aria-label={t("학습 예시 고르기", "Learning examples")}>
           <button type="button" className="button button-ghost" onClick={() => setPreset("shared")}>{t("1. 공유 읽기", "1. Shared read")}</button>
           <button type="button" className="button button-ghost" onClick={() => setPreset("cow")}>{t("2. COW 쓰기", "2. COW write")}</button>
           <button type="button" className="button button-ghost" onClick={() => setPreset("demand")}>{t("3. demand page", "3. Demand page")}</button>
@@ -217,7 +217,7 @@ export function LinuxVirtualMemoryLab({
           <div className="memory-result-provenance lab-execution-provenance" data-evidence={resultCurrent ? "current" : "stale"} role="status" aria-live="polite">
             <strong>{resultCurrent ? t("현재 입력의 실행 결과", "Executed result for the current inputs") : t("이전 실행 결과 — 현재 입력은 아직 실행하지 않았습니다", "Previous execution — current inputs have not been run")}</strong>
             <p>{t("실행한 입력", "Submitted inputs")}: {submitted.label}</p>
-            {!resultCurrent ? <p>{t("현재 입력", "Current inputs")}: {inputLabel}. {t("아래 결과와 상태는 이전 실행을 설명합니다. CPU 접근을 실행하면 새 결과가 표시됩니다. 누적 완료 근거는 유지됩니다.", "The result and machine below describe the previous execution. Run CPU access to update them. Accumulated completion evidence is preserved.")}</p> : null}
+            {!resultCurrent ? <p>{t("현재 입력", "Current inputs")}: {inputLabel}. {t("아래 결과와 상태는 이전에 실행한 것입니다. CPU 접근을 다시 실행하면 새 결과가 나옵니다. 이미 마친 항목은 그대로 남습니다.", "The result and machine state below are from the previous run. Run the CPU access again to update them. Items you already completed stay completed.")}</p> : null}
           </div>
         ) : null}
 
@@ -226,7 +226,7 @@ export function LinuxVirtualMemoryLab({
             {feedback.text}
           </div>
         ) : (
-          <p className="memory-live-feedback" role="status" aria-live="polite">{t("preset 1부터 순서대로 예측하면 모든 증거를 모을 수 있습니다.", "Predict presets 1 through 3 in order to collect every piece of evidence.")}</p>
+          <p className="memory-live-feedback" role="status" aria-live="polite">{t("예시 1부터 차례로 예측하면 필요한 항목을 모두 채울 수 있습니다.", "Predict examples 1 through 3 in order to complete every item.")}</p>
         )}
 
         {result ? (

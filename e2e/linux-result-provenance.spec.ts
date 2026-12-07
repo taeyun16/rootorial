@@ -56,7 +56,7 @@ for (const width of [360, 390, 1440]) {
     await lab.getByRole("button", { name: "Crash this round and evaluate" }).click();
     await lab.getByRole("button", { name: "Write cache this round" }).click();
     await lab.getByRole("button", { name: "Second round: fsync file" }).click();
-    await expect(lab.locator(".storage-feedback")).toContainText("fsync moved");
+    await expect(lab.locator(".storage-feedback")).toContainText("fsync wrote");
     await lab.getByRole("textbox", { name: "Storage path to trace" }).fill("/missing");
     await expect(proof).toContainText("current inputs and state have not been traced");
     await expect(proof).toContainText("Submitted inputs: /srv/data/report.bin");
@@ -68,7 +68,7 @@ for (const width of [360, 390, 1440]) {
     await expect(lab.locator(".storage-lab-mastered")).toBeVisible();
     await run.click();
     await expect(proof).toHaveAttribute("data-evidence", "current");
-    await expect(lab.locator(".storage-feedback")).toContainText("did not reach a file and block");
+    await expect(lab.locator(".storage-feedback")).toContainText("does not reach a file and block");
     await expect(lab.locator(".storage-trace")).not.toContainText("0x2c340");
     await expect(lab.locator(".storage-evidence .is-complete")).toHaveCount(5);
     await expect(lab.locator(".storage-lab-mastered")).toBeVisible();

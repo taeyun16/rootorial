@@ -143,7 +143,7 @@ export function LinuxProcessesConceptCheck({
       copy={{
         kicker: "READ THE PROCESS STATE",
         title: t("PID, stdio, signal, wait를 하나의 수명주기로 연결하세요", "Connect PID, stdio, signals, and wait into one lifecycle"),
-        description: t("다섯 문제와 두 필수 활동을 모두 마치면 챕터 완료 조건이 열립니다.", "Finish all five questions and both required activities to unlock the chapter gate."),
+        description: t("다섯 문제와 필수 활동 두 개를 모두 마치면 챕터를 완료할 수 있습니다.", "Finish all five questions and both required activities to complete the chapter."),
         correct: t("상태 근거를 정확히 읽었습니다", "State evidence read correctly"),
         incorrect: t("상태 전이를 다시 확인하세요", "Recheck the state transition"),
         checkAnswers: t("프로세스 수명주기 확인하기", "Check the process lifecycle"),
