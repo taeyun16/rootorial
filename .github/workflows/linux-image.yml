@@ -1,0 +1,75 @@
+name: Linux lab image
+
+# Builds the guest image the networking lessons boot (stock unkernel Alpine + iproute2, nftables, ...),
+# proves in a real boot that namespaces, routing and NAT work, and keeps the file as an artifact.
+# On main (or by hand with "publish") it attaches the image to a release named after its checksum,
+# which the site build downloads and checks.
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/linux-image/**
+      - .github/workflows/linux-image.yml
+  pull_request:
+    paths:
+      - scripts/linux-image/**
+      - .github/workflows/linux-image.yml
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Attach the image to a GitHub release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and verify the networking image
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build the image
+        run: scripts/linux-image/build.sh "$RUNNER_TEMP/image"
+      - name: Boot it and run the routing and NAT lab
+        run: |
+          version="$(node -p "require('./package.json').dependencies.unkernel")"
+          mkdir "$RUNNER_TEMP/verify" && cd "$RUNNER_TEMP/verify"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund "unkernel@${version}" >/dev/null
+          cp "$GITHUB_WORKSPACE/scripts/linux-image/verify.mjs" .
+          node verify.mjs "$RUNNER_TEMP/image/rootorial-net.erofs"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rootorial-net-image
+          path: ${{ runner.temp }}/image/
+          if-no-files-found: error
+
+  publish:
+    name: Attach the image to a release
+    needs: build
+    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.publish) }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: rootorial-net-image
+          path: image
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sum="$(cut -c1-12 image/rootorial-net.erofs.sha256)"
+          tag="linux-image-${sum}"
+          if gh release view "$tag" >/dev/null 2>&1; then echo "release $tag already exists"; exit 0; fi
+          gh release create "$tag" image/rootorial-net.erofs image/rootorial-net.erofs.sha256 \
+            --target "$GITHUB_SHA" \
+            --title "Networking lab image ${sum}" \
+            --notes "Stock unkernel Alpine image plus the packages in scripts/linux-image/packages.txt. Built by the Linux lab image workflow from ${GITHUB_SHA}."

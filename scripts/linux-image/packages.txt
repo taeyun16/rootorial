@@ -1,0 +1,6 @@
+# Packages added to the stock unkernel Alpine image for the networking lessons.
+# One per line. Keep this small: every package is downloaded by each learner who boots the lab.
+iproute2
+nftables
+tcpdump
+conntrack-tools
