@@ -37,7 +37,7 @@
 .advanced-incident-lab { display: grid; gap: 1rem; }
 .advanced-incident { overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
 .advanced-incident header { padding: 1.2rem 1.35rem .6rem; }
-.advanced-incident header > span { color: #777a76; font: 700 .7rem var(--mono); letter-spacing: .12em; }
+.advanced-incident header > span { color: var(--muted); font: 700 .7rem var(--mono); letter-spacing: .12em; }
 .advanced-incident h3 { margin: .35rem 0; font-size: 1.1rem; }
 .advanced-incident header p { margin: 0; }
 .advanced-incident pre { margin: 0; padding: .75rem 1.35rem; background: #f2f1ec; color: #444844; white-space: pre-wrap; }

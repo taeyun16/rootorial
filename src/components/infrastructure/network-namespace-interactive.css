@@ -328,3 +328,17 @@
     transform: none;
   }
 }
+
+/* In the editor the map sits on the dark workspace, so its status line takes light ink (was #403e38 on #1c2a32, 1.4:1). */
+.namespace-editor-workspace .namespace-boundary-current-state {
+  color: var(--code-text);
+}
+
+.namespace-editor-workspace .namespace-boundary-current-state > span {
+  color: #aab9b0;
+}
+
+/* The inspector is a dark surface: the step label's accent is lightened to read on it (was 2.4:1). */
+.namespace-editor-inspector .namespace-editor-step {
+  color: color-mix(in srgb, var(--chapter-accent) 38%, white);
+}

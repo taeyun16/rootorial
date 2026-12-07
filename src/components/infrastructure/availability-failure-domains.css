@@ -49,7 +49,7 @@
 .availability-feedback.is-error { border-color: #e16f65; }
 .availability-incident-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .availability-incident-grid article { min-width: 0; padding: 1rem; border: 1px solid #445469; }
-.availability-incident-grid article > span { color: #9ecfb2; font: 700 0.6875rem ui-monospace, monospace; }
+.availability-incident-grid article > span { color: var(--success-fg); font: 700 0.6875rem ui-monospace, monospace; }
 .availability-incident-grid pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .availability-incident-grid .button { margin-top: .8rem; }
 @media (max-width: 850px) { .availability-controls, .availability-map, .availability-placement-controls { grid-template-columns: 1fr; } }

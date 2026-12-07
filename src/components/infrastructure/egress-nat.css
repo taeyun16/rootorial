@@ -58,6 +58,11 @@
 .nat-incident-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .nat-incident-card > span { font: 700 0.6875rem ui-monospace, monospace; color: #ffca76; }
 .nat-incident-card .button { margin-top: .35rem; }
+/* These two surfaces are dark like the flow map above them, so they carry the same light ink (was dark ink on #111827, 1.07:1). */
+.nat-contract-strip, .nat-incident-card { color: #f3f7fb; }
+.nat-incident-card :is(h4, p, pre, .nat-feedback) { color: inherit; }
+.nat-incident-card code { color: inherit; }
+.nat-incident-card .infrastructure-choice-label { color: #b9c5d3; }
 @container (max-width: 56.25rem) {
   .nat-topology-map { grid-template-columns: 1fr; }
   .nat-connector { transform: rotate(90deg); width: 5rem; margin: -1rem auto; }

@@ -12,7 +12,7 @@
   --ink: #252420;
   --text: #403e38;
   --muted: #625f58;
-  --quiet: #706c64;
+  --quiet: #66625a;
   --line: #d8d4cb;
   --line-strong: #aaa59b;
   --control-border: #8f8a80;
@@ -67,6 +67,10 @@
   --text-body: 18px;
   --text-code: 14px;
   --measure-reading: 40rem;
+  /* The same 60–75 characters for 15px support text (callouts, card copy). */
+  --measure-support: 34rem;
+  /* Smallest hit area for a link or control (WCAG 2.5.5). */
+  --touch-target: 44px;
   --shadow: 0 14px 44px rgba(37, 36, 32, 0.08);
   --sans: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo",
     -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
@@ -721,7 +725,9 @@ button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible,
-textarea:focus-visible {
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex="0"]:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
@@ -2401,6 +2407,14 @@ textarea:focus-visible {
   color: var(--forest);
   font-family: var(--mono);
   font-size: max(0.88em, 11px);
+}
+
+/* A code block draws its own surface; the chip above is for code inside a sentence. */
+.article-section pre code {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
 }
 
 .margin-label {
@@ -6946,7 +6960,7 @@ textarea:focus-visible {
   border: 1px solid var(--line-strong);
   background: #f2eff9;
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--text-support);
   line-height: 1.75;
   overflow-wrap: anywhere;
 }
@@ -7578,7 +7592,7 @@ textarea:focus-visible {
   border: 1px solid var(--line-strong);
   background: #edf5f3;
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--text-support);
   line-height: 1.75;
   overflow-wrap: anywhere;
 }
@@ -8229,7 +8243,7 @@ textarea:focus-visible {
   border: 1px solid var(--line-strong);
   background: #f3effd;
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--text-support);
   line-height: 1.75;
   overflow-wrap: anywhere;
 }
@@ -10838,7 +10852,7 @@ textarea:focus-visible {
 
 .transformer-learning-phases li:last-child { border-right: 0; }
 .transformer-learning-phases li.is-current { background: var(--forest); color: var(--white); }
-.transformer-learning-phases span { font: 750 var(--text-meta) var(--mono); opacity: 0.72; }
+.transformer-learning-phases span { font: 750 var(--text-meta) var(--mono); }
 .transformer-learning-phases strong { font-size: 11px; line-height: 1.35; }
 
 .transformer-learning-guide-role {
@@ -11205,7 +11219,7 @@ textarea:focus-visible {
   box-shadow: inset 0 -3px 0 var(--terracotta);
   color: var(--white);
 }
-.step-explorer span { font-family: var(--mono); font-size: 11px; opacity: 0.68; }
+.step-explorer span { font-family: var(--mono); font-size: 11px; }
 .step-explorer strong { overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 
 .matrix-grid { min-width: 0; margin: 0; }
@@ -13838,7 +13852,7 @@ textarea:focus-visible {
 }
 
 .linux-file-preview > div:first-child span {
-  color: #657168;
+  color: var(--muted);
   font: 11px var(--mono);
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -14256,7 +14270,8 @@ textarea:focus-visible {
 }
 
 .linux-chapter-shell {
-  --accent: #2c9b67;
+  /* Dark enough for label and link text on paper and under a white button label (5.8:1). */
+  --accent: #1c7349;
   --accent-soft: #dff2e7;
   background: var(--canvas);
 }
@@ -14845,7 +14860,7 @@ textarea:focus-visible {
   margin: 0;
   padding: 0 16px 16px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-support);
   line-height: 1.7;
 }
 
@@ -15263,7 +15278,7 @@ textarea:focus-visible {
 }
 
 .practice-deck-navigation button > span {
-  color: #725aba;
+  color: #5b449f;
   font: 800 11px var(--mono);
   letter-spacing: .06em;
 }
@@ -17967,7 +17982,7 @@ textarea:focus-visible {
   align-items: center;
   color: var(--accent-hover);
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--text-support);
   font-weight: 800;
   line-height: 1.55;
 }
@@ -17977,7 +17992,7 @@ textarea:focus-visible {
   margin: 0;
   padding: 0 16px 16px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-support);
   line-height: 1.72;
 }
 
@@ -20819,7 +20834,7 @@ textarea:focus-visible {
 
 .sequences-transfer-task > p {
   margin: 10px 0 0;
-  font-size: 12px;
+  font-size: var(--text-support);
   line-height: 1.75;
 }
 
@@ -21141,14 +21156,14 @@ textarea:focus-visible {
   min-height: 48px;
   padding: 13px 16px;
   cursor: pointer;
-  font: 750 12px/1.6 var(--mono);
+  font: 750 var(--text-caption)/1.6 var(--mono);
 }
 
 .network-prediction-answer p {
   margin: 0;
   padding: 0 16px 16px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-support);
   line-height: 1.75;
 }
 
@@ -21204,7 +21219,7 @@ textarea:focus-visible {
 
 .network-transfer-task > p {
   margin: 10px 0 0;
-  font-size: 12px;
+  font-size: var(--text-support);
   line-height: 1.75;
 }
 
@@ -22579,7 +22594,7 @@ textarea:focus-visible {
 
 .attention-transfer-task > p {
   margin: 10px 0 0;
-  font-size: 12px;
+  font-size: var(--text-support);
   line-height: 1.75;
 }
 
@@ -25018,4 +25033,253 @@ html:lang(ko) {
   .content-feedback {
     transition: none;
   }
+}
+
+/* ── Visual consistency (December 2026 design review, docs/design-review-2026-12.md) ───────────── */
+
+/* Links and switches in the header, footer and hero are one touch target tall. The underline of a text
+   link is drawn on the text, so the taller hit area does not push it away from the words. */
+.topnav a,
+.site-footer a,
+.text-link,
+.language-switcher button,
+.social-link-compact {
+  min-height: var(--touch-target);
+}
+
+.topnav a,
+.site-footer a,
+.text-link {
+  display: inline-flex;
+  align-items: center;
+}
+
+.text-link,
+.progress-card button.text-link,
+.completed-panel button.text-link {
+  border-bottom: 0;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+.language-switcher button {
+  height: auto;
+}
+
+.social-link-compact {
+  width: var(--touch-target);
+}
+
+@media (max-width: 760px) {
+  /* Navigation links stay folded away on phones; the rule above must not bring them back. */
+  .topnav a {
+    display: none;
+  }
+}
+
+/* Account handles stay in one piece ("@taeyun1/6" broke inside the name); the row wraps instead. */
+.footer-social-links {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.footer-social-links .social-link {
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .footer-social-links .social-link {
+    grid-template-columns: 16px auto 10px;
+    gap: 6px;
+  }
+}
+
+.social-link strong,
+.social-link small {
+  white-space: nowrap;
+}
+
+/* The primary action on the dark home hero: dark ink on the orange fill (5.1:1; the paper-white label was 3.05:1). */
+.hero-preview-action > .button-primary {
+  color: var(--platform-ink);
+}
+
+/* Curriculum hero: the title is sized so its longest word fits the column. At 100px "Transformer를" was wider
+   than the column and dropped its particle onto a line of its own. */
+@media (min-width: 761px) {
+  .hero-copy h1 {
+    font-size: clamp(48px, 5.6vw, 80px);
+    line-height: 1.04;
+  }
+}
+
+@media (max-width: 760px) {
+  .hero-copy h1 {
+    font-size: clamp(38px, 11.5vw, 52px);
+    line-height: 1.16;
+  }
+}
+
+/* The published count fits inside its disc ("1 공개" at 42px was wider than the 118px disc), and the fourth
+   label clears the progress card that used to cover it. */
+.orbit-core {
+  width: 128px;
+  height: 128px;
+}
+
+.orbit-core span {
+  font-size: 24px;
+  white-space: nowrap;
+}
+
+.orbit-core small {
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.orbit-label-d {
+  right: -34px;
+  bottom: 136px;
+}
+
+@media (max-width: 760px) {
+  .orbit-core {
+    width: 112px;
+    height: 112px;
+  }
+
+  .orbit-core span {
+    font-size: 19px;
+  }
+
+  .orbit-label-d {
+    top: 26px;
+    right: 34px;
+    bottom: auto;
+  }
+}
+
+/* Chapter list: a wrapped title keeps heading leading, the duration stays on one line, and the description
+   keeps the reading measure. */
+.chapter-main h3 {
+  line-height: 1.25;
+}
+
+.chapter-kicker > :last-child {
+  flex: none;
+  white-space: nowrap;
+}
+
+.chapter-description,
+.curriculum-readiness-copy > p {
+  max-width: var(--measure-support);
+}
+
+@media (max-width: 760px) {
+  .chapter-main h3 {
+    font-size: 23px;
+  }
+}
+
+/* Phones: the decorative chapter numeral sat under the title and eyebrow; the header already shows "3 / 10". */
+@media (max-width: 760px) {
+  .lesson-number {
+    display: none;
+  }
+}
+
+/* Sentences keep the reading measure wherever they sit: callouts, transfer tasks, prediction answers and
+   notebook notes ran to 90–138 characters per line on a desktop. */
+.lesson-article .concept-callout p,
+.lesson-article [class*="-transfer-task"] > p,
+.lesson-article [class*="-prediction-answer"] > p,
+.lesson-article .notebook-cell-description > p,
+.lesson-article .notebook-cell-hint p,
+.lesson-article .concept-check-intro > p {
+  max-width: var(--measure-support);
+}
+
+/* A plain two-column fact table shared by the infrastructure chapters (it had no rule: "edgepublic tcp/443"). */
+.network-invariant-table {
+  margin: 24px 0;
+  display: grid;
+  border-top: 1px solid var(--line-strong);
+  font-size: var(--text-support);
+  line-height: 1.6;
+}
+
+.network-invariant-table > [role="row"] {
+  padding: 10px 0;
+  display: grid;
+  grid-template-columns: minmax(7rem, 12rem) minmax(0, 1fr);
+  gap: 4px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.network-invariant-table strong {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: var(--text-caption);
+}
+
+.network-invariant-table span {
+  min-width: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .network-invariant-table > [role="row"] {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* While a chapter's code loads, its placeholder holds the page's shape instead of a bare line of text. */
+.chapter-loading-shell {
+  min-height: 70vh;
+  display: grid;
+  place-items: center;
+  background: var(--canvas);
+  color: var(--muted);
+  font: 700 var(--text-meta) var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.topnav a.social-link-compact {
+  display: inline-grid;
+}
+
+/* Inline Python: the token palette is darkened for the light code chip (keywords were 2.9:1, comments 3.1:1).
+   Editors keep their own palettes above. */
+.syntax-code .tok-keyword { color: #8c5130; }
+.syntax-code .tok-atom,
+.syntax-code .tok-bool,
+.syntax-code .tok-number { color: #954858; }
+.syntax-code .tok-string,
+.syntax-code .tok-string2 { color: #276c58; }
+.syntax-code .tok-variableName,
+.syntax-code .tok-propertyName { color: #2d6685; }
+.syntax-code .tok-definition { color: #136c66; }
+.syntax-code .tok-typeName,
+.syntax-code .tok-className,
+.syntax-code .tok-namespace { color: #735196; }
+.syntax-code .tok-operator { color: #844f7b; }
+.syntax-code .tok-punctuation { color: #5c615e; }
+.syntax-code .tok-comment { color: #5a625e; }
+.syntax-code .tok-meta,
+.syntax-code .tok-macroName { color: #835625; }
+.syntax-code .tok-invalid { color: #ab3939; }
+
+/* Callouts are a dark surface: code inside them is white on a light tint, not the paper palette. */
+.concept-callout code,
+.concept-callout .syntax-code,
+.concept-callout .syntax-code span {
+  color: #fff;
+}
+
+.concept-callout code,
+.concept-callout .syntax-code {
+  background: rgba(255, 255, 255, 0.1);
 }
