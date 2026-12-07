@@ -314,3 +314,14 @@ test("a paragraph is never set under caption size unless it is styled as a label
   }
   assert.deepEqual(failures, []);
 });
+
+test("the home page speaks in one display voice, its title included", async () => {
+  // Review follow-up: the home hero title "Rootorial" stayed in sans 700 as a wordmark while every other
+  // display heading of the site is serif 500. The owner asked for it to match.
+  const css = await readFile("src/styles/globals.css", "utf8");
+  const scale = rules(css.slice(css.indexOf("/* ── Heading scale")));
+  const voiced = (selector) => scale.some((rule) => rule.selectors.includes(selector)
+    && /font-family\s*:\s*var\(--heading-family\)/.test(rule.body) && /font-weight\s*:\s*var\(--heading-weight\)/.test(rule.body));
+  assert.deepEqual([".platform-hero h1", ".hero-copy h1", ".section-heading h2", ".principles h2", ".platform-method > h2", ".platform-footer h2"]
+    .filter((selector) => !voiced(selector)), []);
+});

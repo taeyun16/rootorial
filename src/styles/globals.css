@@ -25327,6 +25327,28 @@ html:lang(ko) {
   text-wrap: balance;
 }
 
+/* Page titles of the home pages are in the same voice; each keeps its own size. The home title "Rootorial"
+   was sans 700 at -0.07em as a wordmark. */
+.platform-hero h1,
+.hero-copy h1 {
+  font-family: var(--heading-family);
+  font-weight: var(--heading-weight);
+}
+
+.platform-hero h1 {
+  /* One word: it never wraps, and it is sized to the hero's text column (about 27% of the viewport on a desktop). */
+  font-size: clamp(60px, 6vw, 96px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .platform-hero h1 {
+    font-size: clamp(48px, 15vw, 62px);
+  }
+}
+
 /* The study guide that opens a chapter. */
 .chapter-shell .curriculum-chapter-compass header h2,
 .chapter-shell .transformer-learning-guide-header h2 {
