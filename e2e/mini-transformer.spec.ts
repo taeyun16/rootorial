@@ -93,7 +93,7 @@ async function completeChallenge({
   await preset.click();
   await expect(preset).toHaveAttribute("aria-pressed", "true");
   await configure();
-  await choose(lab, "Mini Transformer challenge 예측", prediction);
+  await choose(lab, "Mini Transformer 과제 예측", prediction);
   await lab.getByRole("button", { name: "Mini Transformer 실행" }).click();
   await expect(lab.locator(".mini-transformer-live-feedback")).toContainText("예측과 실행 규칙이 맞았습니다");
   await lab.getByRole("button", { name: requiredCell }).click();
@@ -112,7 +112,7 @@ test("completes five model challenges, four repairs, and concepts in the Korean 
   await expect(page).toHaveTitle("[미리보기] 10. Mini Transformer · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    "결정적 tokenizer→embedding+position→pre-LayerNorm decoder block→final norm→vocabulary logits를 연결하고, shifted target loss·한 번의 LM-head update와 EOS/max-length autoregressive decoding을 실행·디버깅합니다.",
+    "tokenizer, embedding+position, pre-LayerNorm decoder block, final norm, vocab logits를 차례로 잇고, 한 칸 민 target의 loss, LM head 한 번 update, EOS나 최대 길이에서 멈추는 생성까지 실행하며 디버깅합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
   await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
@@ -121,9 +121,9 @@ test("completes five model challenges, four repairs, and concepts in the Korean 
   expect(await page.locator(".lesson-article select").count()).toBe(0);
   await expect(page.getByText("필수 LAB · PREDICT → CONFIGURE → RUN → INSPECT", { exact: true })).toBeVisible();
   await expect(page.getByText("별도 활동 · COMPLETE MODEL REPAIR CONSOLE", { exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "shifted loss와 generation controller를 실제 NumPy로 분리해 검증합니다" })).toBeVisible();
-  await expect(page.getByText("shifted cross entropy와 LM-head 한 번 갱신", { exact: true })).toBeVisible();
-  await expect(page.getByText("append, recompute, stop generation controller 수리", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "한 칸 민 loss와 생성 loop를 실제 NumPy로 따로 확인합니다" })).toBeVisible();
+  await expect(page.getByText("한 칸 민 cross entropy와 LM head 한 번 갱신", { exact: true })).toBeVisible();
+  await expect(page.getByText("덧붙이고, 다시 계산하고, 멈추는 생성 loop 고치기", { exact: true })).toBeVisible();
   await expect(page.locator(".mini-transformer-python-bridge .notebook-cell")).toHaveCount(2);
 
   const completionButton = page.getByRole("button", { name: "미리보기에서는 완료할 수 없습니다" });
@@ -132,17 +132,17 @@ test("completes five model challenges, four repairs, and concepts in the Korean 
 
   const lab = page.locator(".mini-transformer-workbench");
   await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1, { timeout: 30_000 });
-  const prediction = choiceGroup(lab, "Mini Transformer challenge 예측");
+  const prediction = choiceGroup(lab, "Mini Transformer 과제 예측");
   const run = lab.getByRole("button", { name: "Mini Transformer 실행" });
   const embedStressPreset = lab.locator('[data-mini-transformer-preset="embed-position"]');
   await embedStressPreset.click();
   const positionScale = lab.getByLabel("Mini Transformer position scale");
 
   await positionScale.fill("3");
-  await choose(lab, "Mini Transformer challenge 예측", "embedding-plus-position-once");
+  await choose(lab, "Mini Transformer 과제 예측", "embedding-plus-position-once");
   await run.click();
-  await expect(lab.locator(".mini-transformer-runtime-fallback")).toContainText("로컬 Mini Transformer runtime 실패");
-  const recover = lab.getByRole("button", { name: "challenge 시작 preset으로 안전하게 복구" });
+  await expect(lab.locator(".mini-transformer-runtime-fallback")).toContainText("브라우저에서 Mini Transformer를 계산하지 못했습니다");
+  const recover = lab.getByRole("button", { name: "이 과제의 시작 설정으로 되돌리기" });
   await expect(recover).toBeFocused();
   await recover.click();
   await expect(prediction.getByRole("button").first()).toBeFocused();
@@ -155,16 +155,16 @@ test("completes five model challenges, four repairs, and concepts in the Korean 
   const bos = choiceGroup(lab, "Mini Transformer BOS 추가");
   await expect(bos.locator('[data-choice-value="0"]')).toHaveAttribute("aria-pressed", "true");
   await choose(lab, "Mini Transformer BOS 추가", "1");
-  await choose(lab, "Mini Transformer challenge 예측", "prompt-only-no-bos");
+  await choose(lab, "Mini Transformer 과제 예측", "prompt-only-no-bos");
   await run.click();
-  await expect(lab.locator(".mini-transformer-live-feedback")).toContainText("예측의 경계를 다시 보세요");
+  await expect(lab.locator(".mini-transformer-live-feedback")).toContainText("예측을 다시 보세요");
   await expect(lab.locator(".mini-transformer-live-feedback")).toContainText("BOS");
   await expect(lab.locator(".mini-transformer-evidence .is-complete")).toHaveCount(0);
-  await choose(lab, "Mini Transformer challenge 예측", "bos-and-vocabulary-ids");
+  await choose(lab, "Mini Transformer 과제 예측", "bos-and-vocabulary-ids");
   await run.click();
   await expect(lab.locator(".mini-transformer-live-feedback")).toContainText("예측과 실행 규칙이 맞았습니다");
   await lab.getByRole("button", { name: /^token IDs \[T,1\], 1:the, id: 1$/ }).click();
-  await expect(lab.locator(".mini-transformer-live-feedback")).toContainText("아직 필수 수치 증거가 아닙니다");
+  await expect(lab.locator(".mini-transformer-live-feedback")).toContainText("아직 이 과제에서 볼 수치가 아닙니다");
   await expect(lab.locator(".mini-transformer-evidence .is-complete")).toHaveCount(0);
   await lab.getByRole("button", { name: /^token IDs \[T,1\], 0:<bos>, id: 0$/ }).click();
   await expect(lab.locator(".mini-transformer-evidence .is-complete")).toHaveCount(1);
@@ -266,7 +266,7 @@ test("retries and completes independent Mini Transformer practice on fresh examp
   const practice = page.locator(".mini-transformer-practice-deck");
   expect(await practice.locator("select").count()).toBe(0);
   await expect(practice.getByRole("heading", {
-    name: "Can you preserve Mini Transformer state flow outside the guided lab?",
+    name: "Can you keep the Mini Transformer's state flow straight without the guided lab?",
   })).toBeVisible();
   await expect(practice.locator(".practice-deck-header > strong")).toHaveText("0 / 3");
   const completionButton = page.getByRole("button", {
@@ -311,7 +311,7 @@ test("retries and completes independent Mini Transformer practice on fresh examp
   await navigation.nth(1).press("Enter");
   await choose(
     practice,
-    "Predict the training and generation row boundary",
+    "Predict which rows training and generation read",
     "train-all-rows-generate-last-row",
   );
   await choose(
@@ -338,7 +338,7 @@ test("retries and completes independent Mini Transformer practice on fresh examp
   await expect(practice.locator(".practice-result")).toHaveClass(/is-passed/);
   await expect(practice.locator(".practice-deck-header > strong")).toHaveText("3 / 3");
   await expect(practice.locator(".practice-deck-evidence")).toContainText(
-    "You produced causal-prefix, row-readout, and KV-cache-equivalence evidence.",
+    "You completed the causal-prefix, row-readout, and KV-cache challenges.",
   );
   await expect(completionButton).toHaveAttribute(
     "data-completion-ready",
@@ -377,7 +377,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   expect(await page.locator(".lesson-article select").count()).toBe(0);
   await expect(page.getByRole("heading", { name: "Verify shifted loss and the generation controller separately in real NumPy" })).toBeVisible();
   await expect(page.getByText("Shifted cross entropy and one LM-head update", { exact: true })).toBeVisible();
-  await expect(page.getByText("Repair the append, recompute, and stop generation controller", { exact: true })).toBeVisible();
+  await expect(page.getByText("Fix the append, recompute, and stop generation loop", { exact: true })).toBeVisible();
   await expect(page.locator(".mini-transformer-python-bridge .notebook-cell")).toHaveCount(2);
 
   const untranslated = await page.locator(".lesson-article").evaluate((root) => {
@@ -421,8 +421,8 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   await positionScale.fill("3");
   await choose(lab, "Mini Transformer challenge prediction", "embedding-plus-position-once");
   await activate(run, true);
-  await expect(lab.locator(".mini-transformer-runtime-fallback")).toContainText("Local Mini Transformer runtime failure");
-  const recover = lab.getByRole("button", { name: "Recover safely to the challenge starting preset" });
+  await expect(lab.locator(".mini-transformer-runtime-fallback")).toContainText("The Mini Transformer failed to compute in the browser");
+  const recover = lab.getByRole("button", { name: "Return to this challenge's starting setup" });
   await expect(recover).toBeFocused();
   await activate(recover, true);
   await expect(prediction.getByRole("button").first()).toBeFocused();
@@ -436,7 +436,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
 
   await choose(lab, "Mini Transformer challenge prediction", "embedding-plus-position-once");
   await activate(run, true);
-  await expect(lab.locator(".mini-transformer-live-feedback")).toContainText("Repair the execution settings");
+  await expect(lab.locator(".mini-transformer-live-feedback")).toContainText("Fix the run settings");
   await expect(lab.locator(".mini-transformer-live-feedback")).toContainText("Position error");
   await positionScale.fill("1");
   await choose(lab, "Mini Transformer challenge prediction", "embedding-plus-position-once");

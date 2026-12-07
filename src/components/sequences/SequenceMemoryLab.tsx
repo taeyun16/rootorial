@@ -96,7 +96,7 @@ function feedbackText(feedback: LabFeedback, locale: "ko" | "en") {
   const isKo = locale === "ko";
   if (feedback.kind === "preset") {
     return isKo
-      ? `${presetCopy[feedback.preset].ko} preset을 불러왔습니다. 결과를 실행하기 전에 final state를 예측하세요.`
+      ? `${presetCopy[feedback.preset].ko} 예시를 불러왔습니다. 실행하기 전에 마지막 state를 예측하세요.`
       : `${presetCopy[feedback.preset].en} preset loaded. Predict the final state before running it.`;
   }
   if (feedback.kind === "cell") {
@@ -106,7 +106,7 @@ function feedbackText(feedback: LabFeedback, locale: "ko" | "en") {
   }
   if (feedback.kind === "missing-prediction") {
     return isKo
-      ? "실행 전에 final state 예측을 선택하세요. 공개된 trace를 본 뒤 고르는 답은 증거가 되지 않습니다."
+      ? "실행하기 전에 마지막 state를 예측해 고르세요. 결과를 본 뒤에 고른 답은 증거가 되지 않습니다."
       : "Choose a final-state prediction before running. An answer chosen after seeing the trace does not count as evidence.";
   }
   if (feedback.kind === "prediction") {
@@ -153,7 +153,7 @@ function feedbackText(feedback: LabFeedback, locale: "ko" | "en") {
       : "Lab evidence reset. Exact setups already revealed remain practice-only, so change a variable before predicting again.";
   }
   return isKo
-    ? "긴 간격에서 단순 RNN과 LSTM의 final state를 각각 예측하고 timestep 기억 경로를 검사하세요."
+    ? "간격이 길 때 단순 RNN과 LSTM의 마지막 state를 각각 예측하고, 시점마다 기억이 어떻게 이어지는지 보세요."
     : "Predict final state for both vanilla RNN and LSTM across a long gap, then inspect a timestep memory path.";
 }
 
@@ -317,19 +317,19 @@ export function SequenceMemoryLab({
       kicker={t("필수 LAB · ORDER → STATE → MEMORY", "REQUIRED LAB · ORDER → STATE → MEMORY")}
       title={t("같은 입력도 순서와 recurrence에 따라 다른 기억이 됩니다", "The same inputs form different memories under order and recurrence")}
       description={t(
-        "결과를 보기 전에 final state를 예측하고, 단순 RNN의 감쇠와 LSTM cell path를 timestep별 수치로 추적하세요.",
+        "결과를 보기 전에 마지막 state를 예측하고, 단순 RNN에서 신호가 줄어드는 모습과 LSTM cell의 경로를 시점별 수치로 따라가세요.",
         "Predict final state before revealing it, then trace vanilla-RNN decay and the LSTM cell path through numerical timesteps.",
       )}
       actions={(
         <button type="button" className="button button-ghost" onClick={resetLab}>
-          {t("lab 전체 초기화", "Reset lab")}
+          {t("실습 전체 초기화", "Reset lab")}
         </button>
       )}
     >
       <span className="sr-only" data-interactive-ready={interactiveReady ? "true" : "false"}>
         {interactiveReady
-          ? t("sequence memory lab 조작 준비 완료", "Sequence memory lab controls ready")
-          : t("sequence memory lab 준비 중", "Preparing the sequence memory lab")}
+          ? t("sequence 기억 실습을 조작할 수 있습니다", "Sequence memory lab controls ready")
+          : t("sequence 기억 실습을 준비하는 중", "Preparing the sequence memory lab")}
       </span>
 
       <div className="sequences-preset-bar" role="group" aria-label={t("sequence preset", "Sequence presets")}>
@@ -391,12 +391,12 @@ export function SequenceMemoryLab({
         </fieldset>
 
         <fieldset className="sequences-prediction-fieldset">
-          <legend>{t("실행 전 final state 예측", "Predict final state before running")}</legend>
+          <legend>{t("실행 전에 마지막 state 예측", "Predict the final state before running")}</legend>
           <DirectChoice
             compact
             groupRef={predictionRef}
             label={t("초기 신호의 결과", "Outcome of the early signal")}
-            ariaLabel={t("final state 예측", "Final-state prediction")}
+            ariaLabel={t("마지막 state 예측", "Final-state prediction")}
             value={prediction}
             disabled={Boolean(trace)}
             options={predictionOrder.map((candidate) => ({ value: candidate, label: predictionCopy[candidate][locale] }))}
@@ -419,15 +419,15 @@ export function SequenceMemoryLab({
 
       {runtimeError ? (
         <div className="sequences-runtime-fallback" role="alert">
-          <strong>{t("로컬 sequence runtime 실패", "Local sequence runtime failure")}</strong>
+          <strong>{t("브라우저에서 sequence 계산을 실행하지 못했습니다", "The sequence model failed to run in the browser")}</strong>
           <p>{runtimeError === "gain-contract"
             ? t(
               `recurrent gain ${recurrentGain || "(빈 값)"}은 허용 범위 밖입니다. 0보다 크고 1 이하여야 합니다.`,
               `Recurrent gain ${recurrentGain || "(empty)"} is outside the allowed range. It must be greater than zero and at most one.`,
             )
             : t(
-              "이 상태를 계산하지 못했습니다. 네트워크가 필요 없는 고정 preset으로 안전하게 돌아갈 수 있습니다.",
-              "This state could not be computed. Return safely to the fixed network-free preset.",
+              "이 상태를 계산하지 못했습니다. 브라우저에 있는 고정 예시로 되돌릴 수 있습니다.",
+              "This state could not be computed. You can return to the built-in fixed example.",
             )}</p>
           <button type="button" className="button button-ghost" onClick={recoverFromRuntimeError}>
             {t("안전하게 초기화", "Reset safely")}
@@ -484,14 +484,14 @@ export function SequenceMemoryLab({
                 {cellKind === "lstm" ? <div><dt>cell c</dt><dd>{format(selected.cell)}</dd></div> : null}
                 {selected.cellGradientToSignal === null ? null : (
                   <div>
-                    <dt>{t("cell carry 민감도 ∂cₜ/∂x_signal", "cell-carry sensitivity ∂c_t/∂x_signal")}</dt>
+                    <dt>{t("cell에 남은 신호의 민감도 ∂cₜ/∂x_signal", "cell-carry sensitivity ∂c_t/∂x_signal")}</dt>
                     <dd>{format(selected.cellGradientToSignal)}</dd>
                   </div>
                 )}
                 <div>
                   <dt>{selected.cellGradientToSignal === null
                     ? t("hidden 민감도 ∂hₜ/∂x_signal", "hidden sensitivity ∂h_t/∂x_signal")
-                    : t("hidden reveal 민감도 ∂hₜ/∂x_signal", "hidden-reveal sensitivity ∂h_t/∂x_signal")}</dt>
+                    : t("hidden에 드러난 신호의 민감도 ∂hₜ/∂x_signal", "hidden-reveal sensitivity ∂h_t/∂x_signal")}</dt>
                   <dd>{format(selected.gradientToSignal)}</dd>
                 </div>
                 {selected.inputGate === null ? null : <div><dt>input gate i</dt><dd>{format(selected.inputGate)}</dd></div>}
@@ -518,7 +518,7 @@ export function SequenceMemoryLab({
         {feedbackText(feedback, locale)}
       </p>
 
-      <div className="sequences-evidence" aria-label={t("필수 sequence lab 증거", "Required sequence-lab evidence")}>
+      <div className="sequences-evidence" aria-label={t("필수 sequence 실습의 완료 증거", "Required sequence-lab evidence")}>
         <span className={evidence.correctOrderPrediction ? "is-complete" : undefined}>{evidence.correctOrderPrediction ? "✓" : "○"} {t("순서 반전 예측", "reverse-order prediction")}</span>
         <span className={evidence.rnnDecayObserved ? "is-complete" : undefined}>{evidence.rnnDecayObserved ? "✓" : "○"} {t("RNN 감쇠 관찰", "RNN decay observed")}</span>
         <span className={evidence.lstmRetentionObserved ? "is-complete" : undefined}>{evidence.lstmRetentionObserved ? "✓" : "○"} {t("LSTM 유지 관찰", "LSTM retention observed")}</span>

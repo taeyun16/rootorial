@@ -31,7 +31,7 @@ export function ServiceDiscoveryConceptCheck({
         { value: "cache-forever", label: t("한 번 받은 answer를 계속 사용", "keep the first answer forever") },
       ],
       correctAnswer: infrastructureServiceDiscoveryQuestions["dns-ttl-lifecycle"].correctAnswer,
-      answerLabel: t("정답: TTL 만료 경계가 cache 수명을 결정합니다", "Answer: the TTL expiry boundary controls cache lifetime"),
+      answerLabel: t("정답: TTL이 끝나는 시점이 cache를 얼마나 쓸지 정합니다", "Answer: the TTL expiry decides how long the cache is used"),
       correctFeedback: t("맞았습니다. authority 변경과 resolver cache 만료는 서로 다른 일입니다.", "Correct. Authority change and resolver-cache expiry are separate events."),
       incorrectFeedback: t("authority가 지금 가진 record와, resolver가 cache에서 아직 쓸 수 있는 answer를 구분하세요.", "Separate authority state from the cached answer the resolver may still use."),
     },
@@ -101,7 +101,7 @@ export function ServiceDiscoveryConceptCheck({
       copy={{
         kicker: "NAME → VIP → HEALTHY SET → CONNECTION",
         title: t("service path의 control-plane 경계를 확인하세요", "Judge the service path's control-plane boundaries"),
-        description: t("다섯 문제와 두 필수 mode를 모두 완료해야 챕터 완료 조건이 열립니다.", "Finish all five questions and both required modes to unlock chapter completion."),
+        description: t("다섯 문제와 필수 mode 두 개를 모두 마치면 챕터를 완료할 수 있습니다.", "Finish all five questions and both required modes to complete the chapter."),
         correct: t("DNS, health, affinity 경계를 정확히 분리했습니다", "DNS, health, and affinity boundaries are separated correctly"),
         incorrect: t("cache 수명과 backend eligibility를 다시 추적하세요", "Retrace cache lifetime and backend eligibility"),
         checkAnswers: t("service path 판단 확인", "Check service path decisions"),

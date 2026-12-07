@@ -302,7 +302,7 @@ test("states the optimization completion gate without presenting the debugger as
   assert.doesNotMatch(conceptCheckSource, /both required activities/);
   assert.match(chapterSource, /t\("선택", "Optional"\)/);
   assert.match(chapterSource, /<OptimizationPracticeDeck \/>/);
-  assert.match(practiceSource, /완료 진도와는 분리됩니다/);
+  assert.match(practiceSource, /챕터 완료와는 상관없습니다/);
   // Chapter-to-chapter links are drawn in one place (ChapterSequenceNavigation) from publication state;
   // tests/public-exposure.test.mjs checks the rendered links. A chapter must not hardcode them again.
   assert.match(chapterSource, /<PreviousChapterLink \/>/);

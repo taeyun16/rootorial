@@ -43,22 +43,22 @@ export function LinuxNetworkingConceptCheck({
         {
           value: "fd-references-kernel-socket",
           label: t(
-            "fd 4는 이 프로세스의 커널 socket 참조이고, send는 user buffer의 byte를 그 socket의 send buffer로 복사",
+            "fd 4는 이 프로세스가 kernel의 socket을 가리키는 번호이고, send는 user buffer의 바이트를 그 socket의 send buffer로 복사",
             "fd 4 is this process's reference to a kernel socket, and send copies bytes from the user buffer into that socket's send buffer",
           ),
         },
       ],
       correctAnswer: linuxNetworkingQuestions["socket-boundary"].correctAnswer,
       answerLabel: t(
-        "정답: process-local fd → kernel socket → send buffer",
+        "정답: 프로세스의 fd → kernel의 socket → send buffer",
         "Answer: process-local fd → kernel socket → send buffer",
       ),
       correctFeedback: t(
-        "맞았습니다. fd 번호는 프로세스의 descriptor table 안에서만 의미가 있습니다. kernel은 그 참조로 socket을 찾고 user buffer의 byte를 전송 상태에 넘기며, fd 번호 자체는 packet에 실리지 않습니다.",
+        "맞았습니다. fd 번호는 프로세스의 descriptor table 안에서만 의미가 있습니다. kernel은 그 번호로 socket을 찾아 user buffer의 바이트를 보낼 준비를 하고, fd 번호 자체는 packet에 실리지 않습니다.",
         "Right. An fd number has meaning only inside the process's descriptor table. The kernel uses it to find the socket and hand user-buffer bytes to transport state; the fd number itself never appears in a packet.",
       ),
       incorrectFeedback: t(
-        "프로세스의 번호표와 네트워크 endpoint를 분리하세요. fd는 로컬 descriptor table의 index이고, 실제 전송은 fd가 가리키는 kernel socket과 그 local/remote endpoint 상태를 통해 진행됩니다.",
+        "프로세스 안의 번호표와 네트워크의 endpoint를 나눠 생각하세요. fd는 이 프로세스의 descriptor table 번호이고, 실제 전송은 fd가 가리키는 kernel socket과 그 socket의 양쪽 endpoint 상태로 이루어집니다.",
         "Separate the process's handle from the network endpoint. An fd is an index in a local descriptor table; transmission proceeds through the referenced kernel socket and its local and remote endpoint state.",
       ),
     },
@@ -115,36 +115,36 @@ export function LinuxNetworkingConceptCheck({
         {
           value: "remote-mac-directly",
           label: t(
-            "client가 다른 subnet을 건너 remote server의 MAC을 직접 알아내 frame에 사용",
+            "client가 다른 subnet에 있는 원격 server의 MAC을 직접 알아내 frame에 씀",
             "The client discovers the remote server's MAC across subnets and uses it in the frame",
           ),
         },
         {
           value: "gateway-mac-keeps-remote-ip",
           label: t(
-            "frame은 gateway의 MAC, IP packet은 계속 remote server의 IP 198.51.100.20",
+            "frame은 gateway의 MAC으로, IP packet은 계속 원격 server의 IP 198.51.100.20으로",
             "The frame targets the gateway's MAC while the IP packet keeps remote server IP 198.51.100.20",
           ),
         },
         {
           value: "gateway-ip-replaces-destination",
           label: t(
-            "frame과 IP packet 모두 gateway를 목적지로 바꾸므로 IP destination도 192.0.2.1",
+            "frame과 IP packet이 모두 gateway를 목적지로 바꾸므로 IP 목적지도 192.0.2.1",
             "Both frame and IP packet switch to the gateway, so the IP destination becomes 192.0.2.1",
           ),
         },
       ],
       correctAnswer: linuxNetworkingQuestions["next-hop-addressing"].correctAnswer,
       answerLabel: t(
-        "정답: link 목적지는 next hop, IP 목적지는 end host",
+        "정답: link의 목적지는 next hop, IP의 목적지는 최종 host",
         "Answer: the link destination is the next hop; the IP destination is the end host",
       ),
       correctFeedback: t(
-        "맞았습니다. 이 no-NAT 예시에서 client는 같은 link에 있는 gateway의 MAC을 neighbor table로 해석합니다. router는 다음 link의 frame header를 새로 만들지만 IP destination은 remote server로 유지합니다.",
+        "맞았습니다. NAT가 없는 이 예시에서 client는 같은 link에 있는 gateway의 MAC을 neighbor table에서 찾습니다. router는 다음 link의 frame header를 새로 만들지만, IP 목적지는 원격 server 그대로입니다.",
         "Right. In this no-NAT example, the client resolves the MAC of the gateway on its own link. The router builds a new frame header for the next link, while the IP destination remains the remote server.",
       ),
       incorrectFeedback: t(
-        "end-to-end IP destination과 hop-by-hop link destination을 나누세요. 다른 subnet의 MAC은 client link에서 직접 도달하지 않으므로 client는 route가 정한 next hop의 MAC으로 frame을 보냅니다.",
+        "끝에서 끝까지 가는 IP 목적지와, hop마다 바뀌는 link 목적지를 나누세요. 다른 subnet의 MAC에는 client의 link에서 바로 닿을 수 없으므로, client는 route가 정한 next hop의 MAC으로 frame을 보냅니다.",
         "Separate the end-to-end IP destination from the hop-by-hop link destination. A remote-subnet MAC is not directly reachable on the client's link, so the frame targets the MAC of the next hop selected by the route.",
       ),
     },
@@ -158,7 +158,7 @@ export function LinuxNetworkingConceptCheck({
         {
           value: "ack-means-application-read",
           label: t(
-            "server application이 모든 byte를 recv하고 업무 처리까지 끝냈음",
+            "server application이 모든 바이트를 recv하고 처리까지 끝냈음",
             "The server application called recv for every byte and finished processing them",
           ),
         },
@@ -172,7 +172,7 @@ export function LinuxNetworkingConceptCheck({
         {
           value: "ack-covers-contiguous-bytes",
           label: t(
-            "server TCP가 1099까지 연속된 byte를 받았고 다음으로 1100을 기대함",
+            "server TCP가 1099까지 끊김 없이 받았고 다음에 1100을 기다림",
             "Server TCP received contiguous bytes through 1099 and expects 1100 next",
           ),
         },
@@ -187,7 +187,7 @@ export function LinuxNetworkingConceptCheck({
         "Right. A TCP ACK names the next byte sequence expected and therefore cumulatively confirms the preceding contiguous range. If a byte in the middle is missing, later arrivals do not move the ACK beyond that first gap.",
       ),
       incorrectFeedback: t(
-        "ACK를 packet 수나 application 완료 신호로 읽지 마세요. TCP는 byte stream의 연속 수신 경계를 확인하며, application이 receive queue에서 byte를 읽었는지는 별도 상태입니다.",
+        "ACK를 packet 개수나 application이 일을 끝냈다는 신호로 읽지 마세요. TCP의 ACK는 바이트 흐름을 어디까지 끊김 없이 받았는지를 알릴 뿐이고, application이 receive queue에서 바이트를 읽었는지는 다른 문제입니다.",
         "Do not read an ACK as a packet count or application-completion signal. TCP acknowledges a contiguous byte-stream boundary; whether the application consumed those bytes from its receive queue is separate state.",
       ),
     },
@@ -201,7 +201,7 @@ export function LinuxNetworkingConceptCheck({
         {
           value: "accept-new-fd-recv-confirms-delivery",
           label: t(
-            "fd 3은 LISTEN을 유지하고 fd 5가 연결을 담당하며, application delivery는 recv(fd 5)가 payload를 반환할 때 확인",
+            "fd 3은 LISTEN에 남고 fd 5가 연결을 맡으며, application에 전달됐는지는 recv(fd 5)가 payload를 돌려줄 때 확인",
             "fd 3 remains in LISTEN, fd 5 owns the connection, and application delivery is confirmed when recv(fd 5) returns the payload",
           ),
         },
@@ -222,16 +222,16 @@ export function LinuxNetworkingConceptCheck({
       ],
       correctAnswer: linuxNetworkingQuestions["listener-delivery"].correctAnswer,
       answerLabel: t(
-        "정답: listener는 유지, accepted fd는 별도, recv가 application 경계",
-        "Answer: listener retained, accepted fd separate, recv marks the application boundary",
+        "정답: listener는 그대로, accept한 fd는 따로, application에 닿았는지는 recv로 확인",
+        "Answer: the listener stays, the accepted fd is separate, and recv shows the application got the data",
       ),
       correctFeedback: t(
-        "맞았습니다. listening socket은 새 연결을 계속 받을 수 있고 accept가 반환한 별도 socket fd가 한 client의 byte stream을 담당합니다. TCP ACK는 peer transport 수신을 말하지만 application 소비는 recv 결과로 확인해야 합니다.",
+        "맞았습니다. listening socket은 계속 새 연결을 받을 수 있고, accept가 돌려준 별도의 socket fd가 한 client의 바이트 흐름을 맡습니다. TCP ACK는 상대 TCP가 받았다는 뜻일 뿐, application이 읽었는지는 recv 결과로 확인해야 합니다.",
         "Right. The listening socket remains available for new connections, while the separate socket fd returned by accept owns one client's byte stream. A TCP ACK establishes that the peer's TCP received the bytes; application consumption requires evidence from recv.",
       ),
       incorrectFeedback: t(
-        "listener, accepted connection, application 소비를 세 경계로 분리하세요. accept는 listener를 변환하지 않고 새 connected fd를 반환하며, send와 ACK만으로 remote process의 recv나 처리를 증명할 수 없습니다.",
-        "Separate the listener, accepted connection, and application-consumption boundaries. accept returns a new connected fd rather than converting the listener, and send plus ACK cannot prove remote recv or processing.",
+        "listener, accept한 연결, application이 읽는 것을 세 단계로 나누세요. accept는 listener를 바꾸지 않고 연결된 새 fd를 돌려주며, send와 ACK만으로는 상대 프로세스가 recv했거나 처리했다고 말할 수 없습니다.",
+        "Keep the listener, the accepted connection, and the application reading the data apart. accept returns a new connected fd instead of converting the listener, and send plus an ACK does not show that the remote side called recv or processed anything.",
       ),
     },
   ];
@@ -244,20 +244,20 @@ export function LinuxNetworkingConceptCheck({
       copy={{
         kicker: "TRACE FD → TCP → IP → NEXT HOP",
         title: t(
-          "socket, route, next hop과 전달 경계를 연결하세요",
-          "Connect sockets, routes, next hops, and delivery boundaries",
+          "socket, route, next hop, 그리고 어디까지 전달됐는지를 연결하세요",
+          "Connect sockets, routes, next hops, and delivery",
         ),
         description: t(
-          "다섯 문제와 두 필수 활동을 모두 마쳐야 챕터 완료 조건이 열립니다.",
-          "Finish all five questions and both required activities to unlock the chapter gate.",
+          "다섯 문제와 필수 활동 두 개를 모두 마치면 챕터를 완료할 수 있습니다.",
+          "Finish all five questions and both required activities to complete the chapter.",
         ),
         correct: t(
           "프로세스에서 원격 application까지의 경계를 정확히 추적했습니다",
-          "The boundaries from process to remote application are traced correctly",
+          "You traced every step from the process to the remote application",
         ),
         incorrect: t(
-          "fd, route, link hop, TCP와 application 경계를 다시 추적하세요",
-          "Retrace the fd, route, link-hop, TCP, and application boundaries",
+          "fd, route, link hop, TCP, application을 다시 차례로 따라가 보세요",
+          "Trace the fd, route, link hop, TCP, and application steps again",
         ),
         checkAnswers: t(
           "네트워크 경로 판단 확인하기",
@@ -268,8 +268,8 @@ export function LinuxNetworkingConceptCheck({
           "Concept check complete — now confirm both activity states.",
         ),
         retry: t(
-          "가장 긴 prefix, next hop, 누적 ACK와 recv 경계 중 일부가 아직 섞여 있습니다.",
-          "Some boundaries among longest-prefix routing, next hops, cumulative ACKs, and recv are still mixed.",
+          "가장 긴 prefix, next hop, 누적 ACK, recv 가운데 아직 헷갈리는 것이 있습니다.",
+          "Longest-prefix routing, next hops, cumulative ACKs, and recv are still mixed up somewhere.",
         ),
         idle: t(
           "다섯 답을 고른 뒤 fd에서 remote application까지의 경로를 확인하세요.",

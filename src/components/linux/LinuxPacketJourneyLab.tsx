@@ -142,26 +142,26 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
       const correct = evaluation.correct && localCorrect;
       const groups = [
         evaluation.errors.some((error) => ["socket-boundary", "connect-boundary", "send-boundary"].includes(error))
-          ? t("fd는 process-local 참조이고 connect는 handshake 뒤, send는 local queue 적재 뒤 반환합니다.", "An fd is process-local; connect returns after the handshake, while send returns after local enqueue.")
+          ? t("fd는 이 프로세스 안에서만 쓰는 번호이고, connect는 handshake가 끝나면, send는 내 쪽 queue에 넣으면 돌아옵니다.", "An fd is local to the process; connect returns after the handshake, and send returns once the bytes are in the local queue.")
           : "",
         !localCorrect || evaluation.errors.some((error) => ["route-prefix", "next-hop", "arp-target", "ethernet-destination", "ip-destination"].includes(error))
-          ? t("같은 link는 /24 direct peer이고, 원격은 /0 gateway MAC을 쓰되 endpoint IP를 보존합니다.", "The on-link host is a direct /24 peer; the remote host uses the /0 gateway MAC while retaining its endpoint IP.")
+          ? t("같은 link의 host는 /24 route로 바로 가고, 원격 host는 /0 route의 gateway MAC을 쓰되 IP 목적지는 그대로입니다.", "The on-link host is reached directly through the /24 route; the remote host uses the gateway MAC from the /0 route while keeping its own IP as the destination.")
           : "",
         evaluation.errors.some((error) => ["mss", "segment-payloads", "segment-sequences"].includes(error))
-          ? t("1500−IPv4 20−TCP 20=1460이며 SYN이 sequence 하나를 소비해 data는 1001부터 시작합니다.", "1500 minus 20-byte IPv4 and 20-byte TCP headers gives 1460; SYN consumes one sequence number, so data begins at 1001.")
+          ? t("1500−IPv4 20−TCP 20=1460이고, SYN이 sequence 번호 하나를 쓰므로 데이터는 1001부터 시작합니다.", "1500 minus 20-byte IPv4 and 20-byte TCP headers gives 1460; SYN consumes one sequence number, so data begins at 1001.")
           : "",
         evaluation.errors.some((error) => ["ack-after-first", "ack-after-gap", "retransmission-trigger", "retransmit-sequence", "final-ack"].includes(error))
-          ? t("gap에서는 ACK 2461이 멈추고 RTO가 seq 2461을 재전송한 뒤 ACK 4001로 누적됩니다.", "The gap stalls ACK at 2461; RTO retransmits seq 2461 before the cumulative ACK advances to 4001.")
+          ? t("빠진 구간에서 ACK가 2461에 멈추고, RTO가 지나 seq 2461을 다시 보내면 누적 ACK가 4001로 올라갑니다.", "The gap stalls ACK at 2461; RTO retransmits seq 2461 before the cumulative ACK advances to 4001.")
           : "",
       ].filter(Boolean);
       setFeedback({
         correct,
         text: correct
-          ? t("예측이 맞았습니다. 같은 link는 /24 direct route와 peer MAC을, 원격 host는 /0 gateway와 gateway MAC을 사용하되 IP destination은 유지합니다. 이제 상태 전이를 직접 실행하세요.", "Prediction correct. The on-link host uses the direct /24 route and peer MAC; the remote host uses the /0 gateway and gateway MAC while retaining its IP destination. Now execute the state transitions.")
+          ? t("예측이 맞았습니다. 같은 link의 host에는 /24 route와 상대의 MAC을, 원격 host에는 /0 route의 gateway와 그 MAC을 쓰고, IP 목적지는 그대로입니다. 이제 단계를 직접 실행하세요.", "Prediction correct. The on-link host uses the /24 route and the peer's MAC; the remote host uses the /0 gateway and its MAC, and the IP destination stays the same. Now run the steps yourself.")
           : groups.join(" "),
       });
     } catch {
-      setEngineError(t("네트워크 예측 모델을 실행하지 못했습니다. 실습 초기화 후 외부 네트워크 없이 다시 시작하세요.", "The network prediction model could not run. Reset the lab to restart without an external network."));
+      setEngineError(t("네트워크 예측 모델을 실행하지 못했습니다. 실습을 초기화해 다시 시작하세요.", "The network prediction model could not run. Reset the lab to start again."));
       onCompletionChange(false);
     }
   };
@@ -179,7 +179,7 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
           : t(`${label}을 실행할 수 없습니다: ${transition.reason}. 앞선 event와 현재 socket 상태를 확인하세요.`, `${label} cannot run: ${transition.reason}. Inspect the preceding event and current socket state.`),
       });
     } catch {
-      setEngineError(t("결정론적 packet engine이 실패했습니다. 초기화하면 같은 예시로 네트워크 없이 복구됩니다.", "The deterministic packet engine failed. Reset to recover the same example without a network."));
+      setEngineError(t("packet 모델이 실패했습니다. 초기화하면 같은 예시로 다시 시작합니다.", "The packet model failed. Reset to start the same example again."));
       onCompletionChange(false);
     }
   };
@@ -210,7 +210,7 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
           : choiceCorrect
             ? segment.index === 1
               ? t("두 번째 segment가 유실되어 ACK는 2461에 머뭅니다. 세 번째 segment를 보내 gap 뒤의 누적 ACK를 관찰하세요.", "The second segment was dropped, so ACK remains at 2461. Send the third segment and observe the cumulative ACK behind the gap.")
-              : t(`segment ${segment.index + 1}을 전달했습니다. receiver의 next expected byte와 ACK가 어떻게 변했는지 확인하세요.`, `Segment ${segment.index + 1} was delivered. Inspect how the receiver's next expected byte and ACK changed.`)
+              : t(`segment ${segment.index + 1}을 전달했습니다. 받는 쪽이 다음에 기다리는 바이트와 ACK가 어떻게 바뀌었는지 보세요.`, `Segment ${segment.index + 1} was delivered. Inspect how the receiver's next expected byte and ACK changed.`)
             : t("이 선택으로도 실제 모델 상태는 바뀌었지만 필수 loss 예시와 다릅니다. event trace를 읽고 실습을 초기화해 첫째·셋째는 전달, 둘째는 유실로 인과를 다시 만드세요.", "The model recorded this choice, but it differs from the required loss example. Read the event trace, reset, and rebuild the causal path with the first and third delivered and the second dropped."),
       });
     } catch {
@@ -232,7 +232,7 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
 
   const receiveApplication = () => {
     if (!canReceiveNetworkApplication(machine, evidence)) {
-      setFeedback({ correct: false, text: t("ACK 4001까지의 유실 복구를 먼저 완료하세요. transport ACK 뒤에만 remote recv 경계를 실행할 수 있습니다.", "Complete loss recovery through ACK 4001 first. The remote recv boundary becomes available only after the transport acknowledgement.") });
+      setFeedback({ correct: false, text: t("먼저 빠진 구간을 다시 보내 ACK 4001까지 받으세요. TCP의 ACK가 온 뒤에야 상대 쪽 recv를 실행할 수 있습니다.", "First recover the lost range until the ACK reaches 4001. The remote recv step becomes available only after the TCP acknowledgement.") });
       return;
     }
     try {
@@ -240,7 +240,7 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
       setMachine(transition.machine);
       setEngineError("");
       publishCompletion(transition.machine);
-      setFeedback({ correct: transition.ok, text: transition.ok ? t("remote PID 91의 accepted fd 5가 receive queue에서 3,000바이트를 꺼냈습니다. send 반환, TCP ACK와 application recv가 서로 다른 경계임을 실제 모델 상태로 증명했습니다.", "Accepted fd 5 in remote PID 91 removed 3,000 bytes from its receive queue. The model now proves send return, TCP acknowledgement, and application recv as distinct boundaries.") : t(`remote recv를 실행할 수 없습니다: ${transition.reason}.`, `Remote recv cannot run: ${transition.reason}.`) });
+      setFeedback({ correct: transition.ok, text: transition.ok ? t("상대 PID 91이 accept한 fd 5로 receive queue에서 3,000바이트를 꺼냈습니다. send의 반환, TCP의 ACK, application의 recv가 서로 다른 단계라는 것을 모델의 상태로 확인했습니다.", "Remote PID 91 read 3,000 bytes from the receive queue through accepted fd 5. The model state shows that send returning, the TCP acknowledgement, and the application's recv are separate steps.") : t(`상대 쪽 recv를 실행할 수 없습니다: ${transition.reason}.`, `Remote recv cannot run: ${transition.reason}.`) });
     } catch {
       setEngineError(t("application recv 전이를 실행하지 못했습니다. 초기화 후 다시 시작하세요.", "The application recv transition failed. Reset and start again."));
       onCompletionChange(false);
@@ -292,18 +292,18 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
     <InteractiveLab
       kicker={t("필수 실습 · SOCKET → ROUTE → TCP → RECV", "REQUIRED LAB · SOCKET → ROUTE → TCP → RECV")}
       title={t("한 payload의 경로를 예측하고 유실을 복구하세요", "Predict one payload's path and recover its loss")}
-      description={t("같은 link와 gateway 경로를 먼저 예측한 뒤, socket fd 4 생성부터 handshake, accept, send, 세 segment, RTO, remote recv를 인과 순서로 실행해야 완료됩니다.", "First predict the on-link path and the gateway path. Then run the steps in order: create socket fd 4, complete the handshake, accept, send, transmit three segments, retransmit after the timeout, and recv on the remote side.")}
+      description={t("같은 link로 가는 길과 gateway를 거치는 길을 먼저 예측하세요. 그다음 socket fd 4 만들기, handshake, accept, send, segment 세 개, RTO 뒤 재전송, 상대 쪽 recv를 차례로 실행하면 완료됩니다.", "First predict the on-link path and the gateway path. Then run the steps in order: create socket fd 4, complete the handshake, accept, send, transmit three segments, retransmit after the timeout, and recv on the remote side.")}
       className="network-journey-lab"
       actions={<button type="button" className="button button-secondary" onClick={reset}>{t("실습 초기화", "Reset lab")}</button>}
     >
       <span className="sr-only" data-interactive-ready={interactiveReady ? "true" : "false"} />
-      {engineError ? <div className="network-runtime-fallback" role="alert"><strong>{t("runtime fallback", "Runtime fallback")}</strong><p>{engineError}</p><button type="button" className="button button-secondary" onClick={reset}>{t("결정론적 모델 다시 시작", "Restart deterministic model")}</button></div> : null}
+      {engineError ? <div className="network-runtime-fallback" role="alert"><strong>{t("실행 오류", "Run error")}</strong><p>{engineError}</p><button type="button" className="button button-secondary" onClick={reset}>{t("모델 다시 시작", "Restart model")}</button></div> : null}
 
       <div className="network-fixture-bar"><span>IPv4 · MTU 1500 · {NETWORK_LAB_PAYLOAD_BYTES} B</span><strong>{NETWORK_REMOTE_HOSTNAME} → {NETWORK_REMOTE_ADDRESS}:{NETWORK_REMOTE_PORT}<br />10.0.0.1 → {NETWORK_GATEWAY_MAC}</strong></div>
       <fieldset className="network-prediction-fieldset">
         <legend>{t("실행 전 예측 — 모든 결과는 제출 뒤에만 공개됩니다", "Pre-run prediction — results appear only after submission")}</legend>
         <div className="network-prediction-grid">
-          <ChoiceField label={t("fd · connect · send 경계", "Fd, connect, and send boundaries")} value={answers.boundaryPath} onValueChange={(value) => updateAnswer("boundaryPath", value)} options={[{ value: "", label: "—" }, { value: "fd-handshake-queue", label: t("fd는 local 참조 · connect는 handshake · send는 local queue", "Fd is local · connect waits for handshake · send enqueues locally") }, { value: "wire-dns-delivered", label: t("fd가 wire로 이동 · 이름 해석 뒤 연결 · send는 remote 처리", "Fd travels on wire · name resolution connects · send proves remote processing") }]} />
+          <ChoiceField label={t("fd · connect · send가 끝나는 시점", "When fd, connect, and send are done")} value={answers.boundaryPath} onValueChange={(value) => updateAnswer("boundaryPath", value)} options={[{ value: "", label: "—" }, { value: "fd-handshake-queue", label: t("fd는 프로세스 안의 번호 · connect는 handshake까지 · send는 내 쪽 queue까지", "Fd is local · connect waits for handshake · send enqueues locally") }, { value: "wire-dns-delivered", label: t("fd가 wire로 이동 · 이름 해석 뒤 연결 · send는 remote 처리", "Fd travels on wire · name resolution connects · send proves remote processing") }]} />
           <ChoiceField label={t("same-link 10.0.0.42", "Same-link 10.0.0.42")} value={answers.localRoute} onValueChange={(value) => updateAnswer("localRoute", value)} options={[{ value: "", label: "—" }, { value: "direct-24-peer", label: "/24 direct · next hop 10.0.0.42 · peer MAC" }, { value: "default-gateway", label: "/0 via 10.0.0.1 · gateway MAC" }]} />
           <ChoiceField label={t("remote route · frame", "Remote route and frame")} value={answers.remoteRoute} onValueChange={(value) => updateAnswer("remoteRoute", value)} options={[{ value: "", label: "—" }, { value: "default-gateway-preserve-ip", label: "/0 via 10.0.0.1 · gateway MAC · IP dst 203.0.113.20" }, { value: "direct-server-rewrite-ip", label: "/24 direct · server MAC · IP dst 10.0.0.1" }]} />
           <ChoiceField label={t("MTU · MSS · sequence", "MTU, MSS, and sequence")} value={answers.segmentation} onValueChange={(value) => updateAnswer("segmentation", value)} options={[{ value: "", label: "—" }, { value: "mss-1460-syn-consumes-one", label: "MSS 1460 · payload 1460/1460/80 · seq 1001/2461/3921" }, { value: "mtu-1500-syn-free", label: "MSS 1486 · payload 1500/1500 · seq 1000/2460/3920" }]} />
@@ -334,7 +334,7 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
         <article><span>ROUTE · NEIGHBOR</span><strong>{socket?.nextHop ?? "—"}</strong><p>{socket?.interfaceId ?? "—"} · {socket?.nextHopMac ?? "—"}</p></article>
         <article><span>TCP BYTE STATE</span><strong>snd_una {socket?.sendUnacknowledged ?? 1000} · snd_nxt {socket?.sendNext ?? 1000}</strong><p>receiver next {socket?.receiverNextExpected ?? 1001}</p></article>
         <article><span>SERVER PID 91</span><strong>{machine.listeners[0] ? `listener fd ${machine.listeners[0].fd} · ${machine.listeners[0].state.toUpperCase()}` : t("listener 없음", "no listener")}</strong><p>{accepted ? `accepted fd ${accepted.fd} · ${accepted.state.toUpperCase()}` : pending ? `${t("accept queue", "accept queue")} 1 · ${t("fd 미할당", "fd not assigned")}` : t("accept queue 대기", "waiting for accept queue")}</p></article>
-        <article><span>APPLICATION DELIVERY</span><strong>{accepted?.applicationReceivedBytes ? `recv(fd ${accepted.fd}) → ${accepted.applicationReceivedBytes} B` : `${t("receive queue", "receive queue")} ${accepted?.receiveQueueBytes ?? 0} B`}</strong><p>{t("TCP ACK만으로 application의 byte 인수나 처리를 증명하지 않습니다.", "A TCP ACK alone proves neither that the application received the bytes nor that it processed them.")}</p></article>
+        <article><span>APPLICATION DELIVERY</span><strong>{accepted?.applicationReceivedBytes ? `recv(fd ${accepted.fd}) → ${accepted.applicationReceivedBytes} B` : `${t("receive queue", "receive queue")} ${accepted?.receiveQueueBytes ?? 0} B`}</strong><p>{t("TCP ACK만으로는 application이 바이트를 받았는지도, 처리했는지도 알 수 없습니다.", "A TCP ACK alone proves neither that the application received the bytes nor that it processed them.")}</p></article>
       </div>
 
       <div className="network-segment-grid" role="group" aria-label={t("TCP segment 상태", "TCP segment state")}>
@@ -346,9 +346,9 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
           {(["socket", "tcp", "ip", "ethernet"] as const).map((layer) => <button type="button" key={layer} aria-pressed={selectedLayer === layer} className={inspectedLayers.includes(layer) ? "is-inspected" : undefined} onClick={() => inspectLayer(layer)}>{layer}</button>)}
         </div>
         <div className="network-layer-detail" role="group" aria-label={t("선택한 network layer 상세", "Selected network layer detail")}>
-          {selectedLayer === "socket" ? <><span>PROCESS → KERNEL</span><strong>fd 4 → TCP socket</strong><p>{t("process-local descriptor · wire field 아님", "Process-local descriptor · not an on-wire field")}</p></> : null}
-          {selectedLayer === "tcp" ? <><span>TCP HEADER · BYTE STREAM</span><strong>{lastFrame ? `${lastFrame.sourcePort} → ${lastFrame.destinationPort} · seq ${lastFrame.sequenceStart}` : "49152 → 443"}</strong><p>{t("port와 sequence는 end-to-end transport 상태입니다.", "Ports and sequence numbers are end-to-end transport state.")}</p></> : null}
-          {selectedLayer === "ip" ? <><span>IPV4 HEADER</span><strong>{lastFrame ? `${lastFrame.sourceIp} → ${lastFrame.destinationIp} · TTL ${lastFrame.ttl}` : "10.0.0.10 → 203.0.113.20"}</strong><p>{t("router는 TTL을 줄이지만 이 no-NAT 예시의 destination IP는 유지합니다.", "A router decrements TTL while this no-NAT example retains the destination IP.")}</p></> : null}
+          {selectedLayer === "socket" ? <><span>PROCESS → KERNEL</span><strong>fd 4 → TCP socket</strong><p>{t("프로세스 안에서만 쓰는 번호 · packet에 실리지 않음", "Process-local descriptor · not an on-wire field")}</p></> : null}
+          {selectedLayer === "tcp" ? <><span>TCP HEADER · BYTE STREAM</span><strong>{lastFrame ? `${lastFrame.sourcePort} → ${lastFrame.destinationPort} · seq ${lastFrame.sequenceStart}` : "49152 → 443"}</strong><p>{t("port와 sequence는 양 끝의 TCP가 주고받는 상태입니다.", "Ports and sequence numbers are end-to-end transport state.")}</p></> : null}
+          {selectedLayer === "ip" ? <><span>IPV4 HEADER</span><strong>{lastFrame ? `${lastFrame.sourceIp} → ${lastFrame.destinationIp} · TTL ${lastFrame.ttl}` : "10.0.0.10 → 203.0.113.20"}</strong><p>{t("router는 TTL을 줄이지만, NAT가 없는 이 예시에서 목적지 IP는 그대로입니다.", "A router decrements the TTL, but in this no-NAT example the destination IP stays the same.")}</p></> : null}
           {selectedLayer === "ethernet" ? <><span>ETHERNET HEADER · FCS EXCLUDED</span><strong>{lastFrame ? `${lastFrame.sourceMac} → ${lastFrame.destinationMac}` : `${NETWORK_GATEWAY_MAC} next hop`}</strong><p>{lastFrame ? `${lastFrame.ethernetBytesBeforeFcs} B ${t("before FCS", "before FCS")}` : t("gateway MAC은 첫 link의 목적지입니다.", "The gateway MAC is the first-link destination.")}</p></> : null}
         </div>
       </div>
@@ -359,15 +359,15 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
       </div>
 
       <button type="button" className="button button-primary network-recv-action" aria-disabled={!transportReadyForRecv} aria-describedby="network-step-guidance" onClick={receiveApplication}>{labMastered ? t("remote recv 완료", "Remote recv complete") : t("10 · accepted fd 5에서 recv 실행", "10 · Run recv on accepted fd 5")}</button>
-      <div className="network-evidence" role="group" aria-label={t("필수 실습 완료 증거", "Required lab completion evidence")}>
+      <div className="network-evidence" role="group" aria-label={t("필수 실습 진행", "Required lab progress")}>
         <span className={localRouteCorrect ? "is-complete" : undefined}>{localRouteCorrect ? "✓" : "○"} {t("같은 link route 예측", "On-link route prediction")}</span>
         <span className={Object.values(evidence).every(Boolean) ? "is-complete" : undefined}>{Object.values(evidence).every(Boolean) ? "✓" : "○"} {t("원격 path·TCP 예측", "Remote path and TCP prediction")}</span>
         <span className={transportReadyForRecv || labMastered ? "is-complete" : undefined}>{transportReadyForRecv || labMastered ? "✓" : "○"} {t("유실·RTO 인과 trace", "Causal loss and RTO trace")}</span>
         <span className={inspectedLayers.length >= 2 ? "is-complete" : undefined}>{inspectedLayers.length >= 2 ? "✓" : "○"} {t("서로 다른 layer 2개 검사", "Inspect two distinct layers")}</span>
         <span className={labMastered ? "is-complete" : undefined}>{labMastered ? "✓" : "○"} {t("remote application recv", "Remote application recv")}</span>
       </div>
-      {labMastered && inspectedLayers.length >= 2 ? <p className="network-lab-mastered" role="status">{t("필수 실습 완료 — fd에서 gateway frame, TCP gap 복구와 remote recv까지 인과 상태로 증명했습니다.", "Required lab complete — you proved the causal state from fd through the gateway frame, TCP gap recovery, and remote recv.")}</p> : null}
-      <noscript><p>{t("JavaScript 없이도 위의 packet 경계 설명은 읽을 수 있습니다. 상호작용을 켜면 상태 전이를 직접 검증할 수 있습니다.", "The packet-boundary explanation remains readable without JavaScript. Enable interaction to verify the state transitions directly.")}</p></noscript>
+      {labMastered && inspectedLayers.length >= 2 ? <p className="network-lab-mastered" role="status">{t("필수 실습 완료 — fd에서 gateway frame, 빠진 TCP 구간 복구, 상대 쪽 recv까지 순서대로 확인했습니다.", "Required lab complete — you followed the steps from the fd through the gateway frame and TCP gap recovery to the remote recv.")}</p> : null}
+      <noscript><p>{t("JavaScript 없이도 위의 packet 설명은 읽을 수 있습니다. JavaScript를 켜면 각 단계를 직접 해 볼 수 있습니다.", "The packet explanation above stays readable without JavaScript. Turn it on to run each step yourself.")}</p></noscript>
     </InteractiveLab>
   );
 }

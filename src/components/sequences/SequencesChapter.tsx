@@ -33,7 +33,7 @@ const tocItems = {
   ko: [
     { id: "order", label: "순서와 state" },
     { id: "recurrence", label: "RNN unroll" },
-    { id: "memory-lab", label: "필수 memory lab" },
+    { id: "memory-lab", label: "필수 기억 실습" },
     { id: "gradient", label: "선택 · 시간축 gradient" },
     { id: "numpy-bridge", label: "NumPy로 다시 증명" },
     { id: "gates", label: "선택 · LSTM gates" },
@@ -123,10 +123,10 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
             <div className="lesson-objectives">
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
               <ul>
-                <li>{t("ordered embedding [B,T,D]를 공유 cell에 순서대로 넣어 hidden trace [B,T,H]와 final state [B,H]를 구분할 수 있다.", "Feed ordered embeddings [B,T,D] through a shared cell and distinguish hidden trace [B,T,H] from final state [B,H].")}</li>
-                <li>{t("hₜ=tanh(Wₓxₜ+Wₕhₜ₋₁)을 펼쳐 같은 token multiset의 순서가 final state를 바꿈을 증명할 수 있다.", "Unroll h_t=tanh(W_x x_t+W_h h_(t-1)) and prove that order changes final state for the same token multiset.")}</li>
-                <li>{t("첫 token으로 가는 gradient를 local Jacobian의 곱으로 계산해 forward 기억과 gradient 보존을 구분할 수 있다.", "Compute the gradient to the first token as a product of local Jacobians and distinguish forward memory from gradient preservation.")}</li>
-                <li>{t("LSTM의 carry, write, reveal gate를 조립하고 cₜ와 hₜ의 역할을 구분할 수 있다.", "Assemble LSTM carry, write, and reveal gates and distinguish c_t from h_t.")}</li>
+                <li>{t("순서가 있는 embedding [B,T,D]를 같은 cell에 차례로 넣고, 모든 시점의 hidden [B,T,H]와 마지막 state [B,H]를 구분할 수 있다.", "Feed ordered embeddings [B,T,D] through a shared cell and distinguish hidden trace [B,T,H] from final state [B,H].")}</li>
+                <li>{t("hₜ=tanh(Wₓxₜ+Wₕhₜ₋₁)을 펼쳐, 같은 token들도 순서가 바뀌면 마지막 state가 달라진다는 것을 보일 수 있다.", "Unroll h_t=tanh(W_x x_t+W_h h_(t-1)) and prove that order changes final state for the same token multiset.")}</li>
+                <li>{t("첫 token까지 가는 gradient를 국소 Jacobian의 곱으로 계산해, forward에서 기억이 남는 것과 gradient가 살아남는 것을 구분할 수 있다.", "Compute the gradient to the first token as a product of local Jacobians and distinguish forward memory from gradient preservation.")}</li>
+                <li>{t("LSTM에서 기억을 넘기고(carry), 새로 쓰고(write), 드러내는(reveal) gate를 조립하고 cₜ와 hₜ의 역할을 구분할 수 있다.", "Assemble LSTM carry, write, and reveal gates and distinguish c_t from h_t.")}</li>
                 <li>{t("긴 recurrent 경로가 Attention의 직접 정보 접근이 필요해지는 이유를 설명할 수 있다.", "Explain why long recurrent paths motivate Attention's direct access to information.")}</li>
               </ul>
             </div>
@@ -138,7 +138,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
             <div className="margin-label">01 — ORDERED ROWS</div>
             <h2>{t("평균이 지운 순서를 state update가 다시 모델링합니다", "State updates model the order that a mean erased")}</h2>
             <p>{t(
-              "앞 장의 lookup은 token 위치마다 row를 남겼지만 plain mean은 [signal, gap, cancel]과 역순을 같은 합으로 만들었습니다. sequence model은 위치를 평균내지 않고 첫 row부터 하나씩 읽습니다. 현재 hidden state는 지금까지 본 prefix의 고정 폭 요약입니다.",
+              "앞 장의 lookup은 token 위치마다 행을 남겼지만, 단순 평균은 [signal, gap, cancel]과 그 역순을 같은 값으로 만들었습니다. sequence model은 위치를 평균 내지 않고 첫 행부터 하나씩 읽습니다. 지금의 hidden state는 지금까지 읽은 앞부분(prefix)을 고정된 폭으로 요약한 것입니다.",
               "The previous chapter's lookup retained one row per token, but a plain mean gave [signal, gap, cancel] the same sum as its reverse. A sequence model does not average positions first: it reads rows one by one. Current hidden state is a fixed-width summary of the prefix seen so far.",
             )}</p>
             <div className="concept-callout sequences-prerequisite">
@@ -146,7 +146,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
               <div>
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
                 <p>{t(
-                  "벡터 shape와 tanh, 신경망의 공유 weight, 훈련 장의 chain rule, 임베딩 장의 ordered lookup rows를 그대로 사용합니다.",
+                  "벡터 장의 shape, 신경망 장의 tanh와 공유 weight, 훈련 장의 chain rule, embedding 장의 순서대로 꺼낸 행을 그대로 씁니다.",
                   "Reuse vector shapes and tanh, shared neural-network weights, the training chapter's chain rule, and ordered embedding lookup rows.",
                 )}</p>
                 <PreviousChapterLink />
@@ -178,7 +178,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
 
           <section className="article-section" id="recurrence">
             <div className="margin-label">02 — SHARED RECURRENCE</div>
-            <h2>{t("같은 cell을 재사용하되 서로 다른 prefix state를 전달합니다", "Reuse one cell while passing a different prefix state")}</h2>
+            <h2>{t("cell은 하나를 다시 쓰고, 시점마다 다른 state를 넘깁니다", "Reuse one cell and pass a different state at each step")}</h2>
             <p>{t(
               "scalar 교육 모델은 입력 xₜ와 이전 hidden hₜ₋₁을 더해 tanh로 누릅니다. recurrent gain r은 이전 state가 다음 계산에 미치는 세기입니다. weight는 공유되지만 hₜ₋₁이 매번 달라서 시점의 결과도 달라집니다.",
               "The scalar teaching model adds current input x_t to prior hidden h_(t-1), then squashes with tanh. Recurrent gain r controls how strongly prior state enters the next computation. The weight is shared, but each timestep receives a different h_(t-1).",
@@ -192,7 +192,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
               <article><span>t2</span><strong>h₂ → x₂ → h₃</strong><p>{t("마지막 압축", "final compression")}</p></article>
             </div>
             <p className="sequences-precision-note">{t(
-              "이 장의 scalar state와 미리 정한 gate 값은 원리를 드러내는 결정적 sandbox입니다. 실제 RNN/LSTM은 vector state와 학습된 matrix를 쓰고, gate는 sigmoid가 만든 0과 1 사이의 값입니다.",
+              "이 장의 스칼라 state와 미리 정한 gate 값은 원리를 보여 주려고 만든, 늘 같은 결과를 내는 연습장입니다. 실제 RNN/LSTM은 vector state와 학습된 행렬을 쓰고, gate는 sigmoid가 만든 0과 1 사이의 값입니다.",
               "This chapter uses a single number as state and preset gate values, so that the mechanism is easy to see. Real RNNs and LSTMs use vector states and learned matrices, with sigmoid-produced gates between zero and one.",
             )}</p>
           </section>
@@ -205,7 +205,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
             <div className="margin-label">04 — OPTIONAL DEEP DIVE · TEMPORAL GRADIENT</div>
             <h2>{t("먼 신호에 대한 final-state 민감도는 시간축 미분을 연속으로 곱합니다", "Final-state sensitivity to a distant signal multiplies derivatives through time")}</h2>
             <p>{t(
-              "마지막 state h_T가 첫 입력 x₀에 얼마나 민감한지는 중간 state들을 건너뛰지 않습니다. tanh의 local derivative와 recurrent gain이 recurrent edge마다 하나씩 곱해집니다. loss gradient는 여기에 upstream ∂L/∂h_T를 한 번 더 곱하며, 이 lab은 state 경로 자체를 보기 위해 그 upstream factor를 1로 둡니다.",
+              "마지막 state h_T가 첫 입력 x₀에 얼마나 민감한지 구하려면 중간 state를 하나도 건너뛸 수 없습니다. recurrent edge를 하나 지날 때마다 tanh의 국소 미분과 recurrent gain이 하나씩 곱해집니다. loss의 gradient는 여기에 upstream ∂L/∂h_T를 한 번 더 곱한 것인데, 이 실습은 state 경로만 보려고 그 값을 1로 둡니다.",
               "How much the final state h_T depends on the first input x_0 is decided by every state in between; none can be skipped. Every recurrent edge contributes a tanh local derivative and the recurrent gain. A loss gradient additionally multiplies the upstream factor ∂L/∂h_T; this lab sets that factor to one to isolate the state path.",
             )}</p>
             <div className="sequences-gradient-formulas">
@@ -227,9 +227,9 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
 
           <section className="article-section sequences-python-bridge" id="numpy-bridge">
             <div className="margin-label">05 — NUMPY BRIDGE · OPTIONAL</div>
-            <h2>{t("시간축 recurrence와 gradient 경로를 실제 NumPy로 다시 펼칩니다", "Re-unroll temporal recurrence and its gradient path in real NumPy")}</h2>
+            <h2>{t("시간축 recurrence와 gradient 경로를 실제 NumPy로 다시 펼칩니다", "Unroll the recurrence and its gradient path again in real NumPy")}</h2>
             <p>{t(
-              "브라우저 lab의 scalar recurrence를 batch [B,T,D] 계산으로 옮기면, 같은 token multiset도 읽는 순서에 따라 서로 다른 hidden trace와 final state를 만듭니다. backward에서는 첫 입력이 h₁로 들어가는 local derivative와 그 뒤 T−1개 recurrent edge를 구분해야 합니다. 첫 셀은 정방향과 역방향을 한 batch에서 펼치고, 둘째 셀은 빠진 recurrent gain 때문에 과대평가된 긴 경로 gradient를 finite difference로 수리합니다.",
+              "브라우저 실습의 스칼라 recurrence를 batch [B,T,D] 계산으로 옮겨도, 같은 token들을 읽는 순서가 다르면 시점별 hidden과 마지막 state가 달라집니다. backward에서는 첫 입력이 h₁로 들어가는 국소 미분과, 그 뒤 T−1개의 recurrent edge를 구분해야 합니다. 첫 셀은 정방향과 역방향을 한 batch에서 펼치고, 둘째 셀에서는 recurrent gain이 빠져 너무 크게 나온 긴 경로의 gradient를 중앙차분과 견주어 고칩니다.",
               "Moving the browser lab's scalar recurrence into a batched [B,T,D] calculation shows that the same token multiset can produce different hidden traces and final states when read in a different order. When you reason backward, keep the first input's direct step into h_1 apart from the T−1 recurrent steps that follow. The first cell unrolls forward and reverse sequences in one batch; the second uses finite differences to repair a long-path gradient inflated by missing recurrent gains.",
             )}</p>
             <div className="concept-callout">
@@ -237,7 +237,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
               <div>
                 <strong>{t("선택 심화이며 두 셀은 각각 완결된 실험입니다", "Optional extension; both cells are self-contained experiments")}</strong>
                 <p>{t(
-                  "공유 Pyodide 런타임과 NumPy는 셀을 처음 실행할 때만 지연 로드됩니다. 다운로드가 실패해도 필수 memory lab, 디버거, 이해 확인, 챕터 완료에는 영향이 없습니다. 각 셀은 입력·함수·검증값을 모두 다시 정의하므로 다른 셀이 남긴 상태에 의존하지 않습니다.",
+                  "공유 Pyodide 런타임과 NumPy는 셀을 처음 실행할 때만 지연 로드됩니다. 다운로드가 실패해도 필수 기억 실습, 디버거, 이해 확인, 챕터 완료에는 영향이 없습니다. 각 셀은 입력·함수·검증값을 모두 다시 정의하므로 다른 셀이 남긴 상태에 의존하지 않습니다.",
                   "The shared Pyodide runtime and NumPy load lazily only when a cell first runs. A download failure never blocks the required memory lab, debugger, concept check, or chapter completion. Each cell recreates its inputs, functions, and checks, so neither depends on state left by the other.",
                 )}</p>
               </div>
@@ -251,12 +251,12 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
               ariaLabel={t("batch RNN unroll NumPy 코드", "NumPy code for a batched RNN unroll")}
             />
             <NotebookCell
-              title={t("긴 recurrent 경로의 gradient 수리", "Repair the gradient through a long recurrent path")}
+              title={t("긴 recurrent 경로의 gradient 고치기", "Fix the gradient through a long recurrent path")}
               initialCode={sequencesTemporalGradientRepairCode}
               description={<p>{t("기본 코드는 첫 입력의 local derivative 뒤에 이어지는 여섯 recurrent edge에서 r=0.5를 빠뜨려 analytic gradient 0.348985를 냅니다. REPAIR 아래 곱셈 한 줄에 recurrent_gain을 추가해 finite-difference 0.005453과 일치시키세요.", "The default code omits r=0.5 on the six recurrent edges after the first input's local derivative, producing analytic gradient 0.348985. Add recurrent_gain to the multiplication below REPAIR so it matches the finite-difference value 0.005453.")}</p>}
-              hint={<p>{t("x₀→h₁ local derivative에는 r이 없지만 h₁→h₂부터 h₆→h₇까지는 edge마다 r(1−h²)이 필요합니다: recurrent_gain * (1 - current_hidden ** 2).", "The x_0→h_1 local derivative has no r, but every edge from h_1→h_2 through h_6→h_7 needs r(1−h²): recurrent_gain * (1 - current_hidden ** 2).")}</p>}
+              hint={<p>{t("x₀→h₁의 국소 미분에는 r이 없지만, h₁→h₂부터 h₆→h₇까지는 edge마다 r(1−h²)이 필요합니다: recurrent_gain * (1 - current_hidden ** 2).", "The x_0→h_1 local derivative has no r, but every edge from h_1→h_2 through h_6→h_7 needs r(1−h²): recurrent_gain * (1 - current_hidden ** 2).")}</p>}
               editorMinHeight={650}
-              ariaLabel={t("긴 시간축 gradient 수리 NumPy 코드", "NumPy code for repairing a long temporal gradient")}
+              ariaLabel={t("긴 시간축 gradient를 고치는 NumPy 코드", "NumPy code for fixing a long temporal gradient")}
             />
           </section>
 
@@ -264,7 +264,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
             <div className="margin-label">06 — OPTIONAL DEEP DIVE · GATED CARRY</div>
             <h2>{t("LSTM은 carry, write, reveal 경로를 서로 다른 gate로 엽니다", "An LSTM opens carry, write, and reveal paths with separate gates")}</h2>
             <p>{t(
-              "cell state c는 이전 기억을 더 직접적으로 운반합니다. forget gate f는 이전 c를 얼마나 남길지, input gate i는 후보 g를 얼마나 쓸지, output gate o는 현재 c를 hidden h로 얼마나 드러낼지 정합니다.",
+              "cell state c는 이전 기억을 더 직접 실어 나릅니다. forget gate f는 이전 c를 얼마나 남길지, input gate i는 후보 g를 얼마나 쓸지, output gate o는 현재 c를 hidden h로 얼마나 드러낼지 정합니다.",
               "Cell state c carries prior memory more directly. Forget gate f controls how much prior c remains, input gate i controls how much candidate g is written, and output gate o controls how much current c is revealed as hidden h.",
             )}</p>
             <MathFormula latex={String.raw`c_t=f_t c_{t-1}+i_t g_t,\qquad h_t=o_t\tanh(c_t)`} display />
@@ -287,9 +287,9 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
 
           <section className="article-section" id="debug">
             <div className="margin-label">07 — OPTIONAL REMEDIATION · DEBUG</div>
-            <h2>{t("순서, prefix, carry, reveal 경계를 숫자로 복구합니다", "Restore order, prefix, carry, and reveal boundaries with numbers")}</h2>
+            <h2>{t("순서, prefix, 기억 전달, 드러내기의 실수를 숫자로 바로잡습니다", "Fix order, prefix, carry, and reveal mistakes with numbers")}</h2>
             <p>{t(
-              "각 사례의 수리는 실제 state transition과 gate probe를 실행해 확인합니다. 이름이 그럴듯한 선택이 아니라 순서 민감성, causal prefix, cell update, hidden reveal 조건을 모두 지키는지를 확인하세요.",
+              "고친 것은 실제로 state를 넘기고 gate 값을 넣어 실행해 확인합니다. 이름이 그럴듯한지가 아니라, 순서에 따라 결과가 바뀌는지, 앞부분이 뒤 token을 모르는지, cell update가 맞는지, hidden이 맞게 드러나는지를 모두 보세요.",
               "Each repair is graded by running actual state transitions and gate probes. Judge it by whether order still matters, each state depends only on its prefix, the cell is updated correctly, and the output gate controls what is revealed, not by whether its name sounds right.",
             )}</p>
             <SequenceDebuggerLab onCompletionChange={setDebuggerComplete} />
@@ -298,11 +298,11 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
           <section className="article-section" id="practice">
             <div className="margin-label">08 — OPTIONAL PRACTICE · REPRODUCE / DIAGNOSE / TRANSFER</div>
             <h2>{t(
-              "새 sequence에서 recurrence, gradient, gate 경계를 다시 조립합니다",
-              "Rebuild recurrence, gradient, and gate boundaries on fresh sequences",
+              "새 sequence로 recurrence, gradient, gate를 다시 맞춰 봅니다",
+              "Rebuild the recurrence, gradients, and gates on new sequences",
             )}</h2>
             <p>{t(
-              "필수 memory lab의 preset을 반복하지 않고, 새 scalar sequence 두 개로 state trace를 재현하고, 서로 다른 길이의 시간축 gradient를 수치 probe로 진단하고, 새 gate 값에서 cell carry와 hidden reveal을 분리하세요.",
+              "필수 기억 실습의 예시를 되풀이하지 말고, 새 스칼라 sequence 두 개로 시점별 state를 재현하고, 길이가 다른 두 경로의 시간축 gradient를 수치로 재어 진단하고, 새 gate 값에서 cell에 남는 기억과 hidden으로 드러나는 값을 나눠 보세요.",
               "Without repeating the required memory-lab presets, reproduce state traces on two fresh scalar sequences, diagnose two temporal-gradient path lengths against a numerical probe, and separate cell carry from hidden reveal under fresh gate values.",
             )}</p>
             <SequencesPracticeDeck />
@@ -332,7 +332,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
             <div className="margin-label">10 — CONCEPT CHECK</div>
             <SequencesConceptCheck onMasteryChange={setConceptsMastered} />
             <div className="sequences-completion-checklist" aria-label={t("챕터 완료 조건", "Chapter completion requirements")}>
-              <span className={memoryLabComplete ? "is-complete" : undefined}>{memoryLabComplete ? "✓" : "○"} {t("필수 sequence memory lab", "Required sequence memory lab")}</span>
+              <span className={memoryLabComplete ? "is-complete" : undefined}>{memoryLabComplete ? "✓" : "○"} {t("필수 sequence 기억 실습", "Required sequence memory lab")}</span>
               <span className={`is-optional${debuggerComplete ? " is-complete" : ""}`}>{debuggerComplete ? "✓" : t("선택", "Optional")} {t("시퀀스 규칙 복구 4개", "Four sequence-rule repairs")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
@@ -341,7 +341,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
               slug="sequences"
               canComplete={canComplete}
               lockedMessage={t(
-                "필수 memory lab과 이해 확인 다섯 문제를 마치면 완료할 수 있습니다. 시퀀스 규칙 복구는 선택 보강입니다.",
+                "필수 기억 실습과 이해 확인 다섯 문제를 마치면 완료할 수 있습니다. 시퀀스 규칙 복구는 선택 보강입니다.",
                 "Finish the required memory lab and all five concept questions. Sequence-rule repairs are optional remediation.",
               )}
             />

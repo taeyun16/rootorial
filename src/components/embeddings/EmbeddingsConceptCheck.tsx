@@ -23,12 +23,12 @@ export function EmbeddingsConceptCheck({
       id: "tokenizer-contract",
       index: "01",
       prompt: t(
-        "문자열 kitten이 어떤 모델에서는 한 token이고 이 장의 subword tokenizer에서는 kit + ##ten인 이유는?",
+        "문자열 kitten이 어떤 모델에서는 token 하나이고, 이 장의 subword tokenizer에서는 kit + ##ten인 이유는?",
         "Why can kitten be one token for one model but kit + ##ten for this chapter's subword tokenizer?",
       ),
       options: [
         { value: "one-word-one-token", label: t("모든 단어는 항상 token 하나다", "Every word is always exactly one token") },
-        { value: "tokens-depend-on-tokenizer", label: t("token 경계와 ID는 tokenizer vocab·규칙에 달려 있다", "Token boundaries and IDs depend on tokenizer vocabulary and rules") },
+        { value: "tokens-depend-on-tokenizer", label: t("token을 어디서 자르고 어떤 ID를 붙일지는 tokenizer의 vocab과 규칙에 달려 있다", "Token boundaries and IDs depend on tokenizer vocabulary and rules") },
         { value: "ids-measure-meaning", label: t("더 큰 ID가 더 긴 의미를 뜻한다", "A larger ID means a longer meaning") },
       ],
       correctAnswer: embeddingQuestions["tokenizer-contract"].correctAnswer,
@@ -46,7 +46,7 @@ export function EmbeddingsConceptCheck({
       id: "lookup-shape",
       index: "02",
       prompt: t(
-        "token IDs shape [B,T]와 embedding table E[V,D]를 lookup하면 output shape는?",
+        "shape가 [B,T]인 token ID로 embedding table E[V,D]를 lookup하면 출력의 shape는?",
         "What output shape results from looking up token IDs [B,T] in embedding table E[V,D]?",
       ),
       options: [
@@ -57,11 +57,11 @@ export function EmbeddingsConceptCheck({
       correctAnswer: embeddingQuestions["lookup-shape"].correctAnswer,
       answerLabel: t("정답: 각 위치에 D-vector 하나", "Answer: one D-vector at each position"),
       correctFeedback: t(
-        "맞았습니다. one-hot [V]는 계산 설명이고, direct lookup은 각 ID가 고른 E row만 반환합니다.",
+        "맞았습니다. one-hot [V]는 계산을 설명하는 방법이고, 실제 lookup은 각 ID가 고른 E의 행만 돌려줍니다.",
         "Right. One-hot [V] explains the computation; direct lookup returns only the E row chosen by each ID.",
       ),
       incorrectFeedback: t(
-        "batch와 token 위치 축은 보존되고, 각 scalar ID가 길이 D의 row로 바뀝니다.",
+        "batch 축과 token 위치 축은 그대로이고, ID 하나하나가 길이 D인 행으로 바뀝니다.",
         "Batch and token-position axes stay; every scalar ID becomes a length-D row.",
       ),
     },
@@ -69,13 +69,13 @@ export function EmbeddingsConceptCheck({
       id: "repeated-gradient",
       index: "03",
       prompt: t(
-        "weight decay가 없는 한 batch에서 token 2가 두 번, token 5가 한 번 등장했다면 embedding data-gradient는?",
+        "weight decay가 없을 때 한 batch에 token 2가 두 번, token 5가 한 번 나왔다면, 데이터에서 오는 embedding gradient는?",
         "With no weight decay, token 2 appears twice and token 5 once in a batch. What happens to embedding data gradients?",
       ),
       options: [
         { value: "referenced-rows-sum-contributions", label: t("row 2에 두 기여가 더해지고 row 5에 한 기여가 생긴다", "Two contributions add into row 2; one reaches row 5") },
         { value: "duplicates-are-deduplicated", label: t("반복 token은 자동으로 한 번만 센다", "Repeated tokens are automatically deduplicated") },
-        { value: "all-rows-receive-gradient", label: t("vocab 모든 row가 같은 gradient를 받는다", "Every vocabulary row receives the same gradient") },
+        { value: "all-rows-receive-gradient", label: t("vocab의 모든 행이 같은 gradient를 받는다", "Every vocabulary row receives the same gradient") },
       ],
       correctAnswer: embeddingQuestions["repeated-gradient"].correctAnswer,
       answerLabel: t("정답: 참조한 row에 occurrence별 기여 합산", "Answer: sum occurrence contributions into referenced rows"),
@@ -84,8 +84,8 @@ export function EmbeddingsConceptCheck({
         "Right. Opposing contributions may cancel, but repetition itself is not discarded.",
       ),
       incorrectFeedback: t(
-        "forward가 실제로 읽은 table row와 각 occurrence가 만든 gradient 경로를 따로 추적하세요.",
-        "Trace the table rows actually read in forward and the gradient path from every occurrence.",
+        "forward가 실제로 읽은 table의 행과, token이 나올 때마다 생기는 gradient 경로를 따로 따라가 보세요.",
+        "Trace the table rows the forward pass actually read, and the gradient path from each occurrence.",
       ),
     },
     {
@@ -98,7 +98,7 @@ export function EmbeddingsConceptCheck({
       options: [
         { value: "larger-id-more-similar", label: t("ID와 vector 크기가 커져 더 비슷해진다", "The larger ID and magnitude make it more similar") },
         { value: "zero-vector-cosine-zero", label: t("zero vector와의 cosine은 항상 0이다", "Cosine with a zero vector is always zero") },
-        { value: "angle-not-id-or-magnitude", label: t("방향이 같아 cosine은 유지되며 zero vector에서는 정의되지 않는다", "Direction is unchanged, so cosine stays; it is undefined for a zero vector") },
+        { value: "angle-not-id-or-magnitude", label: t("방향이 그대로라 cosine도 그대로이고, zero vector에서는 정의되지 않는다", "Direction is unchanged, so cosine stays; it is undefined for a zero vector") },
       ],
       correctAnswer: embeddingQuestions["cosine-contract"].correctAnswer,
       answerLabel: t("정답: cosine은 정규화된 방향 비교", "Answer: cosine compares normalized directions"),
@@ -107,7 +107,7 @@ export function EmbeddingsConceptCheck({
         "Right. High cosine is a relation inside this table and objective; it guarantees neither synonymy nor causality.",
       ),
       incorrectFeedback: t(
-        "dot/(norm·norm)에서 양의 scale이 분자와 norm에 함께 들어가 상쇄됨을 계산하세요.",
+        "dot/(norm·norm)에서 양수 배율이 분자와 norm에 함께 들어가 약분되는 것을 계산해 보세요.",
         "Compute dot/(norm·norm): a positive scale enters both numerator and norm, then cancels.",
       ),
     },
@@ -115,12 +115,12 @@ export function EmbeddingsConceptCheck({
       id: "pooling-order",
       index: "05",
       prompt: t(
-        "PAD를 mask한 plain mean pooling의 능력과 한계는?",
+        "PAD를 mask하고 단순 평균을 내는 pooling이 할 수 있는 것과 없는 것은?",
         "What can masked plain-mean pooling do, and what is its limitation?",
       ),
       options: [
         { value: "pad-must-enter-denominator", label: t("PAD도 평균 분모에 반드시 포함해야 한다", "PAD must always enter the mean denominator") },
-        { value: "masked-mean-drops-pad-and-order", label: t("PAD 영향은 제거하지만 같은 token multiset의 순서는 잃는다", "It removes PAD influence but loses order for the same token multiset") },
+        { value: "masked-mean-drops-pad-and-order", label: t("PAD의 영향은 없애지만, 같은 token들을 순서만 바꾼 문장은 구분하지 못한다", "It removes PAD influence but loses order for the same token multiset") },
         { value: "mean-preserves-order", label: t("평균만으로 모든 token 순서를 보존한다", "A mean alone preserves every token order") },
       ],
       correctAnswer: embeddingQuestions["pooling-order"].correctAnswer,
@@ -130,7 +130,7 @@ export function EmbeddingsConceptCheck({
         "Right. Lookup rows retain order, but a commutative mean erases it, motivating order-aware state in the next chapter.",
       ),
       incorrectFeedback: t(
-        "[cat,runs,dog]과 [dog,runs,cat]의 row 배열과 합을 각각 비교하세요.",
+        "[cat,runs,dog]과 [dog,runs,cat]에서 꺼낸 행의 순서와 합을 각각 견줘 보세요.",
         "Compare the row arrays and then the sums for [cat,runs,dog] and [dog,runs,cat].",
       ),
     },
@@ -143,16 +143,16 @@ export function EmbeddingsConceptCheck({
       onSubmitAttempt={recordAnswers}
       copy={{
         kicker: "READ THE EMBEDDING RULE",
-        title: t("token ID에서 순서를 잃는 pooling까지 연결하세요", "Connect token IDs through order-losing pooling"),
+        title: t("token ID에서 순서를 잃는 pooling까지 이어 보세요", "Follow token IDs all the way to order-losing pooling"),
         description: t(
-          "다섯 문제와 필수 lookup·gradient lab을 마치면 챕터 완료 조건이 열립니다.",
-          "Finish all five questions and the required lookup-and-gradient lab to unlock the chapter gate.",
+          "다섯 문제와 필수 lookup·gradient 실습을 마치면 챕터를 완료할 수 있습니다.",
+          "Finish all five questions and the required lookup-and-gradient lab to complete the chapter.",
         ),
         correct: t("임베딩 규칙을 정확히 읽었습니다", "Embedding rule read correctly"),
-        incorrect: t("token, row, geometry, pooling 경계를 다시 추적하세요", "Retrace token, row, geometry, and pooling boundaries"),
+        incorrect: t("token, 행, 유사도, pooling을 다시 차례로 따라가 보세요", "Trace tokens, rows, similarity, and pooling again"),
         checkAnswers: t("임베딩 규칙 확인하기", "Check the embedding rule"),
-        completed: t("이해 확인 완료 — 필수 lookup·gradient lab의 완료 상태를 확인하세요.", "Concept check complete — now confirm the required lookup-and-gradient lab."),
-        retry: t("tokenizer, lookup, gradient, cosine, pooling 중 일부가 아직 섞여 있습니다.", "Some boundaries among tokenizer, lookup, gradient, cosine, and pooling are still mixed."),
+        completed: t("이해 확인 완료 — 필수 lookup·gradient 실습도 끝났는지 확인하세요.", "Concept check complete — now make sure the required lookup-and-gradient lab is done."),
+        retry: t("tokenizer, lookup, gradient, cosine, pooling 가운데 아직 헷갈리는 것이 있습니다.", "Some of tokenizer, lookup, gradient, cosine, and pooling are still mixed up."),
         idle: t("다섯 답을 고른 뒤 임베딩 규칙을 확인하세요.", "Choose all five answers, then check the embedding rule."),
       }}
     />

@@ -25,16 +25,16 @@ export function EgressNatConceptCheck({ onMasteryChange }: { onMasteryChange: (m
     },
     {
       id: "snat-vs-masquerade",
-      prompt: ["고정 public address와 동적 interface lease에 알맞은 target 조합은?", "Which targets fit a fixed public address and a dynamic interface lease?"],
+      prompt: ["고정된 public 주소와, lease로 바뀌는 interface 주소에 각각 알맞은 target은?", "Which targets fit a fixed public address and an interface address that changes with its lease?"],
       options: [["static-snat-dynamic-masquerade", "고정 주소는 SNAT, 동적 주소는 MASQUERADE", "SNAT for fixed addresses; masquerade for dynamic ones"], ["snat-always-follows-interface", "SNAT도 항상 현재 interface 주소를 자동 추적", "SNAT always follows the current interface address"], ["both-ignore-address-lifetime", "둘 다 address 수명과 무관", "Both ignore address lifetime"]],
       answer: ["정답: 고정 SNAT와 동적 MASQUERADE", "Answer: static SNAT and dynamic masquerade"],
       why: ["SNAT rule에는 바꿀 주소를 직접 적으므로 그 주소가 바뀌지 않을 때 맞습니다. MASQUERADE는 flow가 만들어질 때 나가는 interface의 현재 주소를 읽어 쓰므로 DHCP처럼 주소가 바뀌는 egress에 맞습니다.", "An SNAT rule names the replacement address explicitly, so it fits an address that does not change. Masquerade reads the egress interface's current address when the flow is created, so it fits an egress whose address changes, as with DHCP."],
     },
     {
       id: "conntrack-reply-tuple",
-      prompt: ["외부 reply가 private client tuple로 복원되는 근거는?", "What lets an external reply restore the private-client tuple?"],
-      options: [["remote-knows-private-address", "remote service가 private address를 기억", "the remote service remembers the private address"], ["tcp-creates-private-route", "TCP가 private route를 생성", "TCP creates a private route"], ["reply-maps-to-original-private-flow", "reply tuple이 conntrack의 original flow에 매핑", "the reply tuple maps to conntrack's original flow"]],
-      answer: ["정답: reply tuple과 original flow의 conntrack binding", "Answer: the conntrack binding between reply tuple and original flow"],
+      prompt: ["바깥에서 온 reply가 private client의 주소와 port로 되돌아갈 수 있는 까닭은?", "What lets an external reply get back to the private client's address and port?"],
+      options: [["remote-knows-private-address", "상대 service가 private 주소를 기억한다", "the remote service remembers the private address"], ["tcp-creates-private-route", "TCP가 private route를 생성", "TCP creates a private route"], ["reply-maps-to-original-private-flow", "reply의 tuple이 conntrack에 기록된 원래 flow와 짝지어진다", "the reply tuple matches the original flow recorded in conntrack"]],
+      answer: ["정답: conntrack이 reply tuple을 원래 flow와 짝지어 둠", "Answer: conntrack pairs the reply tuple with the original flow"],
       why: ["conntrack entry 하나에는 original tuple과, reply가 가질 것으로 기대하는 tuple이 함께 들어 있습니다. reply packet이 그 reply tuple과 일치하면 kernel이 같은 entry의 original 쪽 값으로 destination을 되돌립니다. 외부 service는 private address를 본 적이 없습니다.", "One conntrack entry holds the original tuple together with the tuple a reply is expected to carry. When a reply packet matches that reply tuple, the kernel rewrites its destination back from the original side of the same entry. The external service never saw the private address."],
     },
     {
@@ -46,9 +46,9 @@ export function EgressNatConceptCheck({ onMasteryChange }: { onMasteryChange: (m
     },
     {
       id: "stateful-return-path",
-      prompt: ["stateful NAT reply path의 핵심 요구사항은?", "What is the key requirement for a stateful NAT reply path?"],
-      options: [["reply-must-cross-original-stateful-router", "reply가 original stateful router를 통과", "the reply crosses the original stateful router"], ["any-router-can-reverse", "아무 router나 reverse translation 가능", "any router can reverse-translate"], ["client-route-restores-state", "client route가 conntrack state를 복원", "the client route restores conntrack state"]],
-      answer: ["정답: 같은 stateful router를 통과해야 합니다", "Answer: the reply must cross the same stateful router"],
+      prompt: ["NAT한 연결의 reply가 돌아오려면 무엇이 꼭 필요할까요?", "What must hold for the reply to a NATed connection to get back?"],
+      options: [["reply-must-cross-original-stateful-router", "reply가 처음 NAT한 router를 지나간다", "the reply passes through the router that did the NAT"], ["any-router-can-reverse", "어느 router든 주소를 되돌릴 수 있다", "any router can reverse the translation"], ["client-route-restores-state", "client의 route가 conntrack state를 되살린다", "the client route restores the conntrack state"]],
+      answer: ["정답: 같은 router를 다시 지나야 합니다", "Answer: the reply must pass through the same router"],
       why: ["translation 기록은 packet을 바꾼 router의 conntrack table에만 있습니다. reply가 다른 router로 들어오면 그 router에는 일치하는 entry가 없어 destination을 private address로 되돌릴 수 없습니다.", "The translation record exists only in the conntrack table of the router that rewrote the packet. A reply arriving at a different router finds no matching entry there, so its destination cannot be restored to the private address."],
     },
   ];
@@ -67,9 +67,9 @@ export function EgressNatConceptCheck({ onMasteryChange }: { onMasteryChange: (m
   return <ConceptCheckRenderer questions={questions} onMasteryChange={onMasteryChange} onSubmitAttempt={recordAnswers} copy={{
     kicker: "ROUTE → TRANSLATE → TRACK → RESTORE",
     title: t("egress translation 규칙을 확인하세요", "Judge the egress translation path"),
-    description: t("두 NAT mode, 네 사례와 다섯 개념을 모두 완료해야 챕터 완료 조건이 열립니다.", "Complete both NAT modes, four incidents, and all five concepts to unlock completion."),
+    description: t("NAT mode 두 개, 사례 네 개, 개념 문제 다섯 개를 모두 마치면 챕터를 완료할 수 있습니다.", "Finish both NAT modes, all four incidents, and all five concept questions to complete the chapter."),
     correct: t("NAT와 conntrack 경계를 정확히 분리했습니다", "The NAT and conntrack boundaries are separated correctly"),
-    incorrect: t("route·address 수명·reply state를 다시 확인하세요", "Recheck routing, address lifetime, and reply state"),
+    incorrect: t("route, 주소가 바뀌는지, reply의 state를 다시 확인하세요", "Recheck the routes, whether the address changes, and the reply state"),
     checkAnswers: t("egress 판단 확인", "Check egress decisions"),
     completed: t("이해 확인 완료 — 두 필수 활동의 상태를 확인하세요.", "Concept check complete — verify the two required activities."),
     retry: t("하나 이상의 translation 조건이 아직 섞여 있습니다.", "One or more translation conditions are still mixed."),

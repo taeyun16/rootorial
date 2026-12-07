@@ -94,11 +94,11 @@ export function EmbeddingsPracticeDeck() {
           skillId: t("재현", "reproduce"),
           label: "E[ids]",
           title: t(
-            "새 token ID에서 direct lookup을 재현하세요",
+            "새 token ID로 직접 lookup을 재현하세요",
             "Reproduce direct lookup on fresh token IDs",
           ),
           summary: t(
-            "ID와 sequence 길이가 바뀌어도 token 위치마다 output row 하나를 유지합니다.",
+            "ID와 sequence 길이가 바뀌어도 token 위치마다 출력 행이 하나씩 나옵니다.",
             "Keep one output row per token position while changing both IDs and sequence length.",
           ),
         },
@@ -122,7 +122,7 @@ export function EmbeddingsPracticeDeck() {
             "Transfer lookup rules to unseen words",
           ),
           summary: t(
-            "서로 다른 unseen word가 한 unknown row를 공유해도 token 위치는 보존합니다.",
+            "처음 보는 서로 다른 단어들이 [UNK] 행 하나를 함께 써도, token 위치는 그대로 남습니다.",
             "Preserve token positions while observing that distinct unseen words may share one unknown row.",
           ),
         },
@@ -187,7 +187,7 @@ export function EmbeddingsPracticeDeck() {
       {
         id: "lookup-shape",
         label: t(
-          "lookup output shape 예측",
+          "lookup 출력의 shape 예측",
           "Predict the lookup output shape",
         ),
         passed: lookupPrediction === "positions-by-dimension",
@@ -253,7 +253,7 @@ export function EmbeddingsPracticeDeck() {
       {
         id: "scatter-prediction",
         label: t(
-          "두 repeated row의 net gradient 예측",
+          "반복된 두 행의 합친 gradient 예측",
           "Predict the net gradient of both repeated rows",
         ),
         passed: scatterPrediction === "partial-then-zero",
@@ -300,7 +300,7 @@ export function EmbeddingsPracticeDeck() {
         actual:
           `${second.repeatedContributionCount} paths → ${vectorText(second.repeatedGradient)}`,
         explanation: t(
-          "row 4는 forward에서 두 번 참조됐지만 반대 기여가 완전히 상쇄되어 net data gradient가 [0,0]입니다.",
+          "4번 행은 forward에서 두 번 읽혔지만, 두 기여가 정확히 반대라 상쇄되어 합친 gradient가 [0,0]입니다.",
           "Row 4 was referenced twice in forward, but opposing contributions fully cancel to a net data gradient of [0,0].",
         ),
       },
@@ -323,7 +323,7 @@ export function EmbeddingsPracticeDeck() {
       {
         id: "unknown-prediction",
         label: t(
-          "서로 다른 unseen word의 row 예측",
+          "처음 보는 두 단어가 갈 행 예측",
           "Predict rows for distinct unseen words",
         ),
         passed: unknownPrediction === "shared-unknown-row",
@@ -362,8 +362,8 @@ export function EmbeddingsPracticeDeck() {
         expected: `IDs ${idsText(expectedSecond.ids)} · ${rowsText(expectedSecond.rows)}`,
         actual: `IDs ${idsText(second.ids)} · ${rowsText(second.rows)}`,
         explanation: t(
-          "알려진 cat은 row 2를 유지하고 unseen comet만 공용 [UNK] row 1로 이동합니다.",
-          "Known cat keeps row 2 while only unseen comet maps to the shared [UNK] row 1.",
+          "vocab에 있는 cat은 2번 행 그대로이고, 처음 보는 comet만 함께 쓰는 [UNK] 1번 행으로 갑니다.",
+          "The known word cat keeps row 2; only the unseen comet maps to the shared [UNK] row 1.",
         ),
       },
     ]);
@@ -416,19 +416,19 @@ export function EmbeddingsPracticeDeck() {
         ),
         title: t(
           "새 token에서도 lookup과 gradient 경계를 다시 만들 수 있나요?",
-          "Can you rebuild lookup and gradient boundaries on fresh tokens?",
+          "Can you rebuild lookup and gradients on new tokens?",
         ),
         description: t(
-          "필수 embedding lab과 다른 ID·occurrence gradient·unseen word로 재현·진단·전이를 증명합니다. 완료 진도와는 분리됩니다.",
-          "Prove reproduction, diagnosis, and transfer with IDs, occurrence gradients, and unseen words outside the required embedding lab. This stays separate from chapter completion.",
+          "필수 embedding 실습과 다른 ID, 반복 gradient, 처음 보는 단어로 재현, 진단, 전이를 해 봅니다. 챕터 완료와는 상관없습니다.",
+          "Reproduce, diagnose, and transfer with IDs, per-occurrence gradients, and unseen words that the required embedding lab did not use. This does not affect chapter completion.",
         ),
         challengeNavigation: t(
           "embedding 독립 연습 문제",
           "Embedding independent practice challenges",
         ),
         levelLabels: {
-          "single-boundary": t("단일 경계", "Single boundary"),
-          "multi-boundary": t("복합 경계", "Multi-boundary"),
+          "single-boundary": t("한 단계", "One step"),
+          "multi-boundary": t("여러 단계", "Several steps"),
           transfer: t("전이", "Transfer"),
         },
         evidenceTitle: t(
@@ -437,11 +437,11 @@ export function EmbeddingsPracticeDeck() {
         ),
         evidenceDescription: t(
           "이 브라우저 세션에서만 유지되며 챕터 완료 조건을 바꾸지 않습니다.",
-          "Kept only for this browser session and does not change the chapter completion gate.",
+          "Kept only in this browser session; it does not affect chapter completion.",
         ),
         complete: t(
-          "direct lookup·scatter-add 상쇄·[UNK] 전이 증거를 모두 만들었습니다.",
-          "You produced direct-lookup, scatter-add cancellation, and [UNK] transfer evidence.",
+          "직접 lookup, scatter-add의 상쇄, [UNK] 전이를 모두 마쳤습니다.",
+          "You completed the direct-lookup, scatter-add cancellation, and [UNK]-transfer challenges.",
         ),
         incomplete: t(
           "원하는 문제만 풀어도 됩니다. 결과는 각 조작 바로 아래에 나타납니다.",
@@ -474,7 +474,7 @@ E shape: [11,2]`}</code></pre>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
             <DirectChoice
-              label={t("lookup output shape 예측", "Predict the lookup output shape")}
+              label={t("lookup 출력의 shape 예측", "Predict the lookup output shape")}
               value={lookupPrediction}
               options={[
                 { value: "positions-by-dimension", label: t("token 위치 × D", "token positions × D") },
@@ -526,9 +526,9 @@ E shape: [11,2]`}</code></pre>
         <div className="practice-workspace">
           <div
             className="practice-support-code"
-            aria-label={t("고정 occurrence gradient", "Fixed occurrence gradients")}
+            aria-label={t("위치마다 고정된 gradient", "Fixed per-occurrence gradients")}
           >
-            <span>{t("고정 occurrence gradient", "FIXED OCCURRENCE GRADIENTS")}</span>
+            <span>{t("위치마다 고정된 gradient", "FIXED PER-OCCURRENCE GRADIENTS")}</span>
             <pre><code>{`gradE = learnerScatterAdd(ids, upstream)
 
 visible row 7:
@@ -537,7 +537,7 @@ visible row 7:
 second row 4:
 [0.25,-0.3] + [-0.25,0.3]`}</code></pre>
             <p>{t(
-              "weight decay 없이 data-gradient만 계산합니다.",
+              "weight decay 없이 데이터에서 오는 gradient만 계산합니다.",
               "Only the data gradient is computed; weight decay is excluded.",
             )}</p>
           </div>
@@ -545,7 +545,7 @@ second row 4:
             <strong>{t("진단 영역", "DIAGNOSIS REGION")}</strong>
             <DirectChoice
               label={t(
-                "두 repeated row의 net gradient 예측",
+                "반복된 두 행의 합친 gradient 예측",
                 "Predict the net gradient of both repeated rows",
               )}
               value={scatterPrediction}
@@ -609,7 +609,7 @@ rows = E[ids]
 visible: "river glows"
 second:  "cat comet"`}</code></pre>
             <p>{t(
-              "whole-word vocab과 [UNK]=1 규칙은 고정됩니다.",
+              "단어 단위 vocab과 [UNK]=1 규칙은 고정입니다.",
               "The whole-word vocabulary and [UNK]=1 rule stay fixed.",
             )}</p>
           </div>
@@ -617,7 +617,7 @@ second:  "cat comet"`}</code></pre>
             <strong>{t("전이 영역", "TRANSFER REGION")}</strong>
             <DirectChoice
               label={t(
-                "서로 다른 unseen word의 row 예측",
+                "처음 보는 두 단어가 갈 행 예측",
                 "Predict rows for distinct unseen words",
               )}
               value={unknownPrediction}

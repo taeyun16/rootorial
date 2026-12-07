@@ -26,8 +26,8 @@ const incidentCopy: Record<PermissionIncidentId, {
   "missing-traversal": {
     title: { ko: "사례 1 · 파일은 읽기 가능, 경로는 통과 불가", en: "Incident 1 · Readable file, unsearchable path" },
     clue: {
-      ko: "Joon은 reviewers 보조 그룹으로 plan.txt의 group r을 선택합니다. 그런데 open은 파일보다 먼저 /srv/release를 통과해야 합니다.",
-      en: "Joon's reviewers supplementary group selects group r on plan.txt. But open must traverse /srv/release before checking the file.",
+      ko: "Joon은 보조 그룹 reviewers 덕분에 plan.txt의 group 권한 r을 받습니다. 그런데 open은 파일을 보기 전에 /srv/release부터 지나가야 합니다.",
+      en: "Through his supplementary group reviewers, Joon gets the group r bit on plan.txt. But open has to traverse /srv/release before it reaches the file.",
     },
     goal: {
       ko: "목표: reviewer read 허용 · append/create 거부 · Guest 거부",
@@ -50,7 +50,7 @@ const incidentCopy: Record<PermissionIncidentId, {
     },
     complete: {
       ko: "부모 디렉터리의 group w만 제거해 읽기는 유지하고 생성·삭제 경계를 닫았습니다.",
-      en: "Removing only group w from the parent preserved reading while closing the create/delete boundary.",
+      en: "Removing only group w from the parent keeps reading possible while blocking create and delete.",
     },
   },
   "group-mismatch": {
@@ -236,8 +236,8 @@ export function LinuxPermissionIncidentLab({
       setEngineError("");
     } catch {
       setEngineError(t(
-        "권한 사례 모델을 실행하지 못했습니다. 사례를 초기화해 네트워크 없이 다시 시도하세요.",
-        "The permission incident model could not run. Reset the incident and retry without a network runtime.",
+        "권한 사례 모델을 실행하지 못했습니다. 사례를 초기화해 다시 시도하세요.",
+        "The permission incident model could not run. Reset the incident and try again.",
       ));
       onCompletionChange?.(false);
     }

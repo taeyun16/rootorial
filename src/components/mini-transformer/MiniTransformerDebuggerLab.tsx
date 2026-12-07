@@ -20,16 +20,16 @@ const incidentCopy: Record<MiniTransformerDebuggerScenarioId, {
     clue: { ko: "문자를 임의의 숫자로 바꾸지 말고 고정 vocabulary lookup과 BOS 경계를 사용하세요.", en: "Use the fixed-vocabulary lookup and BOS boundary rather than arbitrary character numbers." },
   },
   "causal-attention": {
-    title: { ko: "사례 02 · 미래 target이 prefix Attention으로 샙니다", en: "Incident 02 · Future targets leak into prefix attention" },
-    clue: { ko: "미래 score를 Softmax 전에 차단하고 보이는 key의 row mass가 다시 1이 되는지 검사하세요.", en: "Block future scores before softmax and verify that visible-key row mass renormalizes to one." },
+    title: { ko: "사례 02 · 미래 target이 앞부분의 Attention으로 새어 듭니다", en: "Incident 02 · Future targets leak into prefix attention" },
+    clue: { ko: "미래 score를 Softmax 전에 막고, 보이는 key끼리 나눈 행의 합이 다시 1이 되는지 확인하세요.", en: "Block future scores before softmax and verify that visible-key row mass renormalizes to one." },
   },
   "vocab-probabilities": {
-    title: { ko: "사례 03 · vocabulary 확률 또는 head update가 깨졌습니다", en: "Incident 03 · Vocabulary probabilities or the head update broke" },
-    clue: { ko: "distinct final norm→d_model×V projection→row Softmax/shifted CE→gradient descent 순서를 실행하세요.", en: "Execute distinct final norm, d_model-by-V projection, row softmax/shifted CE, then gradient descent." },
+    title: { ko: "사례 03 · vocab 확률이나 LM head update가 망가졌습니다", en: "Incident 03 · Vocabulary probabilities or the head update broke" },
+    clue: { ko: "block과 별개인 final norm → d_model×V projection → 행마다 Softmax와 한 칸 민 CE → gradient descent 순서로 실행하세요.", en: "Execute distinct final norm, d_model-by-V projection, row softmax/shifted CE, then gradient descent." },
   },
   "autoregressive-loop": {
     title: { ko: "사례 04 · 생성 prefix가 자라지 않거나 종료되지 않습니다", en: "Incident 04 · The generation prefix does not grow or stop" },
-    clue: { ko: "last-row token을 append하고 전체 prefix를 다시 실행한 뒤 EOS 또는 maxNewTokens에서 멈추세요.", en: "Append the last-row token, rerun the full prefix, then stop at EOS or maxNewTokens." },
+    clue: { ko: "마지막 행이 고른 token을 덧붙이고 prefix 전체를 다시 실행한 뒤, EOS나 maxNewTokens에서 멈추세요.", en: "Append the last-row token, rerun the full prefix, then stop at EOS or maxNewTokens." },
   },
 };
 
@@ -44,26 +44,26 @@ function resultFeedback(result: MiniTransformerRepairResult, locale: "ko" | "en"
   const { metrics } = result;
   if (result.reason === "contract-restored") {
     if (result.scenarioId === "tokenizer-boundary") return isKo
-      ? `BOS present=${metrics.bosPresent}, vocabulary ID valid=${metrics.vocabularyIdsValid}입니다. text→ID→embedding lookup 경계를 복구했습니다.`
+      ? `BOS present=${metrics.bosPresent}, vocabulary ID valid=${metrics.vocabularyIdsValid}입니다. 문자열 → ID → embedding lookup 순서가 되살아났습니다.`
       : `BOS present=${metrics.bosPresent} and vocabulary IDs valid=${metrics.vocabularyIdsValid}. The text-to-ID-to-embedding boundary is restored.`;
     if (result.scenarioId === "causal-attention") return isKo
       ? `미래 mass ${formatNumber(metrics.futureMass)}, 보이는 row 최소 합 ${formatNumber(metrics.minimumRowSum)}입니다. mask-before-Softmax 규칙이 통과했습니다.`
       : `Future mass is ${formatNumber(metrics.futureMass)} and minimum visible-row sum is ${formatNumber(metrics.minimumRowSum)}. The mask-before-softmax rule passed.`;
     if (result.scenarioId === "vocab-probabilities") return isKo
-      ? `logits 폭 ${metrics.logitsColumns}, row 확률합 오차 ${formatNumber(metrics.maxProbabilityRowSumError)}, shifted target=${metrics.shiftedTargetsCorrect}, loss ${formatNumber(metrics.lossBefore)}→${formatNumber(metrics.lossAfter)}입니다.`
+      ? `logits 폭 ${metrics.logitsColumns}, 행마다 확률 합의 오차 ${formatNumber(metrics.maxProbabilityRowSumError)}, shifted target=${metrics.shiftedTargetsCorrect}, loss ${formatNumber(metrics.lossBefore)}→${formatNumber(metrics.lossAfter)}입니다.`
       : `Logit width is ${metrics.logitsColumns}, row-probability-sum error is ${formatNumber(metrics.maxProbabilityRowSumError)}, shifted targets=${metrics.shiftedTargetsCorrect}, and loss is ${formatNumber(metrics.lossBefore)} to ${formatNumber(metrics.lossAfter)}.`;
     return isKo
-      ? `prefix 재실행 실패 ${metrics.prefixRecomputeFailures}, append 실패 ${metrics.appendFailures}, EOS stop=${metrics.eosStopped}, max respected=${metrics.maxLengthRespected}입니다.`
+      ? `prefix 다시 실행 실패 ${metrics.prefixRecomputeFailures}번, 덧붙이기 실패 ${metrics.appendFailures}번, EOS stop=${metrics.eosStopped}, max respected=${metrics.maxLengthRespected}입니다.`
       : `Prefix-recompute failures=${metrics.prefixRecomputeFailures}, append failures=${metrics.appendFailures}, EOS stop=${metrics.eosStopped}, and max respected=${metrics.maxLengthRespected}.`;
   }
   if (result.reason === "outside-vocabulary") return isKo
-    ? "character codepoint가 8-row embedding 범위를 벗어났습니다. 고정 vocabulary tokenizer로 ID를 만드세요."
+    ? "문자 코드값이 8행짜리 embedding의 범위를 벗어났습니다. 고정 vocab tokenizer로 ID를 만드세요."
     : "Character codepoints left the eight-row embedding range. Produce IDs with the fixed-vocabulary tokenizer.";
   if (result.reason === "bos-missing") return isKo
-    ? "ID는 vocabulary 안이지만 첫 causal prefix에 BOS가 없습니다. prompt 앞에 BOS ID를 추가하세요."
+    ? "ID는 vocab 안에 있지만 첫 prefix에 BOS가 없습니다. prompt 앞에 BOS ID를 넣으세요."
     : "IDs are in vocabulary, but the first causal prefix has no BOS. Add the BOS ID before the prompt.";
   if (result.reason === "future-leak") return isKo
-    ? `미래 Attention mass가 ${formatNumber(metrics.futureMass)}입니다. 미래 logit을 Softmax 전에 차단하세요.`
+    ? `미래 token이 Attention에서 ${formatNumber(metrics.futureMass)}만큼 몫을 가져갑니다. 미래 logit을 Softmax 전에 막으세요.`
     : `Future attention mass is ${formatNumber(metrics.futureMass)}. Block future logits before softmax.`;
   if (result.reason === "row-mass-lost") return isKo
     ? `Softmax 뒤 미래 weight를 0으로 만들어 보이는 row 합이 ${formatNumber(metrics.minimumRowSum)}로 줄었습니다. mask 후 다시 정규화하세요.`
@@ -72,7 +72,7 @@ function resultFeedback(result: MiniTransformerRepairResult, locale: "ko" | "en"
     ? `row 확률합 최대 오차가 ${formatNumber(metrics.maxProbabilityRowSumError)}입니다. 각 prefix row 안의 vocabulary축으로 Softmax하세요.`
     : `Maximum row-probability-sum error is ${formatNumber(metrics.maxProbabilityRowSumError)}. Apply softmax over vocabulary within each prefix row.`;
   if (result.reason === "final-norm-skipped") return isKo
-    ? `final norm applied=${metrics.finalNormApplied}입니다. block의 LN2와 별도인 final LayerNorm을 LM head 앞에 복구하세요.`
+    ? `final norm applied=${metrics.finalNormApplied}입니다. block의 LN2와 별개인 final LayerNorm을 LM head 앞에 다시 넣으세요.`
     : `Final norm applied=${metrics.finalNormApplied}. Restore the final LayerNorm, distinct from the block's LN2, before the LM head.`;
   if (result.reason === "loss-increased") return isKo
     ? `loss가 ${formatNumber(metrics.lossBefore)}→${formatNumber(metrics.lossAfter)}로 움직였습니다. gradient를 더하지 말고 learning-rate를 곱해 빼세요.`
@@ -177,16 +177,16 @@ export function MiniTransformerDebuggerLab({
     <InteractiveLab
       className="mini-transformer-debugger-lab"
       kicker={t("별도 활동 · COMPLETE MODEL REPAIR CONSOLE", "SEPARATE ACTIVITY · COMPLETE MODEL REPAIR CONSOLE")}
-      title={t("실행 결과로 네 Mini Transformer 경계를 수리하세요", "Repair four Mini Transformer boundaries from executed results")}
+      title={t("실행 결과를 보며 Mini Transformer의 네 단계를 고치세요", "Fix four Mini Transformer stages by running them")}
       description={t("각 수리는 같은 tiny 예시에 후보 조립을 실제 적용합니다. tokenizer, causality, LM head·decode 조건이 의미론적으로 맞아야 통과합니다.", "Each repair executes a candidate assembly on the same tiny example. Tokenizer, causality, LM-head, and decoding conditions must be semantically correct to pass.")}
-      actions={<button type="button" className="button button-ghost" aria-label={t("Mini Transformer debugger 전체 초기화", "Reset the entire Mini Transformer debugger")} onClick={resetAll}>{t("예시·debugger 초기화", "Reset example and debugger")}</button>}
+      actions={<button type="button" className="button button-ghost" aria-label={t("Mini Transformer 디버거 전체 초기화", "Reset the entire Mini Transformer debugger")} onClick={resetAll}>{t("예시·디버거 초기화", "Reset example and debugger")}</button>}
     >
-      <div className="mini-transformer-debug-progress" data-interactive-ready={interactiveReady ? "true" : "false"} role="status" aria-live="polite" aria-atomic="true" aria-label={t(`복구한 Mini Transformer 경계 ${solved} / ${miniTransformerDebuggerScenarioIds.length}`, `${solved} of ${miniTransformerDebuggerScenarioIds.length} Mini Transformer boundaries restored`)}>
+      <div className="mini-transformer-debug-progress" data-interactive-ready={interactiveReady ? "true" : "false"} role="status" aria-live="polite" aria-atomic="true" aria-label={t(`바로잡은 Mini Transformer 사례 ${solved} / ${miniTransformerDebuggerScenarioIds.length}`, `${solved} of ${miniTransformerDebuggerScenarioIds.length} Mini Transformer incidents fixed`)}>
         <div><span>{t("복구한 경계", "BOUNDARIES RESTORED")}</span><strong>{solved} / {miniTransformerDebuggerScenarioIds.length}</strong></div>
-        <span>{complete ? t("tokenizer·causal block·LM head·decode loop가 모두 결정적 검사를 통과했습니다.", "Tokenizer, causal block, LM head, and decoding loop all passed deterministic checks.") : t("오답은 계산된 조건과 다음 수리 방향을 설명합니다.", "Wrong repairs explain the computed condition and next repair direction.")}</span>
+        <span>{complete ? t("tokenizer, causal block, LM head, 생성 loop가 모두 검사를 통과했습니다.", "The tokenizer, causal block, LM head, and decoding loop all passed their checks.") : t("틀린 답을 고르면 계산한 조건과 다음에 고칠 방향을 알려 줍니다.", "A wrong fix shows the computed condition and what to try next.")}</span>
       </div>
 
-      {runtimeFailure ? <div className="mini-transformer-runtime-fallback" role="alert"><strong>{t("로컬 Mini Transformer debugger runtime 실패", "Local Mini Transformer debugger runtime failure")}</strong><p>{t("해당 후보를 결정적으로 계산하지 못했습니다. 다른 사례의 결과를 보존한 채 이 사례의 실행 버튼으로 돌아갑니다.", "This candidate could not be computed deterministically. Results from other incidents are preserved while you return to this incident's run button.")}</p><button ref={recoveryButtonRef} type="button" className="button button-secondary" onClick={recoverRuntime}>{t("기본 예시로 안전하게 복귀", "Return safely to the default example")}</button></div> : null}
+      {runtimeFailure ? <div className="mini-transformer-runtime-fallback" role="alert"><strong>{t("브라우저에서 Mini Transformer 디버거를 실행하지 못했습니다", "The Mini Transformer debugger failed to run in the browser")}</strong><p>{t("이 후보를 계산하지 못했습니다. 다른 사례의 결과는 그대로 두고 이 사례의 실행 버튼으로 돌아갑니다.", "This candidate could not be computed deterministically. Results from other incidents are preserved while you return to this incident's run button.")}</p><button ref={recoveryButtonRef} type="button" className="button button-secondary" onClick={recoverRuntime}>{t("기본 예시로 돌아가기", "Return to the default example")}</button></div> : null}
 
       <div className="mini-transformer-debug-grid">
         {miniTransformerDebuggerScenarioIds.map((scenarioId, index) => {
@@ -207,10 +207,10 @@ export function MiniTransformerDebuggerLab({
                 onChange={(value) => chooseRepair(scenarioId, value as MiniTransformerRepair)}
               />
               <div className="mini-transformer-debug-actions">
-                <button ref={(element) => { runButtonRefs.current[scenarioId] = element; }} type="button" className="button button-primary" disabled={!answer} aria-label={t(`${index + 1}번 Mini Transformer 수리 실행`, `Run Mini Transformer repair ${index + 1}`)} onClick={() => runRepair(scenarioId)}>{t("후보 실행 · 조건 검사", "Run candidate · check conditions")}</button>
+                <button ref={(element) => { runButtonRefs.current[scenarioId] = element; }} type="button" className="button button-primary" disabled={!answer} aria-label={t(`${index + 1}번 Mini Transformer 수리 실행`, `Run Mini Transformer repair ${index + 1}`)} onClick={() => runRepair(scenarioId)}>{t("후보 실행 · 조건 확인", "Run candidate · check conditions")}</button>
                 <button type="button" className="button button-secondary" aria-label={t(`${index + 1}번 Mini Transformer 사례 초기화`, `Reset Mini Transformer incident ${index + 1}`)} onClick={() => resetScenario(scenarioId)}>{t("사례 초기화", "Reset incident")}</button>
               </div>
-              <div id={feedbackId} className={`mini-transformer-debug-feedback${result ? result.correct ? " is-correct" : " is-incorrect" : ""}`} role="status" aria-live="polite" aria-atomic="true"><strong>{result ? result.correct ? t("규칙 복구", "Rule restored") : t("규칙 불일치", "Rule mismatch") : t("실행 대기", "Waiting to run")}</strong><p>{result ? resultFeedback(result, locale) : t("수리를 고른 뒤 실제 tiny-model 조건을 계산하세요.", "Choose a repair, then compute the actual tiny-model conditions.")}</p></div>
+              <div id={feedbackId} className={`mini-transformer-debug-feedback${result ? result.correct ? " is-correct" : " is-incorrect" : ""}`} role="status" aria-live="polite" aria-atomic="true"><strong>{result ? result.correct ? t("규칙 복구", "Rule restored") : t("규칙 불일치", "Rule mismatch") : t("실행 대기", "Waiting to run")}</strong><p>{result ? resultFeedback(result, locale) : t("고칠 방법을 고른 뒤 작은 모델에서 조건을 실제로 계산하세요.", "Choose a fix, then compute the actual conditions on the small model.")}</p></div>
             </fieldset>
           );
         })}

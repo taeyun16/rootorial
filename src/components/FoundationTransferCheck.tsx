@@ -53,7 +53,7 @@ export function FoundationTransferCheck({ chapterSlug }: { chapterSlug: Foundati
     },
     "neural-networks": {
       id: "transfer-class-shape", index: "01",
-      prompt: t("다른 모델로 적용하세요: X[5,2], hidden width 4, 출력 class 3개입니다. XW¹ → H → HW² → logits에서 [H, W², logits]의 shape는?", "Apply the rule to a new model: X[5,2], hidden width 4, and 3 output classes. For XW¹ → H → HW² → logits, predict the shapes [H, W², logits]."),
+      prompt: t("다른 모델에 적용해 보세요: X[5,2], hidden 폭 4, 출력 class 3개입니다. XW¹ → H → HW² → logits에서 [H, W², logits]의 shape는?", "Apply the rule to a new model: X[5,2], hidden width 4, and 3 output classes. For XW¹ → H → HW² → logits, predict the shapes [H, W², logits]."),
       options: [{ value: "preserve-rows", label: "[5,4] · [4,3] · [5,3]" }, { value: "swap-axes", label: "[4,5] · [5,3] · [4,3]" }, { value: "keep-binary", label: "[5,4] · [4,1] · [5,1]" }],
       correctAnswer: "preserve-rows", answerLabel: "H[5,4] · W²[4,3] · logits[5,3]",
       correctFeedback: t("표본 5개는 행에 남고, hidden width는 중간 feature 수, class 수는 logits의 열 수가 됩니다. 여러 class에는 다음 장의 Softmax를 사용하며 sigmoid 세 개를 그대로 합치지 않습니다.", "Five samples remain rows; hidden width sets the intermediate features, and class count sets the logit columns. The next chapter uses softmax for multiple classes, rather than combining three independent sigmoids."),

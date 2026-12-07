@@ -91,7 +91,7 @@ async function completeOptimizationPractice(
   await choose(practice, "다음 loss 예측", "loss-increases");
   await choose(practice, "첫 실패 규칙", "overshoot");
   await choose(practice, "세 후보 중 가장 안정적인 복구 η", "0.2");
-  await practice.getByRole("button", { name: "실행하고 첫 실패 경계 확인" }).click();
+  await practice.getByRole("button", { name: "실행하고 처음 틀린 곳 확인" }).click();
   await expect(practice.getByText("η=0.2 · loss 8 → 0.32", { exact: true })).toHaveCount(2);
 
   await practice.getByRole("button", { name: /새 곡률/ }).click();
@@ -125,9 +125,9 @@ test("completes both optimization activities in the admin draft preview", async 
   await expect(page.locator(".lesson-article").getByRole("heading", { name: "학습과 최적화" })).toBeVisible();
   await expect(page.getByText("필수 실습 · LEARNING-RATE REPAIR", { exact: true })).toBeVisible();
   await expect(page.getByText("별도 활동 · ONE-STEP DEBUGGER", { exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "실제 NumPy에서 trace와 gradient 규칙을 함께 확인하세요" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "실제 NumPy로 경사하강 과정과 gradient 식을 함께 확인하세요" })).toBeVisible();
   await expect(page.getByText("NumPy로 MSE gradient descent 실행", { exact: true })).toBeVisible();
-  await expect(page.getByText("finite difference로 MSE gradient 수리", { exact: true })).toBeVisible();
+  await expect(page.getByText("중앙차분으로 MSE gradient 고치기", { exact: true })).toBeVisible();
   await expect(page.locator(".optimization-notebook-section .notebook-cell")).toHaveCount(2);
 
   await completeLearningRateRepair(page);
@@ -200,8 +200,8 @@ test("keeps the English draft keyboard-usable at 390px and its public URL closed
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`${previewPath}?lang=en`);
   await expect(page.getByRole("heading", { name: "Learning and Optimization" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Check both the trace and gradient rule in real NumPy" })).toBeVisible();
-  await expect(page.getByText("Repair the MSE gradient with finite differences", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Check the descent trace and the gradient rule in real NumPy" })).toBeVisible();
+  await expect(page.getByText("Fix the MSE gradient with finite differences", { exact: true })).toBeVisible();
   await expect(page.locator(".optimization-notebook-section .notebook-cell")).toHaveCount(2);
 
   const untranslated = await page.locator(".lesson-article").evaluate((root) => {

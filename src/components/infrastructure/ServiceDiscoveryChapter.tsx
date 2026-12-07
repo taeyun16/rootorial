@@ -112,10 +112,10 @@ export function ServiceDiscoveryChapter({ learnerCount = 0 }: { learnerCount?: n
 
           <section className="article-section" id="ttl">
             <div className="margin-label">02 — DNS TTL IS A CACHE RULE</div>
-            <h2>{t("authority 변경은 fresh resolver cache를 원격으로 지우지 않습니다", "An authority change does not remotely erase a fresh resolver cache")}</h2>
+            <h2>{t("authority에서 record를 바꿔도 아직 유효한 resolver cache는 지워지지 않습니다", "Changing the record at the authority does not erase a resolver cache that is still valid")}</h2>
             <p>{withInlineCode(t(
               "cached_at=100, TTL=60이면 record는 `now < 160` 동안 fresh입니다. 따라서 t=159에는 기존 10.40.0.10을 쓰고 t=160부터 authority의 10.40.0.20을 다시 얻습니다. 이 실습은 authority가 정상으로 응답하고 resolver의 serve-stale이 꺼져 있는 평상시의 갱신을 다룹니다. 갱신에 실패했을 때 만료된 데이터를 제한적으로 다시 쓰는 RFC 8767은 별도의 예외 정책입니다. 주소를 옮길 때는 cache가 남아 있을 수 있는 가장 긴 시간을 생각해, 기존 VIP를 적어도 t=160까지는 유지해야 합니다. TTL을 짧게 하는 것과 health check는 서로 대체할 수 없습니다.",
-              "With cached_at=100 and TTL=60, the record is fresh while `now < 160`. The resolver therefore uses the old 10.40.0.10 at t=159 and refreshes to the authority's 10.40.0.20 at t=160. This deterministic lab models a normal refresh with a reachable authority and serve-stale disabled; RFC 8767 permits limited reuse of expired data as a separate refresh-failure policy. A migration must keep the old VIP through that maximum cache lifetime. A short TTL and a health check do not replace each other.",
+              "With cached_at=100 and TTL=60, the record is fresh while `now < 160`. The resolver therefore uses the old 10.40.0.10 at t=159 and refreshes to the authority's 10.40.0.20 at t=160. This lab models a normal refresh with a reachable authority and serve-stale disabled; RFC 8767 permits limited reuse of expired data as a separate refresh-failure policy. A migration must keep the old VIP through that maximum cache lifetime. A short TTL and a health check do not replace each other.",
             ))}</p>
             <div className="service-invariant-table" role="table" aria-label={t("DNS TTL condition", "DNS TTL conditions")}><div role="row"><strong role="cell">FRESH</strong><span role="cell">now &lt; cached_at + TTL</span></div><div role="row"><strong role="cell">EXPIRED</strong><span role="cell">now ≥ cached_at + TTL → authority refresh</span></div><div role="row"><strong role="cell">MODEL</strong><span role="cell">{t("authority 응답 · serve-stale 끔", "authority reachable · serve-stale off")}</span></div><div role="row"><strong role="cell">ROLLOUT</strong><span role="cell">old VIP lifetime ≥ maximum valid cache lifetime</span></div></div>
           </section>
@@ -141,7 +141,7 @@ export function ServiceDiscoveryChapter({ learnerCount = 0 }: { learnerCount?: n
 
           <section className="article-section" id="affinity">
             <div className="margin-label">05 — AFFINITY STAYS INSIDE THE HEALTHY SET</div>
-            <h2>{t("sticky mapping은 continuity를 주지만 health를 무효화할 권한은 없습니다", "A sticky mapping provides continuity but cannot override health")}</h2>
+            <h2>{t("sticky mapping은 같은 backend로 이어 주지만 health 검사 결과를 뒤집지는 못합니다", "A sticky mapping keeps a client on one backend, but it cannot override a failed health check")}</h2>
             <p>{t(
               "round-robin은 eligible set에 새 flow를 순환 배치합니다. source affinity는 같은 key를 늘 같은 endpoint로 보냅니다. endpoint 안에 session 상태를 두는 workload에는 도움이 되지만, 부하가 고르게 나뉘지 않을 수 있습니다. 어느 algorithm이든 target이 unhealthy가 되면 현재 eligible set에서 다시 선택해야 합니다.",
               "Round robin rotates new flows across the eligible set. Source affinity maps the same key to the same endpoint, which can preserve continuity for workloads with session-local state but may skew distribution. Under either algorithm, an unhealthy target must be reselected from the current eligible set.",

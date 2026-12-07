@@ -39,7 +39,7 @@ export function TrainingConceptCheck({
         "Right. An epoch is one pass over every sample; each mini-batch creates its own gradient and update. The final one-row batch is not discarded.",
       ),
       incorrectFeedback: t(
-        "epoch와 update를 분리하세요. batch 수는 floor가 아니라 ceil이며 마지막 불완전 batch도 한 update입니다.",
+        "epoch와 update를 나눠 세세요. batch 수는 내림(floor)이 아니라 올림(ceil)이고, 덜 찬 마지막 batch도 update 한 번입니다.",
         "Separate epochs from updates. Batch count uses ceil, not floor, and the incomplete final batch is still one update.",
       ),
     },
@@ -55,7 +55,7 @@ export function TrainingConceptCheck({
         { value: "samples-down-each-column", label: t("각 열 아래의 B samples", "The B samples down each column") },
       ],
       correctAnswer: trainingQuestions["softmax-axis"].correctAnswer,
-      answerLabel: t("정답: sample row의 class 축", "Answer: the class axis within each sample row"),
+      answerLabel: t("정답: 표본 행 안의 class 축", "Answer: the class axis within each sample row"),
       correctFeedback: t(
         "맞았습니다. 각 행은 서로 독립적인 분류 문제입니다. 다른 표본의 logit은 이 행의 softmax 분모에 들어가지 않습니다.",
         "Right. Every row is an independent classification problem. Another sample's logit does not enter this row's softmax denominator.",
@@ -69,22 +69,22 @@ export function TrainingConceptCheck({
       id: "fused-cross-entropy",
       index: "03",
       prompt: t(
-        "일반적인 fused CrossEntropyLoss에 전달할 값과 batch reduction의 올바른 조합은?",
+        "흔히 쓰는 fused CrossEntropyLoss에 넣을 값과 batch를 하나로 줄이는 방법의 올바른 조합은?",
         "Which input and batch reduction are correct for a typical fused CrossEntropyLoss?",
       ),
       options: [
         { value: "probabilities-argmax-sum", label: t("softmax 확률 · argmax · sum", "softmax probabilities · argmax · sum") },
         { value: "raw-logits-true-label-mean", label: t("raw logits · true label · mean", "raw logits · true label · mean") },
-        { value: "thresholded-classes", label: t("threshold class만 전달", "pass thresholded classes only") },
+        { value: "thresholded-classes", label: t("threshold로 정한 class만 넣기", "pass thresholded classes only") },
       ],
       correctAnswer: trainingQuestions["fused-cross-entropy"].correctAnswer,
-      answerLabel: t("정답: raw logits에서 stable mean CE", "Answer: stable mean CE from raw logits"),
+      answerLabel: t("정답: softmax 전의 logits로 구한 stable 평균 CE", "Answer: stable mean CE from raw logits"),
       correctFeedback: t(
         "맞았습니다. fused loss가 log-softmax를 안정적으로 포함하므로 미리 softmax하지 않습니다. 정답 label 위치를 읽고 batch 평균을 냅니다.",
         "Right. The fused loss already includes a stable log-softmax, so do not pre-softmax. Read the true-label position and average across the batch.",
       ),
       incorrectFeedback: t(
-        "double softmax와 argmax target은 확신한 오답을 숨깁니다. raw logits와 실제 label을 loss에 그대로 전달하세요.",
+        "softmax를 두 번 거치거나 argmax를 target으로 쓰면 확신한 오답이 가려집니다. softmax 전의 logits와 실제 label을 loss에 그대로 넣으세요.",
         "Double softmax and an argmax target hide confident mistakes. Pass raw logits and the real labels directly to the loss.",
       ),
     },
@@ -107,15 +107,15 @@ export function TrainingConceptCheck({
         "Right. From epoch four, training improves while validation worsens, widening the generalization gap. The test set is not used to choose checkpoints.",
       ),
       incorrectFeedback: t(
-        "낮은 train loss만으로 unseen data 성능을 보장할 수 없습니다. validation이 다시 오르기 직전의 최소점을 선택하세요.",
-        "Low training loss alone does not guarantee unseen-data performance. Choose the validation minimum before it starts rising.",
+        "train loss가 낮다고 처음 보는 데이터에서도 잘한다는 보장은 없습니다. validation loss가 다시 오르기 직전, 가장 낮은 지점을 고르세요.",
+        "Low training loss alone does not guarantee good results on unseen data. Choose the validation minimum, just before it starts rising.",
       ),
     },
     {
       id: "dropout-mode",
       index: "05",
       prompt: t(
-        "inverted dropout이 activation의 기댓값을 보존하면서 validation을 결정적으로 만드는 모드 조합은?",
+        "inverted dropout이 activation의 기댓값을 지키면서 validation 결과도 매번 같게 만드는 모드 조합은?",
         "Which mode combination lets inverted dropout preserve expected activations while keeping validation deterministic?",
       ),
       options: [
@@ -124,7 +124,7 @@ export function TrainingConceptCheck({
         { value: "random-in-both", label: t("train·eval 모두 random mask", "random masks in train and eval") },
       ],
       correctAnswer: trainingQuestions["dropout-mode"].correctAnswer,
-      answerLabel: t("정답: train에서만 stochastic, eval에서는 off", "Answer: stochastic only in train, off in eval"),
+      answerLabel: t("정답: train에서만 무작위로 켜고 eval에서는 끈다", "Answer: stochastic only in train, off in eval"),
       correctFeedback: t(
         "맞았습니다. 1/(1-p) scaling은 개별 mask의 합이 아니라 activation의 기댓값을 보존합니다. eval에서는 mask와 scaling 모두 사라집니다.",
         "Right. The 1/(1-p) scaling preserves expected activation, not every mask's sum. In eval, both masking and scaling disappear.",
@@ -143,16 +143,16 @@ export function TrainingConceptCheck({
       onSubmitAttempt={recordAnswers}
       copy={{
         kicker: "READ THE TRAINING LOOP",
-        title: t("logits에서 checkpoint까지 한 훈련 루프로 연결하세요", "Connect logits through checkpoints as one training loop"),
+        title: t("logits에서 checkpoint까지 한 훈련 루프로 연결하세요", "Connect logits to checkpoints in one training loop"),
         description: t(
-          "다섯 문제와 필수 mini-batch lab을 마치면 챕터 완료 조건이 열립니다.",
-          "Finish all five questions and the required mini-batch lab to unlock the chapter gate.",
+          "다섯 문제와 필수 mini-batch 실습을 마치면 챕터를 완료할 수 있습니다.",
+          "Finish all five questions and the required mini-batch lab to complete the chapter.",
         ),
-        correct: t("훈련 규칙을 정확히 읽었습니다", "Training rule read correctly"),
-        incorrect: t("shape·state·평가 경계를 다시 추적하세요", "Retrace shape, state, and evaluation boundaries"),
+        correct: t("훈련 규칙을 정확히 읽었습니다", "Training rules read correctly"),
+        incorrect: t("shape·state·평가 경계를 다시 추적하세요", "Trace shapes, state, and evaluation again"),
         checkAnswers: t("훈련 루프 확인하기", "Check the training loop"),
-        completed: t("이해 확인 완료 — 필수 mini-batch lab 상태를 확인하세요.", "Concept check complete — now confirm the required mini-batch lab."),
-        retry: t("epoch, softmax, loss, validation, dropout 중 일부 경계가 아직 섞여 있습니다.", "Some boundaries among epochs, softmax, loss, validation, and dropout are still mixed."),
+        completed: t("이해 확인 완료 — 필수 mini-batch 실습도 끝났는지 확인하세요.", "Concept check complete — now make sure the required mini-batch lab is done."),
+        retry: t("epoch, softmax, loss, validation, dropout 가운데 아직 헷갈리는 것이 있습니다.", "Some of epochs, softmax, loss, validation, and dropout are still mixed up."),
         idle: t("다섯 답을 고른 뒤 훈련 루프를 확인하세요.", "Choose all five answers, then check the training loop."),
       }}
     />

@@ -145,7 +145,7 @@ export function NetworkObservabilityCapacityView({
 
       {hostProbes.length > 0 ? (
         <div className="network-observability-host-probes" data-boundary-id="host">
-          <strong>{t("path 밖 host view에 잘못 놓인 probe", "Probes misplaced in the host view outside the path")}</strong>
+          <strong>{t("경로 밖의 host view에 잘못 놓인 probe", "Probes placed in the host view, off the path")}</strong>
           <span>{hostProbes.map(({ probeId }) => probeLabel(probeId)).join(" · ")}</span>
         </div>
       ) : null}

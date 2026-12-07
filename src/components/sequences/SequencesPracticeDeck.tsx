@@ -81,11 +81,11 @@ export function SequencesPracticeDeck() {
           skillId: t("재현", "reproduce"),
           label: "h[t]",
           title: t(
-            "새 sequence에서 공유 recurrence를 재현하세요",
-            "Reproduce shared recurrence on fresh sequences",
+            "새 sequence에서 같은 cell로 recurrence를 재현하세요",
+            "Reproduce the shared recurrence on new sequences",
           ),
           summary: t(
-            "이전 state를 같은 cell로 전달하며 timestep마다 state 하나를 만듭니다.",
+            "이전 state를 같은 cell에 넘기며 시점마다 state를 하나씩 만듭니다.",
             "Emit one state per timestep while carrying prior state through one shared cell.",
           ),
         },
@@ -97,16 +97,16 @@ export function SequencesPracticeDeck() {
             "Diagnose a missing edge in the temporal gradient",
           ),
           summary: t(
-            "두 경로 길이에서 analytic early-input gradient를 수치 probe와 비교합니다.",
-            "Match an analytic early-input gradient to a numerical probe on two path lengths.",
+            "길이가 다른 두 경로에서, 첫 입력에 대한 gradient를 식으로 구한 값과 수치로 잰 값으로 견줍니다.",
+            "On two path lengths, compare the analytic gradient for the first input with a numerical estimate.",
           ),
         },
         "transfer-gated-carry": {
           skillId: t("전이", "transfer"),
           label: "c / h",
           title: t(
-            "새 gate 값으로 carry, write, reveal을 전이하세요",
-            "Transfer carry, write, and reveal to fresh gates",
+            "새 gate 값에서 carry, write, reveal을 다시 계산하세요",
+            "Apply carry, write, and reveal to new gate values",
           ),
           summary: t(
             "cell에 남는 기억과 output gate가 hidden으로 드러내는 값을 분리합니다.",
@@ -185,16 +185,16 @@ export function SequencesPracticeDeck() {
     updateAttempt("reproduce-shared-recurrence", [
       {
         id: "trace-shape",
-        label: t("두 sequence의 state shape 예측", "Predict both state-trace shapes"),
+        label: t("두 sequence의 시점별 state shape 예측", "Predict both state-trace shapes"),
         passed: recurrencePrediction === "state-per-timestep",
         expected: t("각 timestep마다 state 하나", "one state per timestep"),
         actual: {
           "state-per-timestep": t("timestep마다 하나", "one per timestep"),
           "final-state-only": t("마지막 state 하나만", "only one final state"),
-          "independent-token-states": t("이전 state 없는 독립 row", "independent token rows"),
+          "independent-token-states": t("이전 state 없이 따로 계산한 행", "independent token rows"),
         }[recurrencePrediction],
         explanation: t(
-          "공유 cell은 weight를 재사용하지만 매 timestep의 다른 prefix state를 trace에 남깁니다.",
+          "같은 cell은 weight를 다시 쓰지만, 시점마다 그때까지의 state가 달라 그 값들이 차례로 남습니다.",
           "The shared cell reuses weights while retaining one different prefix state at every timestep.",
         ),
       },
@@ -240,22 +240,22 @@ export function SequencesPracticeDeck() {
     updateAttempt("diagnose-temporal-gradient", [
       {
         id: "gradient-path",
-        label: t("early-input gradient 경로 예측", "Predict the early-input gradient path"),
+        label: t("첫 입력까지 가는 gradient 경로 예측", "Predict the gradient path to the first input"),
         passed: gradientPrediction === "all-local-edges",
-        expected: t("첫 local derivative × 모든 recurrent edge", "first local derivative × every recurrent edge"),
+        expected: t("첫 국소 미분 × 모든 recurrent edge", "first local derivative × every recurrent edge"),
         actual: {
-          "all-local-edges": t("모든 local edge", "every local edge"),
+          "all-local-edges": t("모든 국소 edge", "every local edge"),
           "first-step-only": t("첫 step만", "first step only"),
           "final-step-only": t("마지막 step만", "final step only"),
         }[gradientPrediction],
         explanation: t(
-          "x0에서 hT까지 가는 chain rule은 중간 hidden 경계를 건너뛸 수 없습니다.",
-          "The chain rule from x0 to hT cannot skip any intermediate hidden boundary.",
+          "x0에서 hT까지 가는 chain rule은 중간의 hidden을 하나도 건너뛸 수 없습니다.",
+          "The chain rule from x0 to hT cannot skip any intermediate hidden state.",
         ),
       },
       {
         id: "visible-gradient",
-        label: t("공개 경로 · recurrent edge 3개", "Visible path · 3 recurrent edges"),
+        label: t("보이는 경로 · recurrent edge 3개", "Visible path · 3 recurrent edges"),
         passed:
           gradientPolicy === "include-recurrent-gains"
           && close(visible.analytic, visible.numerical),
@@ -306,13 +306,13 @@ export function SequencesPracticeDeck() {
           "hidden-always-equals-cell": t("hidden = cell", "hidden equals cell"),
         }[carryPrediction],
         explanation: t(
-          "output gate는 현재 cell을 읽는 경로만 닫고 cell update 자체를 되돌리지 않습니다.",
+          "output gate는 지금 cell을 읽어 내보내는 길만 닫을 뿐, cell update 자체를 되돌리지 않습니다.",
           "The output gate closes only the readout path; it does not undo the cell update.",
         ),
       },
       {
         id: "visible-carry",
-        label: t("공개 gate · carry only", "Visible gates · carry only"),
+        label: t("보이는 gate · carry만", "Visible gates · carry only"),
         passed:
           carryPolicy === "carry-write-reveal"
           && close(visible.cell, expectedVisible.cell)
@@ -321,7 +321,7 @@ export function SequencesPracticeDeck() {
         actual: `c=${format(visible.cell)} · h=${format(visible.hidden)}`,
         explanation: t(
           "f=1, i=0은 이전 cell 0.75를 보존하고 o=0은 hidden만 닫습니다.",
-          "f=1 and i=0 preserve prior cell 0.75, while o=0 closes only hidden output.",
+          "f=1 and i=0 keep the prior cell value 0.75, while o=0 closes only the hidden output.",
         ),
       },
       {
@@ -335,7 +335,7 @@ export function SequencesPracticeDeck() {
         actual: `c=${format(second.cell)} · h=${format(second.hidden)}`,
         explanation: t(
           "새 gate 값에서도 f·이전 cell과 i·후보를 더한 뒤 o로 hidden을 드러냅니다.",
-          "Fresh gates still add f·old cell and i·candidate before o reveals hidden.",
+          "With new gate values, f·old cell and i·candidate are still added before o reveals the hidden state.",
         ),
       },
     ]);
@@ -385,26 +385,26 @@ export function SequencesPracticeDeck() {
         kicker: t("선택 연습 · 독립 수행", "OPTIONAL PRACTICE · INDEPENDENT PERFORMANCE"),
         title: t(
           "새 sequence에서도 시간축 state 경계를 다시 만들 수 있나요?",
-          "Can you rebuild temporal state boundaries on fresh sequences?",
+          "Can you rebuild state over time on new sequences?",
         ),
         description: t(
-          "필수 memory lab과 다른 입력·경로 길이·gate 값으로 재현·진단·전이를 증명합니다. 완료 진도와는 분리됩니다.",
-          "Prove reproduction, diagnosis, and transfer with inputs, path lengths, and gate values outside the required memory lab. This stays separate from chapter completion.",
+          "필수 기억 실습과 다른 입력, 경로 길이, gate 값으로 재현, 진단, 전이를 해 봅니다. 챕터 완료와는 상관없습니다.",
+          "Reproduce, diagnose, and transfer with inputs, path lengths, and gate values that the required memory lab did not use. This does not affect chapter completion.",
         ),
         challengeNavigation: t("sequence 독립 연습 문제", "Sequence independent practice challenges"),
         levelLabels: {
-          "single-boundary": t("단일 경계", "Single boundary"),
-          "multi-boundary": t("복합 경계", "Multi-boundary"),
+          "single-boundary": t("한 단계", "One step"),
+          "multi-boundary": t("여러 단계", "Several steps"),
           transfer: t("전이", "Transfer"),
         },
         evidenceTitle: t("독립 수행 증거", "Independent performance evidence"),
         evidenceDescription: t(
           "이 브라우저 세션에서만 유지되며 챕터 완료 조건을 바꾸지 않습니다.",
-          "Kept only for this browser session and does not change the chapter completion gate.",
+          "Kept only in this browser session; it does not affect chapter completion.",
         ),
         complete: t(
-          "recurrence·시간축 gradient·gated carry 전이 증거를 모두 만들었습니다.",
-          "You produced recurrence, temporal-gradient, and gated-carry transfer evidence.",
+          "recurrence, 시간축 gradient, gate로 넘기는 기억의 전이를 모두 마쳤습니다.",
+          "You completed the recurrence, temporal-gradient, and gated-carry challenges.",
         ),
         incomplete: t(
           "원하는 문제만 풀어도 됩니다. 결과는 각 조작 바로 아래에 나타납니다.",
@@ -430,7 +430,7 @@ second:  x=[-0.3,0.7,0,-0.1], r=0.4`}</code></pre>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
             <DirectChoice
-              label={t("두 sequence의 state trace 예측", "Predict the state trace for both sequences")}
+              label={t("두 sequence의 시점별 state 예측", "Predict the state trace for both sequences")}
               value={recurrencePrediction}
               options={[
                 { value: "state-per-timestep", label: t("timestep마다 state 하나", "One state per timestep") },
@@ -471,7 +471,7 @@ numeric = (hT(x0+eps) - hT(x0-eps)) / (2*eps)
 
 visible: T=4, r=0.6
 second:  T=5, r=0.7`}</code></pre>
-            <p>{t("중앙 유한차분 probe와 epsilon은 고정됩니다.", "The central finite-difference probe and epsilon stay fixed.")}</p>
+            <p>{t("중앙차분으로 재는 방법과 epsilon은 고정입니다.", "The central finite-difference probe and epsilon stay fixed.")}</p>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("진단 영역", "DIAGNOSIS REGION")}</strong>
@@ -479,7 +479,7 @@ second:  T=5, r=0.7`}</code></pre>
               label={t("x0→hT gradient 경로 예측", "Predict the x0→hT gradient path")}
               value={gradientPrediction}
               options={[
-                { value: "all-local-edges", label: t("모든 local edge 곱", "Multiply every local edge") },
+                { value: "all-local-edges", label: t("모든 국소 edge의 곱", "Multiply every local edge") },
                 { value: "first-step-only", label: t("첫 step만", "Use only the first step") },
                 { value: "final-step-only", label: t("마지막 step만", "Use only the final step") },
               ]}

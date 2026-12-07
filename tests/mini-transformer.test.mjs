@@ -57,8 +57,8 @@ test("presents three required Mini Transformer challenges with localized optiona
     readFile(new URL("../src/styles/globals.css", import.meta.url), "utf8"),
   ]);
 
-  assert.match(conceptSource, /three core workbench challenges/);
-  assert.match(conceptSource, /all three core challenge states/);
+  assert.match(conceptSource, /the three core challenges to complete the final chapter/);
+  assert.match(conceptSource, /all three core challenges are done/);
   assert.doesNotMatch(conceptSource, /both required activities|both activity states/);
   assert.match(chapterSource, /t\("선택", "Optional"\)/);
   assert.match(notebookSource, /repairLineIndentation/);

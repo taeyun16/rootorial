@@ -23,7 +23,7 @@ export function SequencesConceptCheck({
       id: "hidden-shape",
       index: "01",
       prompt: t(
-        "embedding 입력 [B,T,D]를 RNN에 통과시켰을 때 전체 hidden trace와 마지막 hidden state의 shape는?",
+        "embedding 입력 [B,T,D]를 RNN에 통과시켰을 때, 모든 시점의 hidden을 모은 것과 마지막 hidden state의 shape는?",
         "After an RNN consumes embedding input [B,T,D], what are the shapes of the full hidden trace and final hidden state?",
       ),
       options: [
@@ -38,7 +38,7 @@ export function SequencesConceptCheck({
         "Right. The cell produces an H-dimensional state per position; the final state is a learned compression, not a lossless copy of the input.",
       ),
       incorrectFeedback: t(
-        "batch B와 hidden width H는 유지되지만, 전체 trace에만 token 위치 T가 남는지 확인하세요.",
+        "batch B와 hidden 폭 H는 그대로입니다. token 위치 T는 모든 시점을 모은 쪽에만 남는지 확인하세요.",
         "Check where token axis T remains: batch B and hidden width H survive in both, but only the full trace retains T.",
       ),
     },
@@ -46,7 +46,7 @@ export function SequencesConceptCheck({
       id: "shared-recurrence",
       index: "02",
       prompt: t(
-        "같은 token multiset의 순서를 뒤집으면 scalar RNN의 마지막 state가 달라질 수 있는 이유는?",
+        "같은 token들의 순서만 뒤집어도 스칼라 RNN의 마지막 state가 달라질 수 있는 이유는?",
         "Why can reversing the same token multiset change a scalar RNN's final state?",
       ),
       options: [
@@ -55,7 +55,7 @@ export function SequencesConceptCheck({
         { value: "same-cell-updates-ordered-state", label: t("같은 cell이 이전 state와 현재 입력을 순서대로 갱신하기 때문", "the same cell updates previous state with each current input in order") },
       ],
       correctAnswer: sequenceQuestions["shared-recurrence"].correctAnswer,
-      answerLabel: t("정답: 공유 cell, 순서가 있는 state update", "Answer: a shared cell with ordered state updates"),
+      answerLabel: t("정답: 같은 cell로 state를 순서대로 update한다", "Answer: a shared cell with ordered state updates"),
       correctFeedback: t(
         "맞았습니다. 같은 weight를 재사용해도 각 시점은 서로 다른 prefix state를 입력받습니다.",
         "Right. Reusing the same weights does not make timesteps identical: each receives a different prefix state.",
@@ -78,7 +78,7 @@ export function SequencesConceptCheck({
         { value: "forward-zero-means-gradient-zero", label: t("forward state가 작으면 정의상 gradient가 항상 0이기 때문", "a small forward state makes the gradient exactly zero by definition") },
       ],
       correctAnswer: sequenceQuestions["temporal-gradient"].correctAnswer,
-      answerLabel: t("정답: 시간축 chain rule의 곱", "Answer: a temporal chain-rule product"),
+      answerLabel: t("정답: 시간축을 따라 이어지는 chain rule의 곱", "Answer: a temporal chain-rule product"),
       correctFeedback: t(
         "맞았습니다. 각 factor의 크기가 1보다 작으면 긴 곱은 소실될 수 있습니다. forward 기억과 gradient 보존은 같은 주장이 아닙니다.",
         "Right. If factor magnitudes stay below one, the long product can vanish. Forward memory and gradient preservation are different claims.",
@@ -92,8 +92,8 @@ export function SequencesConceptCheck({
       id: "lstm-cell-update",
       index: "04",
       prompt: t(
-        "교육용 LSTM sandbox에서 cell state를 갱신하는 올바른 조립은?",
-        "Which assembly correctly updates cell state in the teaching LSTM sandbox?",
+        "이 장의 연습용 LSTM에서 cell state를 갱신하는 올바른 식은?",
+        "Which formula correctly updates the cell state in this chapter's teaching LSTM?",
       ),
       options: [
         { value: "output-overwrites-cell", label: "cₜ = oₜ·hₜ₋₁" },
@@ -101,13 +101,13 @@ export function SequencesConceptCheck({
         { value: "input-gate-copies-raw-input", label: "cₜ = iₜ·xₜ" },
       ],
       correctAnswer: sequenceQuestions["lstm-cell-update"].correctAnswer,
-      answerLabel: t("정답: carry와 후보 write의 덧셈", "Answer: add the carry and candidate-write branches"),
+      answerLabel: t("정답: 넘겨받은 기억과 새로 쓸 후보를 더한다", "Answer: add the carry and candidate-write branches"),
       correctFeedback: t(
-        "맞았습니다. forget gate는 이전 cell carry를, input gate는 후보 write를 조절하고 output gate는 노출할 hidden만 조절합니다.",
+        "맞았습니다. forget gate는 이전 cell에서 넘길 양을, input gate는 새 후보를 쓸 양을 조절하고, output gate는 바깥으로 드러낼 hidden만 조절합니다.",
         "Right. The forget gate controls prior-cell carry, the input gate controls candidate write, and the output gate only controls exposed hidden state.",
       ),
       incorrectFeedback: t(
-        "f·c_prev, i·g, o·tanh(c)의 역할을 각각 carry, write, reveal로 분리하세요.",
+        "f·c_prev는 기억을 넘기고(carry), i·g는 새로 쓰고(write), o·tanh(c)는 드러냅니다(reveal). 세 역할을 나눠 보세요.",
         "Separate f·c_prev, i·g, and o·tanh(c) into carry, write, and reveal roles.",
       ),
     },
@@ -120,7 +120,7 @@ export function SequencesConceptCheck({
       ),
       options: [
         { value: "state-reads-future-token", label: t("hₜ는 정답을 위해 미래 token을 미리 읽어야 한다", "h_t must read future tokens to obtain the answer") },
-        { value: "attention-needs-no-position-or-mask", label: t("Attention은 position과 mask 없이도 자동으로 순서와 인과를 안다", "Attention automatically knows order and causality without position or masking") },
+        { value: "attention-needs-no-position-or-mask", label: t("Attention은 위치 정보와 mask 없이도 순서와 인과를 저절로 안다", "Attention automatically knows order and causality without position or masking") },
         { value: "state-uses-current-and-past-only", label: t("hₜ는 현재·과거 prefix만 쓰고, Attention은 먼 위치에 한 층의 가중 경로를 만든다", "h_t uses only the current and past prefix; Attention creates a one-layer weighted path to a distant position") },
       ],
       correctAnswer: sequenceQuestions["causal-prefix"].correctAnswer,
@@ -143,16 +143,16 @@ export function SequencesConceptCheck({
       onSubmitAttempt={recordAnswers}
       copy={{
         kicker: "TRACE THE SEQUENCE RULE",
-        title: t("순서, gradient, gate, causal prefix를 연결하세요", "Connect order, gradients, gates, and causal prefixes"),
+        title: t("순서, gradient, gate, 미래를 보지 않는 앞부분을 연결하세요", "Connect order, gradients, gates, and causal prefixes"),
         description: t(
-          "다섯 문제와 필수 sequence memory lab을 마치면 챕터 완료 조건이 열립니다.",
-          "Finish all five questions and the required sequence-memory lab to unlock the chapter gate.",
+          "다섯 문제와 필수 기억 실습을 마치면 챕터를 완료할 수 있습니다.",
+          "Finish all five questions and the required sequence-memory lab to complete the chapter.",
         ),
         correct: t("시퀀스 규칙을 정확히 추적했습니다", "Sequence rule traced correctly"),
-        incorrect: t("hidden, gradient, cell, causal 경계를 다시 추적하세요", "Retrace hidden-state, gradient, cell, and causal boundaries"),
+        incorrect: t("hidden, gradient, cell, causal 조건을 다시 따라가 보세요", "Trace the hidden state, gradients, cell, and causality again"),
         checkAnswers: t("시퀀스 규칙 확인하기", "Check the sequence rule"),
-        completed: t("이해 확인 완료 — 필수 sequence memory lab의 완료 상태를 확인하세요.", "Concept check complete — now confirm the required sequence-memory lab."),
-        retry: t("순서, gradient, gate, causal prefix 중 일부가 아직 섞여 있습니다.", "Some boundaries among order, gradients, gates, and causal prefixes are still mixed."),
+        completed: t("이해 확인 완료 — 필수 기억 실습도 끝났는지 확인하세요.", "Concept check complete — now make sure the required sequence-memory lab is done."),
+        retry: t("순서, gradient, gate, causal 조건 가운데 아직 헷갈리는 것이 있습니다.", "Some of order, gradients, gates, and causality are still mixed up."),
         idle: t("다섯 답을 고른 뒤 시퀀스 규칙을 확인하세요.", "Choose all five answers, then check the sequence rule."),
       }}
     />

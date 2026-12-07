@@ -224,7 +224,7 @@ test("completes bridge, router, incidents, and concepts in the Korean draft prev
   await expect(lab).toHaveAttribute("data-interactive-ready", "true");
   await expect(lab.locator('select, input[type="checkbox"]')).toHaveCount(0);
   const visual = lab.getByTestId("veth-routing-visualization");
-  await expect(visual.getByRole("group", { name: /veth bridge router 왕복 topology 지도/ })).toBeVisible();
+  await expect(visual.getByRole("group", { name: /veth, bridge, router를 지나는 왕복 경로 지도/ })).toBeVisible();
   await expect(visual).toHaveAttribute("data-topology-mode", "bridge");
   await expect(visual).toHaveAttribute("data-grade-state", "not-run");
   await expect(visual).toHaveAttribute("data-path-state", "not-run");
@@ -302,7 +302,7 @@ test("keeps the English draft keyboard-usable at 390px without overflow or untra
 
   const lab = page.locator(".veth-topology-lab");
   const visual = lab.getByTestId("veth-routing-visualization");
-  await expect(visual.getByRole("group", { name: /veth bridge and router round-trip topology map/ })).toBeVisible();
+  await expect(visual.getByRole("group", { name: /Round-trip path through veth, bridge, and router/ })).toBeVisible();
   await completeBridge(lab, "en");
   expect(await topologyOverflow(page)).toEqual([]);
   await completeRouter(lab, "en");

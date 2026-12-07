@@ -217,14 +217,14 @@ test("retries and completes the independent vector practice without hidden choic
     name: "Next incomplete challenge Broadcast boundary",
   }).click();
   await expect(practice.getByRole("button", {
-    name: "02 · Multi-boundary Broadcast boundary",
+    name: "02 · Several steps Broadcast boundary",
   })).toHaveAttribute("aria-pressed", "true");
   await expect(practice.getByRole("button", { name: "Broadcast succeeds", exact: true }))
     .toBeFocused();
   await practice.getByRole("button", { name: "ShapeError", exact: true }).click();
   await practice.getByRole("button", { name: "Feature axis", exact: true }).click();
   await practice.getByRole("button", { name: "(1, 4, 1)", exact: true }).click();
-  await practice.getByRole("button", { name: "Run and inspect the first failed boundary" }).click();
+  await practice.getByRole("button", { name: "Run and inspect the first failure" }).click();
   await expect(practice.locator("span.is-complete").filter({ hasText: "✓ Broadcast boundary" })).toBeVisible();
 
   const transfer = practice.getByRole("button", {

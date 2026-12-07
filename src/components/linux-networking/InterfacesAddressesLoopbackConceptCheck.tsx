@@ -42,11 +42,11 @@ export function InterfacesAddressesLoopbackConceptCheck({
         },
         {
           value: "interface-exists-while-link-down",
-          label: t("행은 존재, DOWN은 operstate, UP flag 부재는 admin down", "The row proves existence, DOWN is operstate, and the absent UP flag means admin down"),
+          label: t("행이 있으니 존재, DOWN 열은 operstate, flag 목록에 UP이 없으니 admin down", "The row shows it exists, DOWN is the operstate, and the missing UP flag means admin down"),
         },
       ],
       correctAnswer: "interface-exists-while-link-down",
-      answerLabel: t("정답: 존재 · operstate · admin flag는 별도", "Answer: existence, operstate, and the admin flag are separate"),
+      answerLabel: t("정답: 존재, operstate, admin flag는 따로 읽음", "Answer: read existence, operstate, and the admin flag separately"),
       correctFeedback: t("맞았습니다. brief 출력의 DOWN 열은 operstate이고, admin은 flag 목록의 UP 유무로 읽습니다.", "Right. DOWN in brief output is operstate; admin comes from the presence or absence of the UP flag."),
       incorrectFeedback: t("존재하지 않는 인터페이스는 행 자체가 없습니다. DOWN 열과 &lt;...&gt; flag 목록도 같은 상태로 합치지 마세요.", "A missing interface has no row. Do not collapse the DOWN column and the <...> flag list into one state."),
     },

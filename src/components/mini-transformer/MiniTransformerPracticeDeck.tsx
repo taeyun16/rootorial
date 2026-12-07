@@ -74,33 +74,33 @@ export function MiniTransformerPracticeDeck() {
         "reproduce-causal-prefix": {
           skillId: t("재현", "reproduce"),
           title: t(
-            "새 token ID에서 causal prefix 일관성을 재현하세요",
-            "Reproduce causal prefix consistency on fresh token IDs",
+            "새 token ID로, 뒤에 token이 붙어도 앞부분 결과가 그대로인지 재현하세요",
+            "Reproduce causal-prefix consistency on new token IDs",
           ),
           summary: t(
-            "suffix를 붙인 뒤에도 이미 계산한 모든 prefix logit row가 같아야 합니다.",
+            "뒤에 token을 더 붙여도, 이미 계산한 앞부분의 logit 행은 모두 같아야 합니다.",
             "Append a suffix and keep every already-computed prefix logit row unchanged.",
           ),
         },
         "diagnose-train-generate-rows": {
           skillId: t("진단", "diagnose"),
           title: t(
-            "training과 generation이 읽는 row를 구분하세요",
+            "학습과 생성이 각각 어느 행을 읽는지 구분하세요",
             "Diagnose the rows read by training and generation",
           ),
           summary: t(
-            "training loss는 모든 shifted row를 쓰고, generation은 현재 prefix의 마지막 row만 읽습니다.",
+            "학습의 loss는 한 칸 민 모든 행을 쓰고, 생성은 지금 prefix의 마지막 행만 읽습니다.",
             "Training loss uses every shifted row; generation reads only the current prefix's final row.",
           ),
         },
         "transfer-kv-cache": {
           skillId: t("전이", "transfer"),
           title: t(
-            "full-prefix attention을 incremental KV cache로 전이하세요",
-            "Transfer full-prefix attention into an incremental KV cache",
+            "prefix 전체를 다시 계산하던 attention을 KV cache로 바꿔 보세요",
+            "Turn full-prefix attention into an incremental KV cache",
           ),
           summary: t(
-            "과거 key와 value를 함께 누적해 마지막 token context가 full recompute와 같음을 증명합니다.",
+            "지난 key와 value를 함께 쌓아 두면, 마지막 token의 context가 전체를 다시 계산한 값과 같다는 것을 보입니다.",
             "Accumulate past keys and values together so each last-token context matches full recomputation.",
           ),
         },
@@ -201,7 +201,7 @@ export function MiniTransformerPracticeDeck() {
           ),
         }[prefixPrediction],
         explanation: t(
-          "causal mask 아래의 row t는 t 이후 token을 읽을 수 없습니다.",
+          "causal mask가 있으면 행 t는 t 뒤의 token을 읽을 수 없습니다.",
           "Under a causal mask, row t cannot read any token after t.",
         ),
       },
@@ -263,7 +263,7 @@ export function MiniTransformerPracticeDeck() {
         id: "row-prediction",
         label: t(
           "training·generation row 경계 예측",
-          "Predict the training and generation row boundary",
+          "Predict which rows training and generation read",
         ),
         passed:
           rowPrediction === "train-all-rows-generate-last-row",
@@ -286,7 +286,7 @@ export function MiniTransformerPracticeDeck() {
           ),
         }[rowPrediction],
         explanation: t(
-          "teacher forcing의 병렬 loss와 한 token씩 생성하는 controller는 같은 logits에서 서로 다른 row를 읽습니다.",
+          "teacher forcing으로 한꺼번에 구하는 loss와 한 token씩 생성하는 loop는, 같은 logits에서 서로 다른 행을 읽습니다.",
           "Parallel teacher-forced loss and the one-token generation controller read different rows from the same logits.",
         ),
       },
@@ -305,7 +305,7 @@ export function MiniTransformerPracticeDeck() {
         actual:
           `loss error=${format(visibleLossError)} · next token=${visible.actualTokenId}`,
         explanation: t(
-          "각 target은 자신의 row 확률을 읽고, decode token만 마지막 row argmax에서 나옵니다.",
+          "target마다 자기 행의 확률을 읽고, 생성할 token만 마지막 행의 argmax에서 나옵니다.",
           "Each target reads its own row probability; only the decode token comes from the final-row argmax.",
         ),
       },
@@ -324,8 +324,8 @@ export function MiniTransformerPracticeDeck() {
         actual:
           `loss error=${format(secondLossError)} · next token=${second.actualTokenId}`,
         explanation: t(
-          "T와 V가 바뀌어도 training row 축과 generation readout 경계는 바뀌지 않습니다.",
-          "Changing T and V does not change the training-row axis or generation readout boundary.",
+          "T와 V가 바뀌어도 학습이 쓰는 행과 생성이 읽는 행은 바뀌지 않습니다.",
+          "Changing T and V does not change which rows training uses or which row generation reads.",
         ),
       },
     ]);
@@ -413,7 +413,7 @@ export function MiniTransformerPracticeDeck() {
         actual:
           `max context error=${format(secondError)} · last=${rowText(second.actual.at(-1) ?? [])}`,
         explanation: t(
-          "길이와 값이 달라도 full causal recompute와 incremental cache의 마지막 context가 같아야 합니다.",
+          "길이와 값이 달라도, 전체를 다시 계산한 결과와 cache를 쓴 결과의 마지막 context가 같아야 합니다.",
           "A different length and values must still produce the same contexts under full recomputation and incremental caching.",
         ),
       },
@@ -466,20 +466,20 @@ export function MiniTransformerPracticeDeck() {
           "OPTIONAL PRACTICE · INDEPENDENT PERFORMANCE",
         ),
         title: t(
-          "guided lab 밖에서도 Mini Transformer state flow를 보존할 수 있나요?",
-          "Can you preserve Mini Transformer state flow outside the guided lab?",
+          "안내가 없는 곳에서도 Mini Transformer의 state 흐름을 지킬 수 있나요?",
+          "Can you keep the Mini Transformer's state flow straight without the guided lab?",
         ),
         description: t(
-          "필수 one-block, loss, generation lab과 다른 prefix·row·cache 예시로 재현·진단·전이를 증명합니다. 완료 진도와는 분리됩니다.",
-          "Prove reproduction, diagnosis, and transfer on fresh prefix, row, and cache examples outside the required one-block, loss, and generation lab. This stays separate from chapter completion.",
+          "필수 실습(block 하나, loss, 생성)과 다른 prefix, 행, cache 예시로 재현, 진단, 전이를 해 봅니다. 챕터 완료와는 상관없습니다.",
+          "Reproduce, diagnose, and transfer on new prefix, row, and cache examples that the required labs (one block, loss, generation) did not use. This does not affect chapter completion.",
         ),
         challengeNavigation: t(
           "Mini Transformer 독립 연습 문제",
           "Mini Transformer independent practice challenges",
         ),
         levelLabels: {
-          "single-boundary": t("단일 경계", "Single boundary"),
-          "multi-boundary": t("복합 경계", "Multi-boundary"),
+          "single-boundary": t("한 단계", "One step"),
+          "multi-boundary": t("여러 단계", "Several steps"),
           transfer: t("전이", "Transfer"),
         },
         evidenceTitle: t(
@@ -488,11 +488,11 @@ export function MiniTransformerPracticeDeck() {
         ),
         evidenceDescription: t(
           "이 브라우저 세션에서만 유지되며 챕터 완료 조건을 바꾸지 않습니다.",
-          "Kept only for this browser session and does not change the chapter completion gate.",
+          "Kept only in this browser session; it does not affect chapter completion.",
         ),
         complete: t(
-          "causal prefix·row readout·KV cache 동등성 증거를 모두 만들었습니다.",
-          "You produced causal-prefix, row-readout, and KV-cache-equivalence evidence.",
+          "앞부분이 그대로인지, 어느 행을 읽는지, KV cache가 같은 값을 내는지를 모두 확인했습니다.",
+          "You completed the causal-prefix, row-readout, and KV-cache challenges.",
         ),
         incomplete: t(
           "원하는 문제만 풀어도 됩니다. 결과는 각 조작 바로 아래에 나타납니다.",
@@ -512,7 +512,7 @@ long  = forward(prefix + suffix).logits
 learnerPrefixRead(short, long)
 visible and second: fresh token IDs`}</code></pre>
             <p>{t(
-              "token IDs, position, block, final LN, LM head는 고정되고 비교할 row 경계만 선택합니다.",
+              "token ID, position, block, final LN, LM head는 고정이고, 비교할 행만 고릅니다.",
               "Token IDs, position, block, final LN, and LM head stay fixed; only the row-read boundary is yours to choose.",
             )}</p>
           </div>
@@ -565,14 +565,14 @@ next = argmax(logits[last])
 
 learnerRowBoundary(logits, targets)`}</code></pre>
             <p>{t(
-              "logits와 shifted target은 고정되고 training/generation이 읽는 row만 선택합니다.",
+              "logits와 한 칸 민 target은 고정이고, 학습과 생성이 읽는 행만 고릅니다.",
               "Logits and shifted targets stay fixed; only the rows that training and generation read are yours to choose.",
             )}</p>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
             <DirectChoice
-              label={t("training·generation row 경계 예측", "Predict the training and generation row boundary")}
+              label={t("학습과 생성이 읽는 행 예측", "Predict which rows training and generation read")}
               value={rowPrediction}
               options={[
                 { value: "train-all-rows-generate-last-row", label: t("training=모든 row · generation=마지막 row", "training=all rows · generation=last row") },
@@ -619,7 +619,7 @@ learnerRowBoundary(logits, targets)`}</code></pre>
 
 compare with full causal recompute`}</code></pre>
             <p>{t(
-              "Q/K/V와 scaled attention은 고정되고 cache 보존 정책만 선택합니다.",
+              "Q/K/V와 scaled attention은 고정이고, cache에 무엇을 남길지만 고릅니다.",
               "Q/K/V and scaled attention stay fixed; only the cache-retention policy is yours to choose.",
             )}</p>
           </div>

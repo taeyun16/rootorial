@@ -120,8 +120,8 @@ export function NetworkPolicyConceptCheck({
       ),
       options: [
         { value: "firewall-does-not-repair-route-or-nat", label: t("아무것도 수리되지 않음 — route, forwarding, NAT는 별도 조건", "nothing—routes, forwarding, and NAT are separate conditions") },
-        { value: "drop-policy-creates-return-route", label: t("drop policy가 return route 생성", "a drop policy creates the return route") },
-        { value: "accept-policy-enables-forwarding", label: t("accept policy가 IP forwarding 활성화", "an accept policy enables IP forwarding") },
+        { value: "drop-policy-creates-return-route", label: t("drop policy가 돌아오는 route를 만든다", "a drop policy creates the return route") },
+        { value: "accept-policy-enables-forwarding", label: t("accept policy가 IP forwarding을 켠다", "an accept policy turns on IP forwarding") },
       ],
       correctAnswer: infrastructureNetworkPolicyQuestions["firewall-vs-reachability"].correctAnswer,
       answerLabel: t("정답: firewall은 reachability를 만들지 않습니다", "Answer: a firewall does not create reachability"),
@@ -144,13 +144,13 @@ export function NetworkPolicyConceptCheck({
       copy={{
         kicker: "HOOK → ORDER → STATE → LEAST ALLOW",
         title: t("연결 가능한 path 위의 policy 규칙을 확인하세요", "Judge the policy on top of a reachable path"),
-        description: t("다섯 문제와 두 필수 활동을 모두 마쳐야 챕터 완료 조건이 열립니다.", "Finish all five questions and both required activities to unlock chapter completion."),
-        correct: t("hook, order, stateful reply를 정확히 분리했습니다", "Hook, order, and stateful reply are separated correctly"),
+        description: t("다섯 문제와 필수 활동 두 개를 모두 마치면 챕터를 완료할 수 있습니다.", "Finish all five questions and both required activities to complete the chapter."),
+        correct: t("hook, rule 순서, reply의 state 처리를 정확히 나눴습니다", "You kept hooks, rule order, and reply state apart"),
         incorrect: t("INPUT·FORWARD와 첫 terminal verdict를 다시 추적하세요", "Retrace INPUT, FORWARD, and the first terminal verdict"),
         checkAnswers: t("정책 판단 확인", "Check policy decisions"),
         completed: t("이해 확인 완료 — 두 policy mode와 사례 완료 상태를 확인하세요.", "Concept check complete — now confirm both policy modes and the incidents."),
         retry: t("최소 허용 규칙 중 하나가 아직 넓거나 잘못된 hook에 있습니다.", "One least-allow rule is still overbroad or attached to the wrong hook."),
-        idle: t("다섯 답을 고른 뒤 policy 경계를 확인하세요.", "Choose all five answers, then check the policy boundaries."),
+        idle: t("다섯 답을 고른 뒤 policy가 어디에 걸리는지 확인하세요.", "Choose all five answers, then check where each policy applies."),
       }}
     />
   );

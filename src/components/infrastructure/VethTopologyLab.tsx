@@ -22,7 +22,7 @@ type Completion = { bridge: boolean; router: boolean };
 
 const initialMessage: LocalizedMessage = {
   ko: "미완성 bridge 설정의 peer, link, 주소를 고친 뒤, 실행하기 전에 왕복 결과를 예측하세요.",
-  en: "Repair the bridge scaffold's peers, links, and addresses, then predict the round-trip result.",
+  en: "Fix the peers, links, and addresses in the unfinished bridge setup, then predict the round trip before you run it.",
 };
 
 function message(ko: string, en: string): LocalizedMessage {
@@ -81,8 +81,8 @@ export function VethTopologyLab({
   function applyScaffold(mode: VethTopologyMode) {
     setDraft(scaffoldFor(mode));
     invalidate(mode === "bridge"
-      ? message("bridge scaffold를 불러왔습니다. 두 host-side peer를 br0에 연결하세요.", "Bridge scaffold loaded. Attach both host-side peers to br0.")
-      : message("미완성 router 설정을 불러왔습니다. peer, route, forwarding, 돌아오는 path를 완성하세요.", "Router scaffold loaded. Assemble peers, routes, forwarding, and the return path."), mode);
+      ? message("bridge 기본 설정을 불러왔습니다. host 쪽 peer 두 개를 br0에 연결하세요.", "Bridge starting setup loaded. Attach both host-side peers to br0.")
+      : message("미완성 router 설정을 불러왔습니다. peer, route, forwarding, 돌아오는 path를 완성하세요.", "Unfinished router setup loaded. Complete the peers, routes, forwarding, and the return path."), mode);
   }
 
   function setField<K extends keyof VethTopologyDraft>(field: K, value: VethTopologyDraft[K]) {

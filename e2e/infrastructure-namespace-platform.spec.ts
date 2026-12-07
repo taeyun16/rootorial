@@ -139,8 +139,8 @@ async function repairIncidents(page: TestPage, locale: "ko" | "en") {
 async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = false) {
   const questions = page.locator(".concept-question");
   const answers = locale === "ko"
-    ? [/현재 기준 검사기를 재실행/, /edge public tcp\/443 only/, /edge NAT와 conntrack reverse/, /독립 zone B path/, /모든 resource가 70% 이하/]
-    : [/Re-run the current reference checker/, /edge public tcp\/443 only/, /Use edge NAT and conntrack/, /independent Zone B path/, /Pass because every resource/];
+    ? [/현재 기준 검사기를 재실행/, /edge public tcp\/443 only/, /edge NAT와 conntrack reverse/, /zone B에도 따로 하나씩/, /모든 resource가 70% 이하/]
+    : [/Re-run the current reference checker/, /edge public tcp\/443 only/, /Use edge NAT and conntrack/, /independent path in Zone B/, /Pass because every resource/];
   for (let index = 0; index < answers.length; index += 1) {
     await questions.nth(index).getByRole("button", { name: answers[index] }).click();
   }
@@ -226,7 +226,7 @@ test("completes the Korean namespace-platform capstone while the public chapter 
   await choose(lab, "platform-app-exposure", "private");
   await expect(lab.locator('[data-control-id="platform-public-ingress"] [aria-pressed="true"]')).toHaveCount(0);
   await expect(lab.getByLabel("공개 ingress: 준비되지 않음")).toBeVisible();
-  await lab.getByRole("button", { name: "불완전한 scaffold" }).click();
+  await lab.getByRole("button", { name: "미완성 설계" }).click();
 
   await assembleEvidence(lab, "ko");
   await repairScaffoldThroughControls(lab);

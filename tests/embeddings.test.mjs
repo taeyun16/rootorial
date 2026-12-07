@@ -190,7 +190,7 @@ test("presents one required embedding activity with localized preview navigation
     "utf8",
   );
 
-  assert.match(conceptSource, /the required lookup-and-gradient lab to unlock/);
+  assert.match(conceptSource, /the required lookup-and-gradient lab to complete/);
   assert.doesNotMatch(conceptSource, /both required activities|both activity states/);
   assert.match(chapterSource, /t\("선택", "Optional"\)/);
   // Chapter-to-chapter links are drawn in one place (ChapterSequenceNavigation) from publication state;

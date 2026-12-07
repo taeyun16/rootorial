@@ -167,8 +167,8 @@ export function LinuxProcessIncidentLab({
       setEngineError("");
     } catch {
       setEngineError(t(
-        "사례 모델을 실행하지 못했습니다. 각 사례를 초기화해 네트워크 없이 다시 시도하세요.",
-        "The incident model could not run. Reset the incident and retry without a network runtime.",
+        "사례 모델을 실행하지 못했습니다. 각 사례를 초기화해 다시 시도하세요.",
+        "The incident model could not run. Reset the incident and try again.",
       ));
       onCompletionChange?.(false);
     }
@@ -180,7 +180,7 @@ export function LinuxProcessIncidentLab({
       title={t("상태의 원인을 고쳐 같은 PID의 다음 결과를 만드세요", "Repair the cause of each state and produce the next result")}
       description={t(
         "signal 이름을 맞히는 퀴즈가 아닙니다. 선택한 동작을 같은 상태 머신에 적용하고, 실제 PID, 상태, stdout, wait 결과가 사례의 목표를 만족하는지 확인합니다.",
-        "This is not a signal-name quiz. Each chosen action runs through the same state machine and is graded by the resulting PID, state, stdout, and wait evidence.",
+        "This is not a quiz on signal names. Each action you choose runs through the same state machine and is graded by the resulting PID, state, stdout, and wait status.",
       )}
       actions={<button type="button" className="button button-secondary" onClick={resetAll}>{t("사례 전체 초기화", "Reset all incidents")}</button>}
       className="process-incident-lab"
@@ -188,7 +188,7 @@ export function LinuxProcessIncidentLab({
       {engineError ? <div className="process-engine-error" role="alert">{engineError}</div> : null}
       <div className="process-incident-progress" role="status" aria-live="polite">
         <strong>{completedCount} / {processIncidentIds.length}</strong>
-        <span>{allComplete ? t("네 사례를 상태 변화로 해결했습니다.", "All four incidents are solved by state evidence.") : t("각 사례의 목표 상태까지 여러 동작을 이어도 됩니다.", "You may chain multiple actions until each goal state is reached.")}</span>
+        <span>{allComplete ? t("네 사례를 상태 변화로 해결했습니다.", "You solved all four incidents by their state.") : t("각 사례의 목표 상태까지 여러 동작을 이어도 됩니다.", "You may chain multiple actions until each goal state is reached.")}</span>
       </div>
 
       <div className="process-incident-grid">

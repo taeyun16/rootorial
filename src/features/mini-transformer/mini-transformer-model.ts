@@ -1258,11 +1258,11 @@ export const miniTransformerDebuggerScenarioIds = Object.freeze([
 export const miniTransformerDebuggerScenarios = deepFreeze({
   "tokenizer-boundary": {
     id: "tokenizer-boundary",
-    labelKo: "Tokenizer와 BOS 경계",
+    labelKo: "Tokenizer와 BOS",
     labelEn: "Tokenizer and BOS boundary",
     options: [
-      repair("character-codepoints", "문자를 codepoint로 바로 사용", "Use character codepoints directly"),
-      repair("bos-vocabulary-tokenization", "고정 vocabulary로 tokenize하고 BOS 추가", "Tokenize with the fixed vocabulary and add BOS"),
+      repair("character-codepoints", "문자 코드값(codepoint)을 그대로 사용", "Use character codepoints directly"),
+      repair("bos-vocabulary-tokenization", "고정 vocab으로 tokenize하고 BOS 추가", "Tokenize with the fixed vocabulary and add BOS"),
       repair("omit-bos-token", "prompt token만 사용하고 BOS 생략", "Use prompt tokens without BOS"),
     ],
   },
@@ -1271,9 +1271,9 @@ export const miniTransformerDebuggerScenarios = deepFreeze({
     labelKo: "Causal mask와 Softmax 순서",
     labelEn: "Causal mask and softmax order",
     options: [
-      repair("unmasked-row-softmax", "미래를 포함해 row Softmax", "Apply row softmax with future keys visible"),
-      repair("softmax-then-zero-future", "Softmax 뒤 미래 weight를 0", "Zero future weights after softmax"),
-      repair("mask-before-row-softmax", "미래 logit 차단 뒤 row Softmax", "Block future logits before row softmax"),
+      repair("unmasked-row-softmax", "미래까지 넣어 행마다 Softmax", "Apply row softmax with future keys visible"),
+      repair("softmax-then-zero-future", "Softmax 뒤에 미래 weight만 0으로", "Zero future weights after softmax"),
+      repair("mask-before-row-softmax", "미래 logit을 막은 뒤 행마다 Softmax", "Block future logits before row softmax"),
     ],
   },
   "vocab-probabilities": {
@@ -1281,8 +1281,8 @@ export const miniTransformerDebuggerScenarios = deepFreeze({
     labelKo: "Final norm · vocabulary head · CE update",
     labelEn: "Final norm, vocabulary head, and CE update",
     options: [
-      repair("sequence-axis-softmax", "token sequence축 Softmax", "Apply softmax over the token sequence axis"),
-      repair("skip-final-norm", "final norm 없이 vocabulary projection", "Project to vocabulary without final norm"),
+      repair("sequence-axis-softmax", "token sequence 축으로 Softmax", "Apply softmax over the token sequence axis"),
+      repair("skip-final-norm", "final norm 없이 vocab projection", "Project to vocabulary without final norm"),
       repair("gradient-ascent-lm-head", "CE gradient를 더해 LM head 갱신", "Add the CE gradient to the LM head"),
       repair("final-norm-vocab-softmax-ce-descent", "final norm→vocab projection→row Softmax/CE→gradient descent", "Use final norm, vocabulary projection, row softmax/CE, then gradient descent"),
     ],
@@ -1292,10 +1292,10 @@ export const miniTransformerDebuggerScenarios = deepFreeze({
     labelKo: "Autoregressive prefix loop",
     labelEn: "Autoregressive prefix loop",
     options: [
-      repair("reuse-first-prefix", "첫 prefix hidden을 모든 step에 재사용", "Reuse the first prefix hidden state at every step"),
-      repair("replace-last-token", "새 token을 append하지 않고 마지막 token 교체", "Replace the last token instead of appending"),
+      repair("reuse-first-prefix", "첫 prefix의 hidden을 모든 step에 다시 사용", "Reuse the first prefix hidden state at every step"),
+      repair("replace-last-token", "새 token을 덧붙이지 않고 마지막 token을 바꿈", "Replace the last token instead of appending"),
       repair("ignore-eos", "EOS 뒤에도 max length까지 계속", "Continue to max length after EOS"),
-      repair("append-recompute-stop", "token append→전체 prefix 재계산→EOS/max stop", "Append the token, recompute the full prefix, then stop at EOS or max length"),
+      repair("append-recompute-stop", "token 덧붙이기 → prefix 전체 다시 계산 → EOS나 최대 길이에서 멈춤", "Append the token, recompute the full prefix, then stop at EOS or max length"),
     ],
   },
 }) satisfies Readonly<Record<MiniTransformerDebuggerScenarioId, MiniTransformerDebuggerScenario>>;

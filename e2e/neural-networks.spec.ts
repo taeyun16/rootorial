@@ -106,7 +106,7 @@ async function completeBackpropLab(
 
   if (includeWrongFactors) {
     await choose(lab, "hidden으로 돌아오는 upstream factor", "first-weight-transpose");
-    await choose(lab, "hidden sigmoid의 local derivative", "activation-value");
+    await choose(lab, "hidden sigmoid의 국소 미분", "activation-value");
     await runStep.click();
     await expect(lab.locator("#neural-backprop-feedback")).toContainText(
       "두 factor를 모두 다시 보세요",
@@ -116,14 +116,14 @@ async function completeBackpropLab(
   }
 
   await choose(lab, "hidden으로 돌아오는 upstream factor", "output-weight-transpose");
-  await choose(lab, "hidden sigmoid의 local derivative", "sigmoid-local-derivative");
+  await choose(lab, "hidden sigmoid의 국소 미분", "sigmoid-local-derivative");
   await runStep.click();
 
   const gradientTrace = lab.getByRole("group", { name: "hidden-layer gradient shape 추적" });
   await expect(gradientTrace).toContainText("δ² = p−y [4, 1]");
   await expect(gradientTrace).toContainText("δ¹ [4, 2]");
   await expect(gradientTrace).toContainText("∇W¹ [2, 2]");
-  await expect(lab.getByRole("article", { name: "대표 XOR 행의 chain-rule 기여" })).toContainText(
+  await expect(lab.getByRole("article", { name: "대표 XOR 행 하나가 chain rule로 보태는 몫" })).toContainText(
     "x₂=0이므로 W¹의 두 번째 입력 행 기여가 [0,0]",
   );
   await expect(lab.locator("#neural-backprop-feedback")).toContainText(
@@ -158,13 +158,13 @@ test("completes XOR, hidden backprop, network surgery, and concepts in the Korea
   await expect(page.getByText("필수 LAB · XOR FORWARD PASS", { exact: true })).toBeVisible();
   await expect(page.getByText("필수 LAB · HIDDEN BACKPROP", { exact: true })).toBeVisible();
   await expect(page.getByText("별도 활동 · NETWORK SURGERY", { exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "시뮬레이터의 XOR을 실제 NumPy forward pass로 옮깁니다" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "시뮬레이터의 XOR을 실제 NumPy 코드로 계산합니다" })).toBeVisible();
   await expect(page.getByText("직선 하나로 XOR을 탐색", { exact: true })).toBeVisible();
   const collapseTrace = page.getByRole("group", { name: "activation이 없을 때 두 affine이 하나로 합쳐지는 수치 추적" });
   await expect(collapseTrace.getByRole("heading", { name: "유효 가중치 [0, 0], 유효 편향 52" })).toBeVisible();
   await expect(collapseTrace.getByRole("heading", { name: "logits = [52, 52, 52, 52]" })).toBeVisible();
   await expect(collapseTrace).toContainText("2/4에 머뭅니다");
-  await expect(page.getByText("빠진 hidden activation 수리", { exact: true })).toBeVisible();
+  await expect(page.getByText("빠진 hidden activation 넣기", { exact: true })).toBeVisible();
 
   const completeButton = page.getByRole("button", { name: "미리보기에서는 완료할 수 없습니다" });
   await expect(completeButton).toHaveAttribute("data-completion-ready", "false");
@@ -209,7 +209,7 @@ test("completes XOR, hidden backprop, network surgery, and concepts in the Korea
   await page.locator('input[name="xor-hidden-features"][value="combine-hidden-features"]').check();
   await page.locator('input[name="layer-shapes"][value="gradient-matches-first-weights"]').check();
   await page.getByRole("button", { name: "신경망 왕복 흐름 확인하기" }).click();
-  await expect(page.getByText("이해 확인 완료 — 두 필수 lab의 완료 상태를 확인하세요.")).toBeVisible();
+  await expect(page.getByText("이해 확인 완료 — 필수 실습 두 개도 끝났는지 확인하세요.")).toBeVisible();
 
   await expect(page.locator(".neural-completion-checklist .is-complete")).toHaveCount(4);
   await expect(completeButton).toHaveAttribute("data-completion-ready", "true");
@@ -246,7 +246,7 @@ test("keeps the English draft keyboard-usable at 390px with no heavy runtime or 
   await expect(collapseTrace.getByRole("heading", { name: "Effective weights [0, 0], effective bias 52" })).toBeVisible();
   await expect(collapseTrace.getByRole("heading", { name: "logits = [52, 52, 52, 52]" })).toBeVisible();
   await expect(collapseTrace).toContainText("accuracy stops at 2/4");
-  await expect(page.getByText("Repair the missing hidden activation", { exact: true })).toBeVisible();
+  await expect(page.getByText("Restore the missing hidden activation", { exact: true })).toBeVisible();
 
   const untranslated = await page.locator(".lesson-article").evaluate((root) => {
     const rows: string[] = [];
@@ -311,8 +311,8 @@ test("keeps the English draft keyboard-usable at 390px with no heavy runtime or 
   expect(await horizontalOverflow()).toBeLessThanOrEqual(1);
 
   const backpropLab = page.locator(".neural-backprop-lab");
-  await choose(backpropLab, "Upstream factor returning to hidden", "output-weight-transpose");
-  await choose(backpropLab, "Hidden sigmoid local derivative", "sigmoid-local-derivative");
+  await choose(backpropLab, "Upstream factor back into the hidden layer", "output-weight-transpose");
+  await choose(backpropLab, "Local derivative of the hidden sigmoid", "sigmoid-local-derivative");
   const runBackprop = backpropLab.getByRole("button", { name: "Run and grade one backprop step" });
   await runBackprop.focus();
   await runBackprop.press("Enter");
@@ -325,8 +325,8 @@ test("keeps the English draft keyboard-usable at 390px with no heavy runtime or 
   const resetBackprop = backpropLab.getByRole("button", { name: "Reset lab" });
   await resetBackprop.focus();
   await resetBackprop.press("Enter");
-  await expect(choiceGroup(backpropLab, "Upstream factor returning to hidden").locator('[aria-pressed="true"]')).toHaveCount(0);
-  await expect(choiceGroup(backpropLab, "Hidden sigmoid local derivative").locator('[aria-pressed="true"]')).toHaveCount(0);
+  await expect(choiceGroup(backpropLab, "Upstream factor back into the hidden layer").locator('[aria-pressed="true"]')).toHaveCount(0);
+  await expect(choiceGroup(backpropLab, "Local derivative of the hidden sigmoid").locator('[aria-pressed="true"]')).toHaveCount(0);
   await expect(backpropLab.locator(".neural-evidence .is-complete")).toHaveCount(0);
 
   await openOptionalDepth(page, "debug");
@@ -356,7 +356,7 @@ test("retries and completes the independent neural-network practice without hidd
 
   await openOptionalDepth(page, "practice");
   const practice = page.getByRole("region", {
-    name: "Can you rebuild the forward and backward rules on fresh inputs?",
+    name: "Can you rebuild the forward and backward rules on new inputs?",
   });
   await expect(practice).toBeVisible();
 
@@ -381,7 +381,7 @@ test("retries and completes the independent neural-network practice without hidd
   await expect(practice.getByText("✓ δ² = ?", { exact: true })).toBeVisible();
 
   const gradientChallenge = practice.getByRole("button", {
-    name: "02 · Multi-boundary Gradient check",
+    name: "02 · Several steps Gradient check",
     exact: true,
   });
   await gradientChallenge.press("Enter");

@@ -43,7 +43,7 @@ export class EmbeddingTokenizerError extends Error {
   constructor(code: EmbeddingTokenizerErrorCode) {
     super(code === "no-letter-word"
       ? "Tokenization needs at least one word containing letters"
-      : "The didactic tokenizer accepts at most eight pieces");
+      : "This teaching tokenizer accepts at most eight pieces");
     this.code = code;
     this.name = "EmbeddingTokenizerError";
   }

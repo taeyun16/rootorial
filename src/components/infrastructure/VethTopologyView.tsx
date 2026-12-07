@@ -83,7 +83,7 @@ export function VethTopologyView({
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
       >
-        <span className="sr-only" id={titleId}>{t("veth bridge router 왕복 topology 지도", "veth bridge and router round-trip topology map")}</span>
+        <span className="sr-only" id={titleId}>{t("veth, bridge, router를 지나는 왕복 경로 지도", "Round-trip path through veth, bridge, and router")}</span>
         <span className="sr-only" id={descriptionId}>{description}. {currentState}</span>
         <BoundaryCard boundary={visual.boundaries[0]} t={t} />
         <VethLink link={visual.links[0]} t={t} />

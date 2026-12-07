@@ -86,13 +86,13 @@ async function repairAllIncidents(page: TestPage) {
 
 async function answerAllConcepts(page: TestPage, locale: "ko" | "en" = "ko") {
   const correctAnswers = locale === "ko" ? [
-    "행은 존재, DOWN은 operstate, UP flag 부재는 admin down",
+    "행이 있으니 존재, DOWN 열은 operstate, flag 목록에 UP이 없으니 admin down",
     "주소는 인터페이스의 IPv4 식별값, /24는 네트워크 경계",
     "현재 호스트 안의 lo와 로컬 네트워크 스택",
     "127.0.0.1 같은 루프백 주소로 해석되는 호스트 이름",
     "링크 상태, 주소, 선택된 경로를 각각 확인",
   ] : [
-    "The row proves existence, DOWN is operstate, and the absent UP flag means admin down",
+    "The row shows it exists, DOWN is the operstate, and the missing UP flag means admin down",
     "The address is the interface's IPv4 identity; /24 defines the network boundary",
     "Through lo and the local stack inside the current host network view",
     "A hostname that resolves to a loopback address such as 127.0.0.1",

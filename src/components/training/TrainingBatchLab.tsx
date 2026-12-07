@@ -211,7 +211,7 @@ export function TrainingBatchLab({
       kicker={t("필수 LAB · MINI-BATCH → ADAM", "REQUIRED LAB · MINI-BATCH → ADAM")}
       title={t("한 batch의 승리와 전체 epoch의 방향을 분리하세요", "Separate one batch's win from the epoch's direction")}
       description={t(
-        "7개 hidden feature를 2개씩 처리합니다. 실행 전 CE 변화를 예측하고, row-softmax·mean CE·gradient·Adam state가 W[2,3]을 어떻게 바꾸는지 추적하세요.",
+        "hidden feature 7개를 2개씩 처리합니다. 실행하기 전에 CE가 어떻게 바뀔지 예측하고, 행별 softmax, 평균 CE, gradient, Adam state가 W[2,3]을 어떻게 바꾸는지 따라가세요.",
         "Process seven hidden-feature rows two at a time. Predict the CE change, then trace row softmax, mean CE, gradients, and Adam state into W[2,3].",
       )}
       actions={(
@@ -279,7 +279,7 @@ export function TrainingBatchLab({
           <DirectChoice
             compact
             label={t("batch / full 방향", "Batch / full direction")}
-            ariaLabel={t("다음 update의 batch와 전체 CE 방향", "Batch and full CE direction for the next update")}
+            ariaLabel={t("다음 update 뒤 batch CE와 전체 CE가 움직일 방향", "Batch and full CE direction for the next update")}
             value={prediction}
             disabled={epochComplete}
             options={predictionOptions.map((option) => ({ value: option, label: predictionCopy[option][locale] }))}
@@ -360,7 +360,7 @@ export function TrainingBatchLab({
           <div className="training-parameter-inspector">
             <div>
               <span>{t("직접 검사", "INSPECT DIRECTLY")}</span>
-              <h4>{t("W 셀을 눌러 gradient와 Adam memory를 연결하세요", "Select a W cell to connect its gradient and Adam memory")}</h4>
+              <h4>{t("W의 칸을 눌러 gradient와 Adam이 기억하는 값을 함께 보세요", "Select a W cell to see its gradient and Adam state together")}</h4>
               <p>{t(
                 "update 2 이후, 이전 moment와 이번 gradient가 모두 0이 아닌 셀을 찾아야 완료 증거가 됩니다.",
                 "At update 2 or later, find a cell whose prior moment and current gradient are both nonzero.",
@@ -396,16 +396,16 @@ export function TrainingBatchLab({
         <span className={evidence.firstPrediction ? "is-complete" : undefined} aria-label={t(`첫 batch 예측·관찰, ${evidence.firstPrediction ? "완료" : "미완료"}`, `Predict and observe the first batch, ${evidence.firstPrediction ? "complete" : "incomplete"}`)}><b aria-hidden="true">{evidence.firstPrediction ? "✓" : "○"}</b> {history.length ? t("첫 batch의 local↓ / full↑ 예측·관찰", "Predict and observe local↓ / full↑") : t("첫 batch 방향을 결과 전에 예측", "Predict the first batch directions before seeing the result")}</span>
         <span className={evidence.fullEpoch ? "is-complete" : undefined} aria-label={t(`필수 순서 네 update, ${evidence.fullEpoch ? "완료" : "미완료"}`, `Four updates in the required order, ${evidence.fullEpoch ? "complete" : "incomplete"}`)}><b aria-hidden="true">{evidence.fullEpoch ? "✓" : "○"}</b> {t("필수 순서로 4 updates", "Four updates in the required order")}</span>
         <span className={evidence.tail ? "is-complete" : undefined} aria-label={t(`마지막 tail batch, ${evidence.tail ? "완료" : "미완료"}`, `Final tail batch, ${evidence.tail ? "complete" : "incomplete"}`)}><b aria-hidden="true">{evidence.tail ? "✓" : "○"}</b> {t("마지막 1행 tail batch", "Final one-row tail batch")}</span>
-        <span className={evidence.adam ? "is-complete" : undefined} aria-label={t(`gradient와 Adam 상태 분리, ${evidence.adam ? "완료" : "미완료"}`, `Separate gradients and Adam state, ${evidence.adam ? "complete" : "incomplete"}`)}><b aria-hidden="true">{evidence.adam ? "✓" : "○"}</b> {t("gradient는 새로, Adam moment는 유지", "Fresh gradient, preserved Adam moment")}</span>
-        <span className={evidence.inspected ? "is-complete" : undefined} aria-label={t(`파라미터 직접 검사, ${evidence.inspected ? "완료" : "미완료"}`, `Inspect a parameter directly, ${evidence.inspected ? "complete" : "incomplete"}`)}><b aria-hidden="true">{evidence.inspected ? "✓" : "○"}</b> {t("update 2+ 파라미터 직접 검사", "Inspect an update 2+ parameter")}</span>
-        <span className={evidence.recovered ? "is-complete" : undefined} aria-label={t(`epoch 손실 회복, ${evidence.recovered ? "완료" : "미완료"}`, `Recover the epoch loss, ${evidence.recovered ? "complete" : "incomplete"}`)}><b aria-hidden="true">{evidence.recovered ? "✓" : "○"}</b> {t("epoch 끝 full CE가 초기보다 감소", "End-of-epoch full CE below initial")}</span>
+        <span className={evidence.adam ? "is-complete" : undefined} aria-label={t(`gradient와 Adam 상태 분리, ${evidence.adam ? "완료" : "미완료"}`, `Separate gradients and Adam state, ${evidence.adam ? "complete" : "incomplete"}`)}><b aria-hidden="true">{evidence.adam ? "✓" : "○"}</b> {t("gradient는 새로 계산, Adam moment는 유지", "Fresh gradient, preserved Adam moment")}</span>
+        <span className={evidence.inspected ? "is-complete" : undefined} aria-label={t(`파라미터 직접 검사, ${evidence.inspected ? "완료" : "미완료"}`, `Inspect a parameter directly, ${evidence.inspected ? "complete" : "incomplete"}`)}><b aria-hidden="true">{evidence.inspected ? "✓" : "○"}</b> {t("update 2+ 파라미터 직접 검사", "Inspect a parameter from update 2 or later")}</span>
+        <span className={evidence.recovered ? "is-complete" : undefined} aria-label={t(`epoch 손실 회복, ${evidence.recovered ? "완료" : "미완료"}`, `Recover the epoch loss, ${evidence.recovered ? "complete" : "incomplete"}`)}><b aria-hidden="true">{evidence.recovered ? "✓" : "○"}</b> {t("epoch가 끝났을 때 전체 CE가 처음보다 낮음", "End-of-epoch full CE below initial")}</span>
       </div>
 
       <div className={`training-mastery-feedback${mastery.mastered ? " is-complete" : ""}`} role="status" aria-live="polite">
         <strong>{mastery.mastered ? t("Mini-batch 훈련 증거 완성", "Mini-batch training evidence complete") : t("아직 훈련 증거를 모으는 중", "Still collecting training evidence")}</strong>
         <p>{mastery.mastered
           ? t(
-              `한 batch의 full CE 상승을 관찰한 뒤, ${history.length}개 update로 ${format(history[0].fullLossBefore)} → ${format(history.at(-1)?.fullLossAfter ?? fullDatasetLoss(state))}까지 회복했습니다.`,
+              `한 batch에서 전체 CE가 오르는 것을 본 뒤,${history.length}개 update로 ${format(history[0].fullLossBefore)} → ${format(history.at(-1)?.fullLossAfter ?? fullDatasetLoss(state))}까지 회복했습니다.`,
               `After observing a full-CE rise on one batch, ${history.length} updates recovered it from ${format(history[0].fullLossBefore)} to ${format(history.at(-1)?.fullLossAfter ?? fullDatasetLoss(state))}.`,
             )
           : t(

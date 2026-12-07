@@ -193,7 +193,7 @@ export const transformerLearningGuides: Record<TransformerLearningGuideSlug, Tra
   "self-attention": {
     phaseIndex: 2,
     transformerRole: text(
-      "같은 token 행렬에서 Q·K·V를 만들고 causal mask와 multi-head를 적용합니다. 이것이 decoder block의 핵심 mixing 연산입니다.",
+      "같은 token 행렬에서 Q·K·V를 만들고 causal mask와 multi-head를 적용합니다. 이것이 decoder block에서 token끼리 정보를 섞는 핵심 연산입니다.",
       "One token matrix creates Q, K, and V, then applies causal masking and multiple heads—the decoder block's core mixing operation.",
     ),
     coreActions: [
@@ -212,7 +212,7 @@ export const transformerLearningGuides: Record<TransformerLearningGuideSlug, Tra
   "transformer-block": {
     phaseIndex: 3,
     transformerRole: text(
-      "Self-Attention을 position, LayerNorm, residual, FFN과 묶어 shape를 보존하는 decoder block 하나를 완성합니다.",
+      "Self-Attention을 position, LayerNorm, residual, FFN과 묶어, shape를 바꾸지 않는 decoder block 하나를 완성합니다.",
       "Position, LayerNorm, residual paths, and an FFN wrap Self-Attention into one shape-preserving decoder block.",
     ),
     coreActions: [
@@ -243,7 +243,7 @@ export const transformerLearningGuides: Record<TransformerLearningGuideSlug, Tra
       term("BOS / EOS", "BOS / EOS", "문장의 시작과 끝을 명시하는 특별 token입니다.", "Special tokens that mark the beginning and end of a sequence."),
       term("Shifted target", "shifted target", "각 입력 위치의 정답을 바로 다음 token으로 한 칸 옮긴 배열입니다.", "Targets shifted so each input position predicts the next token."),
       term("Teacher forcing", "teacher forcing", "훈련 중 실제 이전 token을 입력으로 주고 다음 token loss를 병렬 계산합니다.", "Training with the true previous tokens so next-token losses can be computed in parallel."),
-      term("LM head", "language-model head", "Hidden state를 vocabulary 크기의 logits로 바꾸는 마지막 projection입니다.", "The final projection from hidden states to vocabulary-sized logits."),
+      term("LM head", "language-model head", "hidden state를 vocab 크기의 logits로 바꾸는 마지막 projection입니다.", "The final projection from hidden states to vocabulary-sized logits."),
       term("Autoregressive decode", "autoregressive decoding", "방금 생성한 token을 prefix에 붙여 다음 token을 반복 생성합니다.", "Repeatedly appending the generated token to the prefix to produce the next one."),
     ],
   },

@@ -289,3 +289,100 @@ test("chapter titles do not join three or more items with a middle dot", () => {
     .filter((title) => /[^\s·]+·[^\s·]+·[^\s·]+/.test(title));
   assert.deepEqual(failures, []);
 });
+
+// Fourth pass: lesson wording read and rewritten by hand (Korean stacked English, then English short strings).
+// Each entry below was removed by that pass; the list keeps the stiff or jargon forms from coming back.
+const transformerSources = [
+  "optimization", "neural-networks", "vectors", "training", "embeddings", "sequences", "attention", "self-attention",
+  "transformer-block", "mini-transformer",
+].flatMap((dir) => sources(`src/components/${dir}`)).concat(["src/components/AttentionPipelineExplorer.tsx", "src/data/transformerLearningGuide.ts"]);
+
+const fourthPassForbidden = [
+  [/핵심 3 challenge lab|Three-core-challenge lab|핵심 challenge/, "say 핵심 과제 / three core challenges"],
+  [/필수 [A-Za-z·-]+(?: [A-Za-z·-]+)? lab[을과이은의 ,"]/, "a Korean sentence calls the lab 실습"],
+  [/챕터 완료 조건이 열립니다|to unlock the chapter gate|completion gate/, "completion is not a gate the learner unlocks"],
+  [/완료 진도와는 분리됩니다|This stays separate from chapter completion|Prove reproduction, diagnosis, and transfer/, "practice-deck descriptions say what the learner does"],
+  [/"단일 경계"|"복합 경계"|"Single boundary"|"Multi-boundary"/, "practice levels are 한 단계 / 여러 단계"],
+  [/You produced [^"]*evidence\./, "say which challenges were completed"],
+  [/로컬 [A-Za-z ]*runtime 실패|Local [A-Za-z ]*runtime failure/, "say what failed, in words"],
+  [/안전하게 복구|안전하게 복귀|Recover safely|Return safely/, "a reset is not 'safe recovery'"],
+  [/결정적 (?:검사|sandbox)|deterministic (?:check|test)/, "the learner does not need 'deterministic' to read a check result"],
+  [/unseen data ?[가-힣]|fresh gradient|ordinary gradient|data-gradient|didactic/, "plain words for unseen, new, teaching"],
+  [/원장/, "ledger is not a Korean lesson word"],
+  [/challenge 시작 preset/, "say 이 과제의 시작 설정"],
+];
+
+test("Transformer lessons keep the fourth-pass wording", () => {
+  const failures = [];
+  for (const file of transformerSources) {
+    const text = read(file);
+    for (const [pattern, why] of fourthPassForbidden) {
+      const found = text.match(pattern);
+      if (found) failures.push(`${file}: "${found[0]}" (${why})`);
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+const linuxSystemsSources = sources("src/components/linux").filter((file) => !file.endsWith("RealLinuxTerminal.tsx"));
+const linuxSystemsForbidden = [
+  [/수리 완료\.|Repair complete\./, "incident feedback says 바로잡았습니다 / Fixed"],
+  [/의미론적|semantically|의미 규칙을 통과/, "say what is checked, not that it is checked 'semantically'"],
+  [/결정론적|deterministic|Deterministic/, "the learner does not need 'deterministic' to use a lab"],
+  [/프리셋|정답 preset|preset 이름|name of an answer preset|Preset loaded|(?:FAILURE|Failure|permission|scenario|connection) presets?\b/, "examples are 예시 / examples"],
+  [/(?:외부 )?네트워크 없이 다시|without (?:a|an|any) (?:network|external)/, "a reset message does not mention the network"],
+  [/경계별 증거|boundary-specific evidence|completion evidence|완료 증거/, "say what the learner records or completes"],
+  [/commissioning/, "say 가동 점검 / start-up"],
+  [/runtime state를|old-or-new (?:crash|완성본)|accepted connection fd가/, "write these in plain Korean"],
+];
+
+test("Linux Systems lessons keep the fourth-pass wording", () => {
+  const failures = [];
+  for (const file of linuxSystemsSources) {
+    const text = read(file);
+    for (const [pattern, why] of linuxSystemsForbidden) {
+      const found = text.match(pattern);
+      if (found) failures.push(`${file}: "${found[0]}" (${why})`);
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+const infrastructureSources = sources("src/components/infrastructure");
+const infrastructureForbidden = [
+  [/완료 조건이 열립니다|unlock (?:chapter )?completion/, "completion is not a gate the learner unlocks"],
+  [/[가-힣] scaffold|scaffold를|scaffold's|[Ii]ncomplete scaffold|evidence scaffold|scaffold\."/, "a starting setup is 기본 설정 / 미완성 설정"],
+  [/결정론적|[Dd]eterministic/, "the learner does not need 'deterministic' to use a lab"],
+  [/설계 preset|[Dd]esign presets/, "examples are 예시 / examples"],
+  [/상관 배치|바로 비난|증거 bundle|번역하지만|egress-owned identity/, "write these in plain Korean and English"],
+  [/부재를 증명하지 않습니다\.|입증합니다\.|establishes current drops/, "say what the observation shows"],
+];
+
+test("Infrastructure Design lessons keep the fourth-pass wording", () => {
+  const failures = [];
+  for (const file of infrastructureSources) {
+    const text = read(file);
+    for (const [pattern, why] of infrastructureForbidden) {
+      const found = text.match(pattern);
+      if (found) failures.push(`${file}: "${found[0]}" (${why})`);
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("Linux Networking lessons keep the fourth-pass wording", () => {
+  const files = [...sources("src/components/linux-networking"), ...sources("src/features/linux-networking")];
+  const forbidden = [
+    [/flag 부재는|증거 경계를 분리합니다|증거 범위를 비교하세요/, "say what each observation shows"],
+    [/정상의 증거로 확장하지|application dependency와 health 상태 복구/, "write these in plain Korean"],
+  ];
+  const failures = [];
+  for (const file of files) {
+    const text = read(file);
+    for (const [pattern, why] of forbidden) {
+      const found = text.match(pattern);
+      if (found) failures.push(`${file}: "${found[0]}" (${why})`);
+    }
+  }
+  assert.deepEqual(failures, []);
+});

@@ -110,11 +110,11 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
             <div className="lesson-objectives">
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
               <ul>
-                <li>{t("router-local packet과 transit packet을 각각 INPUT과 FORWARD hook에 배치할 수 있다.", "Place router-local and transit packets on the INPUT and FORWARD hooks respectively.")}</li>
-                <li>{t("필요한 source, destination, protocol, port만 허용하고 base chain을 default-deny로 닫을 수 있다.", "Allow only the required source, destination, protocol, and port while closing the base chain with default deny.")}</li>
+                <li>{t("router 자신에게 오는 packet은 INPUT hook에서, 지나가는 packet은 FORWARD hook에서 다룰 수 있다.", "Handle packets addressed to the router on the INPUT hook and packets passing through on the FORWARD hook.")}</li>
+                <li>{t("필요한 source, destination, protocol, port만 허용하고, base chain의 기본 처리를 거부로 닫을 수 있다.", "Allow only the source, destination, protocol, and port you need, and close the base chain with a default deny.")}</li>
                 <li>{t("ordered rule에서 첫 matching terminal verdict가 뒤의 rule 평가를 끝내는 시점을 추적할 수 있다.", "Trace when the first matching terminal verdict ends evaluation of later ordered rules.")}</li>
                 <li>{t("NEW 요청과 conntrack의 ESTABLISHED reply를 구분해, reply를 위해 넓은 port 범위를 여는 일을 피할 수 있다.", "Separate a NEW request from its conntrack ESTABLISHED reply and avoid broad reverse-port allows.")}</li>
-                <li>{t("nftables counter 증거로 잘못된 hook·잘못된 order·stateful gap·fail-open default를 구분할 수 있다.", "Use nftables counter evidence to distinguish a wrong hook, wrong order, stateful gap, and fail-open default.")}</li>
+                <li>{t("nftables counter를 보고 잘못된 hook, 잘못된 rule 순서, reply를 놓친 state 처리, 기본값이 허용인 chain을 구분할 수 있다.", "Use nftables counters to tell a wrong hook, wrong rule order, missing reply state, and an accept-by-default chain apart.")}</li>
               </ul>
             </div>
           </header>

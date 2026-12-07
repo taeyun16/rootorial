@@ -90,7 +90,7 @@ export function NeuralNetworkBackpropLab({
   function runBackpropStep() {
     if (!upstreamFactor || !localDerivative) return;
     setPreviousAttempt(lastAttempt);
-    setLastAttempt({ upstream: upstreamFactor, local: localDerivative, result: t("factor 불일치 · update 미실행", "Factor mismatch · update not run") });
+    setLastAttempt({ upstream: upstreamFactor, local: localDerivative, result: t("factor가 맞지 않아 update를 하지 않았습니다", "Factors do not match · update not run") });
     if (!upstreamCorrect || !localCorrect) {
       setStep(null);
       setOutcome("incorrect");
@@ -144,7 +144,7 @@ export function NeuralNetworkBackpropLab({
       }
       if (!upstreamCorrect) {
         return t(
-          "hidden은 자신이 output에 보낸 연결을 거슬러 올라갑니다. 따라서 upstream factor는 W²ᵀ입니다.",
+          "hidden으로 돌아오는 신호는 hidden이 출력으로 보낸 연결을 거꾸로 지납니다. 그래서 upstream factor는 W²ᵀ입니다.",
           "Hidden units follow their outgoing connections back from the output, so the upstream factor is W²ᵀ.",
         );
       }
@@ -154,7 +154,7 @@ export function NeuralNetworkBackpropLab({
       );
     }
     return t(
-      "두 local factor를 고른 뒤 네 XOR 행의 mean BCE를 한 번 역전파하세요.",
+      "빈칸 두 곳의 factor를 고른 뒤, XOR 네 행의 평균 BCE를 한 번 역전파하세요.",
       "Choose both local factors, then backpropagate the four-row XOR mean BCE once.",
     );
   }
@@ -170,7 +170,7 @@ export function NeuralNetworkBackpropLab({
     <InteractiveLab
       kicker={t("필수 LAB · HIDDEN BACKPROP", "REQUIRED LAB · HIDDEN BACKPROP")}
       title={t(
-        "빠진 두 chain-rule factor를 복구하고 한 번의 update로 BCE를 줄이세요",
+        "chain rule에서 빠진 factor 두 개를 채우고, update 한 번으로 BCE를 줄이세요",
         "Restore two missing chain-rule factors and reduce BCE with one update",
       )}
       description={t(
@@ -199,11 +199,11 @@ export function NeuralNetworkBackpropLab({
       </div>
 
       <fieldset className="neural-backprop-controls">
-        <legend>{t("backward graph의 두 빈칸", "Two missing factors in the backward graph")}</legend>
+        <legend>{t("backward 그래프의 빈칸 두 곳", "Two missing factors in the backward graph")}</legend>
         <p className="lab-term-help">{t("upstream factor는 다음 층의 오차가 현재 층으로 돌아올 때 곱하는 연결 계수입니다. 예: g에 연결 계수 a를 곱하면 ga. 먼저 연결을 고른 뒤, sigmoid의 local derivative(이 노드의 변화율)를 고르세요.", "An upstream factor is the connection coefficient multiplying a gradient from the next layer, e.g. g times a gives ga. Choose the connection first, then the sigmoid local derivative—the rate of change at this node.")}</p>
         <div className="neural-config-grid neural-factor-sequence">
-          <DirectChoice compact label={t("hidden으로 돌아오는 upstream factor", "Upstream factor returning to hidden")} value={upstreamFactor} options={[{ value: "output-weight-transpose", label: "W²ᵀ" }, { value: "first-weight-transpose", label: "W¹ᵀ" }, { value: "skip-upstream", label: `1 · ${t("연결 weight 생략", "skip connection weights")}` }]} onChange={(value: Exclude<UpstreamFactor, "">) => { setUpstreamFactor(value); revokeResult(); }} />
-          <DirectChoice compact label={t("hidden sigmoid의 local derivative", "Hidden sigmoid local derivative")} value={localDerivative} options={[{ value: "sigmoid-local-derivative", label: "H ⊙ (1 − H)" }, { value: "activation-value", label: "H" }, { value: "skip-local", label: `1 · ${t("activation derivative 생략", "skip activation derivative")}` }]} onChange={(value: Exclude<LocalDerivative, "">) => { setLocalDerivative(value); revokeResult(); }} />
+          <DirectChoice compact label={t("hidden으로 돌아오는 upstream factor", "Upstream factor back into the hidden layer")} value={upstreamFactor} options={[{ value: "output-weight-transpose", label: "W²ᵀ" }, { value: "first-weight-transpose", label: "W¹ᵀ" }, { value: "skip-upstream", label: `1 · ${t("연결 weight 생략", "skip connection weights")}` }]} onChange={(value: Exclude<UpstreamFactor, "">) => { setUpstreamFactor(value); revokeResult(); }} />
+          <DirectChoice compact label={t("hidden sigmoid의 국소 미분", "Local derivative of the hidden sigmoid")} value={localDerivative} options={[{ value: "sigmoid-local-derivative", label: "H ⊙ (1 − H)" }, { value: "activation-value", label: "H" }, { value: "skip-local", label: `1 · ${t("activation의 미분 생략", "skip the activation derivative")}` }]} onChange={(value: Exclude<LocalDerivative, "">) => { setLocalDerivative(value); revokeResult(); }} />
         </div>
         <button
           type="button"
@@ -222,7 +222,7 @@ export function NeuralNetworkBackpropLab({
           <div
             className="neural-matrix-flow"
             role="group"
-            aria-label={t("hidden-layer gradient shape 추적", "Hidden-layer gradient shape trace")}
+            aria-label={t("hidden layer gradient의 shape 추적", "Shapes of the hidden-layer gradient")}
             data-testid="neural-backprop-gradient-trace"
           >
             <MatrixGrid
@@ -253,9 +253,9 @@ export function NeuralNetworkBackpropLab({
             />
           </div>
 
-          <article className="neural-row-trace" aria-label={t("대표 XOR 행의 chain-rule 기여", "Chain-rule contribution from the representative XOR row")}>
+          <article className="neural-row-trace" aria-label={t("대표 XOR 행 하나가 chain rule로 보태는 몫", "Chain-rule contribution from one representative XOR row")}>
             <header>
-              <span>{t("대표 행의 local derivative", "LOCAL DERIVATIVES FOR ONE ROW")}</span>
+              <span>{t("대표 행의 국소 미분", "LOCAL DERIVATIVES FOR ONE ROW")}</span>
               <strong>x=[1, 0] → y=1</strong>
             </header>
             <dl>
@@ -271,7 +271,7 @@ export function NeuralNetworkBackpropLab({
             )}</p>
           </article>
 
-          <div className="neural-layer-ladder neural-backprop-loss-strip" aria-label={t("gradient update 전후 BCE", "BCE before and after the gradient update")}>
+          <div className="neural-layer-ladder neural-backprop-loss-strip" aria-label={t("gradient update 전과 후의 BCE", "BCE before and after the gradient update")}>
             <article><span>BEFORE</span><strong>mean BCE {formatNumber(step.before.meanLoss)}</strong><p>XOR {step.before.correctCount}/4</p></article>
             <span aria-hidden="true">→</span>
             <article><span>SGD UPDATE</span><strong>θ ← θ − {step.learningRate}·∇L</strong><p>{t("네 행 gradient 평균", "mean gradient over four rows")}</p></article>
@@ -281,11 +281,11 @@ export function NeuralNetworkBackpropLab({
         </div>
       ) : null}
 
-      <div className="neural-evidence" role="group" aria-label={t("필수 hidden backprop lab 완료 증거", "Required hidden backprop lab completion evidence")}>
+      <div className="neural-evidence" role="group" aria-label={t("필수 hidden backprop 실습의 완료 증거", "Completion evidence for the required hidden backprop lab")}>
         <span className={upstreamCorrect ? "is-complete" : undefined}>{upstreamCorrect ? "✓" : "○"} {t("W²ᵀ upstream 경로", "W²ᵀ upstream path")}</span>
         <span className={localCorrect ? "is-complete" : undefined}>{localCorrect ? "✓" : "○"} {t("sigmoid local derivative", "Sigmoid local derivative")}</span>
         <span className={gradientsValid ? "is-complete" : undefined}>{gradientsValid ? "✓" : "○"} {t("gradient shape = parameter shape", "Gradient shape = parameter shape")}</span>
-        <span className={meanLossReduced ? "is-complete" : undefined}>{meanLossReduced ? "✓" : "○"} {t("batch 평균 BCE 감소 · XOR 4/4 유지", "Lower batch mean BCE · keep XOR at 4/4")}</span>
+        <span className={meanLossReduced ? "is-complete" : undefined}>{meanLossReduced ? "✓" : "○"} {t("batch 평균 BCE가 줄고 XOR은 4/4 그대로", "Lower batch mean BCE · XOR stays at 4/4")}</span>
       </div>
       <div
         id="neural-backprop-feedback"

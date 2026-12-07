@@ -194,3 +194,148 @@ Confirmed unchanged: `dig +noall +answer` line shape, NXDOMAIN status, `Connecti
 2. **Korean sentence-level rewrite outside Infrastructure Design body text (not done).** About 870 Korean strings are still dominated by English words: Infrastructure Design labs and checks (about 150 left of 263), Linux Systems (about 200), Transformer chapters 4–10 (about 360), Linux Networking data (about 20). Many of those words are terms (token, gradient, namespace), but the sentences have not been read aloud and reworked the way the infrastructure body text was.
 3. **Playwright specs outside CI.** CI runs 19 of 49 spec files. The other 30 were updated for every string this review changed (static check), but were not run. Not run by CI: attention, embeddings, infrastructure-* (8), linux-assembly, linux-boot, linux-experiment, linux-memory, linux-networking, linux-networking-chapter-routes, linux-networking-interfaces, linux-permissions, linux-processes, linux-storage, local-auth-discussion, mini-transformer, moderation, neural-networks, optimization, self-attention, sequences, social-discussion, training, transformer-block.
 4. Sections that mention the browser Linux runtime were not edited.
+
+## Fourth pass: the two open items, by hand
+
+Open items 1 and 2 above, worked curriculum by curriculum (Transformer, Linux Systems, Infrastructure Design, Linux Networking),
+one commit each. Every replacement was written by hand and applied with an exact-match edit; scripts were used only to list
+candidate strings, to count coverage, and to find tests and browser specs that pin a changed string.
+
+**How strings were picked.** A Korean literal counts as "stacked English" when at least two Latin words make up 35% or more
+of its words (the list is generated from `origin/main`). Main learner path first: headings, objectives, lab prompts and
+feedback, concept-check questions, options and feedback; then debuggers and practice decks. English short strings were read
+from a per-file dump of the second argument of `t(ko, en)` and of `en:` fields.
+
+**Rules followed.**
+
+- Keep the term a learner types or sees in output (gradient, softmax, logits, token, embedding, LayerNorm, residual, mask,
+  namespace, veth, route, conntrack, NAT, ...); turn the rest into Korean; restructure the sentence instead of swapping words.
+- In Korean prose a lab is 실습; "lab" stays only in all-caps kickers (`REQUIRED LAB · …`).
+- Harness words that leaked into short strings were replaced in both languages: completion gate → 챕터 완료,
+  boundary (as a noun for "the part you got wrong") → the concrete thing, evidence produced → challenges completed,
+  deterministic check → check, recover safely → return to, local runtime failure → what failed, didactic → teaching, fresh → new,
+  원장 (ledger) → 흐름 or 단계별 값.
+
+### Transformer from Zero (chapters 1–10)
+
+| | In scope (on `origin/main`) | Rewritten |
+|---|---|---|
+| Korean literals | 3,168 (1,135 stacked by the rule above) | 993 (744 of the stacked ones) |
+| English literals, multi-word, ≤ 220 chars | 3,110 | 306 |
+
+Counted with a literal-level diff over the ten chapter folders, the attention explorer, the chapter models' repair labels,
+`transformerLearningGuide.ts` and the catalog. "Rewritten" means the exact base literal no longer occurs in the file.
+
+Examples:
+
+- "BCE에서 시작한 output signal δ²=p−y는 … sigmoid의 local derivative H⊙(1−H)을 만나 δ¹이 됩니다" →
+  "BCE에서 시작한 출력 신호 δ²=p−y는 … sigmoid의 국소 미분 H⊙(1−H)를 만나 δ¹이 됩니다"
+- "Softmax·CE output gradient를 한 행에서 재현하고, batch 복제에 대한 mean-gradient 불변성을 진단한 뒤, fresh gradient와
+  persistent Adam state의 수명 규칙을 새 숫자에 전이합니다" → "한 행에서 Softmax·CE의 출력 gradient를 재현하고, batch를 복제해도
+  평균 gradient가 그대로인지 진단한 뒤, 매번 새로 계산하는 gradient와 계속 남는 Adam state의 수명 규칙을 새 숫자에 적용합니다"
+- "로컬 Self-Attention runtime 실패" → "브라우저에서 Self-Attention을 계산하지 못했습니다"; "Local … runtime failure" →
+  "Self-Attention failed to compute in the browser"
+- "Finish all five questions and the required mini-batch lab to unlock the chapter gate." → "… to complete the chapter."
+- Practice levels "단일 경계 / 복합 경계" ("Single boundary / Multi-boundary") → "한 단계 / 여러 단계" ("One step / Several steps").
+
+Not changed on purpose: concept-question ids and answer values; registry keys; ALL-CAPS kickers; code identifiers and
+command text; the chapter-1 (public) body text, which the third pass had already settled; terms such as causal prefix,
+teacher forcing, scatter-add, recurrent gain, which a learner meets in papers and library docs.
+
+### Linux Systems (chapters 1–8)
+
+| | In scope (on `origin/main`) | Rewritten |
+|---|---|---|
+| Korean literals | 1,816 (562 stacked by the rule above) | 488 (292 of the stacked ones) |
+| English literals, multi-word, ≤ 220 chars | 1,674 | 349 |
+
+Counted over `src/components/linux` (39 files). `RealLinuxTerminal.tsx` was left alone. Most of the work is in the main
+path of chapters 5–8 (memory, storage, networking, tiny Linux): objectives, body text, concept checks, the required labs'
+feedback and the four-incident debuggers.
+
+Examples:
+
+- "수리 완료. 최종 파일과 같은 부모의 temp data를 먼저 fsync하고 rename 뒤 그 parent directory를 fsync해 old-or-new crash 보장을
+  만들었습니다." → "바로잡았습니다. 같은 directory의 임시 파일을 먼저 fsync하고, rename 뒤 그 directory를 fsync했습니다. 이제 crash가
+  나도 온전한 이전 파일이나 온전한 새 파일 중 하나가 남습니다." ("Repair complete. You fsynced same-parent temporary data … establishing
+  the old-or-new crash guarantee." → "Fixed. … A crash now leaves either the complete old file or the complete new one.")
+- "PID 73에 local socket fd 4가 생겼습니다. fd 자체는 wire를 건너지 않습니다." → "PID 73에 socket을 가리키는 fd 4가 생겼습니다. fd 번호는
+  이 프로세스 안에서만 쓰이고 network로 나가지 않습니다."
+- "mount, credentials, file read trace, ip address·route, ss listener/connection, send event와 peer recv를 경계별로 확인" →
+  "mount·credentials·파일 읽기 기록, ip address와 route, ss의 listener와 연결, send 기록과 상대의 recv를 단계마다 따로 확인한다"
+- "TLB miss를 fault로 오진" / "TLB miss misdiagnosed as a fault" → "TLB miss를 fault로 본 오진" / "TLB miss mistaken for a fault"
+- English: "Linux boot is a sequence of boundaries, not one program" → "Linux boot is a chain of handoffs, not one program";
+  "Grading computes mount lookup, capacity values, …—not an answer preset name." → "Grading works out the mount lookup,
+  remaining capacity, … there is no preset answer to pick."; reset messages lose "without a network runtime".
+
+`tests/content-review.test.mjs` gains "Linux Systems lessons keep the fourth-pass wording" (eight patterns; each matches
+`origin/main` and none matches the branch).
+
+Not changed on purpose: stop codes and option values; labels that are command output or field names (`prefix length`,
+`Ethernet dst`, `touch outcome`, `ACK after gap`); the word 경계 / boundary where it names a real kernel boundary
+(kernel/userspace, mount point). Pinned browser-spec strings were updated where the source changed (`linux-*.spec.ts`,
+`linux-result-provenance.spec.ts`); `linux-assembly.spec.ts` had a stale regex (`/mount·credentials/`) that now matches.
+
+### Infrastructure Design (chapters 1–8)
+
+| | In scope (on `origin/main`) | Rewritten |
+|---|---|---|
+| Korean literals | 1,492 (815 stacked by the rule above) | 155 (120 of the stacked ones) |
+| English literals, multi-word, ≤ 220 chars | 1,640 | 140 |
+
+Counted over `src/components/infrastructure` (42 files). The third pass had already rewritten the body text, so this pass
+went to the labs, incident debuggers and concept checks, picking strings where at least half the words were English or
+where the Korean was a calque ("부재를 증명", "입증", "상관 배치", "번역", "scaffold"). Many strings that the loose rule counts as
+stacked are lists of terms a learner types (`ip netns exec`, `nft`, `conntrack`, hook names) and were left alone.
+
+Examples:
+
+- "다섯 문제와 두 필수 활동을 모두 마쳐야 챕터 완료 조건이 열립니다." / "… to unlock chapter completion." →
+  "다섯 문제와 필수 활동 두 개를 모두 마치면 챕터를 완료할 수 있습니다." / "… to complete the chapter." (six concept checks)
+- "host socket table은 app listener의 부재를 증명하지 않습니다." / "The host socket table does not prove absence of the app
+  listener." → "host의 socket table에 없다고 app listener가 없는 것은 아닙니다." / "An empty host socket table does not mean the
+  app listener is missing."
+- "edge·app·data가 모두 zone A에 상관 배치" / "Edge, app, and data are all correlated in Zone A" → "edge·app·data가 모두 zone A에
+  몰려 있음" / "Edge, app, and data all sit in Zone A"
+- "reply tuple이 conntrack의 original flow에 매핑" → "reply의 tuple이 conntrack에 기록된 원래 flow와 짝지어진다"
+- "Repair the resolver scaffold's TTL policy and VIP drain window, then predict both boundary results." → "Fix how the resolver
+  follows the TTL and how long the old VIP stays up, then predict the results at t=159 and t=160."
+
+`tests/content-review.test.mjs` gains "Infrastructure Design lessons keep the fourth-pass wording" (six patterns; each
+matches `origin/main` and none matches the branch).
+
+Not changed on purpose: control ids and option values that the browser specs select by (`nat-hook`, `postrouting`, …);
+hook, chain and target names; the nav label "… 으로 전이" and "전이 과제", which name the transfer step in every chapter of
+this curriculum; "evidence" in English where it names the observability idea the curriculum teaches (evidence scoped to a
+namespace and a time window).
+
+### Linux Networking (chapters 1–6)
+
+| | In scope (on `origin/main`) | Rewritten |
+|---|---|---|
+| Korean literals | 672 (110 stacked by the rule above) | 8 (8 of the stacked ones) |
+| English literals, multi-word, ≤ 220 chars | 733 | 4 |
+
+Counted over `src/components/linux-networking` and `src/features/linux-networking`. This curriculum was written most
+recently and already reads well; most of the 110 "stacked" strings are command lines, column names and output
+(`ip -br link`, `operstate`, `NO-CARRIER`) that must stay as the learner sees them. The eight rewrites:
+
+- "행은 존재, DOWN은 operstate, UP flag 부재는 admin down" → "행이 있으니 존재, DOWN 열은 operstate, flag 목록에 UP이 없으니
+  admin down" ("The row proves existence, … the absent UP flag means admin down" → "The row shows it exists, … the missing UP
+  flag means admin down")
+- "ping 성공을 DNS, TCP listener 또는 application 정상의 증거로 확장하지 마세요." → "ping이 성공했다고 DNS, TCP listener,
+  application까지 정상이라고 보지 마세요."
+- "cold cache와 warm cache의 증거 범위를 비교하세요" / "Compare the evidence boundaries of cold and warm caches" → "cache가
+  비었을 때와 차 있을 때 각 명령이 무엇을 보여 주는지 비교하세요" / "Compare what each command shows with a cold cache and with
+  a warm one"
+
+"boundary" stays in English where it is the networking term (a prefix defines a network boundary).
+`tests/content-review.test.mjs` gains "Linux Networking lessons keep the fourth-pass wording".
+
+### What remains after the fourth pass
+
+- English short strings were read and rewritten where they used harness words or calques; the remaining ones in
+  Transformer (about 2,800 unchanged), Linux Systems (about 1,300) and Infrastructure Design (about 1,500) were scanned for
+  those words but not each read aloud.
+- Infrastructure Design labs: strings that are mostly hook, chain and command names were left as they are.
+- The browser specs outside CI were updated statically for every pinned string this pass changed but were not run locally.

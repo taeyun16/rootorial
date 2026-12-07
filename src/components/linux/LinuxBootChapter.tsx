@@ -33,7 +33,7 @@ const tocItems = {
   ],
   en: [
     { id: "backward", label: "Trace from the prompt" },
-    { id: "handoffs", label: "Boot boundaries" },
+    { id: "handoffs", label: "Boot handoffs" },
     { id: "boot-lab", label: "Required boot lab" },
     { id: "diagnose", label: "Diagnose failures" },
     { id: "real-kernel", label: "Compare a real kernel" },
@@ -111,7 +111,7 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
                 <li>{t("펌웨어, 커널, root filesystem, init과 셸의 역할과 인계 순서를 구분할 수 있다.", "Distinguish the roles and handoff order of firmware, the kernel, the root filesystem, init, and the shell.")}</li>
                 <li>{t("부팅 표식을 단계에 연결해 시스템이 어디까지 진행했는지 판단할 수 있다.", "Map boot markers to stages and determine how far the system progressed.")}</li>
                 <li>{t("커널 실행과 사용자 공간·셸 준비가 다른 상태인 이유를 설명할 수 있다.", "Explain why a running kernel and a ready userspace shell are different states.")}</li>
-                <li>{t("가장 이른 실패 경계를 찾아 최소 수정으로 프롬프트를 복구할 수 있다.", "Locate the earliest failed boundary and restore a prompt with the smallest repair.")}</li>
+                <li>{t("가장 이른 실패 경계를 찾아 최소 수정으로 프롬프트를 복구할 수 있다.", "Find the earliest stage that failed and bring back the prompt with the smallest fix.")}</li>
                 <li>{t("init에서 셸로 이어지는 관계를 다음 챕터의 부모·자식 프로세스로 연결할 수 있다.", "Connect init's path to the shell with the parent-child processes in the next chapter.")}</li>
               </ul>
             </div>
@@ -142,7 +142,7 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
 
           <section className="article-section" id="handoffs">
             <div className="margin-label">02 — HANDOFFS</div>
-            <h2>{t("Linux 부팅은 한 프로그램이 아니라 경계들의 연속입니다", "Linux boot is a sequence of boundaries, not one program")}</h2>
+            <h2>{t("Linux 부팅은 한 프로그램이 아니라 경계들의 연속입니다", "Linux boot is a chain of handoffs, not one program")}</h2>
             <p>
               {t(
                 "일반 PC는 BIOS 또는 UEFI 뒤에 bootloader를 둘 수 있지만 모든 시스템이 같은 경로를 따르지는 않습니다. 이 챕터의 모델은 펌웨어가 커널 이미지를 직접 넘기는 가장 짧은 경로만 다루므로, 존재하지 않는 GRUB·디스크 단계를 꾸며 내지 않고 네 경계만 모델링합니다. 아래 선택 실험의 실제 커널은 브라우저가 직접 올리므로 펌웨어 단계가 없고, 커널 초기화부터 비교할 수 있습니다.",

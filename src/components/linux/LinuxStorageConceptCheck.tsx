@@ -29,21 +29,21 @@ export function LinuxStorageConceptCheck({
         {
           value: "path-points-directly-to-block",
           label: t(
-            "경로 문자열이 directory와 inode를 건너뛰고 data block을 직접 가리킴",
+            "경로 문자열이 directory와 inode를 거치지 않고 data block을 바로 가리킨다",
             "The path string skips the directory and inode and points directly to a data block",
           ),
         },
         {
           value: "inode-stores-name-and-path",
           label: t(
-            "inode가 /srv/data/report.bin이라는 전체 경로와 이름을 직접 저장",
+            "inode 안에 /srv/data/report.bin이라는 전체 경로와 이름이 저장돼 있다",
             "The inode stores the full /srv/data/report.bin path and name directly",
           ),
         },
         {
           value: "mount-root-dentry-inode-block",
           label: t(
-            "마운트된 root → report.bin 디렉터리 엔트리 → inode → data block",
+            "mount된 filesystem의 root → report.bin directory entry → inode → data block",
             "Mounted root → report.bin directory entry → inode → data block",
           ),
         },
@@ -54,11 +54,11 @@ export function LinuxStorageConceptCheck({
         "Answer: mount → dentry → inode → block",
       ),
       correctFeedback: t(
-        "맞았습니다. mount 지점에서 대상 파일시스템의 root로 넘어간 뒤, 디렉터리 엔트리가 이름을 inode 번호에 연결하고 inode가 파일의 data block 위치를 가리킵니다.",
-        "Right. Lookup crosses the mount into the target filesystem root, the directory entry maps the name to an inode number, and the inode points to the file's data blocks.",
+        "맞았습니다. mount 지점에서 그 filesystem의 root로 넘어간 뒤, directory entry가 이름을 inode 번호에 잇고, inode가 파일의 data block 위치를 가리킵니다.",
+        "Right. Lookup crosses the mount into that filesystem's root, the directory entry maps the name to an inode number, and the inode points to the file's data blocks.",
       ),
       incorrectFeedback: t(
-        "이름과 파일 객체를 분리하세요. 디렉터리 엔트리가 이름을 inode에 연결하며, inode는 메타데이터와 block 위치를 담습니다. 전체 경로는 inode 안에 저장되지 않습니다.",
+        "이름과 파일 자체를 나누세요. directory entry가 이름을 inode에 잇고, inode에는 metadata와 block 위치가 있습니다. 전체 경로는 inode에 저장되지 않습니다.",
         "Separate the name from the file object. A directory entry maps the name to an inode, while the inode holds metadata and block locations. The full path is not stored in the inode.",
       ),
     },
@@ -72,37 +72,37 @@ export function LinuxStorageConceptCheck({
         {
           value: "mounted-root-shadows-underlay",
           label: t(
-            "마운트된 파일시스템의 root가 보이며, 기존 내용은 삭제되지 않고 가려짐",
+            "mount된 filesystem의 root가 보이고, 원래 내용은 지워지지 않고 가려진다",
             "The mounted filesystem root is visible; the old contents remain but are hidden",
           ),
         },
         {
           value: "mount-deletes-underlay",
           label: t(
-            "마운트하는 순간 README.local과 기존 디렉터리 내용이 삭제됨",
+            "mount하는 순간 README.local과 원래 directory 내용이 지워진다",
             "Mounting deletes README.local and the previous directory contents",
           ),
         },
         {
           value: "mount-merges-directories",
           label: t(
-            "두 디렉터리의 항목이 하나의 목록으로 자동 병합됨",
+            "두 directory의 항목이 하나의 목록으로 저절로 합쳐진다",
             "Entries from both directories are automatically merged into one listing",
           ),
         },
       ],
       correctAnswer: linuxStorageQuestions["mount-namespace"].correctAnswer,
       answerLabel: t(
-        "정답: 새 root가 기존 내용을 가림",
-        "Answer: the new root shadows the underlay",
+        "정답: 새 root가 원래 내용을 가림",
+        "Answer: the new root hides the old contents",
       ),
       correctFeedback: t(
-        "맞았습니다. mount는 경로 탐색이 다른 파일시스템 root로 건너가게 합니다. 기존 /srv/data 내용은 합쳐지거나 지워지지 않으며 unmount하면 다시 보입니다.",
+        "맞았습니다. mount하면 경로를 찾다가 그 자리에서 다른 filesystem의 root로 넘어갑니다. 원래 /srv/data 내용은 합쳐지지도 지워지지도 않고, unmount하면 다시 보입니다.",
         "Right. A mount makes path lookup cross into another filesystem root. The old /srv/data contents are neither merged nor erased and become visible again after unmounting.",
       ),
       incorrectFeedback: t(
-        "mount를 파일 복사나 디렉터리 병합으로 보지 마세요. 같은 경로에서 어떤 파일시스템 root를 따라갈지 namespace 연결만 바뀝니다.",
-        "Do not treat a mount as copying files or merging directories. It changes which filesystem root path lookup follows at that point in the namespace.",
+        "mount는 파일을 복사하거나 directory를 합치는 것이 아닙니다. 그 경로에서 어느 filesystem의 root로 넘어갈지만 바뀝니다.",
+        "A mount does not copy files or merge directories. It only changes which filesystem root lookup moves into at that path.",
       ),
     },
     {
@@ -115,37 +115,37 @@ export function LinuxStorageConceptCheck({
         {
           value: "hard-link-copies-blocks",
           label: t(
-            "hard link 생성 시 inode와 data block이 복사되므로 두 파일은 즉시 독립",
+            "hard link를 만들 때 inode와 data block이 복사되므로 두 파일은 처음부터 따로다",
             "Creating a hard link copies the inode and data blocks, so the files are immediately independent",
           ),
         },
         {
           value: "first-unlink-reclaims-data",
           label: t(
-            "이름 하나를 unlink하는 즉시 inode와 block이 회수되어 남은 link와 fd가 끊김",
+            "이름 하나를 unlink하면 바로 inode와 block이 회수되어 남은 이름과 fd도 끊긴다",
             "Unlinking one name immediately reclaims the inode and blocks, breaking the remaining link and fd",
           ),
         },
         {
           value: "same-inode-reclaim-after-zero-links-and-opens",
           label: t(
-            "latest.txt와 fd는 같은 데이터를 읽고, link count와 open reference가 모두 0일 때 회수",
-            "latest.txt and the fd read the same data; reclaim waits for zero links and zero open references",
+            "latest.txt와 fd는 같은 데이터를 읽고, link count와 열린 fd 수가 모두 0이 되어야 회수된다",
+            "latest.txt and the fd read the same data; it is reclaimed only once there are no links and no open references",
           ),
         },
       ],
       correctAnswer: linuxStorageQuestions["link-lifetime"].correctAnswer,
       answerLabel: t(
-        "정답: 이름은 공유 inode의 참조이며 마지막 참조 뒤 회수",
-        "Answer: names reference a shared inode; reclaim follows the last reference",
+        "정답: 이름은 같은 inode를 가리킬 뿐이고, 마지막 참조가 사라져야 회수",
+        "Answer: names point to a shared inode, which is reclaimed after the last reference goes",
       ),
       correctFeedback: t(
-        "맞았습니다. hard link는 새 파일 복사본이 아니라 같은 inode를 가리키는 새 디렉터리 엔트리입니다. 마지막 이름이 사라져도 열린 fd가 있으면 객체와 block은 유지됩니다.",
+        "맞았습니다. hard link는 파일 복사본이 아니라 같은 inode를 가리키는 directory entry가 하나 더 생긴 것입니다. 마지막 이름이 사라져도 열린 fd가 있으면 파일과 block은 남습니다.",
         "Right. A hard link is another directory entry for the same inode, not a copied file. Even after the last name disappears, an open fd keeps the object and its blocks alive.",
       ),
       incorrectFeedback: t(
-        "unlink는 경로의 디렉터리 엔트리 하나를 제거합니다. 같은 inode를 가리키는 다른 이름이나 열린 fd가 남아 있으면 파일 데이터의 수명은 끝나지 않습니다.",
-        "unlink removes one directory entry from a path. The file data remains alive while another name or an open fd still references the same inode.",
+        "unlink는 directory entry 하나를 지울 뿐입니다. 같은 inode를 가리키는 다른 이름이나 열린 fd가 남아 있으면 파일 데이터는 사라지지 않습니다.",
+        "unlink removes one directory entry. The file data stays as long as another name or an open fd still points to the same inode.",
       ),
     },
     {
@@ -158,80 +158,80 @@ export function LinuxStorageConceptCheck({
         {
           value: "touch-needs-data-block-first",
           label: t(
-            "빈 파일도 먼저 큰 data block을 할당해야 하므로 block 표시가 잘못됨",
+            "빈 파일도 먼저 큰 data block을 받아야 하므로 block 표시가 틀렸다",
             "Even an empty file must allocate a large data block first, so the block report is wrong",
           ),
         },
         {
           value: "free-blocks-zero-free-inodes",
           label: t(
-            "파일 내용 공간은 남았지만 새 파일 객체를 나타낼 free inode가 없음",
-            "Content space remains, but no free inode can represent a new file object",
+            "내용을 담을 공간은 남았지만, 새 파일에 줄 inode가 남아 있지 않다",
+            "There is room for contents, but no free inode is left for a new file",
           ),
         },
         {
           value: "page-cache-needs-emptying",
           label: t(
-            "page cache가 가득 찼으므로 sync만 실행하면 새 inode가 생김",
-            "The page cache is full, so running sync alone will create a new inode",
+            "page cache가 가득 찼으니 sync만 하면 새 inode가 생긴다",
+            "The page cache is full, so running sync will free up an inode",
           ),
         },
       ],
       correctAnswer: linuxStorageQuestions["inode-capacity"].correctAnswer,
       answerLabel: t(
-        "정답: block 여유와 inode 여유는 별도 자원",
-        "Answer: free blocks and free inodes are separate resources",
+        "정답: 남은 block과 남은 inode는 따로 센다",
+        "Answer: free blocks and free inodes are counted separately",
       ),
       correctFeedback: t(
-        "맞았습니다. 새 파일은 내용을 쓰기 전에도 inode가 필요합니다. 불필요한 파일을 제거해 inode를 회수하거나 inode가 더 많은 파일시스템 구성이 필요합니다.",
-        "Right. A new file needs an inode even before it stores content. Reclaim an inode by removing an unneeded file, or use a filesystem configuration with more inodes.",
+        "맞았습니다. 새 파일은 내용을 쓰기 전부터 inode가 있어야 합니다. 필요 없는 파일을 지워 inode를 되찾거나, inode를 더 많이 둔 filesystem을 써야 합니다.",
+        "Right. A new file needs an inode before it stores any content. Free one by deleting a file you no longer need, or use a filesystem created with more inodes.",
       ),
       incorrectFeedback: t(
-        "용량을 한 숫자로 보지 말고 df -h의 block과 df -i의 inode를 분리해 읽으세요. sync는 dirty cache를 쓰지만 inode 총량을 늘리지 않습니다.",
-        "Do not reduce capacity to one number: read blocks in df -h separately from inodes in df -i. sync writes dirty cache but does not increase the inode supply.",
+        "용량을 숫자 하나로 보지 말고, df -h의 block과 df -i의 inode를 따로 읽으세요. sync는 dirty cache를 디스크에 쓸 뿐 inode 수를 늘리지 않습니다.",
+        "Capacity is not one number: read blocks in df -h and inodes in df -i separately. sync writes dirty cache to disk but does not add inodes.",
       ),
     },
     {
       id: "crash-durability",
       index: "05",
       prompt: isKo
-        ? <>전원 장애 뒤에도 <code>config</code>가 완성된 새 내용이나 완성된 이전 내용 중 하나를 가리키게 하려 합니다. temp는 <code>config</code>와 같은 부모 디렉터리에 만들고 page cache의 새 파일이 이미 보일 수 있을 때, 올바른 교체 순서는?</>
-        : <>After a power loss, <code>config</code> must name either the complete new contents or the complete old contents. The temporary file is created in the same parent directory as <code>config</code>, and its page-cache copy may already be visible. Which replacement order establishes durability?</>,
+        ? <>전원이 나가도 <code>config</code>에 온전한 새 내용이나 온전한 이전 내용 중 하나가 남게 하려 합니다. 임시 파일은 <code>config</code>와 같은 directory에 만들고, page cache에 있는 새 파일은 이미 읽힐 수 있습니다. 올바른 교체 순서는?</>
+        : <>After a power loss, <code>config</code> must name either the complete new contents or the complete old contents. The temporary file is created in the same directory as <code>config</code>, and its page-cache copy may already be readable. Which replacement order survives a crash?</>,
       options: [
         {
           value: "write-visible-means-durable",
           label: t(
-            "새 내용이 read에 보이면 이미 영구 저장되었으므로 바로 rename",
-            "Once a read sees the new contents, they are durable, so rename immediately",
+            "새 내용이 read로 보이면 이미 디스크에 저장된 것이니 바로 rename한다",
+            "If a read returns the new contents, they are already on disk, so rename right away",
           ),
         },
         {
           value: "fsync-file-rename-fsync-parent",
           label: t(
-            "같은 부모에 임시 파일 쓰기 → 임시 파일 fsync → config로 rename → 그 parent directory fsync",
-            "Write a temporary file in the same parent → fsync the file → rename it to config → fsync that parent directory",
+            "같은 directory에 임시 파일 쓰기 → 임시 파일 fsync → config로 rename → 그 directory fsync",
+            "Write a temporary file in the same directory → fsync the file → rename it to config → fsync the directory",
           ),
         },
         {
           value: "rename-alone-persists-everything",
           label: t(
-            "rename 하나가 file data와 directory entry를 모두 영구 저장",
-            "rename alone durably stores both the file data and the directory entry",
+            "rename 하나로 파일 data와 directory entry가 모두 디스크에 남는다",
+            "rename alone puts both the file data and the directory entry on disk",
           ),
         },
       ],
       correctAnswer: linuxStorageQuestions["crash-durability"].correctAnswer,
       answerLabel: t(
-        "정답: file fsync → rename → parent fsync",
-        "Answer: file fsync → rename → parent fsync",
+        "정답: 파일 fsync → rename → directory fsync",
+        "Answer: fsync the file → rename → fsync the directory",
       ),
       correctFeedback: t(
-        "맞았습니다. read에 보이는 cache 상태와 전원 장애를 견디는 persistence는 다릅니다. 같은 부모의 새 파일 데이터를 먼저 지속시키고, atomic rename 뒤 그 parent directory를 fsync해 이름 변경까지 지속시킵니다.",
-        "Right. Cache visibility differs from persistence across power loss. Persist the same-parent temporary file first, then use atomic rename and fsync that parent directory to persist the name change.",
+        "맞았습니다. read로 보이는 cache의 내용과, 전원이 나가도 남는 내용은 다릅니다. 같은 directory의 임시 파일을 먼저 디스크에 쓰고, rename으로 이름을 한 번에 바꾼 뒤 그 directory를 fsync해야 이름 변경까지 남습니다.",
+        "Right. Being readable from the cache is not the same as surviving a power loss. Get the temporary file onto disk first, then rename atomically and fsync the directory so the name change is on disk too.",
       ),
       incorrectFeedback: t(
-        "visibility, file data durability, directory entry durability를 나눠 보세요. rename은 이름 전환을 atomic하게 하지만 page cache의 data와 directory update를 스스로 모두 지속시키지는 않습니다.",
-        "Separate visibility, file-data durability, and directory-entry durability. rename makes the name switch atomic, but does not by itself persist both cached data and the directory update.",
+        "읽히는 것, 파일 data가 디스크에 남는 것, directory entry가 디스크에 남는 것을 나눠 보세요. rename은 이름을 한 번에 바꿔 주지만, cache에 있는 data와 directory 변경을 디스크에 쓰지는 않습니다.",
+        "Separate three things: being readable, the file data reaching disk, and the directory entry reaching disk. rename swaps the name atomically, but it does not write the cached data or the directory change to disk.",
       ),
     },
   ];
@@ -244,27 +244,27 @@ export function LinuxStorageConceptCheck({
       copy={{
         kicker: "TRACE PATH → INODE → BLOCK",
         title: t(
-          "이름, 파일 객체, 저장 상태의 경계를 연결하세요",
-          "Connect names, file objects, and persisted state",
+          "이름, 파일, 디스크에 남는 상태를 연결하세요",
+          "Connect names, files, and what reaches disk",
         ),
         description: t(
-          "다섯 문제와 두 필수 활동을 모두 마치면 챕터 완료 조건이 열립니다.",
-          "Complete all five questions and both required activities to unlock the chapter gate.",
+          "다섯 문제와 필수 활동 두 개를 모두 마치면 챕터를 완료할 수 있습니다.",
+          "Finish all five questions and both required activities to complete the chapter.",
         ),
-        correct: t("저장 경계를 정확히 읽었습니다", "Storage boundary read correctly"),
-        incorrect: t("경로와 지속성 경계를 다시 확인하세요", "Recheck the path and durability boundaries"),
+        correct: t("저장의 단계를 정확히 읽었습니다", "You read each storage step correctly"),
+        incorrect: t("경로와, 디스크에 남는 것을 다시 확인하세요", "Recheck the path and what reaches disk"),
         checkAnswers: t("파일시스템 판단 확인하기", "Check the filesystem decisions"),
         completed: t(
           "이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.",
           "Concept check complete — now confirm both activity states.",
         ),
         retry: t(
-          "mount, dentry, inode, block을 순서대로 추적하고 visibility와 persistence를 분리하세요.",
-          "Trace mount, dentry, inode, and block in order, then separate visibility from persistence.",
+          "mount, dentry, inode, block을 차례로 따라가고, 읽히는 것과 디스크에 남는 것을 나누세요.",
+          "Follow mount, dentry, inode, and block in order, then separate what is readable from what is on disk.",
         ),
         idle: t(
-          "다섯 답을 고른 뒤 경로와 crash 경계를 확인하세요.",
-          "Choose all five answers, then check the path and crash boundaries.",
+          "다섯 답을 고른 뒤 경로와 crash 규칙을 확인하세요.",
+          "Choose all five answers, then check the path and crash rules.",
         ),
       }}
     />

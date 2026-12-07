@@ -96,7 +96,7 @@ const copy = {
     verdictSummary: "A real kernel compiled to WebAssembly (unkernel) is the right layer for kernel boot and network experiments, while a small teaching model is better for repeatable path and file lessons. A development environment with package installs and outside networking remains a later experiment.",
     verdictCards: [
       ["Real kernel", "Feasible", "The Linux kernel itself is compiled to WebAssembly and booted. No PC is emulated, so the shell appears within a second."],
-      ["File and shell lessons", "Good fit", "A deterministic virtual filesystem resets quickly and makes task completion observable."],
+      ["File and shell lessons", "Good fit", "A simulated filesystem resets instantly and makes it easy to check that a task is done."],
       ["Full development VM", "Next", "A distribution image, package installs, and outside networking need a separate asset and isolation design."],
     ],
     pipeline: ["Browser", "WebAssembly", "Linux kernel", "initramfs", "/init", "BusyBox shell"],
@@ -132,7 +132,7 @@ const copy = {
     limitationsTitle: "What this experiment proves and what remains",
     notes: [
       ["Proven", "A browser can run the kernel → initramfs → init → shell path, and real network namespaces and veth pairs can be created inside it."],
-      ["Split on purpose", "Fast repeatable practice uses the deterministic shell model instead of the kernel VM."],
+      ["Split on purpose", "Quick, repeatable practice uses the simulated shell instead of the kernel VM."],
       ["Next decision", "Choose a first-party image with iproute2 and iptables, license notices, persistent disks, and a fallback for older browsers."],
     ],
   },

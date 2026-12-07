@@ -78,7 +78,7 @@ export function EmbeddingLookupLab({
   const [stableRowId, setStableRowId] = useState(4);
   const [evidence, setEvidence] = useState<EmbeddingLabEvidence>(EMPTY_EVIDENCE);
   const [feedback, setFeedback] = useState(t(
-    "먼저 output의 token 길이 T와 embedding 차원 D를 예측하세요.",
+    "먼저 출력의 token 길이 T와 embedding 차원 D를 예측하세요.",
     "First predict output token length T and embedding dimension D.",
   ));
   const [runtimeError, setRuntimeError] = useState("");
@@ -145,10 +145,10 @@ export function EmbeddingLookupLab({
     setMode(next.mode);
     clearRunState(t(
       preset === "repeated"
-        ? "반복 preset입니다. T·D를 예측한 뒤 affected rows에 2,5를 입력해 보세요."
+        ? "반복 예시입니다. T와 D를 예측한 뒤 바뀔 행 칸에 2,5를 넣어 보세요."
         : preset === "subword"
-          ? "subword preset입니다. kitten이 몇 pieces가 되는지 먼저 예측하세요."
-          : "unknown preset입니다. whole-word vocab에 없는 단어가 어떤 ID가 되는지 관찰하세요.",
+          ? "subword 예시입니다. kitten이 piece 몇 개로 나뉠지 먼저 예측하세요."
+          : "모르는 단어 예시입니다. 단어 단위 vocab에 없는 단어가 어떤 ID가 되는지 보세요.",
       preset === "repeated"
         ? "Repeated preset loaded. Predict T and D, then try 2,5 for affected rows."
         : preset === "subword"
@@ -214,11 +214,11 @@ export function EmbeddingLookupLab({
           )
           : t(
             "교육 tokenizer는 최대 여덟 pieces까지 처리합니다.",
-            "The didactic tokenizer accepts at most eight pieces.",
+            "This teaching tokenizer accepts at most eight pieces.",
           )
         : t(
           "결정적 tokenizer 실행에 실패했습니다.",
-          "The deterministic tokenizer failed.",
+          "The tokenizer failed.",
         ));
     }
   }
@@ -236,7 +236,7 @@ export function EmbeddingLookupLab({
       setRuntimeError("");
       setFeedback(equal
         ? t(
-          `${selectedPiece.token}의 one-hot에서 1인 row ${selectedPiece.id}만 남아 ${formatVector(product)}가 direct lookup과 같습니다.`,
+          `${selectedPiece.token}의 one-hot에서 1인 ${selectedPiece.id}번 행만 남으므로 ${formatVector(product)}는 직접 lookup한 값과 같습니다.`,
           `Only row ${selectedPiece.id}, where ${selectedPiece.token}'s one-hot is 1, survives. ${formatVector(product)} equals direct lookup.`,
         )
         : t("row 선택 규칙이 깨졌습니다. lab을 초기화하세요.", "The row-selection rule failed. Reset the lab."));
@@ -326,16 +326,16 @@ export function EmbeddingLookupLab({
     }));
     setFeedback(valid
       ? t(
-        `row ${stableRowId}는 forward에서 참조되지 않아 data-gradient update 전후 ${formatVector(table[stableRowId])}로 같습니다.`,
-        `Row ${stableRowId} was not referenced in forward and remains ${formatVector(table[stableRowId])} across the data-gradient update.`,
+        `${stableRowId}번 행은 forward에서 읽지 않았으므로 update 전과 후가 ${formatVector(table[stableRowId])}로 같습니다.`,
+        `Row ${stableRowId} was not read in the forward pass, so it stays ${formatVector(table[stableRowId])} before and after the update.`,
       )
       : referenced.includes(stableRowId)
         ? t(
-          `row ${stableRowId}는 현재 입력이 참조했습니다. affected rows 밖의 row를 선택하세요.`,
+          `${stableRowId}번 행은 지금 입력이 읽은 행입니다. 바뀌는 행이 아닌 행을 고르세요.`,
           `Row ${stableRowId} was referenced by the current input. Choose a row outside the affected set.`,
         )
         : t(
-          `row ${stableRowId}가 바뀌었습니다. update state를 초기화하고 다시 실행하세요.`,
+          `${stableRowId}번 행이 바뀌었습니다. update 상태를 초기화하고 다시 실행하세요.`,
           `Row ${stableRowId} changed. Reset the update state and try again.`,
         ));
   }
@@ -344,10 +344,10 @@ export function EmbeddingLookupLab({
     <InteractiveLab
       className="embeddings-lookup-lab"
       kicker={t("필수 LAB · TOKEN → ROW → GRADIENT", "REQUIRED LAB · TOKEN → ROW → GRADIENT")}
-      title={t("token ID가 고른 row와 반복 gradient를 직접 추적하세요", "Trace the row selected by a token ID and its repeated gradient")}
+      title={t("token ID가 고른 행과 반복되는 gradient를 직접 따라가세요", "Trace the row selected by a token ID and its repeated gradient")}
       description={t(
-        "작은 고정 vocab은 원리를 드러내기 위한 교육 모델입니다. 실제 tokenizer와 table은 모델마다 다르지만 shape, lookup, gradient 규칙은 같습니다.",
-        "This small fixed vocabulary is a didactic model that exposes the mechanism. Real tokenizers and tables vary by model, but the shape, lookup, and gradient rules stay.",
+        "작은 고정 vocab은 원리를 보여 주려고 만든 학습용 모델입니다. 실제 tokenizer와 table은 모델마다 다르지만, shape, lookup, gradient 규칙은 같습니다.",
+        "This small fixed vocabulary is a teaching model that exposes the mechanism. Real tokenizers and tables vary by model, but the shape, lookup, and gradient rules are the same.",
       )}
       actions={(
         <button type="button" className="button button-ghost" onClick={resetLab}>
@@ -377,7 +377,7 @@ export function EmbeddingLookupLab({
           />
         </label>
         <fieldset>
-          <legend>{t("교육 tokenizer 모드", "Didactic tokenizer mode")}</legend>
+          <legend>{t("학습용 tokenizer 모드", "Teaching tokenizer mode")}</legend>
           {(["whole-word", "subword"] as const).map((value) => (
             <label key={value}>
               <input
@@ -424,7 +424,7 @@ export function EmbeddingLookupLab({
 
       {runtimeError ? (
         <div className="embeddings-runtime-fallback" role="alert">
-          <strong>{t("로컬 runtime 실패", "Local runtime failure")}</strong>
+          <strong>{t("브라우저에서 계산하지 못했습니다", "The lab failed to compute in the browser")}</strong>
           <p>{runtimeError}</p>
           <button type="button" className="button button-ghost" onClick={recoverFromRuntimeError}>{t("안전하게 초기화", "Reset safely")}</button>
         </div>
@@ -464,7 +464,7 @@ export function EmbeddingLookupLab({
             </div>
           ) : null}
 
-          <div className="embeddings-table" role="table" aria-label={t("교육 embedding table", "Didactic embedding table")}>
+          <div className="embeddings-table" role="table" aria-label={t("학습용 embedding table", "Teaching embedding table")}>
             <div role="row" className="embeddings-table-head">
               <span role="columnheader">ROW · TOKEN</span>
               <span role="columnheader">d0</span>
@@ -486,7 +486,7 @@ export function EmbeddingLookupLab({
           <fieldset className="embeddings-gradient-runner">
             <legend>{t("고정 upstream gradient [0.2,-0.1] · lr 0.5", "Fixed upstream gradient [0.2,-0.1] · lr 0.5")}</legend>
             <label>
-              <span>{t("바뀔 unique row IDs 예측 (쉼표 구분)", "Predict unique row IDs that change (comma-separated)")}</span>
+              <span>{t("바뀔 행 번호 예측 (겹치지 않게, 쉼표로 구분)", "Predict the row IDs that change (each once, comma-separated)")}</span>
               <input
                 type="text"
                 inputMode="text"

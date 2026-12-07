@@ -127,7 +127,7 @@ export const chaptersKo: Chapter[] = [
     title: "딥러닝 학습 구조",
     subtitle: "작은 배치가 깊은 모델을 학습시키는 과정",
     description:
-      "3-class logits의 Softmax·Cross Entropy를 mini-batch와 Adam update로 연결하고, validation·Dropout 경계를 실행하며 디버깅합니다.",
+      "class 3개의 logits에 Softmax와 Cross Entropy를 적용해 mini-batch와 Adam update로 학습하고, validation과 Dropout이 어디서 달라지는지 실행하며 디버깅합니다.",
     runtime: "TypeScript 수학 모델",
     estimatedMinutes: TRAINING_CHAPTER_ESTIMATED_MINUTES,
     developmentStatus: "complete",
@@ -140,7 +140,7 @@ export const chaptersKo: Chapter[] = [
     title: "토큰과 임베딩",
     subtitle: "단어를 계산 가능한 공간에 놓기",
     description:
-      "결정적 subword 토큰화에서 embedding lookup·반복 row gradient, cosine, masked mean까지 직접 계산하고 디버깅합니다.",
+      "늘 같은 결과를 내는 subword 토큰화에서 시작해 embedding lookup, 반복된 행의 gradient, cosine, masked mean까지 직접 계산하고 디버깅합니다.",
     runtime: "TypeScript 임베딩 모델",
     estimatedMinutes: EMBEDDINGS_CHAPTER_ESTIMATED_MINUTES,
     developmentStatus: "complete",
@@ -153,7 +153,7 @@ export const chaptersKo: Chapter[] = [
     title: "순서가 있는 데이터",
     subtitle: "RNN은 무엇을 기억하고 무엇을 잊는가",
     description:
-      "결정적 RNN unroll에서 hidden state와 공유 recurrence를 조작하고, 시간축 gradient와 LSTM cell update를 계산해 causal prefix를 디버깅합니다.",
+      "RNN을 시간축으로 펼쳐 hidden state와 같은 cell의 recurrence를 직접 다루고, 시간축 gradient와 LSTM cell update를 계산하며, 앞부분이 미래를 보지 않는지 디버깅합니다.",
     runtime: "TypeScript 시퀀스 모델",
     estimatedMinutes: SEQUENCES_CHAPTER_ESTIMATED_MINUTES,
     developmentStatus: "complete",
@@ -166,7 +166,7 @@ export const chaptersKo: Chapter[] = [
     title: "Attention",
     subtitle: "필요한 정보를 직접 찾아보는 방법",
     description:
-      "단일 query와 분리된 Key·Value로 점수를 계산하고, key축 Softmax와 value 가중합 문맥을 실행하며 잘못된 Attention 규칙을 디버깅합니다.",
+      "query 하나와 따로 둔 Key·Value로 점수를 계산하고, key 축 Softmax와 value를 비율대로 섞은 문맥을 실행하며 잘못된 Attention 규칙을 디버깅합니다.",
     runtime: "TypeScript Attention 모델",
     estimatedMinutes: ATTENTION_CHAPTER_ESTIMATED_MINUTES,
     developmentStatus: "complete",
@@ -179,7 +179,7 @@ export const chaptersKo: Chapter[] = [
     title: "Self-Attention",
     subtitle: "같은 시퀀스의 토큰들이 서로를 읽는 법",
     description:
-      "같은 입력에서 Q·K·V를 따로 투영해 모든 token row의 scaled dot-product를 계산하고, causal mask와 multi-head 분할·병합 규칙을 실행하며 정보 누출과 shape 결함을 디버깅합니다.",
+      "같은 입력에서 Q·K·V를 따로 투영해 모든 token 행의 scaled dot-product를 계산하고, causal mask와 multi-head를 나누고 합치는 규칙을 실행하며 정보가 새는 곳과 shape 오류를 디버깅합니다.",
     runtime: "TypeScript Self-Attention 모델",
     estimatedMinutes: SELF_ATTENTION_CHAPTER_ESTIMATED_MINUTES,
     developmentStatus: "complete",
@@ -205,7 +205,7 @@ export const chaptersKo: Chapter[] = [
     title: "Mini Transformer",
     subtitle: "배운 조각을 하나의 작동하는 모델로",
     description:
-      "결정적 tokenizer→embedding+position→pre-LayerNorm decoder block→final norm→vocabulary logits를 연결하고, shifted target loss·한 번의 LM-head update와 EOS/max-length autoregressive decoding을 실행·디버깅합니다.",
+      "tokenizer, embedding+position, pre-LayerNorm decoder block, final norm, vocab logits를 차례로 잇고, 한 칸 민 target의 loss, LM head 한 번 update, EOS나 최대 길이에서 멈추는 생성까지 실행하며 디버깅합니다.",
     runtime: "TypeScript Mini Transformer 모델",
     estimatedMinutes: MINI_TRANSFORMER_CHAPTER_ESTIMATED_MINUTES,
     developmentStatus: "complete",

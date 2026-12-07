@@ -44,7 +44,7 @@ async function choose(scope: Locator, groupName: string, optionName: string) {
 
 async function fillCorrectPrediction(page: TestPage) {
   const lab = page.locator(".network-journey-lab");
-  await choose(lab, "fd · connect · send 경계", "fd는 local 참조 · connect는 handshake · send는 local queue");
+  await choose(lab, "fd · connect · send가 끝나는 시점", "fd는 프로세스 안의 번호 · connect는 handshake까지 · send는 내 쪽 queue까지");
   await choose(lab, "same-link 10.0.0.42", "/24 direct · next hop 10.0.0.42 · peer MAC");
   await choose(lab, "remote route · frame", "/0 via 10.0.0.1 · gateway MAC · IP dst 203.0.113.20");
   await choose(lab, "MTU · MSS · sequence", "MSS 1460 · payload 1460/1460/80 · seq 1001/2461/3921");
@@ -120,7 +120,7 @@ async function completeIncidents(page: TestPage) {
   await expect(cards).toHaveCount(4);
 
   const route = cards.nth(0);
-  await route.getByRole("spinbutton", { name: "route 사례 prefix 길이" }).fill("25");
+  await route.getByRole("spinbutton", { name: "route 사례의 prefix 길이" }).fill("25");
   await choose(route, "gateway", "10.0.0.253");
   await choose(route, "interface", "eth0");
   await route.getByRole("button", { name: "route 계산·진단" }).click();
@@ -133,24 +133,24 @@ async function completeIncidents(page: TestPage) {
   await choose(frame, "next hop", "192.0.2.1");
   await choose(frame, "Ethernet dst", "02:00:00:00:00:21");
   await choose(frame, "IPv4 dst", "203.0.113.20");
-  await frame.getByRole("spinbutton", { name: "frame 사례 outgoing TTL" }).fill("2");
+  await frame.getByRole("spinbutton", { name: "frame 사례의 나가는 TTL" }).fill("2");
   await frame.getByRole("button", { name: "frame 전달·진단" }).click();
   await expect(frame).toHaveClass(/is-correct/);
 
   const ack = cards.nth(2);
-  await ack.getByRole("spinbutton", { name: "ACK gap 사례 gap 뒤 ACK" }).fill("5601");
-  await ack.getByRole("spinbutton", { name: "ACK gap 사례 재전송 sequence" }).fill("5601");
-  await ack.getByRole("spinbutton", { name: "ACK gap 사례 재전송 byte" }).fill("600");
-  await ack.getByRole("spinbutton", { name: "ACK gap 사례 최종 ACK" }).fill("6501");
+  await ack.getByRole("spinbutton", { name: "ACK gap 사례: 빠진 구간 뒤 ACK" }).fill("5601");
+  await ack.getByRole("spinbutton", { name: "ACK gap 사례: 재전송 sequence" }).fill("5601");
+  await ack.getByRole("spinbutton", { name: "ACK gap 사례: 재전송 바이트 수" }).fill("600");
+  await ack.getByRole("spinbutton", { name: "ACK gap 사례: 마지막 ACK" }).fill("6501");
   await ack.getByRole("button", { name: "byte stream 계산·진단" }).click();
   await expect(ack).toHaveClass(/is-correct/);
 
   const listener = cards.nth(3);
-  await choose(listener, "IP packet 전달", "예");
-  await choose(listener, "listener 일치", "아니요");
+  await choose(listener, "IP packet이 도착했나", "예");
+  await choose(listener, "맞는 listener가 있나", "아니요");
   await choose(listener, "TCP response", "RST");
-  await choose(listener, "application byte 인수", "아니요");
-  await listener.getByRole("button", { name: "demux·delivery 진단" }).click();
+  await choose(listener, "application이 바이트를 받았나", "아니요");
+  await listener.getByRole("button", { name: "socket 찾기와 전달 진단" }).click();
   await expect(listener).toHaveClass(/is-correct/);
   await expect(lab.locator(".network-incident-progress strong")).toHaveText("4 / 4");
 }
@@ -161,7 +161,7 @@ async function completeEnglishJourneyWithKeyboard(page: TestPage) {
   await expect(visual.getByRole("img", { name: /Packet path topology/ })).toBeVisible();
   await expect(visual.getByRole("list", { name: "TCP ACK timeline" })).toBeVisible();
   await expect(visual).toHaveAttribute("data-network-phase", "idle");
-  await choose(lab, "Fd, connect, and send boundaries", "Fd is local · connect waits for handshake · send enqueues locally");
+  await choose(lab, "When fd, connect, and send are done", "Fd is local · connect waits for handshake · send enqueues locally");
   await choose(lab, "Same-link 10.0.0.42", "/24 direct · next hop 10.0.0.42 · peer MAC");
   await choose(lab, "Remote route and frame", "/0 via 10.0.0.1 · gateway MAC · IP dst 203.0.113.20");
   await choose(lab, "MTU, MSS, and sequence", "MSS 1460 · payload 1460/1460/80 · seq 1001/2461/3921");
@@ -203,7 +203,7 @@ async function completeEnglishIncidentsWithKeyboard(page: TestPage) {
   const cards = lab.locator(".network-incident-card");
 
   const route = cards.nth(0);
-  await route.getByRole("spinbutton", { name: "Route incident prefix length" }).fill("25");
+  await route.getByRole("spinbutton", { name: "Route incident: prefix length" }).fill("25");
   await choose(route, "gateway", "10.0.0.252");
   await choose(route, "interface", "eth0");
   const routeAudit = route.getByRole("button", { name: "Compute route and diagnose" });
@@ -215,22 +215,22 @@ async function completeEnglishIncidentsWithKeyboard(page: TestPage) {
   await choose(frame, "next hop", "192.0.2.1");
   await choose(frame, "Ethernet dst", "02:00:00:00:00:21");
   await choose(frame, "IPv4 dst", "203.0.113.20");
-  await frame.getByRole("spinbutton", { name: "Frame incident outgoing TTL" }).fill("2");
+  await frame.getByRole("spinbutton", { name: "Frame incident: outgoing TTL" }).fill("2");
   await frame.getByRole("button", { name: "Forward frame and diagnose" }).click();
 
   const ack = cards.nth(2);
-  await ack.getByRole("spinbutton", { name: "ACK-gap incident ACK after gap" }).fill("5601");
-  await ack.getByRole("spinbutton", { name: "ACK-gap incident retransmission sequence" }).fill("5601");
-  await ack.getByRole("spinbutton", { name: "ACK-gap incident retransmission bytes" }).fill("600");
-  await ack.getByRole("spinbutton", { name: "ACK-gap incident final ACK" }).fill("6501");
+  await ack.getByRole("spinbutton", { name: "ACK-gap incident: ACK after the gap" }).fill("5601");
+  await ack.getByRole("spinbutton", { name: "ACK-gap incident: retransmitted sequence" }).fill("5601");
+  await ack.getByRole("spinbutton", { name: "ACK-gap incident: retransmitted bytes" }).fill("600");
+  await ack.getByRole("spinbutton", { name: "ACK-gap incident: final ACK" }).fill("6501");
   await ack.getByRole("button", { name: "Compute byte stream and diagnose" }).click();
 
   const listener = cards.nth(3);
-  await choose(listener, "Network delivered", "Yes");
+  await choose(listener, "IP packet delivered", "Yes");
   await choose(listener, "Listener matched", "No");
   await choose(listener, "TCP response", "RST");
   await choose(listener, "Application received bytes", "No");
-  await listener.getByRole("button", { name: "Diagnose demux and delivery" }).click();
+  await listener.getByRole("button", { name: "Diagnose socket lookup and delivery" }).click();
   await expect(lab.locator(".network-incident-progress strong")).toHaveText("4 / 4");
 }
 
@@ -262,13 +262,13 @@ test("completes the causal packet journey, incidents, and concepts in the Korean
   await prematureConnect.press("Enter");
   await expect(lab.locator(".network-live-feedback")).toContainText("socket fd 4를 먼저");
 
-  await choose(lab, "fd · connect · send 경계", "fd가 wire로 이동 · 이름 해석 뒤 연결 · send는 remote 처리");
+  await choose(lab, "fd · connect · send가 끝나는 시점", "fd가 wire로 이동 · 이름 해석 뒤 연결 · send는 remote 처리");
   await choose(lab, "same-link 10.0.0.42", "/0 via 10.0.0.1 · gateway MAC");
   await choose(lab, "remote route · frame", "/24 direct · server MAC · IP dst 10.0.0.1");
   await choose(lab, "MTU · MSS · sequence", "MSS 1486 · payload 1500/1500 · seq 1000/2460/3920");
   await choose(lab, "gap · RTO · cumulative ACK", "ACK 2461 → 4001 · new seq 4001 · final ACK 3921");
   await lab.getByRole("button", { name: "두 경로·TCP 예측 확인" }).click();
-  await expect(lab.locator(".network-live-feedback")).toContainText("fd는 process-local 참조");
+  await expect(lab.locator(".network-live-feedback")).toContainText("fd는 이 프로세스 안에서만 쓰는 번호");
   await expect(lab.locator(".network-live-feedback")).toContainText("1500−IPv4 20−TCP 20=1460");
   await lab.getByRole("button", { name: "실습 초기화" }).click();
 
@@ -276,12 +276,12 @@ test("completes the causal packet journey, incidents, and concepts in the Korean
   await completeIncidents(page);
   await page.getByRole("button", { name: "fd 번호 4가 TCP header에 들어가 원격 프로세스의 같은 번호 fd를 선택", exact: true }).click();
   await page.getByRole("button", { name: "목적지와 일치하는 route 중 prefix가 가장 긴 /25, next hop 192.0.2.254", exact: true }).click();
-  await page.getByRole("button", { name: "frame은 gateway의 MAC, IP packet은 계속 remote server의 IP 198.51.100.20", exact: true }).click();
-  await page.getByRole("button", { name: "server TCP가 1099까지 연속된 byte를 받았고 다음으로 1100을 기대함", exact: true }).click();
-  await page.getByRole("button", { name: "fd 3은 LISTEN을 유지하고 fd 5가 연결을 담당하며, application delivery는 recv(fd 5)가 payload를 반환할 때 확인", exact: true }).click();
+  await page.getByRole("button", { name: "frame은 gateway의 MAC으로, IP packet은 계속 원격 server의 IP 198.51.100.20으로", exact: true }).click();
+  await page.getByRole("button", { name: "server TCP가 1099까지 끊김 없이 받았고 다음에 1100을 기다림", exact: true }).click();
+  await page.getByRole("button", { name: "fd 3은 LISTEN에 남고 fd 5가 연결을 맡으며, application에 전달됐는지는 recv(fd 5)가 payload를 돌려줄 때 확인", exact: true }).click();
   await page.getByRole("button", { name: "네트워크 경로 판단 확인하기" }).click();
-  await expect(page.getByText("fd, route, link hop, TCP와 application 경계를 다시 추적하세요", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "fd 4는 이 프로세스의 커널 socket 참조이고, send는 user buffer의 byte를 그 socket의 send buffer로 복사", exact: true }).click();
+  await expect(page.getByText("fd, route, link hop, TCP, application을 다시 차례로 따라가 보세요", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "fd 4는 이 프로세스가 kernel의 socket을 가리키는 번호이고, send는 user buffer의 바이트를 그 socket의 send buffer로 복사", exact: true }).click();
   await page.getByRole("button", { name: "네트워크 경로 판단 확인하기" }).click();
   await expect(page.getByText("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.")).toBeVisible();
   await expect(page.locator(".network-completion-checklist .is-complete")).toHaveCount(3);
@@ -336,7 +336,7 @@ test("keeps the English draft keyboard-usable at 390px without untranslated or h
   await expect(
     page
       .locator(".network-journey-lab")
-      .getByRole("group", { name: "Fd, connect, and send boundaries", exact: true })
+      .getByRole("group", { name: "When fd, connect, and send are done", exact: true })
       .getByRole("button", { name: "Fd is local · connect waits for handshake · send enqueues locally", exact: true }),
   ).toHaveAttribute("aria-pressed", "false");
 

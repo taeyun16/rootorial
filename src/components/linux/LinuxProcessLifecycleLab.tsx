@@ -72,7 +72,7 @@ export function LinuxProcessLifecycleLab({
   useEffect(() => {
     setFeedback(locale === "ko"
       ? "현재 상태는 유지됩니다. 다음 조작을 선택해 수명주기 증거를 이어 가세요."
-      : "The current state is preserved. Choose the next action and continue collecting lifecycle evidence.");
+      : "The current state is kept. Choose the next action and keep following the lifecycle.");
     setFeedbackTone("idle");
   }, [locale]);
 
@@ -101,8 +101,8 @@ export function LinuxProcessLifecycleLab({
       setEngineError("");
     } catch {
       setEngineError(t(
-        "프로세스 모델이 예상하지 못한 상태를 만났습니다. 실습을 초기화하면 네트워크 없이 다시 시작할 수 있습니다.",
-        "The process model reached an unexpected state. Reset the lab to restart without any network runtime.",
+        "프로세스 모델이 예상하지 못한 상태를 만났습니다. 실습을 초기화해 다시 시작하세요.",
+        "The process model reached an unexpected state. Reset the lab to start again.",
       ));
       onCompletionChange?.(false);
     }
@@ -137,8 +137,8 @@ export function LinuxProcessLifecycleLab({
             `Correct. fork created child PID ${transition.pid}; exec kept that PID while replacing its image with cpu_worker.`,
           )
         : t(
-            `실제 결과는 새 자식 PID ${transition.pid} 하나입니다. fork가 만들고, 그 자식의 exec는 새 PID를 만들지 않습니다. 완료 증거를 다시 모으려면 초기화하세요.`,
-            `The result is one new child, PID ${transition.pid}. fork creates it; the child's exec does not create another PID. Reset to rebuild completion evidence.`,
+            `실제 결과는 새 자식 PID ${transition.pid} 하나입니다. fork가 만들고, 그 자식의 exec는 새 PID를 만들지 않습니다. 완료 항목을 다시 채우려면 초기화하세요.`,
+            `The result is one new child, PID ${transition.pid}. fork creates it; the child's exec does not create another PID. Reset to start the checklist again.`,
           ));
     });
   }
@@ -251,7 +251,7 @@ export function LinuxProcessLifecycleLab({
       </span>
       {engineError ? <div className="process-engine-error" role="alert">{engineError}</div> : null}
 
-      <div className="process-preset-bar" role="group" aria-label={t("stdout 연결 프리셋", "stdout connection presets")}>
+      <div className="process-preset-bar" role="group" aria-label={t("stdout 연결 고르기", "Where stdout goes")}>
         <span>{t("다음 자식", "NEXT CHILD")}</span>
         <button type="button" aria-pressed={stdout === "terminal"} onClick={() => choosePreset("terminal")}>terminal worker</button>
         <button type="button" aria-pressed={stdout === "file"} onClick={() => choosePreset("file")}>redirected → out.log</button>
@@ -303,7 +303,7 @@ export function LinuxProcessLifecycleLab({
 
       <div className={`process-live-feedback is-${feedbackTone}`} role="status" aria-live="polite" aria-atomic="true">
         <strong>{complete ? t("필수 실습 완료", "Required lab complete") : t("최근 관찰", "Latest observation")}</strong>
-        <span>{complete ? t("두 자식의 PID·stdio·상태·종료 정보를 모두 근거로 확인했습니다.", "You verified both children's PID, stdio, state, and termination evidence.") : feedback}</span>
+        <span>{complete ? t("두 자식의 PID·stdio·상태·종료 정보를 모두 근거로 확인했습니다.", "You checked both children's PID, stdio, state, and how they ended.") : feedback}</span>
       </div>
 
       <div className="process-evidence-checklist" aria-label={t("필수 실습 증거", "Required lab evidence")}>

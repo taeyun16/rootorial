@@ -27,7 +27,7 @@ const scenarioCopy: Record<NetworkDebuggerScenarioId, {
   "missing-activation": {
     title: { ko: "사례 2 · activation 삭제", en: "Incident 2 · Deleted activation" },
     clue: {
-      ko: "OR·NAND hidden affine와 XOR output은 그대로지만 중간 함수가 사라져 두 affine이 하나의 직선으로 축약됐습니다.",
+      ko: "OR·NAND를 만드는 hidden affine과 XOR 출력은 그대로지만, 사이의 activation이 사라져 두 affine이 직선 하나로 합쳐졌습니다.",
       en: "The OR/NAND hidden affine maps and XOR output remain, but without a middle function two affine maps collapse into one line.",
     },
     options: ["identity", "relu", "sigmoid"],
@@ -35,7 +35,7 @@ const scenarioCopy: Record<NetworkDebuggerScenarioId, {
   "output-combination": {
     title: { ko: "사례 3 · 출력 결합 손상", en: "Incident 3 · Corrupted output combination" },
     clue: {
-      ko: "hidden OR와 NAND 값은 올바릅니다. 네 행의 실제 class와 BCE를 회복하는 출력 결합을 고르세요.",
+      ko: "hidden의 OR와 NAND 값은 맞습니다. 네 행의 class와 BCE를 되찾는 출력 쪽 조합을 고르세요.",
       en: "Hidden OR and NAND values are correct. Choose an output combination that restores actual classes and BCE for all four rows.",
     },
     options: ["or", "same-sign", "inverted", "xor"],

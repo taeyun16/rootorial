@@ -247,14 +247,14 @@ export function LinuxPermissionsConceptCheck({
         kicker: "TRACE THE PERMISSION DECISION",
         title: t(
           "주체·클래스·경로·객체 경계를 순서대로 확인하세요",
-          "Evaluate the subject, class, path, and object boundaries in order",
+          "Check the process, the permission class, the path, and the target, in that order",
         ),
         description: t(
-          "다섯 문제와 두 필수 활동을 모두 마치면 챕터 완료 조건이 열립니다.",
-          "Finish all five questions and both required activities to unlock the chapter gate.",
+          "다섯 문제와 필수 활동 두 개를 모두 마치면 챕터를 완료할 수 있습니다.",
+          "Finish all five questions and both required activities to complete the chapter.",
         ),
-        correct: t("권한 경계를 정확히 읽었습니다", "Permission boundary read correctly"),
-        incorrect: t("첫 번째 거부 경계를 다시 찾으세요", "Find the first denial boundary again"),
+        correct: t("권한을 정확히 읽었습니다", "You read the permissions correctly"),
+        incorrect: t("처음 거부되는 곳을 다시 찾으세요", "Find where access is first denied"),
         checkAnswers: t("권한 판단 확인하기", "Check the permission decisions"),
         completed: t(
           "이해 확인 완료 — 두 필수 활동의 완료 상태를 확인하세요.",
@@ -262,7 +262,7 @@ export function LinuxPermissionsConceptCheck({
         ),
         retry: t(
           "아직 섞인 경계가 있습니다. 프로세스 자격 증명부터 한 클래스 선택, 경로 x, 대상 또는 부모 권한 순서로 다시 추적하세요.",
-          "Some boundaries are still mixed up. Trace again from process credentials to one selected class, path x, and then target or parent permissions.",
+          "Some steps are still mixed up. Trace again from the process credentials to the one class that applies, then x on the path, then the target or parent permissions.",
         ),
         idle: t(
           "다섯 답을 고른 뒤 권한 판단 순서를 확인하세요.",

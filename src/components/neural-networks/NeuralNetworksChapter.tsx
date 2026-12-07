@@ -131,11 +131,11 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
             <div className="lesson-objectives">
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
               <ul>
-                <li>{t("z=Xw+b의 logit(확률 전 점수, 예: z=0 → p=0.5), sigmoid probability와 threshold class를 구분할 수 있다.", "Distinguish logits from z=Xw+b, sigmoid probabilities, and thresholded classes.")}</li>
+                <li>{t("z=Xw+b로 구한 logit(확률이 되기 전의 점수, 예: z=0 → p=0.5), sigmoid가 낸 확률, threshold로 정한 class를 구분할 수 있다.", "Distinguish logits from z=Xw+b, sigmoid probabilities, and thresholded classes.")}</li>
                 <li>{t("BCE가 정답 class에 배정한 확률을 읽고 확신한 오답을 더 크게 벌점 주는 이유를 설명할 수 있다.", "Explain why BCE reads probability assigned to the true class and penalizes confident wrong predictions most.")}</li>
                 <li>{t("단일 affine+sigmoid와 activation 없는 연속 affine이 XOR을 표현하지 못함을 예측할 수 있다.", "Predict why one affine+sigmoid—or stacked affine maps without activation—cannot represent XOR.")}</li>
                 <li>{t("X[4,2]→hidden[4,2]→logit[4,1]의 값과 shape를 추적하고 두 hidden feature로 XOR을 조립할 수 있다.", "Trace values and shapes through X[4,2]→hidden[4,2]→logit[4,1] and assemble XOR from two hidden features.")}</li>
-                <li>{t("BCE→output logit→hidden activation→W¹의 chain rule을 추적하고 parameter-shaped gradient로 loss를 줄이는 update를 검증할 수 있다.", "Trace the chain rule from BCE through the output logit and hidden activation to W¹, then verify a loss-reducing update with parameter-shaped gradients.")}</li>
+                <li>{t("BCE에서 출력 logit과 hidden activation을 거쳐 W¹까지 chain rule을 따라가고, 파라미터와 같은 shape의 gradient로 한 update가 loss를 줄이는지 확인할 수 있다.", "Trace the chain rule from BCE through the output logit and hidden activation to W¹, then verify a loss-reducing update with parameter-shaped gradients.")}</li>
               </ul>
             </div>
           </header>
@@ -146,13 +146,13 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
             <div className="margin-label">01 — LOGIT</div>
             <h2>{t("지난 장의 선형 예측이 뉴런의 logit이 됩니다", "The previous chapter's linear prediction becomes a neuron's logit")}</h2>
             <p>
-              {isKo ? <><PythonCode>z = x @ w + b</PythonCode>는 아직 확률이 아닌 제한 없는 점수입니다. sigmoid는 큰 양수를 1 가까이, 큰 음수를 0 가까이 보내고 z=0을 p=0.5로 보냅니다. threshold는 그 다음에 probability를 class로 읽습니다.</> : <><PythonCode>z = x @ w + b</PythonCode> is an unbounded score, not yet a probability. Sigmoid sends large positive values near 1, large negative values near 0, and z=0 to p=0.5. Only then does a threshold turn the probability into a class.</>}
+              {isKo ? <><PythonCode>z = x @ w + b</PythonCode>는 아직 확률이 아닌 제한 없는 점수입니다. sigmoid는 큰 양수를 1 가까이, 큰 음수를 0 가까이 보내고 z=0을 p=0.5로 보냅니다. threshold는 그 다음에 확률을 class로 바꿉니다.</> : <><PythonCode>z = x @ w + b</PythonCode> is an unbounded score, not yet a probability. Sigmoid sends large positive values near 1, large negative values near 0, and z=0 to p=0.5. Only then does a threshold turn the probability into a class.</>}
             </p>
             <div className="concept-callout neural-prerequisite">
               <span className="callout-mark">↩</span>
               <div>
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
-                <p>{t("벡터의 행별 내적과 bias broadcasting, 이전 장의 loss, gradient, update만 사용합니다. 먼저 forward 표현력을 조립한 뒤 마지막 필수 lab에서 그 update를 hidden layer까지 확장합니다.", "Use row-wise dot products, bias broadcasting, and the previous chapter's loss-gradient-update loop. First build a network that can express XOR in the forward direction; then, in the last required lab, carry the update back through a hidden layer.")}</p>
+                <p>{t("벡터의 행별 내적과 bias broadcasting, 이전 장의 loss, gradient, update만 사용합니다. 먼저 forward 방향으로 XOR을 표현하는 네트워크를 만들고, 마지막 필수 실습에서 그 update를 hidden layer까지 넓힙니다.", "Use row-wise dot products, bias broadcasting, and the previous chapter's loss-gradient-update loop. First build a network that can express XOR in the forward direction; then, in the last required lab, carry the update back through a hidden layer.")}</p>
                 <PreviousChapterLink />
               </div>
             </div>
@@ -240,14 +240,14 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
             <div className="margin-label">06 — BACKPROP BRIDGE</div>
             <h2>{t("forward에 저장한 값을 역순으로 연결하면 hidden gradient가 됩니다", "Reading cached forward values in reverse produces hidden gradients")}</h2>
             <p>{t(
-              "forward는 Z¹, H, z², p를 저장합니다. BCE에서 시작한 output signal δ²=p−y는 W²ᵀ를 거쳐 hidden으로 돌아오고, sigmoid의 local derivative H⊙(1−H)을 만나 δ¹이 됩니다. 네 행의 parameter 기여를 평균하면 각 gradient는 자신이 바꿀 weight와 같은 shape를 갖습니다.",
+              "forward는 Z¹, H, z², p를 저장합니다. BCE에서 시작한 출력 신호 δ²=p−y는 W²ᵀ를 거쳐 hidden으로 돌아오고, sigmoid의 국소 미분 H⊙(1−H)를 만나 δ¹이 됩니다. 네 행의 기여를 평균하면 각 gradient는 자기가 바꿀 weight와 같은 shape가 됩니다.",
               "Forward caches Z¹, H, z², and p. The output signal δ²=p−y travels through W²ᵀ back to hidden, then meets sigmoid's local derivative H⊙(1−H) to become δ¹. Averaging parameter contributions over four rows gives every gradient the same shape as the weight it updates.",
             )}</p>
             <div className="neural-backprop-rule-grid">
               <article>
                 <span>OUTPUT SIGNAL</span>
                 <MathFormula latex={String.raw`\delta^2=p-y`} display />
-                <p>{t("BCE와 output sigmoid의 결합", "BCE combined with output sigmoid")}</p>
+                <p>{t("BCE와 출력 sigmoid의 결합", "BCE combined with output sigmoid")}</p>
               </article>
               <article>
                 <span>HIDDEN SIGNAL</span>
@@ -263,8 +263,8 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
             <div className="concept-callout">
               <span className="callout-mark">↪</span>
               <div>
-                <strong>{t("계산 그래프의 edge마다 local derivative를 하나씩 곱합니다", "Multiply one local derivative at each computation-graph edge")}</strong>
-                <p>{t("output weight나 sigmoid derivative를 건너뛰면 W¹이 loss에 미치는 영향을 계산한 것이 아닙니다. 다음 장에서는 같은 reverse path를 mini-batch마다 만들고 Adam이 그 gradient를 소비합니다.", "If you leave out either the output weight or the sigmoid derivative, the result no longer measures how W¹ affects the loss. The next chapter builds the same reverse path per mini-batch, then lets Adam consume those gradients.")}</p>
+                <strong>{t("계산 그래프의 간선마다 국소 미분을 하나씩 곱합니다", "Multiply by one local derivative at each edge of the computation graph")}</strong>
+                <p>{t("출력 weight나 sigmoid의 미분을 하나라도 건너뛰면, 그 값은 W¹이 loss에 미치는 영향이 아닙니다. 다음 장에서는 같은 역방향 경로를 mini-batch마다 만들고, Adam이 그 gradient로 파라미터를 바꿉니다.", "If you leave out either the output weight or the sigmoid derivative, the result no longer measures how W¹ affects the loss. The next chapter builds the same reverse path per mini-batch, then lets Adam consume those gradients.")}</p>
               </div>
             </div>
             <NeuralNetworkBackpropLab onCompletionChange={setBackpropLabComplete} />
@@ -273,7 +273,7 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
           <OptionalLearningSection title={t("선택 심화: NumPy로 재현하기", "Optional depth: reproduce with NumPy")}>
           <section className="article-section neural-python-bridge" id="numpy-bridge">
             <div className="margin-label">07 — NUMPY BRIDGE · OPTIONAL</div>
-            <h2>{t("시뮬레이터의 XOR을 실제 NumPy forward pass로 옮깁니다", "Move the simulator's XOR into a real NumPy forward pass")}</h2>
+            <h2>{t("시뮬레이터의 XOR을 실제 NumPy 코드로 계산합니다", "Move the simulator's XOR into a real NumPy forward pass")}</h2>
             <p>{t("첫 셀은 많은 직선을 직접 탐색해 단일 affine 경계가 3/4에서 멈추는 것을 확인합니다. 두 번째 셀은 activation이 빠져 2/4로 무너진 2층 네트워크를 한 줄 수정해 4/4와 낮은 BCE로 복구합니다.", "The first cell searches many lines and confirms that one affine boundary stops at 3/4. In the second, repair one missing activation in a two-layer network so it recovers 4/4 with low BCE.")}</p>
             <div className="concept-callout">
               <span className="callout-mark">Py</span>
@@ -288,7 +288,7 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
               description={<p>{t("대표 직선의 네 확률을 읽은 뒤 작은 정수 weight·bias 공간을 전수 탐색합니다. 출력의 single_affine_correct와 grid_search_best가 왜 모두 3/4인지 설명해 보세요.", "Read the representative line's four probabilities, then exhaustively search a small integer weight-and-bias space. Explain why both single_affine_correct and grid_search_best remain 3/4.")}</p>}
               hint={<p>{t("대표 weight나 탐색 범위를 바꿔 보세요. 4/4를 찾았다고 생각하면 predictions와 네 점의 위치를 함께 확인한 뒤 셀을 초기화하세요.", "Change the representative weights or the search range. If you think you found 4/4, inspect the predictions alongside all four points, then reset the cell.")}</p>}
               editorMinHeight={430}
-              ariaLabel={t("단일 affine XOR 한계 NumPy 코드", "NumPy code for the single-affine XOR limit")}
+              ariaLabel={t("affine 하나로는 XOR을 풀 수 없음을 보이는 NumPy 코드", "NumPy code for the single-affine XOR limit")}
             />
             <div
               className="concept-definition-grid neural-affine-collapse-trace"
@@ -316,12 +316,12 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
               </article>
             </div>
             <NotebookCell
-              title={t("빠진 hidden activation 수리", "Repair the missing hidden activation")}
+              title={t("빠진 hidden activation 넣기", "Restore the missing hidden activation")}
               initialCode={neuralNetworksHiddenRepairCode}
               description={<p>{t("처음 실행하면 hidden activation이 빠져 assertion이 실패합니다. REPAIR 아래 한 줄만 수정해 X[4,2]→hidden[4,2]→logits[4]를 유지하면서 XOR 4/4와 mean_bce<0.1을 통과시키세요.", "The first run fails its assertion because the hidden activation is missing. Change only the line below REPAIR, preserve X[4,2]→hidden[4,2]→logits[4], and reach XOR 4/4 with mean_bce<0.1.")}</p>}
               hint={<p>{t("두 affine 사이에 비선형성이 없으면 하나의 affine으로 합쳐집니다. hidden_logits를 어느 함수에 통과시켜야 OR와 NAND detector가 0–1 feature가 될까요?", "Without a nonlinearity, two affine maps collapse into one. Which function should transform hidden_logits so the OR and NAND detectors become 0–1 features?")}</p>}
               editorMinHeight={560}
-              ariaLabel={t("hidden activation 수리 NumPy 코드", "NumPy code for repairing the hidden activation")}
+              ariaLabel={t("hidden activation을 넣는 NumPy 코드", "NumPy code for restoring the hidden activation")}
             />
           </section>
           </OptionalLearningSection>
@@ -329,8 +329,8 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
           <OptionalLearningSection title={t("선택 심화: 원인 찾기", "Optional depth: diagnose a failure")}>
           <section className="article-section" id="debug">
             <div className="margin-label">08 — OPTIONAL REMEDIATION · DEBUG</div>
-            <h2>{t("깨진 층은 이름이 아니라 실제 forward 결과로 수리합니다", "Repair broken layers by actual forward results, not names")}</h2>
-            <p>{t("shape가 맞는지, activation 뒤 네 행이 달라지는지, output이 truth table을 회복하는지, BCE 입력이 유효한 확률인지 차례로 검사하세요. 각 patch는 같은 수학 모델을 다시 실행해 의미론적으로 확인됩니다.", "Check shape compatibility, whether activation differentiates the four rows, whether the output restores the truth table, and whether BCE receives valid probabilities. Every patch is graded semantically by rerunning the same math model.")}</p>
+            <h2>{t("망가진 층은 이름이 아니라 실제 forward 결과를 보고 고칩니다", "Fix broken layers by their forward results, not by their names")}</h2>
+            <p>{t("shape가 맞는지, activation을 지난 네 행이 서로 달라지는지, 출력이 truth table을 되찾는지, BCE에 들어가는 값이 올바른 확률인지 차례로 보세요. 고친 것마다 같은 수학 모델을 다시 실행해 실제로 맞는지 확인합니다.", "Check that the shapes fit, that the activation makes the four rows differ, that the output matches the truth table again, and that BCE receives valid probabilities. Each fix is checked by rerunning the same math model.")}</p>
             <NeuralNetworkDebuggerLab onCompletionChange={setDebuggerComplete} />
           </section>
           </OptionalLearningSection>
@@ -339,12 +339,12 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
           <section className="article-section" id="practice">
             <div className="margin-label">09 — OPTIONAL PRACTICE · REPRODUCE / DIAGNOSE / TRANSFER</div>
             <h2>{t(
-              "필수 lab과 다른 입력으로 forward와 backward를 다시 만드세요",
-              "Rebuild forward and backward behavior on inputs outside the required labs",
+              "필수 실습과 다른 입력으로 forward와 backward를 다시 계산하세요",
+              "Redo the forward and backward passes on inputs the required labs did not use",
             )}</h2>
             <p>{t(
-              "두 scalar neuron의 BCE signal, hidden gradient의 finite-difference 검증, XOR output을 XNOR로 바꾸는 전이를 각각 독립적으로 증명합니다.",
-              "Independently prove a BCE signal on two scalar neurons, verify a hidden gradient with finite differences, and transfer an XOR output to XNOR.",
+              "스칼라 뉴런 두 개에서 BCE 신호를 재현하고, hidden gradient를 중앙차분으로 검증하고, XOR 출력을 XNOR로 바꿉니다. 세 과제는 서로 독립입니다.",
+              "Reproduce the BCE signal on two scalar neurons, check a hidden gradient with finite differences, and turn the XOR output into XNOR. The three tasks are independent.",
             )}</p>
             <NeuralNetworksPracticeDeck />
           </section>
@@ -352,12 +352,12 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
 
           <section className="article-section" id="transfer">
             <div className="margin-label">10 — TRANSFER</div>
-            <h2>{t("다음 장에서는 행을 mini-batch로, output을 class logits로 넓힙니다", "Next, rows become mini-batches and outputs expand to class logits")}</h2>
-            <p>{t("전이 과제: X[8,2]와 hidden width 3으로 3-class classifier를 조립해 보세요. W¹[2,3] 뒤 H[8,3], W²[3,3] 뒤 logits[8,3]이 됩니다. forward 뼈대와 δ²→δ¹→parameter gradient의 reverse path는 유지되고, 다음 장에서 full batch를 mini-batch로 나누고 sigmoid/BCE를 Softmax·Cross Entropy와 Adam으로 확장합니다.", "Transfer task: assemble a three-class classifier from X[8,2] with hidden width 3. W¹[2,3] yields H[8,3], and W²[3,3] yields logits[8,3]. The forward structure and the reverse path δ² → δ¹ → parameter gradients stay the same; the next chapter splits full data into mini-batches and extends sigmoid/BCE to Softmax, cross entropy, and Adam.")}</p>
+            <h2>{t("다음 장에서는 행을 mini-batch로 묶고, 출력을 class마다의 logit으로 넓힙니다", "Next, rows become mini-batches and the output becomes one logit per class")}</h2>
+            <p>{t("전이 과제: X[8,2]와 hidden 폭 3으로 class가 3개인 분류기를 만들어 보세요. W¹[2,3]을 지나면 H[8,3], W²[3,3]을 지나면 logits[8,3]이 됩니다. forward의 뼈대와 δ²→δ¹→parameter gradient로 이어지는 역방향 경로는 그대로입니다. 다음 장에서는 전체 데이터를 mini-batch로 나누고, sigmoid/BCE를 Softmax·Cross Entropy와 Adam으로 넓힙니다.", "Transfer task: build a three-class classifier from X[8,2] with hidden width 3. W¹[2,3] yields H[8,3], and W²[3,3] yields logits[8,3]. The forward structure and the reverse path δ² → δ¹ → parameter gradients stay the same; the next chapter splits the data into mini-batches and extends sigmoid/BCE to softmax, cross entropy, and Adam.")}</p>
             <div className="neural-transfer-map">
-              <article><span>{t("이번 장", "THIS CHAPTER")}</span><strong>X[4,2] → H[4,2] → p[4,1]</strong><p>{t("full XOR · binary probability", "full XOR · binary probability")}</p></article>
+              <article><span>{t("이번 장", "THIS CHAPTER")}</span><strong>X[4,2] → H[4,2] → p[4,1]</strong><p>{t("XOR 네 행 · 이진 확률", "full XOR · binary probability")}</p></article>
               <span aria-hidden="true">→</span>
-              <article><span>{t("전이 과제", "TRANSFER TASK")}</span><strong>X[8,2] → H[8,3] → logits[8,3]</strong><p>{t("3-class shape", "three-class shape")}</p></article>
+              <article><span>{t("전이 과제", "TRANSFER TASK")}</span><strong>X[8,2] → H[8,3] → logits[8,3]</strong><p>{t("class 3개의 shape", "three-class shape")}</p></article>
               <span aria-hidden="true">→</span>
               <article><span>{t("다음 장", "NEXT CHAPTER")}</span><strong>mini-batch · Adam · Dropout</strong><p>{t("학습 구조와 일반화", "training structure and generalization")}</p></article>
             </div>
@@ -365,7 +365,7 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
               <span className="callout-mark">≠</span>
               <div>
                 <strong>{t("표현력은 일반화 성능과 같지 않습니다", "Expressiveness is not generalization")}</strong>
-                <p>{t("넓은 hidden layer는 복잡한 규칙을 표현할 수 있지만 unseen data에서도 잘 작동한다는 보장은 아닙니다. mini-batch, Dropout과 train/test 관점은 다음 장에서 분리해 다룹니다.", "A wide hidden layer can represent complex rules, but that does not guarantee good behavior on unseen data. The next chapter treats mini-batches, dropout, and train/test reasoning separately.")}</p>
+                <p>{t("넓은 hidden layer는 복잡한 규칙을 표현할 수 있지만 처음 보는 데이터에서도 잘 작동한다는 보장은 아닙니다. mini-batch, Dropout과 train/test 관점은 다음 장에서 분리해 다룹니다.", "A wide hidden layer can represent complex rules, but that does not guarantee good behavior on unseen data. The next chapter treats mini-batches, dropout, and train/test reasoning separately.")}</p>
               </div>
             </div>
             <FoundationTransferCheck chapterSlug="neural-networks" />
@@ -379,11 +379,11 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
           <section className="chapter-finish">
             <p className="eyebrow">CHECKPOINT</p>
             <h2>{t("이제 hidden feature의 forward 값과 backward gradient를 같은 그래프에서 설명할 수 있습니다", "You can now explain hidden-feature values and gradients on the same graph")}</h2>
-            <p>{t("직선 실패를 관찰하고 두 hidden feature로 XOR을 조립한 뒤, 네 행의 BCE를 W¹까지 역전파하고 다섯 개념을 연결하면 핵심 목표에 도달합니다. Network 수술은 선택 보강입니다.", "You reach the core goal after observing a line's failure, assembling two hidden features for XOR, backpropagating the four-row BCE through W¹, and connecting all five concepts. Network surgery is optional remediation.")}</p>
+            <p>{t("직선 실패를 관찰하고 두 hidden feature로 XOR을 조립한 뒤, 네 행의 BCE를 W¹까지 역전파하고 다섯 개념을 연결하면 핵심 목표에 도달합니다. 네트워크 수술은 선택 보강입니다.", "You reach the core goal after observing a line's failure, assembling two hidden features for XOR, backpropagating the four-row BCE through W¹, and connecting all five concepts. Network surgery is optional remediation.")}</p>
             <div className="neural-completion-checklist" role="status" aria-live="polite">
-              <span className={xorLabComplete ? "is-complete" : undefined}>{xorLabComplete ? "✓" : "○"} {t("필수 XOR forward lab", "Required XOR forward lab")}</span>
-              <span className={backpropLabComplete ? "is-complete" : undefined}>{backpropLabComplete ? "✓" : "○"} {t("필수 hidden backprop lab", "Required hidden backprop lab")}</span>
-              <span className={`is-optional${debuggerComplete ? " is-complete" : ""}`}>{debuggerComplete ? "✓" : t("선택", "optional")} {t("network 수술 4개", "Four network surgeries")}</span>
+              <span className={xorLabComplete ? "is-complete" : undefined}>{xorLabComplete ? "✓" : "○"} {t("필수 XOR forward 실습", "Required XOR forward lab")}</span>
+              <span className={backpropLabComplete ? "is-complete" : undefined}>{backpropLabComplete ? "✓" : "○"} {t("필수 hidden backprop 실습", "Required hidden backprop lab")}</span>
+              <span className={`is-optional${debuggerComplete ? " is-complete" : ""}`}>{debuggerComplete ? "✓" : t("선택", "Optional")} {t("네트워크 수술 4개", "Four network surgeries")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
             <CompleteChapter
@@ -391,7 +391,7 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
               slug="neural-networks"
               canComplete={canComplete}
               lockedMessage={t(
-                "필수 XOR lab, hidden backprop lab과 이해 확인 다섯 문제를 마치면 완료할 수 있습니다. Network 수술은 선택 보강입니다.",
+                "필수 XOR 실습, hidden backprop 실습과 이해 확인 다섯 문제를 마치면 완료할 수 있습니다. 네트워크 수술은 선택 보강입니다.",
                 "Finish the required XOR lab, hidden backprop lab, and all five concept questions. Network surgery is optional remediation.",
               )}
             />

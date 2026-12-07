@@ -21,7 +21,7 @@ const incidentCopy: Record<TransformerBlockDebuggerScenarioId, {
       en: "Incident 01 · Identical tokens cannot be ordered",
     },
     clue: {
-      ko: "이 예시의 absolute sinusoidal P는 embedding과 같은 [T,d_model] shape로 첫 norm 전에 한 번 더해져야 합니다.",
+      ko: "이 예시의 절대 위치 신호 P(sinusoidal)는 embedding과 같은 [T,d_model] shape로, 첫 norm 전에 한 번 더해야 합니다.",
       en: "In this example, absolute sinusoidal P must be added once to the same-shaped embeddings before the first normalization.",
     },
   },
@@ -75,7 +75,7 @@ function resultFeedback(result: TransformerBlockRepairResult, locale: "ko" | "en
     }
     if (result.scenarioId === "layernorm-contract") {
       return isKo
-        ? `row mean 최대 절댓값 ${formatNumber(metrics.maxRowMean)}, variance 규칙 오차 ${formatNumber(metrics.maxVarianceContractError)}, epsilon ${formatNumber(metrics.epsilon)}, tiny-variance probe 비유한값 ${metrics.nonFiniteStabilityValues}개입니다.`
+        ? `행 평균의 최대 절댓값 ${formatNumber(metrics.maxRowMean)}, 분산 규칙 오차 ${formatNumber(metrics.maxVarianceContractError)}, epsilon ${formatNumber(metrics.epsilon)}, 분산이 아주 작은 행에서 나온 무한대·NaN ${metrics.nonFiniteStabilityValues}개입니다.`
         : `Maximum absolute row mean is ${formatNumber(metrics.maxRowMean)}, variance-rule error is ${formatNumber(metrics.maxVarianceContractError)}, epsilon is ${formatNumber(metrics.epsilon)}, and the tiny-variance probe has ${metrics.nonFiniteStabilityValues} non-finite values.`;
     }
     if (result.scenarioId === "attention-residual") {
@@ -90,7 +90,7 @@ function resultFeedback(result: TransformerBlockRepairResult, locale: "ko" | "en
 
   if (result.reason === "position-missing") {
     return isKo
-      ? `position 입력 오차 ${formatNumber(metrics.positionInputError)}, 실행 출력 오차 ${formatNumber(metrics.positionOutputError)}입니다. causal mask는 absolute position vector를 만들지 않으므로 E와 P를 먼저 더하세요.`
+      ? `위치 입력 오차 ${formatNumber(metrics.positionInputError)}, 출력 오차 ${formatNumber(metrics.positionOutputError)}입니다. causal mask는 절대 위치 vector를 만들지 않으므로 E와 P를 먼저 더하세요.`
       : `Position-input error is ${formatNumber(metrics.positionInputError)} and executed-output error is ${formatNumber(metrics.positionOutputError)}. A causal mask does not create an absolute position vector, so add E and P first.`;
   }
   if (result.reason === "position-added-too-late") {
@@ -105,7 +105,7 @@ function resultFeedback(result: TransformerBlockRepairResult, locale: "ko" | "en
   }
   if (result.reason === "epsilon-removed") {
     return isKo
-      ? `epsilon ${formatNumber(metrics.epsilon)}에서 constant/tiny-variance probe의 최소 분모가 ${formatNumber(metrics.minimumStabilityDenominator)}, 비유한 출력이 ${metrics.nonFiniteStabilityValues}개입니다. epsilon을 분모 안에 복구하세요.`
+      ? `epsilon ${formatNumber(metrics.epsilon)}일 때 값이 모두 같거나 분산이 아주 작은 행에서 분모의 최솟값이 ${formatNumber(metrics.minimumStabilityDenominator)}, 무한대·NaN 출력이 ${metrics.nonFiniteStabilityValues}개입니다. epsilon을 분모 안에 다시 넣으세요.`
       : `With epsilon ${formatNumber(metrics.epsilon)}, the constant/tiny-variance probe has minimum denominator ${formatNumber(metrics.minimumStabilityDenominator)} and ${metrics.nonFiniteStabilityValues} non-finite outputs. Restore epsilon inside the denominator.`;
   }
   if (result.reason === "input-skip-dropped") {
@@ -222,12 +222,12 @@ export function TransformerBlockDebuggerLab({
     <InteractiveLab
       className="transformer-block-debugger-lab"
       kicker={t("별도 활동 · PRE-NORM BLOCK REPAIR CONSOLE", "SEPARATE ACTIVITY · PRE-NORM BLOCK REPAIR CONSOLE")}
-      title={t("실행 결과로 네 Transformer block 규칙을 수리하세요", "Repair four Transformer block rules from executed results")}
+      title={t("실행 결과를 보며 Transformer block 규칙 네 가지를 고치세요", "Fix four Transformer block rules by running them")}
       description={t(
         "각 수리는 같은 4-token 예시에 후보 조립을 실제 적용합니다. position, LayerNorm, residual, row-wise FFN 조건이 의미론적으로 맞아야 통과합니다.",
         "Each repair executes a candidate assembly on the same four-token example. Position, LayerNorm, residual, and row-wise FFN conditions must be semantically correct to pass.",
       )}
-      actions={<button type="button" className="button button-ghost" aria-label={t("Transformer block debugger 전체 초기화", "Reset the entire Transformer block debugger")} onClick={resetAll}>{t("예시·debugger 초기화", "Reset example and debugger")}</button>}
+      actions={<button type="button" className="button button-ghost" aria-label={t("Transformer block 디버거 전체 초기화", "Reset the entire Transformer block debugger")} onClick={resetAll}>{t("예시·디버거 초기화", "Reset example and debugger")}</button>}
     >
       <div
         className="transformer-block-debug-progress"
@@ -239,14 +239,14 @@ export function TransformerBlockDebuggerLab({
       >
         <div><span>{t("복구한 규칙", "RULES RESTORED")}</span><strong>{solved} / {transformerBlockDebuggerScenarioIds.length}</strong></div>
         <span>{complete
-          ? t("position, normalization, 두 residual·FFN 규칙이 모두 결정적 검사를 통과했습니다.", "Position, normalization, both residuals, and FFN rules passed deterministic checks.")
-          : t("오답은 계산된 오차와 다음 수리 방향을 설명합니다.", "Wrong repairs explain the computed error and next repair direction.")}</span>
+          ? t("위치, 정규화, 두 residual, FFN 규칙이 모두 검사를 통과했습니다.", "The position, normalization, residual, and FFN rules all passed their checks.")
+          : t("틀린 답을 고르면 계산한 오차와 다음에 고칠 방향을 알려 줍니다.", "A wrong fix shows the computed error and what to try next.")}</span>
       </div>
 
       {runtimeFailure ? <div className="transformer-block-runtime-fallback" role="alert">
-        <strong>{t("로컬 Transformer block debugger runtime 실패", "Local Transformer block debugger runtime failure")}</strong>
+        <strong>{t("브라우저에서 Transformer block 디버거를 실행하지 못했습니다", "The Transformer block debugger failed to run in the browser")}</strong>
         <p>{t("해당 후보를 결정적으로 계산하지 못했습니다. 다른 사례의 결과를 보존한 채 이 사례의 실행 버튼으로 돌아갑니다.", "This candidate could not be computed deterministically. Results from other incidents are preserved while you return to this incident's run button.")}</p>
-        <button ref={recoveryButtonRef} type="button" className="button button-secondary" onClick={recoverRuntime}>{t("기본 예시로 안전하게 복귀", "Return safely to the default example")}</button>
+        <button ref={recoveryButtonRef} type="button" className="button button-secondary" onClick={recoverRuntime}>{t("기본 예시로 돌아가기", "Return to the default example")}</button>
       </div> : null}
 
       <div className="transformer-block-debug-grid">

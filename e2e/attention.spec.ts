@@ -71,7 +71,7 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
   await expect(page).toHaveTitle("[미리보기] 07. Attention · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    "단일 query와 분리된 Key·Value로 점수를 계산하고, key축 Softmax와 value 가중합 문맥을 실행하며 잘못된 Attention 규칙을 디버깅합니다.",
+    "query 하나와 따로 둔 Key·Value로 점수를 계산하고, key 축 Softmax와 value를 비율대로 섞은 문맥을 실행하며 잘못된 Attention 규칙을 디버깅합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
   await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
@@ -79,10 +79,10 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
   await expect(page.locator(".lesson-article").getByRole("heading", { name: "Attention" })).toBeVisible();
   await expect(page.getByText("필수 LAB · PREDICT → ROUTE → INSPECT", { exact: true })).toBeVisible();
   await expect(page.getByText("별도 활동 · ATTENTION ROUTING DEBUGGER", { exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "한 역할만 바꾸고 score, weight, context의 이동을 추적합니다" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "세 query의 routing과 value read를 실제 NumPy로 연결합니다" })).toBeVisible();
-  await expect(page.getByText("세 query의 Attention routing trace", { exact: true })).toBeVisible();
-  await expect(page.getByText("weights·V context 한 줄 수리", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "역할 하나만 바꾸고 score, weight, context가 어떻게 움직이는지 봅니다" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "세 query의 weight 계산과 value 읽기를 실제 NumPy로 이어 봅니다" })).toBeVisible();
+  await expect(page.getByText("세 query의 Attention 계산 추적", { exact: true })).toBeVisible();
+  await expect(page.getByText("weights·V로 context를 만드는 한 줄 고치기", { exact: true })).toBeVisible();
   await expect(page.locator(".attention-python-bridge .notebook-cell")).toHaveCount(2);
 
   const completionButton = page.getByRole("button", { name: "미리보기에서는 완료할 수 없습니다" });
@@ -91,29 +91,29 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
 
   const lab = page.locator(".attention-routing-lab");
   await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1, { timeout: 30_000 });
-  const prediction = choiceGroup(lab, "top source row 예측");
-  const run = lab.getByRole("button", { name: "Attention routing 실행" });
+  const prediction = choiceGroup(lab, "가장 많이 읽을 source 행 예측");
+  const run = lab.getByRole("button", { name: "Attention 실행" });
   const query0 = lab.getByLabel("query 성분 q0");
   const query1 = lab.getByLabel("query 성분 q1");
 
   const weightsBeforeRun = lab.getByRole("button", { name: /key축 Softmax/ });
   await weightsBeforeRun.click();
   await expect(weightsBeforeRun).toHaveAttribute("aria-pressed", "false");
-  await expect(lab.locator(".attention-live-feedback")).toContainText("실행 결과입니다");
+  await expect(lab.locator(".attention-live-feedback")).toContainText("실행해야 보입니다");
 
   await query0.fill("1.79e308");
   await query1.fill("1.79e308");
-  await choose(lab, "top source row 예측", "subject");
+  await choose(lab, "가장 많이 읽을 source 행 예측", "subject");
   await run.click();
-  await expect(lab.locator(".attention-runtime-fallback")).toContainText("로컬 Attention runtime 실패");
-  const recover = lab.getByRole("button", { name: "고정 preset으로 안전하게 복구" });
+  await expect(lab.locator(".attention-runtime-fallback")).toContainText("브라우저에서 Attention을 실행하지 못했습니다");
+  const recover = lab.getByRole("button", { name: "고정 예시로 되돌리기" });
   await recover.click();
   await expect(prediction.getByRole("button").first()).toBeFocused();
   await expect(query0).toHaveValue("1.4");
   await expect(query1).toHaveValue("0.1");
   await expect(lab.locator(".attention-runtime-fallback")).toHaveCount(0);
 
-  await choose(lab, "top source row 예측", "place");
+  await choose(lab, "가장 많이 읽을 source 행 예측", "place");
   await run.click();
   await expect(run).toBeFocused();
   await expect(lab.locator(".attention-live-feedback")).toContainText("실제 top은 주체 단서");
@@ -121,7 +121,7 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
   await expect(lab.locator(".attention-evidence")).toHaveAttribute("data-mastered", "false");
 
   await lab.getByRole("button", { name: "현재 설정 다시 예측" }).click();
-  await choose(lab, "top source row 예측", "subject");
+  await choose(lab, "가장 많이 읽을 source 행 예측", "subject");
   await run.click();
   await expect(lab.locator(".attention-live-feedback")).toContainText("예측이 맞았습니다");
   await expect(lab.locator(".attention-evidence .is-complete")).toHaveCount(0);
@@ -130,7 +130,7 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
   const placePreset = lab.locator('[data-attention-preset="find-place"]');
   await placePreset.click();
   await expect(placePreset).toHaveAttribute("aria-pressed", "true");
-  await choose(lab, "top source row 예측", "place");
+  await choose(lab, "가장 많이 읽을 source 행 예측", "place");
   await run.click();
   await expect(lab.locator(".attention-live-feedback")).toContainText("예측이 맞았습니다");
   await expect(lab.locator(".attention-evidence .is-complete")).toHaveCount(0);
@@ -144,7 +144,7 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
   await expect(placeContribution).toHaveAttribute("aria-pressed", "true");
   await expect(lab.locator(".attention-evidence .is-complete")).toHaveCount(1);
 
-  await choose(lab, "value-only counterfactual 예측", "scores-and-weights-stay-context-changes");
+  await choose(lab, "value만 바꿨을 때의 결과 예측", "scores-and-weights-stay-context-changes");
   const runCounterfactual = lab.getByRole("button", { name: "value-only 반사실 실행" });
   await runCounterfactual.click();
   await expect(runCounterfactual).toBeFocused();
@@ -154,7 +154,7 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
 
   const actionPreset = lab.locator('[data-attention-preset="find-action"]');
   await actionPreset.click();
-  await choose(lab, "top source row 예측", "action");
+  await choose(lab, "가장 많이 읽을 source 행 예측", "action");
   await run.click();
   await expect(lab.locator(".attention-live-feedback")).toContainText("예측이 맞았습니다");
   await expect(lab.locator(".attention-evidence")).toHaveAttribute("data-mastered", "true");
@@ -166,7 +166,7 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
   await choose(softmaxIncident, "1번 Attention 사례 수리", "normalize-values-by-feature");
   await softmaxIncident.getByRole("button", { name: "1번 Attention 사례 수리 적용 및 규칙 실행" }).click();
   await expect(softmaxIncident).toHaveClass(/is-incorrect/);
-  await expect(softmaxIncident.locator(".attention-debug-feedback")).toContainText("value feature를 정규화");
+  await expect(softmaxIncident.locator(".attention-debug-feedback")).toContainText("value의 feature를 정규화");
 
   const repairs = [
     "normalize-over-keys-per-query",
@@ -221,7 +221,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   await expect(page.getByRole("heading", { name: "Change one role at a time and trace scores, weights, and context" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Connect three-query routing to value reads in real NumPy" })).toBeVisible();
   await expect(page.getByText("Trace Attention routing for three queries", { exact: true })).toBeVisible();
-  await expect(page.getByText("Repair weights-times-V context in one line", { exact: true })).toBeVisible();
+  await expect(page.getByText("Fix the weights-times-V context in one line", { exact: true })).toBeVisible();
   await expect(page.locator(".attention-python-bridge .notebook-cell")).toHaveCount(2);
 
   const untranslated = await page.locator(".lesson-article").evaluate((root) => {
@@ -260,7 +260,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
 
   const prediction = choiceGroup(lab, "Top source row prediction");
   await choose(lab, "Top source row prediction", "action");
-  const run = lab.getByRole("button", { name: "Run Attention routing" });
+  const run = lab.getByRole("button", { name: "Run Attention" });
   await run.focus();
   await run.press("Enter");
   await expect(run).toBeFocused();
@@ -297,7 +297,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   await lab.getByRole("button", { name: "Run value-only counterfactual" }).click();
   await expect(lab.locator(".attention-live-feedback")).toContainText("choose an unrevealed preset or reset the entire lab");
 
-  const resetLab = lab.getByRole("button", { name: "Reset Attention lab", exact: true });
+  const resetLab = lab.getByRole("button", { name: "Reset the Attention lab", exact: true });
   await expect(resetLab).toHaveCount(1);
   await resetLab.focus();
   await resetLab.press("Enter");
@@ -346,7 +346,7 @@ test("retries and completes the independent Attention practice on fresh examples
 
   const practice = page.locator(".attention-practice-deck");
   await expect(practice.getByRole("heading", {
-    name: "Can you preserve Attention routing outside the guided lab?",
+    name: "Can you route Attention correctly without the guided lab?",
   })).toBeVisible();
 
   await choose(
@@ -382,7 +382,7 @@ test("retries and completes the independent Attention practice on fresh examples
   await expect(practice.getByText("1 / 3", { exact: true })).toBeVisible();
 
   const pairingChallenge = practice.getByRole("button", {
-    name: "02 · Multi-boundary K ↔ V rows",
+    name: "02 · Several steps K ↔ V rows",
   });
   await pairingChallenge.focus();
   await pairingChallenge.press("Enter");

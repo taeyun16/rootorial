@@ -144,7 +144,7 @@ export function VethRoutingConceptCheck({
       copy={{
         kicker: "VETH → TRANSIT → ROUTE → RETURN",
         title: t("두 방향의 topology 규칙을 확인하세요", "Judge the two-way topology"),
-        description: t("다섯 문제와 두 필수 활동을 모두 마쳐야 챕터 완료 조건이 열립니다.", "Finish all five questions and both required activities to unlock chapter completion."),
+        description: t("다섯 문제와 필수 활동 두 개를 모두 마치면 챕터를 완료할 수 있습니다.", "Finish all five questions and both required activities to complete the chapter."),
         correct: t("L2와 L3 경계를 정확히 구분했습니다", "The Layer 2 and Layer 3 boundaries are separated correctly"),
         incorrect: t("veth peer, bridge, gateway, return path를 다시 추적하세요", "Retrace the veth peers, bridge, gateway, and return path"),
         checkAnswers: t("토폴로지 판단 확인", "Check topology decisions"),

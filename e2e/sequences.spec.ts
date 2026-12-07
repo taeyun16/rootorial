@@ -60,7 +60,7 @@ test("completes memory evidence, four repairs, and concepts in the Korean draft 
   await expect(page).toHaveTitle("[미리보기] 06. 순서가 있는 데이터 · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    "결정적 RNN unroll에서 hidden state와 공유 recurrence를 조작하고, 시간축 gradient와 LSTM cell update를 계산해 causal prefix를 디버깅합니다.",
+    "RNN을 시간축으로 펼쳐 hidden state와 같은 cell의 recurrence를 직접 다루고, 시간축 gradient와 LSTM cell update를 계산하며, 앞부분이 미래를 보지 않는지 디버깅합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
   await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
@@ -70,20 +70,20 @@ test("completes memory evidence, four repairs, and concepts in the Korean draft 
   await expect(page.getByText("별도 활동 · SEQUENCE RULE DEBUGGER", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "시간축 recurrence와 gradient 경로를 실제 NumPy로 다시 펼칩니다" })).toBeVisible();
   await expect(page.getByText("batch에서 순서 민감성 증명", { exact: true })).toBeVisible();
-  await expect(page.getByText("긴 recurrent 경로의 gradient 수리", { exact: true })).toBeVisible();
+  await expect(page.getByText("긴 recurrent 경로의 gradient 고치기", { exact: true })).toBeVisible();
   await expect(page.locator(".sequences-python-bridge .notebook-cell")).toHaveCount(2);
 
   const lab = page.locator(".sequences-memory-lab");
   await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1, { timeout: 30_000 });
 
-  const prediction = choiceGroup(lab, "final state 예측");
+  const prediction = choiceGroup(lab, "마지막 state 예측");
   const run = lab.getByRole("button", { name: "sequence recurrence 실행" });
   const gain = lab.getByLabel("RNN recurrent gain");
 
   await gain.fill("0");
-  await choose(lab, "final state 예측", "faded");
+  await choose(lab, "마지막 state 예측", "faded");
   await run.click();
-  await expect(lab.locator(".sequences-runtime-fallback")).toContainText("로컬 sequence runtime 실패");
+  await expect(lab.locator(".sequences-runtime-fallback")).toContainText("브라우저에서 sequence 계산을 실행하지 못했습니다");
   const safeReset = lab.getByRole("button", { name: "안전하게 초기화" });
   await safeReset.click();
   await expect(prediction.getByRole("button").first()).toBeFocused();
@@ -91,21 +91,21 @@ test("completes memory evidence, four repairs, and concepts in the Korean draft 
   await expect(lab.locator(".sequences-runtime-fallback")).toHaveCount(0);
 
   await gain.fill("0.35");
-  await choose(lab, "final state 예측", "retained");
+  await choose(lab, "마지막 state 예측", "retained");
   await run.click();
   await expect(run).toBeFocused();
   await expect(lab.locator(".sequences-live-feedback")).toContainText("예측 수정 필요");
   await expect(lab.locator(".sequences-evidence .is-complete")).toHaveCount(0);
 
   await lab.getByRole("button", { name: "현재 실행 다시 예측" }).click();
-  await choose(lab, "final state 예측", "faded");
+  await choose(lab, "마지막 state 예측", "faded");
   await run.click();
   await expect(lab.locator(".sequences-live-feedback")).toContainText("연습 기록");
   await expect(lab.locator(".sequences-evidence .is-complete")).toHaveCount(0);
 
   await lab.getByRole("button", { name: "현재 실행 다시 예측" }).click();
   await gain.fill("0.5");
-  await choose(lab, "final state 예측", "faded");
+  await choose(lab, "마지막 state 예측", "faded");
   await run.click();
   await expect(lab.locator(".sequences-live-feedback")).toContainText("예측 확인");
   await expect(lab.locator(".sequences-evidence .is-complete")).toHaveCount(1);
@@ -120,41 +120,41 @@ test("completes memory evidence, four repairs, and concepts in the Korean draft 
   await expect(lab.locator(".sequences-live-feedback")).toContainText("두 timestep 비교");
   await expect(lab.locator(".sequences-evidence .is-complete")).toHaveCount(2);
 
-  const resetLab = lab.getByRole("button", { name: "lab 전체 초기화" });
+  const resetLab = lab.getByRole("button", { name: "실습 전체 초기화" });
   await resetLab.click();
   await expect(resetLab).toBeFocused();
   await expect(lab.locator(".sequences-evidence .is-complete")).toHaveCount(0);
   await gain.fill("0.4");
-  await choose(lab, "final state 예측", "faded");
+  await choose(lab, "마지막 state 예측", "faded");
   await run.click();
   await lab.locator(".sequences-timestep-picker button").first().click();
   await lab.locator(".sequences-timestep-picker button").last().click();
   await expect(lab.locator(".sequences-evidence .is-complete")).toHaveCount(2);
 
   await lab.getByRole("radio", { name: "LSTM" }).check();
-  await choose(lab, "final state 예측", "faded");
+  await choose(lab, "마지막 state 예측", "faded");
   await run.click();
   await expect(lab.locator(".sequences-live-feedback")).toContainText("예측 수정 필요");
   await expect(lab.locator(".sequences-evidence .is-complete")).toHaveCount(2);
   await lab.getByRole("button", { name: "현재 실행 다시 예측" }).click();
-  await choose(lab, "final state 예측", "retained");
+  await choose(lab, "마지막 state 예측", "retained");
   await run.click();
   await expect(lab.locator(".sequences-live-feedback")).toContainText("연습 기록");
   await expect(lab.locator(".sequences-evidence .is-complete")).toHaveCount(2);
   await lab.getByRole("button", { name: "짧은 간격" }).click();
-  await choose(lab, "final state 예측", "retained");
+  await choose(lab, "마지막 state 예측", "retained");
   await run.click();
   await expect(lab.locator(".sequences-live-feedback")).toContainText("예측 확인");
   await expect(lab.locator(".sequences-evidence .is-complete")).toHaveCount(3);
   await expect(lab.locator(".sequences-trace-workspace > header")).toContainText("∂c_final/∂x_signal");
   await lab.locator(".sequences-timestep-picker button").nth(1).click();
-  await expect(lab.locator(".sequences-step-panel")).toContainText("cell carry 민감도");
-  await expect(lab.locator(".sequences-step-panel")).toContainText("hidden reveal 민감도");
+  await expect(lab.locator(".sequences-step-panel")).toContainText("cell에 남은 신호의 민감도");
+  await expect(lab.locator(".sequences-step-panel")).toContainText("hidden에 드러난 신호의 민감도");
 
   const reversedPreset = lab.getByRole("button", { name: "순서 뒤집기" });
   await reversedPreset.click();
   await expect(reversedPreset).toHaveAttribute("aria-pressed", "true");
-  await choose(lab, "final state 예측", "reversed");
+  await choose(lab, "마지막 state 예측", "reversed");
   await run.click();
   await expect(lab.locator(".sequences-live-feedback")).toContainText("예측 확인");
   await expect(lab.locator(".sequences-evidence .is-complete")).toHaveCount(4);
@@ -215,9 +215,9 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[Preview] 06. Sequential Data · Rootorial");
   await expect(page.getByRole("heading", { name: "Sequential Data" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Re-unroll temporal recurrence and its gradient path in real NumPy" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Unroll the recurrence and its gradient path again in real NumPy" })).toBeVisible();
   await expect(page.getByText("Prove order sensitivity in a batch", { exact: true })).toBeVisible();
-  await expect(page.getByText("Repair the gradient through a long recurrent path", { exact: true })).toBeVisible();
+  await expect(page.getByText("Fix the gradient through a long recurrent path", { exact: true })).toBeVisible();
   await expect(page.locator(".sequences-python-bridge .notebook-cell")).toHaveCount(2);
 
   const untranslated = await page.locator(".lesson-article").evaluate((root) => {
@@ -329,7 +329,7 @@ test("retries and completes the independent Sequences practice on fresh examples
 
   const practice = page.locator(".sequences-practice-deck");
   await expect(practice.getByRole("heading", {
-    name: "Can you rebuild temporal state boundaries on fresh sequences?",
+    name: "Can you rebuild state over time on new sequences?",
   })).toBeVisible();
 
   await choose(practice, "Predict the state trace for both sequences", "final-state-only");
@@ -343,7 +343,7 @@ test("retries and completes the independent Sequences practice on fresh examples
   await expect(practice.getByText("1 / 3", { exact: true })).toBeVisible();
 
   const gradientChallenge = practice.getByRole("button", {
-    name: "02 · Multi-boundary ∂hT/∂x0",
+    name: "02 · Several steps ∂hT/∂x0",
   });
   await gradientChallenge.focus();
   await gradientChallenge.press("Enter");

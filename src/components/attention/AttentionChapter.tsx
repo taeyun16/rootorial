@@ -35,8 +35,8 @@ const tocItems = {
     { id: "bottleneck", label: "RNN 병목에서 직접 읽기로" },
     { id: "roles", label: "Query · Key · Value" },
     { id: "routing", label: "score · softmax · context" },
-    { id: "attention-lab", label: "필수 Attention lab" },
-    { id: "causal-ledger", label: "Q·K·V 변화 원장" },
+    { id: "attention-lab", label: "필수 Attention 실습" },
+    { id: "causal-ledger", label: "Q·K·V를 바꾸면 생기는 일" },
     { id: "numpy-bridge", label: "NumPy routing bridge" },
     { id: "debug", label: "선택 · routing 규칙 디버깅" },
     { id: "practice", label: "선택 · 독립 Attention 연습" },
@@ -130,11 +130,11 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
             <div className="lesson-objectives">
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
               <ul>
-                <li>{t("decoder query q[dₖ], source keys K[S,dₖ], values V[S,dᵥ]의 정보원과 shape를 구분할 수 있다.", "Distinguish the information sources and shapes of decoder query q[d_k], source keys K[S,d_k], and values V[S,d_v].")}</li>
-                <li>{t("qKᵀ를 계산해 source key별 score [S]를 만들고 query가 바뀔 때 정렬 순위가 바뀜을 예측할 수 있다.", "Compute qK transpose to produce one score per source key [S], then predict how changing the query changes the alignment ranking.")}</li>
-                <li>{t("각 query 안의 key 축으로 안정적 softmax를 적용해 weight가 유한·비음수이고 합이 1임을 검증할 수 있다.", "Apply stable softmax across keys within each query and verify that weights are finite, nonnegative, and sum to one.")}</li>
-                <li>{t("context=αV를 계산해 여러 value가 만드는 soft mixture와 argmax hard retrieval을 구분할 수 있다.", "Compute context=alpha V and distinguish a soft mixture of values from argmax hard retrieval.")}</li>
-                <li>{t("key/value row 결합을 보존하고 이 단일-query cross-attention을 다음 장의 Self-Attention과 구분할 수 있다.", "Preserve key-value row identity and distinguish this single-query cross-attention from the next chapter's Self-Attention.")}</li>
+                <li>{t("decoder query q[dₖ], source의 key K[S,dₖ]와 value V[S,dᵥ]가 각각 어디서 오고 어떤 shape인지 구분할 수 있다.", "Distinguish the information sources and shapes of decoder query q[d_k], source keys K[S,d_k], and values V[S,d_v].")}</li>
+                <li>{t("qKᵀ를 계산해 source key마다 score [S]를 만들고, query가 바뀌면 순위가 어떻게 바뀔지 예측할 수 있다.", "Compute qK transpose to produce one score per source key [S], then predict how changing the query changes the alignment ranking.")}</li>
+                <li>{t("query마다 key 축으로 stable softmax를 적용하고, weight가 유한하고 음수가 아니며 합이 1인지 확인할 수 있다.", "Apply stable softmax across keys within each query and verify that weights are finite, nonnegative, and sum to one.")}</li>
+                <li>{t("context=αV를 계산해, 여러 value를 섞는 것(soft mixture)과 가장 큰 하나만 꺼내는 것(argmax)을 구분할 수 있다.", "Compute context=alpha V and distinguish a soft mixture of values from argmax hard retrieval.")}</li>
+                <li>{t("key와 value의 행 짝을 지키고, query 하나로 하는 이 cross-attention을 다음 장의 Self-Attention과 구분할 수 있다.", "Preserve key-value row identity and distinguish this single-query cross-attention from the next chapter's Self-Attention.")}</li>
               </ul>
             </div>
           </header>
@@ -145,12 +145,12 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
             <div className="margin-label">01 — FROM RECURRENT BOTTLENECK TO DIRECT READ</div>
             <h2>{t("decoder가 매 순간 같은 압축 하나만 읽지 않게 합니다", "Let the decoder read more than the same single compression at every step")}</h2>
             <p>{t(
-              "직전 장의 RNN final state는 source prefix를 고정된 H개 숫자로 압축했습니다. 짧은 sequence에서는 충분할 수 있지만 긴 source의 첫 증거는 많은 recurrent edge를 지나며 섞이거나 약해질 수 있습니다. Attention은 encoder가 남긴 source row들을 보존하고, 현재 decoder state가 만든 query로 그중 필요한 row를 직접 읽는 경로를 추가합니다.",
+              "직전 장의 RNN은 source 전체를 마지막 state의 숫자 H개로 압축했습니다. sequence가 짧으면 충분할 수 있지만, 길면 앞쪽 정보가 여러 recurrent edge를 지나며 섞이거나 약해질 수 있습니다. Attention은 encoder가 남긴 source 행을 모두 남겨 두고, 지금의 decoder state가 만든 query로 그 가운데 필요한 행을 직접 읽는 길을 더합니다.",
               "The previous chapter's final RNN state compressed a source prefix into H fixed numbers. That may be enough for a short sequence, but in a long one, information from early tokens can blur or fade as it passes through many recurrent steps. Attention keeps the encoder's source rows and lets a query from the current decoder state read them directly.",
             )}</p>
-            <div className="attention-path-comparison" role="group" aria-label={t("RNN 병목과 Attention 경로 비교", "Comparison of the RNN bottleneck and Attention path")}>
+            <div className="attention-path-comparison" role="group" aria-label={t("RNN의 병목과 Attention의 경로 비교", "Comparison of the RNN bottleneck and Attention path")}>
               <article><span>RNN</span><strong>source rows → h<sub>final</sub> → decoder</strong><p>{t("모든 생성 시점이 같은 압축에서 시작", "every generation step starts from the same compression")}</p></article>
-              <article><span>ATTENTION</span><strong>q → source K/V → c(q)</strong><p>{t("현재 query마다 source routing을 다시 계산", "recompute source routing for the current query")}</p></article>
+              <article><span>ATTENTION</span><strong>q → source K/V → c(q)</strong><p>{t("query가 바뀔 때마다 어느 source를 얼마나 읽을지 다시 계산", "recompute source routing for each query")}</p></article>
             </div>
             <div className="concept-callout attention-prerequisite">
               <span className="callout-mark">↩</span>
@@ -196,7 +196,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
 
           <section className="article-section" id="routing">
             <div className="margin-label">03 — SCORE → KEY-AXIS SOFTMAX → CONTEXT</div>
-            <h2>{t("한 query의 비교 점수를 source routing 분포로 바꿉니다", "Turn one query's comparison scores into a source-routing distribution")}</h2>
+            <h2>{t("한 query의 비교 점수를 source별로 읽을 비율로 바꿉니다", "Turn one query's comparison scores into a distribution over sources")}</h2>
             <p>{t(
               "먼저 q와 K의 각 row를 내적합니다. 이 장은 역할과 축에 집중하므로 score를 크기 조정하지 않습니다. 결과 [S]에 source key 축 softmax를 적용하고, 그 weight로 같은 row의 V를 가중합합니다.",
               "First take the dot product of q with every row of K. This chapter leaves the scores unscaled so that it can concentrate on roles and axes. Apply softmax across the source-key axis of the resulting [S], then use those weights to mix values from matching rows.",
@@ -206,7 +206,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
               <MathFormula latex={String.raw`m=\max_j s_j,\qquad \alpha_j=\frac{e^{s_j-m}}{\sum_{\ell=1}^{S}e^{s_\ell-m}}`} display />
               <MathFormula latex={String.raw`c=\sum_{j=1}^{S}\alpha_jv_j=\alpha V\in\mathbb{R}^{d_v}`} display />
             </div>
-            <div className="attention-shape-ladder" role="group" aria-label={t("단일 query Attention shape 흐름", "Single-query Attention shape flow")}>
+            <div className="attention-shape-ladder" role="group" aria-label={t("query 하나짜리 Attention의 shape 흐름", "Shape flow for single-query Attention")}>
               <article><span>SCORE</span><strong>[dₖ] @ [dₖ,S] → [S]</strong><p>q @ Kᵀ</p></article>
               <span aria-hidden="true">→</span>
               <article><span>WEIGHTS</span><strong>[S] · Σα=1</strong><p>{t("key 축 softmax", "key-axis softmax")}</p></article>
@@ -232,7 +232,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
 
           <section className="article-section" id="causal-ledger">
             <div className="margin-label">05 — Q · K · V CAUSAL LEDGER</div>
-            <h2>{t("한 역할만 바꾸고 score, weight, context의 이동을 추적합니다", "Change one role at a time and trace scores, weights, and context")}</h2>
+            <h2>{t("역할 하나만 바꾸고 score, weight, context가 어떻게 움직이는지 봅니다", "Change one role at a time and trace scores, weights, and context")}</h2>
             <p>{t(
               "Attention을 디버깅할 때는 마지막 context만 비교하면 원인을 놓치기 쉽습니다. scores=QKᵀ, weights=softmax(scores), context=weights·V를 세 개의 연속된 장부로 두고, 어느 입력을 바꿨는지에 따라 처음 달라져야 하는 장부를 찾으세요.",
               "When you debug Attention, looking only at the final context can hide the cause. Treat scores = QK transpose, weights = softmax(scores), and context = weights times V as three stages, and work out which stage should change first for the input you edited.",
@@ -282,26 +282,26 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
 
           <section className="article-section attention-python-bridge" id="numpy-bridge">
             <div className="margin-label">06 — NUMPY BRIDGE · OPTIONAL</div>
-            <h2>{t("세 query의 routing과 value read를 실제 NumPy로 연결합니다", "Connect three-query routing to value reads in real NumPy")}</h2>
+            <h2>{t("세 query의 weight 계산과 value 읽기를 실제 NumPy로 이어 봅니다", "Connect three-query routing to value reads in real NumPy")}</h2>
             <p>{t(
-              "첫 셀은 subject, place, action query를 한 Q[3,2]에 쌓아 QKᵀ, query별 key축 stable softmax, weights·V를 순서대로 실행합니다. 둘째 셀은 weight로 key 주소를 다시 읽는 버그를 한 줄 수리하고, V-only 반사실의 shape와 인과관계를 assertion으로 확인합니다.",
+              "첫 셀은 subject, place, action query를 Q[3,2] 하나에 쌓고 QKᵀ, query마다 key 축으로 stable softmax, weights·V를 차례로 실행합니다. 둘째 셀에서는 weight로 value 대신 key를 읽는 버그를 한 줄 고치고, V만 바꿨을 때의 shape와 결과를 assertion으로 확인합니다.",
               "The first cell stacks subject, place, and action queries into Q[3,2], then executes QK transpose, stable key-axis softmax per query, and weights times V. The second repairs a one-line bug that reads key addresses with the weights, then asserts the shape and causality of a V-only counterfactual.",
             )}</p>
             <div className="concept-callout">
               <span className="callout-mark">Py</span>
               <div>
-                <strong>{t("선택 심화이며 필수 완료 경로와 분리됩니다", "Optional extension, separate from the required completion path")}</strong>
+                <strong>{t("선택 심화이며 챕터 완료와는 상관없습니다", "Optional; does not affect chapter completion")}</strong>
                 <p>{t(
-                  "각 셀은 Q·K·V와 stable softmax를 모두 다시 정의하므로 서로의 Python 상태에 의존하지 않습니다. 공유 Pyodide·NumPy runtime은 실행할 때만 지연 로드되며, 다운로드 실패는 필수 routing lab, debugger, 이해 확인이나 챕터 완료를 막지 않습니다.",
+                  "각 셀은 Q·K·V와 stable softmax를 모두 다시 정의하므로 서로의 Python 상태에 의존하지 않습니다. 공유 Pyodide·NumPy 런타임은 실행할 때만 불러오며, 다운로드에 실패해도 필수 실습, 디버거, 이해 확인, 챕터 완료는 막히지 않습니다.",
                   "Each cell rebuilds Q, K, V, and stable softmax, so neither depends on Python state left by the other. The shared Pyodide and NumPy runtime loads lazily only when run; a download failure does not block the required routing lab, debugger, concept check, or chapter completion.",
                 )}</p>
               </div>
             </div>
             <NotebookCell
-              title={t("세 query의 Attention routing trace", "Trace Attention routing for three queries")}
+              title={t("세 query의 Attention 계산 추적", "Trace Attention routing for three queries")}
               initialCode={attentionThreeQueryCode}
               description={<p>{t(
-                "scores, weights, contexts가 모두 [3,3]인지, 세 weight row의 합이 1인지, top slot이 subject, place, action 순서인지 확인하세요. 출력 context는 hard lookup이 아니라 세 value의 soft mixture입니다.",
+                "scores, weights, contexts가 모두 [3,3]인지, weight 세 행의 합이 각각 1인지, 가장 많이 읽는 slot이 subject, place, action 순서인지 확인하세요. 출력 context는 하나만 꺼낸 값이 아니라 세 value를 섞은 값입니다.",
                 "Verify that scores, weights, and contexts are all [3,3], every weight row sums to one, and top slots are subject, place, then action. Each output context is a soft mixture of three values, not a hard lookup.",
               )}</p>}
               hint={<p>{t(
@@ -309,13 +309,13 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
                 "Swap the first two Q rows or weaken the final query to [-0.2,-0.2], compare how top slots and mixtures change, then reset the cell.",
               )}</p>}
               editorMinHeight={790}
-              ariaLabel={t("세 query Attention routing NumPy 코드", "NumPy code for three-query Attention routing")}
+              ariaLabel={t("세 query의 Attention을 계산하는 NumPy 코드", "NumPy code for three-query Attention routing")}
             />
             <NotebookCell
-              title={t("weights·V context 한 줄 수리", "Repair weights-times-V context in one line")}
+              title={t("weights·V로 context를 만드는 한 줄 고치기", "Fix the weights-times-V context in one line")}
               initialCode={attentionValueReadRepairCode}
               description={<p>{t(
-                "처음 실행하면 read_context가 weights@K를 반환해 context.shape=(3,2)가 되고, V-only 변경도 context에 나타나지 않아 assertion이 실패합니다. REPAIR 아래 K를 올바른 함수 인자로 바꿔 [3,3] value read와 context 변화를 함께 복구하세요.",
+                "처음 실행하면 read_context가 weights@K를 반환해 context.shape=(3,2)가 되고, V만 바꾼 것도 context에 나타나지 않아 assertion이 실패합니다. REPAIR 아래의 K를 올바른 인자로 바꿔, [3,3] shape로 value를 읽고 V의 변화가 context에 나타나게 하세요.",
                 "The initial read_context returns weights@K, producing context.shape=(3,2) and hiding the V-only edit, so the assertion fails. Replace K below REPAIR with the correct function argument to restore both the [3,3] value read and the context change.",
               )}</p>}
               hint={<p>{t(
@@ -323,15 +323,15 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
                 "The function receives weights and values but currently ignores values. Separate the addresses used for score comparisons from the content sent into context.",
               )}</p>}
               editorMinHeight={820}
-              ariaLabel={t("Attention value read 수리 NumPy 코드", "NumPy code for repairing the Attention value read")}
+              ariaLabel={t("Attention의 value 읽기를 고치는 NumPy 코드", "NumPy code for fixing the Attention value read")}
             />
           </section>
 
           <section className="article-section" id="debug">
             <div className="margin-label">07 — OPTIONAL REMEDIATION · ROUTING DEBUGGER</div>
-            <h2>{t("Softmax 축·QK 방향·context 재료·query 독립성을 실행 결과로 수리합니다", "Repair the softmax axis, QK direction, context source, and query independence from executed results")}</h2>
+            <h2>{t("Softmax 축, QK 방향, context 재료, query 독립을 실행 결과로 바로잡습니다", "Fix the softmax axis, QK direction, context source, and query independence by running them")}</h2>
             <p>{t(
-              "그럴듯한 이름을 고르는 활동이 아닙니다. 고정된 Q·K·V로 각 후보 연산을 실제 실행하고, 네 사례에 걸쳐 score shape, query별 weight 행 합, top source row와 context 폭을 검사해 key축 Softmax·QKᵀ·αV·독립 query row 규칙을 확인합니다.",
+              "그럴듯한 이름을 고르는 활동이 아닙니다. 고정된 Q·K·V로 후보 연산을 하나씩 실제로 실행하고, 네 사례에서 score의 shape, query마다 weight 행의 합, 가장 많이 읽는 source 행, context의 폭을 봅니다. 이것으로 key 축 Softmax, QKᵀ, αV, query 행끼리의 독립이라는 규칙을 확인합니다.",
               "You are not choosing labels that sound right. Every operation you pick is run against fixed Q, K, and V. Across four incidents, the score shape, each query's weight sum, the top source row, and the context width decide whether you restored softmax over the key axis, QK transpose, alpha V, and the independence of query rows.",
             )}</p>
             <AttentionDebuggerLab onCompletionChange={setDebuggerComplete} />
@@ -344,15 +344,15 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
 
           <section className="article-section" id="transfer">
             <div className="margin-label">09 — TRANSFER TO SELF-ATTENTION</div>
-            <h2>{t("query 하나를 이해한 뒤에만 모든 token query를 쌓습니다", "Stack all-token queries only after understanding one query")}</h2>
+            <h2>{t("query 하나를 이해한 뒤에야 모든 token의 query를 쌓습니다", "Stack queries for every token only after understanding one")}</h2>
             <p>{t(
-              "이번 장은 decoder query 하나가 encoder source K/V를 읽는 cross-attention으로 경계를 고정했습니다. 다음 장에서는 같은 sequence의 모든 token이 query를 만들고, 그 sequence에서 learned Q/K/V projection을 구성합니다. 차원에 따른 score scaling, autoregressive decoder의 causal mask, 여러 head를 나누고 합치는 규칙도 다음 장에서 실행합니다. 이 장의 완료 경로에는 어느 것도 필요하지 않습니다.",
+              "이번 장은 decoder query 하나가 encoder의 K/V를 읽는 cross-attention까지만 다뤘습니다. 다음 장에서는 같은 sequence의 모든 token이 query를 만들고, 그 sequence에서 학습되는 Q/K/V projection을 만듭니다. 차원에 맞춘 score scaling, 앞에서부터 생성하는 decoder의 causal mask, 여러 head로 나누고 합치는 규칙도 다음 장에서 실행합니다. 이 장을 마치는 데는 어느 것도 필요하지 않습니다.",
               "This chapter stops at cross-attention: one decoder query reads K and V that come from the encoder. The next chapter lets every token in one sequence form a query and builds learned Q/K/V projections from that sequence. It will also execute dimension-dependent score scaling, causal masking for an autoregressive decoder, and the split-and-merge rule for multiple heads. None of that is needed to complete this chapter.",
             )}</p>
             <div className="attention-transfer-task">
               <strong>{t("전이 과제", "TRANSFER TASK")}</strong>
               <p>{t(
-                "같은 K[3,dₖ]와 V[3,dᵥ]에 color query와 object query 두 개를 쌓는다고 가정하세요. score 표와 context 표의 shape를 각각 예측하고, 두 query가 같은 key-axis softmax를 공유하는 것이 아니라 각자 합 1의 row를 가져야 하는 이유를 설명하세요. 아직 scaling, mask, projection, multi-head 수치는 계산하지 마세요.",
+                "같은 K[3,dₖ]와 V[3,dᵥ]에 color query와 object query를 쌓는다고 해 봅시다. score 표와 context 표의 shape를 각각 예측하고, 두 query가 softmax 하나를 나눠 쓰는 것이 아니라 각자 합이 1인 행을 가져야 하는 이유를 설명하세요. scaling, mask, projection, multi-head는 아직 계산하지 마세요.",
                 "Suppose you stack color and object queries against the same K[3,d_k] and V[3,d_v]. Predict the score-table and context-table shapes, then explain why each query needs its own sum-one row rather than sharing one key-axis softmax. Do not calculate scaling, masks, projections, or multiple heads yet.",
               )}</p>
               <div className="attention-transfer-shapes" aria-label={t("두 query의 예상 shape", "Expected shapes for two queries")}>
@@ -365,7 +365,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
             <div className="margin-label">10 — CONCEPT CHECK</div>
             <AttentionConceptCheck onMasteryChange={setConceptsMastered} />
             <div className="attention-completion-checklist" role="status" aria-live="polite">
-              <span className={labComplete ? "is-complete" : undefined}>{labComplete ? "✓" : "○"} {t("필수 Attention routing lab", "Required Attention routing lab")}</span>
+              <span className={labComplete ? "is-complete" : undefined}>{labComplete ? "✓" : "○"} {t("필수 Attention 실습", "Required Attention lab")}</span>
               <span className={`is-optional${debuggerComplete ? " is-complete" : ""}`}>{debuggerComplete ? "✓" : t("선택", "Optional")} {t("routing 규칙 복구", "Routing-rule repairs")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
@@ -374,7 +374,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
               slug="attention"
               canComplete={canComplete}
               lockedMessage={t(
-                "필수 Attention lab과 다섯 개념 확인을 완료하세요. Routing debugger는 선택 보강입니다.",
+                "필수 Attention 실습과 이해 확인 다섯 문제를 마치세요. Attention 디버거는 선택 보강입니다.",
                 "Complete the required Attention lab and all five concept checks. The routing debugger is optional remediation.",
               )}
             />

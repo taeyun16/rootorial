@@ -120,9 +120,9 @@ export function NetworkPolicyIncidentLab({
     }
     return ({
       "service-rule-on-input": t("INPUT은 목적지가 router 자신인 traffic만 봅니다. app으로 지나가는 packet에 대한 policy는 FORWARD에 두세요.", "INPUT sees traffic addressed to the router itself. Put the app transit policy on FORWARD."),
-      "deny-before-allow": t("policy accept는 rule order를 수리하지 않습니다. specific allow가 terminal drop보다 먼저 와야 합니다.", "Policy accept does not repair rule order. The specific allow must precede the terminal drop."),
+      "deny-before-allow": t("policy를 accept로 바꿔도 rule 순서는 고쳐지지 않습니다. 좁은 allow가 drop보다 먼저 와야 합니다.", "Setting the policy to accept does not fix rule order. The specific allow must come before the drop."),
       "missing-established-reply": t("ephemeral port 전체를 여는 것은 최소 허용이 아닙니다. conntrack의 ESTABLISHED state를 사용하세요.", "Opening every ephemeral port is not least allow. Use conntrack ESTABLISHED state."),
-      "default-accept-leak": t("한 port deny는 다른 protocol을 계속 놓칩니다. base chain 자체를 fail-closed로 만드세요.", "One port deny still misses other protocols. Make the base chain itself fail closed."),
+      "default-accept-leak": t("port 하나를 막아도 다른 protocol은 그대로 지나갑니다. base chain의 기본 처리를 drop으로 바꾸세요.", "Denying one port still lets other protocols through. Make the base chain drop by default."),
     } satisfies Record<NetworkPolicyIncidentId, string>)[result.incidentId];
   };
 
@@ -135,7 +135,7 @@ export function NetworkPolicyIncidentLab({
       <div className="network-policy-lab-header">
         <div>
           <p className="concept-check-kicker">REQUIRED ACTIVITY · FIREWALL INCIDENTS</p>
-          <h3 id="network-policy-incidents-title">{t("hook, order, state, default의 네 사례 수리", "Repair four hook, order, state, and default incidents")}</h3>
+          <h3 id="network-policy-incidents-title">{t("hook, rule 순서, state, 기본 처리의 네 사례 바로잡기", "Fix four incidents: hook, rule order, state, and default")}</h3>
           <p>{t("각 수리는 같은 packet probe 검사기로 다시 실행됩니다.", "Every repair is re-executed through the same packet-probe checker.")}</p>
         </div>
         <strong>{completed.length} / {incidentIds.length}</strong>

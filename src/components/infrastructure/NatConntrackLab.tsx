@@ -22,7 +22,7 @@ type LocalizedMessage = { ko: string; en: string };
 
 const initialFeedback: LocalizedMessage = {
   ko: "미완성 SNAT 설정에서 forwarding을 켜고, postrouting rule을 넣고, egress가 가진 주소를 고르세요.",
-  en: "Assemble forwarding, a postrouting rule, and an egress-owned address in the SNAT scaffold.",
+  en: "In the unfinished SNAT setup, turn on forwarding, add a postrouting rule, and pick an address the egress owns.",
 };
 
 function message(ko: string, en: string): LocalizedMessage {
@@ -80,8 +80,8 @@ export function NatConntrackLab({
   function applyScaffold(mode: NatMode) {
     setDraft(scaffold(mode));
     invalidate(mode === "snat"
-      ? message("고정 egress용 SNAT scaffold를 불러왔습니다.", "Loaded the fixed-egress SNAT scaffold.")
-      : message("동적 egress용 MASQUERADE scaffold를 불러왔습니다.", "Loaded the dynamic-egress masquerade scaffold."), mode);
+      ? message("주소가 고정된 egress용 SNAT 기본 설정을 불러왔습니다.", "Loaded the SNAT starting setup for a fixed-address egress.")
+      : message("주소가 바뀌는 egress용 MASQUERADE 기본 설정을 불러왔습니다.", "Loaded the MASQUERADE starting setup for an egress whose address changes."), mode);
   }
 
   function setField<K extends keyof NatFlowDraft>(field: K, value: NatFlowDraft[K]) {
@@ -93,19 +93,19 @@ export function NatConntrackLab({
   }
 
   const reasonLabel = (reason: NatFlowFailureReason) => ({
-    connected: message("왕복 translation 연결", "round-trip translation connected"),
+    connected: message("주소를 바꿔 나갔다가 되돌아와 연결됨", "connected both ways through NAT"),
     "client-link-down": message("client 또는 router link가 DOWN", "a client or router link is down"),
-    "private-route-missing": message("private client egress route가 없음", "the private-client egress route is missing"),
+    "private-route-missing": message("private client에서 밖으로 나가는 route가 없음", "the private client has no route out"),
     "forwarding-disabled": message("router IP forwarding이 꺼짐", "router IP forwarding is disabled"),
-    "nat-rule-missing": message("source translation rule이 없음", "the source-translation rule is missing"),
-    "wrong-nat-hook": message("source translation rule이 postrouting에 없음", "the source-translation rule is not in postrouting"),
-    "snat-address-unowned": message("SNAT target이 egress 소유 주소가 아님", "the SNAT target is not owned by the egress"),
-    "stale-snat-address": message("동적 egress에 hard-coded SNAT 주소를 사용", "a hard-coded SNAT address is used on dynamic egress"),
-    "egress-address-missing": message("egress에 번역할 주소가 없음", "the egress has no translation address"),
+    "nat-rule-missing": message("source 주소를 바꾸는 규칙이 없음", "the source-NAT rule is missing"),
+    "wrong-nat-hook": message("source 주소를 바꾸는 규칙이 postrouting에 없음", "the source-NAT rule is not in postrouting"),
+    "snat-address-unowned": message("SNAT 대상이 egress에 있는 주소가 아님", "the egress does not own the SNAT target"),
+    "stale-snat-address": message("주소가 바뀌는 egress에 고정된 SNAT 주소를 씀", "a fixed SNAT address is used on an egress whose address changes"),
+    "egress-address-missing": message("egress에 바꿔 쓸 source 주소가 없음", "the egress has no address to translate to"),
     "listener-missing": message("외부 listener가 닫힘", "the external listener is closed"),
-    "external-return-route-missing": message("translated source로 돌아오는 upstream route가 없음", "the upstream route back to the translated source is missing"),
-    "conntrack-disabled": message("reverse translation용 conntrack state가 없음", "conntrack state for reverse translation is missing"),
-    "asymmetric-return": message("reply가 original NAT router를 지나지 않음", "the reply bypasses the original NAT router"),
+    "external-return-route-missing": message("upstream에 바뀐 source 주소로 돌아오는 route가 없음", "the upstream has no route back to the translated source"),
+    "conntrack-disabled": message("주소를 되돌릴 conntrack state가 없음", "there is no conntrack state to reverse the translation"),
+    "asymmetric-return": message("reply가 처음 NAT한 router를 지나지 않음", "the reply skips the router that did the NAT"),
   } satisfies Record<NatFlowFailureReason, LocalizedMessage>)[reason];
 
   function runFlow() {
@@ -155,7 +155,7 @@ export function NatConntrackLab({
         <div>
           <p className="concept-check-kicker">REQUIRED LAB · TRANSLATE BOTH EGRESS MODES</p>
           <h3 id="nat-conntrack-lab-title">{t("고정 SNAT와 동적 MASQUERADE 왕복 조립", "Assemble fixed SNAT and dynamic masquerade round trips")}</h3>
-          <p>{t("route와 forwarding을 먼저 맞춘 뒤 source translation과 stateful reply를 실행합니다.", "Fix routes and forwarding first, then execute source translation and the stateful reply.")}</p>
+          <p>{t("route와 forwarding을 먼저 맞춘 뒤, source 주소를 바꿔 보내고 reply가 돌아오는지 실행합니다.", "Fix routes and forwarding first, then send with source NAT and check that the reply comes back.")}</p>
         </div>
         <strong>{Number(completed.snat) + Number(completed.masquerade)} / 2</strong>
       </div>
@@ -236,7 +236,7 @@ export function NatConntrackLab({
             />
             <InfrastructureChoiceRail<NatRuleHook>
               controlId="nat-hook"
-              label={t("source translation rule을 놓을 hook", "Hook for the source-translation rule")}
+              label={t("source NAT 규칙을 놓을 hook", "Hook for the source-NAT rule")}
               value={draft.natHook}
               compact
               options={[

@@ -52,7 +52,7 @@ async function runBatch(
   lab: ReturnType<TestPage["locator"]>,
   prediction: string,
 ) {
-  await choose(lab, "다음 update의 batch와 전체 CE 방향", prediction);
+  await choose(lab, "다음 update 뒤 batch CE와 전체 CE가 움직일 방향", prediction);
   const run = lab.getByRole("button", { name: "다음 mini-batch forward → Adam" });
   await run.click();
   await expect(lab.locator(".training-prediction-fieldset .button-primary")).toBeFocused();
@@ -70,7 +70,7 @@ test("completes mini-batch training, four repairs, and concepts in the Korean ad
   await expect(page).toHaveTitle("[미리보기] 04. 딥러닝 학습 구조 · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    "3-class logits의 Softmax·Cross Entropy를 mini-batch와 Adam update로 연결하고, validation·Dropout 경계를 실행하며 디버깅합니다.",
+    "class 3개의 logits에 Softmax와 Cross Entropy를 적용해 mini-batch와 Adam update로 학습하고, validation과 Dropout이 어디서 달라지는지 실행하며 디버깅합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
   await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
@@ -78,9 +78,9 @@ test("completes mini-batch training, four repairs, and concepts in the Korean ad
   await expect(page.locator(".lesson-article").getByRole("heading", { name: "딥러닝 학습 구조" })).toBeVisible();
   await expect(page.getByText("필수 LAB · MINI-BATCH → ADAM", { exact: true })).toBeVisible();
   await expect(page.getByText("별도 활동 · TRAINING LOOP DEBUGGER", { exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "배치 실습의 두 경계를 실제 NumPy로 다시 실행합니다" })).toBeVisible();
-  await expect(page.getByText("Softmax class 축 한 줄 수리", { exact: true })).toBeVisible();
-  await expect(page.getByText("한 epoch Adam 상태 trace", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "batch 실습에서 틀리기 쉬운 두 곳을 실제 NumPy로 다시 돌려 봅니다" })).toBeVisible();
+  await expect(page.getByText("Softmax의 class 축 한 줄 고치기", { exact: true })).toBeVisible();
+  await expect(page.getByText("한 epoch 동안의 Adam 상태 추적", { exact: true })).toBeVisible();
   await expect(page.locator(".training-python-bridge .notebook-cell")).toHaveCount(2);
   await expect(page.locator(".training-python-bridge .notebook-cell-support-code")).toHaveCount(1);
   await expect(page.getByRole("button", { name: "핵심 코드 보기" })).toHaveCount(1);
@@ -89,7 +89,7 @@ test("completes mini-batch training, four repairs, and concepts in the Korean ad
   await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1, {
     timeout: 30_000,
   });
-  await choose(lab, "다음 update의 batch와 전체 CE 방향", "both-down");
+  await choose(lab, "다음 update 뒤 batch CE와 전체 CE가 움직일 방향", "both-down");
   await lab.getByRole("button", { name: "다음 mini-batch forward → Adam" }).click();
   await expect(lab.locator(".training-live-summary")).toContainText("예측 수정 필요");
   await expect(lab.locator(".training-live-summary")).toContainText("현재 batch CE ↓ · 전체 CE ↑");
@@ -165,8 +165,8 @@ test("keeps the English draft keyboard-usable at 390px with no heavy runtime or 
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[Preview] 04. Deep Learning Training · Rootorial");
   await expect(page.getByRole("heading", { name: "Deep Learning Training" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Re-execute two batch-lab boundaries in real NumPy" })).toBeVisible();
-  await expect(page.getByText("Repair the Softmax class axis in one line", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Rerun two easy-to-miss parts of the batch lab in real NumPy" })).toBeVisible();
+  await expect(page.getByText("Fix the Softmax class axis in one line", { exact: true })).toBeVisible();
   await expect(page.getByText("Trace Adam state across one epoch", { exact: true })).toBeVisible();
   await expect(page.locator(".training-python-bridge .notebook-cell")).toHaveCount(2);
   await expect(page.locator(".training-python-bridge .notebook-cell-support-code")).toHaveCount(1);
@@ -291,7 +291,7 @@ test("retries and completes the independent Training practice on fresh batches",
   await expect(practice.getByText("✓ ∂CE/∂logits", { exact: true })).toBeVisible();
 
   const reductionChallenge = practice.getByRole("button", {
-    name: "02 · Multi-boundary Mean reduction",
+    name: "02 · Several steps Mean reduction",
     exact: true,
   });
   await reductionChallenge.press("Enter");

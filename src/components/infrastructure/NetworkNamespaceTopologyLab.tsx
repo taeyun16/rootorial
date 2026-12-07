@@ -233,7 +233,7 @@ export function NetworkNamespaceTopologyLab({
         <strong>{complete ? t("설계 통과", "DESIGN PASSED") : t("설계 중", "DESIGNING")}</strong>
       </div>
 
-      <div className="namespace-lab-toolbar" role="group" aria-label={t("namespace 설계 preset과 초기화", "Namespace design presets and reset")}>
+      <div className="namespace-lab-toolbar" role="group" aria-label={t("namespace 설계 예시와 초기화", "Namespace design examples and reset")}>
         <button type="button" className="button button-ghost" onClick={() => applyPreset("collapsed")}>{t("host에 겹친 상태", "Collapsed on host")}</button>
         <button type="button" className="button button-ghost" onClick={() => applyPreset("isolated-but-down")}>{t("격리됨 · lo down", "Isolated · lo down")}</button>
         <button type="button" className="button button-ghost" onClick={reset}>{t("전체 초기화", "Reset all")}</button>
