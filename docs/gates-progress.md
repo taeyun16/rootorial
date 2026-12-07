@@ -56,6 +56,22 @@
 - 실행기(2): `tools/` 나 `.github/` 를 바꾸면 게이트가 통과해도 초록이 아님.
 - 번들(1): 압축되지 않는 글 약 400 KiB 를 `src/server.ts` 에 심음 → gzip +10% 를 넘어 FAIL.
 
+### CI 의 첫 실행 (PR #58, 커밋 `4a7d02a`)
+
+| job | 결과 | 걸린 시간 |
+|---|---|---|
+| Typecheck and Build | success | 1분 23초 |
+| Unit Tests | success | 51초 |
+| Curriculum Quality and Interaction Checks | success | 25초 |
+| Anonymous learning and local rehearsal | success | 13분 59초 |
+| E2E Tests (Citations) | success 로 표시되지만 돌지 않았다 | 6초. `Skipping E2E tests: CLERK_PUBLISHABLE_KEY and CLERK_SECRET_KEY secrets are not set` |
+| Gates (migrations, structure, lint, bundle) | failure(뜻한 대로: 보호 경로가 바뀌었다) | 59초 |
+| Workers Builds: rootorial | success | Cloudflare 가 PR 브랜치도 빌드한다 |
+
+`Gates` job 의 출력(Node v22.13.0): 3·4·7 NOT_TRIGGERED, 5 PASS(`오류 0, 경고 809 (허용 809)`), 6 PASS(gzip 2306.09 → 2306.04 KiB,
+압축 전 10140.69 → 10141.2 KiB), 판정 "게이트는 통과, 보호 경로가 바뀌어 사람이 본다". 같은 job 의 `tools/test_gates.mjs`:
+`test result: ok. 28 passed; 0 failed`. 가장 긴 job 이 14분이라 `Gates` 가 CI 전체 시간을 늘리지 않는다.
+
 ### 확인하지 못한 것
 
 - baton 자체로는 돌려 보지 않았다. `baton.toml` 이 `baton plan` 으로 읽히는지 모른다.

@@ -26,7 +26,7 @@ D1(drizzle 마이그레이션은 `drizzle/`), Queues, Durable Objects, Clerk. �
    `npm run check:curriculum-interactions`. Python 자산(`public/python-runtime`, Git 밖)이 없으면 빌드를 못 하므로 BLOCKED 다:
    `npm run python:prepare -- --download` 를 한 번 한다.
    게이트 도구·정책·마이그레이션을 바꾸면 `node tools/test_gates.mjs` 도 돈다: 알려진 나쁜 변경을 하나씩 심어
-   게이트가 기대한 까닭으로 거부하는지 본다(지금 28가지).
+   게이트가 기대한 까닭으로 거부하는지 본다(지금 나쁜 변경 22가지와, 심지 않으면 통과한다는 확인 6가지).
    브라우저 시험(Playwright)은 로컬 게이트에 없다. CI 가 돌린다(익명 학습·Python 실행은 늘, Clerk 가 필요한 것은 시크릿이 있을 때만).
 3. **마이그레이션**: `node tools/migrations_gate.mjs --base-rev <기준>`. 기준에 있던 `drizzle/*.sql` 은 바이트까지 그대로,
    새 파일은 번호가 이어지고(0000 부터), drizzle 의 장부(`drizzle/meta/_journal.json`)와 맞고, 전체가 빈 DB 에 올라가고,
