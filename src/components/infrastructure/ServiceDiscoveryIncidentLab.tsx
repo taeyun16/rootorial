@@ -70,7 +70,7 @@ export function ServiceDiscoveryIncidentLab({
       number: "01",
       title: t("TTL 만료 뒤에도 retired VIP를 사용", "A retired VIP remains in use after TTL expiry"),
       evidence: "resolver$ now=160 cache=10.40.0.10 cached_at=100 ttl=60\nauthority$ api.internal A 10.40.0.20",
-      prompt: t("process를 재시작하지 말고 cache 수명 경계를 수리하세요.", "Repair the cache-lifetime boundary without restarting the service."),
+      prompt: t("process를 재시작하지 말고 cache 수명 경계를 수리하세요.", "Fix when the cache expires, without restarting the service."),
     },
     "health-check-wrong-scope": {
       number: "02",
@@ -93,7 +93,7 @@ export function ServiceDiscoveryIncidentLab({
   };
 
   const optionLabel = (repair: ServiceDiscoveryIncidentRepair) => ({
-    "refresh-after-ttl": t("만료 경계부터 authority를 다시 조회", "refresh from authority at the expiry boundary"),
+    "refresh-after-ttl": t("만료 경계부터 authority를 다시 조회", "refresh from the authority when the cache expires"),
     "increase-ttl": t("retired 주소의 TTL을 더 늘림", "increase the retired address TTL"),
     "restart-app": t("backend app을 재시작", "restart the backend app"),
     "probe-backend-service-port": t("backend namespace의 실제 service port probe", "probe the real service port in the backend namespace"),
@@ -109,8 +109,8 @@ export function ServiceDiscoveryIncidentLab({
 
   const resultMessage = (result: IncidentResult) => result.passed
     ? ({
-        "expired-dns-cache": t("통과 — TTL 경계부터 새 authority answer를 사용합니다.", "Passed — the resolver uses the new authority answer at the TTL boundary."),
-        "health-check-wrong-scope": t("통과 — 실제 backend service 경계에서 readiness를 관찰합니다.", "Passed — readiness is observed at the real backend service boundary."),
+        "expired-dns-cache": t("통과 — TTL 경계부터 새 authority answer를 사용합니다.", "Passed — the resolver uses the authority's new answer once the TTL runs out."),
+        "health-check-wrong-scope": t("통과 — 실제 backend service 경계에서 readiness를 관찰합니다.", "Passed — readiness is checked on the real backend service port."),
         "unhealthy-backend-still-eligible": t("통과 — unhealthy backend가 신규 connection set에서 빠졌습니다.", "Passed — the unhealthy backend is excluded from new connections."),
         "affinity-to-retired-backend": t("통과 — affinity가 현재 healthy set으로 재매핑됩니다.", "Passed — affinity remaps against the current healthy set."),
       } satisfies Record<ServiceDiscoveryIncidentId, string>)[result.incidentId]

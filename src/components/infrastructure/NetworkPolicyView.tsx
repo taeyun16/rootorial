@@ -86,7 +86,7 @@ export function NetworkPolicyView({
       <div className="network-policy-visual-header">
         <div>
           <span>{visual.mode === "forward" ? "TRANSIT / FORWARD" : "ROUTER-LOCAL / INPUT"}</span>
-          <strong>{t("packet 경계와 ordered chain", "Packet boundary and ordered chain")}</strong>
+          <strong>{t("packet 경계와 ordered chain", "Packet path and ordered chain")}</strong>
         </div>
         <span className={`network-policy-visual-verdict is-${visual.gradeState}`}>{reasonLabel(visual.displayedReason)}</span>
       </div>

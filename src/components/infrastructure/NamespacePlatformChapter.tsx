@@ -209,7 +209,7 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
 
           <section className="article-section" id="incidents">
             <div className="margin-label">07 — REPAIR FOUR ARCHITECTURE INCIDENTS</div>
-            <h2>{t("우회가 아니라 최초로 깨진 경계를 최소 변경으로 복구합니다", "Repair the first broken boundary with a minimal change rather than a workaround")}</h2>
+            <h2>{t("우회가 아니라 최초로 깨진 경계를 최소 변경으로 복구합니다", "Fix the first broken rule with a minimal change rather than a workaround")}</h2>
             <p>{t(
               "네 가지 사례를 다룹니다. app이 public으로 드러난 경우, data로 가는 route가 빠진 경우, 연결 상태 없이 private egress를 한 경우, 플랫폼 전체가 한 zone에 있는 경우입니다. public IP를 더 주거나 같은 zone에 replica를 늘리는 식의 우회책은 통과하지 못합니다. 사례마다, 플랫폼 전체를 다시 확인했을 때 통과하는 수리는 하나뿐입니다.",
               "The four incidents are an app exposed to the public network, a missing route to data, private egress without connection state, and a platform that lives entirely in one zone. Broad workarounds such as adding public IPs or more replicas in the same zone fail. For each incident exactly one repair passes when the whole platform is checked again.",

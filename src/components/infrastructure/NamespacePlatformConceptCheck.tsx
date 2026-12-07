@@ -99,7 +99,7 @@ export function NamespacePlatformConceptCheck({
         correct: t("구조의 경계와 그것을 확인하는 규칙을 정확히 연결했습니다", "You connected each architectural boundary to the evidence it needs"),
         incorrect: t("처음 어긴 규칙과, 그것을 보여 주는 증거를 다시 찾아보세요", "Find the first rule that was broken and the evidence that shows it"),
         checkAnswers: t("platform 설계 판단 확인", "Check platform design decisions"),
-        completed: t("개념 확인 완료 — studio와 사례 완료 상태를 확인하세요.", "Concept check complete — confirm the studio and incident states."),
+        completed: t("개념 확인 완료 — studio와 사례 완료 상태를 확인하세요.", "Concept check complete — now make sure the studio and the incidents are done."),
         retry: t("한 설계 결정이 요구사항보다 넓거나 증거 범위를 벗어났습니다.", "One design decision is broader than the requirement or exceeds its evidence scope."),
         idle: t("다섯 답을 고른 뒤 platform 규칙을 확인하세요.", "Choose all five answers, then check the platform design."),
       }}

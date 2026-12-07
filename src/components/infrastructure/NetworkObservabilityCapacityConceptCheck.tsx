@@ -41,7 +41,7 @@ export function NetworkObservabilityCapacityConceptCheck({
       index: "02",
       prompt: t(
         "edge egress drop counter가 20,000입니다. 현재 1분 장애 구간에서 drop이 발생했음을 입증하려면 무엇이 더 필요할까요?",
-        "The edge-egress drop counter is 20,000. What else is required to prove drops occurred during the current one-minute incident?",
+        "The edge-egress drop counter is 20,000. What else do you need to show that drops happened during the current one-minute incident?",
       ),
       options: [
         { value: "same-interface-window-delta", label: t("같은 interface의 window 시작·끝 값을 비교", "Compare start and end values for the same interface and window") },
@@ -115,12 +115,12 @@ export function NetworkObservabilityCapacityConceptCheck({
         kicker: "SCOPE → WINDOW → DELTA → CAPACITY",
         title: t("증거의 범위와 용량 한도를 확인하세요", "Judge evidence scope and capacity limits"),
         description: t("다섯 문제와 필수 활동 두 개를 모두 마치면 챕터를 완료할 수 있습니다.", "Finish all five questions and both required activities to complete the chapter."),
-        correct: t("증거와 용량 규칙을 정확히 분리했습니다", "Evidence and capacity requirements are separated correctly"),
+        correct: t("증거와 용량 규칙을 정확히 분리했습니다", "You kept evidence scope and capacity apart correctly"),
         incorrect: t("namespace, 시간 구간, 자원별 비율을 다시 확인하세요", "Check the namespace, time window, and per-resource ratios again"),
         checkAnswers: t("관측·용량 판단 확인", "Check observability and capacity decisions"),
-        completed: t("이해 확인 완료 — lab과 사례 완료 상태를 확인하세요.", "Concept check complete — now confirm the lab and incident states."),
+        completed: t("이해 확인 완료 — lab과 사례 완료 상태를 확인하세요.", "Concept check complete — now make sure the lab and the incidents are done."),
         retry: t("증거 주장 하나가 scope를 벗어나거나 capacity 단위가 섞였습니다.", "One evidence claim exceeds its scope or capacity units remain mixed."),
-        idle: t("다섯 답을 고른 뒤 증거 규칙을 확인하세요.", "Choose all five answers, then check what each observation proves."),
+        idle: t("다섯 답을 고른 뒤 증거 규칙을 확인하세요.", "Choose all five answers, then check what each observation shows."),
       }}
     />
   );

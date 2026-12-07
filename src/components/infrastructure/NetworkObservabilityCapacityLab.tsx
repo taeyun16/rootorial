@@ -272,7 +272,7 @@ export function NetworkObservabilityCapacityLab({
 
       {runtimeFailed ? (
         <div className="network-observability-runtime-alert" role="alert">
-          {t("브라우저 증거·용량 모델을 실행하지 못했습니다. 예시를 초기화하면 외부 runtime 없이 다시 시작합니다.", "The browser evidence and capacity model could not run. Reset an example to restart without an external runtime.")}
+          {t("브라우저 증거·용량 모델을 실행하지 못했습니다. 예시를 초기화하면 외부 runtime 없이 다시 시작합니다.", "The in-browser evidence and capacity model could not run. Reset an example to start again.")}
         </div>
       ) : null}
 

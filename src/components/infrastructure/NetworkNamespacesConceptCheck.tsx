@@ -131,7 +131,7 @@ export function NetworkNamespacesConceptCheck({
       ),
       incorrectFeedback: t(
         "관측 위치를 증거에 포함하세요. host의 ss와 ping은 app namespace socket table의 존재를 증명하지 않습니다.",
-        "Include observation location in the evidence. Host ss and ping do not prove the app namespace's socket table.",
+        "Include where you observed in the evidence. Host ss and ping say nothing about the app namespace's socket table.",
       ),
     },
   ];
@@ -145,11 +145,11 @@ export function NetworkNamespacesConceptCheck({
         kicker: "PROCESS → NETNS → NETWORK VIEW",
         title: t("같은 kernel 안의 서로 다른 network view를 구분하세요", "Distinguish network views inside one kernel"),
         description: t("다섯 문제와 필수 활동 두 개를 모두 마치면 챕터를 완료할 수 있습니다.", "Finish all five questions and both required activities to complete the chapter."),
-        correct: t("namespace 경계를 정확히 추적했습니다", "The namespace boundary is traced correctly"),
+        correct: t("namespace 경계를 정확히 추적했습니다", "You traced the namespace boundaries correctly"),
         incorrect: t("process, interface, socket의 소유 namespace를 다시 추적하세요", "Retrace the owning namespace of the process, interface, and socket"),
         checkAnswers: t("namespace 경계 판단 확인", "Check namespace-boundary decisions"),
         completed: t("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", "Concept check complete — now make sure both activities are done."),
-        retry: t("localhost 또는 network object 소유권이 아직 섞여 있습니다.", "Localhost or network-object ownership is still mixed."),
+        retry: t("localhost 또는 network object 소유권이 아직 섞여 있습니다.", "Localhost or network-object ownership is still mixed up."),
         idle: t("다섯 답을 고른 뒤 network view가 어떻게 나뉘는지 확인하세요.", "Choose all five answers, then check how the network views are separated."),
       }}
     />

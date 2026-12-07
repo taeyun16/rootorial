@@ -111,7 +111,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
               <ul>
                 <li>{t("ip, ss, tcpdump, counter로 얻은 증거에 어느 namespace에서 실행했는지, interface, flow key, 시간 구간을 함께 적을 수 있다.", "Record the namespace a command ran in, the interface, flow key, and time window alongside ip, ss, tcpdump, and counter evidence.")}</li>
-                <li>{t("빈 capture와 누적 counter가 직접 증명하는 범위를 넘겨 해석하지 않을 수 있다.", "Avoid interpreting an empty capture or accumulated counter beyond what it directly establishes.")}</li>
+                <li>{t("빈 capture와 누적 counter가 직접 증명하는 범위를 넘겨 해석하지 않을 수 있다.", "Avoid reading more into an empty capture or a running counter than it directly shows.")}</li>
                 <li>{t("초당 요청 수, 바이트, 처리 시간, burst에서 bandwidth, 동시 연결 수, queue가 늘어나는 속도를 계산할 수 있다.", "Calculate bandwidth, concurrent connections, and queue growth from request rate, bytes, duration, and bursts.")}</li>
                 <li>{t("단위가 다른 resource를 demand/capacity ratio로 비교해 병목이 되는 resource를 찾을 수 있다.", "Compare resources with different units through demand-to-capacity ratios to find the limiting resource.")}</li>
                 <li>{t("모든 resource에 30% headroom을 남기는 최소 capacity plan을 선택할 수 있다.", "Choose the smallest capacity plan that leaves 30% headroom on every resource.")}</li>
@@ -132,7 +132,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
 
           <section className="article-section" id="scope">
             <div className="margin-label">02 — NAMESPACE-SCOPED IP · SS</div>
-            <h2>{t("host output은 다른 namespace의 object 부재를 증명하지 않습니다", "Host output does not establish absence of objects in another namespace")}</h2>
+            <h2>{t("host output은 다른 namespace의 object 부재를 증명하지 않습니다", "Host output cannot show that an object is missing from another namespace")}</h2>
             <p>{withInlineCode(t(
               "`ip route`, `ip -s link`와 `ss`는 실행한 process의 현재 network namespace view를 읽습니다. host의 `ss -lnt`가 비어 있어도 app namespace의 listener는 정상일 수 있습니다. 기록마다 `observer=app`처럼 어디에서 관찰했는지를 적어야 다른 사람이 같은 관찰을 다시 할 수 있습니다.",
               "`ip route`, `ip -s link`, and `ss` read the current network-namespace view of the executing process. An empty host `ss -lnt` can coexist with a healthy app listener. A record can be reproduced only if it says where it was observed, for example `observer=app`.",
@@ -146,7 +146,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
 
           <section className="article-section" id="capture">
             <div className="margin-label">03 — CAPTURE POINT · FLOW · WINDOW</div>
-            <h2>{t("빈 tcpdump도 capture point보다 넓은 부재를 증명하지 않습니다", "An empty tcpdump does not establish absence beyond its capture point")}</h2>
+            <h2>{t("빈 tcpdump도 capture point보다 넓은 부재를 증명하지 않습니다", "An empty tcpdump says nothing about packets beyond its capture point")}</h2>
             <p>{t(
               "edge egress에서 request-17 packet이 보이지 않았다면, 그 interface에서, 그 filter로, 12:00–12:01 사이에 보이지 않았다는 뜻일 뿐입니다. packet이 처음 사라진 곳을 찾으려면 client, edge ingress, edge egress, app ingress처럼 이웃한 지점에서 같은 flow를 capture해 비교해야 합니다.",
               "Not seeing request-17 at edge egress means it was not observed on that interface, under that filter, during 12:00–12:01. To find where the packet first disappears, capture the same flow at neighbouring points: client, edge ingress, edge egress, and app ingress.",

@@ -1112,7 +1112,7 @@ test("SSR-renders the bilingual availability chapter with test-only publication 
   assert.match(englishHtml, /<html[^>]+lang="en"/);
   assert.match(englishHtml, /Counting replicas is not enough/);
   assert.match(englishHtml, /Pass both placement and dependency-recovery modes/);
-  assert.match(englishHtml, /Separate correlated boundaries instead of scaling up/);
+  assert.match(englishHtml, /Separate shared failure domains instead of scaling up/);
   assert.match(englishHtml, /data-testid="availability-failure-domain-visualization"/);
   assert.match(englishHtml, /data-grade-state="not-run"/);
 });

@@ -343,7 +343,7 @@ test("keeps the English capstone keyboard-usable at 390px with reduced motion", 
   await expect(firstIncident.locator(".namespace-platform-incident-feedback")).toHaveClass(/is-success/);
 
   await answerConcepts(page, "en");
-  await expect(page.getByText("Concept check complete — confirm the studio and incident states.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Concept check complete — now make sure the studio and the incidents are done.", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Completion is disabled in preview" }))
     .toHaveAttribute("data-completion-ready", "false");
   const undersizedTargets = await page

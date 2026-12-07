@@ -68,11 +68,11 @@ export function EgressNatConceptCheck({ onMasteryChange }: { onMasteryChange: (m
     kicker: "ROUTE → TRANSLATE → TRACK → RESTORE",
     title: t("egress translation 규칙을 확인하세요", "Judge the egress translation path"),
     description: t("NAT mode 두 개, 사례 네 개, 개념 문제 다섯 개를 모두 마치면 챕터를 완료할 수 있습니다.", "Finish both NAT modes, all four incidents, and all five concept questions to complete the chapter."),
-    correct: t("NAT와 conntrack 경계를 정확히 분리했습니다", "The NAT and conntrack boundaries are separated correctly"),
+    correct: t("NAT와 conntrack 경계를 정확히 분리했습니다", "You kept NAT and conntrack apart correctly"),
     incorrect: t("route, 주소가 바뀌는지, reply의 state를 다시 확인하세요", "Recheck the routes, whether the address changes, and the reply state"),
     checkAnswers: t("egress 판단 확인", "Check egress decisions"),
-    completed: t("이해 확인 완료 — 두 필수 활동의 상태를 확인하세요.", "Concept check complete — verify the two required activities."),
-    retry: t("하나 이상의 translation 조건이 아직 섞여 있습니다.", "One or more translation conditions are still mixed."),
+    completed: t("이해 확인 완료 — 두 필수 활동의 상태를 확인하세요.", "Concept check complete — now make sure both required activities are done."),
+    retry: t("하나 이상의 translation 조건이 아직 섞여 있습니다.", "Some translation conditions are still mixed up."),
     idle: t("다섯 답을 고른 뒤 tuple lifecycle을 확인하세요.", "Choose all five answers, then check the tuple lifecycle."),
   }} />;
 }

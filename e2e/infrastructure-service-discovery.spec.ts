@@ -105,7 +105,7 @@ async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = 
         "현재 healthy set에서 다시 매핑",
       ]
     : [
-        "use cache before expiry and authority at the expiry boundary",
+        "use the cache until it expires, then ask the authority",
         "whether a backend is ready to receive requests",
         "use only healthy, non-draining candidates",
         "a transport connection flow",

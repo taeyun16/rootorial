@@ -99,13 +99,13 @@ export function NetworkNamespaceIncidentLab({
       number: "02",
       title: t("같은 namespace인데 local health가 ENETUNREACH", "Local health returns ENETUNREACH inside one namespace"),
       evidence: "app$ ip -br link show lo → lo DOWN 00:00:00:00:00:00 <LOOPBACK>\napp$ ss -lnt → 127.0.0.1:8080",
-      prompt: t("listener를 옮기지 않고 최초 실패 경계를 수리하세요.", "Repair the first failed boundary without moving the listener."),
+      prompt: t("listener를 옮기지 않고 최초 실패 경계를 수리하세요.", "Fix the first thing that fails, without moving the listener."),
     },
     "socket-created-before-setns": {
       number: "03",
       title: t("process는 app인데 listener는 host에 남음", "The process is in app but its listener remains on the host"),
       evidence: "socket() + bind() + listen() in host\nsetns(app)\napp$ ss -lnt → no :8080",
-      prompt: t("socket 생성 시점의 namespace affinity를 보존해 수리하세요.", "Repair the socket's creation-time namespace affinity."),
+      prompt: t("socket 생성 시점의 namespace affinity를 보존해 수리하세요.", "Fix which namespace the socket is created in."),
     },
     "wildcard-stays-local": {
       number: "04",

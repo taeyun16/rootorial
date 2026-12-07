@@ -109,7 +109,7 @@ export function VethRoutingChapter({ learnerCount = 0 }: { learnerCount?: number
             <div className="lesson-objectives">
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
               <ul>
-                <li>{t("veth pair의 두 endpoint를 서로 다른 namespace에 단일 소유권으로 배치하고 양쪽 link state를 확인할 수 있다.", "Place the two endpoints of a veth pair under single namespace ownership and judge both link states.")}</li>
+                <li>{t("veth pair의 두 endpoint를 서로 다른 namespace에 단일 소유권으로 배치하고 양쪽 link state를 확인할 수 있다.", "Give each endpoint of a veth pair one owning namespace, and check the link state of both.")}</li>
                 <li>{t("bridge port 연결과 같은-subnet address plan을 통해 L2 path를 조립할 수 있다.", "Assemble a Layer 2 path through explicit bridge ports and a same-subnet address plan.")}</li>
                 <li>{t("서로 겹치지 않는 두 CIDR, on-link gateway와 IP forwarding으로 router namespace를 구성할 수 있다.", "Configure a router namespace with two non-overlapping CIDRs, on-link gateways, and IP forwarding.")}</li>
                 <li>{t("forward route와 return route를 분리해 한 방향 packet 도착을 왕복 연결로 오해하지 않을 수 있다.", "Separate forward and return routes so one-way packet arrival is not mistaken for a round-trip connection.")}</li>

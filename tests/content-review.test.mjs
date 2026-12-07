@@ -426,3 +426,20 @@ test("Linux Systems and Infrastructure English short strings avoid harness words
   }
   assert.deepEqual(failures, []);
 });
+
+test("Infrastructure English short strings name the thing, not a boundary", () => {
+  const files = sources("src/components/infrastructure");
+  const forbidden = [
+    [/verify (?:both|the two) required activities|incident states|boundaries are separated correctly|[Bb]oundary is traced correctly/, "say what the learner should check, in plain words"],
+    [/correlated boundar|establish absence|evidence bundle|first failed boundary|(?:TTL|expiry) boundary|cache-lifetime boundary/, "name the failure domain, the observation or the moment"],
+  ];
+  const failures = [];
+  for (const file of files) {
+    const text = read(file);
+    for (const [pattern, why] of forbidden) {
+      const found = text.match(pattern);
+      if (found) failures.push(`${file}: "${found[0]}" (${why})`);
+    }
+  }
+  assert.deepEqual(failures, []);
+});
