@@ -22,8 +22,6 @@ jobs:
   build:
     name: Build and verify the networking image
     runs-on: ubuntu-24.04
-    permissions:
-      contents: ${{ inputs.publish && 'write' || 'read' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -44,13 +42,27 @@ jobs:
           name: rootorial-net-image
           path: ${{ runner.temp }}/image/
           if-no-files-found: error
-      - name: Publish to a release
-        if: ${{ inputs.publish }}
+
+  publish:
+    name: Attach the image to a release
+    needs: build
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: rootorial-net-image
+          path: image
+      - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          sum="$(cut -c1-12 "$RUNNER_TEMP/image/rootorial-net.erofs.sha256")"
+          sum="$(cut -c1-12 image/rootorial-net.erofs.sha256)"
           tag="linux-image-${sum}"
-          gh release create "$tag" "$RUNNER_TEMP/image/rootorial-net.erofs" "$RUNNER_TEMP/image/rootorial-net.erofs.sha256" \
+          gh release create "$tag" image/rootorial-net.erofs image/rootorial-net.erofs.sha256 \
+            --target "$GITHUB_SHA" \
             --title "Networking lab image ${sum}" \
             --notes "Stock unkernel Alpine image plus the packages in scripts/linux-image/packages.txt. Built by the Linux lab image workflow from ${GITHUB_SHA}."
