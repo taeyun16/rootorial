@@ -55,7 +55,7 @@ docker run --rm -i \
     rm -rf /work/root/var/cache/apk/* /work/root/lib/apk/db/lock
     # A name the SDK uses to keep changes apart from the stock image on a data disk.
     echo rootorialnet > /work/root/usr/lib/kw-distro
-    mkfs.erofs -L kwroot -zzstd -Efragments,dedupe,ztailpacking \
+    mkfs.erofs -L kwroot -zlz4hc,12 -Efragments,dedupe,ztailpacking \
       -T 1767225600 -U 6e657477-6f72-6b2d-6c61-62726f6f7430 \
       /work/rootorial-net.erofs /work/root
     dump.erofs -s /work/rootorial-net.erofs
