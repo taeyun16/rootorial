@@ -33,6 +33,8 @@ fi
 packages="$(grep -v '^\s*#' "$here/packages.txt" | grep -v '^\s*$' | tr '\n' ' ')"
 echo "adding: $packages"
 
+# Compressed clusters stay one page (-C4096) and nothing is packed into shared fragments: the guest
+# kernel cannot map multi-page clusters ("vmap: cannot map 4 non-contiguous pages").
 # Unpack with the kernel's own erofs driver: the stock image uses zstd fragments that the packaged
 # erofs-utils cannot always read back. Ownership and modes are kept with cp -a.
 mkdir -p "$work/stock" "$work/root"
@@ -55,7 +57,7 @@ docker run --rm -i \
     rm -rf /work/root/var/cache/apk/* /work/root/lib/apk/db/lock
     # A name the SDK uses to keep changes apart from the stock image on a data disk.
     echo rootorialnet > /work/root/usr/lib/kw-distro
-    mkfs.erofs -L kwroot -zlz4hc,12 -Efragments,dedupe,ztailpacking \
+    mkfs.erofs -L kwroot -zlz4hc,12 -C4096 \
       -T 1767225600 -U 6e657477-6f72-6b2d-6c61-62726f6f7430 \
       /work/rootorial-net.erofs /work/root
     dump.erofs -s /work/rootorial-net.erofs
