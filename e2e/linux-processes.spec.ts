@@ -16,7 +16,7 @@ function watchOptionalRuntimeRequests(page: TestPage) {
   page.on("request", (request) => {
     const url = request.url().toLowerCase();
     if (
-      url.includes("/api/experiments/linux-assets/")
+      url.includes("unkernel")
       || url.includes("/pyodide-worker.js")
       || url.includes("cdn.jsdelivr.net/pyodide")
       || url.endsWith(".wasm")

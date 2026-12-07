@@ -33,15 +33,13 @@ test("cancels a stalled Linux asset download without leaving a stale VM", async 
   const kernelGate = new Promise<void>((resolve) => { releaseKernel = resolve; });
   const kernelRequested = new Promise<void>((resolve) => { markKernelRequested = resolve; });
 
-  await page.route("**/api/experiments/linux-assets/**", async (route) => {
-    if (route.request().url().endsWith("buildroot-bzimage68.bin")) {
-      markKernelRequested();
-      await kernelGate;
-    }
+  await page.route(/unkernel[^/]*\.wasm/, async (route) => {
+    markKernelRequested();
+    await kernelGate;
     try {
       await route.fulfill({
         status: 200,
-        contentType: "application/octet-stream",
+        contentType: "application/wasm",
         body: Buffer.from([0]),
       });
     } catch {
@@ -51,7 +49,7 @@ test("cancels a stalled Linux asset download without leaving a stale VM", async 
 
   await page.goto("/experiments/linux");
   await expect(page.locator(".linux-capability-card")).toContainText("사용 가능", { timeout: 20_000 });
-  const runtime = page.locator(".linux-runtime-card-v86");
+  const runtime = page.locator(".linux-runtime-card-kernel");
   const runtimeState = runtime.locator(".linux-runtime-state");
   await runtime.getByRole("button", { name: "Linux 부팅 시작" }).click();
   await kernelRequested;
@@ -62,29 +60,43 @@ test("cancels a stalled Linux asset download without leaving a stale VM", async 
   releaseKernel();
 });
 
-test("boots Buildroot through v86 and accepts real serial commands", async ({ page }) => {
-  test.skip(!process.env.RUN_V86_E2E, "Opt in because this test downloads the external kernel assets.");
-  test.setTimeout(90_000);
+test("boots the real kernel and joins two network namespaces over a veth pair", async ({ page }) => {
+  // The kernel is served by this site, so the run needs no outside network. It proves what the
+  // networking lessons rely on: namespaces, a veth pair, addresses, and packets crossing between them.
+  test.setTimeout(120_000);
 
   await page.goto("/experiments/linux");
   await expect(page.locator(".linux-capability-card")).toContainText("사용 가능", { timeout: 20_000 });
 
-  const runtime = page.locator(".linux-runtime-card-v86");
+  const runtime = page.locator(".linux-runtime-card-kernel");
   const runtimeState = runtime.locator(".linux-runtime-state");
+  const terminal = runtime.locator(".kernel-terminal-output");
   await runtime.scrollIntoViewIfNeeded();
   await runtime.getByRole("button", { name: "Linux 부팅 시작" }).click();
   await expect(runtimeState).toContainText("셸 준비 완료", { timeout: 60_000 });
   await expect(runtime).toContainText("부팅 시간");
+  await expect(terminal).toContainText("Run /init as init process");
 
   const input = runtime.getByLabel("실제 Linux 명령");
   const run = runtime.getByRole("button", { name: "실행" });
-  await input.fill("uname -a");
-  await run.click();
-  await expect(runtime.locator(".v86-terminal-output")).toContainText(/Linux .* i686 GNU\/Linux/, { timeout: 10_000 });
+  const send = async (command: string) => {
+    await input.fill(command);
+    await run.click();
+  };
 
-  await input.fill("mount");
-  await run.click();
-  await expect(runtime.locator(".v86-terminal-output")).toContainText("/proc type proc", { timeout: 10_000 });
+  await send("uname -sm");
+  await expect(terminal).toContainText("Linux aarch64", { timeout: 10_000 });
+  await send("mount");
+  await expect(terminal).toContainText("proc on /proc type proc", { timeout: 10_000 });
+
+  await send("ip link add va type veth && ip -o link | grep -c veth");
+  await send("unshare -n sleep 300 & sleep 1; ip link set veth0 netns $! && echo moved-$!");
+  await expect(terminal).toContainText(/moved-\d+/, { timeout: 10_000 });
+  await send("ip addr add 10.9.0.1/24 dev va && ip link set va up");
+  await send("nsenter -t $! -n sh -c 'ip addr add 10.9.0.2/24 dev veth0 && ip link set veth0 up && echo peer-up'");
+  await expect(terminal).toContainText("peer-up", { timeout: 10_000 });
+  await send("ping -c 2 -W 2 10.9.0.2");
+  await expect(terminal).toContainText("2 packets transmitted, 2 packets received", { timeout: 15_000 });
 
   await runtime.getByRole("button", { name: "다시 부팅" }).click();
   await expect(runtimeState).toContainText("셸 준비 완료", { timeout: 45_000 });

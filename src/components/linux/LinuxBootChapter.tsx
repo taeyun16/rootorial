@@ -17,7 +17,7 @@ import { RootorialMark } from "../RootorialMark";
 import { LinuxBootConceptCheck } from "./LinuxBootConceptCheck";
 import { LinuxBootFailureLab } from "./LinuxBootFailureLab";
 import { LinuxBootSequenceLab } from "./LinuxBootSequenceLab";
-import { V86LinuxTerminal } from "./V86LinuxTerminal";
+import { RealLinuxTerminal } from "./RealLinuxTerminal";
 import { ChapterCompassSlot } from "../CurriculumChapterCompass";
 import { BreakableTitle } from "../BreakableTitle";
 
@@ -145,8 +145,8 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
             <h2>{t("Linux 부팅은 한 프로그램이 아니라 경계들의 연속입니다", "Linux boot is a sequence of boundaries, not one program")}</h2>
             <p>
               {t(
-                "일반 PC는 BIOS 또는 UEFI 뒤에 bootloader를 둘 수 있지만 모든 시스템이 같은 경로를 따르지는 않습니다. 이 챕터의 실제 v86 실험은 SeaBIOS와 커널 이미지를 직접 제공하므로, 존재하지 않는 GRUB·디스크 단계를 꾸며 내지 않고 관찰 가능한 네 경계만 모델링합니다.",
-                "A general PC may place a bootloader after BIOS or UEFI, but not every system follows one path. This chapter's v86 experiment supplies SeaBIOS and a kernel image directly, so the model uses only four observable boundaries instead of inventing a GRUB or disk stage that is not configured.",
+                "일반 PC는 BIOS 또는 UEFI 뒤에 bootloader를 둘 수 있지만 모든 시스템이 같은 경로를 따르지는 않습니다. 이 챕터의 모델은 펌웨어가 커널 이미지를 직접 넘기는 가장 짧은 경로만 다루므로, 존재하지 않는 GRUB·디스크 단계를 꾸며 내지 않고 네 경계만 모델링합니다. 아래 선택 실험의 실제 커널은 브라우저가 직접 올리므로 펌웨어 단계가 없고, 커널 초기화부터 비교할 수 있습니다.",
+                "A general PC may place a bootloader after BIOS or UEFI, but not every system follows one path. This chapter's model follows the shortest path, where firmware hands a kernel image over directly, so it uses only four boundaries instead of inventing a GRUB or disk stage that is not configured. The real kernel in the optional experiment below is loaded by the browser itself, so it has no firmware stage and can be compared from kernel initialization onward.",
               )}
             </p>
             <ol className="boot-handoff-overview">
@@ -185,8 +185,8 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
             <h2>{t("선택 심화에서 실제 x86 Linux 부팅 표식과 비교하세요", "Optionally compare the model with markers from a real x86 Linux boot")}</h2>
             <p>
               {t(
-                "아래 v86 런타임은 32비트 x86 PC를 에뮬레이션하고 Buildroot 커널을 직렬 콘솔로 부팅합니다. 처음 시작할 때 외부 v86 데모 부팅 자산 약 14MB를 내려받으므로 필수 완료 조건과 분리했습니다. 네트워크나 WebAssembly가 실패해도 앞의 두 활동과 이해 확인은 그대로 완료할 수 있습니다.",
-                "The v86 runtime below emulates a 32-bit x86 PC and boots a Buildroot kernel into a serial console. Its first run downloads about 14 MB of external v86 demo boot assets, so it is separate from required completion. The two activities and concept check remain fully usable if the network or WebAssembly fails.",
+                "아래 런타임은 WebAssembly로 컴파일한 실제 Linux 커널(unkernel)을 이 탭에서 부팅합니다. 커널 로그에서 initramfs를 풀고 /init을 실행하는 줄을 직접 볼 수 있습니다. 모델의 직렬 콘솔과 달리 이 커널의 콘솔은 가상 콘솔(hvc0)이며, cat /proc/cmdline에서 확인할 수 있습니다. 처음 시작할 때 이 사이트에서 커널 약 5MB를 내려받고, 최신 브라우저가 필요하므로 필수 완료 조건과 분리했습니다. 네트워크나 WebAssembly가 실패해도 앞의 두 활동과 이해 확인은 그대로 완료할 수 있습니다.",
+                "The runtime below boots a real Linux kernel compiled to WebAssembly (unkernel) in this tab. Its kernel log shows the initramfs being unpacked and /init being run. Unlike the model's serial console, this kernel's console is a virtual one (hvc0), which cat /proc/cmdline confirms. The first run downloads about 5 MB of kernel from this site and needs a recent browser, so it is separate from required completion. The two activities and concept check remain fully usable if the network or WebAssembly fails.",
               )}
             </p>
             <div className="boot-observation-commands">
@@ -195,8 +195,8 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
               <article><code>mount</code><p>{t("현재 열린 root filesystem과 mount 상태", "The mounted root filesystem and mount state")}</p></article>
               <article><code>ps</code><p>{t("PID 1과 셸의 프로세스 관계", "The process relationship between PID 1 and the shell")}</p></article>
             </div>
-            <div className="linux-v86-section boot-v86-embed">
-              <V86LinuxTerminal locale={locale} fallbackHref="#diagnose" />
+            <div className="linux-kernel-section boot-kernel-embed">
+              <RealLinuxTerminal locale={locale} fallbackHref="#diagnose" />
             </div>
           </section>
 

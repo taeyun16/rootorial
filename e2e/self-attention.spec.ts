@@ -45,7 +45,7 @@ function watchHeavyRuntimeRequests(page: TestPage) {
     if (
       path.includes("/pyodide-worker.js")
       || url.hostname === "cdn.jsdelivr.net" && path.includes("/pyodide")
-      || path.includes("/api/experiments/linux-assets/")
+      || path.includes("unkernel")
       || path.includes("/api/workers-ai/")
       || path.includes("/api/ai/")
       || /\.(?:wasm|onnx|safetensors|gguf)$/.test(path)

@@ -1,19 +1,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import type { V86 } from "v86";
 import type { Locale } from "../../data/curriculum";
-import { linuxExperimentAssetUrl } from "../../features/linux-runtime/linux-assets";
 
-const V86_WASM_URL = linuxExperimentAssetUrl("v86.wasm");
-const V86_FALLBACK_WASM_URL = linuxExperimentAssetUrl("v86-fallback.wasm");
-const V86_BIOS_URL = linuxExperimentAssetUrl("seabios.bin");
-const V86_VGA_BIOS_URL = linuxExperimentAssetUrl("vgabios.bin");
-const BUILDROOT_IMAGE_URL = linuxExperimentAssetUrl("buildroot-bzimage68.bin");
 const MAX_TERMINAL_CHARACTERS = 60_000;
-const BOOT_TIMEOUT_MS = 90_000;
+const BOOT_TIMEOUT_MS = 60_000;
+const GUEST_MEMORY_MIB = 256;
+const SHELL_PROMPT = "base ~ # ";
 
-type BrowserRuntimeGlobal = {
-  setImmediate?: (callback: (...arguments_: unknown[]) => void, ...arguments_: unknown[]) => number;
+// The slice of the unkernel SDK this component uses. The SDK's own types cover displays, disks
+// and networks this lab never attaches.
+type GuestKernel = {
+  onOutput: (listener: (bytes: Uint8Array) => void) => unknown;
+  write: (data: string) => unknown;
+  stop: () => unknown;
+  exited: Promise<unknown>;
+};
+
+type KernelSdk = {
+  checkSupport: () => Promise<{ ok: boolean; problems: string[] }>;
+  createKernel: (options: { kernel: Uint8Array; memoryMiB: number }) => Promise<GuestKernel>;
 };
 
 type EmulatorStatus = "idle" | "loading" | "booting" | "ready" | "stopping" | "stopped" | "error";
@@ -27,7 +32,7 @@ type DownloadProgress = {
 const copy = {
   ko: {
     title: "실제 Linux 커널 부팅",
-    summary: "v86가 32비트 x86 PC를 WebAssembly로 에뮬레이션하고, 최소 Buildroot 커널을 직렬 콘솔로 부팅합니다.",
+    summary: "WebAssembly로 컴파일한 Linux 커널(unkernel)을 이 브라우저 탭에서 그대로 부팅합니다. PC를 흉내 내지 않으므로 펌웨어 단계 없이 커널 초기화부터 시작합니다.",
     idle: "시작 전",
     loading: "런타임 내려받는 중",
     booting: "커널 부팅 중",
@@ -44,20 +49,21 @@ const copy = {
     commandPlaceholder: "uname -a",
     run: "실행",
     tryCommands: "부팅 후 확인할 명령",
-    bootHint: "처음 실행할 때 외부 v86 데모 부팅 자산 약 14MB를 내려받습니다. 브라우저와 네트워크에 따라 수 초가 걸릴 수 있습니다.",
-    networkHint: "게스트 이미지의 기본 배너에 네트워크·파일 전송 안내가 보일 수 있습니다. emulated NIC는 존재하지만 network relay/backend를 설정하지 않아 외부 경로는 없으므로 해당 안내는 적용되지 않습니다.",
-    errorHint: "외부 자산을 내려받지 못했습니다. 네트워크 상태를 확인한 뒤 다시 시도하세요.",
-    timeoutError: "90초 안에 Linux 셸이 준비되지 않아 부팅을 중단했습니다.",
+    bootHint: "처음 실행할 때 이 사이트에서 커널 파일 약 5MB(압축 전 12MB)를 내려받습니다. 내려받은 뒤 부팅은 보통 1초 안에 끝납니다.",
+    networkHint: "이 게스트에는 바깥으로 나가는 네트워크를 연결하지 않았습니다. 대신 커널 안에서는 network namespace, veth, bridge를 실제로 만들고 서로 통신시킬 수 있습니다.",
+    errorHint: "커널을 내려받거나 시작하지 못했습니다. 네트워크 상태를 확인한 뒤 다시 시도하세요.",
+    timeoutError: "60초 안에 Linux 셸이 준비되지 않아 부팅을 중단했습니다.",
     elapsed: "부팅 시간",
     downloaded: "다운로드",
-    terminal: "v86 Linux 직렬 콘솔 출력",
-    source: "v86 공식 소스",
-    unsupported: "이 브라우저는 WebAssembly를 지원하지 않아 선택형 실제 커널 실험을 시작할 수 없습니다.",
+    terminal: "Linux 콘솔 출력",
+    source: "unkernel 소스 (커널은 GPL-2.0)",
+    licenses: "라이선스 고지",
+    unsupported: "이 브라우저에는 실제 커널 실험에 필요한 WebAssembly 기능(JSPI)이 없습니다. Chrome·Edge 137, Firefox 153, Safari 27(iOS 27) 이상에서 열어 주세요.",
     fallback: "네트워크가 필요 없는 결정론적 대체 활동으로 돌아가기",
   },
   en: {
     title: "Boot a real Linux kernel",
-    summary: "v86 emulates a 32-bit x86 PC with WebAssembly and boots a minimal Buildroot kernel into a serial console.",
+    summary: "A Linux kernel compiled to WebAssembly (unkernel) boots directly in this browser tab. No PC is emulated, so there is no firmware stage: the run starts at kernel initialization.",
     idle: "Not started",
     loading: "Downloading runtime",
     booting: "Booting kernel",
@@ -74,15 +80,16 @@ const copy = {
     commandPlaceholder: "uname -a",
     run: "Run",
     tryCommands: "Commands to try after boot",
-    bootHint: "The first run downloads about 14 MB of external v86 demo boot assets. It can take a few seconds depending on the browser and network.",
-    networkHint: "The stock guest banner may mention networking and file transfer. An emulated NIC exists, but no network relay or backend is configured, so there is no external path and those instructions do not apply here.",
-    errorHint: "The external assets could not be downloaded. Check the network and try again.",
-    timeoutError: "Linux did not reach the shell within 90 seconds, so the boot was stopped.",
+    bootHint: "The first run downloads the kernel from this site: about 5 MB over the wire, 12 MB unpacked. After the download, boot usually finishes within a second.",
+    networkHint: "No outside network is attached to this guest. Inside the kernel you can still create real network namespaces, veth pairs and bridges and make them talk to each other.",
+    errorHint: "The kernel could not be downloaded or started. Check the network and try again.",
+    timeoutError: "Linux did not reach the shell within 60 seconds, so the boot was stopped.",
     elapsed: "Boot time",
     downloaded: "Downloaded",
-    terminal: "v86 Linux serial console output",
-    source: "Official v86 source",
-    unsupported: "This browser does not support WebAssembly, so the optional real-kernel experiment cannot start.",
+    terminal: "Linux console output",
+    source: "unkernel source (kernel is GPL-2.0)",
+    licenses: "License notices",
+    unsupported: "This browser lacks the WebAssembly feature (JSPI) the real-kernel experiment needs. Open it in Chrome or Edge 137, Firefox 153, or Safari 27 (iOS 27) or later.",
     fallback: "Return to the deterministic, network-free fallback activity",
   },
 } as const;
@@ -93,6 +100,8 @@ const suggestedCommands = [
   "mount",
   "ps",
   "ls -la --color=never /",
+  "ip link add br0 type bridge && ip -o link",
+  "unshare -n ip -o link",
 ] as const;
 
 function formatBytes(bytes: number) {
@@ -142,7 +151,7 @@ async function fetchBootAsset(
   return bytes.buffer;
 }
 
-export function V86LinuxTerminal({
+export function RealLinuxTerminal({
   locale,
   fallbackHref = "#shell-lab",
 }: {
@@ -150,7 +159,7 @@ export function V86LinuxTerminal({
   fallbackHref?: string;
 }) {
   const c = copy[locale];
-  const emulatorRef = useRef<V86 | null>(null);
+  const kernelRef = useRef<GuestKernel | null>(null);
   const outputRef = useRef("");
   const frameRef = useRef<number | null>(null);
   const bootStartedAtRef = useRef(0);
@@ -168,7 +177,8 @@ export function V86LinuxTerminal({
   const [wasmSupported, setWasmSupported] = useState<boolean | null>(null);
 
   useEffect(() => {
-    setWasmSupported(typeof WebAssembly !== "undefined");
+    // unkernel switches tasks with JSPI. Without it the kernel cannot start, so say so before any download.
+    setWasmSupported(typeof WebAssembly !== "undefined" && "Suspending" in WebAssembly);
   }, []);
 
   const flushOutput = useCallback(() => {
@@ -185,6 +195,15 @@ export function V86LinuxTerminal({
     terminalRef.current?.scrollTo({ top: terminalRef.current.scrollHeight });
   }, [output]);
 
+  const stopKernel = useCallback((kernel: GuestKernel | null) => {
+    if (!kernel) return;
+    try {
+      void Promise.resolve(kernel.stop()).catch(() => undefined);
+    } catch {
+      // A kernel that already exited has nothing left to stop.
+    }
+  }, []);
+
   useEffect(() => () => {
     bootGenerationRef.current += 1;
     if (bootWatchdogRef.current !== null) window.clearTimeout(bootWatchdogRef.current);
@@ -192,16 +211,10 @@ export function V86LinuxTerminal({
     downloadControllerRef.current?.abort();
     downloadControllerRef.current = null;
     if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
-    const emulator = emulatorRef.current;
-    emulatorRef.current = null;
-    if (emulator) void emulator.destroy().catch(() => undefined);
-  }, []);
-
-  const destroyExistingEmulator = useCallback(async () => {
-    const emulator = emulatorRef.current;
-    emulatorRef.current = null;
-    if (emulator) await emulator.destroy().catch(() => undefined);
-  }, []);
+    const kernel = kernelRef.current;
+    kernelRef.current = null;
+    stopKernel(kernel);
+  }, [stopKernel]);
 
   const clearBootWatchdog = useCallback(() => {
     if (bootWatchdogRef.current !== null) window.clearTimeout(bootWatchdogRef.current);
@@ -220,9 +233,9 @@ export function V86LinuxTerminal({
       bootGenerationRef.current += 1;
       downloadController.abort();
       if (downloadControllerRef.current === downloadController) downloadControllerRef.current = null;
-      const emulator = emulatorRef.current;
-      emulatorRef.current = null;
-      if (emulator) void emulator.destroy().catch(() => undefined);
+      const kernel = kernelRef.current;
+      kernelRef.current = null;
+      stopKernel(kernel);
       setDownload(null);
       setErrorMessage(c.timeoutError);
       setStatus("error");
@@ -230,101 +243,62 @@ export function V86LinuxTerminal({
     }, BOOT_TIMEOUT_MS);
     setStatus("loading");
     readyDetectedRef.current = false;
-    await destroyExistingEmulator();
-    if (bootGenerationRef.current !== bootGeneration) return;
+    const previous = kernelRef.current;
+    kernelRef.current = null;
+    stopKernel(previous);
 
-    outputRef.current = "[rootorial] loading v86 and the Buildroot kernel…\n";
+    outputRef.current = "[rootorial] loading the Linux kernel (unkernel)…\n";
     setOutput(outputRef.current);
     setDownload(null);
     setBootElapsedMs(null);
     setErrorMessage("");
-    bootStartedAtRef.current = performance.now();
 
     try {
-      // TanStack's browser bundle exposes a lightweight `process` shim, which
-      // makes v86 choose its Node scheduler. Provide the scheduler primitive
-      // that branch expects before loading the emulator module.
-      const runtimeGlobal = globalThis as unknown as BrowserRuntimeGlobal;
-      if (typeof runtimeGlobal.setImmediate !== "function") {
-        runtimeGlobal.setImmediate = (callback: (...arguments_: unknown[]) => void, ...arguments_: unknown[]) => (
-          window.setTimeout(() => callback(...arguments_), 0)
-        );
-      }
-      const modulePromise = import("v86");
-      const reportProgress = (progress: DownloadProgress) => {
-        if (bootGenerationRef.current === bootGeneration) setDownload(progress);
-      };
-      const [wasm, fallbackWasm, bios, vgaBios, bzimage] = await Promise.all([
-        fetchBootAsset(V86_WASM_URL, downloadController.signal, reportProgress),
-        fetchBootAsset(V86_FALLBACK_WASM_URL, downloadController.signal, reportProgress),
-        fetchBootAsset(V86_BIOS_URL, downloadController.signal, reportProgress),
-        fetchBootAsset(V86_VGA_BIOS_URL, downloadController.signal, reportProgress),
-        fetchBootAsset(BUILDROOT_IMAGE_URL, downloadController.signal, reportProgress),
-      ]);
-      const [primaryWasmModule, fallbackWasmModule] = await Promise.all([
-        WebAssembly.compile(wasm).catch(() => null),
-        WebAssembly.compile(fallbackWasm),
-      ]);
-      const { V86: V86Constructor } = await modulePromise;
+      // Booting only happens in a browser. The guard lets the server build drop the SDK instead of
+      // carrying half a megabyte of it in the Worker bundle.
+      if (import.meta.env.SSR) return;
+      const sdkPromise = import("unkernel/web") as unknown as Promise<KernelSdk>;
+      const { default: kernelUrl } = await import("unkernel/unkernel.wasm?url");
+      const kernelBytes = await fetchBootAsset(kernelUrl, downloadController.signal, (progress) => {
+        if (bootGenerationRef.current === bootGeneration) setDownload({ ...progress, fileName: "unkernel.wasm" });
+      });
+      const sdk = await sdkPromise;
+      if (bootGenerationRef.current !== bootGeneration) return;
+      const support = await sdk.checkSupport();
+      if (!support.ok) throw new Error(support.problems.join(" "));
       if (bootGenerationRef.current !== bootGeneration) return;
       if (downloadControllerRef.current === downloadController) downloadControllerRef.current = null;
       setDownload(null);
       setStatus("booting");
+      bootStartedAtRef.current = performance.now();
 
-      const emulator = new V86Constructor({
-        wasm_fn: async (imports) => {
-          if (primaryWasmModule) {
-            try {
-              return (await WebAssembly.instantiate(primaryWasmModule, imports)).exports;
-            } catch {
-              // Older browsers may require v86's compatibility build.
-            }
-          }
-          return (await WebAssembly.instantiate(fallbackWasmModule, imports)).exports;
-        },
-        memory_size: 64 * 1024 * 1024,
-        vga_memory_size: 2 * 1024 * 1024,
-        bios: { buffer: bios },
-        vga_bios: { buffer: vgaBios },
-        bzimage: { buffer: bzimage },
-        filesystem: {},
-        net_device: { type: "ne2k" },
-        cmdline: "tsc=reliable mitigations=off random.trust_cpu=on console=ttyS0",
-        autostart: false,
-        disable_keyboard: true,
-        disable_mouse: true,
-        disable_speaker: true,
-      });
-      emulatorRef.current = emulator;
-      const isCurrentEmulator = () => (
-        bootGenerationRef.current === bootGeneration && emulatorRef.current === emulator
+      const kernel = await sdk.createKernel({ kernel: new Uint8Array(kernelBytes), memoryMiB: GUEST_MEMORY_MIB });
+      if (bootGenerationRef.current !== bootGeneration) {
+        stopKernel(kernel);
+        return;
+      }
+      kernelRef.current = kernel;
+      const isCurrentKernel = () => (
+        bootGenerationRef.current === bootGeneration && kernelRef.current === kernel
       );
-
-      emulator.add_listener("emulator-loaded", () => {
-        if (!isCurrentEmulator()) {
-          void emulator.destroy().catch(() => undefined);
-          return;
-        }
-        void emulator.run().catch((error: unknown) => {
-          if (!isCurrentEmulator()) return;
-          clearBootWatchdog();
-          setErrorMessage(error instanceof Error ? error.message : String(error));
-          setStatus("error");
-        });
-      });
-      emulator.add_listener("serial0-output-byte", (byte) => {
-        if (!isCurrentEmulator()) return;
-        const character = String.fromCharCode(byte);
-        if (character === "\r") return;
-        appendOutput(character);
-        if (!readyDetectedRef.current && outputRef.current.endsWith("~% ")) {
+      const decoder = new TextDecoder();
+      kernel.onOutput((bytes) => {
+        if (!isCurrentKernel()) return;
+        appendOutput(decoder.decode(bytes, { stream: true }).replaceAll("\r", ""));
+        if (!readyDetectedRef.current && stripAnsi(outputRef.current).endsWith(SHELL_PROMPT)) {
           readyDetectedRef.current = true;
           clearBootWatchdog();
           setBootElapsedMs(performance.now() - bootStartedAtRef.current);
           setStatus("ready");
-          setDownload(null);
         }
       });
+      void kernel.exited.then(() => {
+        // `poweroff` in the guest ends the kernel: show that instead of a prompt that no longer answers.
+        if (!isCurrentKernel()) return;
+        kernelRef.current = null;
+        clearBootWatchdog();
+        setStatus("stopped");
+      }, () => undefined);
     } catch (error) {
       if (bootGenerationRef.current !== bootGeneration) return;
       clearBootWatchdog();
@@ -333,13 +307,13 @@ export function V86LinuxTerminal({
       setErrorMessage(error instanceof Error ? error.message : String(error));
       setStatus("error");
     }
-  }, [appendOutput, c.timeoutError, clearBootWatchdog, destroyExistingEmulator]);
+  }, [appendOutput, c.timeoutError, clearBootWatchdog, stopKernel]);
 
   const sendCommand = useCallback((source: string) => {
     const line = source.trim();
-    const emulator = emulatorRef.current;
-    if (!line || !emulator || status !== "ready") return;
-    emulator.serial0_send(`${line}\n`);
+    const kernel = kernelRef.current;
+    if (!line || !kernel || status !== "ready") return;
+    kernel.write(`${line}\n`);
     setCommand("");
   }, [status]);
 
@@ -349,9 +323,7 @@ export function V86LinuxTerminal({
   };
 
   const restart = useCallback(() => {
-    // A hard CPU reset can leave this minimal Buildroot image in a #GP panic
-    // on some v86 builds. Recreate the machine instead; browser caching keeps
-    // the second boot fast while guaranteeing a clean BIOS-to-kernel path.
+    // A fresh kernel is cheaper than a reboot and guarantees a clean state.
     void boot();
   }, [boot]);
 
@@ -361,35 +333,25 @@ export function V86LinuxTerminal({
     clearBootWatchdog();
     downloadControllerRef.current?.abort();
     downloadControllerRef.current = null;
-    const emulator = emulatorRef.current;
-    emulatorRef.current = null;
-    if (emulator) void emulator.destroy().catch(() => undefined);
+    const kernel = kernelRef.current;
+    kernelRef.current = null;
+    stopKernel(kernel);
     outputRef.current = "[rootorial] boot cancelled.\n";
     setOutput(outputRef.current);
     setDownload(null);
     setErrorMessage("");
     setStatus("stopped");
-  }, [clearBootWatchdog, status]);
+  }, [clearBootWatchdog, status, stopKernel]);
 
-  const stop = useCallback(async () => {
-    const emulator = emulatorRef.current;
-    if (!emulator) return;
+  const stop = useCallback(() => {
+    const kernel = kernelRef.current;
+    if (!kernel) return;
     clearBootWatchdog();
-    const stopGeneration = bootGenerationRef.current + 1;
-    bootGenerationRef.current = stopGeneration;
-    setStatus("stopping");
-    try {
-      await emulator.stop();
-      if (bootGenerationRef.current === stopGeneration && emulatorRef.current === emulator) {
-        setStatus("stopped");
-      }
-    } catch (error) {
-      if (bootGenerationRef.current === stopGeneration) {
-        setErrorMessage(error instanceof Error ? error.message : String(error));
-        setStatus("error");
-      }
-    }
-  }, [clearBootWatchdog]);
+    bootGenerationRef.current += 1;
+    kernelRef.current = null;
+    stopKernel(kernel);
+    setStatus("stopped");
+  }, [clearBootWatchdog, stopKernel]);
 
   const statusLabel = c[status];
   const progressLabel = useMemo(() => {
@@ -403,11 +365,11 @@ export function V86LinuxTerminal({
   const canStart = wasmSupported !== false && (status === "idle" || status === "stopped" || status === "error");
 
   return (
-    <section className="linux-runtime-card linux-runtime-card-v86" aria-labelledby="v86-linux-title">
+    <section className="linux-runtime-card linux-runtime-card-kernel" aria-labelledby="kernel-linux-title">
       <div className="linux-runtime-heading">
         <div>
-          <p className="section-index">V86 · X86 → WASM JIT</p>
-          <h2 id="v86-linux-title">{c.title}</h2>
+          <p className="section-index">UNKERNEL · LINUX → WASM</p>
+          <h2 id="kernel-linux-title">{c.title}</h2>
           <p>{c.summary}</p>
         </div>
         <span className={`linux-runtime-state is-${status}`} role="status">
@@ -416,16 +378,16 @@ export function V86LinuxTerminal({
       </div>
 
       {visibleOutput ? (
-        <pre className="v86-terminal-output" ref={terminalRef} aria-label={c.terminal}>{visibleOutput}</pre>
+        <pre className="kernel-terminal-output" ref={terminalRef} aria-label={c.terminal}>{visibleOutput}</pre>
       ) : (
-        <div className="v86-terminal-placeholder">
+        <div className="kernel-terminal-placeholder">
           <span aria-hidden="true">$</span>
           <p>{c.bootHint}</p>
         </div>
       )}
 
       {progressLabel ? (
-        <div className="v86-download" aria-hidden="true">
+        <div className="kernel-download" aria-hidden="true">
           <span>{c.downloaded}</span>
           <strong>{progressLabel}</strong>
           {download && download.total > 0 ? (
@@ -448,10 +410,10 @@ export function V86LinuxTerminal({
         </div>
       ) : null}
 
-      <div className="v86-controls">
+      <div className="kernel-controls">
         {status === "loading" || status === "booting" ? (
           <button className="button linux-button-quiet" type="button" onClick={cancelBoot}>{c.cancel}</button>
-        ) : emulatorRef.current && status === "ready" ? (
+        ) : kernelRef.current && status === "ready" ? (
           <>
             <button className="button linux-button-secondary" type="button" onClick={restart}>{c.restart}</button>
             <button className="button linux-button-quiet" type="button" onClick={() => void stop()}>{c.stop}</button>
@@ -461,15 +423,15 @@ export function V86LinuxTerminal({
             {status === "idle" ? c.start : c.startAgain} <span aria-hidden="true">→</span>
           </button>
         )}
-        {bootElapsedMs !== null ? <span className="v86-boot-time">{c.elapsed}: {(bootElapsedMs / 1000).toFixed(1)}s</span> : null}
+        {bootElapsedMs !== null ? <span className="kernel-boot-time">{c.elapsed}: {(bootElapsedMs / 1000).toFixed(1)}s</span> : null}
       </div>
 
-      <form className="v86-command-form" onSubmit={submitCommand}>
-        <label htmlFor="v86-command">{c.commandLabel}</label>
+      <form className="kernel-command-form" onSubmit={submitCommand}>
+        <label htmlFor="kernel-command">{c.commandLabel}</label>
         <div>
-          <span aria-hidden="true">~%</span>
+          <span aria-hidden="true">#</span>
           <input
-            id="v86-command"
+            id="kernel-command"
             value={command}
             onChange={(event) => setCommand(event.target.value)}
             placeholder={c.commandPlaceholder}
@@ -481,7 +443,7 @@ export function V86LinuxTerminal({
         </div>
       </form>
 
-      <div className="v86-suggestions">
+      <div className="kernel-suggestions">
         <span>{c.tryCommands}</span>
         <div>
           {suggestedCommands.map((suggestion) => (
@@ -494,7 +456,8 @@ export function V86LinuxTerminal({
 
       <div className="linux-runtime-notes">
         <p>{c.networkHint}</p>
-        <a href="https://github.com/copy/v86" target="_blank" rel="noreferrer">{c.source} ↗</a>
+        <a href="https://github.com/pithings/unkernel" target="_blank" rel="noreferrer">{c.source} ↗</a>
+        <a href="/licenses/unkernel/THIRD-PARTY.md" target="_blank" rel="noreferrer">{c.licenses} ↗</a>
       </div>
     </section>
   );

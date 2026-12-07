@@ -16,10 +16,10 @@ function watchHeavyRuntimeRequests(page: TestPage) {
   page.on("request", (request) => {
     const url = request.url().toLowerCase();
     if (
-      url.includes("/api/experiments/linux-assets/")
+      url.includes("unkernel")
       || url.includes("/pyodide-worker.js")
       || url.includes("cdn.jsdelivr.net/pyodide")
-      || url.includes("/v86/")
+      || url.includes("/unkernel/")
       || /\.(?:wasm|onnx)(?:\?|$)/.test(url)
     ) requests.push(request.url());
   });

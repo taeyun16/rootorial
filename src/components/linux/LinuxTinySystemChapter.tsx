@@ -17,7 +17,7 @@ import { RootorialMark } from "../RootorialMark";
 import { LinuxTinySystemAssemblyLab } from "./LinuxTinySystemAssemblyLab";
 import { LinuxTinySystemConceptCheck } from "./LinuxTinySystemConceptCheck";
 import { LinuxTinySystemIncidentLab } from "./LinuxTinySystemIncidentLab";
-import { V86LinuxTerminal } from "./V86LinuxTerminal";
+import { RealLinuxTerminal } from "./RealLinuxTerminal";
 import { PreviousChapterLink } from "../ChapterSequenceNavigation";
 import { ChapterCompassSlot } from "../CurriculumChapterCompass";
 import { BreakableTitle } from "../BreakableTitle";
@@ -245,22 +245,22 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
           </section>
 
           <section className="article-section linux-real-bridge" id="real-linux">
-            <div className="margin-label">07 — FIXED BUILDROOT GUEST · OPTIONAL</div>
-            <h2>{t("v86에서는 실제 kernel 표식만 비교합니다", "Use v86 only to compare real kernel markers")}</h2>
+            <div className="margin-label">07 — FIXED REAL-KERNEL GUEST · OPTIONAL</div>
+            <h2>{t("실제 커널에서는 kernel 표식만 비교합니다", "Use the real kernel only to compare kernel markers")}</h2>
             <p>
               {t(
-                "아래 선택 심화는 외부의 고정 Buildroot boot image와 v86 자산 약 14MB를 내려받아 32-bit x86 guest를 직렬 shell까지 부팅합니다. 브라우저에서 이 챕터의 kernel config나 rootfs를 build하지 않습니다. v86의 emulated NIC는 보일 수 있지만 network relay/backend를 설정하지 않으므로 외부 경로는 없습니다. 따라서 uname·/proc/cmdline·mount·ps의 실제 표식을 비교할 수는 있지만 reportd network 경로나 필수 완료 증거로 사용하지 않습니다. WebAssembly나 network가 실패해도 두 결정론적 활동과 이해 확인은 그대로 완료할 수 있습니다.",
-                "This optional extension downloads about 14 MB of external v86 assets and a fixed Buildroot boot image, then boots a 32-bit x86 guest to a serial shell. It does not build this chapter's kernel configuration or rootfs in the browser. An emulated NIC may be visible, but no network relay or backend is configured, so there is no external path. You can compare real markers from uname, /proc/cmdline, mount, and ps, but the run proves neither the reportd network path nor required completion. Both deterministic activities and the concept check remain fully usable if WebAssembly or the network fails.",
+                "아래 선택 심화는 이 사이트에서 미리 빌드된 Linux 커널(unkernel, 약 5MB)을 내려받아 기본 shell까지 부팅합니다. 브라우저에서 이 챕터의 kernel config나 rootfs를 build하지 않습니다. 게스트에 바깥 network를 연결하지 않으므로 외부 경로는 없습니다. 따라서 uname·/proc/cmdline·mount·ps의 실제 표식을 비교할 수는 있지만 reportd network 경로나 필수 완료 증거로 사용하지 않습니다. WebAssembly나 network가 실패해도 두 결정론적 활동과 이해 확인은 그대로 완료할 수 있습니다.",
+                "This optional extension downloads a prebuilt Linux kernel (unkernel, about 5 MB) from this site and boots it to its base shell. It does not build this chapter's kernel configuration or rootfs in the browser. No outside network is attached to the guest, so there is no external path. You can compare real markers from uname, /proc/cmdline, mount, and ps, but the run proves neither the reportd network path nor required completion. Both deterministic activities and the concept check remain fully usable if WebAssembly or the network fails.",
               )}
             </p>
             <div className="tiny-system-observation-commands">
               <article><code>uname -a</code><p>{t("고정 guest의 kernel·architecture", "Kernel and architecture of the fixed guest")}</p></article>
-              <article><code>cat /proc/cmdline</code><p>{t("kernel 시작 인자와 serial console", "Kernel startup arguments and serial console")}</p></article>
+              <article><code>cat /proc/cmdline</code><p>{t("kernel 시작 인자와 console", "Kernel startup arguments and console")}</p></article>
               <article><code>mount</code><p>{t("현재 guest의 rootfs와 pseudo filesystem", "Rootfs and pseudo-filesystems in the current guest")}</p></article>
               <article><code>ps</code><p>{t("PID 1과 shell process", "PID 1 and the shell process")}</p></article>
             </div>
-            <div className="linux-v86-section tiny-system-v86-embed">
-              <V86LinuxTerminal locale={locale} fallbackHref="#assembly-lab" />
+            <div className="linux-kernel-section tiny-system-kernel-embed">
+              <RealLinuxTerminal locale={locale} fallbackHref="#assembly-lab" />
             </div>
           </section>
 
