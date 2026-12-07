@@ -35,6 +35,8 @@ ip netns list | sort | tr '\\n' ' '
 echo
 echo LAB_DONE
 `;
+const probe = await vm.exec("sh", ["-c", "cat /etc/os-release | head -2; cat /usr/lib/kw-distro 2>&1; echo PATH=$PATH; ls -l /sbin/ip /bin/ip /usr/sbin/ip /usr/sbin/nft /sbin/nft 2>&1; mount | head -8"], { user: "root" });
+console.log("--- image probe\n" + probe.stdout + probe.stderr);
 const result = await vm.exec("sh", ["-c", lab], { user: "root" });
 console.log(result.stdout);
 if (result.stderr) console.error(result.stderr);
