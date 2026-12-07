@@ -1,0 +1,56 @@
+name: Linux lab image
+
+# Builds the guest image the networking lessons boot (stock unkernel Alpine + iproute2, nftables, ...),
+# proves in a real boot that namespaces, routing and NAT work, and keeps the file as an artifact.
+# Run it by hand with "publish" to attach the image to a release the site build downloads from.
+on:
+  pull_request:
+    paths:
+      - scripts/linux-image/**
+      - .github/workflows/linux-image.yml
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Attach the image to a GitHub release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and verify the networking image
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: ${{ inputs.publish && 'write' || 'read' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build the image
+        run: scripts/linux-image/build.sh "$RUNNER_TEMP/image"
+      - name: Boot it and run the routing and NAT lab
+        run: |
+          version="$(node -p "require('./package.json').dependencies.unkernel")"
+          mkdir "$RUNNER_TEMP/verify" && cd "$RUNNER_TEMP/verify"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund "unkernel@${version}" >/dev/null
+          cp "$GITHUB_WORKSPACE/scripts/linux-image/verify.mjs" .
+          node verify.mjs "$RUNNER_TEMP/image/rootorial-net.erofs"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rootorial-net-image
+          path: ${{ runner.temp }}/image/
+          if-no-files-found: error
+      - name: Publish to a release
+        if: ${{ inputs.publish }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sum="$(cut -c1-12 "$RUNNER_TEMP/image/rootorial-net.erofs.sha256")"
+          tag="linux-image-${sum}"
+          gh release create "$tag" "$RUNNER_TEMP/image/rootorial-net.erofs" "$RUNNER_TEMP/image/rootorial-net.erofs.sha256" \
+            --title "Networking lab image ${sum}" \
+            --notes "Stock unkernel Alpine image plus the packages in scripts/linux-image/packages.txt. Built by the Linux lab image workflow from ${GITHUB_SHA}."
