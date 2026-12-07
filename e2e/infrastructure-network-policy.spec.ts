@@ -290,7 +290,7 @@ test("keeps the English draft keyboard-usable at 390px without overflow or untra
   await expect(firstIncident.locator(".network-policy-feedback")).toHaveClass(/is-success/);
 
   await answerConcepts(page, "en");
-  await expect(page.getByText("Concept check complete — now confirm both policy modes and the incidents.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Concept check complete — now make sure both policy modes and the incidents are done.", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Completion is disabled in preview" })).toHaveAttribute("data-completion-ready", "false");
   const undersizedTargets = await page
     .locator('.lesson-article button:not([disabled]), .lesson-article a[href], .lesson-article summary, .lesson-article input:not([disabled]), .lesson-article textarea:not([disabled])')

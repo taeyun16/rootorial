@@ -256,7 +256,7 @@ export function LinuxStorageConceptCheck({
         checkAnswers: t("파일시스템 판단 확인하기", "Check the filesystem decisions"),
         completed: t(
           "이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.",
-          "Concept check complete — now confirm both activity states.",
+          "Concept check complete — now make sure both activities are done.",
         ),
         retry: t(
           "mount, dentry, inode, block을 차례로 따라가고, 읽히는 것과 디스크에 남는 것을 나누세요.",

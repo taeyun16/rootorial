@@ -105,7 +105,7 @@ async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = 
         "현재 healthy set에서 다시 매핑",
       ]
     : [
-        "use cache before expiry and authority at the expiry boundary",
+        "use the cache until it expires, then ask the authority",
         "whether a backend is ready to receive requests",
         "use only healthy, non-draining candidates",
         "a transport connection flow",
@@ -286,7 +286,7 @@ test("keeps the English draft keyboard-usable at 390px without overflow or untra
   await expect(runIncident).toBeFocused();
   await expect(firstIncident.locator(".service-feedback")).toHaveClass(/is-success/);
   await answerConcepts(page, "en");
-  await expect(page.getByText("Concept check complete — now confirm both activity states.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Concept check complete — now make sure both activities are done.", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Completion is disabled in preview" })).toHaveAttribute("data-completion-ready", "false");
   expect(await serviceOverflow(page)).toEqual([]);
   expect(await documentOverflow()).toBeLessThanOrEqual(1);

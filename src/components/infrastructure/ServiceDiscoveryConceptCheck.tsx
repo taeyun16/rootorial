@@ -27,7 +27,7 @@ export function ServiceDiscoveryConceptCheck({
       ),
       options: [
         { value: "refresh-on-authority-change", label: t("authority 변경을 감지해 즉시 refresh", "refresh immediately when authority changes") },
-        { value: "cache-until-expiry-then-refresh", label: t("만료 전에는 cache, 만료 경계부터 authority", "use cache before expiry and authority at the expiry boundary") },
+        { value: "cache-until-expiry-then-refresh", label: t("만료 전에는 cache, 만료 경계부터 authority", "use the cache until it expires, then ask the authority") },
         { value: "cache-forever", label: t("한 번 받은 answer를 계속 사용", "keep the first answer forever") },
       ],
       correctAnswer: infrastructureServiceDiscoveryQuestions["dns-ttl-lifecycle"].correctAnswer,
@@ -38,14 +38,14 @@ export function ServiceDiscoveryConceptCheck({
     {
       id: "dns-health-boundary",
       index: "02",
-      prompt: t("api.internal이 주소를 반환했습니다. 이 증거만으로 알 수 없는 것은?", "api.internal returned an address. What does that evidence not establish?"),
+      prompt: t("api.internal이 주소를 반환했습니다. 이 증거만으로 알 수 없는 것은?", "api.internal returned an address. What does that answer not tell you?"),
       options: [
         { value: "dns-answer-is-address-not-readiness", label: t("backend가 request를 받을 준비가 됐는지", "whether a backend is ready to receive requests") },
         { value: "dns-ttl-is-health-probe", label: t("query한 이름과 answer 주소", "the queried name and answer address") },
         { value: "dns-removes-failed-process", label: t("record의 남은 TTL", "the record's remaining TTL") },
       ],
       correctAnswer: infrastructureServiceDiscoveryQuestions["dns-health-boundary"].correctAnswer,
-      answerLabel: t("정답: DNS answer는 readiness 증거가 아닙니다", "Answer: a DNS answer is not readiness evidence"),
+      answerLabel: t("정답: DNS answer는 readiness 증거가 아닙니다", "Answer: a DNS answer does not show readiness"),
       correctFeedback: t("맞았습니다. 이름 해석 성공 뒤에도 VIP listener와 backend health를 따로 검증해야 합니다.", "Correct. After successful name resolution, verify the VIP listener and backend health separately."),
       incorrectFeedback: t("주소를 찾는 일과 service가 healthy한지는 서로 다른 상태입니다. 따로 보세요.", "Treat address discovery and service health as separate control-plane states."),
     },
@@ -75,7 +75,7 @@ export function ServiceDiscoveryConceptCheck({
       correctAnswer: infrastructureServiceDiscoveryQuestions["l4-selection-unit"].correctAnswer,
       answerLabel: t("정답: L4 선택 단위는 connection flow입니다", "Answer: Layer 4 selects a connection flow"),
       correctFeedback: t("맞았습니다. 하나의 keep-alive connection 안의 HTTP request를 각각 재선택한다고 가정하지 않습니다.", "Correct. Do not assume each HTTP request inside one keep-alive connection is reselected."),
-      incorrectFeedback: t("application request와 transport connection 경계를 분리하세요.", "Separate application requests from the transport-connection boundary."),
+      incorrectFeedback: t("application request와 transport connection 경계를 분리하세요.", "Separate application requests from transport connections."),
     },
     {
       id: "affinity-failure",
@@ -100,12 +100,12 @@ export function ServiceDiscoveryConceptCheck({
       onSubmitAttempt={recordAnswers}
       copy={{
         kicker: "NAME → VIP → HEALTHY SET → CONNECTION",
-        title: t("service path의 control-plane 경계를 확인하세요", "Judge the service path's control-plane boundaries"),
+        title: t("service path의 control-plane 경계를 확인하세요", "Judge the service path's control-plane decisions"),
         description: t("다섯 문제와 필수 mode 두 개를 모두 마치면 챕터를 완료할 수 있습니다.", "Finish all five questions and both required modes to complete the chapter."),
-        correct: t("DNS, health, affinity 경계를 정확히 분리했습니다", "DNS, health, and affinity boundaries are separated correctly"),
+        correct: t("DNS, health, affinity 경계를 정확히 분리했습니다", "You kept DNS, health, and affinity apart correctly"),
         incorrect: t("cache 수명과 backend eligibility를 다시 추적하세요", "Retrace cache lifetime and backend eligibility"),
         checkAnswers: t("service path 판단 확인", "Check service path decisions"),
-        completed: t("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", "Concept check complete — now confirm both activity states."),
+        completed: t("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", "Concept check complete — now make sure both activities are done."),
         retry: t("name resolution과 connection selection 중 하나가 아직 섞여 있습니다.", "Name resolution and connection selection are still mixed somewhere."),
         idle: t("다섯 답을 고른 뒤 service path를 확인하세요.", "Choose all five answers, then check the service path."),
       }}

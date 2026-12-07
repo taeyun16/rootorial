@@ -229,7 +229,7 @@ export function SelfAttentionDebuggerLab({
       title={t("실행 결과를 보며 Self-Attention 규칙 네 가지를 고치세요", "Fix four Self-Attention rules by running them")}
       description={t(
         "각 수리는 고정된 4-token 예시에 후보 연산을 실제 적용합니다. Q/K/V projection, scale, mask 질량과 output shape가 의미론적으로 맞아야 통과합니다.",
-        "Each repair executes a candidate operation against a fixed four-token example. Q/K/V projections, scaling, mask mass, and output shape must be semantically correct to pass.",
+        "Each repair runs a candidate operation on a fixed four-token example. The Q/K/V projections, scaling, mask mass, and output shape must all be correct to pass.",
       )}
       actions={(
         <button
@@ -264,7 +264,7 @@ export function SelfAttentionDebuggerLab({
           <strong>{t("브라우저에서 Self-Attention 디버거를 실행하지 못했습니다", "The Self-Attention debugger failed to run in the browser")}</strong>
           <p>{t(
             "해당 후보를 결정적으로 계산하지 못했습니다. 다른 사례의 정답은 보존되며, 예시를 바꾸지 않고 이 사례의 실행 버튼으로 돌아갈 수 있습니다.",
-            "This candidate could not be computed deterministically. Correct work in other incidents is preserved, and you can return to this incident's run button without changing the example.",
+            "This candidate could not be computed. Your correct answers in other incidents are kept, and you can run this incident again with the same example.",
           )}</p>
           <button
             ref={recoveryButtonRef}

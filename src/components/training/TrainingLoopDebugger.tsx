@@ -205,7 +205,7 @@ export function TrainingLoopDebugger({
       title={t("숫자로 실행해 네 훈련 규칙을 복구하세요", "Run the numbers and restore four training rules")}
       description={t(
         "고칠 때마다 행의 합, loss, gradient buffer와 Adam state, dropout 출력을 실제로 계산합니다. 이름이 그럴듯한지가 아니라 조건이 되살아났는지를 봅니다.",
-        "Each patch computes real row sums, loss, gradient-buffer and Adam state, or dropout outputs. The condition—not the patch name—determines the result.",
+        "Each patch computes real row sums, loss, gradient buffers and Adam state, or dropout outputs. The numbers decide the result, not the patch name.",
       )}
       actions={(
         <button type="button" className="button button-ghost" onClick={resetAll}>

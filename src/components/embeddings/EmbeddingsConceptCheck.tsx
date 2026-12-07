@@ -148,7 +148,7 @@ export function EmbeddingsConceptCheck({
           "다섯 문제와 필수 lookup·gradient 실습을 마치면 챕터를 완료할 수 있습니다.",
           "Finish all five questions and the required lookup-and-gradient lab to complete the chapter.",
         ),
-        correct: t("임베딩 규칙을 정확히 읽었습니다", "Embedding rule read correctly"),
+        correct: t("임베딩 규칙을 정확히 읽었습니다", "You read the embedding rules correctly"),
         incorrect: t("token, 행, 유사도, pooling을 다시 차례로 따라가 보세요", "Trace tokens, rows, similarity, and pooling again"),
         checkAnswers: t("임베딩 규칙 확인하기", "Check the embedding rule"),
         completed: t("이해 확인 완료 — 필수 lookup·gradient 실습도 끝났는지 확인하세요.", "Concept check complete — now make sure the required lookup-and-gradient lab is done."),

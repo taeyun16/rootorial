@@ -155,7 +155,7 @@ export function NeuralNetworkXorLab({
     if (mastery.mastered) {
       return t(
         `XOR 4/4, 평균 BCE ${formatLoss(run.meanLoss)}입니다. h₁ 또는 h₂를 지우면 각각 ${mastery.ablatedCorrectCounts[0]}/4, ${mastery.ablatedCorrectCounts[1]}/4로 떨어져 두 feature가 모두 원인으로 작동합니다.`,
-        `XOR is 4/4 with mean BCE ${formatLoss(run.meanLoss)}. Removing h₁ or h₂ drops the scores to ${mastery.ablatedCorrectCounts[0]}/4 and ${mastery.ablatedCorrectCounts[1]}/4, so both features are causally used.`,
+        `XOR is 4/4 with mean BCE ${formatLoss(run.meanLoss)}. Removing h₁ or h₂ drops the scores to ${mastery.ablatedCorrectCounts[0]}/4 and ${mastery.ablatedCorrectCounts[1]}/4, so the network really uses both features.`,
       );
     }
     if (mastery.reason === "truth-table") {
@@ -173,7 +173,7 @@ export function NeuralNetworkXorLab({
     }
     return t(
       "한 hidden unit을 제거해도 결과가 유지됩니다. 서로 다른 두 feature가 실제로 필요하도록 조립하세요.",
-      "The result survives removal of one hidden unit. Assemble the network so two distinct features are genuinely necessary.",
+      "The result still holds with one hidden unit removed. Build the network so it truly needs two different features.",
     );
   }
 
@@ -187,7 +187,7 @@ export function NeuralNetworkXorLab({
       title={t("직선의 한계를 관찰하고 두 hidden feature로 XOR을 조립하세요", "Observe a line's limit, then assemble XOR from two hidden features")}
       description={t(
         "먼저 단일 sigmoid 경계의 결과를 예측·실행합니다. 그 실패를 본 뒤 activation, 두 hidden detector와 출력 결합을 바꿔 네 행의 실제 확률과 BCE로 검증하세요.",
-        "Predict and run one sigmoid boundary first. After observing its failure, change the activation, two hidden detectors, and output combination; verify all four rows by actual probabilities and BCE.",
+        "Predict and run one sigmoid boundary first. Once you see it fail, change the activation, the two hidden detectors, and the output combination, then check all four rows by their probabilities and BCE.",
       )}
       actions={<button type="button" className="button button-secondary" onClick={resetLab}>{t("전체 초기화", "Reset lab")}</button>}
       className="neural-xor-lab"
@@ -231,7 +231,7 @@ export function NeuralNetworkXorLab({
             <span>{t("2 · 2→2→1 네트워크 조립", "2 · Assemble a 2→2→1 network")}</span>
             <h4 id="neural-builder-title">X[4, 2] → W¹[2, 2] → H[4, 2] → W²[2, 1] → p[4, 1]</h4>
           </div>
-          <div className="neural-preset-bar" aria-label={t("깨진 네트워크 프리셋", "Broken network presets")}>
+          <div className="neural-preset-bar" aria-label={t("깨진 네트워크 프리셋", "Broken network examples")}>
             <button type="button" aria-pressed={configEquals(config, brokenXorConfig)} onClick={() => updateConfig(brokenXorConfig)}>{t("activation 누락", "Missing activation")}</button>
             <button type="button" aria-pressed={configEquals(config, collapsedXorConfig)} onClick={() => updateConfig(collapsedXorConfig)}>{t("선형으로 축약", "Collapsed linear")}</button>
             <button type="button" aria-pressed={configEquals(config, saturatedXorConfig)} onClick={() => updateConfig(saturatedXorConfig)}>{t("출력 반전", "Inverted output")}</button>
@@ -254,7 +254,7 @@ export function NeuralNetworkXorLab({
       {run ? <NeuralNetworkStateView run={run} /> : null}
 
       <p className="lab-term-help">{t("ablation은 구성 요소를 하나 지워 비교하는 검사입니다. 여기서는 h₁ 또는 h₂를 0으로 둔 결과와 원래 결과를 비교합니다.", "Ablation removes one component to compare outcomes. Here, compare the original output with h₁ or h₂ set to zero.")}</p>
-      <div className="neural-evidence" aria-label={t("필수 lab 완료 증거", "Required lab completion evidence")}>
+      <div className="neural-evidence" aria-label={t("필수 lab 완료 증거", "Required lab progress")}>
         <span className={evidence.predictionCorrect ? "is-complete" : undefined}>{evidence.predictionCorrect ? "✓" : "○"} {t("직선 한계 예측", "Predict linear limit")}</span>
         <span className={evidence.linearFailureObserved ? "is-complete" : undefined}>{evidence.linearFailureObserved ? "✓" : "○"} {t("직선 경계 결과 관찰", "Observe the linear boundary result")}</span>
         <span className={evidence.rebuiltAfterFailure ? "is-complete" : undefined}>{evidence.rebuiltAfterFailure ? "✓" : "○"} {t("hidden 구조 변경", "Change hidden structure")}</span>

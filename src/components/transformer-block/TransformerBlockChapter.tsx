@@ -222,7 +222,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
             <h2>{t("token 하나를 E+P부터 두 번째 residual까지 숫자로 따라갑니다", "Trace one token numerically from E+P through the second residual")}</h2>
             <p>{t(
               "첫 셀은 token 0의 E=[1,0,2,0]과 P=[0,1,0,1]에서 시작합니다. x₀=[1,1,2,1]의 feature 평균 1.25와 분산 0.1875를 직접 계산한 뒤, 정규화한 attention branch와 행마다 도는 ReLU FFN을 거쳐 y=[3.438475,0.113746,1.676509,0.039093]에 이르기까지, 모든 단계가 [4,4] shape를 지키는지 표로 확인합니다.",
-              "The first cell starts token 0 at E=[1,0,2,0] and P=[0,1,0,1]. It computes feature mean 1.25 and variance 0.1875 for x0=[1,1,2,1], then verifies a stage ledger through the pre-norm attention branch and row-wise ReLU FFN to y=[3.438475,0.113746,1.676509,0.039093], always preserving shape [4,4].",
+              "The first cell starts token 0 at E=[1,0,2,0] and P=[0,1,0,1]. It computes feature mean 1.25 and variance 0.1875 for x0=[1,1,2,1], then checks each stage through the pre-norm attention branch and row-wise ReLU FFN to y=[3.438475,0.113746,1.676509,0.039093], always preserving shape [4,4].",
             )}</p>
             <p>{t(
               "이 고정 예시는 이 장의 축, 순서, shape 규칙을 보여 줄 뿐, 학습된 실제 모델의 품질이나 attention이 무엇을 뜻하는지를 보여 주지는 않습니다. 둘째 셀은 첫 residual에서 만든 x₁을 건너뛰고 x₀를 다시 더하는 버그를 실행해서 실패로 드러냅니다.",
@@ -234,19 +234,19 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
                 <strong>{t("선택 실습이며 각 셀은 독립 실행됩니다", "Optional practice; each cell runs independently")}</strong>
                 <p>{t(
                   "공유 Pyodide·NumPy 런타임은 처음 실행할 때만 불러옵니다. 다운로드에 실패하거나 고치기를 끝내지 않아도 필수 block 실습, 디버거, 이해 확인, 챕터 완료는 막히지 않습니다.",
-                  "The shared Pyodide and NumPy runtime loads lazily on first execution. A download failure or unfinished repair never blocks the required block lab, debugger, concept check, or chapter completion.",
+                  "The shared Pyodide and NumPy runtime loads only on first run. A failed download or an unfinished repair does not block the required block lab, the debugger, the concept check, or chapter completion.",
                 )}</p>
               </div>
             </div>
             <div className="notebook-stack">
               <NotebookCell
-                title={t("pre-norm block의 단계별 값 확인", "Verify the pre-norm block stage ledger")}
+                title={t("pre-norm block의 단계별 값 확인", "Check the pre-norm block, stage by stage")}
                 initialCode={transformerBlockStageLedgerCode}
                 supportCode={transformerBlockStageLedgerSupportCode}
-                description={<p>{t("실행한 뒤 token0.LN(x0), token0.x1, token0.FFN, token0.y와 일곱 단계의 [4,4] shape를 손으로 계산한 표와 견줘 보세요.", "Run the cell, then compare token0.LN(x0), token0.x1, token0.FFN, token0.y, and all seven [4,4] stage shapes with the hand-worked ledger.")}</p>}
+                description={<p>{t("실행한 뒤 token0.LN(x0), token0.x1, token0.FFN, token0.y와 일곱 단계의 [4,4] shape를 손으로 계산한 표와 견줘 보세요.", "Run the cell, then compare token0.LN(x0), token0.x1, token0.FFN, token0.y, and all seven [4,4] stage shapes with the values worked out by hand above.")}</p>}
                 hint={<p>{t("TRY 줄의 주석을 풀어 x₀[0,2]에 1을 더하고, 평균, 분산, 정규화한 값과 뒤의 단계들이 함께 어떻게 바뀌는지 본 뒤 초기화하세요.", "Uncomment the TRY line to add one to x0[0,2], observe how the mean, variance, normalized coordinates, and downstream stages move together, then reset.")}</p>}
                 editorMinHeight={640}
-                ariaLabel={t("Transformer block 단계별 값 NumPy 코드", "NumPy code for the Transformer block stage ledger")}
+                ariaLabel={t("Transformer block 단계별 값 NumPy 코드", "NumPy code for the Transformer block, stage by stage")}
               />
               <NotebookCell
                 title={t("두 번째 residual에 더하는 값 고치기", "Fix the second residual base")}

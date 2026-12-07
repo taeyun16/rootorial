@@ -202,7 +202,7 @@ export function EmbeddingLookupLab({
         )
         : t(
           `예측 수정 필요: 실제 shape는 [T=${nextPieces.length}, D=${EMBEDDING_DIMENSION}]입니다. 단어 수가 아니라 tokenizer가 만든 piece 수를 세세요.`,
-          `Prediction needs revision: actual shape is [T=${nextPieces.length}, D=${EMBEDDING_DIMENSION}]. Count tokenizer pieces, not words.`,
+          `Revise the prediction: the actual shape is [T=${nextPieces.length}, D=${EMBEDDING_DIMENSION}]. Count tokenizer pieces, not words.`,
         ));
     } catch (error) {
       setPieces(null);
@@ -253,7 +253,7 @@ export function EmbeddingLookupLab({
     if (gradientAttempted) {
       setFeedback(t(
         "이미 이 snapshot에 update를 한 번 실행했습니다. 공개된 결과를 재사용하지 말고 반복 preset 또는 lab 초기화로 돌아가 새 예측을 제출하세요.",
-        "This snapshot already received one update. Do not reuse the revealed result; reload the repeated preset or reset the lab before submitting a new prediction.",
+        "This snapshot has already been updated once. Instead of reusing the result you have seen, reload the repeated example or reset the lab before a new prediction.",
       ));
       return;
     }
@@ -291,12 +291,12 @@ export function EmbeddingLookupLab({
       if (!correctPrediction) {
         setFeedback(t(
           `affected rows 예측이 다릅니다. 실제 unique rows는 ${expectedRows.join(", ")}입니다. update는 실행됐으므로 반복 기여 증거를 다시 얻으려면 반복 preset으로 초기화하세요.`,
-          `Affected-row prediction differs. Actual unique rows are ${expectedRows.join(", ")}. The update ran, so reload the repeated preset to earn repeated-contribution evidence.`,
+          `The predicted rows are wrong. The rows that change are ${expectedRows.join(", ")}. The update has run, so reload the repeated example to see the repeated contribution.`,
         ));
       } else if (!repeatedObserved) {
         setFeedback(t(
           "예측한 rows는 맞지만 반복 token과 단일 token을 함께 포함해야 2× 누적을 관찰할 수 있습니다. 반복 preset을 사용하세요.",
-          "The row prediction is right, but you need both a repeated and a single token to observe 2× accumulation. Use the repeated preset.",
+          "The row prediction is right, but you need both a repeated and a single token to see 2× accumulation. Use the repeated example.",
         ));
       } else {
         setFeedback(t(
@@ -521,7 +521,7 @@ export function EmbeddingLookupLab({
 
       <p className="embeddings-live-feedback" role="status" aria-live="polite">{feedback}</p>
 
-      <div className="embeddings-evidence" aria-label={t("필수 lab 증거", "Required lab evidence")}>
+      <div className="embeddings-evidence" aria-label={t("필수 lab 증거", "Required lab progress")}>
         <span className={evidence.correctShapePrediction ? "is-complete" : undefined}>{evidence.correctShapePrediction ? "✓" : "○"} {t("T×D 예측", "T×D prediction")}</span>
         <span className={evidence.lookupEquivalenceInspected ? "is-complete" : undefined}>{evidence.lookupEquivalenceInspected ? "✓" : "○"} {t("one-hot = lookup", "one-hot = lookup")}</span>
         <span className={evidence.repeatedRowUpdateObserved ? "is-complete" : undefined}>{evidence.repeatedRowUpdateObserved ? "✓" : "○"} {t("반복 row 누적", "repeated-row accumulation")}</span>

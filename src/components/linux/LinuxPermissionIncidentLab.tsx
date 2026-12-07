@@ -280,7 +280,7 @@ export function LinuxPermissionIncidentLab({
       <div className="permission-incident-progress" role="status" aria-live="polite" aria-atomic="true">
         <strong>{solvedCount} / {permissionIncidentIds.length}</strong>
         <span>{allComplete
-          ? t("네 사례를 모두 실제 권한 규칙으로 해결했습니다.", "All four incidents are solved by actual permission rules.")
+          ? t("네 사례를 모두 실제 권한 규칙으로 해결했습니다.", "All four incidents pass under the real permission rules.")
           : t("해결한 최소 권한 사례", "Least-privilege incidents solved")}</span>
       </div>
 

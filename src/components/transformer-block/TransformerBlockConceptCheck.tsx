@@ -48,7 +48,7 @@ export function TransformerBlockConceptCheck({
       ),
       incorrectFeedback: t(
         "무엇이 보이는지와 위치를 나눠 생각하세요. 이 장의 위치 값은 계산으로 정해지며, 첫 block 입력에서 embedding과 같은 [T,d_model] shape로 더해집니다.",
-        "Separate visibility from position. This chapter's deterministic position is added at the first block input with the same [T,d_model] shape as the embeddings.",
+        "Separate visibility from position. This chapter's fixed sinusoidal position is added at the first block input, with the same [T,d_model] shape as the embeddings.",
       ),
     },
     {

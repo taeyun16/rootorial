@@ -148,7 +148,7 @@ export function SequencesConceptCheck({
           "다섯 문제와 필수 기억 실습을 마치면 챕터를 완료할 수 있습니다.",
           "Finish all five questions and the required sequence-memory lab to complete the chapter.",
         ),
-        correct: t("시퀀스 규칙을 정확히 추적했습니다", "Sequence rule traced correctly"),
+        correct: t("시퀀스 규칙을 정확히 추적했습니다", "You traced the sequence rules correctly"),
         incorrect: t("hidden, gradient, cell, causal 조건을 다시 따라가 보세요", "Trace the hidden state, gradients, cell, and causality again"),
         checkAnswers: t("시퀀스 규칙 확인하기", "Check the sequence rule"),
         completed: t("이해 확인 완료 — 필수 기억 실습도 끝났는지 확인하세요.", "Concept check complete — now make sure the required sequence-memory lab is done."),

@@ -100,7 +100,7 @@ export function NatConntrackIncidentLab({
       <div className="nat-lab-header">
         <div>
           <p className="concept-check-kicker">REQUIRED ACTIVITY · NAT / CONNTRACK INCIDENTS</p>
-          <h3 id="nat-incidents-title">{t("네 개의 egress 사례를 최초 실패 경계에서 수리", "Repair four egress incidents at the first failed boundary")}</h3>
+          <h3 id="nat-incidents-title">{t("네 개의 egress 사례를 최초 실패 경계에서 수리", "Fix four egress incidents at the first condition that fails")}</h3>
           <p>{t("각 수리는 같은 packet-state 검사기로 다시 실행됩니다.", "Every repair is re-executed through the same packet-state checker.")}</p>
         </div>
         <strong>{completed.length} / {incidentIds.length}</strong>
@@ -119,7 +119,7 @@ export function NatConntrackIncidentLab({
               <InfrastructureChoiceRail compact controlId={`nat-incident-${incidentId}-repair`} label={t("packet 경로에 적용할 최소 수리", "Smallest fix for the packet path")} value={repairs[incidentId] ?? ""} options={natIncidentFixtures[incidentId].repairOptions.map((repair) => ({ value: repair, label: optionLabel(repair) }))} onChange={(repair) => choose(incidentId, repair)} />
               <button type="button" className="button button-primary" disabled={!repairs[incidentId]} onClick={() => run(incidentId)}>{t("packet state 재실행", "Re-run packet state")}</button>
               <div className={`nat-feedback${result?.passed ? " is-success" : result ? " is-error" : ""}`} role="status" aria-live="polite">
-                {result ? result.passed ? t("통과 — request와 reply가 동일한 translation 규칙을 만족합니다.", "Passed — request and reply satisfy the same translation requirement.") : t(`실패 — ${result.reason} 경계가 남았습니다.`, `Failed — the ${result.reason} boundary remains.`) : t("증거와 수리를 연결한 뒤 상태를 다시 실행하세요.", "Connect the evidence to a repair, then re-run the state.")}
+                {result ? result.passed ? t("통과 — request와 reply가 동일한 translation 규칙을 만족합니다.", "Passed — request and reply satisfy the same translation requirement.") : t(`실패 — 아직 고쳐지지 않음: ${result.reason}`, `Failed — still broken: ${result.reason}`) : t("증거와 수리를 연결한 뒤 상태를 다시 실행하세요.", "Connect the evidence to a repair, then re-run the state.")}
               </div>
             </article>
           );

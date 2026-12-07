@@ -104,8 +104,8 @@ export function OptimizationPracticeDeck() {
   );
 
   const resultLabels = {
-    idle: t("예측과 선택 영역을 채운 뒤 실행하세요.", "Make your prediction and fill in your controls, then run."),
-    passed: t("이 문제의 증거가 완성되었습니다.", "Evidence for this challenge is complete."),
+    idle: t("예측과 선택 영역을 채운 뒤 실행하세요.", "Make a prediction, set the controls, then run."),
+    passed: t("이 문제의 증거가 완성되었습니다.", "This challenge is complete."),
     failed: t("첫 실패 규칙을 확인하고 같은 문제를 다시 실행하세요.", "Inspect the first failed rule, then run the same challenge again."),
     expected: t("기대 규칙", "EXPECTED"),
     actual: t("실제 결과", "ACTUAL"),
@@ -340,7 +340,7 @@ export function OptimizationPracticeDeck() {
           "multi-boundary": t("여러 단계", "Several steps"),
           transfer: t("전이", "Transfer"),
         },
-        evidenceTitle: t("독립 수행 증거", "Independent performance evidence"),
+        evidenceTitle: t("독립 수행 증거", "Challenge progress"),
         evidenceDescription: t(
           "이 브라우저 세션에서만 유지되며 챕터 완료 조건을 바꾸지 않습니다.",
           "Kept only in this browser session; it does not affect chapter completion.",
@@ -351,7 +351,7 @@ export function OptimizationPracticeDeck() {
         ),
         incomplete: t(
           "원하는 문제만 풀어도 됩니다. 결과는 각 조작 바로 아래에 나타납니다.",
-          "Complete any challenge you want. Results appear directly below the relevant controls.",
+          "Do the challenges in any order. Results appear right below each set of controls.",
         ),
         nextIncomplete: t("다음 미완료 문제", "Next incomplete challenge"),
         resetAll: t("세 문제 모두 초기화", "Reset all three challenges"),

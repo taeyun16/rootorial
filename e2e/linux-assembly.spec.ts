@@ -218,7 +218,7 @@ async function completeConceptChecks(
   await expect(page.getByText(
     isKo
       ? "이해 확인 완료 — 조립 실습과 사례 진단의 완료 상태를 확인하세요."
-      : "Concept check complete — now confirm the assembly and incident activity states.",
+      : "Concept check complete — now make sure the assembly lab and the incidents are done.",
   )).toBeVisible();
 }
 

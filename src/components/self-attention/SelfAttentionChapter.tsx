@@ -127,7 +127,7 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
             <div className="lesson-objectives">
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
               <ul>
-                <li>{t("X[T,d_model] 하나에서 서로 다른 WQ·WK·WV로 Q·K·V를 만들고, Self-Attention이 무엇을 읽는지 설명할 수 있다.", "Create Q, K, and V from one X[T,d_model] with distinct WQ, WK, and WV, then explain the source of self-attention.")}</li>
+                <li>{t("X[T,d_model] 하나에서 서로 다른 WQ·WK·WV로 Q·K·V를 만들고, Self-Attention이 무엇을 읽는지 설명할 수 있다.", "Create Q, K, and V from one X[T,d_model] with distinct WQ, WK, and WV, then explain where the \"self\" in self-attention comes from.")}</li>
                 <li>{t("head마다 QKᵀ/√d_h를 계산하고, scaling 전과 후에 가장 큰 key와 분포가 얼마나 한쪽으로 쏠리는지 비교할 수 있다.", "Compute QK transpose divided by sqrt(d_h) per head and compare top keys and distribution saturation before and after scaling.")}</li>
                 <li>{t("미래 key의 logit을 Softmax 전에 막고, 미래 weight가 0인지, 허용된 행의 합이 1인지, 현재 token은 보이는지 확인할 수 있다.", "Block future-key logits before softmax and verify zero future weight, unit mass over allowed keys, and visibility of the current token.")}</li>
                 <li>{t("[H,T,d_h] head를 따로 실행하고 feature 축으로 concat해 [T,d_model]로 되돌릴 수 있다.", "Run [H,T,d_h] heads independently and concatenate their features back to [T,d_model].")}</li>

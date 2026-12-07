@@ -151,14 +151,14 @@ export function TrainingBatchLab({
     if (state.cursor >= trainingBatchPlans[batchPlan].length) {
       setIdleFeedback(t(
         "한 epoch의 모든 mini-batch를 처리했습니다. 다른 순서를 탐색하려면 preset을 고르거나 초기화하세요.",
-        "Every mini-batch in this epoch has run. Choose another preset or reset to explore again.",
+        "Every mini-batch in this epoch has run. Choose another order or reset to explore again.",
       ));
       return;
     }
     if (!prediction) {
       setIdleFeedback(t(
         "실행 순간의 예측을 먼저 고르세요. 결과를 본 뒤 바꿔도 이전 증거는 갱신되지 않습니다.",
-        "Choose a prediction before running. Changing the control later cannot rewrite earlier evidence.",
+        "Choose a prediction before running. Changing it afterward does not change earlier results.",
       ));
       return;
     }
@@ -172,7 +172,7 @@ export function TrainingBatchLab({
     } catch {
       setRuntimeError(t(
         "훈련 시뮬레이터가 이 상태를 계산하지 못했습니다. 네트워크 없이 실행되는 기본 상태로 초기화해 다시 시도하세요.",
-        "The training simulator could not evaluate this state. Reset to the network-free baseline and try again.",
+        "The training simulator could not evaluate this state. Reset to the starting state and try again.",
       ));
     }
   }
@@ -225,7 +225,7 @@ export function TrainingBatchLab({
           ? t("mini-batch 실습 조작 준비 완료", "Mini-batch lab controls ready")
           : t("mini-batch 실습 준비 중", "Preparing the mini-batch lab")}
       </span>
-      <div className="training-preset-bar" role="group" aria-label={t("mini-batch 순서 preset", "Mini-batch order presets")}>
+      <div className="training-preset-bar" role="group" aria-label={t("mini-batch 순서 preset", "Mini-batch orders")}>
         <span>{t("순서 preset", "ORDER PRESET")}</span>
         <button
           type="button"
@@ -244,7 +244,7 @@ export function TrainingBatchLab({
       </div>
       <p className="training-preset-note">{t(
         "class별 grouped 순서는 한 batch의 개선이 전체 CE를 잠시 해칠 수 있음을 드러내는 의도적인 진단 현미경입니다. 일반 훈련에서는 표본을 shuffle해 class를 섞습니다.",
-        "The class-grouped order is an intentional diagnostic microscope: one batch can improve while full CE briefly worsens. Normal training shuffles samples to mix classes.",
+        "The class-grouped order is deliberate: it lets you see one batch improve while full CE briefly gets worse. Normal training shuffles samples so classes mix.",
       )}</p>
 
       <div className="training-batch-planner">
@@ -270,7 +270,7 @@ export function TrainingBatchLab({
         <fieldset className="training-prediction-fieldset">
           <legend>
             {epochComplete
-              ? t("한 epoch 완료 · 증거를 검사하거나 순서를 초기화하세요", "Epoch complete · inspect the evidence or reset the order")
+              ? t("한 epoch 완료 · 증거를 검사하거나 순서를 초기화하세요", "Epoch complete · review the results or reset the order")
               : t(
                   `update ${state.cursor + 1} 실행 뒤 CE를 예측하세요`,
                   `Predict CE after update ${state.cursor + 1}`,
@@ -295,7 +295,7 @@ export function TrainingBatchLab({
         <div className="training-live-summary" role="status" aria-live="polite">
           {latest ? (
             <>
-              <strong>{latestPredictionCorrect ? t("예측 확인", "Prediction confirmed") : t("예측 수정 필요", "Prediction needs revision")}</strong>
+              <strong>{latestPredictionCorrect ? t("예측 확인", "Prediction confirmed") : t("예측 수정 필요", "Revise the prediction")}</strong>
               <span>{t("실행 당시 예측", "Prediction at run")}: {predictionCopy[latest.predictionAtRun][locale]}</span>
               <span>{t("실제", "Actual")}: {predictionCopy[latest.actualOutcome][locale]}</span>
               <span>
@@ -392,17 +392,17 @@ export function TrainingBatchLab({
         </div>
       ) : null}
 
-      <div className="training-evidence" aria-label={t("필수 실습 완료 증거", "Required lab completion evidence")}>
+      <div className="training-evidence" aria-label={t("필수 실습 완료 증거", "Required lab progress")}>
         <span className={evidence.firstPrediction ? "is-complete" : undefined} aria-label={t(`첫 batch 예측·관찰, ${evidence.firstPrediction ? "완료" : "미완료"}`, `Predict and observe the first batch, ${evidence.firstPrediction ? "complete" : "incomplete"}`)}><b aria-hidden="true">{evidence.firstPrediction ? "✓" : "○"}</b> {history.length ? t("첫 batch의 local↓ / full↑ 예측·관찰", "Predict and observe local↓ / full↑") : t("첫 batch 방향을 결과 전에 예측", "Predict the first batch directions before seeing the result")}</span>
         <span className={evidence.fullEpoch ? "is-complete" : undefined} aria-label={t(`필수 순서 네 update, ${evidence.fullEpoch ? "완료" : "미완료"}`, `Four updates in the required order, ${evidence.fullEpoch ? "complete" : "incomplete"}`)}><b aria-hidden="true">{evidence.fullEpoch ? "✓" : "○"}</b> {t("필수 순서로 4 updates", "Four updates in the required order")}</span>
         <span className={evidence.tail ? "is-complete" : undefined} aria-label={t(`마지막 tail batch, ${evidence.tail ? "완료" : "미완료"}`, `Final tail batch, ${evidence.tail ? "complete" : "incomplete"}`)}><b aria-hidden="true">{evidence.tail ? "✓" : "○"}</b> {t("마지막 1행 tail batch", "Final one-row tail batch")}</span>
-        <span className={evidence.adam ? "is-complete" : undefined} aria-label={t(`gradient와 Adam 상태 분리, ${evidence.adam ? "완료" : "미완료"}`, `Separate gradients and Adam state, ${evidence.adam ? "complete" : "incomplete"}`)}><b aria-hidden="true">{evidence.adam ? "✓" : "○"}</b> {t("gradient는 새로 계산, Adam moment는 유지", "Fresh gradient, preserved Adam moment")}</span>
+        <span className={evidence.adam ? "is-complete" : undefined} aria-label={t(`gradient와 Adam 상태 분리, ${evidence.adam ? "완료" : "미완료"}`, `Separate gradients and Adam state, ${evidence.adam ? "complete" : "incomplete"}`)}><b aria-hidden="true">{evidence.adam ? "✓" : "○"}</b> {t("gradient는 새로 계산, Adam moment는 유지", "New gradient, Adam moments kept")}</span>
         <span className={evidence.inspected ? "is-complete" : undefined} aria-label={t(`파라미터 직접 검사, ${evidence.inspected ? "완료" : "미완료"}`, `Inspect a parameter directly, ${evidence.inspected ? "complete" : "incomplete"}`)}><b aria-hidden="true">{evidence.inspected ? "✓" : "○"}</b> {t("update 2+ 파라미터 직접 검사", "Inspect a parameter from update 2 or later")}</span>
         <span className={evidence.recovered ? "is-complete" : undefined} aria-label={t(`epoch 손실 회복, ${evidence.recovered ? "완료" : "미완료"}`, `Recover the epoch loss, ${evidence.recovered ? "complete" : "incomplete"}`)}><b aria-hidden="true">{evidence.recovered ? "✓" : "○"}</b> {t("epoch가 끝났을 때 전체 CE가 처음보다 낮음", "End-of-epoch full CE below initial")}</span>
       </div>
 
       <div className={`training-mastery-feedback${mastery.mastered ? " is-complete" : ""}`} role="status" aria-live="polite">
-        <strong>{mastery.mastered ? t("Mini-batch 훈련 증거 완성", "Mini-batch training evidence complete") : t("아직 훈련 증거를 모으는 중", "Still collecting training evidence")}</strong>
+        <strong>{mastery.mastered ? t("Mini-batch 훈련 증거 완성", "Mini-batch training checklist complete") : t("아직 훈련 증거를 모으는 중", "Checklist not complete yet")}</strong>
         <p>{mastery.mastered
           ? t(
               `한 batch에서 전체 CE가 오르는 것을 본 뒤,${history.length}개 update로 ${format(history[0].fullLossBefore)} → ${format(history.at(-1)?.fullLossAfter ?? fullDatasetLoss(state))}까지 회복했습니다.`,
@@ -410,7 +410,7 @@ export function TrainingBatchLab({
             )
           : t(
               "필수 grouped preset에서 예측 → 네 batch 실행 → update 2 이후 W 셀 검사를 순서대로 수행하세요.",
-              "In the required grouped preset, predict, run all four batches, then inspect a W cell at update 2 or later.",
+              "With the required grouped order, predict, run all four batches, then inspect a W cell at update 2 or later.",
             )}</p>
       </div>
     </InteractiveLab>

@@ -28,7 +28,7 @@ export function LinuxBootConceptCheck({
       index: "01",
       prompt: t(
         "펌웨어 뒤에 커널을 직접 넘기는 이 챕터의 모델에서, 다음 단계가 시작되려면 무엇이 있어야 할까요?",
-        "In this chapter's model, which hands directly from firmware to the kernel, what must be available next?",
+        "In this chapter's model, firmware hands off directly to the kernel. What must be available next?",
       ),
       options: [
         { value: "shell-history", label: t("사용자의 셸 기록", "The user's shell history") },
@@ -65,7 +65,7 @@ export function LinuxBootConceptCheck({
       ),
       incorrectFeedback: t(
         "Linux version 표식은 커널이 실행 중이라는 증거입니다. 그러나 rootfs 실패 뒤에는 init과 셸이 올 수 없습니다.",
-        "The Linux version marker proves the kernel is running, but init and the shell cannot follow a rootfs failure.",
+        "The Linux version marker shows the kernel is running, but after a rootfs failure, init and the shell cannot start.",
       ),
     },
     {
@@ -151,14 +151,14 @@ export function LinuxBootConceptCheck({
         ),
         description: t(
           "다섯 문제를 모두 맞히고 두 필수 활동을 마치면 챕터 완료 조건이 충족됩니다.",
-          "Answer all five questions and finish both required activities to satisfy the chapter gate.",
+          "Answer all five questions and finish both required activities to complete the chapter.",
         ),
-        correct: t("경계를 정확히 읽었습니다", "Boundary read correctly"),
+        correct: t("경계를 정확히 읽었습니다", "You read the boot stages correctly"),
         incorrect: t("마지막 성공 표식을 확인하세요", "Check the last good marker"),
         checkAnswers: t("부팅 흐름 확인하기", "Check the boot flow"),
         completed: t(
           "이해 확인 완료 — 이제 두 활동의 완료 상태를 확인하세요.",
-          "Concept check complete — now confirm both activity states.",
+          "Concept check complete — now make sure both activities are done.",
         ),
         retry: t(
           "아직 섞인 경계가 있습니다. 각 로그에서 마지막으로 성공한 주체를 다시 찾으세요.",

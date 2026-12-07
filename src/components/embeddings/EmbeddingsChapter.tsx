@@ -138,10 +138,10 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
             <div className="lesson-objectives">
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
               <ul>
-                <li>{t("늘 같은 결과를 내는 subword tokenizer로 문자열을 piece와 ID로 나누고, 단어, token, ID, [UNK]를 구분할 수 있다.", "Use a deterministic subword tokenizer to split text into pieces and IDs, distinguishing words, tokens, IDs, and [UNK].")}</li>
+                <li>{t("늘 같은 결과를 내는 subword tokenizer로 문자열을 piece와 ID로 나누고, 단어, token, ID, [UNK]를 구분할 수 있다.", "Use a fixed subword tokenizer to split text into pieces and IDs, and tell words, tokens, IDs, and [UNK] apart.")}</li>
                 <li>{t("one_hot(id)[V]×E[V,D]=E[id][D]를 계산하고 [B,T]→[B,T,D] lookup shape를 추적할 수 있다.", "Compute one_hot(id)[V]×E[V,D]=E[id][D] and trace lookup shape [B,T]→[B,T,D].")}</li>
                 <li>{t("반복된 token에서 온 gradient가 같은 행에 더해지고, 읽지 않은 행은 그대로라는 것을 실행해서 보일 수 있다.", "Show by running it that gradient contributions from a repeated token add into one row while unread rows stay unchanged.")}</li>
-                <li>{t("cosine이 크기를 바꿔도 그대로인 이유와 zero vector에서 정의되지 않는 이유를 설명하고, PAD를 뺀 mean pooling을 계산할 수 있다.", "Explain cosine scale invariance and its zero-vector boundary, then compute mean pooling with PAD excluded.")}</li>
+                <li>{t("cosine이 크기를 바꿔도 그대로인 이유와 zero vector에서 정의되지 않는 이유를 설명하고, PAD를 뺀 mean pooling을 계산할 수 있다.", "Explain why cosine ignores scale and why it is undefined for a zero vector, then compute mean pooling with PAD excluded.")}</li>
                 <li>{t("lookup으로 꺼낸 행들은 순서를 지키지만 단순 평균은 순서를 잃는다는 것을 보고, 순서를 기억하는 상태가 왜 필요한지 설명할 수 있다.", "Observe that lookup rows retain order while a plain mean loses order for the same multiset, motivating sequence state.")}</li>
               </ul>
             </div>
@@ -276,7 +276,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
                 <strong>{t("zero vector의 cosine은 0이 아니라 정의되지 않습니다", "Cosine for a zero vector is undefined, not zero")}</strong>
                 <p>{t(
                   "norm이 0이면 분모가 0입니다. 이 장의 runtime은 잘못된 숫자를 만들지 않고 null 경계로 처리합니다.",
-                  "A zero norm makes the denominator zero. This chapter's runtime returns a null boundary instead of inventing a numeric similarity.",
+                  "A zero norm makes the denominator zero. This chapter returns null rather than invent a similarity value.",
                 )}</p>
               </div>
             </div>
@@ -301,7 +301,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
                 <strong>{t("단순 평균은 문맥을 반영한 문장 embedding이 아닙니다", "A plain mean is not a contextual sentence embedding")}</strong>
                 <p>{t(
                   "lookup으로 꺼낸 행을 평균하면 간단한 baseline은 되지만, token끼리의 상호작용과 순서는 담지 못합니다. 사전학습된 문맥 모델을 돌린 것과는 다릅니다.",
-                  "A mean of static lookup rows is a useful baseline, but it models neither token interactions nor order. We do not call it pretrained contextual inference.",
+                  "A mean of static lookup rows is a useful baseline, but it models neither token interactions nor order. It is not what a pretrained contextual model computes.",
                 )}</p>
               </div>
             </div>
@@ -403,7 +403,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
             <h2>{t("이제 token을 학습되는 vector 행으로 바꾸고 그 한계를 설명할 수 있습니다", "You can now turn tokens into trainable vector rows and explain their limits")}</h2>
             <p>{t(
               "Shape를 예측하고 one-hot 동치와 반복 gradient를 증명한 뒤 다섯 개념을 연결하면 핵심 목표에 도달합니다. Embedding 사례는 선택 보강입니다.",
-              "You reach the core goal after predicting shapes, proving one-hot equivalence and repeated gradients, and connecting all five concepts. Embedding incidents are optional remediation.",
+              "You reach the core goal once you have predicted shapes, shown one-hot equivalence and repeated gradients, and connected all five concepts. The embedding incidents are optional extra practice.",
             )}</p>
             <div className="embeddings-completion-checklist" role="status" aria-live="polite">
               <span className={lookupLabComplete ? "is-complete" : undefined}>{lookupLabComplete ? "✓" : "○"} {t("필수 lookup·gradient 실습", "Required lookup and gradient lab")}</span>
@@ -416,7 +416,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
               canComplete={canComplete}
               lockedMessage={t(
                 "필수 lookup 실습과 이해 확인 다섯 문제를 마치면 완료할 수 있습니다. embedding 규칙 복구는 선택 보강입니다.",
-                "Finish the required lookup lab and all five concept questions. Embedding-rule repairs are optional remediation.",
+                "Finish the required lookup lab and all five concept questions. The embedding-rule repairs are optional extra practice.",
               )}
             />
           </section>

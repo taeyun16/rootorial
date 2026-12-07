@@ -221,7 +221,7 @@ export function LinuxBootFailureLab({
               <legend>{scenario.title[locale]}</legend>
               <pre aria-label={t(`${scenario.title.ko} 부팅 로그`, `${scenario.title.en} boot log`)}>{scenario.log}</pre>
               <p>{scenario.clue[locale]}</p>
-              <ChoiceField label={t("가장 이른 고장 경계", "Earliest failed boundary")} value={answer?.boundary ?? ""} onValueChange={(value) => updateAnswer(scenarioId, "boundary", value)} options={bootBoundaryIds.map((boundary) => ({ value: boundary, label: boundaryCopy[boundary][locale] }))} />
+              <ChoiceField label={t("가장 이른 고장 경계", "Earliest failed handoff")} value={answer?.boundary ?? ""} onValueChange={(value) => updateAnswer(scenarioId, "boundary", value)} options={bootBoundaryIds.map((boundary) => ({ value: boundary, label: boundaryCopy[boundary][locale] }))} />
               <ChoiceField label={t("가장 작은 복구 조치", "Smallest repair")} value={answer?.repair ?? ""} onValueChange={(value) => updateAnswer(scenarioId, "repair", value)} options={bootRepairIds.map((repair) => ({ value: repair, label: repairCopy[repair][locale] }))} />
               <button
                 type="button"

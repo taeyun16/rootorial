@@ -172,7 +172,7 @@ export function NeuralNetworkDebuggerLab({
       title={t("네트워크 이름이 아니라 실제 shape·확률·BCE로 네 결함을 수리하세요", "Repair four failures using actual shapes, probabilities, and BCE")}
       description={t(
         "각 patch를 적용하면 동일한 deterministic engine이 다시 forward pass를 실행합니다. 네 사례의 결과 규칙을 모두 회복하세요.",
-        "Each patch reruns the same deterministic forward engine. Restore the result rule in all four incidents.",
+        "Each patch reruns the same forward pass. Get all four incidents back to the right result.",
       )}
       actions={<button type="button" className="button button-secondary" onClick={resetDebugger}>{t("디버거 초기화", "Reset debugger")}</button>}
       className="neural-debugger-lab"
@@ -182,7 +182,7 @@ export function NeuralNetworkDebuggerLab({
         <span>{runtimeFailure
           ? t(`수학 모델 오류: ${runtimeFailure}`, `Math-model error: ${runtimeFailure}`)
           : solvedCount === networkDebuggerScenarioIds.length
-            ? t("네 결함이 실제 forward 규칙으로 복구됐습니다.", "All four failures are restored by forward-pass rules.")
+            ? t("네 결함이 실제 forward 규칙으로 복구됐습니다.", "All four incidents now give the right forward-pass result.")
             : t("해결한 network 사례", "Network incidents solved")}</span>
       </div>
 

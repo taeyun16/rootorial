@@ -58,7 +58,7 @@ export const transformerLearningGuides: Record<TransformerLearningGuideSlug, Tra
       "Shapes and dot products return later as the rules for reading token matrices and computing Q/K relationship scores.",
     ),
     coreActions: [
-      { href: "#orientation", label: text("배열 구조 맞히기 3개", "Three Shape Detective missions") },
+      { href: "#orientation", label: text("배열 구조 맞히기 3개", "Three Shape Detective tasks") },
       { href: "#tensor-shape", label: text("배열 축 조립하기 3개", "Three Axis Builder operations") },
       { href: "#check", label: text("핵심 확인 5문제", "Five core questions") },
     ],
@@ -200,7 +200,7 @@ export const transformerLearningGuides: Record<TransformerLearningGuideSlug, Tra
       { href: "#self-attention-lab", label: text("핵심 표시가 있는 실습 과제 3개", "Three exercises marked Core") },
       { href: "#check", label: text("핵심 확인 5문제", "Five core questions") },
     ],
-    optionalPath: text("선택 표시가 있는 과제 2개, 오류 찾기, NumPy 재현은 완료 조건에 포함되지 않습니다.", "The two exercises marked optional, debugging, and NumPy reproductions are outside the completion requirements."),
+    optionalPath: text("선택 표시가 있는 과제 2개, 오류 찾기, NumPy 재현은 완료 조건에 포함되지 않습니다.", "The two exercises marked optional, the debugging, and the NumPy reproductions do not count toward completion."),
     terms: [
       term("Self-Attention", "self-attention", "같은 sequence가 Query, Key, Value의 출처가 되는 Attention입니다.", "Attention where the same sequence supplies queries, keys, and values."),
       term("Projection", "projection", "입력 X에 서로 다른 가중치를 곱해 Q·K·V를 만드는 변환입니다.", "A learned transform that maps X into distinct Q, K, and V matrices."),
@@ -219,7 +219,7 @@ export const transformerLearningGuides: Record<TransformerLearningGuideSlug, Tra
       { href: "#transformer-block-lab", label: text("핵심 표시가 있는 실습 과제 3개", "Three exercises marked Core") },
       { href: "#check", label: text("핵심 확인 5문제", "Five core questions") },
     ],
-    optionalPath: text("선택 표시가 있는 과제 2개, 오류 찾기, NumPy 계산 기록은 완료 조건에 포함되지 않습니다.", "The two exercises marked optional, debugging, and NumPy calculation records are outside the completion requirements."),
+    optionalPath: text("선택 표시가 있는 과제 2개, 오류 찾기, NumPy 계산 기록은 완료 조건에 포함되지 않습니다.", "The two exercises marked optional, the debugging, and the NumPy reproductions do not count toward completion."),
     terms: [
       term("Position signal", "position signal", "Token 순서를 embedding과 같은 폭의 값으로 더한 정보입니다.", "Order information added with the same width as token embeddings."),
       term("Pre-norm", "pre-norm", "각 sublayer를 실행하기 전에 입력을 LayerNorm하는 배치입니다.", "A layout that applies LayerNorm before each sublayer."),
@@ -238,7 +238,7 @@ export const transformerLearningGuides: Record<TransformerLearningGuideSlug, Tra
       { href: "#mini-transformer-lab", label: text("핵심 표시가 있는 실습 과제 3개", "Three exercises marked Core") },
       { href: "#check", label: text("핵심 확인 5문제", "Five core questions") },
     ],
-    optionalPath: text("선택 표시가 있는 과제 2개, 오류 찾기, Python 단계별 검증은 완료 조건에 포함되지 않습니다.", "The two exercises marked optional, debugging, and Python boundary checks are outside the completion requirements."),
+    optionalPath: text("선택 표시가 있는 과제 2개, 오류 찾기, Python 단계별 검증은 완료 조건에 포함되지 않습니다.", "The two exercises marked optional, the debugging, and the Python checks do not count toward completion."),
     terms: [
       term("BOS / EOS", "BOS / EOS", "문장의 시작과 끝을 명시하는 특별 token입니다.", "Special tokens that mark the beginning and end of a sequence."),
       term("Shifted target", "shifted target", "각 입력 위치의 정답을 바로 다음 token으로 한 칸 옮긴 배열입니다.", "Targets shifted so each input position predicts the next token."),

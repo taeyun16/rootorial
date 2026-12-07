@@ -293,7 +293,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
               supportCode={trainingAdamEpochSupportCode}
               description={<p>{t(
                 "grad_logits는 batch마다 새 배열로 만들지만 m·v·step은 loop 밖에 있어 계속 이어집니다. 출력에서 마지막 한 행짜리 batch [6]도 처리되는지, adam_step=4와 final_full_loss=0.225353이 나오는지 확인하세요.",
-                "Each batch creates a fresh grad_logits array while m, v, and step persist outside the loop. Confirm that the final one-row batch [6] runs and reaches adam_step=4 with final_full_loss=0.225353.",
+                "Each batch creates a new grad_logits array while m, v, and step persist outside the loop. Confirm that the final one-row batch [6] runs and reaches adam_step=4 with final_full_loss=0.225353.",
               )}</p>}
               hint={<p>{t(
                 "batches의 마지막 배열을 지우거나 Adam state 초기화를 for loop 안으로 옮겨 보세요. update 횟수, 마지막 batch 처리, 최종 loss 가운데 무엇이 먼저 틀어지는지 견줘 볼 수 있습니다.",
@@ -338,7 +338,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
               </div>
               <div>
                 <span>EVAL</span>
-                <strong>{t("dropout off · deterministic", "dropout off · deterministic")}</strong>
+                <strong>{t("dropout 끔 · 매번 같은 출력", "dropout off · same output every run")}</strong>
                 <p>{t("mask와 scaling 없이 같은 입력은 같은 출력", "No mask or scaling; the same input yields the same output")}</p>
               </div>
             </div>
@@ -364,11 +364,11 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
             </div>
             <h2>{t(
               "새 batch에서도 gradient와 optimizer state를 다시 맞춰 봅니다",
-              "Rebuild gradients and optimizer state on fresh batches",
+              "Rebuild gradients and optimizer state on new batches",
             )}</h2>
             <p>{t(
               "한 행에서 Softmax·CE의 출력 gradient를 재현하고, batch를 복제해도 평균 gradient가 그대로인지 진단한 뒤, 매번 새로 계산하는 gradient와 계속 남는 Adam state의 수명 규칙을 새 숫자에 적용합니다.",
-              "Reproduce a one-row Softmax-plus-CE output gradient, diagnose mean-gradient invariance under batch duplication, then transfer fresh-gradient and persistent-Adam-state lifetimes to new numbers.",
+              "Reproduce a one-row Softmax-plus-CE output gradient, check that the mean gradient survives batch duplication, then apply the lifetime rule (a new gradient each batch, Adam state kept) to new numbers.",
             )}</p>
             <TrainingPracticeDeck />
           </section>
@@ -402,7 +402,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
                 <strong>{t("전이 과제", "Transfer task")}</strong>
                 <p>{t(
                   "동료가 위 batch에서 token 0과 3의 embedding 행도 바뀌어야 한다고 말합니다. weight decay가 없을 때 forward가 꺼내지 않은 두 행의 gradient가 왜 0인지 shape와 index로 설명해 보세요.",
-                  "Debug a teammate who claims embedding rows for tokens 0 and 3 must change. With no weight decay and considering data gradients, explain from shapes and indices why unreferenced rows receive zero gradient.",
+                  "A teammate claims the embedding rows for tokens 0 and 3 must change. Assuming no weight decay and looking only at gradients from the data, use shapes and indices to explain why rows that are never looked up get zero gradient.",
                 )}</p>
               </div>
             </div>
@@ -422,7 +422,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
             <h2>{t("이제 forward pass를 훈련 loop 안에서 돌리고 일반화까지 살필 수 있습니다", "You can now run a forward pass inside a training loop and watch generalization")}</h2>
             <p>{t(
               "한 batch의 loss와 전체 loss가 다르게 움직이는 것을 예측하고 관찰하고, Adam이 기억하는 값을 파라미터 칸까지 따라가고, 다섯 개념을 연결하면 핵심 목표에 닿습니다. 훈련 사례는 선택 보강입니다.",
-              "You reach the core goal after observing local versus full loss movement, tracing Adam memory into a parameter cell, and connecting all five concepts. Training incidents are optional remediation.",
+              "You reach the core goal once you have compared batch and full loss movement, traced Adam state into a parameter cell, and connected all five concepts. The training incidents are optional extra practice.",
             )}</p>
             <div className="training-completion-checklist" role="status" aria-live="polite">
               <span className={batchLabComplete ? "is-complete" : undefined}>{batchLabComplete ? "✓" : "○"} {t("필수 mini-batch·Adam 실습", "Required mini-batch and Adam lab")}</span>
@@ -435,7 +435,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
               canComplete={canComplete}
               lockedMessage={t(
                 "필수 mini-batch 실습과 이해 확인 다섯 문제를 마치면 완료할 수 있습니다. 훈련 loop 복구는 선택 보강입니다.",
-                "Finish the required mini-batch lab and all five concept questions. Training-loop repairs are optional remediation.",
+                "Finish the required mini-batch lab and all five concept questions. The training-loop repairs are optional extra practice.",
               )}
             />
           </section>

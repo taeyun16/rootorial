@@ -357,10 +357,10 @@ test("keeps the English storage draft keyboard-usable at 390px without heavy run
   await expect(lifetime).toHaveClass(/is-correct/);
 
   const crash = incidentLab.getByRole("group", { name: "04 · Config replacement trusted rename alone", exact: true });
-  await crash.getByRole("group", { name: "Step 1", exact: true }).getByRole("button", { name: "1. write same-parent temp", exact: true }).click();
+  await crash.getByRole("group", { name: "Step 1", exact: true }).getByRole("button", { name: "1. write temp in the same directory", exact: true }).click();
   await crash.getByRole("group", { name: "Step 2", exact: true }).getByRole("button", { name: "2. fsync temp", exact: true }).click();
   await crash.getByRole("group", { name: "Step 3", exact: true }).getByRole("button", { name: "3. rename to final name", exact: true }).click();
-  await crash.getByRole("group", { name: "Step 4", exact: true }).getByRole("button", { name: "4. fsync that parent directory", exact: true }).click();
+  await crash.getByRole("group", { name: "Step 4", exact: true }).getByRole("button", { name: "4. fsync the directory", exact: true }).click();
   await crash
     .getByRole("group", { name: "Post-crash guarantee", exact: true })
     .getByRole("button", { name: "Complete old or complete new", exact: true })

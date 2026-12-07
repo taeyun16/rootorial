@@ -82,13 +82,13 @@ export function VethRoutingIncidentLab({
       number: "02",
       title: t("client와 app이 같은 10.20.0.2/24 사용", "Client and app both use 10.20.0.2/24"),
       evidence: "client$ ip -br addr → eth0 10.20.0.2/24\napp$ ip -br addr → eth0 10.20.0.2/24",
-      prompt: t("같은 L2 subnet은 유지하면서 endpoint identity를 분리하세요.", "Keep one Layer 2 subnet while separating endpoint identity."),
+      prompt: t("같은 L2 subnet은 유지하면서 endpoint identity를 분리하세요.", "Keep one Layer 2 subnet, but give each endpoint its own address."),
     },
     "forwarding-disabled": {
       number: "03",
       title: t("두 router leg와 route는 맞지만 forwarding이 꺼짐", "Both router legs and routes are correct, but forwarding is off"),
       evidence: "router$ ip route → both connected prefixes\nrouter$ sysctl net.ipv4.ip_forward → 0",
-      prompt: t("주소 번역을 추가하지 않고 transit network stack을 활성화하세요.", "Enable the transit network stack without adding address translation."),
+      prompt: t("주소 번역을 추가하지 않고 transit network stack을 활성화하세요.", "Turn on forwarding in the router namespace without adding address translation."),
     },
     "missing-return-route": {
       number: "04",
@@ -135,7 +135,7 @@ export function VethRoutingIncidentLab({
       <div className="veth-lab-header">
         <div>
           <p className="concept-check-kicker">REQUIRED ACTIVITY · TOPOLOGY INCIDENTS</p>
-          <h3 id="veth-routing-incidents-title">{t("L2 edge와 L3 return path의 네 사례 수리", "Repair four Layer 2 edge and Layer 3 return-path incidents")}</h3>
+          <h3 id="veth-routing-incidents-title">{t("L2 edge와 L3 return path의 네 사례 수리", "Fix four incidents on the Layer 2 path and the Layer 3 round trip")}</h3>
           <p>{t("각 선택은 같은 topology 검사기로 다시 실행됩니다.", "Every choice is re-executed through the same topology checker.")}</p>
         </div>
         <strong>{completed.length} / {incidentIds.length}</strong>

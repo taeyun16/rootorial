@@ -91,7 +91,7 @@ export function ServiceDiscoveryChapter({ learnerCount = 0 }: { learnerCount?: n
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives"><span>{t("학습 목표", "LEARNING OBJECTIVES")}</span><ul>
-              <li>{t("authority record 변경과 resolver cache 만료를 분리하고 TTL 경계값을 확인할 수 있다.", "Separate authority-record change from resolver-cache expiry and judge the exact TTL boundary.")}</li>
+              <li>{t("authority record 변경과 resolver cache 만료를 분리하고 TTL 경계값을 확인할 수 있다.", "Separate a record change at the authority from resolver-cache expiry, and find the exact moment the TTL runs out.")}</li>
               <li>{t("stable name, VIP listener와 backend endpoint를 서로 다른 service-path object로 추적할 수 있다.", "Track the stable name, VIP listener, and backend endpoints as distinct service-path objects.")}</li>
               <li>{t("registered, healthy, draining state를 분리해 신규 connection 후보 set을 만들 수 있다.", "Separate registered, healthy, and draining state to build the new-connection candidate set.")}</li>
               <li>{t("L4 load balancer는 HTTP 요청마다가 아니라 connection마다 backend를 고른다는 점을 설명할 수 있다.", "Explain that Layer 4 selection applies to connection flows rather than individual HTTP requests.")}</li>

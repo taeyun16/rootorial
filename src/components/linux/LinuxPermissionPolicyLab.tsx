@@ -219,7 +219,7 @@ export function LinuxPermissionPolicyLab({
       if (previousMode === nextWorkspace[target].mode) {
         setFeedback(t(
           `${previousMode} → ${nextWorkspace[target].mode}: mode가 실제로 바뀌지 않아 학습 증거로 기록하지 않았습니다.`,
-          `${previousMode} → ${nextWorkspace[target].mode}: the mode did not change, so this is not recorded as learning evidence.`,
+          `${previousMode} → ${nextWorkspace[target].mode}: the mode did not change, so this is not recorded.`,
         ));
         setTone("incorrect");
       } else if (
@@ -234,7 +234,7 @@ export function LinuxPermissionPolicyLab({
       } else {
         setFeedback(t(
           `${target === "directory" ? "디렉터리" : "파일"} mode가 ${previousMode} → ${nextWorkspace[target].mode}로 바뀌고 목표 전이가 기록됐습니다. 정책 감사로 직접 비트의 최소값까지 확인하세요.`,
-          `${target === "directory" ? "Directory" : "File"} mode changed from ${previousMode} to ${nextWorkspace[target].mode}, recording the target transition. Audit the exact direct bits as well.`,
+          `${target === "directory" ? "Directory" : "File"} mode changed from ${previousMode} to ${nextWorkspace[target].mode}, and the change is recorded. Audit the exact bits as well.`,
         ));
         setTone("correct");
       }
@@ -273,7 +273,7 @@ export function LinuxPermissionPolicyLab({
         const issueCount = result.failures.length + result.configurationViolations.length;
         setFeedback(t(
           `정책 ${issueCount}개가 맞지 않습니다. ${examples}. 경로에 가려진 직접 비트까지 최소값인지 확인하세요.`,
-          `${issueCount} policy checks still fail. ${examples}. Verify the direct bits hidden behind path denials are minimal too.`,
+          `${issueCount} policy checks still fail. ${examples}. Also check that the bits hidden behind the path denial are no wider than needed.`,
         ));
         setTone("incorrect");
       }

@@ -386,3 +386,60 @@ test("Linux Networking lessons keep the fourth-pass wording", () => {
   }
   assert.deepEqual(failures, []);
 });
+
+test("Transformer English short strings avoid harness words", () => {
+  const files = [
+    "optimization", "neural-networks", "vectors", "training", "embeddings", "sequences", "attention", "self-attention",
+    "transformer-block", "mini-transformer",
+  ].flatMap((dir) => sources(`src/components/${dir}`)).concat(["src/components/AttentionPipelineExplorer.tsx", "src/data/transformerLearningGuide.ts"]);
+  const forbidden = [
+    [/optional remediation|semantically correct|computed deterministically/, "say what the learner can do, in plain words"],
+    [/[Mm]astery evidence|MASTERY EVIDENCE|[Ii]nspection evidence recorded|[Cc]ompletion evidence|[Ee]vidence for this challenge/, "say what was recorded or completed"],
+    [/challenge presets|[Bb]roken network presets|order presets|query presets|repeated preset/, "examples, orders and challenges are not presets"],
+    [/stage ledger|hand-worked ledger|KV-cache semantics/, "plain words for the stage-by-stage values and the cache"],
+    [/fresh (?:g\b|batch|token|gradient|grad_logits)|Fresh g\b/, "say new"],
+  ];
+  const failures = [];
+  for (const file of files) {
+    const text = read(file);
+    for (const [pattern, why] of forbidden) {
+      const found = text.match(pattern);
+      if (found) failures.push(`${file}: "${found[0]}" (${why})`);
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("Linux Systems and Infrastructure English short strings avoid harness words", () => {
+  const files = [...sources("src/components/linux"), ...sources("src/components/infrastructure")].filter((file) => !file.endsWith("RealLinuxTerminal.tsx"));
+  const forbidden = [
+    [/activity states|chapter gate|[Bb]oundary read correctly|[Ss]tate evidence read correctly/, "say what the learner should check, in plain words"],
+    [/fork is the boundary|recorded as learning evidence|recording the target transition|"Fd (?:is local|travels)/, "plain wording for steps and records"],
+  ];
+  const failures = [];
+  for (const file of files) {
+    const text = read(file);
+    for (const [pattern, why] of forbidden) {
+      const found = text.match(pattern);
+      if (found) failures.push(`${file}: "${found[0]}" (${why})`);
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("Infrastructure English short strings name the thing, not a boundary", () => {
+  const files = sources("src/components/infrastructure");
+  const forbidden = [
+    [/verify (?:both|the two) required activities|incident states|boundaries are separated correctly|[Bb]oundary is traced correctly/, "say what the learner should check, in plain words"],
+    [/correlated boundar|establish absence|evidence bundle|first failed boundary|(?:TTL|expiry) boundary|cache-lifetime boundary/, "name the failure domain, the observation or the moment"],
+  ];
+  const failures = [];
+  for (const file of files) {
+    const text = read(file);
+    for (const [pattern, why] of forbidden) {
+      const found = text.match(pattern);
+      if (found) failures.push(`${file}: "${found[0]}" (${why})`);
+    }
+  }
+  assert.deepEqual(failures, []);
+});

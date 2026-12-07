@@ -114,7 +114,7 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
               <ul>
                 <li>{t(
                   "namespace별 lo 상태, process 위치와 socket table을 조작해 network view가 분리된다는 사실을 확인할 수 있다.",
-                  "Manipulate namespace-local lo state, process placement, and socket tables to determine that network views are isolated.",
+                  "Change namespace-local lo state, process placement, and socket tables to show that network views are isolated.",
                 )}</li>
                 <li>{t(
                   "127.0.0.1과 localhost가 호출 process의 현재 network namespace에만 닫혀 있음을 설명할 수 있다.",
@@ -126,7 +126,7 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
                 )}</li>
                 <li>{t(
                   "관측 명령을 실행한 namespace를 증거에 포함해 listener의 존재 또는 부재를 올바르게 입증할 수 있다.",
-                  "Prove that a listener exists or is absent by including the namespace where the observation command ran in the evidence.",
+                  "Show whether a listener exists by recording, with the evidence, the namespace where the observation command ran.",
                 )}</li>
                 <li>{t(
                   "격리된 namespace 사이를 연결하려면 별도의 veth endpoint, bridge 또는 router와 양방향 route가 필요함을 예측할 수 있다.",

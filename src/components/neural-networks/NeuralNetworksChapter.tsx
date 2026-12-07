@@ -279,7 +279,7 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
               <span className="callout-mark">Py</span>
               <div>
                 <strong>{t("선택 심화이며 각 셀은 독립적으로 실행됩니다", "Optional extension; each cell runs independently")}</strong>
-                <p>{t("브라우저가 공유 Pyodide 런타임과 NumPy를 지연 로드합니다. 다운로드 실패는 두 필수 브라우저 실습이나 챕터 완료를 막지 않습니다. 어느 셀도 다른 셀이 남긴 상태에 의존하지 않으므로 어떤 순서로 실행해도 됩니다.", "The browser lazily loads the shared Pyodide runtime and NumPy. A download failure never blocks either required browser lab or chapter completion. Neither cell depends on state left by the other, so either can run first.")}</p>
+                <p>{t("브라우저가 공유 Pyodide 런타임과 NumPy를 지연 로드합니다. 다운로드 실패는 두 필수 브라우저 실습이나 챕터 완료를 막지 않습니다. 어느 셀도 다른 셀이 남긴 상태에 의존하지 않으므로 어떤 순서로 실행해도 됩니다.", "The browser loads the shared Pyodide runtime and NumPy only when needed. If the download fails, the required labs and chapter completion are unaffected. The cells share no state, so either can run first.")}</p>
               </div>
             </div>
             <NotebookCell
@@ -379,7 +379,7 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
           <section className="chapter-finish">
             <p className="eyebrow">CHECKPOINT</p>
             <h2>{t("이제 hidden feature의 forward 값과 backward gradient를 같은 그래프에서 설명할 수 있습니다", "You can now explain hidden-feature values and gradients on the same graph")}</h2>
-            <p>{t("직선 실패를 관찰하고 두 hidden feature로 XOR을 조립한 뒤, 네 행의 BCE를 W¹까지 역전파하고 다섯 개념을 연결하면 핵심 목표에 도달합니다. 네트워크 수술은 선택 보강입니다.", "You reach the core goal after observing a line's failure, assembling two hidden features for XOR, backpropagating the four-row BCE through W¹, and connecting all five concepts. Network surgery is optional remediation.")}</p>
+            <p>{t("직선 실패를 관찰하고 두 hidden feature로 XOR을 조립한 뒤, 네 행의 BCE를 W¹까지 역전파하고 다섯 개념을 연결하면 핵심 목표에 도달합니다. 네트워크 수술은 선택 보강입니다.", "You reach the core goal once you have watched one line fail, built XOR from two hidden features, backpropagated the four-row BCE through W¹, and connected all five concepts. The network-surgery incidents are optional extra practice.")}</p>
             <div className="neural-completion-checklist" role="status" aria-live="polite">
               <span className={xorLabComplete ? "is-complete" : undefined}>{xorLabComplete ? "✓" : "○"} {t("필수 XOR forward 실습", "Required XOR forward lab")}</span>
               <span className={backpropLabComplete ? "is-complete" : undefined}>{backpropLabComplete ? "✓" : "○"} {t("필수 hidden backprop 실습", "Required hidden backprop lab")}</span>
@@ -392,7 +392,7 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
               canComplete={canComplete}
               lockedMessage={t(
                 "필수 XOR 실습, hidden backprop 실습과 이해 확인 다섯 문제를 마치면 완료할 수 있습니다. 네트워크 수술은 선택 보강입니다.",
-                "Finish the required XOR lab, hidden backprop lab, and all five concept questions. Network surgery is optional remediation.",
+                "Finish the required XOR lab, the hidden backprop lab, and all five concept questions. The network-surgery incidents are optional extra practice.",
               )}
             />
           </section>

@@ -328,7 +328,7 @@ test("retries and completes independent Mini Transformer practice on fresh examp
   await navigation.nth(2).press("Space");
   await choose(
     practice,
-    "Predict KV-cache semantics",
+    "Predict what the KV cache must keep",
     "cache-kv-preserves-context",
   );
   await choose(practice, "learnerKvCache", "append-keys-and-values");
@@ -516,7 +516,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   }
   const checkConcepts = page.getByRole("button", { name: "Check the Mini Transformer rule" });
   await activate(checkConcepts, true);
-  await expect(page.getByText("Concept check complete — now confirm both activity states.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Concept check complete — now make sure all three core challenges are done.", { exact: true })).toBeVisible();
 
   expect(await miniTransformerOverflow(page)).toEqual([]);
   expect(await documentOverflow()).toBeLessThanOrEqual(1);

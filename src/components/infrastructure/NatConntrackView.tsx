@@ -117,7 +117,7 @@ export function NatConntrackView({
         />
       </div>
 
-      <div className="nat-tuple-ledger" aria-label={t("packet tuple 변환 ledger", "Packet tuple translation ledger")}>
+      <div className="nat-tuple-ledger" aria-label={t("packet tuple 변환 ledger", "Packet tuples, step by step")}>
         <div><span>ORIGINAL</span><code>{visual.tupleLedger.original}</code></div>
         <div><span>TRANSLATED</span><code>{visual.tupleLedger.translated}</code></div>
         <div><span>REPLY</span><code>{visual.tupleLedger.reply}</code></div>

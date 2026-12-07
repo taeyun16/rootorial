@@ -191,7 +191,7 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
           : challengeId === "padding-key" && (!config.exposePaddingKey || config.causal)
             ? t("causal mask는 끄고, padding key를 보이게 하는 설정을 켜세요.", "Turn causal masking off and expose the padding key for this counterfactual.")
             : config.inputGain !== 1
-              ? t("완료 증거는 입력 gain이 1.0인 기준 예시에서만 기록합니다.", "Completion evidence is recorded only for the reference example at input gain 1.0.")
+              ? t("완료 증거는 입력 gain이 1.0인 기준 예시에서만 기록합니다.", "Progress is recorded only for the reference example at input gain 1.0.")
               : t("예측과 현재 설정을 다시 점검하세요.", "Recheck the prediction and current setup.");
       setFeedback(grade.correct ? {
         correct: true,
@@ -270,7 +270,7 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
     setSuccessfulAttempt(null);
     setFeedback({
       correct: true,
-      title: t("살펴본 결과를 기록했습니다", "Inspection evidence recorded"),
+      title: t("살펴본 결과를 기록했습니다", "Inspection recorded"),
       message: t("다른 과제로 넘어가 projection, mask, head에서 무엇이 바뀔지 예측하세요.", "Move to another challenge and predict what changes in the projection, mask, or heads."),
     });
   };
@@ -325,12 +325,12 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
     <InteractiveLab
       kicker={t("CORE LAB · 핵심 3 + 선택 2 · PREDICT → CONFIGURE → RUN → INSPECT", "CORE LAB · 3 CORE + 2 OPTIONAL · PREDICT → CONFIGURE → RUN → INSPECT")}
       title={t("Self-Attention Workbench", "Self-Attention Workbench")}
-      description={t("핵심 과제 세 개를 마치면 통과합니다. scaling과 padding 과제는 더 확인하고 싶을 때 하세요.", "Complete three core presets. Choose the scaling and padding presets only when you want deeper verification.")}
+      description={t("핵심 과제 세 개를 마치면 통과합니다. scaling과 padding 과제는 더 확인하고 싶을 때 하세요.", "Complete the three core challenges. The scaling and padding challenges are optional, for a closer look.")}
       className="self-attention-workbench"
       actions={<button ref={resetButtonRef} type="button" className="button button-ghost" aria-label={t("실습 전체 초기화 · Self-Attention 실습 전체 초기화", "Reset entire lab · Reset the entire Self-Attention lab")} onClick={resetAll}>{t("실습 전체 초기화", "Reset entire lab")}</button>}
     >
       <div data-interactive-ready={interactiveReady ? "true" : "false"}>
-        <div className="self-attention-preset-row" role="group" aria-label={t("Self-Attention challenge preset", "Self-Attention challenge presets")}>
+        <div className="self-attention-preset-row" role="group" aria-label={t("Self-Attention challenge preset", "Self-Attention challenges")}>
           <span>{t("CHALLENGE PRESETS", "CHALLENGE PRESETS")}</span>
           {selfAttentionChallengeIds.map((id) => {
             const core = selfAttentionCoreChallengeIds.some((coreId) => coreId === id);
@@ -339,7 +339,7 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
         </div>
 
         <div className="self-attention-control-panel">
-          <p className="challenge-control-summary">{t("이 과제에서 바꾸는 설정만 보여 줍니다. 나머지 조건은 기준 값으로 고정됩니다.", "Only the boundary changed by this challenge is shown. The preset locks every other condition to its reference value.")}</p>
+          <p className="challenge-control-summary">{t("이 과제에서 바꾸는 설정만 보여 줍니다. 나머지 조건은 기준 값으로 고정됩니다.", "Only the setting this challenge changes is shown; every other condition stays at its reference value.")}</p>
           {challengeId === "scaling" ? <DirectChoice compact label={t("Self-Attention score scaling", "Self-Attention score scaling")} value={configState.scaleScores ? 1 : 0} options={[{ value: 0, label: t("나누지 않음", "unscaled") }, { value: 1, label: "÷ √d_h" }]} onChange={(value) => updateConfig({ scaleScores: value === 1 })} /> : null}
           {challengeId === "causal-mask" ? <DirectChoice compact label={t("Self-Attention causal mask", "Self-Attention causal mask")} value={configState.causal ? 1 : 0} options={[{ value: 0, label: t("양방향", "bidirectional") }, { value: 1, label: "causal · j≤i" }]} onChange={(value) => updateConfig({ causal: value === 1 })} /> : null}
           {challengeId === "padding-key" ? <DirectChoice compact label={t("Self-Attention padding key visibility", "Self-Attention padding key visibility")} value={configState.exposePaddingKey ? 1 : 0} options={[{ value: 0, label: t("차단", "masked") }, { value: 1, label: t("일부러 보이게", "exposed on purpose") }]} onChange={(value) => updateConfig({ exposePaddingKey: value === 1 })} /> : null}
@@ -365,7 +365,7 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
           <span>{feedback?.message ?? challengeCopy[challengeId].prompt}</span>
         </div>
 
-        {runtimeFailure ? <div className="self-attention-runtime-fallback" role="alert"><strong>{t("브라우저에서 Self-Attention을 계산하지 못했습니다", "Self-Attention failed to compute in the browser")}</strong><p>{t("입력 gain이나 계산한 값이 유한한 범위를 벗어났습니다. 이미 기록한 완료 증거는 그대로이고, 이 과제의 시작 설정으로 되돌릴 수 있습니다.", "The input gain or a derived value left the finite range. Existing mastery evidence is unchanged, and you can recover to this challenge's starting preset.")}</p><button ref={recoveryButtonRef} type="button" className="button button-secondary" onClick={recoverRuntime}>{t("이 과제의 시작 설정으로 되돌리기", "Return to this challenge's starting setup")}</button></div> : null}
+        {runtimeFailure ? <div className="self-attention-runtime-fallback" role="alert"><strong>{t("브라우저에서 Self-Attention을 계산하지 못했습니다", "Self-Attention failed to compute in the browser")}</strong><p>{t("입력 gain이나 계산한 값이 유한한 범위를 벗어났습니다. 이미 기록한 완료 증거는 그대로이고, 이 과제의 시작 설정으로 되돌릴 수 있습니다.", "The input gain or a value computed from it is no longer finite. Your completed work is unchanged, and you can return to this challenge's starting setup.")}</p><button ref={recoveryButtonRef} type="button" className="button button-secondary" onClick={recoverRuntime}>{t("이 과제의 시작 설정으로 되돌리기", "Return to this challenge's starting setup")}</button></div> : null}
 
         <StepExplorer stages={stages} activeStage={activeStage} onStageChange={(stage) => { setActiveStage(stage as SelfAttentionInspectStage); setSelectedCell(null); }} ariaLabel={t("Self-Attention 계산 단계", "Self-Attention computation stages")} panelId="self-attention-stage-panel" />
 
@@ -398,7 +398,7 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
         </div>
 
         <div className="self-attention-evidence" data-mastered={mastery.mastered ? "true" : "false"} role="status" aria-live="polite">
-          <strong>{t("MASTERY EVIDENCE · prediction → run → numeric inspection", "MASTERY EVIDENCE · prediction → run → numeric inspection")}</strong>
+          <strong>{t("과제 진행 · 예측 → 실행 → 수치 확인", "CHALLENGE PROGRESS · prediction → run → numeric inspection")}</strong>
           {selfAttentionChallengeIds.map((id) => {
             const core = selfAttentionCoreChallengeIds.some((coreId) => coreId === id);
             const complete = mastery.completedChallengeIds.includes(id);

@@ -124,9 +124,9 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
               <ul>
                 <li>{t("X[n, 2] · W[2] → ŷ[n]을 행별 내적으로 읽을 수 있다.", "Read X[n, 2] · W[2] → ŷ[n] as one dot product per row.")}</li>
                 <li>{t("잔차 벡터가 MSE라는 스칼라 손실로 축약되는 과정을 설명할 수 있다.", "Explain how a residual vector is reduced to the scalar MSE loss.")}</li>
-                <li>{t("Gradient가 W와 같은 shape의 가장 빠른 증가 방향임을 해석할 수 있다.", "Interpret the gradient as the fastest local increase direction with the same shape as W.")}</li>
+                <li>{t("Gradient가 W와 같은 shape의 가장 빠른 증가 방향임을 해석할 수 있다.", "Read the gradient as the direction of steepest local increase, shaped like W.")}</li>
                 <li>{t("W ← W − η∇L을 실행하고 학습률이 너무 작거나 큰 trace를 진단할 수 있다.", "Execute W ← W − η∇L and diagnose traces from learning rates that are too small or too large.")}</li>
-                <li>{t("선형 모델의 x·w+b 업데이트를 다음 챕터의 뉴런으로 전이할 수 있다.", "Transfer the x·w+b update from a linear model to the neurons in the next chapter.")}</li>
+                <li>{t("선형 모델의 x·w+b 업데이트를 다음 챕터의 뉴런으로 전이할 수 있다.", "Carry the x·w+b update over to the neurons in the next chapter.")}</li>
               </ul>
             </div>
           </header>
@@ -182,7 +182,7 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
           <section className="article-section" id="measure">
             <div className="margin-label">02 — MEASURE</div>
             <h2>{t("잔차 벡터를 하나의 loss로 접습니다", "Fold the residual vector into one loss")}</h2>
-            <p>{t("잔차는 ŷ−y입니다. 부호가 다른 오차가 서로 지워지지 않도록 제곱하고 평균하면 MSE가 됩니다. 이 스칼라 하나가 지금 W가 다음 W보다 나은지 비교하는 기준입니다.", "A residual is ŷ−y. Squaring prevents opposite signs from cancelling; averaging produces MSE. This one scalar lets us compare whether the current W is better than the next one.")}</p>
+            <p>{t("잔차는 ŷ−y입니다. 부호가 다른 오차가 서로 지워지지 않도록 제곱하고 평균하면 MSE가 됩니다. 이 스칼라 하나가 지금 W가 다음 W보다 나은지 비교하는 기준입니다.", "A residual is ŷ−y. Squaring keeps opposite signs from cancelling, and averaging gives MSE. With one number, we can tell whether the next W is better than the current one.")}</p>
             <div className="optimization-equation-card">
               <MathFormula latex={String.raw`\mathbf{r}=\widehat{\mathbf{y}}-\mathbf{y}=[0,-3,-6]`} display />
               <MathFormula latex={String.raw`L(\mathbf{W})=\operatorname{MSE}=\frac{0^2+(-3)^2+(-6)^2}{3}=15`} display />
@@ -246,7 +246,7 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
               <span className="callout-mark">Py</span>
               <div>
                 <strong>{t("선택 심화는 챕터 완료와 상관없습니다", "This optional extension does not affect chapter completion")}</strong>
-                <p>{t("두 셀은 공유 Pyodide worker와 NumPy를 처음 실행할 때만 지연 로드합니다. 런타임 다운로드 실패는 필수 실습이나 챕터 완료를 막지 않습니다.", "Both cells lazily load the shared Pyodide worker and NumPy only when first run. A runtime download failure never blocks the required lab or chapter completion.")}</p>
+                <p>{t("두 셀은 공유 Pyodide worker와 NumPy를 처음 실행할 때만 지연 로드합니다. 런타임 다운로드 실패는 필수 실습이나 챕터 완료를 막지 않습니다.", "Both cells load the shared Pyodide worker and NumPy only on first run. If the download fails, the required lab and chapter completion are unaffected.")}</p>
               </div>
             </div>
             <FiniteDifferenceExplorer />
@@ -284,7 +284,7 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
           <section className="article-section" id="practice">
             <div className="margin-label">07 — OPTIONAL PRACTICE · REPRODUCE / DIAGNOSE / TRANSFER</div>
             <h2>{t("안내 없이 같은 update 원리를 다시 만드세요", "Rebuild the same update rule without the walkthrough")}</h2>
-            <p>{t("앞 실습과 다른 숫자를 사용합니다. 고정 코드는 그대로 두고 직접 채우는 작은 영역만 조작한 뒤, 첫 번째 예시와 두 번째 예시의 결과를 같은 자리에서 확인합니다.", "These challenges use different numbers from the walkthrough. The fixed code does not change; you fill in only a small region, then inspect the results for the first and second examples in the same place.")}</p>
+            <p>{t("앞 실습과 다른 숫자를 사용합니다. 고정 코드는 그대로 두고 직접 채우는 작은 영역만 조작한 뒤, 첫 번째 예시와 두 번째 예시의 결과를 같은 자리에서 확인합니다.", "These challenges use different numbers from the walkthrough. The code stays fixed; you fill in one small part, then check the results for both examples side by side.")}</p>
             <OptimizationPracticeDeck />
           </section>
           </OptionalLearningSection>
@@ -293,7 +293,7 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
             <div className="margin-label">08 — TRANSFER</div>
             <h2>{t("직선의 W가 다음 장에서는 뉴런의 weight가 됩니다", "The line's W becomes a neuron's weights in the next chapter")}</h2>
             <p>{t("이번 장의 예측 ŷ=b+w·x는 다음 장에서 z=b+w·x라는 뉴런의 입력 합으로 다시 나타납니다. 다음 장은 여기에 sigmoid와 여러 뉴런을 더하지만, loss를 측정하고 gradient 반대 방향으로 파라미터를 옮기는 뼈대는 같습니다.", "This chapter's prediction ŷ=b+w·x returns in the next chapter as a neuron's pre-activation z=b+w·x. The next chapter adds sigmoid and multiple neurons, but the loop—measure loss and move parameters opposite the gradient—stays the same.")}</p>
-            <div className="optimization-transfer-map" aria-label={t("선형 모델에서 뉴런으로의 개념 전이", "Concept transfer from linear model to neuron")}>
+            <div className="optimization-transfer-map" aria-label={t("선형 모델에서 뉴런으로의 개념 전이", "From linear model to neuron")}>
               <article><span>{t("이번 장", "THIS CHAPTER")}</span><strong>ŷ = XW</strong><p>{t("직선의 bias·slope", "Line bias and slope")}</p></article>
               <span aria-hidden="true">→</span>
               <article><span>{t("다음 장", "NEXT CHAPTER")}</span><strong>z = x·w + b</strong><p>{t("뉴런의 weight·bias", "Neuron weights and bias")}</p></article>
@@ -323,7 +323,7 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
               canComplete={canComplete}
               lockedMessage={t(
                 "학습률 복구 실습과 이해 확인 다섯 문제를 마치면 완료할 수 있습니다. 디버깅은 선택 보강입니다.",
-                "Finish the learning-rate repair lab and all five concept questions. Debugging is optional remediation.",
+                "Finish the learning-rate repair lab and all five concept questions. The update incidents are optional extra practice.",
               )}
             />
           </section>

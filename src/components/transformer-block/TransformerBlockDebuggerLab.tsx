@@ -225,7 +225,7 @@ export function TransformerBlockDebuggerLab({
       title={t("실행 결과를 보며 Transformer block 규칙 네 가지를 고치세요", "Fix four Transformer block rules by running them")}
       description={t(
         "각 수리는 같은 4-token 예시에 후보 조립을 실제 적용합니다. position, LayerNorm, residual, row-wise FFN 조건이 의미론적으로 맞아야 통과합니다.",
-        "Each repair executes a candidate assembly on the same four-token example. Position, LayerNorm, residual, and row-wise FFN conditions must be semantically correct to pass.",
+        "Each repair runs a candidate assembly on the same four-token example. The position, LayerNorm, residual, and row-wise FFN conditions must all be correct to pass.",
       )}
       actions={<button type="button" className="button button-ghost" aria-label={t("Transformer block 디버거 전체 초기화", "Reset the entire Transformer block debugger")} onClick={resetAll}>{t("예시·디버거 초기화", "Reset example and debugger")}</button>}
     >
@@ -245,7 +245,7 @@ export function TransformerBlockDebuggerLab({
 
       {runtimeFailure ? <div className="transformer-block-runtime-fallback" role="alert">
         <strong>{t("브라우저에서 Transformer block 디버거를 실행하지 못했습니다", "The Transformer block debugger failed to run in the browser")}</strong>
-        <p>{t("해당 후보를 결정적으로 계산하지 못했습니다. 다른 사례의 결과를 보존한 채 이 사례의 실행 버튼으로 돌아갑니다.", "This candidate could not be computed deterministically. Results from other incidents are preserved while you return to this incident's run button.")}</p>
+        <p>{t("해당 후보를 결정적으로 계산하지 못했습니다. 다른 사례의 결과를 보존한 채 이 사례의 실행 버튼으로 돌아갑니다.", "This candidate could not be computed. Results from the other incidents are kept, and you can run this incident again.")}</p>
         <button ref={recoveryButtonRef} type="button" className="button button-secondary" onClick={recoverRuntime}>{t("기본 예시로 돌아가기", "Return to the default example")}</button>
       </div> : null}
 

@@ -135,7 +135,7 @@ export function NamespacePlatformView({
 
       <div className="namespace-platform-path-ledger" aria-label={t("현재 scenario packet path", "Current scenario packet path") }>
         {state.path.length === 0 ? (
-          <p>{t("scenario를 실행하면 첫 차단 경계까지의 path stage가 표시됩니다.", "Run the scenario to reveal path stages through the first blocked boundary.")}</p>
+          <p>{t("scenario를 실행하면 첫 차단 경계까지의 path stage가 표시됩니다.", "Run the scenario to see the path stages up to the first blocked one.")}</p>
         ) : state.path.map((stage) => (
           <span data-path-stage={stage.id} data-stage-status={stage.status} key={stage.id}>
             {stage.status === "passed" ? "✓" : stage.status === "blocked" ? "×" : "○"} {pathStageLabel[stage.id] ?? stage.label}

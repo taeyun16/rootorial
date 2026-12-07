@@ -258,7 +258,7 @@ export function LinuxPermissionsConceptCheck({
         checkAnswers: t("권한 판단 확인하기", "Check the permission decisions"),
         completed: t(
           "이해 확인 완료 — 두 필수 활동의 완료 상태를 확인하세요.",
-          "Concept check complete — now confirm both required activity states.",
+          "Concept check complete — now make sure both required activities are done.",
         ),
         retry: t(
           "아직 섞인 경계가 있습니다. 프로세스 자격 증명부터 한 클래스 선택, 경로 x, 대상 또는 부모 권한 순서로 다시 추적하세요.",

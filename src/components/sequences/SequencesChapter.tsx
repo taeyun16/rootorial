@@ -124,7 +124,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
               <ul>
                 <li>{t("순서가 있는 embedding [B,T,D]를 같은 cell에 차례로 넣고, 모든 시점의 hidden [B,T,H]와 마지막 state [B,H]를 구분할 수 있다.", "Feed ordered embeddings [B,T,D] through a shared cell and distinguish hidden trace [B,T,H] from final state [B,H].")}</li>
-                <li>{t("hₜ=tanh(Wₓxₜ+Wₕhₜ₋₁)을 펼쳐, 같은 token들도 순서가 바뀌면 마지막 state가 달라진다는 것을 보일 수 있다.", "Unroll h_t=tanh(W_x x_t+W_h h_(t-1)) and prove that order changes final state for the same token multiset.")}</li>
+                <li>{t("hₜ=tanh(Wₓxₜ+Wₕhₜ₋₁)을 펼쳐, 같은 token들도 순서가 바뀌면 마지막 state가 달라진다는 것을 보일 수 있다.", "Unroll h_t=tanh(W_x x_t+W_h h_(t-1)) and show that order changes the final state for the same token multiset.")}</li>
                 <li>{t("첫 token까지 가는 gradient를 국소 Jacobian의 곱으로 계산해, forward에서 기억이 남는 것과 gradient가 살아남는 것을 구분할 수 있다.", "Compute the gradient to the first token as a product of local Jacobians and distinguish forward memory from gradient preservation.")}</li>
                 <li>{t("LSTM에서 기억을 넘기고(carry), 새로 쓰고(write), 드러내는(reveal) gate를 조립하고 cₜ와 hₜ의 역할을 구분할 수 있다.", "Assemble LSTM carry, write, and reveal gates and distinguish c_t from h_t.")}</li>
                 <li>{t("긴 recurrent 경로가 Attention의 직접 정보 접근이 필요해지는 이유를 설명할 수 있다.", "Explain why long recurrent paths motivate Attention's direct access to information.")}</li>
@@ -342,7 +342,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
               canComplete={canComplete}
               lockedMessage={t(
                 "필수 기억 실습과 이해 확인 다섯 문제를 마치면 완료할 수 있습니다. 시퀀스 규칙 복구는 선택 보강입니다.",
-                "Finish the required memory lab and all five concept questions. Sequence-rule repairs are optional remediation.",
+                "Finish the required memory lab and all five concept questions. The sequence-rule repairs are optional extra practice.",
               )}
             />
           </section>

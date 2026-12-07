@@ -241,7 +241,7 @@ export function LinuxVirtualMemoryLab({
 
         <VirtualMemoryStateView machine={machine} locale={locale} />
 
-        <div className="memory-isolation-proof" role="group" aria-label={t("COW 격리 증거", "COW isolation evidence")}>
+        <div className="memory-isolation-proof" role="group" aria-label={t("COW 격리 증거", "COW isolation check")}>
           <span>{t("부모 heap", "Parent heap")}: F{isolation.parentFrame ?? "—"} · {t("값", "value")} {isolation.parentValue ?? "—"}</span>
           <span>{t("자식 heap", "Child heap")}: F{isolation.childFrame ?? "—"} · {t("값", "value")} {isolation.childValue ?? "—"}</span>
           <strong>{isolation.isolated
@@ -256,8 +256,8 @@ export function LinuxVirtualMemoryLab({
             <span key={label} className={complete ? "is-complete" : undefined}>{complete ? "✓" : "○"} {label}</span>
           ))}
         </div>
-        {canMasterVirtualMemoryLab(machine, evidence) ? <p className="memory-lab-mastered" role="status">{t("필수 실습 완료 — 주소 번역, COW 격리와 demand paging을 모두 증명했습니다.", "Required lab complete — you proved address translation, COW isolation, and demand paging.")}</p> : null}
-        <noscript><p>{t("상호작용을 실행할 수 없어도 위의 초기 page table을 읽을 수 있습니다. JavaScript를 켜면 상태 전이를 직접 검증할 수 있습니다.", "The initial page table remains readable without interaction. Enable JavaScript to verify the state transitions directly.")}</p></noscript>
+        {canMasterVirtualMemoryLab(machine, evidence) ? <p className="memory-lab-mastered" role="status">{t("필수 실습 완료 — 주소 번역, COW 격리와 demand paging을 모두 증명했습니다.", "Required lab complete — you checked address translation, COW isolation, and demand paging.")}</p> : null}
+        <noscript><p>{t("상호작용을 실행할 수 없어도 위의 초기 page table을 읽을 수 있습니다. JavaScript를 켜면 상태 전이를 직접 검증할 수 있습니다.", "The starting page table stays readable without JavaScript. Turn it on to run each step yourself.")}</p></noscript>
       </div>
     </InteractiveLab>
   );

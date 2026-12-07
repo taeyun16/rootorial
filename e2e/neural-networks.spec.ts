@@ -306,7 +306,7 @@ test("keeps the English draft keyboard-usable at 390px with no heavy runtime or 
   const masteryFeedback = xorLab.locator(".neural-live-feedback");
   await expect(masteryFeedback).toContainText("XOR is 4/4 with mean BCE");
   await expect(masteryFeedback).toContainText("Removing h₁ or h₂ drops the scores to 2/4 and 2/4");
-  await expect(masteryFeedback).toContainText("both features are causally used");
+  await expect(masteryFeedback).toContainText("the network really uses both features");
   await expect(xorLab.locator(".neural-truth-card.is-correct")).toHaveCount(4);
   expect(await horizontalOverflow()).toBeLessThanOrEqual(1);
 

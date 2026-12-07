@@ -218,7 +218,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
           <section className="article-section" id="evidence">
             <div className="margin-label">04 — CLAIM → PROBE → BOUNDARY</div>
             <h2>{t("명령 하나가 성공했다고 시스템 전체가 준비된 것은 아닙니다", "One successful command does not mean the whole system is ready")}</h2>
-            <p>{t("probe는 관찰한 경계까지만 주장할 수 있습니다. 아래 예시에서 같은 target을 여러 독립 증거로 확인해야 ‘reportd가 report byte를 remote application에 전달했다’고 말할 수 있습니다.", "A probe can support a claim only about the boundary it observes. In this example you need several independent observations before you can say that reportd delivered the report bytes to the remote application.")}</p>
+            <p>{t("probe는 관찰한 경계까지만 주장할 수 있습니다. 아래 예시에서 같은 target을 여러 독립 증거로 확인해야 ‘reportd가 report byte를 remote application에 전달했다’고 말할 수 있습니다.", "A probe supports a claim only about the part of the system it observes. In this example you need several independent observations before you can say that reportd delivered the report bytes to the remote application.")}</p>
             <div className="tiny-system-evidence-grid">
               <article><code>boot log · ps</code><strong>{t("kernel · PID 1 · child", "kernel · PID 1 · child")}</strong><p>{t("어디까지 실행됐는가", "How far did it get?")}</p></article>
               <article><code>mount · credentials · trace</code><strong>{t("mount · 권한 · 읽기", "mount · permission · read")}</strong><p>{t("report 바이트를 읽어 왔는가", "Did reportd read the report bytes?")}</p></article>

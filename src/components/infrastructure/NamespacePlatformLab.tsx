@@ -66,7 +66,7 @@ export function NamespacePlatformLab({
   const [feedback, setFeedback] = useState({
     tone: "idle" as "idle" | "success" | "error",
     ko: "먼저 1–7장의 검사기를 다시 실행해 증거를 모으세요.",
-    en: "Start by re-running the Chapter 1–7 checkers to assemble the evidence bundle.",
+    en: "Start by re-running the Chapter 1–7 checkers to collect the evidence.",
   });
   const [interactiveReady, setInteractiveReady] = useState(false);
   const [runtimeFailed, setRuntimeFailed] = useState(false);
@@ -303,7 +303,7 @@ export function NamespacePlatformLab({
       setReceipts([]);
       setEvidence(null);
       updateCompletion({ evidence: false });
-      setFeedback({ tone: "error", ko: "선행 검사기 bundle을 실행하지 못했습니다. 증거를 초기화하세요.", en: "The prerequisite checker bundle could not run. Reset the evidence." });
+      setFeedback({ tone: "error", ko: "선행 검사기 bundle을 실행하지 못했습니다. 증거를 초기화하세요.", en: "The Chapter 1–7 checkers could not run. Reset the evidence." });
     }
   }
 

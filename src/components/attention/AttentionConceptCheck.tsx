@@ -67,7 +67,7 @@ export function AttentionConceptCheck({
       answerLabel: t("정답: query 행 × key 열 = [Nq,Nk]", "Answer: query rows by key columns gives [Nq,Nk]"),
       correctFeedback: t(
         "맞았습니다. dₖ 축이 내적으로 사라지고 query 수와 key 수가 남습니다. 이 장의 필수 lab은 Nq=1이므로 한 key-axis score row를 봅니다.",
-        "Right. The d_k axis rules, leaving the number of queries and keys. The required lab uses Nq=1, so it shows one key-axis score row.",
+        "Right. The shared d_k axis is summed away, leaving the number of queries and keys. The required lab uses Nq=1, so it shows a single row of key scores.",
       ),
       incorrectFeedback: t(
         "맞닿는 dₖ를 내적해 없앤 뒤 바깥 축을 읽으세요. value 폭 dᵥ는 아직 score 계산에 등장하지 않습니다.",
@@ -167,7 +167,7 @@ export function AttentionConceptCheck({
       ),
       incorrectFeedback: t(
         "이 장의 완료 조건에는 decoder query 하나와 source memory만 쓰입니다. scaling, causal mask, 모든 token의 학습되는 projection, multi-head를 실행했다면 다음 장의 내용을 미리 한 것입니다.",
-        "The current completion path uses one decoder query and source memory only. Executing scaling, causal masking, learned all-token projections, or multiple heads would pull the next chapter forward.",
+        "The required path here uses only one decoder query and the source memory. Scaling, causal masking, learned all-token projections, and multiple heads belong to the next chapter.",
       ),
     },
   ];
@@ -184,7 +184,7 @@ export function AttentionConceptCheck({
           "다섯 문제와 필수 Attention 실습을 마치면 챕터를 완료할 수 있습니다.",
           "Finish all five questions and the required Attention lab to complete the chapter.",
         ),
-        correct: t("Attention 규칙을 정확히 추적했습니다", "Attention rule traced correctly"),
+        correct: t("Attention 규칙을 정확히 추적했습니다", "You traced the Attention rules correctly"),
         incorrect: t("score, softmax, value를 다시 차례로 따라가 보세요", "Trace scores, softmax, and values again"),
         checkAnswers: t("Attention 규칙 확인하기", "Check the Attention rule"),
         completed: t("이해 확인 완료 — 필수 Attention 실습도 끝났는지 확인하세요.", "Concept check complete — now make sure the required Attention lab is done."),

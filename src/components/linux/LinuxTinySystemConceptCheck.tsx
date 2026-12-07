@@ -265,7 +265,7 @@ export function LinuxTinySystemConceptCheck({
         ),
         completed: t(
           "이해 확인 완료 — 조립 실습과 사례 진단의 완료 상태를 확인하세요.",
-          "Concept check complete — now confirm the assembly and incident activity states.",
+          "Concept check complete — now make sure the assembly lab and the incidents are done.",
         ),
         retry: t(
           "미리 만드는 파일과 실행 중 상태, 또는 표식 하나와 전체 준비가 아직 섞여 있습니다.",

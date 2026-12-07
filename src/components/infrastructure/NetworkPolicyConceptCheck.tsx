@@ -148,7 +148,7 @@ export function NetworkPolicyConceptCheck({
         correct: t("hook, rule 순서, reply의 state 처리를 정확히 나눴습니다", "You kept hooks, rule order, and reply state apart"),
         incorrect: t("INPUT·FORWARD와 첫 terminal verdict를 다시 추적하세요", "Retrace INPUT, FORWARD, and the first terminal verdict"),
         checkAnswers: t("정책 판단 확인", "Check policy decisions"),
-        completed: t("이해 확인 완료 — 두 policy mode와 사례 완료 상태를 확인하세요.", "Concept check complete — now confirm both policy modes and the incidents."),
+        completed: t("이해 확인 완료 — 두 policy mode와 사례 완료 상태를 확인하세요.", "Concept check complete — now make sure both policy modes and the incidents are done."),
         retry: t("최소 허용 규칙 중 하나가 아직 넓거나 잘못된 hook에 있습니다.", "One least-allow rule is still overbroad or attached to the wrong hook."),
         idle: t("다섯 답을 고른 뒤 policy가 어디에 걸리는지 확인하세요.", "Choose all five answers, then check where each policy applies."),
       }}

@@ -17,7 +17,7 @@ const incidentCopy: Record<MiniTransformerDebuggerScenarioId, {
 }> = {
   "tokenizer-boundary": {
     title: { ko: "사례 01 · embedding 범위를 벗어난 ID 또는 시작 token이 보입니다", en: "Incident 01 · IDs leave the embedding range or the start token is missing" },
-    clue: { ko: "문자를 임의의 숫자로 바꾸지 말고 고정 vocabulary lookup과 BOS 경계를 사용하세요.", en: "Use the fixed-vocabulary lookup and BOS boundary rather than arbitrary character numbers." },
+    clue: { ko: "문자를 임의의 숫자로 바꾸지 말고 고정 vocabulary lookup과 BOS 경계를 사용하세요.", en: "Use the fixed-vocabulary lookup and a BOS start token, not arbitrary character numbers." },
   },
   "causal-attention": {
     title: { ko: "사례 02 · 미래 target이 앞부분의 Attention으로 새어 듭니다", en: "Incident 02 · Future targets leak into prefix attention" },
@@ -25,7 +25,7 @@ const incidentCopy: Record<MiniTransformerDebuggerScenarioId, {
   },
   "vocab-probabilities": {
     title: { ko: "사례 03 · vocab 확률이나 LM head update가 망가졌습니다", en: "Incident 03 · Vocabulary probabilities or the head update broke" },
-    clue: { ko: "block과 별개인 final norm → d_model×V projection → 행마다 Softmax와 한 칸 민 CE → gradient descent 순서로 실행하세요.", en: "Execute distinct final norm, d_model-by-V projection, row softmax/shifted CE, then gradient descent." },
+    clue: { ko: "block과 별개인 final norm → d_model×V projection → 행마다 Softmax와 한 칸 민 CE → gradient descent 순서로 실행하세요.", en: "Run a separate final norm, the d_model-by-V projection, row softmax and shifted CE, then gradient descent." },
   },
   "autoregressive-loop": {
     title: { ko: "사례 04 · 생성 prefix가 자라지 않거나 종료되지 않습니다", en: "Incident 04 · The generation prefix does not grow or stop" },
@@ -178,7 +178,7 @@ export function MiniTransformerDebuggerLab({
       className="mini-transformer-debugger-lab"
       kicker={t("별도 활동 · COMPLETE MODEL REPAIR CONSOLE", "SEPARATE ACTIVITY · COMPLETE MODEL REPAIR CONSOLE")}
       title={t("실행 결과를 보며 Mini Transformer의 네 단계를 고치세요", "Fix four Mini Transformer stages by running them")}
-      description={t("각 수리는 같은 tiny 예시에 후보 조립을 실제 적용합니다. tokenizer, causality, LM head·decode 조건이 의미론적으로 맞아야 통과합니다.", "Each repair executes a candidate assembly on the same tiny example. Tokenizer, causality, LM-head, and decoding conditions must be semantically correct to pass.")}
+      description={t("각 수리는 같은 tiny 예시에 후보 조립을 실제 적용합니다. tokenizer, causality, LM head·decode 조건이 의미론적으로 맞아야 통과합니다.", "Each repair runs a candidate assembly on the same tiny example. The tokenizer, causality, LM-head, and decoding conditions must all be correct to pass.")}
       actions={<button type="button" className="button button-ghost" aria-label={t("Mini Transformer 디버거 전체 초기화", "Reset the entire Mini Transformer debugger")} onClick={resetAll}>{t("예시·디버거 초기화", "Reset example and debugger")}</button>}
     >
       <div className="mini-transformer-debug-progress" data-interactive-ready={interactiveReady ? "true" : "false"} role="status" aria-live="polite" aria-atomic="true" aria-label={t(`바로잡은 Mini Transformer 사례 ${solved} / ${miniTransformerDebuggerScenarioIds.length}`, `${solved} of ${miniTransformerDebuggerScenarioIds.length} Mini Transformer incidents fixed`)}>
@@ -186,7 +186,7 @@ export function MiniTransformerDebuggerLab({
         <span>{complete ? t("tokenizer, causal block, LM head, 생성 loop가 모두 검사를 통과했습니다.", "The tokenizer, causal block, LM head, and decoding loop all passed their checks.") : t("틀린 답을 고르면 계산한 조건과 다음에 고칠 방향을 알려 줍니다.", "A wrong fix shows the computed condition and what to try next.")}</span>
       </div>
 
-      {runtimeFailure ? <div className="mini-transformer-runtime-fallback" role="alert"><strong>{t("브라우저에서 Mini Transformer 디버거를 실행하지 못했습니다", "The Mini Transformer debugger failed to run in the browser")}</strong><p>{t("이 후보를 계산하지 못했습니다. 다른 사례의 결과는 그대로 두고 이 사례의 실행 버튼으로 돌아갑니다.", "This candidate could not be computed deterministically. Results from other incidents are preserved while you return to this incident's run button.")}</p><button ref={recoveryButtonRef} type="button" className="button button-secondary" onClick={recoverRuntime}>{t("기본 예시로 돌아가기", "Return to the default example")}</button></div> : null}
+      {runtimeFailure ? <div className="mini-transformer-runtime-fallback" role="alert"><strong>{t("브라우저에서 Mini Transformer 디버거를 실행하지 못했습니다", "The Mini Transformer debugger failed to run in the browser")}</strong><p>{t("이 후보를 계산하지 못했습니다. 다른 사례의 결과는 그대로 두고 이 사례의 실행 버튼으로 돌아갑니다.", "This candidate could not be computed. Results from the other incidents are kept, and you can run this incident again.")}</p><button ref={recoveryButtonRef} type="button" className="button button-secondary" onClick={recoverRuntime}>{t("기본 예시로 돌아가기", "Return to the default example")}</button></div> : null}
 
       <div className="mini-transformer-debug-grid">
         {miniTransformerDebuggerScenarioIds.map((scenarioId, index) => {
