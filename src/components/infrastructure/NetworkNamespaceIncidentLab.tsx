@@ -133,14 +133,14 @@ export function NetworkNamespaceIncidentLab({
       "listener-recreated-in-target": t("통과 — app 안에서 새 socket을 만들자 app health는 성공하고 host 접근은 닫혔습니다.", "Passed — recreating the socket inside app restored app health while host access stayed closed."),
       "wildcard-confirmed-namespace-local": t("통과 — app probe만 wildcard listener에 연결되고 host probe는 계속 거부됐습니다.", "Passed — only the app probe reached the wildcard listener; the host probe remained refused."),
     };
-    if (result.passed) return successMessages[result.reason] ?? t("사건을 수리했습니다.", "Incident repaired.");
+    if (result.passed) return successMessages[result.reason] ?? t("문제를 수리했습니다.", "Incident repaired.");
     const failureMessages: Partial<Record<NamespaceIncidentEvaluation["reason"], string>> = {
       "wrong-observation-scope": t("host output은 app socket table의 부재를 증명하지 않습니다. observer를 app 안에서 실행하세요.", "Host output cannot prove absence from the app socket table. Execute the observer inside app."),
       "loopback-still-down": t("probe 위치를 바꾸면 요구사항을 지웁니다. app lo의 admin state를 직접 수리하세요.", "Moving the probe erases the requirement. Repair the app lo admin state directly."),
       "listener-still-in-host": t("host 상태를 넓혀도 socket affinity는 바뀌지 않습니다. app 안에서 listener를 다시 만드세요.", "Expanding host state does not change socket affinity. Recreate the listener inside app."),
       "wildcard-does-not-cross-namespaces": t("0.0.0.0은 현재 namespace의 local addresses 전체이지 다른 namespace 전체가 아닙니다.", "0.0.0.0 covers local addresses in the current namespace, not every other namespace."),
     };
-    return failureMessages[result.reason] ?? t("선택한 수리는 invariant를 만족하지 않습니다.", "The selected repair does not satisfy the invariant.");
+    return failureMessages[result.reason] ?? t("선택한 수리는 조건을 만족하지 않습니다.", "The selected repair does not satisfy the condition.");
   };
 
   return (
@@ -152,18 +152,18 @@ export function NetworkNamespaceIncidentLab({
       <div className="namespace-lab-header">
         <div>
           <p className="concept-check-kicker">REQUIRED ACTIVITY · INCIDENT CONSOLE</p>
-          <h3 id="namespace-incidents-title">{t("관측 범위와 object ownership으로 네 사건 수리", "Repair four incidents through observation scope and object ownership")}</h3>
+          <h3 id="namespace-incidents-title">{t("관측 범위와 object ownership으로 네 문제 수리", "Repair four incidents through observation scope and object ownership")}</h3>
           <p>{t("각 선택은 동일한 namespace state 모델로 다시 실행됩니다. 정답처럼 보이는 명령 이름만으로는 통과하지 않습니다.", "Each choice is re-executed through the same namespace state model. A command that merely looks plausible cannot pass.")}</p>
         </div>
         <strong>{completed.length} / {incidentIds.length}</strong>
       </div>
       <div className="namespace-lab-toolbar">
-        <button type="button" className="button button-ghost" onClick={resetAll}>{t("모든 사건 초기화", "Reset all incidents")}</button>
+        <button type="button" className="button button-ghost" onClick={resetAll}>{t("모든 문제 초기화", "Reset all incidents")}</button>
       </div>
       {runtimeFailed ? (
         <div className="namespace-feedback is-error" role="alert">
           {t(
-            "브라우저 상태 모델 실행에 실패했습니다. 사건을 초기화한 뒤 다시 시도하세요. 위의 증거와 선택 Linux 관찰 명령은 계속 사용할 수 있습니다.",
+            "브라우저 상태 모델 실행에 실패했습니다. 문제를 초기화한 뒤 다시 시도하세요. 위의 증거와 선택 Linux 관찰 명령은 계속 사용할 수 있습니다.",
             "The browser state model failed. Reset the incident and try again; the evidence and optional Linux observation commands above remain available.",
           )}
         </div>
@@ -191,7 +191,7 @@ export function NetworkNamespaceIncidentLab({
                 onChange={(repair) => chooseRepair(incidentId, repair)}
               />
               <div className="namespace-incident-actions">
-                <button type="button" className="button button-primary" disabled={!repairs[incidentId]} onClick={() => diagnose(incidentId)}>{t("상태 재실행·판정", "Re-run state and grade")}</button>
+                <button type="button" className="button button-primary" disabled={!repairs[incidentId]} onClick={() => diagnose(incidentId)}>{t("상태 재실행·확인", "Re-run state and grade")}</button>
                 <button type="button" className="button button-ghost" onClick={() => resetIncident(incidentId)}>{t("카드 초기화", "Reset card")}</button>
               </div>
               <div className={`namespace-feedback${result?.passed ? " is-success" : result ? " is-error" : ""}`} role="status" aria-live="polite">

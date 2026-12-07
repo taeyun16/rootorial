@@ -309,7 +309,7 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
           <ChoiceField label={t("MTU · MSS · sequence", "MTU, MSS, and sequence")} value={answers.segmentation} onValueChange={(value) => updateAnswer("segmentation", value)} options={[{ value: "", label: "—" }, { value: "mss-1460-syn-consumes-one", label: "MSS 1460 · payload 1460/1460/80 · seq 1001/2461/3921" }, { value: "mtu-1500-syn-free", label: "MSS 1486 · payload 1500/1500 · seq 1000/2460/3920" }]} />
           <ChoiceField label={t("gap · RTO · cumulative ACK", "Gap, RTO, and cumulative ACK")} value={answers.lossRecovery} onValueChange={(value) => updateAnswer("lossRecovery", value)} options={[{ value: "", label: "—" }, { value: "gap-rto-cumulative", label: "ACK 2461 → 2461 · RTO seq 2461 · final ACK 4001" }, { value: "skip-gap-new-sequence", label: "ACK 2461 → 4001 · new seq 4001 · final ACK 3921" }]} />
         </div>
-        <button type="button" className="button button-primary network-prediction-submit" onClick={checkPrediction}>{t("두 경로·TCP 예측 판정", "Check both paths and TCP prediction")}</button>
+        <button type="button" className="button button-primary network-prediction-submit" onClick={checkPrediction}>{t("두 경로·TCP 예측 결과", "Check both paths and TCP prediction")}</button>
       </fieldset>
 
       {feedback ? <p className={`network-live-feedback ${feedback.correct ? "is-correct" : "is-incorrect"}`} role="status" aria-live="polite">{feedback.text}</p> : <p className="network-live-feedback" role="status" aria-live="polite">{t("힌트: MTU는 IP packet의 최대 크기입니다. Ethernet header 14바이트는 MSS 계산에서 빼지 않습니다.", "Hint: MTU limits the IP packet. Do not subtract the 14-byte Ethernet header when computing MSS.")}</p>}

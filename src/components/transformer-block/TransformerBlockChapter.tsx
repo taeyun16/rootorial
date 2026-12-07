@@ -136,7 +136,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
               <figcaption>{t("BLOCK SHAPE LEDGER · 실행 전에 각 stage의 입출력과 보존 조건을 읽으세요", "BLOCK SHAPE LEDGER · Read each stage's input, output, and preserved rule before running")}</figcaption>
               <div className="chapter-shape-ledger-scroll">
                 <table>
-                  <thead><tr><th scope="col">STAGE</th><th scope="col">INPUT</th><th scope="col">OUTPUT</th><th scope="col">INVARIANT</th></tr></thead>
+                  <thead><tr><th scope="col">STAGE</th><th scope="col">INPUT</th><th scope="col">OUTPUT</th><th scope="col">PRESERVED RULE</th></tr></thead>
                   <tbody>
                     <tr><th scope="row">E + P</th><td>E, P · [T,d]</td><td>x₀ · [T,d]</td><td>{t("position을 한 번 더함", "add position once")}</td></tr>
                     <tr><th scope="row">LN → MHA</th><td>x₀ · [T,d]</td><td>A · [T,d]</td><td>{t("token 수와 폭 보존", "preserve tokens and width")}</td></tr>
@@ -177,7 +177,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
               <article><span>FFN BRANCH</span><strong>FFN(LN(x₁))</strong><p>row-wise</p></article><span aria-hidden="true">→</span>
               <article><span>ADD 2</span><strong>y=x₁+F</strong><p>[T,d]</p></article>
             </div>
-            <p className="transformer-block-precision-note">{t("Pre-norm과 post-norm은 모두 존재합니다. 이 장의 수치·문제·디버거는 위 순서 하나만 판정하므로 서로 다른 설계를 섞지 않습니다.", "Both pre-norm and post-norm exist. This chapter's numbers, questions, and debugger grade only the order above so the variants are not mixed.")}</p>
+            <p className="transformer-block-precision-note">{t("Pre-norm과 post-norm은 모두 존재합니다. 이 장의 수치·문제·디버거는 위 순서 하나만 확인하므로 서로 다른 설계를 섞지 않습니다.", "Both pre-norm and post-norm exist. This chapter's numbers, questions, and debugger grade only the order above so the variants are not mixed.")}</p>
           </section>
 
           <section className="article-section" id="residual">
@@ -264,8 +264,8 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
             <div className="margin-label">09 — OPTIONAL REMEDIATION · REPAIR CONSOLE</div>
             <h2>{t("position·axis·skip source·FFN 경계를 실행 결과로 수리합니다", "Repair position, axis, skip-source, and FFN boundaries from executed results")}</h2>
             <p>{t(
-              "각 사건은 후보 조립을 같은 예시에 적용하고 위치 차이, row 통계, residual identity, token 독립성, 최종 shape를 다시 계산합니다. option 이름이 아니라 결과 invariant가 맞아야 통과합니다.",
-              "Each incident applies a candidate assembly to the same example and recomputes positional differences, row statistics, residual identity, token independence, and final shape. The resulting invariants—not an option label—must pass.",
+              "각 문제는 후보 조립을 같은 예시에 적용하고 위치 차이, row 통계, residual identity, token 독립성, 최종 shape를 다시 계산합니다. option 이름이 아니라 결과 조건이 맞아야 통과합니다.",
+              "Each incident applies a candidate assembly to the same example and recomputes positional differences, row statistics, residual identity, token independence, and final shape. The resulting conditions—not an option label—must pass.",
             )}</p>
             <TransformerBlockDebuggerLab onCompletionChange={setDebuggerComplete} />
           </section>
@@ -295,7 +295,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
             <div className="transformer-block-completion-checklist" role="status" aria-live="polite">
               <strong>{t("완료 조건", "COMPLETION GATE")}</strong>
               <span className={labComplete ? "is-complete" : undefined}>{labComplete ? "✓" : "○"} {t("핵심 challenge 3개", "Three core challenges")}</span>
-              <span className={`is-optional${debuggerComplete ? " is-complete" : ""}`}>{debuggerComplete ? "✓" : t("선택", "Optional")} {t("별도 debugger 4사건", "Four separate debugger incidents")}</span>
+              <span className={`is-optional${debuggerComplete ? " is-complete" : ""}`}>{debuggerComplete ? "✓" : t("선택", "Optional")} {t("별도 debugger 4문제", "Four separate debugger incidents")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
             <CompleteChapter curriculumSlug={TRANSFORMER_CURRICULUM_SLUG} slug="transformer-block" canComplete={canComplete} lockedMessage={t("핵심 challenge 세 개와 다섯 개념 확인을 완료하세요. 나머지 challenge와 debugger는 선택입니다.", "Complete the three core challenges and all five concept checks. The remaining challenges and debugger are optional.")} />

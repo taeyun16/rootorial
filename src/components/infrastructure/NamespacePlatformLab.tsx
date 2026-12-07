@@ -65,7 +65,7 @@ export function NamespacePlatformLab({
   const [completion, setCompletion] = useState<NamespacePlatformLabCompletion>(emptyCompletion);
   const [feedback, setFeedback] = useState({
     tone: "idle" as "idle" | "success" | "error",
-    ko: "먼저 Ch1–7 검사기를 재실행해 evidence bundle을 조립하세요.",
+    ko: "먼저 Ch1–7 검사기를 재실행해 증거 bundle을 조립하세요.",
     en: "Start by re-running the Chapter 1–7 checkers to assemble the evidence bundle.",
   });
   const [interactiveReady, setInteractiveReady] = useState(false);
@@ -297,13 +297,13 @@ export function NamespacePlatformLab({
       updateCompletion({ evidence: result.passed });
       setFeedback(result.passed
         ? { tone: "success", ko: "Ch1–7 기준 검사기가 모두 통과해 versioned 기록 7개를 만들었습니다.", en: "All Chapter 1–7 reference checkers passed and produced seven versioned records." }
-        : { tone: "error", ko: `Evidence bundle 거부: ${result.reason}`, en: `Evidence bundle rejected: ${result.reason}` });
+        : { tone: "error", ko: `증거 bundle 거부: ${result.reason}`, en: `Evidence bundle rejected: ${result.reason}` });
     } catch {
       setRuntimeFailed(true);
       setReceipts([]);
       setEvidence(null);
       updateCompletion({ evidence: false });
-      setFeedback({ tone: "error", ko: "선행 검사기 bundle을 실행하지 못했습니다. evidence를 초기화하세요.", en: "The prerequisite checker bundle could not run. Reset the evidence." });
+      setFeedback({ tone: "error", ko: "선행 검사기 bundle을 실행하지 못했습니다. 증거를 초기화하세요.", en: "The prerequisite checker bundle could not run. Reset the evidence." });
     }
   }
 
@@ -312,7 +312,7 @@ export function NamespacePlatformLab({
     setEvidence(null);
     updateCompletion({ evidence: false });
     setRuntimeFailed(false);
-    setFeedback({ tone: "idle", ko: "Evidence 기록을 비웠습니다. 기준 검사기를 다시 실행하세요.", en: "Evidence records were cleared. Run the reference checkers again." });
+    setFeedback({ tone: "idle", ko: "증거 기록을 비웠습니다. 기준 검사기를 다시 실행하세요.", en: "Evidence records were cleared. Run the reference checkers again." });
   }
 
   function runActiveScenario() {
@@ -357,7 +357,7 @@ export function NamespacePlatformLab({
       <header className="namespace-platform-lab-header">
         <div>
           <p className="concept-check-kicker">REQUIRED STUDIO · VERIFY → ASSEMBLE → RUN</p>
-          <h3 id="namespace-platform-lab-title">{t("evidence를 재실행하고 네 namespace platform을 검증", "Re-run evidence and verify a four-namespace platform")}</h3>
+          <h3 id="namespace-platform-lab-title">{t("증거를 재실행하고 네 namespace platform을 검증", "Re-run evidence and verify a four-namespace platform")}</h3>
           <p>{t("고정 screenshot이 아니라 실제 Ch1–7 검사기와 Ch7 capacity 계산을 실행합니다.", "This runs the actual Chapter 1–7 checkers and Chapter 7 capacity calculation rather than trusting a screenshot.")}</p>
         </div>
         <strong>{Object.values(completion).filter(Boolean).length} / 5</strong>
@@ -369,9 +369,9 @@ export function NamespacePlatformLab({
         <header><div><span>01 · VERSIONED EVIDENCE</span><h4 id="namespace-platform-evidence-title">{t("Ch1–7 기준 검사기 직접 재실행", "Directly re-run the Chapter 1–7 reference checkers")}</h4></div><strong>{receipts.length} / 7</strong></header>
         <div className="namespace-platform-action-row">
           <button type="button" className="button button-primary" onClick={assembleEvidence}>{t("7개 검사기 실행", "Run seven checkers")}</button>
-          <button type="button" className="button button-ghost" onClick={resetEvidence}>{t("evidence 초기화", "Reset evidence")}</button>
+          <button type="button" className="button button-ghost" onClick={resetEvidence}>{t("증거 초기화", "Reset evidence")}</button>
         </div>
-        <pre aria-label={t("생성된 evidence 기록 revision", "Generated evidence record revisions")}>{receiptSummary || t("아직 기록이 없습니다.", "No records yet.")}</pre>
+        <pre aria-label={t("생성된 증거 기록 revision", "Generated evidence record revisions")}>{receiptSummary || t("아직 기록이 없습니다.", "No records yet.")}</pre>
       </section>
 
       <section className="namespace-platform-design-workspace" aria-labelledby="namespace-platform-design-title">

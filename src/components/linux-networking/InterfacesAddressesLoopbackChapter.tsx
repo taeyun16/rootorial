@@ -193,7 +193,7 @@ export function InterfacesAddressesLoopbackChapter({
           <section className="article-section" id="incidents">
             <div className="margin-label">05 — REPAIR THE BROKEN BOUNDARY</div>
             <h2>{t("증상이 비슷해도 고장 난 경계는 다를 수 있습니다", "Similar symptoms can come from different broken boundaries")}</h2>
-            <p>{t("각 사건은 정상 상태에서 한 가지 조건만 고장 납니다. 관찰 결과를 읽고 필요한 최소 조치만 실행하세요. 관련 없는 상태까지 바꾸는 전체 초기화는 정답이 아닙니다.", "Each incident changes one condition from a healthy starting point. Read the observations and apply only the necessary fix. A broad reset that changes unrelated state is not a valid answer.")}</p>
+            <p>{t("각 문제는 정상 상태에서 한 가지 조건만 고장 납니다. 관찰 결과를 읽고 필요한 최소 조치만 실행하세요. 관련 없는 상태까지 바꾸는 전체 초기화는 정답이 아닙니다.", "Each incident changes one condition from a healthy starting point. Read the observations and apply only the necessary fix. A broad reset that changes unrelated state is not a valid answer.")}</p>
             <InterfacesAddressesLoopbackIncidentLab onCompletionChange={setIncidentsComplete} />
           </section>
 
@@ -206,7 +206,7 @@ export function InterfacesAddressesLoopbackChapter({
 
           <section className="article-section" id="transfer">
             <div className="margin-label">07 — TRANSFER TO SUBNETS</div>
-            <h2>{t("다음에는 /24를 same-link 판정에 사용합니다", "Next, use /24 to decide same-link reachability")}</h2>
+            <h2>{t("다음에는 /24를 same-link 결과에 사용합니다", "Next, use /24 to decide same-link reachability")}</h2>
             <div className="network-view-transfer-task">
               <strong>{t("전이 문제", "TRANSFER QUESTION")}</strong>
               <p>{isKo ? <>이 host가 <code>10.0.0.44</code>와 <code>203.0.113.20</code>으로 보낼 때 어느 목적지가 <code>10.0.0.0/24</code> 안에 있을까요? 아직 ARP나 gateway를 추측하지 말고 address와 prefix만으로 답을 준비하세요.</> : <>When this host sends to <code>10.0.0.44</code> and <code>203.0.113.20</code>, which destination belongs to <code>10.0.0.0/24</code>? Do not guess ARP or a gateway yet; prepare the answer from the address and prefix alone.</>}</p>

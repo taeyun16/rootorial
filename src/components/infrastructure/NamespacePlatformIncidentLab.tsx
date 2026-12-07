@@ -99,10 +99,10 @@ export function NamespacePlatformIncidentLab({
   return (
     <section className="namespace-platform-incident-lab" aria-labelledby="namespace-platform-incidents-title" data-interactive-ready={interactiveReady ? "true" : "false"}>
       <header className="namespace-platform-incident-header">
-        <div><p className="concept-check-kicker">REQUIRED ACTIVITY · PLATFORM INCIDENTS</p><h3 id="namespace-platform-incidents-title">{t("네 platform 사건을 최소 architecture repair로 수리", "Repair four platform incidents with minimal architecture changes")}</h3></div>
+        <div><p className="concept-check-kicker">REQUIRED ACTIVITY · PLATFORM INCIDENTS</p><h3 id="namespace-platform-incidents-title">{t("네 platform 문제를 최소 architecture repair로 수리", "Repair four platform incidents with minimal architecture changes")}</h3></div>
         <strong>{completed.length} / {namespacePlatformIncidentIds.length}</strong>
       </header>
-      {runtimeFailed ? <div className="namespace-platform-runtime-alert" role="alert">{t("사건 검사기를 실행하지 못했습니다. 활동을 초기화하세요.", "The incident checker could not run. Reset the activity.")}</div> : null}
+      {runtimeFailed ? <div className="namespace-platform-runtime-alert" role="alert">{t("문제 검사기를 실행하지 못했습니다. 활동을 초기화하세요.", "The incident checker could not run. Reset the activity.")}</div> : null}
       <div className="namespace-platform-incident-grid">
         {namespacePlatformIncidentIds.map((incidentId) => {
           const item = copy[incidentId];

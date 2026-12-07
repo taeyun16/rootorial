@@ -509,7 +509,7 @@ export const linuxNetworkingChaptersKo: Chapter[] = [
     number: 2,
     slug: "subnets-neighbors-and-gateways",
     title: "서브넷·이웃·게이트웨이",
-    subtitle: "목적지가 같은 링크에 있는지 먼저 판정하기",
+    subtitle: "목적지가 같은 링크에 있는지 먼저 확인하기",
     description:
       "IPv4 주소와 프리픽스로 같은 링크인지 계산하고, ARP 이웃과 기본 게이트웨이가 로컬·원격 목적지로 향하는 프레임을 어떻게 결정하는지 실행합니다.",
     runtime: "브라우저 실습 · 실제 Linux 명령으로 확인",
@@ -751,7 +751,7 @@ export const infrastructureChaptersKo: Chapter[] = [
     title: "namespace 플랫폼 조립하기",
     subtitle: "격리·연결·정책·가용성을 하나의 검증 가능한 설계로",
     description:
-      "client·edge·app·data namespace를 요구사항에서 조립하고 route, NAT, policy, discovery와 failure evidence로 설계 결정을 검증합니다.",
+      "client·edge·app·data namespace를 요구사항에서 조립하고 route, NAT, policy, discovery와 failure 증거로 설계 결정을 검증합니다.",
     runtime: "TypeScript 인프라 설계 스튜디오",
     estimatedMinutes: 95,
     developmentStatus: "complete",
@@ -952,7 +952,7 @@ export const systemArchitectureChaptersKo: Chapter[] = [
     title: "신뢰성·관측성·SLO",
     subtitle: "실패를 숨기지 않고 제한하고 측정하는 시스템 만들기",
     description:
-      "timeout·retry·circuit breaker·degraded mode를 dependency graph에 적용하고, metric·log·trace와 error budget으로 실제 사용자 신뢰성을 판정합니다.",
+      "timeout·retry·circuit breaker·degraded mode를 dependency graph에 적용하고, metric·log·trace와 error budget으로 실제 사용자 신뢰성을 확인합니다.",
     runtime: "TypeScript failure·SLO 시뮬레이터",
     estimatedMinutes: 75,
     developmentStatus: "planned",

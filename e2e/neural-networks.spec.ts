@@ -87,7 +87,7 @@ async function completeXorLab(
 
   await choose(lab, "hidden activation", "sigmoid");
   await choose(lab, "hidden unit h₂", "nand");
-  await lab.getByRole("button", { name: "네 행 forward pass 실행·판정" }).click();
+  await lab.getByRole("button", { name: "네 행 forward pass 실행·확인" }).click();
 
   const masteryFeedback = lab.locator(".neural-live-feedback");
   await expect(masteryFeedback).toContainText("XOR 4/4, 평균 BCE");
@@ -102,7 +102,7 @@ async function completeBackpropLab(
   { includeWrongFactors = false }: { includeWrongFactors?: boolean } = {},
 ) {
   const lab = page.locator(".neural-backprop-lab");
-  const runStep = lab.getByRole("button", { name: "역전파 1 step 실행·판정" });
+  const runStep = lab.getByRole("button", { name: "역전파 1 step 실행·확인" });
 
   if (includeWrongFactors) {
     await choose(lab, "hidden으로 돌아오는 upstream factor", "first-weight-transpose");

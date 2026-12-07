@@ -149,7 +149,7 @@ test("completes lookup evidence, four repairs, and concepts in the Korean admin 
   const incidents = page.locator(".embeddings-debug-card");
   await expect(incidents).toHaveCount(4);
   const lookupIncident = incidents.nth(0);
-  await choose(lookupIncident, "1번 사건 repair", "softmax-row");
+  await choose(lookupIncident, "1번 문제 repair", "softmax-row");
   await lookupIncident.getByRole("button", { name: "규칙 확인" }).click();
   await expect(lookupIncident).toHaveClass(/is-incorrect/);
   await expect(lookupIncident.locator(".embeddings-debug-feedback")).toContainText("좌표는 음수여도 됩니다");
@@ -162,7 +162,7 @@ test("completes lookup evidence, four repairs, and concepts in the Korean admin 
   ] as const;
   for (let index = 0; index < repairs.length; index += 1) {
     const incident = incidents.nth(index);
-    await choose(incident, `${index + 1}번 사건 repair`, repairs[index]);
+    await choose(incident, `${index + 1}번 문제 repair`, repairs[index]);
     const run = incident.getByRole("button", { name: "규칙 확인" });
     await run.click();
     await expect(run).toBeFocused();

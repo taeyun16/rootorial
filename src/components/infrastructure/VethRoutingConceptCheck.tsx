@@ -115,7 +115,7 @@ export function VethRoutingConceptCheck({
       id: "return-path",
       index: "05",
       prompt: t(
-        "client → app SYN이 도착했지만 app에는 10.20.0.0/24로 돌아가는 route가 없습니다. 연결 판정은?",
+        "client → app SYN이 도착했지만 app에는 10.20.0.0/24로 돌아가는 route가 없습니다. 연결 결과는?",
         "The client-to-app SYN arrives, but app has no route back to 10.20.0.0/24. What is the connection outcome?",
       ),
       options: [
@@ -143,11 +143,11 @@ export function VethRoutingConceptCheck({
       onSubmitAttempt={recordAnswers}
       copy={{
         kicker: "VETH → TRANSIT → ROUTE → RETURN",
-        title: t("두 방향의 topology 규칙을 판정하세요", "Judge the two-way topology"),
+        title: t("두 방향의 topology 규칙을 확인하세요", "Judge the two-way topology"),
         description: t("다섯 문제와 두 필수 활동을 모두 마쳐야 챕터 완료 조건이 열립니다.", "Finish all five questions and both required activities to unlock chapter completion."),
         correct: t("L2와 L3 경계를 정확히 구분했습니다", "The Layer 2 and Layer 3 boundaries are separated correctly"),
         incorrect: t("veth peer·bridge·gateway·return path를 다시 추적하세요", "Retrace the veth peers, bridge, gateway, and return path"),
-        checkAnswers: t("토폴로지 판정 확인", "Check topology decisions"),
+        checkAnswers: t("토폴로지 결과 확인", "Check topology decisions"),
         completed: t("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", "Concept check complete — now confirm both activity states."),
         retry: t("forward path와 return path 중 하나가 아직 섞여 있습니다.", "One of the forward or return paths is still mixed."),
         idle: t("다섯 답을 고른 뒤 왕복 topology를 확인하세요.", "Choose all five answers, then check the round-trip topology."),

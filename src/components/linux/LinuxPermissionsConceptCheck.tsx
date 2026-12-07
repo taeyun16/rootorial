@@ -54,7 +54,7 @@ export function LinuxPermissionsConceptCheck({
         "Answer: the process's effective UID and GID plus supplementary group set",
       ),
       correctFeedback: t(
-        "맞았습니다. 접근 요청의 주체는 프로세스입니다. 이 모델은 effective UID로 owner 일치를, effective GID와 supplementary group으로 group 일치를 판정합니다.",
+        "맞았습니다. 접근 요청의 주체는 프로세스입니다. 이 모델은 effective UID로 owner 일치를, effective GID와 supplementary group으로 group 일치를 확인합니다.",
         "Right. The process is the subject making the request. This model uses its effective UID for the owner match and its effective GID plus supplementary groups for the group match.",
       ),
       incorrectFeedback: t(
@@ -66,7 +66,7 @@ export function LinuxPermissionsConceptCheck({
       id: "permission-class",
       index: "02",
       prompt: t(
-        "프로세스 UID가 파일 owner와 일치합니다. owner 비트에는 r이 없지만, 프로세스가 속한 파일 group 비트에는 r이 있습니다. 기본 rwx 판정 결과는?",
+        "프로세스 UID가 파일 owner와 일치합니다. owner 비트에는 r이 없지만, 프로세스가 속한 파일 group 비트에는 r이 있습니다. 기본 rwx 결과는?",
         "A process UID matches the file owner. The owner bits lack r, but the file's group bits include r and the process belongs to that group. What is the basic rwx result?",
       ),
       options: [
@@ -246,7 +246,7 @@ export function LinuxPermissionsConceptCheck({
       copy={{
         kicker: "TRACE THE PERMISSION DECISION",
         title: t(
-          "주체·클래스·경로·객체 경계를 순서대로 판정하세요",
+          "주체·클래스·경로·객체 경계를 순서대로 확인하세요",
           "Evaluate the subject, class, path, and object boundaries in order",
         ),
         description: t(
@@ -255,7 +255,7 @@ export function LinuxPermissionsConceptCheck({
         ),
         correct: t("권한 경계를 정확히 읽었습니다", "Permission boundary read correctly"),
         incorrect: t("첫 번째 거부 경계를 다시 찾으세요", "Find the first denial boundary again"),
-        checkAnswers: t("권한 판정 확인하기", "Check the permission decisions"),
+        checkAnswers: t("권한 결과 확인하기", "Check the permission decisions"),
         completed: t(
           "이해 확인 완료 — 두 필수 활동의 완료 상태를 확인하세요.",
           "Concept check complete — now confirm both required activity states.",
@@ -265,7 +265,7 @@ export function LinuxPermissionsConceptCheck({
           "Some boundaries are still mixed up. Trace again from process credentials to one selected class, path x, and then target or parent permissions.",
         ),
         idle: t(
-          "다섯 답을 고른 뒤 권한 판정 순서를 확인하세요.",
+          "다섯 답을 고른 뒤 권한 결과 순서를 확인하세요.",
           "Choose all five answers, then check the permission-decision order.",
         ),
       }}

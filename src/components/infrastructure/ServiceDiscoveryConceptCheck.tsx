@@ -32,7 +32,7 @@ export function ServiceDiscoveryConceptCheck({
       ],
       correctAnswer: infrastructureServiceDiscoveryQuestions["dns-ttl-lifecycle"].correctAnswer,
       answerLabel: t("정답: TTL 만료 경계가 cache 수명을 결정합니다", "Answer: the TTL expiry boundary controls cache lifetime"),
-      correctFeedback: t("맞았습니다. authority 변경과 resolver cache 만료는 서로 다른 사건입니다.", "Correct. Authority change and resolver-cache expiry are separate events."),
+      correctFeedback: t("맞았습니다. authority 변경과 resolver cache 만료는 서로 다른 문제입니다.", "Correct. Authority change and resolver-cache expiry are separate events."),
       incorrectFeedback: t("authority state와 resolver가 현재 사용할 수 있는 cached answer를 분리하세요.", "Separate authority state from the cached answer the resolver may still use."),
     },
     {
@@ -100,11 +100,11 @@ export function ServiceDiscoveryConceptCheck({
       onSubmitAttempt={recordAnswers}
       copy={{
         kicker: "NAME → VIP → HEALTHY SET → CONNECTION",
-        title: t("service path의 control-plane 경계를 판정하세요", "Judge the service path's control-plane boundaries"),
+        title: t("service path의 control-plane 경계를 확인하세요", "Judge the service path's control-plane boundaries"),
         description: t("다섯 문제와 두 필수 mode를 모두 완료해야 챕터 완료 조건이 열립니다.", "Finish all five questions and both required modes to unlock chapter completion."),
         correct: t("DNS·health·affinity 경계를 정확히 분리했습니다", "DNS, health, and affinity boundaries are separated correctly"),
         incorrect: t("cache 수명과 backend eligibility를 다시 추적하세요", "Retrace cache lifetime and backend eligibility"),
-        checkAnswers: t("service path 판정 확인", "Check service path decisions"),
+        checkAnswers: t("service path 결과 확인", "Check service path decisions"),
         completed: t("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", "Concept check complete — now confirm both activity states."),
         retry: t("name resolution과 connection selection 중 하나가 아직 섞여 있습니다.", "Name resolution and connection selection are still mixed somewhere."),
         idle: t("다섯 답을 고른 뒤 service path를 확인하세요.", "Choose all five answers, then check the service path."),

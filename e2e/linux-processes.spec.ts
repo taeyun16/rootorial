@@ -90,7 +90,7 @@ async function runIncidentAction(
 ) {
   await incident.getByRole("group", { name: "다음 동작" })
     .getByRole("button", { name: actionLabel }).click();
-  await incident.getByRole("button", { name: "동작 실행·상태 판정" }).click();
+  await incident.getByRole("button", { name: "동작 실행·상태 결과" }).click();
 }
 
 test("completes process lifecycle, state incidents, and concepts in the Korean admin draft preview", async ({ page }) => {

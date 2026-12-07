@@ -98,7 +98,7 @@ export function ServiceDiscoveryIncidentLab({
     "restart-app": t("backend app을 재시작", "restart the backend app"),
     "probe-backend-service-port": t("backend namespace의 실제 service port probe", "probe the real service port in the backend namespace"),
     "probe-host-localhost": t("edge host localhost만 계속 probe", "keep probing edge-host localhost"),
-    "treat-dns-as-health": t("DNS answer가 있으면 healthy로 판정", "treat any DNS answer as healthy"),
+    "treat-dns-as-health": t("DNS answer가 있으면 healthy로 결과", "treat any DNS answer as healthy"),
     "exclude-from-new-connections": t("unhealthy backend를 신규 connection 후보에서 제외", "exclude the unhealthy backend from new connections"),
     "keep-with-affinity": t("affinity가 있으면 unhealthy target 유지", "keep the unhealthy target when affinity exists"),
     "add-retries": t("같은 unhealthy target으로 retry 추가", "add retries to the same unhealthy target"),
@@ -126,12 +126,12 @@ export function ServiceDiscoveryIncidentLab({
       <div className="service-lab-header">
         <div>
           <p className="concept-check-kicker">REQUIRED ACTIVITY · SERVICE-PATH INCIDENTS</p>
-          <h3 id="service-incidents-title">{t("stale answer와 unhealthy selection의 네 사건 수리", "Repair four stale-answer and unhealthy-selection incidents")}</h3>
-          <p>{t("각 선택은 같은 DNS·health·affinity invariant로 다시 판정됩니다.", "Each choice is regraded through the same DNS, health, and affinity invariants.")}</p>
+          <h3 id="service-incidents-title">{t("stale answer와 unhealthy selection의 네 문제 수리", "Repair four stale-answer and unhealthy-selection incidents")}</h3>
+          <p>{t("각 선택은 같은 DNS·health·affinity 조건으로 다시 확인됩니다.", "Each choice is regraded through the same DNS, health, and affinity conditions.")}</p>
         </div>
         <strong>{completed.length} / {incidentIds.length}</strong>
       </div>
-      <div className="service-lab-toolbar"><button type="button" className="button button-ghost" onClick={resetAll}>{t("모든 사건 초기화", "Reset all incidents")}</button></div>
+      <div className="service-lab-toolbar"><button type="button" className="button button-ghost" onClick={resetAll}>{t("모든 문제 초기화", "Reset all incidents")}</button></div>
       {runtimeFailed ? <div className="service-feedback is-error" role="alert">{t("브라우저 service model을 실행하지 못했습니다. 초기화 후 다시 시도하세요.", "The browser service model failed. Reset and try again.")}</div> : null}
       <div className="service-incident-grid">
         {incidentIds.map((incidentId) => {
@@ -145,8 +145,8 @@ export function ServiceDiscoveryIncidentLab({
               <pre aria-label={t(`${item.title} 증거`, `${item.title} evidence`)}>{item.evidence}</pre>
               <p>{item.prompt}</p>
               <InfrastructureChoiceRail compact controlId={`service-incident-${incidentId}-repair`} label={t("service path에 적용할 최소 수리", "Minimal repair for the service path")} value={repairs[incidentId] ?? ""} options={fixture.repairs.map((repair) => ({ value: repair, label: optionLabel(repair) }))} onChange={(repair) => chooseRepair(incidentId, repair)} />
-              <div className="service-incident-actions"><button type="button" className="button button-primary" disabled={!repairs[incidentId]} onClick={() => diagnose(incidentId)}>{t("상태 재실행·판정", "Re-run state and grade")}</button></div>
-              <div className={`service-feedback${result?.passed ? " is-success" : result ? " is-error" : ""}`} role="status" aria-live="polite">{result ? resultMessage(result) : t("증거와 최초 실패 invariant를 연결하세요.", "Connect the evidence to the first failed invariant.")}</div>
+              <div className="service-incident-actions"><button type="button" className="button button-primary" disabled={!repairs[incidentId]} onClick={() => diagnose(incidentId)}>{t("상태 재실행·확인", "Re-run state and grade")}</button></div>
+              <div className={`service-feedback${result?.passed ? " is-success" : result ? " is-error" : ""}`} role="status" aria-live="polite">{result ? resultMessage(result) : t("증거와 최초 실패 조건을 연결하세요.", "Connect the evidence to the first failed condition.")}</div>
             </article>
           );
         })}

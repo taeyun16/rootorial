@@ -77,7 +77,7 @@ readonly PracticeChallengeDefinition<TrainingPracticeChallengeId>[] = [
     level: "multi-boundary",
     skillId: "diagnose",
     label: "Mean reduction",
-    title: "Keep a parameter gradient invariant when a batch is duplicated",
+    title: "Keep a parameter gradient condition when a batch is duplicated",
     summary:
       "Diagnose the reduction boundary after Hᵀ @ grad_logits on two fresh batches.",
   },

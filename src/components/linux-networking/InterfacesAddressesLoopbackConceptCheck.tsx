@@ -138,7 +138,7 @@ export function InterfacesAddressesLoopbackConceptCheck({
         },
         {
           value: "ping-only",
-          label: t("ping 결과 하나로 모든 층 판정", "Use one ping result to judge every layer"),
+          label: t("ping 결과 하나로 모든 층 결과", "Use one ping result to judge every layer"),
         },
       ],
       correctAnswer: "inspect-link-address-and-route-separately",

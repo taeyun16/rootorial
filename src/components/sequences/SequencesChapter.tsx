@@ -289,8 +289,8 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
             <div className="margin-label">07 — OPTIONAL REMEDIATION · DEBUG</div>
             <h2>{t("순서·prefix·carry·reveal 경계를 숫자로 복구합니다", "Restore order, prefix, carry, and reveal boundaries with numbers")}</h2>
             <p>{t(
-              "각 사건의 repair는 실제 state transition과 gate probe를 실행해 판정합니다. 이름이 그럴듯한 선택이 아니라 순서 민감성, causal prefix, cell update, hidden reveal 불변식을 모두 지키는지를 확인하세요.",
-              "Each repair is graded by running actual state transitions and gate probes. Judge whether it preserves order sensitivity, causal prefixes, cell updates, and hidden reveal invariants—not whether its name merely sounds plausible.",
+              "각 문제의 repair는 실제 state transition과 gate probe를 실행해 확인합니다. 이름이 그럴듯한 선택이 아니라 순서 민감성, causal prefix, cell update, hidden reveal 불변식을 모두 지키는지를 확인하세요.",
+              "Each repair is graded by running actual state transitions and gate probes. Judge whether it preserves order sensitivity, causal prefixes, cell updates, and hidden reveal conditions—not whether its name merely sounds plausible.",
             )}</p>
             <SequenceDebuggerLab onCompletionChange={setDebuggerComplete} />
           </section>

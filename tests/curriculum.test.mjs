@@ -277,7 +277,7 @@ test("builds the infrastructure ladder from network namespaces to a platform cap
   assert.equal(englishPlatform.title, "Assemble a Namespace Platform");
   assert.equal(englishPlatform.status, "available");
   assert.equal(englishPlatform.developmentStatus, "complete");
-  assert.match(koreanPlatform.description, /client·edge·app·data.*failure evidence/);
+  assert.match(koreanPlatform.description, /client·edge·app·data.*failure 증거/);
   assert.match(englishPlatform.description, /client, edge, app, and data.*failure evidence/);
   const curriculum = getCurriculum("infrastructure-design");
   assert.equal(curriculum?.status, "available");

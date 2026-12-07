@@ -23,28 +23,28 @@ const copy = {
     incorrect: "다른 상태를 바꿨습니다",
     incidents: {
       "interface-absent": {
-        title: "사건 1 · eth0 행이 없다",
+        title: "문제 1 · eth0 행이 없다",
         symptom: "eth0 장치가 인터페이스 목록에서 보이지 않습니다.",
         evidence: "$ ip -br link\nlo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>\n# eth0 row absent",
         correct: "인터페이스가 없으므로 관리 상태나 주소를 바꾸기 전에 장치 또는 드라이버를 복구해야 합니다.",
         incorrect: "존재하지 않는 eth0에는 링크 상태나 주소를 설정할 수 없습니다.",
       },
       "admin-down": {
-        title: "사건 2 · eth0 DOWN",
+        title: "문제 2 · eth0 DOWN",
         symptom: "인터페이스와 MAC 주소는 보이고 operstate는 DOWN이며 UP flag가 없습니다.",
         evidence: "$ ip -br link\nlo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>\neth0             DOWN           02:00:00:00:00:02 <BROADCAST,MULTICAST>",
         correct: "eth0는 이미 존재합니다. UP flag가 없으므로 admin 상태만 up으로 바꾸는 것이 가장 작은 복구입니다.",
-        incorrect: "DOWN은 operstate입니다. 이 사건의 admin down은 flag 목록에 UP이 없다는 증거로 판정하세요.",
+        incorrect: "DOWN은 operstate입니다. 이 문제의 admin down은 flag 목록에 UP이 없다는 증거로 확인하세요.",
       },
       "carrier-down": {
-        title: "사건 3 · UP, NO-CARRIER",
+        title: "문제 3 · UP, NO-CARRIER",
         symptom: "관리 상태는 up이지만 연결 상대가 감지되지 않습니다.",
         evidence: "$ ip -br link\neth0             DOWN           02:00:00:00:00:02 <NO-CARRIER,BROADCAST,MULTICAST,UP>\n$ cat /sys/class/net/eth0/carrier\n0",
         correct: "관리 상태는 이미 up입니다. 케이블 또는 가상 peer 환경을 복구해 연결 신호만 되돌렸습니다.",
         incorrect: "ip link set up을 반복하거나 주소를 바꿔도 carrier 0은 복구되지 않습니다.",
       },
       "loopback-address-missing": {
-        title: "사건 4 · localhost delivery 실패",
+        title: "문제 4 · localhost delivery 실패",
         symptom: "이름은 127.0.0.1로 해석되지만 lo에 주소가 없습니다.",
         evidence: "$ getent ahostsv4 localhost\n127.0.0.1       STREAM localhost\n127.0.0.1       DGRAM  \n127.0.0.1       RAW    \n$ ip -br address show lo\nlo               UNKNOWN        \n# no 127.0.0.1/8 on lo",
         correct: "이름 연결은 이미 정상입니다. lo에 host 범위 주소 127.0.0.1/8만 복구했습니다.",

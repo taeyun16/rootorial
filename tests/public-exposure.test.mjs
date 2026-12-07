@@ -218,13 +218,17 @@ test("lessons explain in lesson words, not in the words of their test harness", 
   // the same, and added "receipt" and "canonical" for the records and reference runs of their own checks.
   // Prose now says 규칙/예시/검사기/기록/기준 (rule or requirement/example/checker/record/reference).
   // Code samples keep their identifiers.
-  const forbidden = /계약|(?<![\w.-])(?:fixtures?|evaluators?|contracts?|receipts?|canonical)(?![\w-])/i;
+  // Follow-up (same review): 사건, 판정, verdict and invariant were first kept as ordinary words. They are
+  // lab-harness words too: prose now says 문제, 확인/결과, result and condition (조건). "verdict" stays in the
+  // network-policy chapter, where it is the nftables term for accept and drop.
+  const forbidden = /계약|사건|판정|(?<![\w.-])(?:fixtures?|evaluators?|contracts?|receipts?|canonical|invariants?)(?![\w-])/i;
+  const verdict = /(?<![\w.-])verdicts?(?![\w-])/i;
   const failures = [];
   for (const entry of pages) {
     const markup = visibleMarkup((await page(entry)).html)
       .replace(/<(pre|code|textarea)\b[\s\S]*?<\/\1>/g, " ")
       .replace(/<[^>]+>/g, " ");
-    const found = markup.match(forbidden);
+    const found = markup.match(forbidden) ?? (entry.chapter.slug === "network-policy-and-firewalls" ? null : markup.match(verdict));
     if (found) {
       const at = markup.indexOf(found[0]);
       failures.push(`${entry.path}: "${markup.slice(Math.max(0, at - 40), at + 40).replace(/\s+/g, " ").trim()}"`);

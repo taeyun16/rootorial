@@ -23,7 +23,7 @@ export function NetworkObservabilityCapacityConceptCheck({
       id: "observation-scope",
       index: "01",
       prompt: t(
-        "host의 ss -lnt에 :8080이 없지만 app namespace에는 listener가 있을 수 있습니다. 어떤 관측이 그 존재를 판정할까요?",
+        "host의 ss -lnt에 :8080이 없지만 app namespace에는 listener가 있을 수 있습니다. 어떤 관측이 그 존재를 확인할까요?",
         "Host ss -lnt has no :8080, but the app namespace may still contain the listener. Which observation can judge its presence?",
       ),
       options: [
@@ -40,18 +40,18 @@ export function NetworkObservabilityCapacityConceptCheck({
       id: "counter-window",
       index: "02",
       prompt: t(
-        "edge egress drop counter가 20,000입니다. 현재 1분 사건에서 drop이 발생했음을 입증하려면 무엇이 더 필요할까요?",
+        "edge egress drop counter가 20,000입니다. 현재 1분 문제에서 drop이 발생했음을 입증하려면 무엇이 더 필요할까요?",
         "The edge-egress drop counter is 20,000. What else is required to prove drops occurred during the current one-minute incident?",
       ),
       options: [
         { value: "same-interface-window-delta", label: t("같은 interface의 window 시작·끝 값을 비교", "Compare start and end values for the same interface and window") },
         { value: "absolute-counter-alone", label: t("누적값 20,000만 기록", "Record only the accumulated value of 20,000") },
-        { value: "reset-counter-before-incident", label: t("사건 도중 counter를 먼저 reset", "Reset the counter during the incident") },
+        { value: "reset-counter-before-incident", label: t("문제 도중 counter를 먼저 reset", "Reset the counter during the incident") },
       ],
       correctAnswer: infrastructureNetworkObservabilityQuestions["counter-window"].correctAnswer,
       answerLabel: t("정답: 동일 scope와 window의 delta", "Answer: a delta from the same scope and window"),
-      correctFeedback: t("맞았습니다. 누적 counter의 크기가 아니라 사건 window의 증가량이 현재 drop을 입증합니다.", "Correct. The increase during the incident window, not the accumulated magnitude, establishes current drops."),
-      incorrectFeedback: t("counter가 언제부터 누적됐는지 알 수 없다면 현재 사건과 연결할 수 없습니다.", "Without knowing when accumulation began, the counter cannot be tied to the current incident."),
+      correctFeedback: t("맞았습니다. 누적 counter의 크기가 아니라 문제 window의 증가량이 현재 drop을 입증합니다.", "Correct. The increase during the incident window, not the accumulated magnitude, establishes current drops."),
+      incorrectFeedback: t("counter가 언제부터 누적됐는지 알 수 없다면 현재 문제와 연결할 수 없습니다.", "Without knowing when accumulation began, the counter cannot be tied to the current incident."),
     },
     {
       id: "capture-absence",
@@ -74,7 +74,7 @@ export function NetworkObservabilityCapacityConceptCheck({
       id: "limiting-resource",
       index: "04",
       prompt: t(
-        "bandwidth 128%, queue 40%, connections 62%라면 현재 load를 제한하는 resource는 무엇으로 판정할까요?",
+        "bandwidth 128%, queue 40%, connections 62%라면 현재 load를 제한하는 resource는 무엇으로 확인할까요?",
         "If bandwidth is at 128%, queue at 40%, and connections at 62%, how should the limiting resource be selected?",
       ),
       options: [
@@ -113,12 +113,12 @@ export function NetworkObservabilityCapacityConceptCheck({
       onSubmitAttempt={recordAnswers}
       copy={{
         kicker: "SCOPE → WINDOW → DELTA → CAPACITY",
-        title: t("증거의 범위와 용량 한도를 판정하세요", "Judge evidence scope and capacity limits"),
+        title: t("증거의 범위와 용량 한도를 확인하세요", "Judge evidence scope and capacity limits"),
         description: t("다섯 문제와 두 필수 활동을 모두 마쳐야 완료 조건이 열립니다.", "Finish all five questions and both required activities to unlock completion."),
         correct: t("증거와 용량 규칙을 정확히 분리했습니다", "Evidence and capacity requirements are separated correctly"),
         incorrect: t("namespace·window·resource ratio를 다시 추적하세요", "Retrace the namespace, window, and resource ratios"),
-        checkAnswers: t("관측·용량 판정 확인", "Check observability and capacity decisions"),
-        completed: t("이해 확인 완료 — lab과 사건 완료 상태를 확인하세요.", "Concept check complete — now confirm the lab and incident states."),
+        checkAnswers: t("관측·용량 결과 확인", "Check observability and capacity decisions"),
+        completed: t("이해 확인 완료 — lab과 문제 완료 상태를 확인하세요.", "Concept check complete — now confirm the lab and incident states."),
         retry: t("증거 claim 하나가 scope를 벗어나거나 capacity 단위가 섞였습니다.", "One evidence claim exceeds its scope or capacity units remain mixed."),
         idle: t("다섯 답을 고른 뒤 증거 규칙을 확인하세요.", "Choose all five answers, then check what each observation proves."),
       }}

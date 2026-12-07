@@ -29,7 +29,7 @@ const tocItems = {
     { id: "service-path", label: "reportd의 전체 경로" },
     { id: "evidence", label: "경계별 readiness 증거" },
     { id: "assembly-lab", label: "필수 시스템 조립 실습" },
-    { id: "incidents", label: "commissioning 사건 진단" },
+    { id: "incidents", label: "commissioning 문제 진단" },
     { id: "real-linux", label: "고정 guest 선택 관찰" },
     { id: "transfer", label: "새 service로 전이" },
     { id: "check", label: "이해 확인" },
@@ -211,7 +211,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
             </div>
             <details className="tiny-system-prediction-answer">
               <summary>{t("예측: kernel과 shell이 정상이고 reportd PID도 보이면 remote service까지 준비됐을까요?", "Predict: if the kernel and shell are healthy and a reportd PID is visible, is the remote service ready?")}</summary>
-              <p>{t("아닙니다. exec 성공 뒤에도 data mount·path permission·file read·address·route·listener·accepted connection·send·peer recv가 각각 실패할 수 있습니다. 다음 표식 하나가 아니라 ordered evidence 전체로 판정합니다.", "No. Even after exec succeeds, the data mount, path permission, file read, address, route, listener, accepted connection, send, and peer recv can fail independently. Grade the ordered evidence, not the next single marker.")}</p>
+              <p>{t("아닙니다. exec 성공 뒤에도 data mount·path permission·file read·address·route·listener·accepted connection·send·peer recv가 각각 실패할 수 있습니다. 다음 표식 하나가 아니라 ordered 증거 전체로 확인합니다.", "No. Even after exec succeeds, the data mount, path permission, file read, address, route, listener, accepted connection, send, and peer recv can fail independently. Grade the ordered evidence, not the next single marker.")}</p>
             </details>
           </section>
 
@@ -237,7 +237,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
             <h2>{t("증상보다 먼저 깨진 규칙을 수리합니다", "Repair the first broken rule, not the broadest symptom")}</h2>
             <p>
               {t(
-                "다음 별도 활동은 잘못된 init handoff, PID 1의 zombie supervision, report file의 group-read, 원격 listener와 fd 경계를 독립 예시로 판정합니다. last-good marker, 실패 경계, 최소 repair와 검증 probe가 같은 원인을 가리키고, repair를 적용한 전체 상태가 target을 만족해야 통과합니다. root 실행이나 0777처럼 더 넓은 우회는 성공으로 세지 않습니다.",
+                "다음 별도 활동은 잘못된 init handoff, PID 1의 zombie supervision, report file의 group-read, 원격 listener와 fd 경계를 독립 예시로 확인합니다. last-good marker, 실패 경계, 최소 repair와 검증 probe가 같은 원인을 가리키고, repair를 적용한 전체 상태가 target을 만족해야 통과합니다. root 실행이나 0777처럼 더 넓은 우회는 성공으로 세지 않습니다.",
                 "The separate activity grades a wrong init handoff, PID 1 zombie supervision, report-file group read, and remote-listener and fd boundaries as independent examples. The last-good marker, failed boundary, minimal repair, and verification probe must identify the same cause, and the repaired state must satisfy the target. Broad bypasses such as running as root or using 0777 do not count.",
               )}
             </p>
@@ -269,7 +269,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
             <h2>{t("같은 사다리를 처음 보는 metricsd에 적용하세요", "Apply the same ladder to an unfamiliar metricsd service")}</h2>
             <div className="tiny-system-transfer-task">
               <strong>{t("전이 과제", "TRANSFER TASK")}</strong>
-              <p>{t("새 요구사항은 non-root metricsd가 /var/lib/metrics/current를 읽어 0.0.0.0:9100에서 제공하는 것입니다. (1) kernel/rootfs artifact에 있어야 할 항목, (2) PID 1의 mount·network·fork/exec 순서, (3) world write 없이 읽게 할 credentials와 mode, (4) boot log·ps·mount·ip·ss·service trace 중 각 readiness 주장을 검증할 probe를 한 줄씩 적으세요. 마지막으로 default route가 빠진 사건에서 이미 통과한 artifact·mount·permission 규칙을 바꾸지 않고 한 가지 최소 repair만 제안하세요.", "A new requirement asks a non-root metricsd process to read /var/lib/metrics/current and serve it on 0.0.0.0:9100. Write one line each for (1) what belongs in the kernel and rootfs artifacts, (2) PID 1's mount, network, and fork/exec order, (3) credentials and modes that grant the read without world write, and (4) which probe among boot logs, ps, mount, ip, ss, and the service trace establishes each readiness claim. Finally, for an incident with a missing default route, propose one minimal repair without changing already-passed artifact, mount, or permission rules.")}</p>
+              <p>{t("새 요구사항은 non-root metricsd가 /var/lib/metrics/current를 읽어 0.0.0.0:9100에서 제공하는 것입니다. (1) kernel/rootfs artifact에 있어야 할 항목, (2) PID 1의 mount·network·fork/exec 순서, (3) world write 없이 읽게 할 credentials와 mode, (4) boot log·ps·mount·ip·ss·service trace 중 각 readiness 주장을 검증할 probe를 한 줄씩 적으세요. 마지막으로 default route가 빠진 문제에서 이미 통과한 artifact·mount·permission 규칙을 바꾸지 않고 한 가지 최소 repair만 제안하세요.", "A new requirement asks a non-root metricsd process to read /var/lib/metrics/current and serve it on 0.0.0.0:9100. Write one line each for (1) what belongs in the kernel and rootfs artifacts, (2) PID 1's mount, network, and fork/exec order, (3) credentials and modes that grant the read without world write, and (4) which probe among boot logs, ps, mount, ip, ss, and the service trace establishes each readiness claim. Finally, for an incident with a missing default route, propose one minimal repair without changing already-passed artifact, mount, or permission rules.")}</p>
             </div>
           </section>
 
@@ -278,7 +278,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
             <LinuxTinySystemConceptCheck onMasteryChange={setConceptsMastered} />
             <div className="tiny-system-completion-checklist" role="status" aria-live="polite">
               <span className={assemblyComplete ? "is-complete" : undefined}>{assemblyComplete ? "✓" : "○"} {t("필수 시스템 조립 실습", "Required system assembly lab")}</span>
-              <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("cross-layer 사건 진단", "Cross-layer incident diagnosis")}</span>
+              <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("cross-layer 문제 진단", "Cross-layer incident diagnosis")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("다섯 개념 확인", "Five concept checks")}</span>
             </div>
             <CompleteChapter
@@ -286,7 +286,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
               slug="assemble-a-tiny-linux"
               canComplete={canComplete}
               lockedMessage={t(
-                "필수 시스템 조립, 네 commissioning 사건과 다섯 개념 확인을 모두 완료하세요.",
+                "필수 시스템 조립, 네 commissioning 문제와 다섯 개념 확인을 모두 완료하세요.",
                 "Complete the required system assembly, all four commissioning incidents, and all five concept checks.",
               )}
             />

@@ -30,7 +30,7 @@ const tocItems = {
     { id: "counter", label: "counter 크기보다 delta" },
     { id: "capacity", label: "bandwidth·queue·connections" },
     { id: "observability-capacity-lab", label: "필수 증거·용량 lab" },
-    { id: "incidents", label: "네 관측·용량 사건" },
+    { id: "incidents", label: "네 관측·용량 문제" },
     { id: "real-linux", label: "선택 Linux 관찰" },
     { id: "transfer", label: "platform capstone으로 전이" },
     { id: "check", label: "이해 확인" },
@@ -103,14 +103,14 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
             <div className="lesson-number">07</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">{t(
-              "앞의 장들에서 namespace 서비스 경계, 연결, egress, policy, discovery와 failure domain을 설계했습니다. 이제 장애 증상을 한 packet path의 동일한 flow·시간 window에 정렬하고, bandwidth·queue·connection limit 중 어느 resource가 먼저 capacity headroom을 소진하는지 수치로 판정합니다.",
+              "앞의 장들에서 namespace 서비스 경계, 연결, egress, policy, discovery와 failure domain을 설계했습니다. 이제 장애 증상을 한 packet path의 동일한 flow·시간 window에 정렬하고, bandwidth·queue·connection limit 중 어느 resource가 먼저 capacity headroom을 소진하는지 수치로 확인합니다.",
               "The earlier chapters designed namespace service boundaries, connectivity, egress, policy, discovery, and failure domains. Now align symptoms to one packet path, flow, and time window, then calculate which of bandwidth, queue, or connection limits exhausts capacity headroom first.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives">
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
               <ul>
-                <li>{t("ip·ss·tcpdump·counter evidence에 실행 namespace, interface, flow key와 시간 window를 포함할 수 있다.", "Include execution namespace, interface, flow key, and time window in ip, ss, tcpdump, and counter evidence.")}</li>
+                <li>{t("ip·ss·tcpdump·counter 증거에 실행 namespace, interface, flow key와 시간 window를 포함할 수 있다.", "Include execution namespace, interface, flow key, and time window in ip, ss, tcpdump, and counter evidence.")}</li>
                 <li>{t("빈 capture와 누적 counter가 직접 증명하는 범위를 넘겨 해석하지 않을 수 있다.", "Avoid interpreting an empty capture or accumulated counter beyond what it directly establishes.")}</li>
                 <li>{t("rps·byte·duration·burst에서 bandwidth, concurrent connections와 queue growth를 계산할 수 있다.", "Calculate bandwidth, concurrent connections, and queue growth from request rate, bytes, duration, and bursts.")}</li>
                 <li>{t("단위가 다른 resource를 demand/capacity ratio로 비교해 limiting resource를 찾을 수 있다.", "Compare resources with different units through demand-to-capacity ratios to find the limiting resource.")}</li>
@@ -155,9 +155,9 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
 
           <section className="article-section" id="counter">
             <div className="margin-label">04 — DELTA, NOT MAGNITUDE</div>
-            <h2>{t("누적 counter 20,000보다 사건 window의 100→132가 더 강한 증거입니다", "A 100-to-132 incident-window delta is stronger evidence than an accumulated counter of 20,000")}</h2>
+            <h2>{t("누적 counter 20,000보다 문제 window의 100→132가 더 강한 증거입니다", "A 100-to-132 incident-window delta is stronger evidence than an accumulated counter of 20,000")}</h2>
             <p>{t(
-              "counter는 boot 이후 또는 reset 이후의 과거를 합칩니다. 시작과 끝 값을 같은 namespace·interface에서 읽고 delta 32를 계산해야 현재 사건과 연결할 수 있습니다. reset은 과거 맥락을 지우므로 진단 shortcut이 아니라 별도 운영 결정입니다.",
+              "counter는 boot 이후 또는 reset 이후의 과거를 합칩니다. 시작과 끝 값을 같은 namespace·interface에서 읽고 delta 32를 계산해야 현재 문제와 연결할 수 있습니다. reset은 과거 맥락을 지우므로 진단 shortcut이 아니라 별도 운영 결정입니다.",
               "A counter aggregates history since boot or reset. Read start and end values from the same namespace and interface, then compute the delta of 32 to tie it to the current incident. Resetting removes prior context and is an operational decision, not a diagnostic shortcut.",
             )}</p>
           </section>
@@ -180,7 +180,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
             <div className="margin-label">06 — REQUIRED EVIDENCE · CAPACITY LAB</div>
             <h2>{t("네 기록을 정렬하고 세 limiting resource를 직접 계산하세요", "Align four records and calculate three limiting resources")}</h2>
             <p>{t(
-              "먼저 각 probe를 올바른 namespace와 bounded claim에 연결합니다. 그런 다음 bandwidth, burst queue와 connection-limit 예시에서 실행 전 병목을 예측하고, plan 뒤 모든 utilization이 70% 이하인지 판정합니다. 실행 전 시각화는 계산 결과와 limiting resource를 숨깁니다.",
+              "먼저 각 probe를 올바른 namespace와 bounded claim에 연결합니다. 그런 다음 bandwidth, burst queue와 connection-limit 예시에서 실행 전 병목을 예측하고, plan 뒤 모든 utilization이 70% 이하인지 확인합니다. 실행 전 시각화는 계산 결과와 limiting resource를 숨깁니다.",
               "First connect each probe to the correct namespace and bounded claim. Then predict the bottleneck in bandwidth, burst-queue, and connection-limit examples, and judge whether every utilization falls to 70% or below after the plan. Before execution, the visualization hides calculated ratios and the limiting resource.",
             )}</p>
             <NetworkObservabilityCapacityLab onCompletionChange={setLabCompletion} />
@@ -188,9 +188,9 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
 
           <section className="article-section" id="incidents">
             <div className="margin-label">07 — REPAIR FOUR OBSERVABILITY INCIDENTS</div>
-            <h2>{t("더 많은 data가 아니라 더 좁고 같은 범위의 evidence를 수집합니다", "Collect narrower evidence from matching scopes, not merely more data")}</h2>
+            <h2>{t("더 많은 data가 아니라 더 좁고 같은 범위의 증거를 수집합니다", "Collect narrower evidence from matching scopes, not merely more data")}</h2>
             <p>{t(
-              "wrong-namespace ss, absolute counter, single-point capture와 oversized queue 사건을 같은 원칙으로 수리합니다. 각 사건은 broad workaround가 아니라 최초로 범위를 벗어난 claim 또는 포화된 resource 하나를 고치도록 판정합니다.",
+              "wrong-namespace ss, absolute counter, single-point capture와 oversized queue 문제를 같은 원칙으로 수리합니다. 각 문제는 broad workaround가 아니라 최초로 범위를 벗어난 claim 또는 포화된 resource 하나를 고치도록 확인합니다.",
               "Repair wrong-namespace ss, an absolute counter, a single-point capture, and an oversized queue through the same principle. Each incident grades one out-of-scope claim or saturated resource rather than accepting a broad workaround.",
             )}</p>
             <NetworkObservabilityCapacityIncidentLab onCompletionChange={setIncidentsComplete} />
@@ -216,11 +216,11 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
 
           <section className="article-section" id="transfer">
             <div className="margin-label">09 — TRANSFER TO THE PLATFORM CAPSTONE</div>
-            <h2>{t("다음 장은 이전 lab을 반복하지 않고 versioned evidence 기록을 소비합니다", "The next chapter consumes versioned evidence records instead of repeating prior labs")}</h2>
+            <h2>{t("다음 장은 이전 lab을 반복하지 않고 versioned 증거 기록을 소비합니다", "The next chapter consumes versioned evidence records instead of repeating prior labs")}</h2>
             <div className="network-transfer-task">
               <strong>{t("전이 과제", "TRANSFER TASK")}</strong>
               <p>{withInlineCode(t(
-                "이번 장의 기록에 `chapter=7`, `flow=request-17`, `window=12:00–12:01`, 세 utilization과 `verdict=passed`를 기록한다고 가정하세요. 이 기록은 capacity와 observation coverage를 입증하지만 namespace isolation, NAT 또는 policy를 대신 입증하지는 않습니다. capstone에서 각 claim이 어느 장의 evidence를 필요로 하는지 구분하세요.",
+                "이번 장의 기록에 `chapter=7`, `flow=request-17`, `window=12:00–12:01`, 세 utilization과 `verdict=passed`를 기록한다고 가정하세요. 이 기록은 capacity와 observation coverage를 입증하지만 namespace isolation, NAT 또는 policy를 대신 입증하지는 않습니다. capstone에서 각 claim이 어느 장의 증거를 필요로 하는지 구분하세요.",
                 "Assume this chapter's record stores `chapter=7`, `flow=request-17`, `window=12:00–12:01`, all three utilizations, and `verdict=passed`. It establishes capacity and observation coverage, but it does not independently establish namespace isolation, NAT, or policy. In the capstone, keep each claim attached to evidence from the chapter that proves it.",
               ))}</p>
             </div>
@@ -230,11 +230,11 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
             <div className="margin-label">10 — CONCEPT CHECK</div>
             <NetworkObservabilityCapacityConceptCheck onMasteryChange={setConceptsMastered} />
             <div className="network-observability-completion-checklist" role="status" aria-live="polite">
-              <span className={labCompletion.evidence ? "is-complete" : undefined}>{labCompletion.evidence ? "✓" : "○"} {t("evidence 기록 4개 정렬", "Four evidence records aligned")}</span>
+              <span className={labCompletion.evidence ? "is-complete" : undefined}>{labCompletion.evidence ? "✓" : "○"} {t("증거 기록 4개 정렬", "Four evidence records aligned")}</span>
               <span className={labCompletion.bandwidth ? "is-complete" : undefined}>{labCompletion.bandwidth ? "✓" : "○"} bandwidth</span>
               <span className={labCompletion.queue ? "is-complete" : undefined}>{labCompletion.queue ? "✓" : "○"} burst queue</span>
               <span className={labCompletion.connections ? "is-complete" : undefined}>{labCompletion.connections ? "✓" : "○"} connections</span>
-              <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("네 사건 수리", "Four incidents repaired")}</span>
+              <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("네 문제 수리", "Four incidents repaired")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("개념 확인", "Concept check")}</span>
             </div>
             <CompleteChapter
@@ -242,7 +242,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
               slug="network-observability-and-capacity"
               canComplete={canComplete}
               lockedMessage={t(
-                "evidence 정렬, 세 capacity scenario, 네 사건과 다섯 개념 확인을 모두 완료하세요.",
+                "증거 정렬, 세 capacity scenario, 네 문제와 다섯 개념 확인을 모두 완료하세요.",
                 "Complete evidence alignment, all three capacity scenarios, four incidents, and five concept checks.",
               )}
             />

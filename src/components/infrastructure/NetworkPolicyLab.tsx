@@ -129,8 +129,8 @@ export function NetworkPolicyLab({
       } else {
         const reason = reasonLabel(result.reason);
         setFeedback(message(
-          `실행 결과: ${reason.ko}. visual chain의 최초 실패 invariant부터 수리하세요.`,
-          `Execution result: ${reason.en}. Repair the first failed invariant in the visual chain.`,
+          `실행 결과: ${reason.ko}. visual chain의 최초 실패 조건부터 수리하세요.`,
+          `Execution result: ${reason.en}. Repair the first failed condition in the visual chain.`,
         ));
       }
     } catch {

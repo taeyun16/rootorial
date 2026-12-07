@@ -28,7 +28,7 @@ const tocItems = {
     { id: "router", label: "router namespace와 L3" },
     { id: "round-trip", label: "forward·return path" },
     { id: "topology-lab", label: "필수 topology builder" },
-    { id: "incidents", label: "네 topology 사건" },
+    { id: "incidents", label: "네 topology 문제" },
     { id: "real-linux", label: "선택 iproute2 관찰" },
     { id: "transfer", label: "NAT·conntrack으로 전이" },
     { id: "check", label: "이해 확인" },
@@ -109,7 +109,7 @@ export function VethRoutingChapter({ learnerCount = 0 }: { learnerCount?: number
             <div className="lesson-objectives">
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
               <ul>
-                <li>{t("veth pair의 두 endpoint를 서로 다른 namespace에 단일 소유권으로 배치하고 양쪽 link state를 판정할 수 있다.", "Place the two endpoints of a veth pair under single namespace ownership and judge both link states.")}</li>
+                <li>{t("veth pair의 두 endpoint를 서로 다른 namespace에 단일 소유권으로 배치하고 양쪽 link state를 확인할 수 있다.", "Place the two endpoints of a veth pair under single namespace ownership and judge both link states.")}</li>
                 <li>{t("bridge port 연결과 같은-subnet address plan을 통해 L2 path를 조립할 수 있다.", "Assemble a Layer 2 path through explicit bridge ports and a same-subnet address plan.")}</li>
                 <li>{t("서로 겹치지 않는 두 CIDR, on-link gateway와 IP forwarding으로 router namespace를 구성할 수 있다.", "Configure a router namespace with two non-overlapping CIDRs, on-link gateways, and IP forwarding.")}</li>
                 <li>{t("forward route와 return route를 분리해 one-way packet 도착을 왕복 연결로 오해하지 않을 수 있다.", "Separate forward and return routes so one-way packet arrival is not mistaken for a round-trip connection.")}</li>
@@ -140,7 +140,7 @@ export function VethRoutingChapter({ learnerCount = 0 }: { learnerCount?: number
               "bridge mode에서는 client와 app의 host-side veth peer를 둘 다 br0에 enslave합니다. 양쪽 endpoint와 br0가 UP이고 client·app 주소가 같은 subnet에서 서로 달라야 connected route와 ARP가 하나의 L2 domain에서 동작합니다. bridge는 다른 CIDR 사이의 route나 gateway를 자동으로 만들지 않습니다.",
               "In bridge mode, attach both host-side veth peers to br0 by setting br0 as their master. Both endpoints and br0 must be UP, while client and app addresses must be distinct members of the same subnet so connected routes and ARP operate in one Layer 2 domain. A bridge does not automatically route between different CIDRs or create a gateway.",
             )}</p>
-            <div className="network-invariant-table" role="table" aria-label={t("bridge topology invariant", "Bridge topology invariants")}>
+            <div className="network-invariant-table" role="table" aria-label={t("bridge topology invariant", "Bridge topology conditions")}>
               <div role="row"><strong role="cell">PORTS</strong><span role="cell">veth-client-host · veth-app-host → master br0</span></div>
               <div role="row"><strong role="cell">ADDRESS</strong><span role="cell">10.20.0.2/24 ↔ 10.20.0.3/24</span></div>
               <div role="row"><strong role="cell">ROUTE</strong><span role="cell">10.20.0.0/24 dev eth0 · connected</span></div>
@@ -163,7 +163,7 @@ app:    10.30.0.2/24  route 10.20.0.0/24 via 10.30.0.1`}</pre>
             <div className="margin-label">04 — REQUEST IS NOT A ROUND TRIP</div>
             <h2>{t("forward path가 열려도 reply route가 없으면 TCP 연결은 완성되지 않습니다", "An open forward path cannot complete TCP without a reply route")}</h2>
             <p>{t(
-              "client SYN이 app listener까지 도착하는 것은 절반의 증거입니다. app의 SYN-ACK도 client subnet으로 돌아갈 route와 on-link gateway를 가져야 합니다. 이 장의 판정기는 forward와 return trace를 별도로 실행하고, 가장 먼저 막힌 hop을 표시합니다.",
+              "client SYN이 app listener까지 도착하는 것은 절반의 증거입니다. app의 SYN-ACK도 client subnet으로 돌아갈 route와 on-link gateway를 가져야 합니다. 이 장의 검사기는 forward와 return trace를 별도로 실행하고, 가장 먼저 막힌 hop을 표시합니다.",
               "A client SYN reaching the app listener is only half the evidence. The app's SYN-ACK also needs a route and on-link gateway back to the client subnet. This chapter's checker executes forward and return traces separately and exposes the first blocked hop.",
             )}</p>
           </section>
@@ -172,7 +172,7 @@ app:    10.30.0.2/24  route 10.20.0.0/24 via 10.30.0.1`}</pre>
             <div className="margin-label">05 — REQUIRED TOPOLOGY BUILDER</div>
             <h2>{t("같은 두 service를 bridge와 router 두 방식으로 연결하세요", "Connect the same two services through both a bridge and a router")}</h2>
             <p>{t(
-              "control을 바꿀 때마다 topology와 command evidence가 브라우저 안에서 다시 계산됩니다. 실행 전에는 reachability verdict를 숨기고, 제출 뒤에만 forward·return path의 실제 첫 실패 경계를 공개합니다. bridge와 router mode를 각각 한 번 통과해야 활동이 완료됩니다.",
+              "control을 바꿀 때마다 topology와 command 증거가 브라우저 안에서 다시 계산됩니다. 실행 전에는 reachability 결과를 숨기고, 제출 뒤에만 forward·return path의 실제 첫 실패 경계를 공개합니다. bridge와 router mode를 각각 한 번 통과해야 활동이 완료됩니다.",
               "Every control change recomputes the topology and command evidence inside the browser. Reachability remains hidden before execution; only submission reveals the actual first failed boundary on the forward or return path. Complete both bridge and router modes to finish the activity.",
             )}</p>
             <VethTopologyLab onCompletionChange={setTopologyCompletion} />
@@ -180,7 +180,7 @@ app:    10.30.0.2/24  route 10.20.0.0/24 via 10.30.0.1`}</pre>
 
           <section className="article-section" id="incidents">
             <div className="margin-label">06 — DEBUG FOUR TOPOLOGY INCIDENTS</div>
-            <h2>{t("증상을 넓은 우회책이 아니라 최초 실패 invariant로 수리합니다", "Repair the first failed invariant instead of applying a broad workaround")}</h2>
+            <h2>{t("증상을 넓은 우회책이 아니라 최초 실패 조건으로 수리합니다", "Repair the first failed condition instead of applying a broad workaround")}</h2>
             <p>{t(
               "dangling bridge port, duplicate address, disabled forwarding과 missing return route를 같은 모델로 다시 실행합니다. NAT를 추가하거나 subnet을 하나로 합쳐 요구사항을 지우는 선택은 통과하지 않습니다.",
               "Re-execute a dangling bridge port, duplicate address, disabled forwarding, and a missing return route through the same model. Choices that add NAT or collapse the subnets to erase the requirement do not pass.",
@@ -223,7 +223,7 @@ ip netns exec app ss -lnt '( sport = :8080 )'`}</pre>
             <div className="network-completion-checklist" role="status" aria-live="polite">
               <span className={topologyCompletion.bridge ? "is-complete" : undefined}>{topologyCompletion.bridge ? "✓" : "○"} {t("bridge topology 통과", "Bridge topology passed")}</span>
               <span className={topologyCompletion.router ? "is-complete" : undefined}>{topologyCompletion.router ? "✓" : "○"} {t("router topology 통과", "Router topology passed")}</span>
-              <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("네 topology 사건 수리", "Four topology incidents repaired")}</span>
+              <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("네 topology 문제 수리", "Four topology incidents repaired")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("개념 확인", "Concept check")}</span>
             </div>
             <CompleteChapter
@@ -231,7 +231,7 @@ ip netns exec app ss -lnt '( sport = :8080 )'`}</pre>
               slug="veth-bridges-and-routing"
               canComplete={canComplete}
               lockedMessage={t(
-                "bridge·router topology, 네 사건과 다섯 개념 확인을 모두 완료하세요.",
+                "bridge·router topology, 네 문제와 다섯 개념 확인을 모두 완료하세요.",
                 "Complete both bridge and router topologies, all four incidents, and all five concept checks.",
               )}
             />

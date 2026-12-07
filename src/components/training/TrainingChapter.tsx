@@ -421,7 +421,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
             <p className="eyebrow">CHECKPOINT</p>
             <h2>{t("이제 forward pass를 일반화 가능한 훈련 loop로 운영할 수 있습니다", "You can now operate a forward pass as a generalizable training loop")}</h2>
             <p>{t(
-              "한 batch의 local loss와 full loss가 다르게 움직임을 예측·관찰하고 Adam memory를 파라미터 셀까지 추적하며 다섯 개념을 연결하면 핵심 목표에 도달합니다. 훈련 사건은 선택 보강입니다.",
+              "한 batch의 local loss와 full loss가 다르게 움직임을 예측·관찰하고 Adam memory를 파라미터 셀까지 추적하며 다섯 개념을 연결하면 핵심 목표에 도달합니다. 훈련 문제는 선택 보강입니다.",
               "You reach the core goal after observing local versus full loss movement, tracing Adam memory into a parameter cell, and connecting all five concepts. Training incidents are optional remediation.",
             )}</p>
             <div className="training-completion-checklist" role="status" aria-live="polite">

@@ -29,7 +29,7 @@ const tocItems = {
     { id: "lifetime", label: "link와 열린 파일 수명" },
     { id: "durability", label: "cache와 영속성" },
     { id: "storage-lab", label: "필수 경로·저장 실습" },
-    { id: "incidents", label: "파일시스템 사건 진단" },
+    { id: "incidents", label: "파일시스템 문제 진단" },
     { id: "real-linux", label: "실제 Linux 관찰" },
     { id: "transfer", label: "네트워크로 전이" },
     { id: "check", label: "이해 확인" },
@@ -146,7 +146,7 @@ export function LinuxStorageChapter({ learnerCount = 0 }: { learnerCount?: numbe
           <section className="article-section" id="blocks">
             <div className="margin-label">03 — FILE OFFSET → DEVICE BLOCK</div>
             <h2>{t("offset은 먼저 파일의 logical block으로 나뉩니다", "An offset first splits into a file logical block")}</h2>
-            <p>{t("4 KiB filesystem block 예시에서 offset 0x1340은 logical block 1과 block 내부 offset 0x340입니다. inode 17의 extent가 logical block 1을 /dev/vdb1 block 44에 연결하므로 device byte offset은 44×0x1000+0x340=0x2c340입니다. 이 숫자는 교육용 block address이며 SSD의 물리 셀 위치가 아닙니다. 이 예시는 extent 밖 접근을 범위 오류로 판정합니다. 실제 파일 크기 안에서 mapping이 없는 영역은 sparse hole일 수 있고 zero로 읽히지만 device block 0을 읽는다는 뜻은 아닙니다.", "With this example's 4 KiB filesystem blocks, offset 0x1340 becomes logical block 1 plus in-block offset 0x340. Inode 17's extent maps logical block 1 to /dev/vdb1 block 44, so the device byte offset is 44×0x1000+0x340=0x2c340. This is a teaching block address, not an SSD cell location. This example grades access outside its extents as out of range. In a real file, an unmapped range within the file size can be a sparse hole that reads as zeros; it still does not mean reading device block zero.")}</p>
+            <p>{t("4 KiB filesystem block 예시에서 offset 0x1340은 logical block 1과 block 내부 offset 0x340입니다. inode 17의 extent가 logical block 1을 /dev/vdb1 block 44에 연결하므로 device byte offset은 44×0x1000+0x340=0x2c340입니다. 이 숫자는 교육용 block address이며 SSD의 물리 셀 위치가 아닙니다. 이 예시는 extent 밖 접근을 범위 오류로 확인합니다. 실제 파일 크기 안에서 mapping이 없는 영역은 sparse hole일 수 있고 zero로 읽히지만 device block 0을 읽는다는 뜻은 아닙니다.", "With this example's 4 KiB filesystem blocks, offset 0x1340 becomes logical block 1 plus in-block offset 0x340. Inode 17's extent maps logical block 1 to /dev/vdb1 block 44, so the device byte offset is 44×0x1000+0x340=0x2c340. This is a teaching block address, not an SSD cell location. This example grades access outside its extents as out of range. In a real file, an unmapped range within the file size can be a sparse hole that reads as zeros; it still does not mean reading device block zero.")}</p>
             <div className="storage-block-equation" aria-label={t("파일 offset에서 device byte까지의 계산", "Calculation from file offset to device byte")}>
               <span><small>file offset</small><strong>0x1340</strong></span><span aria-hidden="true">→</span>
               <span><small>logical + inner</small><strong>LBN 1 + 0x340</strong></span><span aria-hidden="true">→</span>
@@ -183,8 +183,8 @@ export function LinuxStorageChapter({ learnerCount = 0 }: { learnerCount?: numbe
 
           <section className="article-section" id="incidents">
             <div className="margin-label">07 — DEBUG FILESYSTEM INCIDENTS</div>
-            <h2>{t("용량 숫자나 파일 이름 하나 대신 수명과 영속성의 불변식을 수리합니다", "Repair lifetime and durability invariants, not a single capacity number or filename")}</h2>
-            <p>{t("다음 활동은 mount shadow, inode 고갈, deleted-open 파일, crash-safe 교체를 각각 의미론적 상태로 판정합니다. 모든 계산은 브라우저 안의 결정론적 TypeScript 모델에서 실행되며 외부 VM이나 네트워크는 완료 조건이 아닙니다.", "The next activity grades mount shadowing, inode exhaustion, a deleted-but-open file, and crash-safe replacement against semantic state. Every calculation runs in a deterministic in-browser TypeScript model; no external VM or network is required for completion.")}</p>
+            <h2>{t("용량 숫자나 파일 이름 하나 대신 수명과 영속성의 불변식을 수리합니다", "Repair lifetime and durability conditions, not a single capacity number or filename")}</h2>
+            <p>{t("다음 활동은 mount shadow, inode 고갈, deleted-open 파일, crash-safe 교체를 각각 의미론적 상태로 확인합니다. 모든 계산은 브라우저 안의 결정론적 TypeScript 모델에서 실행되며 외부 VM이나 네트워크는 완료 조건이 아닙니다.", "The next activity grades mount shadowing, inode exhaustion, a deleted-but-open file, and crash-safe replacement against semantic state. Every calculation runs in a deterministic in-browser TypeScript model; no external VM or network is required for completion.")}</p>
             <LinuxStorageIncidentLab onCompletionChange={setIncidentsComplete} />
           </section>
 
@@ -213,14 +213,14 @@ df -i /path/to/file`}</pre>
             <LinuxStorageConceptCheck onMasteryChange={setConceptsMastered} />
             <div className="storage-completion-checklist" role="status" aria-live="polite">
               <span className={pathLabComplete ? "is-complete" : undefined}>{pathLabComplete ? "✓" : "○"} {t("필수 경로·저장 실습", "Required path and storage lab")}</span>
-              <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("파일시스템 사건 진단", "Filesystem incident diagnosis")}</span>
+              <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("파일시스템 문제 진단", "Filesystem incident diagnosis")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("개념 확인", "Concept check")}</span>
             </div>
             <CompleteChapter
               curriculumSlug={LINUX_CURRICULUM_SLUG}
               slug="storage-and-filesystems"
               canComplete={canComplete}
-              lockedMessage={t("필수 실습, 사건 진단과 다섯 개념 확인을 모두 완료하세요.", "Complete the required lab, incident diagnosis, and all five concept checks.")}
+              lockedMessage={t("필수 실습, 문제 진단과 다섯 개념 확인을 모두 완료하세요.", "Complete the required lab, incident diagnosis, and all five concept checks.")}
             />
           </section>
 

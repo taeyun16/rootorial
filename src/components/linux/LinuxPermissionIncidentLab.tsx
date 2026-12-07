@@ -24,7 +24,7 @@ const incidentCopy: Record<PermissionIncidentId, {
   complete: { ko: string; en: string };
 }> = {
   "missing-traversal": {
-    title: { ko: "사건 1 · 파일은 읽기 가능, 경로는 통과 불가", en: "Incident 1 · Readable file, unsearchable path" },
+    title: { ko: "문제 1 · 파일은 읽기 가능, 경로는 통과 불가", en: "Incident 1 · Readable file, unsearchable path" },
     clue: {
       ko: "Joon은 reviewers 보조 그룹으로 plan.txt의 group r을 선택합니다. 그런데 open은 파일보다 먼저 /srv/release를 통과해야 합니다.",
       en: "Joon's reviewers supplementary group selects group r on plan.txt. But open must traverse /srv/release before checking the file.",
@@ -39,7 +39,7 @@ const incidentCopy: Record<PermissionIncidentId, {
     },
   },
   "delete-boundary": {
-    title: { ko: "사건 2 · 읽기 전용 파일이 삭제됨", en: "Incident 2 · Read-only file can be deleted" },
+    title: { ko: "문제 2 · 읽기 전용 파일이 삭제됨", en: "Incident 2 · Read-only file can be deleted" },
     clue: {
       ko: "plan.txt는 0440이지만 Joon이 부모 디렉터리에 w+x를 가집니다. unlink는 파일 w가 아니라 부모 디렉터리를 변경합니다.",
       en: "plan.txt is 0440, but Joon has w+x on its parent directory. unlink mutates the parent directory rather than requiring file w.",
@@ -54,7 +54,7 @@ const incidentCopy: Record<PermissionIncidentId, {
     },
   },
   "group-mismatch": {
-    title: { ko: "사건 3 · 올바른 mode, 잘못된 group", en: "Incident 3 · Right mode, wrong group" },
+    title: { ko: "문제 3 · 올바른 mode, 잘못된 group", en: "Incident 3 · Right mode, wrong group" },
     clue: {
       ko: "디렉터리 group은 reviewers지만 plan.txt group은 ops입니다. Joon에게 o+r을 주면 읽히기는 해도 Guest까지 같은 other 권한을 얻습니다.",
       en: "The directory group is reviewers, but plan.txt belongs to ops. Adding o+r lets Joon read only by granting the same other permission to Guest.",
@@ -69,7 +69,7 @@ const incidentCopy: Record<PermissionIncidentId, {
     },
   },
   "deploy-script": {
-    title: { ko: "사건 4 · 읽히지만 실행할 수 없는 배포 스크립트", en: "Incident 4 · Deploy script is readable but not executable" },
+    title: { ko: "문제 4 · 읽히지만 실행할 수 없는 배포 스크립트", en: "Incident 4 · Deploy script is readable but not executable" },
     clue: {
       ko: "Runner 프로세스의 effective group은 deploy입니다. 현재 0744는 group에 r만 주고, 의도하지 않은 other에도 r을 남깁니다.",
       en: "The Runner process's effective group is deploy. The current 0744 gives group only r while leaving r for unintended other subjects.",
@@ -236,7 +236,7 @@ export function LinuxPermissionIncidentLab({
       setEngineError("");
     } catch {
       setEngineError(t(
-        "권한 사건 모델을 실행하지 못했습니다. 사건을 초기화해 네트워크 없이 다시 시도하세요.",
+        "권한 문제 모델을 실행하지 못했습니다. 문제를 초기화해 네트워크 없이 다시 시도하세요.",
         "The permission incident model could not run. Reset the incident and retry without a network runtime.",
       ));
       onCompletionChange?.(false);
@@ -266,12 +266,12 @@ export function LinuxPermissionIncidentLab({
   return (
     <InteractiveLab
       kicker={t("별도 활동 · PERMISSION INCIDENTS", "SEPARATE ACTIVITY · PERMISSION INCIDENTS")}
-      title={t("작동만 시키지 말고 네 권한 사건을 최소 권한으로 수리하세요", "Repair four permission incidents without granting more than required")}
+      title={t("작동만 시키지 말고 네 권한 문제를 최소 권한으로 수리하세요", "Repair four permission incidents without granting more than required")}
       description={t(
         "각 repair를 실제 owner·group·other 선택과 경로 검사에 적용합니다. 필요한 접근을 복구하는 동시에 과잉 허용과 직접 metadata 위반이 없는 결과만 통과합니다.",
         "Each repair runs through actual owner/group/other selection and path checks. A repair passes only when it restores required access without overgrants or direct metadata violations.",
       )}
-      actions={<button type="button" className="button button-secondary" onClick={resetAll}>{t("사건 전체 초기화", "Reset all incidents")}</button>}
+      actions={<button type="button" className="button button-secondary" onClick={resetAll}>{t("문제 전체 초기화", "Reset all incidents")}</button>}
       className="permission-incident-lab"
     >
       <span className="sr-only" data-interactive-ready={interactiveReady ? "true" : "false"} />
@@ -280,8 +280,8 @@ export function LinuxPermissionIncidentLab({
       <div className="permission-incident-progress" role="status" aria-live="polite" aria-atomic="true">
         <strong>{solvedCount} / {permissionIncidentIds.length}</strong>
         <span>{allComplete
-          ? t("네 사건을 모두 실제 권한 규칙으로 해결했습니다.", "All four incidents are solved by actual permission rules.")
-          : t("해결한 최소 권한 사건", "Least-privilege incidents solved")}</span>
+          ? t("네 문제를 모두 실제 권한 규칙으로 해결했습니다.", "All four incidents are solved by actual permission rules.")
+          : t("해결한 최소 권한 문제", "Least-privilege incidents solved")}</span>
       </div>
 
       <div className="permission-incident-grid">
@@ -329,15 +329,15 @@ export function LinuxPermissionIncidentLab({
                   disabled={!answer}
                   onClick={() => auditRepair(id)}
                 >
-                  {solved ? t("사건 해결됨", "Incident solved") : t("repair 적용·정책 판정", "Apply repair and audit")}
+                  {solved ? t("문제 해결됨", "Incident solved") : t("repair 적용·정책 결과", "Apply repair and audit")}
                 </button>
                 <button
                   type="button"
                   className="button button-ghost"
-                  aria-label={t(`이 사건 초기화: ${copy.title.ko}`, `Reset ${copy.title.en}`)}
+                  aria-label={t(`이 문제 초기화: ${copy.title.ko}`, `Reset ${copy.title.en}`)}
                   onClick={() => resetIncident(id)}
                 >
-                  {t("이 사건 초기화", "Reset this incident")}
+                  {t("이 문제 초기화", "Reset this incident")}
                 </button>
               </div>
 

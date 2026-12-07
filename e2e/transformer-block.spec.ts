@@ -203,8 +203,8 @@ test("completes five block challenges, four repairs, and concepts in the Korean 
   ] as const;
   for (let index = 0; index < incidentCount; index += 1) {
     const incident = incidents.nth(index);
-    const repairLabel = `${index + 1}번 Transformer block 사건 repair`;
-    const applyRepair = incident.getByRole("button", { name: `${index + 1}번 Transformer block 사건 repair 적용 및 규칙 실행` });
+    const repairLabel = `${index + 1}번 Transformer block 문제 repair`;
+    const applyRepair = incident.getByRole("button", { name: `${index + 1}번 Transformer block 문제 repair 적용 및 규칙 실행` });
     await choose(incident, repairLabel, wrongRepairs[index]);
     await applyRepair.click();
     await expect(applyRepair).toBeFocused();

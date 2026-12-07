@@ -68,7 +68,7 @@ async function completeEvidence(lab: Locator, locale: "ko" | "en") {
   await expect(visual).toHaveAttribute("data-evidence-state", "aligned");
   await expect(visual).toHaveAttribute("data-evidence-grade-state", "not-run");
   await lab.getByRole("button", {
-    name: locale === "ko" ? "네 evidence 기록 판정" : "Grade four evidence records",
+    name: locale === "ko" ? "네 증거 기록 결과" : "Grade four evidence records",
   }).click();
   await expect(visual).toHaveAttribute("data-evidence-grade-state", "passed");
 }
@@ -98,7 +98,7 @@ async function completeCapacityScenario(
   await expect(visual).toHaveAttribute("data-bottleneck", "not-run");
   await expect(visual.locator('[data-utilization-state="not-run"]')).toHaveCount(3);
   await lab.getByRole("button", {
-    name: locale === "ko" ? "baseline 계산·plan 판정" : "Calculate baseline and grade plan",
+    name: locale === "ko" ? "baseline 계산·plan 결과" : "Calculate baseline and grade plan",
   }).click();
   await expect(visual).toHaveAttribute("data-grade-state", "passed");
   await expect(visual).toHaveAttribute("data-bottleneck", values.prediction);
@@ -145,7 +145,7 @@ async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = 
     await questions.nth(index).getByRole("button", { name: answers[index] }).click();
   }
   const submit = page.getByRole("button", {
-    name: locale === "ko" ? "관측·용량 판정 확인" : "Check observability and capacity decisions",
+    name: locale === "ko" ? "관측·용량 결과 확인" : "Check observability and capacity decisions",
   });
   if (retryFirst) {
     await questions.nth(0).getByRole("button", {
@@ -221,12 +221,12 @@ test("completes evidence, three capacity scenarios, incidents, and concepts in t
     plannedUtilization: "0.64",
   });
   await choose(lab, "capacity-plan", "increase-edge-queue");
-  await lab.getByRole("button", { name: "baseline 계산·plan 판정" }).click();
+  await lab.getByRole("button", { name: "baseline 계산·plan 결과" }).click();
   await expect(visual).toHaveAttribute("data-grade-state", "failed");
   await expect(visual.getByTestId("network-observability-capacity-summary"))
     .toContainText(/edge bandwidth.*utilization 128%.*상태 포화 또는 용량 초과/);
   await choose(lab, "capacity-plan", "upgrade-edge-link");
-  await lab.getByRole("button", { name: "baseline 계산·plan 판정" }).click();
+  await lab.getByRole("button", { name: "baseline 계산·plan 결과" }).click();
   await expect(visual).toHaveAttribute("data-grade-state", "passed");
   await completeCapacityScenario(lab, "ko", {
     scenarioButton: /^BURST QUEUE/,
@@ -250,20 +250,20 @@ test("completes evidence, three capacity scenarios, incidents, and concepts in t
   await expect(visual).toHaveAttribute("data-grade-state", "not-run");
   await expect(visual).toHaveAttribute("data-bottleneck", "not-run");
   await choose(lab, "capacity-bottleneck-prediction", "app-connections");
-  await lab.getByRole("button", { name: "baseline 계산·plan 판정" }).click();
+  await lab.getByRole("button", { name: "baseline 계산·plan 결과" }).click();
   await expect(visual).toHaveAttribute("data-grade-state", "passed");
 
   const routeEditor = lab.locator('[data-probe-editor="client-route"]');
   await choose(routeEditor, "evidence-client-route-scope", "host");
-  await lab.getByRole("button", { name: "네 evidence 기록 판정" }).click();
+  await lab.getByRole("button", { name: "네 증거 기록 결과" }).click();
   await expect(lab.locator(".network-observability-lab-feedback")).toHaveClass(/is-error/);
   await choose(routeEditor, "evidence-client-route-scope", "client");
-  await lab.getByRole("button", { name: "네 evidence 기록 판정" }).click();
+  await lab.getByRole("button", { name: "네 증거 기록 결과" }).click();
   await expect(lab.locator(".network-observability-lab-feedback")).toHaveClass(/is-success/);
 
   await repairIncidents(page, "ko");
   await answerConcepts(page, "ko", true);
-  await expect(page.getByText("이해 확인 완료 — lab과 사건 완료 상태를 확인하세요.", { exact: true })).toBeVisible();
+  await expect(page.getByText("이해 확인 완료 — lab과 문제 완료 상태를 확인하세요.", { exact: true })).toBeVisible();
   await expect(page.locator(".network-observability-completion-checklist .is-complete")).toHaveCount(6);
   await expect(completion).toHaveAttribute("data-completion-ready", "true");
   await expect(completion).toBeDisabled();

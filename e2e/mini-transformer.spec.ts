@@ -220,7 +220,7 @@ test("completes five model challenges, four repairs, and concepts in the Korean 
   ] as const;
   for (let index = 0; index < 4; index += 1) {
     const incident = incidents.nth(index);
-    const repairLabel = `${index + 1}번 Mini Transformer 사건 repair`;
+    const repairLabel = `${index + 1}번 Mini Transformer 문제 repair`;
     const applyRepair = incident.getByRole("button", { name: `${index + 1}번 Mini Transformer repair 실행` });
     await choose(incident, repairLabel, wrongRepairs[index]);
     await applyRepair.click();

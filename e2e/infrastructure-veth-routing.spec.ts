@@ -135,7 +135,7 @@ async function repairIncidents(page: TestPage, locale: "ko" | "en") {
   for (let index = 0; index < repairs.length; index += 1) {
     const card = cards.nth(index);
     await choose(card, `veth-incident-${incidents[index]}-repair`, repairs[index]);
-    const run = card.getByRole("button", { name: locale === "ko" ? "상태 재실행·판정" : "Re-run state and grade" });
+    const run = card.getByRole("button", { name: locale === "ko" ? "상태 재실행·확인" : "Re-run state and grade" });
     await run.click();
     await expect(card.locator(".veth-feedback")).toHaveClass(/is-success/);
   }
@@ -160,7 +160,7 @@ async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = 
         "the connection fails because the reply path is missing",
       ];
   const submit = page.getByRole("button", {
-    name: locale === "ko" ? "토폴로지 판정 확인" : "Check topology decisions",
+    name: locale === "ko" ? "토폴로지 결과 확인" : "Check topology decisions",
   });
 
   if (retryFirst) {

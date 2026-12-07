@@ -29,7 +29,7 @@ const tocItems = {
     { id: "ownership", label: "process·interface·socket 소유권" },
     { id: "evidence", label: "관측 위치가 포함된 증거" },
     { id: "namespace-topology-lab", label: "필수 경계 토폴로지 lab" },
-    { id: "incidents", label: "격리 사건 진단" },
+    { id: "incidents", label: "격리 문제 진단" },
     { id: "real-linux", label: "선택 iproute2 관찰" },
     { id: "transfer", label: "veth·bridge·routing으로 전이" },
     { id: "check", label: "이해 확인" },
@@ -113,7 +113,7 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
               <ul>
                 <li>{t(
-                  "namespace별 lo 상태, process 위치와 socket table을 조작해 network view가 분리된다는 사실을 판정할 수 있다.",
+                  "namespace별 lo 상태, process 위치와 socket table을 조작해 network view가 분리된다는 사실을 확인할 수 있다.",
                   "Manipulate namespace-local lo state, process placement, and socket tables to determine that network views are isolated.",
                 )}</li>
                 <li>{t(
@@ -216,13 +216,13 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
               "Evidence needs both what was observed and where it was observed",
             )}</h2>
             <p>{t(
-              "ip와 ss도 network namespace에 속한 process입니다. host에서 실행한 ss -lnt는 host listener의 증거일 뿐 app listener의 부재를 증명하지 않습니다. app의 경계를 확인하려면 observer를 app namespace 안에서 실행하고 namespace ID, command, 핵심 output과 판정할 invariant를 한 묶음으로 남깁니다.",
-              "ip and ss are processes that also belong to a network namespace. Running ss -lnt on the host proves only host listeners; it does not prove the absence of an app listener. To verify app's boundary, execute the observer inside app and record the namespace identity, command, relevant output, and the invariant being checked as one evidence unit.",
+              "ip와 ss도 network namespace에 속한 process입니다. host에서 실행한 ss -lnt는 host listener의 증거일 뿐 app listener의 부재를 증명하지 않습니다. app의 경계를 확인하려면 observer를 app namespace 안에서 실행하고 namespace ID, command, 핵심 output과 확인할 조건을 한 묶음으로 남깁니다.",
+              "ip and ss are processes that also belong to a network namespace. Running ss -lnt on the host proves only host listeners; it does not prove the absence of an app listener. To verify app's boundary, execute the observer inside app and record the namespace identity, command, relevant output, and the condition being checked as one evidence unit.",
             )}</p>
             <ol className="namespace-evidence-pipeline">
               <li><span>01</span><strong>{t("관측 위치 고정", "FIX THE OBSERVATION SCOPE")}</strong><p>host / app / PID network namespace</p></li>
               <li><span>02</span><strong>{t("object별 명령", "QUERY THE OBJECT")}</strong><p>ip link · ip route · ip neigh · ss</p></li>
-              <li><span>03</span><strong>{t("소유권 invariant", "CHECK OWNERSHIP INVARIANTS")}</strong><p>interface once · listener in creation netns</p></li>
+              <li><span>03</span><strong>{t("소유권 조건", "CHECK OWNERSHIP CONDITIONS")}</strong><p>interface once · listener in creation netns</p></li>
               <li><span>04</span><strong>{t("두 view 비교", "COMPARE BOTH VIEWS")}</strong><p>{t("host 출력만으로 app을 추론하지 않기", "do not infer app from host output")}</p></li>
             </ol>
           </section>
@@ -238,8 +238,8 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
               "Repair connection failures through object ownership and observation scope—not address strings",
             )}</h2>
             <p>{t(
-              "별도 사건 활동에서는 down 상태의 lo, 잘못된 namespace에서 만든 listener, namespace-local wildcard bind와 host에서만 수집한 ss 증거를 실제 state invariant로 판정합니다. preset 이름이나 설명 문구가 아니라 제출한 수리가 같은 모델에서 다시 실행되어 local health·socket ownership·관측 범위를 모두 만족해야 통과합니다.",
-              "The separate incident activity diagnoses a down lo device, a listener created in the wrong namespace, a namespace-local wildcard bind, and ss evidence collected only on the host. A repair passes only when re-execution in the same model satisfies local-health, socket-ownership, and observation-scope invariants—not because its label sounds plausible.",
+              "별도 문제 활동에서는 down 상태의 lo, 잘못된 namespace에서 만든 listener, namespace-local wildcard bind와 host에서만 수집한 ss 증거를 실제 state 조건으로 확인합니다. preset 이름이나 설명 문구가 아니라 제출한 수리가 같은 모델에서 다시 실행되어 local health·socket ownership·관측 범위를 모두 만족해야 통과합니다.",
+              "The separate incident activity diagnoses a down lo device, a listener created in the wrong namespace, a namespace-local wildcard bind, and ss evidence collected only on the host. A repair passes only when re-execution in the same model satisfies local-health, socket-ownership, and observation-scope conditions—not because its label sounds plausible.",
             )}</p>
             <NetworkNamespaceIncidentLab onCompletionChange={setIncidentsComplete} />
           </section>
@@ -288,7 +288,7 @@ sudo ip netns exec app ss -lnt '( sport = :8080 )'`}</pre>
                 {topologyLabComplete ? "✓" : "○"} {t("필수 namespace 경계 토폴로지 lab", "Required namespace-boundary topology lab")}
               </span>
               <span className={incidentsComplete ? "is-complete" : undefined}>
-                {incidentsComplete ? "✓" : "○"} {t("격리 사건 진단", "Isolation incident diagnosis")}
+                {incidentsComplete ? "✓" : "○"} {t("격리 문제 진단", "Isolation incident diagnosis")}
               </span>
               <span className={conceptsMastered ? "is-complete" : undefined}>
                 {conceptsMastered ? "✓" : "○"} {t("개념 확인", "Concept check")}
@@ -299,7 +299,7 @@ sudo ip netns exec app ss -lnt '( sport = :8080 )'`}</pre>
               slug="network-namespaces-and-boundaries"
               canComplete={canComplete}
               lockedMessage={t(
-                "필수 경계 토폴로지 lab, 격리 사건 진단과 다섯 개념 확인을 모두 완료하세요.",
+                "필수 경계 토폴로지 lab, 격리 문제 진단과 다섯 개념 확인을 모두 완료하세요.",
                 "Complete the required boundary topology lab, isolation incidents, and all five concept checks.",
               )}
             />

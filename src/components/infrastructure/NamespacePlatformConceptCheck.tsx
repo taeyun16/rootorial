@@ -20,7 +20,7 @@ export function NamespacePlatformConceptCheck({
       index: "01",
       prompt: t("Ch3 기록에 passed가 저장돼 있습니다. 현재 capstone에서 가장 강한 검증은 무엇일까요?", "A Chapter 3 record stores passed. What is the strongest validation in the current capstone?"),
       options: [
-        { value: "trust-stored-verdict", label: t("저장된 verdict를 그대로 신뢰", "Trust the stored verdict") },
+        { value: "trust-stored-verdict", label: t("저장된 결과를 그대로 신뢰", "Trust the stored result") },
         { value: "rerun-current-evaluators", label: t("현재 기준 검사기를 재실행하고 fingerprint 비교", "Re-run the current reference checker and compare the fingerprint") },
         { value: "accept-any-newer-timestamp", label: t("timestamp가 새로우면 통과", "Pass any newer timestamp") },
       ],
@@ -74,7 +74,7 @@ export function NamespacePlatformConceptCheck({
     {
       id: "capacity-headroom-contract",
       index: "05",
-      prompt: t("900 rps에서 bandwidth 54%, queue 62.5%, connections 60%입니다. 30% headroom 규칙의 판정은?", "At 900 rps, bandwidth is 54%, queue 62.5%, and connections 60%. What is the 30% headroom verdict?"),
+      prompt: t("900 rps에서 bandwidth 54%, queue 62.5%, connections 60%입니다. 30% headroom 규칙의 결과는?", "At 900 rps, bandwidth is 54%, queue 62.5%, and connections 60%. What is the 30% headroom result?"),
       options: [
         { value: "all-resource-ratios-at-most-0-7", label: t("모든 resource가 70% 이하이므로 통과", "Pass because every resource is at or below 70%") },
         { value: "average-ratio-only", label: t("세 비율 평균만 70% 이하면 통과", "Pass if only the average of the three ratios is below 70%") },
@@ -94,13 +94,13 @@ export function NamespacePlatformConceptCheck({
       onSubmitAttempt={recordAnswers}
       copy={{
         kicker: "EVIDENCE → BOUNDARY → PATH → FAILURE → HEADROOM",
-        title: t("platform architecture 규칙을 최종 판정하세요", "Make the final platform architecture judgments"),
-        description: t("다섯 문제와 evidence·scenario·incident 활동을 모두 마쳐야 완료할 수 있습니다.", "Complete all five questions plus the evidence, scenario, and incident activities."),
+        title: t("platform architecture 규칙을 최종 확인하세요", "Make the final platform architecture judgments"),
+        description: t("다섯 문제와 증거·scenario·incident 활동을 모두 마쳐야 완료할 수 있습니다.", "Complete all five questions plus the evidence, scenario, and incident activities."),
         correct: t("architecture 경계와 proof 규칙을 정확히 연결했습니다", "Architecture boundaries and proof requirements are connected correctly"),
-        incorrect: t("최초로 위반된 boundary와 그것을 입증하는 evidence를 다시 추적하세요", "Retrace the first violated boundary and the evidence that proves it"),
-        checkAnswers: t("platform 설계 판정 확인", "Check platform design decisions"),
+        incorrect: t("최초로 위반된 boundary와 그것을 입증하는 증거를 다시 추적하세요", "Retrace the first violated boundary and the evidence that proves it"),
+        checkAnswers: t("platform 설계 결과 확인", "Check platform design decisions"),
         completed: t("개념 확인 완료 — studio와 incident 완료 상태를 확인하세요.", "Concept check complete — confirm the studio and incident states."),
-        retry: t("한 설계 결정이 요구사항보다 넓거나 evidence 범위를 벗어났습니다.", "One design decision is broader than the requirement or exceeds its evidence scope."),
+        retry: t("한 설계 결정이 요구사항보다 넓거나 증거 범위를 벗어났습니다.", "One design decision is broader than the requirement or exceeds its evidence scope."),
         idle: t("다섯 답을 고른 뒤 platform 규칙을 확인하세요.", "Choose all five answers, then check the platform design."),
       }}
     />

@@ -246,7 +246,7 @@ export function NeuralNetworkXorLab({
           <DirectChoice compact label={t("output affine head", "Output affine head")} value={config.outputHead} options={outputHeadIds.map((id) => ({ value: id, label: outputCopy[id] }))} onChange={(outputHead: OutputHeadId) => patchConfig({ outputHead })} />
         </div>
         <button type="button" className="button neural-run-button" disabled={!evidence.linearFailureObserved} onClick={runNetwork}>
-          {t("네 행 forward pass 실행·판정", "Run and grade four-row forward pass")}
+          {t("네 행 forward pass 실행·확인", "Run and grade four-row forward pass")}
         </button>
         {!evidence.linearFailureObserved ? <p className="neural-builder-hint">{t("먼저 1단계의 직선 경계를 실행해 한계를 관찰하세요.", "Run the linear boundary in step 1 before rebuilding it.")}</p> : null}
       </section>

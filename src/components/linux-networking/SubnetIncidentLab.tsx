@@ -29,8 +29,8 @@ export function SubnetIncidentLab({ onCompletionChange }: { onCompletionChange?:
     "gateway-off-link": ["게이트웨이가 링크 밖에 있음", "Gateway is off-link", "10.21.0.1의 MAC을 현재 /24에서 해석할 수 없습니다.", "The host cannot resolve 10.21.0.1 on the current /24."],
   };
   const incidentWhy: Record<SubnetIncidentId, [string, string]> = {
-    "prefix-too-wide": ["/16은 앞 16비트만 비교하므로 10.20.44.9도 같은 링크로 보고 직접 ARP합니다. 그 주소는 실제로는 다른 링크에 있어 답이 오지 않습니다. /24로 되돌리면 게이트웨이를 거치는 판정이 돌아옵니다.", "A /16 compares only the first 16 bits, so the host treats 10.20.44.9 as on-link and sends ARP for it directly. That address is really on another link, so no answer comes. Restoring /24 brings back the decision to go through the gateway."],
-    "wrong-peer-mac": ["경로 판정은 맞았고 틀린 것은 IP→MAC 항목뿐입니다. 이웃 항목을 지우면 다음 패킷이 ARP를 다시 보내 현재 장치의 MAC을 받습니다.", "The route decision was right; only the IP-to-MAC entry was wrong. Removing the neighbor entry makes the next packet send ARP again and learn the current device's MAC."],
+    "prefix-too-wide": ["/16은 앞 16비트만 비교하므로 10.20.44.9도 같은 링크로 보고 직접 ARP합니다. 그 주소는 실제로는 다른 링크에 있어 답이 오지 않습니다. /24로 되돌리면 게이트웨이를 거치는 결과가 돌아옵니다.", "A /16 compares only the first 16 bits, so the host treats 10.20.44.9 as on-link and sends ARP for it directly. That address is really on another link, so no answer comes. Restoring /24 brings back the decision to go through the gateway."],
+    "wrong-peer-mac": ["경로 결과는 맞았고 틀린 것은 IP→MAC 항목뿐입니다. 이웃 항목을 지우면 다음 패킷이 ARP를 다시 보내 현재 장치의 MAC을 받습니다.", "The route decision was right; only the IP-to-MAC entry was wrong. Removing the neighbor entry makes the next packet send ARP again and learn the current device's MAC."],
     "default-route-missing": ["같은 링크 통신이 된다는 것은 주소와 프리픽스가 정상이라는 뜻입니다. 링크 밖 목적지에 일치하는 경로가 없을 뿐이므로 기본 경로만 되돌립니다.", "Working on-link delivery shows the address and prefix are fine. Only a route matching off-link destinations is missing, so restore just the default route."],
     "gateway-off-link": ["다음 홉은 같은 링크에서 ARP로 닿을 수 있어야 합니다. 10.21.0.1은 10.20.0.0/24 밖이므로 호스트는 그 MAC을 알아낼 방법이 없습니다. 게이트웨이를 같은 /24 안의 10.20.0.1로 되돌립니다.", "A next hop must be reachable by ARP on the local link. 10.21.0.1 lies outside 10.20.0.0/24, so the host has no way to learn its MAC. Restore the gateway to 10.20.0.1 inside the same /24."],
   };
@@ -70,7 +70,7 @@ export function SubnetIncidentLab({ onCompletionChange }: { onCompletionChange?:
 
   return (
     <div className="subnet-incident-lab">
-      <div className="subnet-incident-tabs" role="tablist" aria-label={t("장애 사건", "Network incidents")}>
+      <div className="subnet-incident-tabs" role="tablist" aria-label={t("장애 문제", "Network incidents")}>
         {subnetIncidentIds.map((id, index) => <button key={id} type="button" role="tab" id={`${tabId}-${id}`} aria-controls={panelId} tabIndex={active === id ? 0 : -1} aria-selected={active === id} className={active === id ? "is-active" : solved[id] ? "is-solved" : undefined} onClick={() => activateIncident(id)} onKeyDown={(event) => navigateIncident(event, index)}><span>{solved[id] ? "✓" : String(index + 1).padStart(2, "0")}</span>{incidentCopy[id][locale === "ko" ? 0 : 1]}</button>)}
       </div>
       <div className="subnet-incident-scene" id={panelId} role="tabpanel" aria-labelledby={`${tabId}-${active}`}>

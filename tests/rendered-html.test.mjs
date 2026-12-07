@@ -882,7 +882,7 @@ test("SSR-renders the bilingual veth and routing chapter with test-only publicat
   assert.match(html, /05 — REQUIRED TOPOLOGY BUILDER/);
   assert.match(html, /같은 두 service를 bridge와 router 두 방식으로 연결하세요/);
   assert.match(html, /06 — DEBUG FOUR TOPOLOGY INCIDENTS/);
-  assert.match(html, /증상을 넓은 우회책이 아니라 최초 실패 invariant로 수리합니다/);
+  assert.match(html, /증상을 넓은 우회책이 아니라 최초 실패 조건으로 수리합니다/);
   assert.match(html, /data-testid="veth-routing-visualization"/);
   assert.match(html, /data-topology-mode="bridge"/);
   assert.match(html, /data-grade-state="not-run"/);
@@ -898,7 +898,7 @@ test("SSR-renders the bilingual veth and routing chapter with test-only publicat
   assert.match(englishHtml, /05 — REQUIRED TOPOLOGY BUILDER/);
   assert.match(englishHtml, /Connect the same two services through both a bridge and a router/);
   assert.match(englishHtml, /06 — DEBUG FOUR TOPOLOGY INCIDENTS/);
-  assert.match(englishHtml, /Repair the first failed invariant instead of applying a broad workaround/);
+  assert.match(englishHtml, /Repair the first failed condition instead of applying a broad workaround/);
   assert.match(englishHtml, /data-testid="veth-routing-visualization"/);
   assert.match(englishHtml, /data-topology-mode="bridge"/);
   assert.match(englishHtml, /data-grade-state="not-run"/);
@@ -958,7 +958,7 @@ test("SSR-renders the bilingual egress NAT chapter with test-only publication ov
   assert.match(englishHtml, /<html[^>]+lang="en"/);
   assert.match(englishHtml, /Add one source-translation layer to the round-trip route/);
   assert.match(englishHtml, /Assemble both static-SNAT and dynamic-masquerade flows/);
-  assert.match(englishHtml, /Repair the first failed translation invariant/);
+  assert.match(englishHtml, /Repair the first failed translation condition/);
   assert.match(englishHtml, /data-testid="nat-conntrack-visualization"/);
   assert.match(englishHtml, /data-nat-mode="snat"/);
   assert.match(englishHtml, /data-grade-state="not-run"/);
@@ -1005,7 +1005,7 @@ test("SSR-renders the bilingual service discovery chapter with test-only publica
   assert.match(html, /06 — REQUIRED SERVICE-PATH LAB/);
   assert.match(html, /TTL handoff와 health-aware affinity를 둘 다 실행하세요/);
   assert.match(html, /07 — DEBUG FOUR SERVICE-PATH INCIDENTS/);
-  assert.match(html, /stale endpoint 증상을 최초 실패 control-plane invariant로 수리합니다/);
+  assert.match(html, /stale endpoint 증상을 최초 실패 control-plane 조건으로 수리합니다/);
   assert.match(html, /data-testid="service-path-visualization"/);
   assert.match(html, /data-service-mode="dns-lifecycle"/);
   assert.match(html, /data-cache-state="stale-after-expiry"/);
@@ -1023,7 +1023,7 @@ test("SSR-renders the bilingual service discovery chapter with test-only publica
   assert.match(englishHtml, /06 — REQUIRED SERVICE-PATH LAB/);
   assert.match(englishHtml, /Execute both TTL handoff and health-aware affinity/);
   assert.match(englishHtml, /07 — DEBUG FOUR SERVICE-PATH INCIDENTS/);
-  assert.match(englishHtml, /Repair stale-endpoint symptoms at the first failed control-plane invariant/);
+  assert.match(englishHtml, /Repair stale-endpoint symptoms at the first failed control-plane condition/);
   assert.match(englishHtml, /data-testid="service-path-visualization"/);
   assert.match(englishHtml, /data-service-mode="dns-lifecycle"/);
   assert.match(englishHtml, /data-grade-state="not-run"/);
@@ -1174,7 +1174,7 @@ test("SSR-renders the bilingual network observability and capacity chapter with 
   assert.match(englishHtml, /<html[^>]+lang="en"/);
   assert.match(englishHtml, /align symptoms to one packet path, flow, and time window/);
   assert.match(englishHtml, /Align four records and calculate three limiting resources/);
-  assert.match(englishHtml, /Repair four evidence and capacity incidents at the first failed invariant/);
+  assert.match(englishHtml, /Repair four evidence and capacity incidents at the first failed condition/);
   assert.match(englishHtml, /data-testid="network-observability-visualization"/);
   assert.match(englishHtml, /data-evidence-state="unaligned"/);
   assert.match(englishHtml, /data-bottleneck="not-run"/);

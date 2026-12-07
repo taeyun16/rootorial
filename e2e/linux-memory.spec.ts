@@ -37,7 +37,7 @@ function collectConsoleErrors(page: TestPage) {
 async function completeMemoryLab(page: TestPage) {
   const lab = page.locator(".virtual-memory-lab");
   const prediction = lab.getByRole("group", { name: "결과 예측" });
-  const run = lab.getByRole("button", { name: "CPU 접근 실행·판정" });
+  const run = lab.getByRole("button", { name: "CPU 접근 실행·확인" });
 
   await prediction.getByRole("button", { name: "mapped", exact: true }).click();
   await run.click();
@@ -64,14 +64,14 @@ async function completeMemoryIncidents(page: TestPage) {
   await expect(incidents).toHaveCount(4);
 
   const translation = incidents.nth(0);
-  await translation.getByRole("textbox", { name: "translation 사건 VPN" }).fill("0x2");
-  await translation.getByRole("textbox", { name: "translation 사건 offset" }).fill("0x0");
-  await translation.getByRole("textbox", { name: "translation 사건 물리 주소" }).fill("0x9000");
+  await translation.getByRole("textbox", { name: "translation 문제 VPN" }).fill("0x2");
+  await translation.getByRole("textbox", { name: "translation 문제 offset" }).fill("0x0");
+  await translation.getByRole("textbox", { name: "translation 문제 물리 주소" }).fill("0x9000");
   await translation.getByRole("button", { name: "계산 실행·진단" }).click();
   await expect(translation).toHaveClass(/is-incorrect/);
   await expect(translation.locator(".memory-debug-feedback")).toContainText("0xabc");
-  await translation.getByRole("textbox", { name: "translation 사건 offset" }).fill("0xabc");
-  await translation.getByRole("textbox", { name: "translation 사건 물리 주소" }).fill("0x9abc");
+  await translation.getByRole("textbox", { name: "translation 문제 offset" }).fill("0xabc");
+  await translation.getByRole("textbox", { name: "translation 문제 물리 주소" }).fill("0x9abc");
   await translation.getByRole("button", { name: "계산 실행·진단" }).click();
   await expect(translation).toHaveClass(/is-correct/);
 
@@ -92,8 +92,8 @@ async function completeMemoryIncidents(page: TestPage) {
   await expect(cow).toHaveClass(/is-correct/);
 
   const maps = incidents.nth(3);
-  await maps.getByRole("spinbutton", { name: "maps 사건 mapped page 수" }).fill("6");
-  await maps.getByRole("spinbutton", { name: "maps 사건 resident page 수" }).fill("3");
+  await maps.getByRole("spinbutton", { name: "maps 문제 mapped page 수" }).fill("6");
+  await maps.getByRole("spinbutton", { name: "maps 문제 resident page 수" }).fill("3");
   await maps.getByRole("group", { name: "결론" })
     .getByRole("button", { name: "mapping과 residency는 별도" }).click();
   await maps.getByRole("button", { name: "수치 감사·진단" }).click();
@@ -122,7 +122,7 @@ test("completes translation, four incidents, and concepts in the Korean admin dr
   await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1, { timeout: 30_000 });
   await lab.getByRole("group", { name: "결과 예측" })
     .getByRole("button", { name: "protection fault" }).click();
-  await lab.getByRole("button", { name: "CPU 접근 실행·판정" }).click();
+  await lab.getByRole("button", { name: "CPU 접근 실행·확인" }).click();
   await expect(lab.locator(".memory-live-feedback")).toHaveClass(/is-incorrect/);
   await expect(lab.locator(".memory-live-feedback")).toContainText("실제 결과는 mapped");
   await lab.getByRole("button", { name: "실습 초기화" }).click();
@@ -144,7 +144,7 @@ test("completes translation, four incidents, and concepts in the Korean admin dr
   ]) {
     await page.getByRole("button", { name: answer, exact: true }).click();
   }
-  await page.getByRole("button", { name: "메모리 판정 확인하기" }).click();
+  await page.getByRole("button", { name: "메모리 결과 확인하기" }).click();
   await expect(page.locator(".concept-check-summary")).toContainText(
     "주소 공간, VPN·offset, PTE present·권한, frame 순서로 다시 분리하세요",
   );
@@ -155,7 +155,7 @@ test("completes translation, four incidents, and concepts in the Korean admin dr
     name: "VPN을 frame으로 바꾸고 page offset은 유지",
     exact: true,
   }).click();
-  await page.getByRole("button", { name: "메모리 판정 확인하기" }).click();
+  await page.getByRole("button", { name: "메모리 결과 확인하기" }).click();
   await expect(page.getByText("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.")).toBeVisible();
 
   await expect(page.locator(".chapter-finish .is-complete")).toHaveCount(3);

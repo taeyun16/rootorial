@@ -19,7 +19,7 @@ const incidentCopy: Record<AttentionDebuggerScenarioId, {
 }> = {
   "softmax-axis": {
     title: {
-      ko: "사건 01 · 세 query의 weight 합이 제각각입니다",
+      ko: "문제 01 · 세 query의 weight 합이 제각각입니다",
       en: "Incident 01 · The three queries have inconsistent weight sums",
     },
     clue: {
@@ -29,7 +29,7 @@ const incidentCopy: Record<AttentionDebuggerScenarioId, {
   },
   "context-source": {
     title: {
-      ko: "사건 02 · context 폭이 dᵥ=3에서 dₖ=2로 줄었습니다",
+      ko: "문제 02 · context 폭이 dᵥ=3에서 dₖ=2로 줄었습니다",
       en: "Incident 02 · Context width shrank from d_v=3 to d_k=2",
     },
     clue: {
@@ -39,7 +39,7 @@ const incidentCopy: Record<AttentionDebuggerScenarioId, {
   },
   "qk-shape": {
     title: {
-      ko: "사건 03 · score 표에서 query와 key 축이 뒤집혔습니다",
+      ko: "문제 03 · score 표에서 query와 key 축이 뒤집혔습니다",
       en: "Incident 03 · Query and key axes are reversed in the score table",
     },
     clue: {
@@ -49,7 +49,7 @@ const incidentCopy: Record<AttentionDebuggerScenarioId, {
   },
   "independent-query-rows": {
     title: {
-      ko: "사건 04 · 누가·어디서·무엇을 query가 모두 같은 곳을 봅니다",
+      ko: "문제 04 · 누가·어디서·무엇을 query가 모두 같은 곳을 봅니다",
       en: "Incident 04 · Who, where, and what queries all look at the same place",
     },
     clue: {
@@ -73,7 +73,7 @@ function formatRowSums(result: AttentionRepairResult) {
 }
 
 function slotName(slotId: AttentionMemorySlotId | null, locale: "ko" | "en") {
-  if (slotId === null) return locale === "ko" ? "판정 불가" : "unavailable";
+  if (slotId === null) return locale === "ko" ? "결과 불가" : "unavailable";
   const slot = attentionMemorySlots.find(({ id }) => id === slotId);
   return slot ? locale === "ko" ? slot.labelKo : slot.labelEn : slotId;
 }
@@ -245,7 +245,7 @@ export function AttentionDebuggerLab({
       kicker={t("별도 활동 · ATTENTION ROUTING DEBUGGER", "SEPARATE ACTIVITY · ATTENTION ROUTING DEBUGGER")}
       title={t("숫자로 실행해 네 routing 규칙을 복구하세요", "Execute the numbers and restore four routing rules")}
       description={t(
-        "각 repair는 같은 Q·K·V로 score, weight, context를 다시 계산합니다. 이름이 아니라 shape·행 합·top slot·context 폭으로 판정합니다.",
+        "각 repair는 같은 Q·K·V로 score, weight, context를 다시 계산합니다. 이름이 아니라 shape·행 합·top slot·context 폭으로 확인합니다.",
         "Every repair recomputes scores, weights, or context from the same Q, K, and V. Shape, row sums, top slots, and context width—not the label—decide the result.",
       )}
       actions={(
@@ -277,7 +277,7 @@ export function AttentionDebuggerLab({
         <div className="attention-runtime-fallback" role="alert">
           <strong>{t("로컬 Attention debugger runtime 실패", "Local Attention debugger runtime failure")}</strong>
           <p>{t(
-            "해당 repair를 결정적으로 계산하지 못했습니다. 기존 정답은 보존하고 이 사건의 실행 버튼으로 안전하게 돌아갈 수 있습니다.",
+            "해당 repair를 결정적으로 계산하지 못했습니다. 기존 정답은 보존하고 이 문제의 실행 버튼으로 안전하게 돌아갈 수 있습니다.",
             "This repair could not be computed deterministically. Existing correct work is preserved, and you can safely return to this incident's run button.",
           )}</p>
           <button
@@ -286,7 +286,7 @@ export function AttentionDebuggerLab({
             className="button button-secondary"
             onClick={recoverRuntime}
           >
-            {t("사건 실행으로 안전하게 복귀", "Return safely to incident run")}
+            {t("문제 실행으로 안전하게 복귀", "Return safely to incident run")}
           </button>
         </div>
       ) : null}
@@ -314,7 +314,7 @@ export function AttentionDebuggerLab({
               <DirectChoice
                 compact
                 label={`${scenario[isKo ? "labelKo" : "labelEn"]} · ${t("실행할 repair", "Repair to execute")}`}
-                ariaLabel={t(`${index + 1}번 Attention 사건 repair`, `Repair for Attention incident ${index + 1}`)}
+                ariaLabel={t(`${index + 1}번 Attention 문제 repair`, `Repair for Attention incident ${index + 1}`)}
                 value={answer}
                 options={scenario.options.map((option) => ({ value: option.id, label: option[isKo ? "labelKo" : "labelEn"] }))}
                 onChange={(repair) => chooseRepair(scenarioId, repair)}
@@ -327,7 +327,7 @@ export function AttentionDebuggerLab({
                   type="button"
                   className="button button-secondary"
                   disabled={!answer}
-                  aria-label={t(`${index + 1}번 Attention 사건 repair 적용 및 규칙 실행`, `Apply repair and run rule for Attention incident ${index + 1}`)}
+                  aria-label={t(`${index + 1}번 Attention 문제 repair 적용 및 규칙 실행`, `Apply repair and run rule for Attention incident ${index + 1}`)}
                   onClick={() => runRepair(scenarioId)}
                 >
                   {t("repair 적용·규칙 확인", "Apply repair and run rule")}
@@ -335,10 +335,10 @@ export function AttentionDebuggerLab({
                 <button
                   type="button"
                   className="button button-ghost"
-                  aria-label={t(`${index + 1}번 Attention 사건 초기화`, `Reset Attention incident ${index + 1}`)}
+                  aria-label={t(`${index + 1}번 Attention 문제 초기화`, `Reset Attention incident ${index + 1}`)}
                   onClick={() => resetScenario(scenarioId)}
                 >
-                  {t("사건 초기화", "Reset incident")}
+                  {t("문제 초기화", "Reset incident")}
                 </button>
               </div>
               {result ? (

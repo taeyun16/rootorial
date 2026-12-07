@@ -89,7 +89,7 @@ export function TrainingPracticeDeck() {
           label: t("Mean reduction", "Mean reduction"),
           title: t(
             "batch를 복제해도 parameter gradient를 보존하세요",
-            "Keep a parameter gradient invariant when a batch is duplicated",
+            "Keep a parameter gradient condition when a batch is duplicated",
           ),
           summary: t(
             "새 batch 두 개에서 Hᵀ @ grad_logits 뒤의 reduction 경계를 진단합니다.",
@@ -292,7 +292,7 @@ export function TrainingPracticeDeck() {
           `${formatNumber(second.baseCell)} → ${formatNumber(second.duplicatedCell)}`,
         explanation: t(
           "B=3→6에서도 같은 불변식이 유지되어 우연히 B=2에만 맞은 상수를 배제합니다.",
-          "The same invariant holds for B=3→6, ruling out a constant that only works for B=2.",
+          "The same condition holds for B=3→6, ruling out a constant that only works for B=2.",
         ),
       },
     ]);

@@ -247,7 +247,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
       setFeedback({
         correct: false,
         title: t("아직 필수 수치 증거가 아닙니다", "This is not the required numeric evidence yet"),
-        message: t(`${required.stage}의 token ${required.tokenIndex}, feature ${required.featureIndex} cell을 선택해 해당 invariant를 확인하세요.`, `Select token ${required.tokenIndex}, feature ${required.featureIndex} in ${required.stage} to inspect the required invariant.`),
+        message: t(`${required.stage}의 token ${required.tokenIndex}, feature ${required.featureIndex} cell을 선택해 해당 조건을 확인하세요.`, `Select token ${required.tokenIndex}, feature ${required.featureIndex} in ${required.stage} to inspect the required condition.`),
       });
       return;
     }
@@ -355,7 +355,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
         </div>
 
         <div className="transformer-block-control-panel">
-          <p className="challenge-control-summary">{t("현재 challenge의 깨진 경계 하나만 복구합니다. 다른 block invariant는 preset이 기준 값으로 유지합니다.", "Repair the one broken boundary for this challenge. The preset keeps every other block invariant reference.")}</p>
+          <p className="challenge-control-summary">{t("현재 challenge의 깨진 경계 하나만 복구합니다. 다른 block 조건은 preset이 기준 값으로 유지합니다.", "Repair the one broken boundary for this challenge. The preset keeps every other block condition reference.")}</p>
           {challengeId === "position-input" ? <label><span>{t("position scale · reference 1", "Position scale · reference 1")}</span><input aria-label={t("Transformer block position scale", "Transformer block position scale")} type="number" inputMode="decimal" min="0" max="2" step="0.25" value={positionScaleInput} onChange={(event) => { setPositionScaleInput(event.currentTarget.value); invalidateRun(); }} /></label> : null}
           {challengeId === "layernorm" ? <DirectChoice compact label={t("Transformer block pre-norm", "Transformer block pre-norm")} value={configState.preNorm ? 1 : 0} options={[{ value: 0, label: t("LN branch 우회", "bypass normalized branch") }, { value: 1, label: "pre-LayerNorm" }]} onChange={(value) => updateConfig({ preNorm: value === 1 })} /> : null}
           {challengeId === "attention-residual" ? <DirectChoice compact label={t("Transformer block 첫 residual", "Transformer block first residual")} value={configState.firstResidual ? 1 : 0} options={[{ value: 0, label: t("x₀ 교체", "replace x0") }, { value: 1, label: "x₀ + MHA" }]} onChange={(value) => updateConfig({ firstResidual: value === 1 })} /> : null}
@@ -382,9 +382,9 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
         <StepExplorer stages={stages} activeStage={activeStage} onStageChange={(stage) => { setActiveStage(stage); setSelectedCell(null); }} ariaLabel={t("Transformer block 계산 단계", "Transformer block computation stages")} panelId="transformer-block-stage-panel" />
 
         <div className="transformer-block-stage-panel" id="transformer-block-stage-panel">
-          {!trace ? <header><span>{activeStage.toUpperCase()}</span><strong>{t("아직 조립 trace가 없습니다", "No assembly trace yet")}</strong><p>{t("prediction을 고르고 block을 실행하면 이 단계의 matrix와 invariant가 나타납니다.", "Choose a prediction and run the block to reveal this stage's matrices and invariants.")}</p></header> : null}
+          {!trace ? <header><span>{activeStage.toUpperCase()}</span><strong>{t("아직 조립 trace가 없습니다", "No assembly trace yet")}</strong><p>{t("prediction을 고르고 block을 실행하면 이 단계의 matrix와 조건이 나타납니다.", "Choose a prediction and run the block to reveal this stage's matrices and conditions.")}</p></header> : null}
           {trace && activeStage === "position-input" ? <>
-            <header><span>EMBEDDING + SCALED SINUSOIDAL POSITION</span><strong>{t(`token 1, feature 0에서 실행된 E + ${trace.config.positionScale}·P = x₀를 확인하세요`, `Inspect the executed E plus ${trace.config.positionScale} times P equals x0 at token 1, feature 0`)}</strong><p>{t("기준 scale 1의 정답 실행에서 x₀ target cell을 눌러야 evidence가 기록됩니다.", "Evidence is recorded only by selecting the x0 target cell after a correct canonical-scale-1 run.")}</p></header>
+            <header><span>EMBEDDING + SCALED SINUSOIDAL POSITION</span><strong>{t(`token 1, feature 0에서 실행된 E + ${trace.config.positionScale}·P = x₀를 확인하세요`, `Inspect the executed E plus ${trace.config.positionScale} times P equals x0 at token 1, feature 0`)}</strong><p>{t("기준 scale 1의 정답 실행에서 x₀ target cell을 눌러야 증거가 기록됩니다.", "Evidence is recorded only by selecting the x0 target cell after a correct canonical-scale-1 run.")}</p></header>
             <div className="transformer-block-matrix-stack"><MatrixGrid values={trace.tokenEmbeddings as number[][]} label="token embeddings E [4,4]" rowLabels={rowLabels} columnLabels={featureLabels} tone="terra" formatValue={formatValue} /><MatrixGrid values={trace.scaledPositionSignal as number[][]} label={`position signal ${trace.config.positionScale}·P [4,4]`} rowLabels={rowLabels} columnLabels={featureLabels} tone="forest" formatValue={formatValue} />{targetGrid(trace.x0, trace.config.positionScale === 1 ? "target x₀ = E + P [4,4]" : `executed x₀ = E + ${trace.config.positionScale}·P [4,4]`, "position-input")}</div>
           </> : null}
           {trace && activeStage === "norm1" ? <>

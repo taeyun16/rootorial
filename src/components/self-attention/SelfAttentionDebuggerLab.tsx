@@ -17,7 +17,7 @@ const incidentCopy: Record<SelfAttentionDebuggerScenarioId, {
 }> = {
   "qkv-projections": {
     title: {
-      ko: "사건 01 · Q, K, V가 모두 같은 값이 됐습니다",
+      ko: "문제 01 · Q, K, V가 모두 같은 값이 됐습니다",
       en: "Incident 01 · Q, K, and V became identical",
     },
     clue: {
@@ -27,7 +27,7 @@ const incidentCopy: Record<SelfAttentionDebuggerScenarioId, {
   },
   "score-scaling": {
     title: {
-      ko: "사건 02 · 한 key가 너무 일찍 포화됐습니다",
+      ko: "문제 02 · 한 key가 너무 일찍 포화됐습니다",
       en: "Incident 02 · One key saturated too early",
     },
     clue: {
@@ -37,7 +37,7 @@ const incidentCopy: Record<SelfAttentionDebuggerScenarioId, {
   },
   "mask-softmax": {
     title: {
-      ko: "사건 03 · 미래 또는 padding으로 확률 질량이 샙니다",
+      ko: "문제 03 · 미래 또는 padding으로 확률 질량이 샙니다",
       en: "Incident 03 · Probability mass leaks to the future or padding",
     },
     clue: {
@@ -47,7 +47,7 @@ const incidentCopy: Record<SelfAttentionDebuggerScenarioId, {
   },
   "head-merge-handoff": {
     title: {
-      ko: "사건 04 · 다음 block으로 넘길 [T,d_model] shape가 깨졌습니다",
+      ko: "문제 04 · 다음 block으로 넘길 [T,d_model] shape가 깨졌습니다",
       en: "Incident 04 · The [T,d_model] handoff to the next block broke",
     },
     clue: {
@@ -263,7 +263,7 @@ export function SelfAttentionDebuggerLab({
         <div className="self-attention-runtime-fallback" role="alert">
           <strong>{t("로컬 Self-Attention debugger runtime 실패", "Local Self-Attention debugger runtime failure")}</strong>
           <p>{t(
-            "해당 후보를 결정적으로 계산하지 못했습니다. 다른 사건의 정답은 보존되며, 예시를 바꾸지 않고 이 사건의 실행 버튼으로 돌아갈 수 있습니다.",
+            "해당 후보를 결정적으로 계산하지 못했습니다. 다른 문제의 정답은 보존되며, 예시를 바꾸지 않고 이 문제의 실행 버튼으로 돌아갈 수 있습니다.",
             "This candidate could not be computed deterministically. Correct work in other incidents is preserved, and you can return to this incident's run button without changing the example.",
           )}</p>
           <button
@@ -298,7 +298,7 @@ export function SelfAttentionDebuggerLab({
               <legend>{copy.title[locale]}</legend>
               <p id={clueId}>{copy.clue[locale]}</p>
               <DirectChoice
-                label={t(`${index + 1}번 Self-Attention 사건 repair`, `Repair for Self-Attention incident ${index + 1}`)}
+                label={t(`${index + 1}번 Self-Attention 문제 repair`, `Repair for Self-Attention incident ${index + 1}`)}
                 value={answer}
                 options={scenario.options.map((option) => ({
                   value: option.id,
@@ -314,7 +314,7 @@ export function SelfAttentionDebuggerLab({
                   type="button"
                   className="button button-secondary"
                   disabled={!answer}
-                  aria-label={t(`${index + 1}번 Self-Attention 사건 repair 적용 및 규칙 실행`, `Apply repair and run rule for Self-Attention incident ${index + 1}`)}
+                  aria-label={t(`${index + 1}번 Self-Attention 문제 repair 적용 및 규칙 실행`, `Apply repair and run rule for Self-Attention incident ${index + 1}`)}
                   onClick={() => runRepair(scenarioId)}
                 >
                   {t("repair 적용·규칙 확인", "Apply repair and run rule")}
@@ -322,10 +322,10 @@ export function SelfAttentionDebuggerLab({
                 <button
                   type="button"
                   className="button button-ghost"
-                  aria-label={t(`${index + 1}번 Self-Attention 사건 초기화`, `Reset Self-Attention incident ${index + 1}`)}
+                  aria-label={t(`${index + 1}번 Self-Attention 문제 초기화`, `Reset Self-Attention incident ${index + 1}`)}
                   onClick={() => resetScenario(scenarioId)}
                 >
-                  {t("사건 초기화", "Reset incident")}
+                  {t("문제 초기화", "Reset incident")}
                 </button>
               </div>
               {result ? (

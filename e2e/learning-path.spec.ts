@@ -67,8 +67,8 @@ test("plain-language guide and expandable glossary work in both locales", async 
     await expect(guide.locator(".learning-lab-glossary")).toHaveJSProperty("open", false);
     await guide.locator("details.optional-learning-section > summary").click();
     await guide.locator(".learning-lab-glossary > summary").click();
-    // fixture, canonical and receipt/evaluator left the glossary when the lessons stopped using those words.
-    await expect(guide.locator(".learning-lab-glossary dd")).toHaveCount(2);
-    await expect(guide.locator(".learning-lab-glossary")).toContainText(lang === "ko" ? "변경 후에도 지킬 조건" : "A rule that must still hold after a change");
+    // fixture, canonical, receipt/evaluator and invariant left the glossary when the lessons stopped using those words.
+    await expect(guide.locator(".learning-lab-glossary dd")).toHaveCount(1);
+    await expect(guide.locator(".learning-lab-glossary")).toContainText(lang === "ko" ? "실습 과제 / 원인 찾기" : "A task asks you to predict and run");
   }
 });

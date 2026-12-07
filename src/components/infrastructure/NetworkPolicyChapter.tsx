@@ -30,7 +30,7 @@ const tocItems = {
     { id: "rule-order", label: "terminal verdict 순서" },
     { id: "stateful-return", label: "stateful reply" },
     { id: "policy-lab", label: "필수 policy builder" },
-    { id: "incidents", label: "네 firewall 사건" },
+    { id: "incidents", label: "네 firewall 문제" },
     { id: "real-linux", label: "선택 nftables 관찰" },
     { id: "transfer", label: "discovery·LB로 전이" },
     { id: "check", label: "이해 확인" },
@@ -114,7 +114,7 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
                 <li>{t("필요한 source·destination·protocol·port만 허용하고 base chain을 default-deny로 닫을 수 있다.", "Allow only the required source, destination, protocol, and port while closing the base chain with default deny.")}</li>
                 <li>{t("ordered rule에서 첫 matching terminal verdict가 뒤의 rule 평가를 끝내는 시점을 추적할 수 있다.", "Trace when the first matching terminal verdict ends evaluation of later ordered rules.")}</li>
                 <li>{t("NEW request와 conntrack ESTABLISHED reply를 분리해 넓은 reverse-port allow를 피할 수 있다.", "Separate a NEW request from its conntrack ESTABLISHED reply and avoid broad reverse-port allows.")}</li>
-                <li>{t("nftables counter evidence로 wrong hook·wrong order·stateful gap·fail-open default를 구분할 수 있다.", "Use nftables counter evidence to distinguish a wrong hook, wrong order, stateful gap, and fail-open default.")}</li>
+                <li>{t("nftables counter 증거로 wrong hook·wrong order·stateful gap·fail-open default를 구분할 수 있다.", "Use nftables counter evidence to distinguish a wrong hook, wrong order, stateful gap, and fail-open default.")}</li>
               </ul>
             </div>
           </header>
@@ -153,8 +153,8 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
             <div className="margin-label">03 — EXPLICIT ALLOW · FAIL-CLOSED DEFAULT</div>
             <h2>{t("default-deny는 known bad 목록이 아니라 unmatched traffic의 규칙입니다", "Default deny is a rule for unmatched traffic, not a known-bad list")}</h2>
             <p>{withInlineCode(t(
-              "필요한 flow를 source, destination, protocol, port와 connection state로 좁혀 allow한 뒤 base chain policy를 drop으로 둡니다. `tcp dport 22 drop`처럼 현재 아는 port만 막고 policy accept를 남기면 새로운 UDP service와 untracked packet이 계속 통과합니다. 표본 probe 통과와 fail-closed invariant를 둘 다 검사해야 합니다.",
-              "Narrow required flows by source, destination, protocol, port, and connection state, then set the base-chain policy to drop. Denying only a known port such as `tcp dport 22 drop` while leaving policy accept still permits new UDP services and untracked packets. Validate both sampled probes and the fail-closed invariant.",
+              "필요한 flow를 source, destination, protocol, port와 connection state로 좁혀 allow한 뒤 base chain policy를 drop으로 둡니다. `tcp dport 22 drop`처럼 현재 아는 port만 막고 policy accept를 남기면 새로운 UDP service와 untracked packet이 계속 통과합니다. 표본 probe 통과와 fail-closed 조건을 둘 다 검사해야 합니다.",
+              "Narrow required flows by source, destination, protocol, port, and connection state, then set the base-chain policy to drop. Denying only a known port such as `tcp dport 22 drop` while leaving policy accept still permits new UDP services and untracked packets. Validate both sampled probes and the fail-closed condition.",
             ))}</p>
             <pre className="network-observation-command" aria-label={t("최소 허용 FORWARD chain 예시", "Least-allow FORWARD chain example")}>{`chain forward {
   type filter hook forward priority filter; policy drop;
@@ -171,7 +171,7 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
               "counter나 log처럼 verdict가 없는 statement는 평가를 계속할 수 있지만 accept와 drop은 현재 chain의 terminal verdict입니다. 이 장은 hook마다 하나의 filter base chain만 사용해 chain priority와 jump graph를 제외하고, stateful allow → specific NEW allow → terminal drop 순서에 집중합니다.",
               "Statements without a verdict, such as counters or logs, may continue evaluation, while accept and drop are terminal verdicts for the current chain. This chapter uses one filter base chain per hook—leaving chain priority and jump graphs out of scope—to focus on stateful allow, specific NEW allow, then terminal drop.",
             )}</p>
-            <div className="network-invariant-table" role="table" aria-label={t("ordered policy invariant", "Ordered policy invariants")}>
+            <div className="network-invariant-table" role="table" aria-label={t("ordered policy invariant", "Ordered policy conditions")}>
               <div role="row"><strong role="cell">01 · STATE</strong><span role="cell">ct state established accept</span></div>
               <div role="row"><strong role="cell">02 · NEW</strong><span role="cell">exact source → exact service accept</span></div>
               <div role="row"><strong role="cell">03 · FALLBACK</strong><span role="cell">counter drop · base policy drop</span></div>
@@ -226,7 +226,7 @@ conntrack -L -o extended`}</pre>
             <div className="network-transfer-task">
               <strong>{t("전이 과제", "TRANSFER TASK")}</strong>
               <p>{t(
-                "app replica가 늘고 주소가 바뀐다고 가정하세요. 모든 backend IP를 firewall에 수동 추가하는 대신 어떤 stable service entry point를 허용할지, health check traffic과 client traffic을 어떻게 구분할지, stale endpoint allow를 어떤 evidence로 찾을지 적으세요.",
+                "app replica가 늘고 주소가 바뀐다고 가정하세요. 모든 backend IP를 firewall에 수동 추가하는 대신 어떤 stable service entry point를 허용할지, health check traffic과 client traffic을 어떻게 구분할지, stale endpoint allow를 어떤 증거로 찾을지 적으세요.",
                 "Assume app replicas multiply and addresses change. Instead of manually adding every backend IP to the firewall, identify which stable service entry point to allow, how to separate health-check traffic from client traffic, and which evidence reveals a stale endpoint allow.",
               )}</p>
             </div>
@@ -238,7 +238,7 @@ conntrack -L -o extended`}</pre>
             <div className="network-completion-checklist" role="status" aria-live="polite">
               <span className={policyCompletion.forward ? "is-complete" : undefined}>{policyCompletion.forward ? "✓" : "○"} {t("FORWARD policy 통과", "FORWARD policy passed")}</span>
               <span className={policyCompletion.input ? "is-complete" : undefined}>{policyCompletion.input ? "✓" : "○"} {t("INPUT policy 통과", "INPUT policy passed")}</span>
-              <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("네 firewall 사건 수리", "Four firewall incidents repaired")}</span>
+              <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("네 firewall 문제 수리", "Four firewall incidents repaired")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("개념 확인", "Concept check")}</span>
             </div>
             <CompleteChapter
@@ -246,7 +246,7 @@ conntrack -L -o extended`}</pre>
               slug="network-policy-and-firewalls"
               canComplete={canComplete}
               lockedMessage={t(
-                "FORWARD·INPUT policy, 네 사건과 다섯 개념 확인을 모두 완료하세요.",
+                "FORWARD·INPUT policy, 네 문제와 다섯 개념 확인을 모두 완료하세요.",
                 "Complete both FORWARD and INPUT policies, all four incidents, and all five concept checks.",
               )}
             />

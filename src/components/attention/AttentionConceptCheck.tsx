@@ -79,7 +79,7 @@ export function AttentionConceptCheck({
       index: "03",
       prompt: t(
         "여러 query가 여러 source key를 읽을 때 softmax를 적용할 축과 그 결과는?",
-        "When multiple queries read multiple source keys, which axis receives softmax and what invariant results?",
+        "When multiple queries read multiple source keys, which axis receives softmax and what condition results?",
       ),
       options: [
         {

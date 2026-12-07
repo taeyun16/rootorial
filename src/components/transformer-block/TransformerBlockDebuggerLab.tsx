@@ -17,7 +17,7 @@ const incidentCopy: Record<TransformerBlockDebuggerScenarioId, {
 }> = {
   "position-placement": {
     title: {
-      ko: "사건 01 · 같은 token의 순서를 구분하지 못합니다",
+      ko: "문제 01 · 같은 token의 순서를 구분하지 못합니다",
       en: "Incident 01 · Identical tokens cannot be ordered",
     },
     clue: {
@@ -27,7 +27,7 @@ const incidentCopy: Record<TransformerBlockDebuggerScenarioId, {
   },
   "layernorm-contract": {
     title: {
-      ko: "사건 02 · token row의 정규화 통계가 깨졌습니다",
+      ko: "문제 02 · token row의 정규화 통계가 깨졌습니다",
       en: "Incident 02 · Per-token normalization statistics broke",
     },
     clue: {
@@ -37,7 +37,7 @@ const incidentCopy: Record<TransformerBlockDebuggerScenarioId, {
   },
   "attention-residual": {
     title: {
-      ko: "사건 03 · 첫 skip path가 원래 state를 잃었습니다",
+      ko: "문제 03 · 첫 skip path가 원래 state를 잃었습니다",
       en: "Incident 03 · The first skip path lost the original state",
     },
     clue: {
@@ -47,7 +47,7 @@ const incidentCopy: Record<TransformerBlockDebuggerScenarioId, {
   },
   "ffn-second-skip": {
     title: {
-      ko: "사건 04 · FFN이 token 독립성 또는 두 번째 skip을 잃었습니다",
+      ko: "문제 04 · FFN이 token 독립성 또는 두 번째 skip을 잃었습니다",
       en: "Incident 04 · The FFN lost token independence or the second skip",
     },
     clue: {
@@ -224,8 +224,8 @@ export function TransformerBlockDebuggerLab({
       kicker={t("별도 활동 · PRE-NORM BLOCK REPAIR CONSOLE", "SEPARATE ACTIVITY · PRE-NORM BLOCK REPAIR CONSOLE")}
       title={t("실행 결과로 네 Transformer block 규칙을 수리하세요", "Repair four Transformer block rules from executed results")}
       description={t(
-        "각 repair는 같은 4-token 예시에 후보 조립을 실제 적용합니다. position·LayerNorm·residual·row-wise FFN invariant가 의미론적으로 맞아야 통과합니다.",
-        "Each repair executes a candidate assembly on the same four-token example. Position, LayerNorm, residual, and row-wise FFN invariants must be semantically correct to pass.",
+        "각 repair는 같은 4-token 예시에 후보 조립을 실제 적용합니다. position·LayerNorm·residual·row-wise FFN 조건이 의미론적으로 맞아야 통과합니다.",
+        "Each repair executes a candidate assembly on the same four-token example. Position, LayerNorm, residual, and row-wise FFN conditions must be semantically correct to pass.",
       )}
       actions={<button type="button" className="button button-ghost" aria-label={t("Transformer block debugger 전체 초기화", "Reset the entire Transformer block debugger")} onClick={resetAll}>{t("예시·debugger 초기화", "Reset example and debugger")}</button>}
     >
@@ -245,7 +245,7 @@ export function TransformerBlockDebuggerLab({
 
       {runtimeFailure ? <div className="transformer-block-runtime-fallback" role="alert">
         <strong>{t("로컬 Transformer block debugger runtime 실패", "Local Transformer block debugger runtime failure")}</strong>
-        <p>{t("해당 후보를 결정적으로 계산하지 못했습니다. 다른 사건의 결과를 보존한 채 이 사건의 실행 버튼으로 돌아갑니다.", "This candidate could not be computed deterministically. Results from other incidents are preserved while you return to this incident's run button.")}</p>
+        <p>{t("해당 후보를 결정적으로 계산하지 못했습니다. 다른 문제의 결과를 보존한 채 이 문제의 실행 버튼으로 돌아갑니다.", "This candidate could not be computed deterministically. Results from other incidents are preserved while you return to this incident's run button.")}</p>
         <button ref={recoveryButtonRef} type="button" className="button button-secondary" onClick={recoverRuntime}>{t("기본 예시로 안전하게 복귀", "Return safely to the default example")}</button>
       </div> : null}
 
@@ -268,7 +268,7 @@ export function TransformerBlockDebuggerLab({
               <legend>{copy.title[locale]}</legend>
               <p id={clueId}>{copy.clue[locale]}</p>
               <DirectChoice
-                label={t(`${index + 1}번 Transformer block 사건 repair`, `Repair for Transformer block incident ${index + 1}`)}
+                label={t(`${index + 1}번 Transformer block 문제 repair`, `Repair for Transformer block incident ${index + 1}`)}
                 value={answer}
                 options={scenario.options.map((option) => ({ value: option.id, label: option[isKo ? "labelKo" : "labelEn"] }))}
                 onChange={(value) => chooseRepair(scenarioId, value as TransformerBlockRepair)}
@@ -279,10 +279,10 @@ export function TransformerBlockDebuggerLab({
                   type="button"
                   className="button button-secondary"
                   disabled={!answer}
-                  aria-label={t(`${index + 1}번 Transformer block 사건 repair 적용 및 규칙 실행`, `Apply repair and run rule for Transformer block incident ${index + 1}`)}
+                  aria-label={t(`${index + 1}번 Transformer block 문제 repair 적용 및 규칙 실행`, `Apply repair and run rule for Transformer block incident ${index + 1}`)}
                   onClick={() => runRepair(scenarioId)}
                 >{t("repair 적용·규칙 확인", "Apply repair and run rule")}</button>
-                <button type="button" className="button button-ghost" aria-label={t(`${index + 1}번 Transformer block 사건 초기화`, `Reset Transformer block incident ${index + 1}`)} onClick={() => resetScenario(scenarioId)}>{t("사건 초기화", "Reset incident")}</button>
+                <button type="button" className="button button-ghost" aria-label={t(`${index + 1}번 Transformer block 문제 초기화`, `Reset Transformer block incident ${index + 1}`)} onClick={() => resetScenario(scenarioId)}>{t("문제 초기화", "Reset incident")}</button>
               </div>
               {result ? <div id={feedbackId} className={`transformer-block-debug-feedback ${result.correct ? "is-correct" : "is-incorrect"}`} role="status" aria-live="polite" aria-atomic="true">
                 <strong>{result.correct ? t("규칙 복구", "Rule restored") : t("결함이 남아 있습니다", "Failure remains")}</strong>

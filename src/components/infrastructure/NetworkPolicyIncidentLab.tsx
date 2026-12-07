@@ -135,13 +135,13 @@ export function NetworkPolicyIncidentLab({
       <div className="network-policy-lab-header">
         <div>
           <p className="concept-check-kicker">REQUIRED ACTIVITY · FIREWALL INCIDENTS</p>
-          <h3 id="network-policy-incidents-title">{t("hook·order·state·default의 네 사건 수리", "Repair four hook, order, state, and default incidents")}</h3>
+          <h3 id="network-policy-incidents-title">{t("hook·order·state·default의 네 문제 수리", "Repair four hook, order, state, and default incidents")}</h3>
           <p>{t("각 repair는 같은 packet probe 검사기로 다시 실행됩니다.", "Every repair is re-executed through the same packet-probe checker.")}</p>
         </div>
         <strong>{completed.length} / {incidentIds.length}</strong>
       </div>
       <div className="network-policy-lab-toolbar">
-        <button type="button" className="button button-ghost" onClick={resetAll}>{t("모든 사건 초기화", "Reset all incidents")}</button>
+        <button type="button" className="button button-ghost" onClick={resetAll}>{t("모든 문제 초기화", "Reset all incidents")}</button>
       </div>
       {runtimeFailed ? <div className="network-policy-feedback is-error" role="alert">{t("브라우저 policy model을 실행하지 못했습니다. 초기화 후 다시 시도하세요.", "The browser policy model failed. Reset and try again.")}</div> : null}
       <div className="network-policy-incident-grid">
@@ -164,10 +164,10 @@ export function NetworkPolicyIncidentLab({
                 onChange={(repair) => chooseRepair(incidentId, repair)}
               />
               <div className="network-policy-incident-actions">
-                <button type="button" className="button button-primary" disabled={!repairs[incidentId]} onClick={() => runIncident(incidentId)}>{t("packet suite 재실행·판정", "Re-run packet suite and grade")}</button>
+                <button type="button" className="button button-primary" disabled={!repairs[incidentId]} onClick={() => runIncident(incidentId)}>{t("packet suite 재실행·확인", "Re-run packet suite and grade")}</button>
               </div>
               <div className={`network-policy-feedback${result?.passed ? " is-success" : result ? " is-error" : ""}`} role="status" aria-live="polite">
-                {result ? resultMessage(result) : t("증거를 최초 실패한 policy invariant와 연결하세요.", "Connect the evidence to the first failed policy invariant.")}
+                {result ? resultMessage(result) : t("증거를 최초 실패한 policy 조건과 연결하세요.", "Connect the evidence to the first failed policy condition.")}
               </div>
             </article>
           );

@@ -65,7 +65,7 @@ async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = 
     }).click();
     await submit.click();
     await expect(questions.nth(0)).toContainText(
-      locale === "ko" ? "zone 하나를 제거한 뒤" : "Remove one zone and retrace",
+      locale === "ko" ? "zone 장애는 그 zone 안의 replica를" : "A zone failure removes every replica",
     );
     await questions.nth(0).getByRole("button", { name: answers[0] }).click();
   }

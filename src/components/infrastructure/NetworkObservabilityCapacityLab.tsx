@@ -96,7 +96,7 @@ export function NetworkObservabilityCapacityLab({
     setEvidenceResult(null);
     publishCompletion({ evidence: false });
     setFeedback(message(
-      "evidence state가 바뀌었습니다. 같은 flow·window의 네 claim을 다시 판정하세요.",
+      "증거 state가 바뀌었습니다. 같은 flow·window의 네 claim을 다시 확인하세요.",
       "Evidence state changed. Re-grade all four claims from the same flow and window.",
     ));
   }
@@ -109,14 +109,14 @@ export function NetworkObservabilityCapacityLab({
       publishCompletion({ evidence: result.passed });
       if (result.passed) {
         setFeedback(message(
-          `증거 정렬 통과 — 같은 request-17·12:00–12:01에서 edge drop delta ${result.counterDelta}를 판정했습니다.`,
+          `증거 정렬 통과 — 같은 request-17·12:00–12:01에서 edge drop delta ${result.counterDelta}를 확인했습니다.`,
           `Evidence alignment passed — the edge drop delta is ${result.counterDelta} within request-17 and 12:00–12:01.`,
           "success",
         ));
       } else {
         const reason = evidenceReason(result.reason);
         setFeedback(message(
-          `증거 판정 실패: ${reason.ko}. 최초 불일치부터 수리하세요.`,
+          `증거 결과 실패: ${reason.ko}. 최초 불일치부터 수리하세요.`,
           `Evidence grade failed: ${reason.en}. Repair the first mismatch.`,
           "error",
         ));
@@ -174,7 +174,7 @@ export function NetworkObservabilityCapacityLab({
     setPlans((current) => ({ ...current, [activeScenario]: value }));
     invalidateScenario(activeScenario);
     setFeedback(message(
-      "capacity plan을 바꿨습니다. baseline 병목 예측과 30% headroom을 다시 판정하세요.",
+      "capacity plan을 바꿨습니다. baseline 병목 예측과 30% headroom을 다시 확인하세요.",
       "The capacity plan changed. Re-grade the baseline bottleneck and 30% headroom.",
     ));
   }
@@ -264,7 +264,7 @@ export function NetworkObservabilityCapacityLab({
       <header className="network-observability-lab-header">
         <div>
           <p className="concept-check-kicker">REQUIRED LAB · ALIGN → CALCULATE → PLAN</p>
-          <h3 id="network-observability-capacity-lab-title">{t("packet path 증거와 세 capacity 한도를 함께 판정", "Judge packet-path evidence and three capacity limits together")}</h3>
+          <h3 id="network-observability-capacity-lab-title">{t("packet path 증거와 세 capacity 한도를 함께 결과", "Judge packet-path evidence and three capacity limits together")}</h3>
           <p>{t("필수 증거 정렬과 bandwidth·queue·connection scenario 세 개를 모두 통과하세요.", "Complete the required evidence alignment and all three bandwidth, queue, and connection scenarios.")}</p>
         </div>
         <strong>{Number(completed.evidence) + Number(completed.bandwidth) + Number(completed.queue) + Number(completed.connections)} / 4</strong>
@@ -342,7 +342,7 @@ export function NetworkObservabilityCapacityLab({
           )}
         />
         <div className="network-observability-action-row">
-          <button type="button" className="button button-primary" onClick={runEvidence}>{t("네 evidence 기록 판정", "Grade four evidence records")}</button>
+          <button type="button" className="button button-primary" onClick={runEvidence}>{t("네 증거 기록 결과", "Grade four evidence records")}</button>
           <button type="button" className="button button-ghost" onClick={resetEvidence}>{t("증거 scaffold 초기화", "Reset evidence scaffold")}</button>
         </div>
       </section>
@@ -399,7 +399,7 @@ export function NetworkObservabilityCapacityLab({
             }))}
             onChange={choosePlan}
           />
-          <button type="button" className="button button-primary" onClick={runCapacityScenario}>{t("baseline 계산·plan 판정", "Calculate baseline and grade plan")}</button>
+          <button type="button" className="button button-primary" onClick={runCapacityScenario}>{t("baseline 계산·plan 결과", "Calculate baseline and grade plan")}</button>
         </div>
       </section>
 
@@ -437,7 +437,7 @@ function claimLabel(claim: ObservationClaim, isKo: boolean): string {
     "route-identifies-egress-only": { ko: "선택 route·egress·next hop만 입증", en: "establishes only the selected route, egress, and next hop" },
     "route-proves-listener": { ko: "destination listener 존재까지 입증", en: "also establishes that the destination listener exists" },
     "counter-delta-localizes-drops": { ko: "같은 window delta가 이 interface의 drop을 입증", en: "the same-window delta establishes drops on this interface" },
-    "absolute-counter-proves-current-incident": { ko: "누적 절대값이 현재 사건의 drop을 입증", en: "the accumulated absolute value proves drops in this incident" },
+    "absolute-counter-proves-current-incident": { ko: "누적 절대값이 현재 문제의 drop을 입증", en: "the accumulated absolute value proves drops in this incident" },
     "capture-absence-is-local": { ko: "이 point·flow·window에서 packet을 관측하지 못함", en: "no packet was observed at this point for this flow and window" },
     "capture-absence-proves-global-silence": { ko: "전체 topology에 packet이 없음을 입증", en: "establishes that no packet exists anywhere in the topology" },
     "socket-table-is-namespace-local": { ko: "이 namespace의 listener·queue만 입증", en: "establishes only this namespace's listeners and queues" },
@@ -454,8 +454,8 @@ function evidenceReason(reason: ObservationFailureReason): Feedback {
     "wrong-observation-point": message("probe의 path stage 또는 interface가 예상 지점과 다름", "a probe's path stage or interface differs from the expected observation point"),
     "flow-window-mismatch": message("flow 또는 window가 서로 다름", "the flow or window differs"),
     "absolute-counter-only": message("동일 window의 counter delta가 없음", "there is no same-window counter delta"),
-    "measurement-claim-mismatch": message("실측값이 선택한 evidence claim과 모순됨", "a measured value contradicts the selected evidence claim"),
-    "capture-claim-too-broad": message("evidence claim이 관측 범위를 넘어감", "an evidence claim exceeds its observation scope"),
+    "measurement-claim-mismatch": message("실측값이 선택한 증거 claim과 모순됨", "a measured value contradicts the selected evidence claim"),
+    "capture-claim-too-broad": message("증거 claim이 관측 범위를 넘어감", "an evidence claim exceeds its observation scope"),
   } as const)[reason];
 }
 

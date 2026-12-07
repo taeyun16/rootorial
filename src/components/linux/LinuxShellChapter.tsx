@@ -181,7 +181,7 @@ export function LinuxShellChapter({ learnerCount = 0 }: { learnerCount?: number 
               )}
             </p>
             <div className="linux-runtime-compare">
-              <article><span>{t("필수", "REQUIRED")}</span><strong>{t("교육용 셸", "Teaching shell")}</strong><p>{t("경로와 파일 상태를 즉시 초기화하고 정확하게 판정합니다.", "Resets path and file state instantly for deterministic assessment.")}</p></article>
+              <article><span>{t("필수", "REQUIRED")}</span><strong>{t("교육용 셸", "Teaching shell")}</strong><p>{t("경로와 파일 상태를 즉시 초기화하고 정확하게 확인합니다.", "Resets path and file state instantly for deterministic assessment.")}</p></article>
               <article><span>{t("선택", "OPTIONAL")}</span><strong>{t("실제 Linux VM", "Real Linux VM")}</strong><p>{t("BIOS, 커널, init과 프로세스가 실제로 동작하는 전체 시스템입니다.", "A complete system where BIOS, the kernel, init, and processes actually run.")}</p></article>
             </div>
             <a className="button button-secondary" href={experimentHref}>

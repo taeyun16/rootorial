@@ -189,10 +189,10 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
           <section className="article-section" id="signals">
             <div className="margin-label">06 — STATES · SIGNALS</div>
             <h2>{t("kill은 ‘죽이기’보다 signal을 보내는 인터페이스입니다", "kill is an interface for sending signals, not a guarantee of death")}</h2>
-            <p>{t("R·S·T·Z는 서로 다른 상태입니다. R은 실행 가능, S는 입력이나 사건 대기, T는 signal로 정지, Z는 이미 종료했지만 부모의 wait를 기다리는 상태입니다. sleeping·stopped·zombie를 모두 ‘죽었다’고 읽으면 복구 동작을 고를 수 없습니다.", "R, S, T, and Z are distinct. R is runnable, S waits for input or an event, T is signal-stopped, and Z has exited but awaits the parent's wait. Calling sleeping, stopped, and zombie all ‘dead’ makes the correct recovery action impossible to choose.")}</p>
+            <p>{t("R·S·T·Z는 서로 다른 상태입니다. R은 실행 가능, S는 입력이나 이벤트 대기, T는 signal로 정지, Z는 이미 종료했지만 부모의 wait를 기다리는 상태입니다. sleeping·stopped·zombie를 모두 ‘죽었다’고 읽으면 복구 동작을 고를 수 없습니다.", "R, S, T, and Z are distinct. R is runnable, S waits for input or an event, T is signal-stopped, and Z has exited but awaits the parent's wait. Calling sleeping, stopped, and zombie all ‘dead’ makes the correct recovery action impossible to choose.")}</p>
             <div className="process-state-legend">
               <article><strong>R</strong><span>{t("실행 가능", "runnable")}</span><p>{t("교육용 queue의 tick 후보", "Eligible for a teaching-queue tick")}</p></article>
-              <article><strong>S</strong><span>{t("대기", "sleeping")}</span><p>{t("입력·사건이 오면 R로", "Returns to R when input or an event arrives")}</p></article>
+              <article><strong>S</strong><span>{t("대기", "sleeping")}</span><p>{t("입력·문제가 오면 R로", "Returns to R when input or an event arrives")}</p></article>
               <article><strong>T</strong><span>{t("정지", "stopped")}</span><p>{t("SIGCONT로 이전 조건 복원", "SIGCONT restores the prior condition")}</p></article>
               <article><strong>Z</strong><span>{t("종료 정보 보존", "termination status retained")}</span><p>{t("signal이 아니라 부모 wait 필요", "Needs parent wait, not another signal")}</p></article>
             </div>
@@ -214,7 +214,7 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
           <section className="article-section" id="transfer">
             <div className="margin-label">08 — TRANSFER</div>
             <h2>{t("다음에는 ‘누가 실행 중인가’를 프로세스에 붙입니다", "Next, attach ‘who is running’ to each process")}</h2>
-            <p>{t("프로세스는 PID와 fd만 갖지 않습니다. 실행 주체의 UID·GID 같은 자격 증명도 가지며, 커널은 다음 장에서 그 값과 파일의 소유자·group·rwx를 비교해 접근을 허용하거나 거부합니다. 이 장에서는 권한을 판정하지 않고, 같은 명령도 실행 주체에 따라 다른 결과를 낼 수 있다는 질문만 넘깁니다.", "A process has more than a PID and file descriptors. It also carries credentials such as the executing UID and GID. In the next chapter, the kernel compares those values with file ownership, group, and rwx bits to allow or deny access. This chapter leaves that decision open and transfers only the question of why the same command can behave differently for different actors.")}</p>
+            <p>{t("프로세스는 PID와 fd만 갖지 않습니다. 실행 주체의 UID·GID 같은 자격 증명도 가지며, 커널은 다음 장에서 그 값과 파일의 소유자·group·rwx를 비교해 접근을 허용하거나 거부합니다. 이 장에서는 권한을 확인하지 않고, 같은 명령도 실행 주체에 따라 다른 결과를 낼 수 있다는 질문만 넘깁니다.", "A process has more than a PID and file descriptors. It also carries credentials such as the executing UID and GID. In the next chapter, the kernel compares those values with file ownership, group, and rwx bits to allow or deny access. This chapter leaves that decision open and transfers only the question of why the same command can behave differently for different actors.")}</p>
             <div className="process-transfer-map">
               <article><span>{t("이번 장", "THIS CHAPTER")}</span><strong>PID · PPID · fd · state</strong><p>{t("무엇이 실행되고 어디에 연결됐는가", "What is running and where it is connected")}</p></article>
               <span aria-hidden="true">→</span>
@@ -230,10 +230,10 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
           <section className="chapter-finish">
             <p className="eyebrow">CHECKPOINT</p>
             <h2>{t("이제 프로세스 행을 다음 상태로 바꾸는 원인을 설명할 수 있습니다", "You can now explain what moves a process row into its next state")}</h2>
-            <p>{t("두 자식의 PID·stdout·정지·재개·종료·wait를 직접 관찰하고 네 사건을 실제 상태 결과로 해결하며 다섯 개념을 연결하면 이 챕터의 목표에 도달했습니다.", "You have reached the goal after observing two children's PID, stdout, stop, resume, exit, and wait transitions; solving four incidents by actual state results; and connecting all five concepts.")}</p>
+            <p>{t("두 자식의 PID·stdout·정지·재개·종료·wait를 직접 관찰하고 네 문제를 실제 상태 결과로 해결하며 다섯 개념을 연결하면 이 챕터의 목표에 도달했습니다.", "You have reached the goal after observing two children's PID, stdout, stop, resume, exit, and wait transitions; solving four incidents by actual state results; and connecting all five concepts.")}</p>
             <div className="process-completion-checklist" role="status" aria-live="polite">
               <span className={lifecycleLabComplete ? "is-complete" : undefined}>{lifecycleLabComplete ? "✓" : "○"} {t("프로세스 수명주기 실습", "Process lifecycle lab")}</span>
-              <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("상태 사건 4개", "Four state incidents")}</span>
+              <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("상태 4문제", "Four state incidents")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
             <CompleteChapter
@@ -241,7 +241,7 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
               slug="processes-and-signals"
               canComplete={canComplete}
               lockedMessage={t(
-                "프로세스 수명주기 실습, 상태 사건 네 개와 이해 확인 다섯 문제를 모두 마치면 완료할 수 있습니다.",
+                "프로세스 수명주기 실습, 상태 문제 네 개와 이해 확인 다섯 문제를 모두 마치면 완료할 수 있습니다.",
                 "Finish the process lifecycle lab, all four state incidents, and all five concept questions to complete the chapter.",
               )}
             />

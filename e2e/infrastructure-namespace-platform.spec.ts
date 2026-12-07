@@ -145,11 +145,11 @@ async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = 
     await questions.nth(index).getByRole("button", { name: answers[index] }).click();
   }
   const submit = page.getByRole("button", {
-    name: locale === "ko" ? "platform 설계 판정 확인" : "Check platform design decisions",
+    name: locale === "ko" ? "platform 설계 결과 확인" : "Check platform design decisions",
   });
   if (retryFirst) {
     await questions.nth(0).getByRole("button", {
-      name: locale === "ko" ? "저장된 verdict를 그대로 신뢰" : "Trust the stored verdict",
+      name: locale === "ko" ? "저장된 결과를 그대로 신뢰" : "Trust the stored result",
     }).click();
     await submit.click();
     await expect(questions.nth(0)).toContainText(
@@ -182,7 +182,7 @@ test("completes the Korean namespace-platform capstone while the public chapter 
   await expect(page).toHaveTitle("[미리보기] 08. namespace 플랫폼 조립하기 · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    "client·edge·app·data namespace를 요구사항에서 조립하고 route, NAT, policy, discovery와 failure evidence로 설계 결정을 검증합니다.",
+    "client·edge·app·data namespace를 요구사항에서 조립하고 route, NAT, policy, discovery와 failure 증거로 설계 결정을 검증합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);

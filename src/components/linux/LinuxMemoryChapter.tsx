@@ -28,7 +28,7 @@ const tocItems = {
     { id: "translation", label: "VPN·offset·PTE" },
     { id: "tlb-fault", label: "TLB와 page fault" },
     { id: "memory-lab", label: "필수 주소 변환 실습" },
-    { id: "incidents", label: "메모리 사건 디버깅" },
+    { id: "incidents", label: "메모리 문제 디버깅" },
     { id: "real-linux", label: "실제 Linux 관찰 경계" },
     { id: "transfer", label: "저장장치로 전이" },
     { id: "check", label: "이해 확인" },
@@ -196,7 +196,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
           <section className="article-section" id="incidents">
             <div className="margin-label">06 — DEBUG MEMORY INCIDENTS</div>
             <h2>{t("주소 숫자보다 translation의 인과 증거를 수리합니다", "Repair causal translation evidence, not just address numbers")}</h2>
-            <p>{t("다음 활동은 VPN·offset 계산, TLB miss trace, COW 이후 PTE·값, maps와 residency 수치를 각각 입력받습니다. 일부 값만 맞거나 ‘더 넓게 허용’한 상태는 통과하지 않습니다. 모든 판정은 외부 VM 없이 같은 입력에 같은 결과를 내므로 필수 완료 경로에서 네트워크·WASM 실패를 만들지 않습니다.", "The next activity collects VPN and offset calculations, a TLB-miss trace, post-COW PTEs and values, and maps-versus-residency counts. Partial answers or broadly permissive states do not pass. Every decision is deterministic without an external VM, keeping network and WASM failure out of the required completion path.")}</p>
+            <p>{t("다음 활동은 VPN·offset 계산, TLB miss trace, COW 이후 PTE·값, maps와 residency 수치를 각각 입력받습니다. 일부 값만 맞거나 ‘더 넓게 허용’한 상태는 통과하지 않습니다. 모든 결과는 외부 VM 없이 같은 입력에 같은 결과를 내므로 필수 완료 경로에서 네트워크·WASM 실패를 만들지 않습니다.", "The next activity collects VPN and offset calculations, a TLB-miss trace, post-COW PTEs and values, and maps-versus-residency counts. Partial answers or broadly permissive states do not pass. Every decision is deterministic without an external VM, keeping network and WASM failure out of the required completion path.")}</p>
             <LinuxMemoryDebuggerLab onCompletionChange={setIncidentsComplete} />
           </section>
 
@@ -231,14 +231,14 @@ $ getconf PAGESIZE`}</pre>
             <p>{t("주소 번역과 COW·demand fault를 직접 실행하고, 네 오진을 수치와 상태로 수리하며 다섯 개념을 연결했다면 목표를 달성했습니다.", "Run translation, COW, and demand faults. Repair four misdiagnoses with numeric and state evidence. Connect all five concepts.")}</p>
             <div className="memory-completion-checklist" role="status" aria-live="polite">
               <span className={memoryLabComplete ? "is-complete" : undefined}>{memoryLabComplete ? "✓" : "○"} {t("주소 변환·COW 실습", "Translation and COW lab")}</span>
-              <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("메모리 사건 4개", "Four memory incidents")}</span>
+              <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("메모리 4문제", "Four memory incidents")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
             <CompleteChapter
               curriculumSlug={LINUX_CURRICULUM_SLUG}
               slug="memory-and-virtual-addresses"
               canComplete={canComplete}
-              lockedMessage={t("주소 변환 실습, 메모리 사건 네 개와 이해 확인 다섯 문제를 모두 마치면 완료할 수 있습니다.", "Finish the translation lab, all four memory incidents, and all five concept questions to complete the chapter.")}
+              lockedMessage={t("주소 변환 실습, 메모리 문제 네 개와 이해 확인 다섯 문제를 모두 마치면 완료할 수 있습니다.", "Finish the translation lab, all four memory incidents, and all five concept questions to complete the chapter.")}
             />
           </section>
 

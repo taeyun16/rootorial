@@ -303,7 +303,7 @@ export function VethTopologyLab({
       />
 
       <div className="veth-command-evidence">
-        <span>{t("현재 namespace-scoped command evidence", "Current namespace-scoped command evidence")}</span>
+        <span>{t("현재 namespace-scoped command 증거", "Current namespace-scoped command evidence")}</span>
         <pre>{commandEvidence}</pre>
       </div>
 

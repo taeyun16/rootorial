@@ -141,7 +141,7 @@ test("completes both optimization activities in the admin draft preview", async 
   const firstIncident = incidents.nth(0);
   await choose(firstIncident, "optimizer 동작", "add-gradient");
   await choose(firstIncident, "학습률 η", "0.25");
-  await firstIncident.getByRole("button", { name: "업데이트 실행·판정" }).click();
+  await firstIncident.getByRole("button", { name: "업데이트 실행·확인" }).click();
   await expect(firstIncident.getByText("업데이트를 다시 설계하세요", { exact: true })).toBeVisible();
   await expect(firstIncident).toHaveClass(/is-incorrect/);
 
@@ -157,7 +157,7 @@ test("completes both optimization activities in the admin draft preview", async 
     if (answers[index][1]) {
       await choose(incident, "학습률 η", answers[index][1]);
     }
-    await incident.getByRole("button", { name: "업데이트 실행·판정" }).click();
+    await incident.getByRole("button", { name: "업데이트 실행·확인" }).click();
     await expect(incident).toHaveClass(/is-correct/);
   }
   await expect(page.locator(".optimization-debug-progress strong")).toHaveText("4 / 4");

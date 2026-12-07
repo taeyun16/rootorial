@@ -100,12 +100,12 @@ export function NatConntrackIncidentLab({
       <div className="nat-lab-header">
         <div>
           <p className="concept-check-kicker">REQUIRED ACTIVITY · NAT / CONNTRACK INCIDENTS</p>
-          <h3 id="nat-incidents-title">{t("네 개의 egress 사건을 최초 실패 경계에서 수리", "Repair four egress incidents at the first failed boundary")}</h3>
+          <h3 id="nat-incidents-title">{t("네 개의 egress 문제를 최초 실패 경계에서 수리", "Repair four egress incidents at the first failed boundary")}</h3>
           <p>{t("각 repair는 같은 packet-state 검사기로 다시 실행됩니다.", "Every repair is re-executed through the same packet-state checker.")}</p>
         </div>
         <strong>{completed.length} / {incidentIds.length}</strong>
       </div>
-      <div className="nat-lab-toolbar"><button type="button" className="button button-ghost" onClick={reset}>{t("모든 사건 초기화", "Reset all incidents")}</button></div>
+      <div className="nat-lab-toolbar"><button type="button" className="button button-ghost" onClick={reset}>{t("모든 문제 초기화", "Reset all incidents")}</button></div>
       <div className="nat-incident-grid">
         {incidentIds.map((incidentId, index) => {
           const item = copy[incidentId];

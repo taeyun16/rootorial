@@ -253,7 +253,7 @@ export function LinuxStorageConceptCheck({
         ),
         correct: t("저장 경계를 정확히 읽었습니다", "Storage boundary read correctly"),
         incorrect: t("경로와 지속성 경계를 다시 확인하세요", "Recheck the path and durability boundaries"),
-        checkAnswers: t("파일시스템 판정 확인하기", "Check the filesystem decisions"),
+        checkAnswers: t("파일시스템 결과 확인하기", "Check the filesystem decisions"),
         completed: t(
           "이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.",
           "Concept check complete — now confirm both activity states.",

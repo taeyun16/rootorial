@@ -186,7 +186,7 @@ export function LinuxTinySystemAssemblyLab({
     try {
       const transition = runTinyLinux(machine, prediction);
       if (!transition.ok) {
-        setFeedback({ correct: false, text: t("예측 값을 판정하지 못했습니다. preset을 다시 시작하세요.", "The prediction could not be graded. Restart the preset.") });
+        setFeedback({ correct: false, text: t("예측 값을 확인하지 못했습니다. preset을 다시 시작하세요.", "The prediction could not be graded. Restart the preset.") });
         return;
       }
       const attempt = transition.machine.attempts.at(-1);
@@ -223,7 +223,7 @@ export function LinuxTinySystemAssemblyLab({
       setEngineError("");
       setFeedback({
         correct: true,
-        text: t("이 probe가 증명하는 경계만 evidence journal에 기록했습니다.", "Recorded only the boundary established by this probe in the evidence journal."),
+        text: t("이 probe가 증명하는 경계만 증거 journal에 기록했습니다.", "Recorded only the boundary established by this probe in the evidence journal."),
       });
     } catch {
       failEngine();
@@ -343,7 +343,7 @@ export function LinuxTinySystemAssemblyLab({
             ...predictionOptions.map((option) => ({ value: option.id, label: isKo ? option.ko : option.en })),
           ]}
         />
-        <button type="button" className="button button-primary" onClick={runAssembly}>{t("부팅·요청 실행하고 판정", "Run boot and request, then grade")}</button>
+        <button type="button" className="button button-primary" onClick={runAssembly}>{t("부팅·요청 실행하고 결과", "Run boot and request, then grade")}</button>
       </fieldset>
 
       <div className={`tiny-system-live-feedback${feedback ? feedback.correct ? " is-correct" : " is-incorrect" : ""}`} role="status" aria-live="polite">
@@ -365,8 +365,8 @@ export function LinuxTinySystemAssemblyLab({
 
       <div className="tiny-system-inspection-workspace">
         <header>
-          <span>{t("최종 실행 evidence", "Final-run evidence")}</span>
-          <p>{t("tab을 여는 것과 probe 증거를 기록하는 것은 별도 동작입니다. 도달하지 못한 stage는 판정되지 않습니다.", "Opening a tab and recording probe evidence are separate actions. An unreached stage cannot be credited.")}</p>
+          <span>{t("최종 실행 증거", "Final-run evidence")}</span>
+          <p>{t("tab을 여는 것과 probe 증거를 기록하는 것은 별도 동작입니다. 도달하지 못한 stage는 확인되지 않습니다.", "Opening a tab and recording probe evidence are separate actions. An unreached stage cannot be credited.")}</p>
         </header>
         <StepExplorer
           stages={stages}

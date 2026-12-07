@@ -163,8 +163,8 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
   const incidents = page.locator(".attention-debug-card");
   await expect(incidents).toHaveCount(4);
   const softmaxIncident = incidents.nth(0);
-  await choose(softmaxIncident, "1번 Attention 사건 repair", "normalize-values-by-feature");
-  await softmaxIncident.getByRole("button", { name: "1번 Attention 사건 repair 적용 및 규칙 확인" }).click();
+  await choose(softmaxIncident, "1번 Attention 문제 repair", "normalize-values-by-feature");
+  await softmaxIncident.getByRole("button", { name: "1번 Attention 문제 repair 적용 및 규칙 실행" }).click();
   await expect(softmaxIncident).toHaveClass(/is-incorrect/);
   await expect(softmaxIncident.locator(".attention-debug-feedback")).toContainText("value feature를 정규화");
 
@@ -176,8 +176,8 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
   ] as const;
   for (let index = 0; index < repairs.length; index += 1) {
     const incident = incidents.nth(index);
-    await choose(incident, `${index + 1}번 Attention 사건 repair`, repairs[index]);
-    const applyRepair = incident.getByRole("button", { name: `${index + 1}번 Attention 사건 repair 적용 및 규칙 실행` });
+    await choose(incident, `${index + 1}번 Attention 문제 repair`, repairs[index]);
+    const applyRepair = incident.getByRole("button", { name: `${index + 1}번 Attention 문제 repair 적용 및 규칙 실행` });
     await applyRepair.click();
     await expect(applyRepair).toBeFocused();
     await expect(incident).toHaveClass(/is-correct/);

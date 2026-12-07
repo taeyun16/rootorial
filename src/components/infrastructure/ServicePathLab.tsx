@@ -173,7 +173,7 @@ export function ServicePathLab({
         )}
         inspector={(
           <div className="service-command-evidence">
-            <span>{t("현재 control-plane evidence", "Current control-plane evidence")}</span>
+            <span>{t("현재 control-plane 증거", "Current control-plane evidence")}</span>
             <p>{draft.mode === "dns-lifecycle"
               ? t("timeline과 VIP 상태를 직접 바꾸면 이 증거가 즉시 갱신됩니다.", "The evidence updates as you directly change the timeline and VIP state.")
               : t("backend pool과 affinity 동작을 직접 바꾸면 이 증거가 즉시 갱신됩니다.", "The evidence updates as you directly change the backend pool and affinity behavior.")}</p>

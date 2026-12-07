@@ -319,7 +319,7 @@ export function NetworkNamespaceTopologyLab({
       </div>
 
       <div className="namespace-lab-actions">
-        <button type="button" className="button button-primary" onClick={runDesign}>{t("reachability 실행·설계 판정", "Run reachability and grade design")}</button>
+        <button type="button" className="button button-primary" onClick={runDesign}>{t("reachability 실행·설계 결과", "Run reachability and grade design")}</button>
       </div>
 
       <div className={`namespace-feedback${complete ? " is-success" : evaluation ? " is-error" : ""}`} role="status" aria-live="polite">
