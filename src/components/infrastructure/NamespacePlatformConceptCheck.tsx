@@ -41,7 +41,7 @@ export function NamespacePlatformConceptCheck({
       correctAnswer: infrastructureNamespacePlatformQuestions["public-ingress-boundary"].correctAnswer,
       answerLabel: t("정답: edge tcp/443 하나", "Answer: edge TCP 443 only"),
       correctFeedback: t("맞았습니다. app:8080과 data:5432는 private service path에 남습니다.", "Correct. App 8080 and data 5432 remain on private service paths."),
-      incorrectFeedback: t("route 가능성과 public exposure를 분리하세요. 내부에서 reachable해도 public listener일 필요는 없습니다.", "Separate reachability from public exposure. Internal reachability does not require a public listener."),
+      incorrectFeedback: t("route가 있다는 것과 public으로 드러난다는 것은 다릅니다. 내부에서 닿을 수 있다고 해서 public listener여야 하는 것은 아닙니다.", "Separate reachability from public exposure. Internal reachability does not require a public listener."),
     },
     {
       id: "private-egress-state",
@@ -55,7 +55,7 @@ export function NamespacePlatformConceptCheck({
       correctAnswer: infrastructureNamespacePlatformQuestions["private-egress-state"].correctAnswer,
       answerLabel: t("정답: edge NAT + conntrack", "Answer: edge NAT plus conntrack"),
       correctFeedback: t("맞았습니다. app private 경계와 stateful reply path를 동시에 보존합니다.", "Correct. This preserves both the private app boundary and the stateful reply path."),
-      incorrectFeedback: t("forward translation만으로 reply tuple이 private app으로 돌아오지 않습니다.", "Forward translation alone does not restore the reply tuple to the private app."),
+      incorrectFeedback: t("나갈 때 주소를 바꾸는 것만으로는 reply가 private app으로 돌아오지 않습니다.", "Forward translation alone does not restore the reply tuple to the private app."),
     },
     {
       id: "zone-failure-survival",
@@ -68,13 +68,13 @@ export function NamespacePlatformConceptCheck({
       ],
       correctAnswer: infrastructureNamespacePlatformQuestions["zone-failure-survival"].correctAnswer,
       answerLabel: t("정답: zone B의 완전한 독립 path", "Answer: a complete independent path in Zone B"),
-      correctFeedback: t("맞았습니다. replica count가 아니라 request path 전체의 failure-domain 독립성이 중요합니다.", "Correct. Failure-domain independence across the whole request path matters more than replica count."),
+      correctFeedback: t("맞았습니다. 중요한 것은 replica 수가 아니라, 요청이 지나는 path 전체가 서로 독립인 failure domain에 걸쳐 있는지입니다.", "Correct. Failure-domain independence across the whole request path matters more than replica count."),
       incorrectFeedback: t("같은 zone의 replica는 zone 장애와 상관됩니다.", "Replicas in the same zone remain correlated with a zone failure."),
     },
     {
       id: "capacity-headroom-contract",
       index: "05",
-      prompt: t("900 rps에서 bandwidth 54%, queue 62.5%, connections 60%입니다. 30% headroom 규칙의 결과는?", "At 900 rps, bandwidth is 54%, queue 62.5%, and connections 60%. What is the 30% headroom result?"),
+      prompt: t("900 rps에서 bandwidth 54%, queue 62.5%, connections 60%입니다. 30% headroom 규칙에 비추어 본 결과는?", "At 900 rps, bandwidth is 54%, queue 62.5%, and connections 60%. What is the 30% headroom result?"),
       options: [
         { value: "all-resource-ratios-at-most-0-7", label: t("모든 resource가 70% 이하이므로 통과", "Pass because every resource is at or below 70%") },
         { value: "average-ratio-only", label: t("세 비율 평균만 70% 이하면 통과", "Pass if only the average of the three ratios is below 70%") },
@@ -98,8 +98,8 @@ export function NamespacePlatformConceptCheck({
         description: t("다섯 문제와 증거, scenario, 문제 활동을 모두 마쳐야 완료할 수 있습니다.", "Complete all five questions plus the evidence, scenario, and incident activities."),
         correct: t("architecture 경계와 proof 규칙을 정확히 연결했습니다", "Architecture boundaries and proof requirements are connected correctly"),
         incorrect: t("최초로 위반된 경계와 그것을 입증하는 증거를 다시 추적하세요", "Retrace the first violated boundary and the evidence that proves it"),
-        checkAnswers: t("platform 설계 결과 확인", "Check platform design decisions"),
-        completed: t("개념 확인 완료 — studio와 문제 완료 상태를 확인하세요.", "Concept check complete — confirm the studio and incident states."),
+        checkAnswers: t("platform 설계 판단 확인", "Check platform design decisions"),
+        completed: t("개념 확인 완료 — studio와 사례 완료 상태를 확인하세요.", "Concept check complete — confirm the studio and incident states."),
         retry: t("한 설계 결정이 요구사항보다 넓거나 증거 범위를 벗어났습니다.", "One design decision is broader than the requirement or exceeds its evidence scope."),
         idle: t("다섯 답을 고른 뒤 platform 규칙을 확인하세요.", "Choose all five answers, then check the platform design."),
       }}

@@ -125,7 +125,7 @@ test("completes mini-batch training, four repairs, and concepts in the Korean ad
   ] as const;
   for (let index = 0; index < repairs.length; index += 1) {
     const incident = incidents.nth(index);
-    await choose(incident, `${index + 1}번 문제 patch`, repairs[index]);
+    await choose(incident, `${index + 1}번 사례 patch`, repairs[index]);
     const run = incident.getByRole("button", { name: "patch 적용·규칙 확인" });
     await run.click();
     await expect(run).toBeFocused();

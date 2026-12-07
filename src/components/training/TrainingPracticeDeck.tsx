@@ -291,7 +291,7 @@ export function TrainingPracticeDeck() {
         actual:
           `${formatNumber(second.baseCell)} → ${formatNumber(second.duplicatedCell)}`,
         explanation: t(
-          "B=3→6에서도 같은 불변식이 유지되어 우연히 B=2에만 맞은 상수를 배제합니다.",
+          "B=3→6에서도 같은 조건이 유지되어 우연히 B=2에만 맞은 상수를 배제합니다.",
           "The same condition holds for B=3→6, ruling out a constant that only works for B=2.",
         ),
       },

@@ -30,7 +30,7 @@ const tocItems = {
     { id: "counter", label: "counter 크기보다 delta" },
     { id: "capacity", label: "bandwidth·queue·connections" },
     { id: "observability-capacity-lab", label: "필수 증거·용량 lab" },
-    { id: "incidents", label: "네 관측·용량 문제" },
+    { id: "incidents", label: "네 관측·용량 사례" },
     { id: "real-linux", label: "선택 Linux 관찰" },
     { id: "transfer", label: "platform capstone으로 전이" },
     { id: "check", label: "이해 확인" },
@@ -103,7 +103,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
             <div className="lesson-number">07</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">{t(
-              "앞의 장들에서 namespace 서비스 경계, 연결, egress, policy, discovery와 failure domain을 설계했습니다. 이제 장애 증상을 한 packet path의 동일한 flow·시간 window에 정렬하고, bandwidth, queue, connection limit 중 어느 resource가 먼저 capacity headroom을 소진하는지 수치로 확인합니다.",
+              "앞의 장들에서 namespace 서비스 경계, 연결, egress, policy, discovery와 failure domain을 설계했습니다. 이제 장애 증상 하나하나를 packet path 하나, flow 하나, 시간 구간 하나에 맞춰 봅니다. 그리고 bandwidth, queue, connection 한도 가운데 무엇이 가장 먼저 여유를 다 쓰는지 숫자로 계산합니다.",
               "The earlier chapters designed namespace service boundaries, connectivity, egress, policy, discovery, and failure domains. Now tie each symptom to one packet path, one flow, and one time window. Then calculate which limit is reached first: bandwidth, queue, or connections.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
@@ -113,7 +113,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
                 <li>{t("ip, ss, tcpdump, counter 증거에 실행 namespace, interface, flow key와 시간 window를 포함할 수 있다.", "Include execution namespace, interface, flow key, and time window in ip, ss, tcpdump, and counter evidence.")}</li>
                 <li>{t("빈 capture와 누적 counter가 직접 증명하는 범위를 넘겨 해석하지 않을 수 있다.", "Avoid interpreting an empty capture or accumulated counter beyond what it directly establishes.")}</li>
                 <li>{t("rps, byte, duration, burst에서 bandwidth, concurrent connections와 queue growth를 계산할 수 있다.", "Calculate bandwidth, concurrent connections, and queue growth from request rate, bytes, duration, and bursts.")}</li>
-                <li>{t("단위가 다른 resource를 demand/capacity ratio로 비교해 병목 resource를 찾을 수 있다.", "Compare resources with different units through demand-to-capacity ratios to find the limiting resource.")}</li>
+                <li>{t("단위가 다른 resource를 demand/capacity ratio로 비교해 병목이 되는 resource를 찾을 수 있다.", "Compare resources with different units through demand-to-capacity ratios to find the limiting resource.")}</li>
                 <li>{t("모든 resource에 30% headroom을 남기는 최소 capacity plan을 선택할 수 있다.", "Choose the smallest capacity plan that leaves 30% headroom on every resource.")}</li>
               </ul>
             </div>
@@ -124,7 +124,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
             <div className="margin-label">01 — PACKET PATH AS COORDINATES</div>
             <h2>{t("증거는 명령 이름이 아니라 packet이 지나간 경계에 놓습니다", "Place evidence at packet boundaries, not under tool names")}</h2>
             <p>{withInlineCode(t(
-              "client의 route lookup, edge egress의 queue와 capture, app의 socket table은 서로 다른 질문에 답합니다. 네 출력이 같은 request를 말하려면 flow key, observation window와 실행 network view가 함께 기록돼야 합니다. `curl failed` 같은 증상 하나를 곧바로 app failure로 바꾸지 않습니다.",
+              "client의 route lookup, edge egress의 queue와 capture, app의 socket table은 서로 다른 질문에 답합니다. 네 출력이 같은 요청에 대한 것이라고 말하려면, 출력마다 어느 flow인지, 어느 시간 구간인지, 어느 namespace에서 실행했는지가 적혀 있어야 합니다. `curl failed`라는 증상 하나만 보고 app이 실패했다고 단정하지 않습니다.",
               "A client route lookup, an edge-egress queue and capture, and an app socket table answer different questions. For several outputs to describe the same request, each must state the flow, the time window, and the namespace it was taken in. A symptom such as `curl failed` is not automatically an application failure.",
             ))}</p>
             <div className="network-observability-coordinate-strip"><span>client · route</span><span>edge · counter / capture</span><span>app · sockets</span><span>data · dependency</span></div>
@@ -134,7 +134,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
             <div className="margin-label">02 — NAMESPACE-SCOPED IP · SS</div>
             <h2>{t("host output은 다른 namespace의 object 부재를 증명하지 않습니다", "Host output does not establish absence of objects in another namespace")}</h2>
             <p>{withInlineCode(t(
-              "`ip route`, `ip -s link`와 `ss`는 실행한 process의 현재 network namespace view를 읽습니다. host의 `ss -lnt`가 비어 있어도 app namespace의 listener는 정상일 수 있습니다. 모든 기록에 `observer=app`처럼 observation scope를 명시해야 재현 가능한 증거가 됩니다.",
+              "`ip route`, `ip -s link`와 `ss`는 실행한 process의 현재 network namespace view를 읽습니다. host의 `ss -lnt`가 비어 있어도 app namespace의 listener는 정상일 수 있습니다. 기록마다 `observer=app`처럼 어디에서 관찰했는지를 적어야 다른 사람이 같은 관찰을 다시 할 수 있습니다.",
               "`ip route`, `ip -s link`, and `ss` read the current network-namespace view of the executing process. An empty host `ss -lnt` can coexist with a healthy app listener. A record can be reproduced only if it says where it was observed, for example `observer=app`.",
             ))}</p>
             <div className="network-invariant-table" role="table" aria-label={t("관측 명령과 직접 주장", "Observation commands and direct claims")}>
@@ -148,16 +148,16 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
             <div className="margin-label">03 — CAPTURE POINT · FLOW · WINDOW</div>
             <h2>{t("빈 tcpdump도 capture point보다 넓은 부재를 증명하지 않습니다", "An empty tcpdump does not establish absence beyond its capture point")}</h2>
             <p>{t(
-              "edge egress에서 request-17 packet이 보이지 않았다는 사실은 그 interface와 filter, 12:00–12:01 window에서 관측되지 않았다는 뜻입니다. client·edge ingress·edge egress·app ingress처럼 인접 capture를 같은 flow key로 비교할 때만 최초로 사라지는 경계를 좁힐 수 있습니다.",
+              "edge egress에서 request-17 packet이 보이지 않았다면, 그 interface에서, 그 filter로, 12:00–12:01 사이에 보이지 않았다는 뜻일 뿐입니다. packet이 처음 사라진 곳을 찾으려면 client, edge ingress, edge egress, app ingress처럼 이웃한 지점에서 같은 flow를 capture해 비교해야 합니다.",
               "Not seeing request-17 at edge egress means it was not observed on that interface, under that filter, during 12:00–12:01. To find where the packet first disappears, capture the same flow at neighbouring points: client, edge ingress, edge egress, and app ingress.",
             )}</p>
           </section>
 
           <section className="article-section" id="counter">
             <div className="margin-label">04 — DELTA, NOT MAGNITUDE</div>
-            <h2>{t("누적 counter 20,000보다 문제 window의 100→132가 더 강한 증거입니다", "A 100-to-132 incident-window delta is stronger evidence than an accumulated counter of 20,000")}</h2>
+            <h2>{t("누적 counter 20,000보다 장애 구간의 100→132가 더 강한 증거입니다", "A 100-to-132 incident-window delta is stronger evidence than an accumulated counter of 20,000")}</h2>
             <p>{t(
-              "counter는 boot 이후 또는 reset 이후의 과거를 합칩니다. 시작과 끝 값을 같은 namespace·interface에서 읽고 delta 32를 계산해야 현재 문제와 연결할 수 있습니다. reset은 과거 맥락을 지우므로 진단 shortcut이 아니라 별도 운영 결정입니다.",
+              "counter에는 boot하거나 reset한 뒤로 일어난 일이 모두 더해져 있습니다. 같은 namespace, 같은 interface에서 시작 값과 끝 값을 읽고 그 차이 32를 구해야 지금의 장애와 연결할 수 있습니다. reset하면 그동안의 기록이 사라집니다. reset은 진단을 빨리 하려는 요령이 아니라 따로 결정해야 하는 운영 작업입니다.",
               "A counter aggregates history since boot or reset. Read start and end values from the same namespace and interface, then compute the delta of 32 to tie it to the current incident. Resetting a counter throws away its history. It is an operational decision, not a shortcut for diagnosis.",
             )}</p>
           </section>
@@ -171,16 +171,16 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
               <article><span>QUEUE GROWTH</span><code>max(0, burst pps − drain pps) × seconds</code><p>{t("queue packet budget과 비교", "compare with the queue packet budget")}</p></article>
             </div>
             <p>{t(
-              "각 demand/capacity ratio가 1.0이면 이미 포화 경계이며, 이 장의 capacity plan은 정상 상태에서 0.70 이하를 목표로 합니다. queue는 짧은 burst를 흡수하지만 지속 offered load가 drain보다 크면 throughput을 만들지 못하고 latency만 키울 수 있습니다.",
+              "수요를 용량으로 나눈 비율이 1.0이면 이미 포화입니다. 이 장의 capacity plan은 평소에 0.70 이하를 목표로 합니다. queue는 짧은 burst를 받아 낼 수 있습니다. 하지만 들어오는 양이 빠져나가는 양보다 계속 많으면, queue는 처리량을 늘려 주지 못하고 지연만 키웁니다.",
               "A demand-to-capacity ratio of 1.0 already means saturation. The capacity plans in this chapter aim for 0.70 or below in steady state. A queue absorbs a short burst, but when sustained offered load exceeds drain rate it cannot create throughput and may only add latency.",
             )}</p>
           </section>
 
           <section className="article-section" id="observability-capacity-lab">
             <div className="margin-label">06 — REQUIRED EVIDENCE · CAPACITY LAB</div>
-            <h2>{t("네 기록을 정렬하고 세 병목 resource를 직접 계산하세요", "Align four records and calculate three limiting resources")}</h2>
+            <h2>{t("네 기록을 정렬하고 세 병목이 되는 resource를 직접 계산하세요", "Align four records and calculate three limiting resources")}</h2>
             <p>{t(
-              "먼저 각 probe를 올바른 namespace와 한도를 둔 주장에 연결합니다. 그런 다음 bandwidth, burst queue와 connection-limit 예시에서 실행 전 병목을 예측하고, plan 뒤 모든 utilization이 70% 이하인지 확인합니다. 실행 전 시각화는 계산 결과와 병목 resource를 숨깁니다.",
+              "먼저 probe마다 올바른 namespace를 고르고, 그 관찰로 말할 수 있는 만큼만 주장하도록 맞춥니다. 그런 다음 bandwidth, burst queue, connection 한도 예시에서 무엇이 병목이 될지 실행 전에 예측하고, plan을 적용한 뒤 사용률이 모두 70% 이하인지 확인합니다. 계산 결과와 병목이 되는 resource는 실행하기 전에는 보이지 않습니다.",
               "First place each probe in the right namespace and choose the claim it can actually support. Then predict the bottleneck in bandwidth, burst-queue, and connection-limit examples, and judge whether every utilization falls to 70% or below after the plan. Before execution, the visualization hides calculated ratios and the limiting resource.",
             )}</p>
             <NetworkObservabilityCapacityLab onCompletionChange={setLabCompletion} />
@@ -190,7 +190,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
             <div className="margin-label">07 — REPAIR FOUR OBSERVABILITY INCIDENTS</div>
             <h2>{t("더 많은 data가 아니라 더 좁고 같은 범위의 증거를 수집합니다", "Collect narrower evidence from matching scopes, not merely more data")}</h2>
             <p>{t(
-              "wrong-namespace ss, 누적된 counter, single-point capture와 지나치게 큰 queue 문제를 같은 원칙으로 수리합니다. 각 문제는 범위가 넓은 우회책이 아니라 최초로 범위를 벗어난 주장 또는 포화된 resource 하나를 고치도록 확인합니다.",
+              "네 사례를 같은 원칙으로 수리합니다. ss를 다른 namespace에서 실행한 경우, counter의 누적값을 읽은 경우, 한 지점에서만 capture한 경우, queue만 키운 경우입니다. 사례마다 관찰한 범위를 넘어선 주장 하나, 또는 포화된 resource 하나를 고쳐야 합니다. 두루뭉술한 우회책은 통과하지 못합니다.",
               "Repair wrong-namespace ss, an absolute counter, a single-point capture, and an oversized queue through the same principle. Each incident has one claim that goes beyond its observation, or one saturated resource; a broad workaround does not pass.",
             )}</p>
             <NetworkObservabilityCapacityIncidentLab onCompletionChange={setIncidentsComplete} />
@@ -200,7 +200,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
             <div className="margin-label">08 — OPTIONAL REAL LINUX OBSERVATION</div>
             <h2>{t("실제 Linux에서는 timestamp, namespace, interface를 output과 함께 보존합니다", "On real Linux, preserve timestamp, namespace, and interface with every output")}</h2>
             <p>{t(
-              "권한이 있는 disposable Linux 환경에서만 아래 read-only 관찰을 시도하세요. 실제 traffic이나 root shell은 완료 조건이 아니며, 브라우저 예시가 필수 계산의 결정론적 가상 환경입니다.",
+              "아래의 읽기 전용 명령은 마음대로 써도 되는 일회용 Linux 환경에서, 권한이 있을 때만 실행해 보세요. 실제 traffic이나 root shell은 완료 조건이 아닙니다. 필요한 계산은 모두 브라우저의 예시로 할 수 있습니다.",
               "Try the read-only observations below only in a disposable Linux environment with suitable permission. Real traffic and a root shell are not completion requirements; every required calculation can be done with the examples in the browser.",
             )}</p>
             <pre className="network-observation-command" aria-label={t("선택 Linux network observability 명령", "Optional Linux network-observability commands")}>{[
@@ -220,7 +220,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
             <div className="network-transfer-task">
               <strong>{t("전이 과제", "TRANSFER TASK")}</strong>
               <p>{withInlineCode(t(
-                "이번 장의 기록에 `chapter=7`, `flow=request-17`, `window=12:00–12:01`, 세 utilization과 `verdict=passed`를 기록한다고 가정하세요. 이 기록은 capacity와 observation coverage를 입증하지만 namespace isolation, NAT 또는 policy를 대신 입증하지는 않습니다. capstone에서 각 주장이 어느 장의 증거를 필요로 하는지 구분하세요.",
+                "이번 장의 기록에 `chapter=7`, `flow=request-17`, `window=12:00–12:01`, 세 utilization과 `verdict=passed`를 기록한다고 가정하세요. 이 기록은 용량이 충분하다는 것과 관찰을 올바른 곳에서 했다는 것을 보여 줍니다. namespace 격리, NAT, policy까지 보여 주지는 않습니다. capstone에서는 주장마다 어느 장의 관찰이 그것을 증명하는지 가려 두세요.",
                 "Assume this chapter's record stores `chapter=7`, `flow=request-17`, `window=12:00–12:01`, all three utilizations, and `verdict=passed`. That record shows capacity and that the observations were made in the right places. It does not show namespace isolation, NAT, or policy. In the capstone, keep each claim with the observation that proves it.",
               ))}</p>
             </div>
@@ -234,7 +234,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
               <span className={labCompletion.bandwidth ? "is-complete" : undefined}>{labCompletion.bandwidth ? "✓" : "○"} bandwidth</span>
               <span className={labCompletion.queue ? "is-complete" : undefined}>{labCompletion.queue ? "✓" : "○"} burst queue</span>
               <span className={labCompletion.connections ? "is-complete" : undefined}>{labCompletion.connections ? "✓" : "○"} connections</span>
-              <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("네 문제 수리", "Four incidents repaired")}</span>
+              <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("네 사례 수리", "Four incidents repaired")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("개념 확인", "Concept check")}</span>
             </div>
             <CompleteChapter
@@ -242,7 +242,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
               slug="network-observability-and-capacity"
               canComplete={canComplete}
               lockedMessage={t(
-                "증거 정렬, 세 capacity scenario, 네 문제와 다섯 개념 확인을 모두 완료하세요.",
+                "증거 정렬, 세 capacity scenario, 네 사례와 다섯 개념 확인을 모두 완료하세요.",
                 "Complete evidence alignment, all three capacity scenarios, four incidents, and five concept checks.",
               )}
             />

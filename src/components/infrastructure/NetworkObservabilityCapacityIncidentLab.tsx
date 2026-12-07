@@ -44,7 +44,7 @@ export function NetworkObservabilityCapacityIncidentLab({
     },
     "absolute-drop-counter": {
       number: "02",
-      title: t("누적 drop 20,000을 현재 문제의 drop으로 해석", "Treating an accumulated 20,000-drop counter as the current incident"),
+      title: t("누적 drop 20,000을 현재 장애의 drop으로 해석", "Treating an accumulated 20,000-drop counter as the current incident"),
       evidence: "12:00 edge egress drops=20000\nincident window=12:00–12:01",
       prompt: t("누적 크기가 아니라 현재 window의 변화를 입증하세요.", "Establish change during the current window rather than the accumulated magnitude."),
     },
@@ -66,7 +66,7 @@ export function NetworkObservabilityCapacityIncidentLab({
     "inspect-app-sockets": t("app namespace에서 ss -lnt 실행", "run ss -lnt inside the app namespace"),
     "repeat-host-sockets": t("host ss -lnt만 반복", "repeat only host ss -lnt"),
     "compare-window-delta": t("같은 interface의 시작·끝 counter delta 비교", "compare start/end counter deltas on the same interface"),
-    "reset-counter-before-window": t("문제 도중 counter를 reset하고 절대값 사용", "reset the counter during the incident and use the absolute value"),
+    "reset-counter-before-window": t("장애 도중 counter를 reset하고 절대값 사용", "reset the counter during the incident and use the absolute value"),
     "dual-capture-same-window": t("edge egress와 app ingress에서 같은 flow/window capture", "capture the same flow/window at edge egress and app ingress"),
     "extend-client-capture": t("client capture 시간만 무제한 연장", "extend only the client capture indefinitely"),
     "increase-drain-service": t("drain/service capacity를 offered load 이상으로 확장", "increase drain/service capacity to at least the offered load"),
@@ -79,7 +79,7 @@ export function NetworkObservabilityCapacityIncidentLab({
     "capture-boundary-compared": t("인접 capture가 packet의 최초 부재 경계를 좁혔습니다.", "Adjacent captures narrow the first boundary where the packet disappears."),
     "sustained-capacity-repaired": t("지속 drain capacity가 offered load를 처리합니다.", "Sustained drain capacity now handles the offered load."),
     "wrong-observation-scope": t("host socket table은 app listener의 부재를 증명하지 않습니다.", "The host socket table does not prove absence of the app listener."),
-    "absolute-counter-only": t("절대 counter만으로 현재 문제의 증가량을 알 수 없습니다.", "An absolute counter alone cannot establish the increase during this incident."),
+    "absolute-counter-only": t("절대 counter만으로 현재 장애의 증가량을 알 수 없습니다.", "An absolute counter alone cannot establish the increase during this incident."),
     "capture-claim-too-broad": t("한 capture point의 부재를 전체 path의 부재로 확대했습니다.", "Absence at one capture point was expanded to the whole path."),
     "queue-does-not-add-throughput": t("더 큰 queue는 지속 throughput을 늘리지 않고 delay만 키울 수 있습니다.", "A larger queue does not add sustained throughput and may only increase delay."),
   }[result.reason]);
@@ -134,12 +134,12 @@ export function NetworkObservabilityCapacityIncidentLab({
       <header className="network-observability-incident-header">
         <div>
           <p className="concept-check-kicker">REQUIRED ACTIVITY · OBSERVABILITY INCIDENTS</p>
-          <h3 id="network-observability-incidents-title">{t("네 증거·용량 문제를 최초 실패 조건으로 수리", "Repair four evidence and capacity incidents at the first failed condition")}</h3>
+          <h3 id="network-observability-incidents-title">{t("네 증거·용량 사례를 최초 실패 조건으로 수리", "Repair four evidence and capacity incidents at the first failed condition")}</h3>
         </div>
         <strong>{completed.length} / {observabilityIncidentIds.length}</strong>
       </header>
 
-      {runtimeFailed ? <div role="alert" className="network-observability-runtime-alert">{t("결정론적 문제 모델을 실행하지 못했습니다. 활동을 초기화하세요.", "The deterministic incident model could not run. Reset the activity.")}</div> : null}
+      {runtimeFailed ? <div role="alert" className="network-observability-runtime-alert">{t("결정론적 사례 모델을 실행하지 못했습니다. 활동을 초기화하세요.", "The deterministic incident model could not run. Reset the activity.")}</div> : null}
 
       <div className="network-observability-incident-grid">
         {observabilityIncidentIds.map((incidentId) => {
@@ -176,7 +176,7 @@ export function NetworkObservabilityCapacityIncidentLab({
         })}
       </div>
 
-      <button type="button" className="button button-ghost" onClick={resetAll}>{t("네 문제 초기화", "Reset four incidents")}</button>
+      <button type="button" className="button button-ghost" onClick={resetAll}>{t("네 사례 초기화", "Reset four incidents")}</button>
     </section>
   );
 }

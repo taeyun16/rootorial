@@ -17,7 +17,7 @@ const scenarioCopy: Record<NetworkDebuggerScenarioId, {
   options: readonly NetworkDebuggerRepair[];
 }> = {
   "shape-contract": {
-    title: { ko: "문제 1 · 안쪽 shape 불일치", en: "Incident 1 · Inner-shape mismatch" },
+    title: { ko: "사례 1 · 안쪽 shape 불일치", en: "Incident 1 · Inner-shape mismatch" },
     clue: {
       ko: "X[4,2] 뒤의 W¹과 고정된 W²[2,1]이 모두 곱해져 output [4,1]이 되어야 합니다.",
       en: "W¹ after X[4,2] must also connect to the fixed W²[2,1], producing output [4,1].",
@@ -25,7 +25,7 @@ const scenarioCopy: Record<NetworkDebuggerScenarioId, {
     options: ["3x2", "2x3", "2x2"],
   },
   "missing-activation": {
-    title: { ko: "문제 2 · activation 삭제", en: "Incident 2 · Deleted activation" },
+    title: { ko: "사례 2 · activation 삭제", en: "Incident 2 · Deleted activation" },
     clue: {
       ko: "OR·NAND hidden affine와 XOR output은 그대로지만 중간 함수가 사라져 두 affine이 하나의 직선으로 축약됐습니다.",
       en: "The OR/NAND hidden affine maps and XOR output remain, but without a middle function two affine maps collapse into one line.",
@@ -33,7 +33,7 @@ const scenarioCopy: Record<NetworkDebuggerScenarioId, {
     options: ["identity", "relu", "sigmoid"],
   },
   "output-combination": {
-    title: { ko: "문제 3 · 출력 결합 손상", en: "Incident 3 · Corrupted output combination" },
+    title: { ko: "사례 3 · 출력 결합 손상", en: "Incident 3 · Corrupted output combination" },
     clue: {
       ko: "hidden OR와 NAND 값은 올바릅니다. 네 행의 실제 class와 BCE를 회복하는 출력 결합을 고르세요.",
       en: "Hidden OR and NAND values are correct. Choose an output combination that restores actual classes and BCE for all four rows.",
@@ -41,7 +41,7 @@ const scenarioCopy: Record<NetworkDebuggerScenarioId, {
     options: ["or", "same-sign", "inverted", "xor"],
   },
   "probability-head": {
-    title: { ko: "문제 4 · BCE에 logit 전달", en: "Incident 4 · Logits sent into BCE" },
+    title: { ko: "사례 4 · BCE에 logit 전달", en: "Incident 4 · Logits sent into BCE" },
     clue: {
       ko: "마지막 affine의 z²는 -3.86 또는 3.71입니다. BCE가 읽을 수 있는 [0,1] 확률로 바꾸세요.",
       en: "The final affine emits z² around -3.86 or 3.71. Convert it into a [0,1] probability that BCE can read.",
@@ -171,7 +171,7 @@ export function NeuralNetworkDebuggerLab({
       kicker={t("별도 활동 · NETWORK SURGERY", "SEPARATE ACTIVITY · NETWORK SURGERY")}
       title={t("네트워크 이름이 아니라 실제 shape·확률·BCE로 네 결함을 수리하세요", "Repair four failures using actual shapes, probabilities, and BCE")}
       description={t(
-        "각 patch를 적용하면 동일한 deterministic engine이 다시 forward pass를 실행합니다. 네 문제의 결과 규칙을 모두 회복하세요.",
+        "각 patch를 적용하면 동일한 deterministic engine이 다시 forward pass를 실행합니다. 네 사례의 결과 규칙을 모두 회복하세요.",
         "Each patch reruns the same deterministic forward engine. Restore the result rule in all four incidents.",
       )}
       actions={<button type="button" className="button button-secondary" onClick={resetDebugger}>{t("디버거 초기화", "Reset debugger")}</button>}
@@ -183,7 +183,7 @@ export function NeuralNetworkDebuggerLab({
           ? t(`수학 모델 오류: ${runtimeFailure}`, `Math-model error: ${runtimeFailure}`)
           : solvedCount === networkDebuggerScenarioIds.length
             ? t("네 결함이 실제 forward 규칙으로 복구됐습니다.", "All four failures are restored by forward-pass rules.")
-            : t("해결한 network 문제", "Network incidents solved")}</span>
+            : t("해결한 network 사례", "Network incidents solved")}</span>
       </div>
 
       <div className="neural-debug-grid">
@@ -206,7 +206,7 @@ export function NeuralNetworkDebuggerLab({
                   {t("patch 적용·실행", "Apply patch and run")}
                 </button>
                 <button type="button" className="button button-ghost" onClick={() => resetScenario(scenarioId)}>
-                  {t("문제 초기화", "Reset incident")}
+                  {t("사례 초기화", "Reset incident")}
                 </button>
               </div>
               {result ? (

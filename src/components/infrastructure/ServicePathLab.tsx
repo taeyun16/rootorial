@@ -19,7 +19,7 @@ type LocalizedMessage = { ko: string; en: string };
 type Completion = { dns: boolean; affinity: boolean };
 
 const initialMessage: LocalizedMessage = {
-  ko: "resolver scaffold의 TTL policy와 VIP drain window를 수리한 뒤 두 경계의 결과를 예측하세요.",
+  ko: "resolver 설정에서 TTL을 따르는 방식과 기존 VIP를 유지하는 기간을 고친 뒤, t=159와 t=160의 결과를 예측하세요.",
   en: "Repair the resolver scaffold's TTL policy and VIP drain window, then predict both boundary results.",
 };
 
@@ -84,8 +84,8 @@ export function ServicePathLab({
   function applyScaffold(mode: ServicePathMode) {
     setDraft(scaffoldFor(mode));
     invalidate(mode === "dns-lifecycle"
-      ? message("DNS scaffold를 불러왔습니다. TTL cache와 기존 VIP drain window를 수리하세요.", "DNS scaffold loaded. Repair the TTL cache and old-VIP drain window.")
-      : message("health·affinity scaffold를 불러왔습니다. 후보 set과 failure remap을 수리하세요.", "Health and affinity scaffold loaded. Repair the candidate set and failure remap."), mode);
+      ? message("미완성 DNS 설정을 불러왔습니다. TTL에 따른 cache 동작과 기존 VIP를 유지하는 기간을 고치세요.", "DNS scaffold loaded. Repair the TTL cache and old-VIP drain window.")
+      : message("미완성 health·affinity 설정을 불러왔습니다. 후보 집합과, backend가 실패했을 때 다시 연결하는 동작을 고치세요.", "Health and affinity scaffold loaded. Repair the candidate set and failure remap."), mode);
   }
 
   function setField<K extends keyof ServicePathDraft>(field: K, value: ServicePathDraft[K]) {
@@ -120,7 +120,7 @@ export function ServicePathLab({
       if (passed) {
         setFeedback(draft.mode === "dns-lifecycle"
           ? message("DNS 통과 — t=159에는 fresh cache, t=160에는 새 authority answer를 사용하고 기존 VIP는 TTL 동안 유지됩니다.", "DNS passed — t=159 uses fresh cache, t=160 uses the new authority answer, and the old VIP remains through the TTL window.")
-          : message("health·affinity 통과 — 신규 flow는 healthy set만 사용하고 sticky target 실패 뒤 재매핑됩니다.", "Health and affinity passed — new flows use only the healthy set and remap after the sticky target fails."));
+          : message("health·affinity 통과 — 새 flow는 healthy한 backend로만 가고, 고정돼 있던 backend가 실패하면 다른 backend로 다시 연결됩니다.", "Health and affinity passed — new flows use only the healthy set and remap after the sticky target fails."));
       } else if (result.passed) {
         setFeedback(message("state는 통과했습니다. TTL 경계 또는 failure remap 예측을 다시 확인하세요.", "The state passed. Recheck the TTL-boundary or failure-remap prediction."));
       } else {

@@ -331,7 +331,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
             <div className="margin-label">07 — OPTIONAL REMEDIATION · ROUTING DEBUGGER</div>
             <h2>{t("Softmax 축·QK 방향·context 재료·query 독립성을 실행 결과로 수리합니다", "Repair the softmax axis, QK direction, context source, and query independence from executed results")}</h2>
             <p>{t(
-              "그럴듯한 이름을 고르는 활동이 아닙니다. 고정된 Q·K·V로 각 후보 연산을 실제 실행하고, 네 문제에 걸쳐 score shape, query별 weight 행 합, top source row와 context 폭을 검사해 key축 Softmax·QKᵀ·αV·독립 query row 규칙을 확인합니다.",
+              "그럴듯한 이름을 고르는 활동이 아닙니다. 고정된 Q·K·V로 각 후보 연산을 실제 실행하고, 네 사례에 걸쳐 score shape, query별 weight 행 합, top source row와 context 폭을 검사해 key축 Softmax·QKᵀ·αV·독립 query row 규칙을 확인합니다.",
               "You are not choosing labels that sound right. Every operation you pick is run against fixed Q, K, and V. Across four incidents, the score shape, each query's weight sum, the top source row, and the context width decide whether you restored softmax over the key axis, QK transpose, alpha V, and the independence of query rows.",
             )}</p>
             <AttentionDebuggerLab onCompletionChange={setDebuggerComplete} />

@@ -66,13 +66,13 @@ async function completeStorageLab(page: TestPage) {
   await lab.getByRole("button", { name: "이 round에 cache 쓰기" }).click();
   await expect(lab.locator(".storage-cache-strip .is-dirty")).toContainText("candidate-v2");
   await lab.getByRole("textbox", { name: "crash 뒤 남을 version marker 예측" }).fill("draft");
-  await lab.getByRole("button", { name: "이 round crash 주입·결과" }).click();
+  await lab.getByRole("button", { name: "이 round crash 주입·확인" }).click();
   await expect(lab.locator(".storage-feedback")).toContainText("dirty cache는 사라지고");
   await expect(lab.locator(".storage-evidence .is-complete")).toHaveCount(4);
 
   await lab.getByRole("button", { name: "이 round에 cache 쓰기" }).click();
   await lab.getByRole("textbox", { name: "crash 뒤 남을 version marker 예측" }).fill("draft");
-  await lab.getByRole("button", { name: "이 round crash 주입·결과" }).click();
+  await lab.getByRole("button", { name: "이 round crash 주입·확인" }).click();
   await expect(lab.locator(".storage-feedback")).toHaveClass(/is-correct/);
   await expect(lab.locator(".storage-feedback")).toContainText("두 번째 round에서도 fsync를 빠뜨렸습니다");
   await expect(lab.getByRole("textbox", { name: "crash 뒤 남을 version marker 예측" })).toHaveValue("");
@@ -81,7 +81,7 @@ async function completeStorageLab(page: TestPage) {
   await lab.getByRole("button", { name: "이 round에 cache 쓰기" }).click();
   await lab.getByRole("button", { name: "두 번째 round: file fsync" }).click();
   await lab.getByRole("textbox", { name: "crash 뒤 남을 version marker 예측" }).fill("durable-v3");
-  await lab.getByRole("button", { name: "이 round crash 주입·결과" }).click();
+  await lab.getByRole("button", { name: "이 round crash 주입·확인" }).click();
   await expect(lab.locator(".storage-evidence .is-complete")).toHaveCount(5);
   await expect(lab.getByText("필수 실습 완료", { exact: false })).toBeVisible();
 }
@@ -95,12 +95,12 @@ async function completeStorageIncidents(page: TestPage) {
     .getByRole("group", { name: "mounted filesystem", exact: true })
     .getByRole("button", { name: "datafs", exact: true })
     .click();
-  await mount.getByRole("spinbutton", { name: "mount 문제 mounted inode" }).fill("17");
+  await mount.getByRole("spinbutton", { name: "mount 사례 mounted inode" }).fill("17");
   await mount
     .getByRole("group", { name: "unmounted filesystem", exact: true })
     .getByRole("button", { name: "rootfs", exact: true })
     .click();
-  await mount.getByRole("spinbutton", { name: "mount 문제 underlay inode" }).fill("4");
+  await mount.getByRole("spinbutton", { name: "mount 사례 underlay inode" }).fill("4");
   await mount
     .getByRole("group", { name: "두 view가 병합되는가", exact: true })
     .getByRole("button", { name: "아니요", exact: true })
@@ -109,8 +109,8 @@ async function completeStorageIncidents(page: TestPage) {
   await expect(mount).toHaveClass(/is-correct/);
 
   const capacity = cards.nth(1);
-  await capacity.getByRole("spinbutton", { name: "고갈 문제 free blocks" }).fill("128");
-  await capacity.getByRole("spinbutton", { name: "고갈 문제 free inodes" }).fill("0");
+  await capacity.getByRole("spinbutton", { name: "고갈 사례 free blocks" }).fill("128");
+  await capacity.getByRole("spinbutton", { name: "고갈 사례 free inodes" }).fill("0");
   await capacity
     .getByRole("group", { name: "touch outcome", exact: true })
     .getByRole("button", { name: "ENOSPC", exact: true })
@@ -201,10 +201,10 @@ test("completes path, durability, incidents, and concepts in the Korean admin dr
   await page.getByRole("button", { name: "latest.txt와 fd는 같은 데이터를 읽고, link count와 open reference가 모두 0일 때 회수", exact: true }).click();
   await page.getByRole("button", { name: "파일 내용 공간은 남았지만 새 파일 객체를 나타낼 free inode가 없음", exact: true }).click();
   await page.getByRole("button", { name: "같은 부모에 임시 파일 쓰기 → 임시 파일 fsync → config로 rename → 그 parent directory fsync", exact: true }).click();
-  await page.getByRole("button", { name: "파일시스템 결과 확인하기" }).click();
+  await page.getByRole("button", { name: "파일시스템 판단 확인하기" }).click();
   await expect(page.getByText("경로와 지속성 경계를 다시 확인하세요", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "마운트된 root → report.bin 디렉터리 엔트리 → inode → data block", exact: true }).click();
-  await page.getByRole("button", { name: "파일시스템 결과 확인하기" }).click();
+  await page.getByRole("button", { name: "파일시스템 판단 확인하기" }).click();
   await expect(page.getByText("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.")).toBeVisible();
 
   await expect(page.locator(".storage-completion-checklist .is-complete")).toHaveCount(3);

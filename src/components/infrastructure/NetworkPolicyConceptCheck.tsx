@@ -107,7 +107,7 @@ export function NetworkPolicyConceptCheck({
         "Correct. The reply tuple belongs to existing connection state, so it does not need a broad reverse-port rule.",
       ),
       incorrectFeedback: t(
-        "service port와 reply의 ephemeral port 범위를 직접 대칭시키지 마세요. connection state가 의도한 flow의 reply인지 확인합니다.",
+        "service port를 열었다고 reply가 가는 ephemeral port 범위까지 똑같이 열지는 마세요. 의도한 flow의 reply인지는 connection state가 가려 줍니다.",
         "Do not mirror service ports with a broad ephemeral range. Connection state identifies whether the packet is the intended flow's reply.",
       ),
     },
@@ -130,7 +130,7 @@ export function NetworkPolicyConceptCheck({
         "Correct. First verify the round-trip path through routes, forwarding, and NAT; then apply allow/drop policy on top.",
       ),
       incorrectFeedback: t(
-        "connectivity와 authorization을 분리하세요. filter verdict는 kernel route와 forwarding state를 생성하지 않습니다.",
+        "연결이 되는 것과 허용하는 것은 다릅니다. filter의 verdict는 kernel의 route나 forwarding 설정을 만들어 주지 않습니다.",
         "Separate connectivity from authorization. A filter verdict does not create kernel routes or forwarding state.",
       ),
     },
@@ -147,8 +147,8 @@ export function NetworkPolicyConceptCheck({
         description: t("다섯 문제와 두 필수 활동을 모두 마쳐야 챕터 완료 조건이 열립니다.", "Finish all five questions and both required activities to unlock chapter completion."),
         correct: t("hook, order, stateful reply를 정확히 분리했습니다", "Hook, order, and stateful reply are separated correctly"),
         incorrect: t("INPUT·FORWARD와 첫 terminal verdict를 다시 추적하세요", "Retrace INPUT, FORWARD, and the first terminal verdict"),
-        checkAnswers: t("정책 결과 확인", "Check policy decisions"),
-        completed: t("이해 확인 완료 — 두 policy mode와 문제 완료 상태를 확인하세요.", "Concept check complete — now confirm both policy modes and the incidents."),
+        checkAnswers: t("정책 판단 확인", "Check policy decisions"),
+        completed: t("이해 확인 완료 — 두 policy mode와 사례 완료 상태를 확인하세요.", "Concept check complete — now confirm both policy modes and the incidents."),
         retry: t("최소 허용 규칙 중 하나가 아직 넓거나 잘못된 hook에 있습니다.", "One least-allow rule is still overbroad or attached to the wrong hook."),
         idle: t("다섯 답을 고른 뒤 policy 경계를 확인하세요.", "Choose all five answers, then check the policy boundaries."),
       }}

@@ -23,7 +23,7 @@ export function TransformerBlockConceptCheck({
       id: "position-input",
       index: "01",
       prompt: t(
-        "이 장의 누적된 sinusoidal 예시에서 같은 token embedding의 순서를 구분하려면 위치 신호를 어디에 더해야 할까요?",
+        "이 장의 absolute sinusoidal 예시에서 같은 token embedding의 순서를 구분하려면 위치 신호를 어디에 더해야 할까요?",
         "In this chapter's absolute sinusoidal example, where should the positional signal be added so identical token embeddings can be distinguished by order?",
       ),
       options: [
@@ -137,7 +137,7 @@ export function TransformerBlockConceptCheck({
         },
       ],
       correctAnswer: transformerBlockQuestions["positionwise-ffn"].correctAnswer,
-      answerLabel: t("정답: 함께 쓰는 row-wise MLP", "Answer: a shared row-wise MLP"),
+      answerLabel: t("정답: 공유 row-wise MLP", "Answer: a shared row-wise MLP"),
       correctFeedback: t(
         "맞았습니다. token 사이 routing은 Attention이 맡고, FFN은 같은 가중치로 각 token의 feature를 비선형 변환합니다.",
         "Right. Attention handles routing between tokens; the FFN uses shared weights to transform each token's features nonlinearly.",

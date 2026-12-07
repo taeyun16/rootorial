@@ -24,7 +24,7 @@ const scenarioCopy: Record<
   }
 > = {
   "missing-kernel": {
-    title: { ko: "문제 1 · 커널 표식이 없다", en: "Incident 1 · No kernel marker" },
+    title: { ko: "사례 1 · 커널 표식이 없다", en: "Incident 1 · No kernel marker" },
     log: "[firmware] hardware initialized\n[rootorial] kernel image unavailable",
     clue: {
       ko: "펌웨어는 끝났지만 커널의 첫 줄이 한 번도 나타나지 않았습니다.",
@@ -44,7 +44,7 @@ const scenarioCopy: Record<
     },
   },
   "missing-root": {
-    title: { ko: "문제 2 · VFS panic", en: "Incident 2 · VFS panic" },
+    title: { ko: "사례 2 · VFS panic", en: "Incident 2 · VFS panic" },
     log: "[kernel] Linux version 6.x\nVFS: Unable to mount root fs on unknown-block(0,0)",
     clue: {
       ko: "커널은 실행됐지만 root filesystem을 열지 못했습니다.",
@@ -64,7 +64,7 @@ const scenarioCopy: Record<
     },
   },
   "missing-init": {
-    title: { ko: "문제 3 · init을 찾지 못함", en: "Incident 3 · Init not found" },
+    title: { ko: "사례 3 · init을 찾지 못함", en: "Incident 3 · Init not found" },
     log: "[kernel] rootfs mounted\nKernel panic - not syncing: No working init found",
     clue: {
       ko: "rootfs는 마운트됐지만 첫 사용자 공간 프로그램이 시작되지 않았습니다.",
@@ -84,7 +84,7 @@ const scenarioCopy: Record<
     },
   },
   "missing-shell": {
-    title: { ko: "문제 4 · 프롬프트가 없다", en: "Incident 4 · No prompt" },
+    title: { ko: "사례 4 · 프롬프트가 없다", en: "Incident 4 · No prompt" },
     log: "[kernel] Run /sbin/init as init process\n[init] PID 1 ready\n(no console prompt)",
     clue: {
       ko: "init은 실행됐지만 콘솔에서 명령을 받을 셸이 시작되지 않았습니다.",
@@ -180,12 +180,12 @@ export function LinuxBootFailureLab({
         "Use the last good marker to find the earliest failed boundary",
       )}
       description={t(
-        "각 로그에서 마지막으로 성공한 층을 읽고, 고장 경계와 최소 수정을 한 쌍으로 제출하세요. 네 문제를 모두 해결해야 합니다.",
+        "각 로그에서 마지막으로 성공한 층을 읽고, 고장 경계와 최소 수정을 한 쌍으로 제출하세요. 네 사례를 모두 해결해야 합니다.",
         "Read the last successful layer in each log, then submit the failed boundary and smallest repair as a pair. Solve all four incidents.",
       )}
       actions={(
         <button type="button" className="button button-secondary" onClick={resetMissions}>
-          {t("문제 초기화", "Reset incidents")}
+          {t("사례 초기화", "Reset incidents")}
         </button>
       )}
       className="boot-failure-lab"
@@ -195,7 +195,7 @@ export function LinuxBootFailureLab({
         <span>
           {completedCount === bootFailureScenarioIds.length
             ? t("네 고장 경계를 모두 근거로 진단했습니다.", "All four failed boundaries were diagnosed from evidence.")
-            : t("완료한 부팅 장애 문제", "Boot incidents solved")}
+            : t("완료한 부팅 장애 사례", "Boot incidents solved")}
         </span>
       </div>
 

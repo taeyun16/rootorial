@@ -21,7 +21,7 @@ type Completion = { snat: boolean; masquerade: boolean };
 type LocalizedMessage = { ko: string; en: string };
 
 const initialFeedback: LocalizedMessage = {
-  ko: "SNAT scaffold에서 forwarding, postrouting rule과 egress-owned address를 조립하세요.",
+  ko: "미완성 SNAT 설정에서 forwarding을 켜고, postrouting rule을 넣고, egress가 가진 주소를 고르세요.",
   en: "Assemble forwarding, a postrouting rule, and an egress-owned address in the SNAT scaffold.",
 };
 
@@ -120,8 +120,8 @@ export function NatConntrackLab({
       setModeCompletion(draft.mode, passed);
       if (passed) {
         setFeedback(draft.mode === "snat"
-          ? message("SNAT 통과 — 고정 egress address와 conntrack reply가 original private tuple을 복원합니다.", "SNAT passed — the fixed egress address and conntrack reply restore the original private tuple.")
-          : message("MASQUERADE 통과 — 동적 egress address를 선택하고 같은 conntrack 경로로 reply를 복원합니다.", "Masquerade passed — the dynamic egress address is selected and the reply is restored through the same conntrack path."));
+          ? message("SNAT 통과 — 고정된 egress 주소로 나갔고, reply는 conntrack을 통해 원래의 private tuple로 되돌아왔습니다.", "SNAT passed — the fixed egress address and conntrack reply restore the original private tuple.")
+          : message("MASQUERADE 통과 — 그때그때 바뀌는 egress 주소를 골라 나갔고, reply는 같은 conntrack 기록을 통해 되돌아왔습니다.", "Masquerade passed — the dynamic egress address is selected and the reply is restored through the same conntrack path."));
       } else if (result.passed) {
         setFeedback(message("실제 flow는 왕복합니다. forward 도착과 reply 복원을 나눠 예측하세요.", "The actual flow completes a round trip. Separate forward arrival from reply restoration in your prediction."));
       } else {
@@ -303,7 +303,7 @@ export function NatConntrackLab({
           options={[
             { value: "round-trip", label: t("tuple 왕복 복원", "Round trip restores tuples"), detail: t("request·reply 모두 연결", "Request and reply connect") },
             { value: "forward-only", label: t("forward만 도착", "Forward only"), detail: t("reply 복원 실패", "Reply restoration fails") },
-            { value: "blocked-before-external", label: t("외부 전 차단", "Blocked before external"), detail: t("request가 service에 도달하지 못함", "Request does not reach the service") },
+            { value: "blocked-before-external", label: t("외부 도달 전 차단", "Blocked before external"), detail: t("request가 service에 도달하지 못함", "Request does not reach the service") },
           ]}
           onChange={changePrediction}
         />

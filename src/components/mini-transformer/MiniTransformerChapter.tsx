@@ -247,7 +247,7 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
               <div>
                 <strong>{t("이 두 probe가 증명하는 것과 증명하지 않는 것을 구분하세요", "Separate what these probes prove from what they do not prove")}</strong>
                 <p>{t(
-                  "이 실행은 shifted pair, vocabulary-axis CE, 한 LM-head update의 방향, greedy append/recompute/stop 불변식을 증명합니다. tokenizer 품질, 전체 block의 end-to-end 학습, 일반적인 문장 생성 품질, 학습된 언어 모델, KV cache의 정확성은 증명하지 않습니다. generation token은 학습 결과가 아니라 손으로 정한 예시입니다.",
+                  "이 실행은 shifted pair, vocabulary-axis CE, 한 LM-head update의 방향, greedy append/recompute/stop 조건을 증명합니다. tokenizer 품질, 전체 block의 end-to-end 학습, 일반적인 문장 생성 품질, 학습된 언어 모델, KV cache의 정확성은 증명하지 않습니다. generation token은 학습 결과가 아니라 손으로 정한 예시입니다.",
                   "These runs show four things: inputs and targets are shifted by one, cross entropy is taken over the vocabulary axis, one LM-head update moves in the right direction, and greedy generation appends, recomputes, and stops correctly. They show nothing about tokenizer quality, end-to-end training of the block, the quality of generated text, a learned language model, or the correctness of a KV cache. Generation tokens come from a hand-authored example, not training.",
                 )}</p>
               </div>
@@ -258,7 +258,7 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
             <div className="margin-label">08 — OPTIONAL REMEDIATION · REPAIR CONSOLE</div>
             <h2>{t("tokenizer, causality, LM head·decode loop를 실행 결과로 수리합니다", "Repair tokenizer, causality, the LM head, and the decoding loop from executed results")}</h2>
             <p>{t(
-              "각 문제는 후보 조립을 같은 tiny 예시에 실제 적용하고 shifted IDs, future leakage, row probability sum, loss 변화, prefix replay와 stop reason을 다시 계산합니다. 설명처럼 들리는 option이 아니라 수치 조건이 맞아야 통과합니다.",
+              "각 사례는 후보 조립을 같은 tiny 예시에 실제 적용하고 shifted IDs, future leakage, row probability sum, loss 변화, prefix replay와 stop reason을 다시 계산합니다. 설명처럼 들리는 option이 아니라 수치 조건이 맞아야 통과합니다.",
               "Each incident executes a candidate assembly on the same tiny example and recomputes shifted IDs, future leakage, row probability sums, loss movement, prefix replay, and stop reason. What must pass are the numbers, not an option that merely sounds right.",
             )}</p>
             <MiniTransformerDebuggerLab onCompletionChange={setDebuggerComplete} />
@@ -287,7 +287,7 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
             <div className="mini-transformer-completion-checklist" role="status" aria-live="polite">
               <strong>{t("완료 조건", "COMPLETION GATE")}</strong>
               <span className={labComplete ? "is-complete" : undefined}>{labComplete ? "✓" : "○"} {t("핵심 challenge 3개", "Three core challenges")}</span>
-              <span className={`is-optional${debuggerComplete ? " is-complete" : ""}`}>{debuggerComplete ? "✓" : t("선택", "Optional")} {t("별도 debugger 4문제", "Four separate debugger incidents")}</span>
+              <span className={`is-optional${debuggerComplete ? " is-complete" : ""}`}>{debuggerComplete ? "✓" : t("선택", "Optional")} {t("별도 debugger 4사례", "Four separate debugger incidents")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
             <CompleteChapter curriculumSlug={TRANSFORMER_CURRICULUM_SLUG} slug="mini-transformer" canComplete={canComplete} lockedMessage={t("핵심 challenge 세 개와 다섯 개념 확인을 완료하세요. 나머지 challenge와 debugger는 선택입니다.", "Complete the three core challenges and all five concept checks. The remaining challenges and debugger are optional.")} />

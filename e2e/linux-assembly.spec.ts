@@ -61,7 +61,7 @@ async function completeAssembly(
   const isKo = locale === "ko";
   const lab = page.locator(".tiny-system-assembly-lab");
   const run = lab.getByRole("button", {
-    name: isKo ? "부팅·요청 실행하고 결과" : "Run boot and request, then grade",
+    name: isKo ? "부팅·요청 실행하고 확인" : "Run boot and request, then grade",
   });
 
   await choose(lab, isKo ? "다음 stop code" : "Next stop code", isKo ? "/init 실행 bit가 없음" : "/init has no execute bit");
@@ -151,10 +151,10 @@ async function completeIncidents(
   await choose(supervision, isKo ? "zombie 처리" : "Zombie action", "wait(child)");
   await choose(supervision, isKo ? "서비스 재시작" : "Service restart", "spawn child");
   await supervision.getByRole("spinbutton", {
-    name: isKo ? "PID 1 문제 새 PID" : "PID 1 incident new PID",
+    name: isKo ? "PID 1 사례 새 PID" : "PID 1 incident new PID",
   }).fill("8");
   await supervision.getByRole("spinbutton", {
-    name: isKo ? "PID 1 문제 새 PPID" : "PID 1 incident new PPID",
+    name: isKo ? "PID 1 사례 새 PPID" : "PID 1 incident new PPID",
   }).fill("1");
   await choose(supervision, isKo ? "PID 1 유지" : "PID 1 remains", "true");
   await supervision.getByRole("button", {
@@ -217,7 +217,7 @@ async function completeConceptChecks(
   }
   await expect(page.getByText(
     isKo
-      ? "이해 확인 완료 — 조립 실습과 문제 진단의 완료 상태를 확인하세요."
+      ? "이해 확인 완료 — 조립 실습과 사례 진단의 완료 상태를 확인하세요."
       : "Concept check complete — now confirm the assembly and incident activity states.",
   )).toBeVisible();
 }

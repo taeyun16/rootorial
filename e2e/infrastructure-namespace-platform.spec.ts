@@ -145,7 +145,7 @@ async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = 
     await questions.nth(index).getByRole("button", { name: answers[index] }).click();
   }
   const submit = page.getByRole("button", {
-    name: locale === "ko" ? "platform 설계 결과 확인" : "Check platform design decisions",
+    name: locale === "ko" ? "platform 설계 판단 확인" : "Check platform design decisions",
   });
   if (retryFirst) {
     await questions.nth(0).getByRole("button", {
@@ -247,7 +247,7 @@ test("completes the Korean namespace-platform capstone while the public chapter 
 
   await repairIncidents(page, "ko");
   await answerConcepts(page, "ko", true);
-  await expect(page.getByText("개념 확인 완료 — studio와 문제 완료 상태를 확인하세요.", { exact: true })).toBeVisible();
+  await expect(page.getByText("개념 확인 완료 — studio와 사례 완료 상태를 확인하세요.", { exact: true })).toBeVisible();
   await expect(page.locator(".namespace-platform-completion-checklist .is-complete")).toHaveCount(7);
   await expect(completion).toHaveAttribute("data-completion-ready", "true");
   await expect(completion).toBeDisabled();

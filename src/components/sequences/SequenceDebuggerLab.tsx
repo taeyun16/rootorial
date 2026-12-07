@@ -16,28 +16,28 @@ const scenarioCopy: Record<SequenceDebuggerScenarioId, {
   clue: { ko: string; en: string };
 }> = {
   "order-state": {
-    title: { ko: "문제 01 · 순서를 바꿔도 final state가 같습니다", en: "Incident 01 · Reordering leaves final state unchanged" },
+    title: { ko: "사례 01 · 순서를 바꿔도 final state가 같습니다", en: "Incident 01 · Reordering leaves final state unchanged" },
     clue: {
       ko: "같은 token multiset이라도 recurrence는 앞 state와 현재 입력을 순서대로 결합해야 합니다.",
       en: "Even with the same token multiset, recurrence must combine prior state and current input in order.",
     },
   },
   "causal-prefix": {
-    title: { ko: "문제 02 · prefix state가 미래 token을 알고 있습니다", en: "Incident 02 · A prefix state already knows a future token" },
+    title: { ko: "사례 02 · prefix state가 미래 token을 알고 있습니다", en: "Incident 02 · A prefix state already knows a future token" },
     clue: {
       ko: "단방향 causal recurrence의 h_t는 x_0부터 x_t까지만 읽을 수 있습니다.",
       en: "In a one-way causal recurrence, h_t may read only x_0 through x_t.",
     },
   },
   "cell-update": {
-    title: { ko: "문제 03 · LSTM cell이 기억과 새 후보를 뒤섞습니다", en: "Incident 03 · The LSTM cell mixes old memory and the new candidate" },
+    title: { ko: "사례 03 · LSTM cell이 기억과 새 후보를 뒤섞습니다", en: "Incident 03 · The LSTM cell mixes old memory and the new candidate" },
     clue: {
       ko: "forget gate는 이전 cell branch에, input gate는 새 후보 branch에 각각 곱해져 더해집니다.",
       en: "The forget gate scales the prior-cell branch; the input gate scales the new-candidate branch; then they add.",
     },
   },
   "output-boundary": {
-    title: { ko: "문제 04 · output gate가 장기 cell을 덮어씁니다", en: "Incident 04 · The output gate overwrites long-term cell memory" },
+    title: { ko: "사례 04 · output gate가 장기 cell을 덮어씁니다", en: "Incident 04 · The output gate overwrites long-term cell memory" },
     clue: {
       ko: "output gate는 tanh(c_t)에서 외부로 보일 hidden만 제어하며 cell 자체를 바꾸지 않습니다.",
       en: "The output gate controls only the visible hidden state from tanh(c_t); it does not modify the cell itself.",
@@ -88,7 +88,7 @@ function resultFeedback(
   }
   if (result.reason === "repair-not-applicable") {
     return isKo
-      ? "이 수리는 다른 sequence 경계를 다룹니다. 문제의 불변식과 직접 연결된 계산을 선택하세요."
+      ? "이 수리는 다른 sequence 경계를 다룹니다. 사례의 조건과 직접 연결된 계산을 선택하세요."
       : "This repair targets a different sequence boundary. Choose the computation tied directly to this incident's condition.";
   }
   if (result.reason === "order-erased") {
@@ -127,7 +127,7 @@ function resultFeedback(
       : "The forget gate controls prior cell memory. Use the output gate for the exposed hidden state.";
   }
   return isKo
-    ? "실행 결과가 이 문제의 sequence 불변식을 복구하지 못했습니다."
+    ? "실행 결과가 이 사례의 sequence 조건을 복구하지 못했습니다."
     : "The computed result did not restore this incident's sequence condition.";
 }
 
@@ -266,7 +266,7 @@ export function SequenceDebuggerLab({
                 compact
                 groupRef={index === 0 ? firstChoiceRef : undefined}
                 label={t("실행할 수리", "Repair to run")}
-                ariaLabel={t(`${index + 1}번 sequence 문제 수리`, `Repair for sequence incident ${index + 1}`)}
+                ariaLabel={t(`${index + 1}번 sequence 사례 수리`, `Repair for sequence incident ${index + 1}`)}
                 value={answer}
                 options={sequenceRepairOptions[scenario].map((repair) => ({ value: repair, label: repairCopy[repair][locale] }))}
                 onChange={(repair) => chooseRepair(scenario, repair)}
@@ -283,10 +283,10 @@ export function SequenceDebuggerLab({
                 <button
                   type="button"
                   className="button button-ghost"
-                  aria-label={t(`${index + 1}번 sequence 문제 초기화`, `Reset sequence incident ${index + 1}`)}
+                  aria-label={t(`${index + 1}번 sequence 사례 초기화`, `Reset sequence incident ${index + 1}`)}
                   onClick={() => resetScenario(scenario)}
                 >
-                  {t("문제 초기화", "Reset incident")}
+                  {t("사례 초기화", "Reset incident")}
                 </button>
               </div>
               {result ? (

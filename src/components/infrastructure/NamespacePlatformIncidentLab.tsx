@@ -99,10 +99,10 @@ export function NamespacePlatformIncidentLab({
   return (
     <section className="namespace-platform-incident-lab" aria-labelledby="namespace-platform-incidents-title" data-interactive-ready={interactiveReady ? "true" : "false"}>
       <header className="namespace-platform-incident-header">
-        <div><p className="concept-check-kicker">REQUIRED ACTIVITY · PLATFORM INCIDENTS</p><h3 id="namespace-platform-incidents-title">{t("네 platform 문제를 최소 architecture 수리로 수리", "Repair four platform incidents with minimal architecture changes")}</h3></div>
+        <div><p className="concept-check-kicker">REQUIRED ACTIVITY · PLATFORM INCIDENTS</p><h3 id="namespace-platform-incidents-title">{t("네 platform 사례를 최소 architecture 수리로 수리", "Repair four platform incidents with minimal architecture changes")}</h3></div>
         <strong>{completed.length} / {namespacePlatformIncidentIds.length}</strong>
       </header>
-      {runtimeFailed ? <div className="namespace-platform-runtime-alert" role="alert">{t("문제 검사기를 실행하지 못했습니다. 활동을 초기화하세요.", "The incident checker could not run. Reset the activity.")}</div> : null}
+      {runtimeFailed ? <div className="namespace-platform-runtime-alert" role="alert">{t("사례 검사기를 실행하지 못했습니다. 활동을 초기화하세요.", "The incident checker could not run. Reset the activity.")}</div> : null}
       <div className="namespace-platform-incident-grid">
         {namespacePlatformIncidentIds.map((incidentId) => {
           const item = copy[incidentId];
@@ -120,13 +120,13 @@ export function NamespacePlatformIncidentLab({
                 {result ? result.passed
                   ? t("최소 수리가 전체 platform 규칙을 복구했습니다.", "The minimal repair restored every platform requirement.")
                   : t(`아직 차단됨: ${result.reason}`, `Still blocked: ${result.reason}`)
-                  : t("수리를 선택하고 같은 문제를 다시 실행하세요.", "Choose a repair and re-run the same incident.")}
+                  : t("수리를 선택하고 같은 사례를 다시 실행하세요.", "Choose a repair and re-run the same incident.")}
               </div>
             </article>
           );
         })}
       </div>
-      <button type="button" className="button button-ghost" onClick={resetAll}>{t("네 문제 초기화", "Reset four incidents")}</button>
+      <button type="button" className="button button-ghost" onClick={resetAll}>{t("네 사례 초기화", "Reset four incidents")}</button>
     </section>
   );
 }

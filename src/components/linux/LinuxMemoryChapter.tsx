@@ -28,7 +28,7 @@ const tocItems = {
     { id: "translation", label: "VPN·offset·PTE" },
     { id: "tlb-fault", label: "TLB와 page fault" },
     { id: "memory-lab", label: "필수 주소 변환 실습" },
-    { id: "incidents", label: "메모리 문제 디버깅" },
+    { id: "incidents", label: "메모리 사례 디버깅" },
     { id: "real-linux", label: "실제 Linux 관찰 경계" },
     { id: "transfer", label: "저장장치로 전이" },
     { id: "check", label: "이해 확인" },
@@ -118,7 +118,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
           <section className="article-section" id="address-space">
             <div className="margin-label">01 — PER-PROCESS ADDRESS SPACE</div>
             <h2>{t("주소 숫자는 PID의 주소 공간 안에서 해석됩니다", "An address number is interpreted inside a PID's address space")}</h2>
-            <p>{t("프로그램의 load·store 명령은 가상 주소를 냅니다. CPU와 커널은 현재 프로세스의 page table을 써서 그 주소를 물리 frame으로 번역합니다. 그래서 부모와 자식이 모두 0x4018을 출력해도 같은 물리 저장소라고 단정할 수 없습니다. 서로 다른 frame일 수도 있고, 함께 쓰는 mapping이나 COW 첫 쓰기 전처럼 같은 frame을 의도적으로 가리킬 수도 있습니다.", "A program's load and store instructions produce virtual addresses. The CPU and kernel use the current process's page table to translate each address into a physical frame. So when a parent and a child both print 0x4018, that does not prove they use the same physical memory. Their PTEs may point to different frames, or intentionally share one through a shared mapping or before the first COW write.")}</p>
+            <p>{t("프로그램의 load·store 명령은 가상 주소를 냅니다. CPU와 커널은 현재 프로세스의 page table을 써서 그 주소를 물리 frame으로 번역합니다. 그래서 부모와 자식이 모두 0x4018을 출력해도 같은 물리 저장소라고 단정할 수 없습니다. 서로 다른 frame일 수도 있고, shared mapping이나 COW 첫 쓰기 전처럼 같은 frame을 의도적으로 가리킬 수도 있습니다.", "A program's load and store instructions produce virtual addresses. The CPU and kernel use the current process's page table to translate each address into a physical frame. So when a parent and a child both print 0x4018, that does not prove they use the same physical memory. Their PTEs may point to different frames, or intentionally share one through a shared mapping or before the first COW write.")}</p>
             <div className="memory-address-space-figure" role="group" aria-label={t("같은 가상 주소의 프로세스별 번역", "Process-specific translation of the same virtual address")}>
               <article><span>PID 420</span><strong>VA 0x4018</strong><p>PTE[0x4] → F7</p></article>
               <span aria-hidden="true">≠ / =</span>
@@ -150,7 +150,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
 00007000-00008000 rw-p 00000000 00:00   0 [stack]`}</pre>
               <dl>
                 <div><dt>rwx</dt><dd>{t("VMA가 허용하는 접근 종류", "Access kinds permitted by the VMA")}</dd></div>
-                <div><dt>p / s</dt><dd>{t("private COW / 함께 쓰는 구분", "Private-COW / shared flag")}</dd></div>
+                <div><dt>p / s</dt><dd>{t("private COW / shared 구분", "Private-COW / shared flag")}</dd></div>
                 <div><dt>offset · path</dt><dd>{t("file-backed byte 범위의 출발점", "Start of a file-backed byte range")}</dd></div>
                 <div><dt>{t("표에 없음", "NOT SHOWN")}</dt><dd>{t("PTE·PFN·현재 residency", "PTE, PFN, or current residency")}</dd></div>
               </dl>
@@ -196,7 +196,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
           <section className="article-section" id="incidents">
             <div className="margin-label">06 — DEBUG MEMORY INCIDENTS</div>
             <h2>{t("주소 숫자보다 translation의 인과 증거를 수리합니다", "Repair causal translation evidence, not just address numbers")}</h2>
-            <p>{t("다음 활동은 VPN·offset 계산, TLB miss trace, COW 이후 PTE·값, maps와 residency 수치를 각각 입력받습니다. 일부 값만 맞거나 ‘더 넓게 허용’한 상태는 통과하지 않습니다. 모든 결과는 외부 VM 없이 같은 입력에 같은 결과를 내므로 필수 완료 경로에서 네트워크·WASM 실패를 만들지 않습니다.", "The next activity collects VPN and offset calculations, a TLB-miss trace, post-COW PTEs and values, and maps-versus-residency counts. Partial answers do not pass, and neither do states that simply allow everything. Everything is computed in the page without an external VM, so a network or WebAssembly failure cannot block completion.")}</p>
+            <p>{t("다음 활동은 VPN·offset 계산, TLB miss trace, COW 이후 PTE·값, maps와 residency 수치를 각각 입력받습니다. 일부 값만 맞거나 ‘더 넓게 허용’한 상태는 통과하지 않습니다. 모든 계산은 외부 VM 없이 같은 입력에 같은 결과를 내므로 필수 완료 경로에서 네트워크·WASM 실패를 만들지 않습니다.", "The next activity collects VPN and offset calculations, a TLB-miss trace, post-COW PTEs and values, and maps-versus-residency counts. Partial answers do not pass, and neither do states that simply allow everything. Everything is computed in the page without an external VM, so a network or WebAssembly failure cannot block completion.")}</p>
             <LinuxMemoryDebuggerLab onCompletionChange={setIncidentsComplete} />
           </section>
 
@@ -238,7 +238,7 @@ $ getconf PAGESIZE`}</pre>
               curriculumSlug={LINUX_CURRICULUM_SLUG}
               slug="memory-and-virtual-addresses"
               canComplete={canComplete}
-              lockedMessage={t("주소 변환 실습, 메모리 문제 네 개와 이해 확인 다섯 문제를 모두 마치면 완료할 수 있습니다.", "Finish the translation lab, all four memory incidents, and all five concept questions to complete the chapter.")}
+              lockedMessage={t("주소 변환 실습, 메모리 사례 네 개와 이해 확인 다섯 문제를 모두 마치면 완료할 수 있습니다.", "Finish the translation lab, all four memory incidents, and all five concept questions to complete the chapter.")}
             />
           </section>
 

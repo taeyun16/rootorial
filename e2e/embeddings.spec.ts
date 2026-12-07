@@ -162,7 +162,7 @@ test("completes lookup evidence, four repairs, and concepts in the Korean admin 
   ] as const;
   for (let index = 0; index < repairs.length; index += 1) {
     const incident = incidents.nth(index);
-    await choose(incident, `${index + 1}번 문제 수리`, repairs[index]);
+    await choose(incident, `${index + 1}번 사례 수리`, repairs[index]);
     const run = incident.getByRole("button", { name: "규칙 확인" });
     await run.click();
     await expect(run).toBeFocused();

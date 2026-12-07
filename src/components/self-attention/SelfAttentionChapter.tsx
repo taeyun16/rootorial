@@ -313,7 +313,7 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
             <div className="margin-label">08 — OPTIONAL REMEDIATION · REPAIR CONSOLE</div>
             <h2>{t("projection, scaling, mask, head merge를 실행 결과로 수리합니다", "Repair projections, scaling, masks, and head merging from executed results")}</h2>
             <p>{t(
-              "네 문제는 후보 연산을 고정 예시에 실제 적용합니다. Q/K/V shape, scaled score, 미래·padding mass, query row 합, merged output shape를 다시 계산해 규칙이 복구됐는지 확인합니다.",
+              "네 사례는 후보 연산을 고정 예시에 실제 적용합니다. Q/K/V shape, scaled score, 미래·padding mass, query row 합, merged output shape를 다시 계산해 규칙이 복구됐는지 확인합니다.",
               "Each of four incidents executes candidate operations against the fixed example. It recomputes Q/K/V shapes, scaled scores, future and padding mass, query-row sums, and merged-output shape to judge whether the rule is restored.",
             )}</p>
             <SelfAttentionDebuggerLab onCompletionChange={setDebuggerComplete} />

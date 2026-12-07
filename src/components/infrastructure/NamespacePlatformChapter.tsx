@@ -30,7 +30,7 @@ const tocItems = {
     { id: "paths", label: "ingress·service·egress path" },
     { id: "failure-capacity", label: "zone 장애·900 rps" },
     { id: "namespace-platform-lab", label: "필수 platform studio" },
-    { id: "incidents", label: "네 architecture 문제" },
+    { id: "incidents", label: "네 architecture 사례" },
     { id: "linux-transfer", label: "선택 Linux 실험" },
     { id: "decision-record", label: "architecture decision record" },
     { id: "check", label: "최종 이해 확인" },
@@ -101,7 +101,7 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
             <div className="lesson-number">08</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">{t(
-              "마지막 장은 앞의 lab을 복사해 붙이지 않습니다. client, edge, app, data namespace를 하나의 플랫폼으로 조립하고, 각 요구사항을 어느 검사기와 증거 기록이 입증하는지 연결합니다. 정상 요청만 성공하는 그림이 아니라 private egress, zone A 상실과 900 rps peak까지 실행 가능한 architecture 규칙을 만듭니다.",
+              "마지막 장은 앞의 lab을 되풀이하지 않습니다. client, edge, app, data namespace를 하나의 플랫폼으로 조립하고, 요구사항마다 그것을 증명하는 관찰을 짝지어 둡니다. 정상 요청만 성공하는 그림으로 끝내지 않고, private egress, zone A를 잃은 상황, 900 rps peak까지 실제로 돌려 볼 수 있는 architecture를 만듭니다.",
               "The final chapter does not copy the earlier labs. It assembles client, edge, app, and data namespaces into one platform, then ties each requirement to the observation that proves it. The result is an architecture you can run through private egress, the loss of Zone A, and a 900-rps peak, not just a diagram in which the normal request works.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
@@ -119,7 +119,7 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
             <div className="margin-label">01 — REQUIREMENTS AS RUNNABLE CHECKS</div>
             <h2>{t("‘안전하고 가용한 플랫폼’을 아홉 개의 yes/no 조건으로 분해합니다", "Decompose a 'safe and available platform' into nine yes/no conditions")}</h2>
             <p>{t(
-              "public ingress는 edge의 TCP 443 하나뿐이고 app과 data 주소는 private입니다. edge는 app:8080으로, app은 data:5432로만 연결합니다. app의 외부 update는 edge의 NAT와 conntrack을 거쳐야 하며, zone A가 사라져도 zone B의 edge·app·data path가 남아야 합니다. 마지막으로 정확히 900 rps에서 bandwidth, burst queue와 app connections 각각이 70% 이하여야 합니다.",
+              "public ingress는 edge의 TCP 443 하나뿐이고 app과 data 주소는 private입니다. edge는 app:8080으로, app은 data:5432로만 연결합니다. app이 외부에서 update를 받아 올 때는 edge의 NAT와 conntrack을 거쳐야 합니다. zone A가 사라져도 zone B에 edge, app, data를 잇는 path가 남아야 합니다. 마지막으로 정확히 900 rps에서 bandwidth, burst queue, app connection 수가 각각 70% 이하여야 합니다.",
               "Public ingress consists of exactly one edge TCP 443 listener, while app and data addresses remain private. Edge reaches app on 8080 and app reaches data on 5432. When the app fetches updates from outside, its traffic passes through NAT and conntrack on edge. If Zone A is lost, a complete edge, app, and data path remains in Zone B. Finally, bandwidth, burst queue, and app connections must each remain at or below 70% at exactly 900 rps.",
             )}</p>
             <div className="namespace-platform-requirement-grid">
@@ -164,7 +164,7 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
             <div className="margin-label">03 — FOUR NETWORK VIEWS</div>
             <h2>{t("namespace를 box가 아니라 ownership과 exposure의 경계로 읽습니다", "Read namespaces as ownership and exposure boundaries, not merely boxes")}</h2>
             <p>{withInlineCode(t(
-              "client는 platform 밖의 요청자입니다. edge만 public address와 TCP 443 listener를 소유합니다. app의 8080과 data의 5432는 private route와 정확한 allow rule 안에 남습니다. `0.0.0.0` listener도 자신의 namespace 주소 전체에 bind할 뿐 다른 namespace의 public exposure를 만들지 않습니다.",
+              "client는 플랫폼 밖에서 요청을 보내는 쪽입니다. public 주소와 TCP 443 listener는 edge에만 있습니다. app의 8080과 data의 5432에는 private route와, 그 흐름만 정확히 허용하는 rule을 통해서만 닿을 수 있습니다. `0.0.0.0`에 bind한 listener도 자기 namespace의 모든 주소에서 받을 뿐, 다른 namespace에서 public으로 드러나지는 않습니다.",
               "Client is the requester outside the platform. Only edge owns a public address and TCP 443 listener. App 8080 and data 5432 remain inside private routes and exact allow rules. Even a `0.0.0.0` listener binds all addresses in its own namespace; it does not create public exposure in another namespace.",
             ))}</p>
             <div className="network-invariant-table" role="table" aria-label={t("namespace별 ownership과 listener", "Ownership and listeners by namespace") }>
@@ -178,7 +178,7 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
             <div className="margin-label">04 — THREE PATH REQUIREMENTS</div>
             <h2>{t("한 방향의 reachability를 전체 service 규칙으로 착각하지 않습니다", "Do not mistake one-way reachability for a complete service requirement")}</h2>
             <p>{t(
-              "정상 ingress는 client→edge:443→app:8080→data:5432와 stateful reply를 포함합니다. private egress는 app의 private source가 edge에서 번역되고 같은 conntrack state로 돌아오는 별도 흐름입니다. policy가 accept여도 route, listener 또는 return state를 만들지는 않으므로 각 stage를 독립적으로 확인합니다.",
+              "정상 ingress는 client → edge:443 → app:8080 → data:5432로 이어지고, reply는 맺어진 연결을 따라 돌아옵니다. private egress는 이와 별개의 흐름입니다. app의 private source가 edge에서 바뀌어 나가고, reply는 같은 conntrack 기록을 통해 돌아옵니다. policy가 accept라고 해서 route나 listener, 돌아오는 연결 상태가 생기지는 않으므로 단계마다 따로 확인합니다.",
               "Normal ingress includes client to edge 443, app 8080, data 5432, and the stateful reply. Private egress is a separate flow where edge translates the app's private source and returns through the same conntrack state. A policy that accepts a packet creates no route, no listener, and no return state, so each stage is checked on its own.",
             )}</p>
             <div className="namespace-platform-path-table">
@@ -192,7 +192,7 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
             <div className="margin-label">05 — FAILURE AND CAPACITY ARE FIRST-CLASS SCENARIOS</div>
             <h2>{t("정상 요청 성공 뒤에 zone 상관관계와 포화를 숨기지 않습니다", "Do not hide zone correlation and saturation behind happy-path success")}</h2>
             <p>{withInlineCode(t(
-              "zone A failure scenario는 zone A의 모든 node를 동시에 제거하고 zone B에 edge, app과 data standby가 모두 있는지 확인합니다. peak-load scenario는 Chapter 7의 `calculateCapacity`를 직접 호출합니다. 900 rps, 12 KB/transaction, 200 ms connection에서 결과는 bandwidth 54%, burst queue 62.5%, app connections 60%이며 세 값 모두 70% 이하입니다.",
+              "zone A 장애 scenario는 zone A의 node를 모두 한꺼번에 없애고, zone B에 edge, app, data standby가 다 있는지 확인합니다. peak-load scenario는 7장과 같은 용량 계산을 씁니다. 900 rps, 요청당 12 KB, 연결 유지 200 ms일 때 결과는 bandwidth 54%, burst queue 62.5%, app connections 60%이며 세 값 모두 70% 이하입니다.",
               "The Zone A failure scenario removes every Zone A node at once and checks for edge, app, and data standby capacity in Zone B. The peak-load scenario uses the same capacity calculation as Chapter 7. At 900 rps, 12 KB per transaction, and 200-ms connections, utilization is 54% bandwidth, 62.5% burst queue, and 60% app connections—all at or below 70%.",
             ))}</p>
           </section>
@@ -201,7 +201,7 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
             <div className="margin-label">06 — REQUIRED NAMESPACE PLATFORM STUDIO</div>
             <h2>{t("일곱 기록과 네 scenario를 한 작업 공간에서 실행하세요", "Execute seven records and four scenarios in one workspace")}</h2>
             <p>{t(
-              "증거 bundle은 선행 개념이 현재 코드에서도 통과하는지 확인합니다. platform scenario는 현재 설계가 capstone 요구사항을 충족하는지 별도로 확인합니다. 둘 중 하나라도 실패하면 완료 조건은 닫힌 상태를 유지합니다. 실행 전에는 결과와 capacity ratio를 숨깁니다.",
+              "1–7장의 확인을 다시 실행하면 앞에서 만든 부품이 지금도 성립하는지 알 수 있습니다. 네 가지 platform scenario는 이와 별도로, 지금의 설계가 이 장의 요구사항을 충족하는지 보여 줍니다. 둘 다 통과해야 이 장을 완료할 수 있습니다. 결과와 용량 비율은 실행하기 전에는 보이지 않습니다.",
               "Running the chapter 1–7 checks again shows that the earlier building blocks still hold. The four platform scenarios then show, separately, whether your design meets this chapter's requirements. Both must pass before the chapter can be completed. Results and capacity ratios stay hidden until you run them.",
             )}</p>
             <NamespacePlatformLab onCompletionChange={setLabCompletion} />
@@ -211,7 +211,7 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
             <div className="margin-label">07 — REPAIR FOUR ARCHITECTURE INCIDENTS</div>
             <h2>{t("우회가 아니라 최초로 깨진 경계를 최소 변경으로 복구합니다", "Repair the first broken boundary with a minimal change rather than a workaround")}</h2>
             <p>{t(
-              "app public exposure, 빠진 data route, stateless private egress와 zone-correlated platform을 다룹니다. public IP를 더 주거나 같은 zone의 replica를 늘리는 넓은 우회책은 실패합니다. 각 문제는 전체 platform 검사기를 다시 실행했을 때 정확히 하나의 수리만 통과합니다.",
+              "네 가지 사례를 다룹니다. app이 public으로 드러난 경우, data로 가는 route가 빠진 경우, 연결 상태 없이 private egress를 한 경우, 플랫폼 전체가 한 zone에 있는 경우입니다. public IP를 더 주거나 같은 zone에 replica를 늘리는 식의 우회책은 통과하지 못합니다. 사례마다, 플랫폼 전체를 다시 확인했을 때 통과하는 수리는 하나뿐입니다.",
               "The four incidents are an app exposed to the public network, a missing route to data, private egress without connection state, and a platform that lives entirely in one zone. Broad workarounds such as adding public IPs or more replicas in the same zone fail. For each incident exactly one repair passes when the whole platform is checked again.",
             )}</p>
             <NamespacePlatformIncidentLab onCompletionChange={setIncidentsComplete} />
@@ -221,7 +221,7 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
             <div className="margin-label">08 — OPTIONAL REAL LINUX EXPERIMENT</div>
             <h2>{t("실제 Linux는 설계 규칙의 선택적 관찰 대상이지 필수 runtime이 아닙니다", "Real Linux is optional here: something to observe, not a required runtime")}</h2>
             <p>{t(
-              "권한 있는 disposable 환경에서만 namespace와 nftables를 만드세요. 브라우저 studio가 모든 필수 결과를 제공하므로 root shell, container runtime 또는 외부 network는 완료 조건이 아닙니다. 실제 환경에서는 각 명령과 함께 namespace, interface, flow key와 timestamp를 보존하세요.",
+              "namespace와 nftables rule은 마음대로 써도 되는 일회용 환경에서, 권한이 있을 때만 만드세요. 필요한 것은 모두 브라우저의 studio로 할 수 있으므로 root shell, container runtime, 외부 network는 완료 조건이 아닙니다. 실제 환경에서는 명령을 실행할 때마다 namespace, interface, flow, 시각을 함께 기록해 두세요.",
               "Create namespaces and nftables rules only in an authorized disposable environment. Everything required can be done in the browser studio; you do not need a root shell, a container runtime, or an external network. In a real environment, record the namespace, interface, flow, and time with every command you run.",
             )}</p>
             <pre className="namespace-platform-contract-code" aria-label={t("선택 Linux platform 관찰 명령", "Optional Linux platform observation commands")}>{[
@@ -254,10 +254,10 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
               <span className={labCompletion.egress ? "is-complete" : undefined}>{labCompletion.egress ? "✓" : "○"} {t("private egress", "Private egress")}</span>
               <span className={labCompletion.failure ? "is-complete" : undefined}>{labCompletion.failure ? "✓" : "○"} {t("zone A 장애", "Zone A failure")}</span>
               <span className={labCompletion.peak ? "is-complete" : undefined}>{labCompletion.peak ? "✓" : "○"} 900 rps</span>
-              <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("네 문제", "Four incidents")}</span>
+              <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("네 사례", "Four incidents")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("다섯 개념", "Five concepts")}</span>
             </div>
-            <CompleteChapter curriculumSlug={INFRASTRUCTURE_CURRICULUM_SLUG} slug="assemble-a-namespace-platform" canComplete={canComplete} lockedMessage={t("증거 bundle, 네 scenario, 네 문제와 다섯 개념 확인을 모두 완료하세요.", "Complete the evidence bundle, four scenarios, four incidents, and five concept checks.")} />
+            <CompleteChapter curriculumSlug={INFRASTRUCTURE_CURRICULUM_SLUG} slug="assemble-a-namespace-platform" canComplete={canComplete} lockedMessage={t("증거 bundle, 네 scenario, 네 사례와 다섯 개념 확인을 모두 완료하세요.", "Complete the evidence bundle, four scenarios, four incidents, and five concept checks.")} />
           </section>
 
           <CitationSection

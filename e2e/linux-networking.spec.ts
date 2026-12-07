@@ -49,7 +49,7 @@ async function fillCorrectPrediction(page: TestPage) {
   await choose(lab, "remote route · frame", "/0 via 10.0.0.1 · gateway MAC · IP dst 203.0.113.20");
   await choose(lab, "MTU · MSS · sequence", "MSS 1460 · payload 1460/1460/80 · seq 1001/2461/3921");
   await choose(lab, "gap · RTO · cumulative ACK", "ACK 2461 → 2461 · RTO seq 2461 · final ACK 4001");
-  await lab.getByRole("button", { name: "두 경로·TCP 예측 결과" }).click();
+  await lab.getByRole("button", { name: "두 경로·TCP 예측 확인" }).click();
   await expect(lab.locator(".network-live-feedback")).toContainText("예측이 맞았습니다");
 }
 
@@ -120,7 +120,7 @@ async function completeIncidents(page: TestPage) {
   await expect(cards).toHaveCount(4);
 
   const route = cards.nth(0);
-  await route.getByRole("spinbutton", { name: "route 문제 prefix 길이" }).fill("25");
+  await route.getByRole("spinbutton", { name: "route 사례 prefix 길이" }).fill("25");
   await choose(route, "gateway", "10.0.0.253");
   await choose(route, "interface", "eth0");
   await route.getByRole("button", { name: "route 계산·진단" }).click();
@@ -133,15 +133,15 @@ async function completeIncidents(page: TestPage) {
   await choose(frame, "next hop", "192.0.2.1");
   await choose(frame, "Ethernet dst", "02:00:00:00:00:21");
   await choose(frame, "IPv4 dst", "203.0.113.20");
-  await frame.getByRole("spinbutton", { name: "frame 문제 outgoing TTL" }).fill("2");
+  await frame.getByRole("spinbutton", { name: "frame 사례 outgoing TTL" }).fill("2");
   await frame.getByRole("button", { name: "frame 전달·진단" }).click();
   await expect(frame).toHaveClass(/is-correct/);
 
   const ack = cards.nth(2);
-  await ack.getByRole("spinbutton", { name: "ACK gap 문제 gap 뒤 ACK" }).fill("5601");
-  await ack.getByRole("spinbutton", { name: "ACK gap 문제 재전송 sequence" }).fill("5601");
-  await ack.getByRole("spinbutton", { name: "ACK gap 문제 재전송 byte" }).fill("600");
-  await ack.getByRole("spinbutton", { name: "ACK gap 문제 최종 ACK" }).fill("6501");
+  await ack.getByRole("spinbutton", { name: "ACK gap 사례 gap 뒤 ACK" }).fill("5601");
+  await ack.getByRole("spinbutton", { name: "ACK gap 사례 재전송 sequence" }).fill("5601");
+  await ack.getByRole("spinbutton", { name: "ACK gap 사례 재전송 byte" }).fill("600");
+  await ack.getByRole("spinbutton", { name: "ACK gap 사례 최종 ACK" }).fill("6501");
   await ack.getByRole("button", { name: "byte stream 계산·진단" }).click();
   await expect(ack).toHaveClass(/is-correct/);
 
@@ -267,7 +267,7 @@ test("completes the causal packet journey, incidents, and concepts in the Korean
   await choose(lab, "remote route · frame", "/24 direct · server MAC · IP dst 10.0.0.1");
   await choose(lab, "MTU · MSS · sequence", "MSS 1486 · payload 1500/1500 · seq 1000/2460/3920");
   await choose(lab, "gap · RTO · cumulative ACK", "ACK 2461 → 4001 · new seq 4001 · final ACK 3921");
-  await lab.getByRole("button", { name: "두 경로·TCP 예측 결과" }).click();
+  await lab.getByRole("button", { name: "두 경로·TCP 예측 확인" }).click();
   await expect(lab.locator(".network-live-feedback")).toContainText("fd는 process-local 참조");
   await expect(lab.locator(".network-live-feedback")).toContainText("1500−IPv4 20−TCP 20=1460");
   await lab.getByRole("button", { name: "실습 초기화" }).click();
@@ -279,10 +279,10 @@ test("completes the causal packet journey, incidents, and concepts in the Korean
   await page.getByRole("button", { name: "frame은 gateway의 MAC, IP packet은 계속 remote server의 IP 198.51.100.20", exact: true }).click();
   await page.getByRole("button", { name: "server TCP가 1099까지 연속된 byte를 받았고 다음으로 1100을 기대함", exact: true }).click();
   await page.getByRole("button", { name: "fd 3은 LISTEN을 유지하고 fd 5가 연결을 담당하며, application delivery는 recv(fd 5)가 payload를 반환할 때 확인", exact: true }).click();
-  await page.getByRole("button", { name: "네트워크 경로 결과 확인하기" }).click();
+  await page.getByRole("button", { name: "네트워크 경로 판단 확인하기" }).click();
   await expect(page.getByText("fd, route, link hop, TCP와 application 경계를 다시 추적하세요", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "fd 4는 이 프로세스의 커널 socket 참조이고, send는 user buffer의 byte를 그 socket의 send buffer로 복사", exact: true }).click();
-  await page.getByRole("button", { name: "네트워크 경로 결과 확인하기" }).click();
+  await page.getByRole("button", { name: "네트워크 경로 판단 확인하기" }).click();
   await expect(page.getByText("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.")).toBeVisible();
   await expect(page.locator(".network-completion-checklist .is-complete")).toHaveCount(3);
   await expect(completionButton).toHaveAttribute("data-completion-ready", "true");

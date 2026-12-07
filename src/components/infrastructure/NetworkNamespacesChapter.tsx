@@ -29,7 +29,7 @@ const tocItems = {
     { id: "ownership", label: "process, interface, socket 소유권" },
     { id: "evidence", label: "관측 위치가 포함된 증거" },
     { id: "namespace-topology-lab", label: "필수 경계 토폴로지 lab" },
-    { id: "incidents", label: "격리 문제 진단" },
+    { id: "incidents", label: "격리 사례 진단" },
     { id: "real-linux", label: "선택 iproute2 관찰" },
     { id: "transfer", label: "veth, bridge, routing으로 전이" },
     { id: "check", label: "이해 확인" },
@@ -104,7 +104,7 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
             <ChapterStartSlot />
             <p className="lesson-deck">
               {t(
-                "Linux networking 장에서 하나의 process가 packet을 socket과 route로 보냈습니다. 이제 같은 kernel 안에 여러 network view를 만들고, process, interface, socket이 어느 view에 속하는지 추적해 격리 경계를 설계합니다.",
+                "Linux networking 과정에서는 process 하나가 socket과 route를 거쳐 packet을 보냈습니다. 이번에는 kernel 하나 안에 network view를 여러 개 만들고, process, interface, socket이 각각 어느 view에 속하는지 따져 봅니다. 격리는 바로 이 소속에서 나옵니다.",
                 "The Linux networking chapter followed one process as it sent a packet through a socket and route. Now create several network views inside one kernel and work out which view owns each process, interface, and socket. That ownership is what isolation is built from.",
               )}
             </p>
@@ -157,7 +157,7 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
               <div>
                 <strong>{t("선행 개념: Linux의 packet 경로", "Prerequisite: the Linux packet path")}</strong>
                 <p>{t(
-                  "socket fd, local·remote endpoint, longest-prefix route, next-hop neighbor와 listener를 기억하세요. 이번 장에서는 그 object가 전역으로 하나뿐이라고 가정하지 않고 먼저 어느 namespace의 view인지 묻습니다.",
+                  "socket fd, local과 remote endpoint, longest-prefix route, next hop의 neighbor, listener를 떠올리세요. 지금까지는 이것들이 시스템 전체에 한 벌만 있다고 보았습니다. 이 장부터는 먼저 어느 namespace에 속한 것인지를 묻습니다.",
                   "Recall socket file descriptors, local and remote endpoints, longest-prefix routes, next-hop neighbors, and listeners. Until now those objects formed one global set. From this chapter on, the first question is which namespace they belong to.",
                 )}</p>
                 <PreviousChapterLink />
@@ -172,7 +172,7 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
               "Localhost is not a global service-discovery address for the host",
             )}</h2>
             <p>{t(
-              "connect(127.0.0.1:8080)은 호출 thread가 속한 network namespace의 lo interface와 socket table만 조회합니다. host의 curl은 app namespace의 listener를 찾지 못하고, app namespace 안에서 실행한 curl만 그 listener에 도달합니다. 새 namespace의 lo가 down이면 그 namespace 내부의 loopback 연결도 먼저 실패하므로 interface 상태 역시 증거에 포함해야 합니다.",
+              "connect(127.0.0.1:8080)은 호출 thread가 속한 network namespace의 lo interface와 socket table만 조회합니다. host의 curl은 app namespace의 listener를 찾지 못하고, app namespace 안에서 실행한 curl만 그 listener에 도달합니다. 새로 만든 namespace는 lo가 down인 상태로 시작하므로, lo를 올리기 전에는 그 안에서 하는 loopback 연결도 실패합니다. 그래서 interface 상태도 함께 확인해야 합니다.",
               "connect(127.0.0.1:8080) consults only the lo interface and socket table in the calling thread's network namespace. A host curl cannot discover a listener in the app namespace; only a curl executed inside app can reach it. A new namespace also starts with lo down, so even a loopback connection inside it fails until lo is brought up. Check that state too.",
             )}</p>
             <div className="namespace-loopback-strip" role="group" aria-label={t("host와 app namespace의 loopback 비교", "Comparison of host and app namespace loopback")}>
@@ -199,12 +199,12 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
               "Creation and move operations establish ownership—not names or ports",
             )}</h2>
             <p>{t(
-              "실행 thread는 특정 network namespace에서 network syscall을 수행합니다. interface 객체는 한 번에 정확히 한 network namespace에만 속하며 이동하면 원래 view에서 사라집니다. socket은 생성 당시 thread의 network namespace에 고정됩니다. listener를 host에서 먼저 만든 뒤 thread만 app namespace로 옮겨도 기존 listener는 host socket table에 남고, app 안에서 새 socket을 만들어 bind·listen해야 app listener가 됩니다.",
+              "thread는 자신이 속한 network namespace 안에서 network syscall을 실행합니다. interface는 한 번에 한 network namespace에만 속하고, 다른 namespace로 옮기면 원래 view에서는 사라집니다. socket은 만들어질 때 thread가 있던 network namespace에 묶입니다. 그래서 host에서 listener를 먼저 만든 뒤 thread만 app namespace로 옮기면, 그 listener는 host의 socket table에 그대로 남습니다. app 안에서 listen하려면 옮긴 뒤에 socket을 새로 만들어 bind하고 listen해야 합니다.",
               "An executing thread performs network syscalls in a particular network namespace. An interface object belongs to exactly one network namespace at a time and disappears from the old view when moved. A socket is pinned to the creating thread's network namespace. If a process creates a listener on the host and only then enters app, the listener stays in the host's socket table. To listen inside app, the process must create, bind, and listen on a new socket after it has entered.",
             )}</p>
             <NetworkNamespaceOwnershipStory />
             <p>{t(
-              "veth pair는 하나의 interface를 두 namespace에 복제한 것이 아니라 연결된 두 interface 객체입니다. 이 구분이 다음 장에서 각 endpoint를 서로 다른 namespace에 두는 토대가 됩니다.",
+              "veth pair는 하나의 interface를 두 namespace에 복제한 것이 아니라 연결된 두 interface 객체입니다. 다음 장은 이 점을 이용해 두 endpoint를 서로 다른 namespace에 하나씩 둡니다.",
               "A veth pair is not one interface copied into two namespaces; it is two connected interface objects. The next chapter relies on this: it places one endpoint in each namespace.",
             )}</p>
           </section>
@@ -216,7 +216,7 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
               "Evidence needs both what was observed and where it was observed",
             )}</h2>
             <p>{t(
-              "ip와 ss도 network namespace에 속한 process입니다. host에서 실행한 ss -lnt는 host listener의 증거일 뿐 app listener의 부재를 증명하지 않습니다. app의 경계를 확인하려면 observer를 app namespace 안에서 실행하고 namespace ID, command, 핵심 output과 확인할 조건을 한 묶음으로 남깁니다.",
+              "ip와 ss도 network namespace에 속한 process입니다. host에서 실행한 ss -lnt는 host listener의 증거일 뿐 app listener의 부재를 증명하지 않습니다. app을 확인하려면 명령을 app namespace 안에서 실행하고, namespace, 명령, 핵심 출력, 무엇을 확인하려 했는지를 한 묶음으로 기록합니다.",
               "ip and ss are processes that also belong to a network namespace. Running ss -lnt on the host proves only host listeners; it does not prove the absence of an app listener. To check app, run the command inside app, and record together the namespace, the command, the relevant output, and what you were checking.",
             )}</p>
             <ol className="namespace-evidence-pipeline">
@@ -238,7 +238,7 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
               "Repair connection failures through object ownership and observation scope—not address strings",
             )}</h2>
             <p>{t(
-              "별도 문제 활동에서는 down 상태의 lo, 잘못된 namespace에서 만든 listener, namespace-local wildcard bind와 host에서만 수집한 ss 증거를 실제 state 조건으로 확인합니다. preset 이름이나 설명 문구가 아니라 제출한 수리가 같은 모델에서 다시 실행되어 local health·socket ownership·관측 범위를 모두 만족해야 통과합니다.",
+              "별도의 사례 활동에서는 네 가지를 진단합니다. lo가 down인 경우, listener를 잘못된 namespace에서 만든 경우, wildcard bind가 그 namespace 안에서만 유효한 경우, ss를 host에서만 실행한 경우입니다. 고른 수리는 같은 모델에서 다시 실행됩니다. 같은 namespace 안의 health 확인이 되고, socket이 올바른 namespace에 있고, 관찰을 올바른 곳에서 했을 때만 통과합니다. 그럴듯해 보이는 이름만으로는 통과하지 못합니다.",
               "The separate incident activity diagnoses a down lo device, a listener created in the wrong namespace, a namespace-local wildcard bind, and ss evidence collected only on the host. A repair passes only when running the model again shows that local health works, the socket is in the right namespace, and the observation was made in the right place. A label that merely sounds right does not pass.",
             )}</p>
             <NetworkNamespaceIncidentLab onCompletionChange={setIncidentsComplete} />
@@ -251,7 +251,7 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
               "On real Linux, run the same query in the host and target namespace",
             )}</h2>
             <p>{t(
-              "named namespace와 필요한 권한이 있는 Linux 환경에서만 아래 read-only 관찰을 시도하세요. app은 예시 이름입니다. 배포판, container runtime과 권한에 따라 출력이 달라질 수 있으며, shell·root·외부 network는 이 챕터의 완료 조건이 아닙니다. command가 실패하면 브라우저 lab의 결정적 fallback으로 모든 필수 학습을 계속할 수 있습니다.",
+              "아래의 읽기 전용 명령은 이름 붙인 namespace와 필요한 권한이 있는 Linux 환경에서만 실행해 보세요. app은 예시로 든 이름입니다. 출력은 배포판, container runtime, 권한에 따라 달라집니다. shell, root 권한, 외부 network는 이 장의 완료 조건이 아닙니다. 명령이 실패해도 필요한 것은 모두 브라우저의 lab으로 할 수 있습니다.",
               "Try the read-only observations below only on Linux with a named namespace and suitable permission; app is an example name. Output varies by distribution, container runtime, and privilege. A shell, root access, and an external network are not chapter requirements. If a command fails, the lab in the browser covers everything that is required.",
             )}</p>
             <pre className="network-observation-command" aria-label={t("선택 network namespace 관찰 명령", "Optional network namespace observation commands")}>{`ip netns list
@@ -288,7 +288,7 @@ sudo ip netns exec app ss -lnt '( sport = :8080 )'`}</pre>
                 {topologyLabComplete ? "✓" : "○"} {t("필수 namespace 경계 토폴로지 lab", "Required namespace-boundary topology lab")}
               </span>
               <span className={incidentsComplete ? "is-complete" : undefined}>
-                {incidentsComplete ? "✓" : "○"} {t("격리 문제 진단", "Isolation incident diagnosis")}
+                {incidentsComplete ? "✓" : "○"} {t("격리 사례 진단", "Isolation incident diagnosis")}
               </span>
               <span className={conceptsMastered ? "is-complete" : undefined}>
                 {conceptsMastered ? "✓" : "○"} {t("개념 확인", "Concept check")}
@@ -299,7 +299,7 @@ sudo ip netns exec app ss -lnt '( sport = :8080 )'`}</pre>
               slug="network-namespaces-and-boundaries"
               canComplete={canComplete}
               lockedMessage={t(
-                "필수 경계 토폴로지 lab, 격리 문제 진단과 다섯 개념 확인을 모두 완료하세요.",
+                "필수 경계 토폴로지 lab, 격리 사례 진단과 다섯 개념 확인을 모두 완료하세요.",
                 "Complete the required boundary topology lab, isolation incidents, and all five concept checks.",
               )}
             />

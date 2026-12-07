@@ -23,7 +23,7 @@ type LocalizedMessage = { ko: string; en: string };
 type Completion = { forward: boolean; input: boolean };
 
 const initialMessage: LocalizedMessage = {
-  ko: "FORWARD scaffold의 hook, default, order, state를 수리하고 packet suite 결과를 예측하세요.",
+  ko: "FORWARD 설정의 hook, 기본 policy, rule 순서, connection state를 고친 뒤 probe 결과를 예측하세요.",
   en: "Repair the FORWARD scaffold's hook, default, order, and state, then predict the packet-suite result.",
 };
 
@@ -86,8 +86,8 @@ export function NetworkPolicyLab({
   function applyScaffold(mode: NetworkPolicyMode) {
     setDraft(scaffoldFor(mode));
     invalidate(mode === "forward"
-      ? message("FORWARD scaffold를 불러왔습니다. transit packet이 지나는 fail-closed chain을 조립하세요.", "FORWARD scaffold loaded. Assemble the fail-closed chain traversed by transit packets.")
-      : message("INPUT scaffold를 불러왔습니다. router-local SSH와 established reply만 여세요.", "INPUT scaffold loaded. Open only router-local SSH and established replies."), mode);
+      ? message("미완성 FORWARD 설정을 불러왔습니다. 지나가는 packet을 검사하고, 허용하지 않은 것은 모두 막는 chain을 완성하세요.", "FORWARD scaffold loaded. Assemble the fail-closed chain traversed by transit packets.")
+      : message("미완성 INPUT 설정을 불러왔습니다. router 자신의 SSH와 이미 맺어진 연결의 reply만 허용하세요.", "INPUT scaffold loaded. Open only router-local SSH and established replies."), mode);
   }
 
   function setField<K extends keyof NetworkPolicyDraft>(field: K, value: NetworkPolicyDraft[K]) {

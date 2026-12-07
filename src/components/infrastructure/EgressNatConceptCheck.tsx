@@ -67,7 +67,7 @@ export function EgressNatConceptCheck({ onMasteryChange }: { onMasteryChange: (m
   return <ConceptCheckRenderer questions={questions} onMasteryChange={onMasteryChange} onSubmitAttempt={recordAnswers} copy={{
     kicker: "ROUTE → TRANSLATE → TRACK → RESTORE",
     title: t("egress translation 규칙을 확인하세요", "Judge the egress translation path"),
-    description: t("두 NAT mode, 네 문제와 다섯 개념을 모두 완료해야 챕터 완료 조건이 열립니다.", "Complete both NAT modes, four incidents, and all five concepts to unlock completion."),
+    description: t("두 NAT mode, 네 사례와 다섯 개념을 모두 완료해야 챕터 완료 조건이 열립니다.", "Complete both NAT modes, four incidents, and all five concepts to unlock completion."),
     correct: t("NAT와 conntrack 경계를 정확히 분리했습니다", "The NAT and conntrack boundaries are separated correctly"),
     incorrect: t("route·address 수명·reply state를 다시 확인하세요", "Recheck routing, address lifetime, and reply state"),
     checkAnswers: t("egress 판단 확인", "Check egress decisions"),

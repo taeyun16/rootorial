@@ -116,7 +116,7 @@ export function LinuxMemoryConceptCheck({
         description: t("다섯 문제와 두 활동을 모두 마치면 챕터 완료 조건이 열립니다.", "Complete all five questions and both activities to unlock the chapter gate."),
         correct: t("메모리 경계를 정확히 읽었습니다", "Memory boundary read correctly"),
         incorrect: t("VA부터 frame까지 다시 추적하세요", "Trace again from the VA to the frame"),
-        checkAnswers: t("메모리 결과 확인하기", "Check the memory decisions"),
+        checkAnswers: t("메모리 판단 확인하기", "Check the memory decisions"),
         completed: t("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", "Concept check complete — now confirm both activity states."),
         retry: t("주소 공간, VPN·offset, PTE present·권한, frame 순서로 다시 분리하세요.", "Separate the address space, VPN and offset, PTE present and permissions, then the frame."),
         idle: t("다섯 답을 고른 뒤 translation과 fault 순서를 확인하세요.", "Choose all five answers, then check the translation and fault sequence."),

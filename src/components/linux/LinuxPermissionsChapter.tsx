@@ -28,7 +28,7 @@ const tocItems = {
     { id: "mode", label: "rwx와 8진수 mode" },
     { id: "path", label: "파일과 디렉터리" },
     { id: "policy-lab", label: "필수 권한 정책 실습" },
-    { id: "incidents", label: "권한 문제 디버깅" },
+    { id: "incidents", label: "권한 사례 디버깅" },
     { id: "real-linux", label: "실제 Linux 경계" },
     { id: "transfer", label: "가상 메모리로 전이" },
     { id: "check", label: "이해 확인" },
@@ -127,11 +127,11 @@ export function LinuxPermissionsChapter({ learnerCount = 0 }: { learnerCount?: n
             <h2>{t("파일이 아니라 프로세스가 접근을 요청합니다", "A process, not a filename, makes the access request")}</h2>
             <p>
               {t(
-                "셸에서 cat을 실행하면 이전 장의 fork·exec 흐름으로 cat 프로세스가 생깁니다. 이 프로세스의 effective UID가 파일 owner와 일치하는지, effective GID 또는 supplementary group 중 하나가 파일 group과 일치하는지가 기본 rwx 결과의 입력입니다. PID는 프로세스를 찾는 번호이고 terminal owner는 입출력 장치의 metadata일 뿐, 이 요청의 권한 클래스가 아닙니다.",
+                "셸에서 cat을 실행하면 이전 장의 fork·exec 흐름으로 cat 프로세스가 생깁니다. 이 프로세스의 effective UID가 파일 owner와 일치하는지, effective GID 또는 supplementary group 중 하나가 파일 group과 일치하는지가 기본 rwx 판단의 입력입니다. PID는 프로세스를 찾는 번호이고 terminal owner는 입출력 장치의 metadata일 뿐, 이 요청의 권한 클래스가 아닙니다.",
                 "Launching cat from a shell creates a cat process through the previous chapter's fork and exec flow. Basic rwx evaluation asks whether that process's effective UID matches the file owner and whether its effective GID or any supplementary group matches the file group. A PID locates the process and the terminal owner describes an I/O device; neither is the permission class for this request.",
               )}
             </p>
-            <div className="permission-credential-flow" role="group" aria-label={t("프로세스 자격 증명에서 접근 결과까지", "From process credentials to an access decision")}>
+            <div className="permission-credential-flow" role="group" aria-label={t("프로세스 자격 증명에서 접근 판단까지", "From process credentials to an access decision")}>
               <article>
                 <span>{t("요청 주체", "SUBJECT")}</span>
                 <strong>cat · PID 812</strong>
@@ -165,7 +165,7 @@ export function LinuxPermissionsChapter({ learnerCount = 0 }: { learnerCount?: n
             <h2>{t("owner가 선택되면 group으로 떨어지지 않습니다", "Once owner is selected, evaluation does not fall through to group")}</h2>
             <p>
               {t(
-                "기본 mode 결과는 세 클래스의 권한을 합치지 않습니다. effective UID가 owner와 같으면 owner 비트만, 그렇지 않고 파일 group이 primary 또는 supplementary group과 맞으면 group 비트만, 둘 다 아니면 other 비트만 선택합니다. 선택된 클래스에 필요한 비트가 없으면 뒤의 더 넓은 클래스에 비트가 있어도 거부됩니다.",
+                "기본 mode 판단은 세 클래스의 권한을 합치지 않습니다. effective UID가 owner와 같으면 owner 비트만, 그렇지 않고 파일 group이 primary 또는 supplementary group과 맞으면 group 비트만, 둘 다 아니면 other 비트만 선택합니다. 선택된 클래스에 필요한 비트가 없으면 뒤의 더 넓은 클래스에 비트가 있어도 거부됩니다.",
                 "Basic mode evaluation does not combine permissions across classes. If the effective UID matches owner, only owner bits apply. Otherwise a matching primary or supplementary group selects group bits; if neither matches, only other bits apply. Missing permission in the selected class is a denial even if a later, broader class contains that bit.",
               )}
             </p>
@@ -223,7 +223,7 @@ octal       6       4       0`}</pre>
             <p>{t("/srv/release/plan.txt를 열려면 파일 r을 보기 전에 /srv와 /srv/release를 차례로 search할 x가 필요합니다. 어느 상위 디렉터리에서든 x가 없으면 검사는 그곳에서 멈춥니다. 아래 교육 예시는 /와 /srv를 이미 통과했다고 가정하고 /srv/release부터 trace합니다. 반대로 plan.txt가 0440이어도 부모 release에 w+x가 있다면 directory entry인 plan.txt를 unlink할 수 있습니다. chmod로 target file만 반복해서 바꾸기 전에 첫 실패 경계를 찾으세요.", "Opening /srv/release/plan.txt requires x to search /srv and /srv/release before file r is considered. Missing x on any ancestor stops evaluation there. The teaching example below assumes / and /srv are already searchable and traces from /srv/release. Conversely, plan.txt can be unlinked even at 0440 if its parent release directory grants w+x, because unlink changes the directory entry. Find the first place where access fails before you change the target file again and again.")}</p>
             <details className="permission-prediction-answer">
               <summary>{t("예측: plan.txt의 group r은 있는데 /srv/release의 group x가 없다면?", "Predict: plan.txt has group r but /srv/release lacks group x")}</summary>
-              <p>{t("파일 비트에 도달하기 전에 directory search가 거부됩니다. 아래 필수 실습은 바로 이 상태에서 시작하며, 예측과 실제 결과 trace를 비교한 뒤 최소 정책을 조립합니다.", "Directory search is denied before evaluation reaches the file bits. The required lab begins in exactly this state: compare a prediction with the decision trace, then assemble the smallest sufficient policy.")}</p>
+              <p>{t("파일 비트에 도달하기 전에 directory search가 거부됩니다. 아래 필수 실습은 바로 이 상태에서 시작하며, 예측과 실제 판단 trace를 비교한 뒤 최소 정책을 조립합니다.", "Directory search is denied before evaluation reaches the file bits. The required lab begins in exactly this state: compare a prediction with the decision trace, then assemble the smallest sufficient policy.")}</p>
             </details>
           </section>
 
@@ -234,13 +234,13 @@ octal       6       4       0`}</pre>
           <section className="article-section" id="incidents">
             <div className="margin-label">06 — DEBUG PERMISSION INCIDENTS</div>
             <h2>{t("접근이 되기만 하는 수정과 올바른 정책을 구분합니다", "Distinguish a repair that merely works from a correct policy")}</h2>
-            <p>{t("chmod 777은 많은 거부를 숨기지만 의도하지 않은 주체와 동작까지 함께 엽니다. 각 문제에서 필요한 allow·deny 결과와 owner·group·mode 자체를 다시 계산해, 첫 실패만 고치고 새로운 overgrant가 없는지 확인하세요.", "chmod 777 makes many denials disappear, but only by also allowing users and operations you never intended. For each incident, recompute the required allow and deny outcomes plus the owner, group, and mode metadata; repair only the first failure and verify that no new overgrant appears.")}</p>
+            <p>{t("chmod 777은 많은 거부를 숨기지만 의도하지 않은 주체와 동작까지 함께 엽니다. 각 사례에서 필요한 allow·deny 결과와 owner·group·mode 자체를 다시 계산해, 첫 실패만 고치고 새로운 overgrant가 없는지 확인하세요.", "chmod 777 makes many denials disappear, but only by also allowing users and operations you never intended. For each incident, recompute the required allow and deny outcomes plus the owner, group, and mode metadata; repair only the first failure and verify that no new overgrant appears.")}</p>
             <LinuxPermissionIncidentLab onCompletionChange={setIncidentsComplete} />
           </section>
 
           <section className="article-section linux-real-bridge" id="real-linux">
             <div className="margin-label">07 — REAL LINUX BOUNDARY</div>
-            <h2>{t("이 모델은 기본 rwx 결과를 정확히 좁혀 연습합니다", "This model deliberately narrows practice to basic rwx evaluation")}</h2>
+            <h2>{t("이 모델은 기본 rwx 판단을 정확히 좁혀 연습합니다", "This model deliberately narrows practice to basic rwx evaluation")}</h2>
             <p>{t("필수 활동은 네트워크나 가상 머신 없이 결정론적으로 owner·group·other, 파일·디렉터리 mode와 경로 search를 계산합니다. 실제 Linux에서는 id로 프로세스에 전달될 identity와 group을, stat으로 객체의 owner·group·mode를 관찰한 뒤 같은 질문을 시작할 수 있습니다. 이 교육 모델은 filesystem UID·GID가 effective UID·GID와 같다고 두며, 별도의 fsuid·fsgid 변경은 모델링하지 않습니다.", "The required activities deterministically compute owner, group, other, file and directory modes, and path search without a network or virtual machine. On real Linux, id can show identity and groups supplied to a process while stat shows an object's owner, group, and mode; with those two you can ask the same questions this chapter asks. This teaching model treats the filesystem UID and GID as equal to the effective UID and GID and does not model separate fsuid or fsgid changes.")}</p>
             <div className="permission-observation-commands">
               <article><code>id</code><p>{t("현재 프로세스가 사용할 UID·GID와 group 집합", "UID, GID, and group set available to the current process")}</p></article>
@@ -287,7 +287,7 @@ octal       6       4       0`}</pre>
           <section className="chapter-finish">
             <p className="eyebrow">CHECKPOINT</p>
             <h2>{t("이제 Permission denied를 첫 경계부터 설명할 수 있습니다", "You can now explain Permission denied from its first failed boundary")}</h2>
-            <p>{t("경로 거부를 직접 관찰하고 symbolic·octal chmod로 release 정책을 조립하고, 네 문제를 overgrant 없이 수리하며 다섯 개념을 연결하면 이 챕터의 목표에 도달했습니다.", "You have reached the goal after observing a path denial, assembling the release policy with symbolic and octal chmod, repairing four incidents without overgrants, and connecting all five concepts.")}</p>
+            <p>{t("경로 거부를 직접 관찰하고 symbolic·octal chmod로 release 정책을 조립하고, 네 사례를 overgrant 없이 수리하며 다섯 개념을 연결하면 이 챕터의 목표에 도달했습니다.", "You have reached the goal after observing a path denial, assembling the release policy with symbolic and octal chmod, repairing four incidents without overgrants, and connecting all five concepts.")}</p>
             <div className="permission-completion-checklist" role="status" aria-live="polite">
               <span className={accessLabComplete ? "is-complete" : undefined}>{accessLabComplete ? "✓" : "○"} {t("권한 정책 실습", "Permission policy lab")}</span>
               <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("권한 4문제", "Four permission incidents")}</span>
@@ -298,7 +298,7 @@ octal       6       4       0`}</pre>
               slug="users-and-permissions"
               canComplete={canComplete}
               lockedMessage={t(
-                "권한 정책 실습, 권한 문제 네 개와 이해 확인 다섯 문제를 모두 마치면 완료할 수 있습니다.",
+                "권한 정책 실습, 권한 사례 네 개와 이해 확인 다섯 문제를 모두 마치면 완료할 수 있습니다.",
                 "Finish the permission policy lab, all four permission incidents, and all five concept questions to complete the chapter.",
               )}
             />

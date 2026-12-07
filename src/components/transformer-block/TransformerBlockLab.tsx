@@ -103,7 +103,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
     },
     "positionwise-ffn": {
       label: t("4 · row-wise FFN", "4 · Row-wise FFN"),
-      prompt: t("FFN parameter 공유와 token 독립성을 예측하고 함께 쓰는 ReLU FFN을 복구하세요.", "Predict FFN parameter sharing and token independence, then repair the shared ReLU FFN."),
+      prompt: t("FFN parameter 공유와 token 독립성을 예측하고 공유 ReLU FFN을 복구하세요.", "Predict FFN parameter sharing and token independence, then repair the shared ReLU FFN."),
       predictions: [
         ["one-ffn-per-position", t("position마다 별도 FFN parameter를 쓴다", "use separate FFN parameters at every position")],
         ["ffn-mixes-token-rows", t("FFN이 token row끼리 섞는다", "the FFN mixes token rows")],
@@ -126,7 +126,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
   }>;
 
   const misconceptionHints: Partial<Record<TransformerBlockPrediction, string>> = {
-    "position-omitted": t("causal mask는 미래 visibility만 제한하고 누적된 position vector를 만들지 않습니다. 이 예시에서는 첫 block 전에 E와 P를 더하세요.", "A causal mask only limits future visibility; it does not create an absolute position vector. Add E and P before the first block in this example."),
+    "position-omitted": t("causal mask는 미래 visibility만 제한하고 absolute position vector를 만들지 않습니다. 이 예시에서는 첫 block 전에 E와 P를 더하세요.", "A causal mask only limits future visibility; it does not create an absolute position vector. Add E and P before the first block in this example."),
     "position-added-after-output": t("block 출력 뒤에 P를 더하면 Attention과 FFN이 위치를 읽지 못합니다. P는 첫 norm보다 앞선 입력 경계에 있어야 합니다.", "Adding P after the block prevents attention and the FFN from reading position. P belongs at the input boundary before the first normalization."),
     "token-axis-normalized": t("LayerNorm은 feature마다 여러 token을 묶지 않습니다. 각 token row 안의 d_model feature로 mean과 variance를 계산하세요.", "LayerNorm does not group multiple tokens per feature. Compute mean and variance over d_model features within each token row."),
     "epsilon-unnecessary": t("constant 또는 tiny-variance row에서는 epsilon이 없으면 분모가 0에 가까워져 비유한값이 생길 수 있습니다. sqrt(variance+epsilon)을 사용하세요.", "A constant or tiny-variance row can produce a zero-like denominator and non-finite values without epsilon. Use sqrt(variance+epsilon)."),

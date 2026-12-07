@@ -17,17 +17,17 @@ const incidentCopy: Record<TransformerBlockDebuggerScenarioId, {
 }> = {
   "position-placement": {
     title: {
-      ko: "문제 01 · 같은 token의 순서를 구분하지 못합니다",
+      ko: "사례 01 · 같은 token의 순서를 구분하지 못합니다",
       en: "Incident 01 · Identical tokens cannot be ordered",
     },
     clue: {
-      ko: "이 예시의 누적된 sinusoidal P는 embedding과 같은 [T,d_model] shape로 첫 norm 전에 한 번 더해져야 합니다.",
+      ko: "이 예시의 absolute sinusoidal P는 embedding과 같은 [T,d_model] shape로 첫 norm 전에 한 번 더해져야 합니다.",
       en: "In this example, absolute sinusoidal P must be added once to the same-shaped embeddings before the first normalization.",
     },
   },
   "layernorm-contract": {
     title: {
-      ko: "문제 02 · token row의 정규화 통계가 깨졌습니다",
+      ko: "사례 02 · token row의 정규화 통계가 깨졌습니다",
       en: "Incident 02 · Per-token normalization statistics broke",
     },
     clue: {
@@ -37,7 +37,7 @@ const incidentCopy: Record<TransformerBlockDebuggerScenarioId, {
   },
   "attention-residual": {
     title: {
-      ko: "문제 03 · 첫 skip path가 원래 state를 잃었습니다",
+      ko: "사례 03 · 첫 skip path가 원래 state를 잃었습니다",
       en: "Incident 03 · The first skip path lost the original state",
     },
     clue: {
@@ -47,7 +47,7 @@ const incidentCopy: Record<TransformerBlockDebuggerScenarioId, {
   },
   "ffn-second-skip": {
     title: {
-      ko: "문제 04 · FFN이 token 독립성 또는 두 번째 skip을 잃었습니다",
+      ko: "사례 04 · FFN이 token 독립성 또는 두 번째 skip을 잃었습니다",
       en: "Incident 04 · The FFN lost token independence or the second skip",
     },
     clue: {
@@ -90,7 +90,7 @@ function resultFeedback(result: TransformerBlockRepairResult, locale: "ko" | "en
 
   if (result.reason === "position-missing") {
     return isKo
-      ? `position 입력 오차 ${formatNumber(metrics.positionInputError)}, 실행 출력 오차 ${formatNumber(metrics.positionOutputError)}입니다. causal mask는 누적된 position vector를 만들지 않으므로 E와 P를 먼저 더하세요.`
+      ? `position 입력 오차 ${formatNumber(metrics.positionInputError)}, 실행 출력 오차 ${formatNumber(metrics.positionOutputError)}입니다. causal mask는 absolute position vector를 만들지 않으므로 E와 P를 먼저 더하세요.`
       : `Position-input error is ${formatNumber(metrics.positionInputError)} and executed-output error is ${formatNumber(metrics.positionOutputError)}. A causal mask does not create an absolute position vector, so add E and P first.`;
   }
   if (result.reason === "position-added-too-late") {
@@ -245,7 +245,7 @@ export function TransformerBlockDebuggerLab({
 
       {runtimeFailure ? <div className="transformer-block-runtime-fallback" role="alert">
         <strong>{t("로컬 Transformer block debugger runtime 실패", "Local Transformer block debugger runtime failure")}</strong>
-        <p>{t("해당 후보를 결정적으로 계산하지 못했습니다. 다른 문제의 결과를 보존한 채 이 문제의 실행 버튼으로 돌아갑니다.", "This candidate could not be computed deterministically. Results from other incidents are preserved while you return to this incident's run button.")}</p>
+        <p>{t("해당 후보를 결정적으로 계산하지 못했습니다. 다른 사례의 결과를 보존한 채 이 사례의 실행 버튼으로 돌아갑니다.", "This candidate could not be computed deterministically. Results from other incidents are preserved while you return to this incident's run button.")}</p>
         <button ref={recoveryButtonRef} type="button" className="button button-secondary" onClick={recoverRuntime}>{t("기본 예시로 안전하게 복귀", "Return safely to the default example")}</button>
       </div> : null}
 
@@ -268,7 +268,7 @@ export function TransformerBlockDebuggerLab({
               <legend>{copy.title[locale]}</legend>
               <p id={clueId}>{copy.clue[locale]}</p>
               <DirectChoice
-                label={t(`${index + 1}번 Transformer block 문제 수리`, `Repair for Transformer block incident ${index + 1}`)}
+                label={t(`${index + 1}번 Transformer block 사례 수리`, `Repair for Transformer block incident ${index + 1}`)}
                 value={answer}
                 options={scenario.options.map((option) => ({ value: option.id, label: option[isKo ? "labelKo" : "labelEn"] }))}
                 onChange={(value) => chooseRepair(scenarioId, value as TransformerBlockRepair)}
@@ -279,10 +279,10 @@ export function TransformerBlockDebuggerLab({
                   type="button"
                   className="button button-secondary"
                   disabled={!answer}
-                  aria-label={t(`${index + 1}번 Transformer block 문제 수리 적용 및 규칙 실행`, `Apply repair and run rule for Transformer block incident ${index + 1}`)}
+                  aria-label={t(`${index + 1}번 Transformer block 사례 수리 적용 및 규칙 실행`, `Apply repair and run rule for Transformer block incident ${index + 1}`)}
                   onClick={() => runRepair(scenarioId)}
                 >{t("수리 적용·규칙 확인", "Apply repair and run rule")}</button>
-                <button type="button" className="button button-ghost" aria-label={t(`${index + 1}번 Transformer block 문제 초기화`, `Reset Transformer block incident ${index + 1}`)} onClick={() => resetScenario(scenarioId)}>{t("문제 초기화", "Reset incident")}</button>
+                <button type="button" className="button button-ghost" aria-label={t(`${index + 1}번 Transformer block 사례 초기화`, `Reset Transformer block incident ${index + 1}`)} onClick={() => resetScenario(scenarioId)}>{t("사례 초기화", "Reset incident")}</button>
               </div>
               {result ? <div id={feedbackId} className={`transformer-block-debug-feedback ${result.correct ? "is-correct" : "is-incorrect"}`} role="status" aria-live="polite" aria-atomic="true">
                 <strong>{result.correct ? t("규칙 복구", "Rule restored") : t("결함이 남아 있습니다", "Failure remains")}</strong>

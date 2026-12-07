@@ -39,7 +39,7 @@ export function AdvancedNetworkJourneyFigure({ config, onMasteryChange }: { conf
       correct: "connect",
       options: [
         { value: "connect", ko: "선택된 주소로 route와 TCP connect", en: "Route and TCP connect to the selected address" },
-        { value: "healthy", ko: "즉시 application 정상 결과", en: "Immediately declare the application healthy" },
+        { value: "healthy", ko: "즉시 application 정상 판단", en: "Immediately declare the application healthy" },
         { value: "arp-name", ko: "hostname 자체의 MAC 조회", en: "Resolve a MAC for the hostname itself" },
       ],
     },
@@ -160,7 +160,7 @@ export function AdvancedNetworkJourneyFigure({ config, onMasteryChange }: { conf
       <div className="advanced-decision" aria-live="polite"><span>{phase.label[locale]}</span><strong>{phase.decision[locale]}</strong></div>
       <div className="advanced-facts">{phase.facts.map((item) => <div key={`${item.label.en}-${item.value}`}><small>{item.label[locale]}</small><strong>{item.value}</strong></div>)}</div>
       <div className="advanced-terminal"><div><span>$</span><code>{phase.command}</code></div>{phase.output.map((line) => <pre key={line}>{line}</pre>)}</div>
-      </> : <div className="network-evidence-locked" role="status">{locale === "ko" ? "예측을 확정하기 전에는 경로·결과·명령 출력을 숨깁니다." : "The path, the result, and the command output stay hidden until you choose the right prediction."}</div>}
+      </> : <div className="network-evidence-locked" role="status">{locale === "ko" ? "예측을 확정하기 전에는 경로, 결과, 명령 출력을 숨깁니다." : "The path, the result, and the command output stay hidden until you choose the right prediction."}</div>}
     </ExecutableFigure>
   );
 }

@@ -88,7 +88,7 @@ export function LinuxMemoryDebuggerLab({
       setEngineError("");
       onCompletionChange(memoryIncidentIds.every((incidentId) => next[incidentId]?.correct));
     } catch {
-      setEngineError(t("메모리 문제 검사기를 실행하지 못했습니다. 모든 문제를 초기화해 다시 시작하세요.", "The memory-incident grader could not run. Reset all incidents and start again."));
+      setEngineError(t("메모리 사례 검사기를 실행하지 못했습니다. 모든 사례를 초기화해 다시 시작하세요.", "The memory-incident grader could not run. Reset all incidents and start again."));
       onCompletionChange(false);
     }
   };
@@ -111,7 +111,7 @@ export function LinuxMemoryDebuggerLab({
       vpn: t("VA 0x2abc를 4 KiB로 나눈 VPN은 0x2입니다.", "Splitting VA 0x2abc by 4 KiB gives VPN 0x2."),
       offset: t("page 안의 offset은 하위 12 bit, 즉 0xabc이며 translation 중 바뀌지 않습니다.", "The in-page offset is the low 12 bits, 0xabc, and translation does not change it."),
       "physical-address": t("PTE의 frame 0x9와 보존한 offset 0xabc를 결합하세요.", "Combine PTE frame 0x9 with the preserved offset 0xabc."),
-      "pte-present": t("문제 기록에 PTE present=1이 있으므로 not-present fault가 아닙니다.", "The incident record says PTE present=1, so this is not a not-present fault."),
+      "pte-present": t("사례 기록에 PTE present=1이 있으므로 not-present fault가 아닙니다.", "The incident record says PTE present=1, so this is not a not-present fault."),
       "tlb-outcome": t("TLB는 translation cache입니다. miss 뒤에는 먼저 page table을 걷고 present PTE를 cache에 채웁니다.", "The TLB is a translation cache. After a miss, first walk the page table and cache the present PTE."),
       "parent-frame": t("COW 쓰기는 부모 PTE를 바꾸지 않으므로 부모는 frame 7을 유지합니다.", "A COW write does not change the parent PTE, so the parent keeps frame 7."),
       "child-frame": t("자식 frame은 유효한 새 frame이어야 하며 부모 frame과 달라야 합니다. 숫자는 특정 값으로 고정되지 않습니다.", "The child needs a valid new frame distinct from the parent frame; its numeric ID is not fixed."),
@@ -132,22 +132,22 @@ export function LinuxMemoryDebuggerLab({
       title={t("네 개의 메모리 진단 기록을 계산으로 수리하세요", "Repair four memory diagnostics with computed evidence")}
       description={t("정답 preset 이름이 아니라 VPN, offset, frame, resident 상태의 실제 규칙으로 확인합니다.", "Grading uses the actual VPN, offset, frame, and residency rules—not the name of an answer preset.")}
       className="memory-debugger-lab"
-      actions={<button type="button" className="button button-secondary" onClick={reset}>{t("모든 문제 초기화", "Reset all incidents")}</button>}
+      actions={<button type="button" className="button button-secondary" onClick={reset}>{t("모든 사례 초기화", "Reset all incidents")}</button>}
     >
       <span className="sr-only" data-interactive-ready={interactiveReady ? "true" : "false"} />
       {engineError ? <div className="memory-engine-error" role="alert">{engineError}</div> : null}
       <div className="memory-debugger-body">
         <div className="memory-debug-progress" role="status" aria-live="polite">
           <strong>{completed} / {memoryIncidentIds.length}</strong>
-          <span>{t("의미 규칙을 통과한 문제", "incidents passing their checks")}</span>
+          <span>{t("의미 규칙을 통과한 사례", "incidents passing their checks")}</span>
         </div>
         <div className="memory-debug-grid">
           <fieldset className={`memory-debug-card ${evaluations.translation?.correct ? "is-correct" : evaluations.translation ? "is-incorrect" : ""}`}>
             <legend>01 · {t("offset을 잃은 translator", "Translator dropped the offset")}</legend>
             <p>page=4 KiB · VA=0x2abc · PTE[0x2]→frame 0x9</p>
-            <label><span>VPN</span><input aria-label={t("translation 문제 VPN", "Translation incident VPN")} value={drafts.translation.vpn ?? ""} onChange={(event) => setField("translation", "vpn", event.target.value)} placeholder="0x…" /></label>
-            <label><span>offset</span><input aria-label={t("translation 문제 offset", "Translation incident offset")} value={drafts.translation.offset ?? ""} onChange={(event) => setField("translation", "offset", event.target.value)} placeholder="0x…" /></label>
-            <label><span>{t("물리 주소", "Physical address")}</span><input aria-label={t("translation 문제 물리 주소", "Translation incident physical address")} value={drafts.translation.physicalAddress ?? ""} onChange={(event) => setField("translation", "physicalAddress", event.target.value)} placeholder="0x…" /></label>
+            <label><span>VPN</span><input aria-label={t("translation 사례 VPN", "Translation incident VPN")} value={drafts.translation.vpn ?? ""} onChange={(event) => setField("translation", "vpn", event.target.value)} placeholder="0x…" /></label>
+            <label><span>offset</span><input aria-label={t("translation 사례 offset", "Translation incident offset")} value={drafts.translation.offset ?? ""} onChange={(event) => setField("translation", "offset", event.target.value)} placeholder="0x…" /></label>
+            <label><span>{t("물리 주소", "Physical address")}</span><input aria-label={t("translation 사례 물리 주소", "Translation incident physical address")} value={drafts.translation.physicalAddress ?? ""} onChange={(event) => setField("translation", "physicalAddress", event.target.value)} placeholder="0x…" /></label>
             <button type="button" className="button button-primary" onClick={() => audit("translation")}>{t("계산 실행·진단", "Run calculation and diagnose")}</button>
             {evaluations.translation ? <p className="memory-debug-feedback" role="status" aria-live="polite">{feedbackFor("translation", evaluations.translation)}</p> : null}
           </fieldset>
@@ -175,8 +175,8 @@ export function LinuxMemoryDebuggerLab({
           <fieldset className={`memory-debug-card ${evaluations["maps-residency"]?.correct ? "is-correct" : evaluations["maps-residency"] ? "is-incorrect" : ""}`}>
             <legend>04 · {t("maps를 RSS로 오독", "Reading maps as RSS")}</legend>
             <pre>{`004000-006000 r-xp app\n010000-013000 rw-p [heap]\n07f000-080000 rw-p [stack]\nmincore: 10 | 010 | 1`}</pre>
-            <label><span>{t("mapped page 수", "Mapped pages")}</span><input type="number" aria-label={t("maps 문제 mapped page 수", "Maps incident mapped page count")} value={drafts["maps-residency"].mappedPages ?? ""} onChange={(event) => setField("maps-residency", "mappedPages", event.target.value)} /></label>
-            <label><span>{t("resident page 수", "Resident pages")}</span><input type="number" aria-label={t("maps 문제 resident page 수", "Maps incident resident page count")} value={drafts["maps-residency"].residentPages ?? ""} onChange={(event) => setField("maps-residency", "residentPages", event.target.value)} /></label>
+            <label><span>{t("mapped page 수", "Mapped pages")}</span><input type="number" aria-label={t("maps 사례 mapped page 수", "Maps incident mapped page count")} value={drafts["maps-residency"].mappedPages ?? ""} onChange={(event) => setField("maps-residency", "mappedPages", event.target.value)} /></label>
+            <label><span>{t("resident page 수", "Resident pages")}</span><input type="number" aria-label={t("maps 사례 resident page 수", "Maps incident resident page count")} value={drafts["maps-residency"].residentPages ?? ""} onChange={(event) => setField("maps-residency", "residentPages", event.target.value)} /></label>
             <ChoiceField label={t("결론", "Conclusion")} value={drafts["maps-residency"].residencyConclusion ?? ""} onValueChange={(value) => setField("maps-residency", "residencyConclusion", value)} options={[
               { value: "all-mapped-resident", label: t("mapped면 모두 resident", "Every mapped page is resident") },
               { value: "mapped-not-resident", label: t("mapping과 residency는 별도", "Mapping and residency are distinct") },
@@ -186,7 +186,7 @@ export function LinuxMemoryDebuggerLab({
             {evaluations["maps-residency"] ? <p className="memory-debug-feedback" role="status" aria-live="polite">{feedbackFor("maps-residency", evaluations["maps-residency"])}</p> : null}
           </fieldset>
         </div>
-        {completed === memoryIncidentIds.length ? <p className="memory-debug-mastered" role="status">{t("문제 디버깅 완료 — 네 오진을 실제 translation, frame, residency 규칙으로 수리했습니다.", "Incident debugging complete — all four misdiagnoses now satisfy the actual translation, frame, and residency rules.")}</p> : null}
+        {completed === memoryIncidentIds.length ? <p className="memory-debug-mastered" role="status">{t("사례 디버깅 완료 — 네 오진을 실제 translation, frame, residency 규칙으로 수리했습니다.", "Incident debugging complete — all four misdiagnoses now satisfy the actual translation, frame, and residency rules.")}</p> : null}
       </div>
     </InteractiveLab>
   );

@@ -16,7 +16,7 @@ const scenarioCopy: Record<EmbeddingDebuggerScenarioId, {
   options: readonly EmbeddingRepair[];
 }> = {
   "lookup-contract": {
-    title: { ko: "문제 01 · lookup 뒤 음수 좌표가 사라졌습니다", en: "Incident 01 · Negative coordinates vanished after lookup" },
+    title: { ko: "사례 01 · lookup 뒤 음수 좌표가 사라졌습니다", en: "Incident 01 · Negative coordinates vanished after lookup" },
     clue: {
       ko: "ID 4는 E의 row 4를 그대로 골라야 합니다. embedding 차원은 class 확률이 아닙니다.",
       en: "ID 4 must select row 4 of E unchanged. Embedding dimensions are not class probabilities.",
@@ -24,7 +24,7 @@ const scenarioCopy: Record<EmbeddingDebuggerScenarioId, {
     options: ["direct-lookup", "softmax-row", "average-table"],
   },
   "gradient-aggregation": {
-    title: { ko: "문제 02 · 두 번 나온 cat의 update가 한 번뿐입니다", en: "Incident 02 · Repeated cat updated only once" },
+    title: { ko: "사례 02 · 두 번 나온 cat의 update가 한 번뿐입니다", en: "Incident 02 · Repeated cat updated only once" },
     clue: {
       ko: "IDs [2,2,5]에서 occurrence마다 같은 upstream gradient가 도착합니다.",
       en: "For IDs [2,2,5], the same upstream gradient arrives from every occurrence.",
@@ -32,7 +32,7 @@ const scenarioCopy: Record<EmbeddingDebuggerScenarioId, {
     options: ["sum-occurrences", "dedupe-occurrences", "update-all-rows"],
   },
   "cosine-scale": {
-    title: { ko: "문제 03 · 후보를 7배 했더니 더 비슷해졌습니다", en: "Incident 03 · Scaling a candidate by seven made it more similar" },
+    title: { ko: "사례 03 · 후보를 7배 했더니 더 비슷해졌습니다", en: "Incident 03 · Scaling a candidate by seven made it more similar" },
     clue: {
       ko: "retrieval score가 방향을 비교한다면 후보의 양의 scale에 불변이어야 합니다.",
       en: "If retrieval compares direction, its score must be condition to a positive candidate scale.",
@@ -40,7 +40,7 @@ const scenarioCopy: Record<EmbeddingDebuggerScenarioId, {
     options: ["cosine-normalized", "raw-dot", "query-only-normalized"],
   },
   "masked-pooling": {
-    title: { ko: "문제 04 · PAD 두 개를 붙이자 문장 vector가 줄었습니다", en: "Incident 04 · Two PAD tokens shrank the sentence vector" },
+    title: { ko: "사례 04 · PAD 두 개를 붙이자 문장 vector가 줄었습니다", en: "Incident 04 · Two PAD tokens shrank the sentence vector" },
     clue: {
       ko: "plain mean은 PAD를 합과 분모 모두에서 제외하고 실제 token 수로 나눠야 합니다.",
       en: "Plain mean must exclude PAD from both sum and denominator, then divide by the real-token count.",
@@ -203,7 +203,7 @@ export function EmbeddingDebuggerLab({
       kicker={t("별도 활동 · EMBEDDING RULE DEBUGGER", "SEPARATE ACTIVITY · EMBEDDING RULE DEBUGGER")}
       title={t("계산 결과로 네 embedding 규칙을 복구하세요", "Restore four embedding rules from computed results")}
       description={t(
-        "각 수리는 실제 row, gradient delta, similarity, pooled vector를 다시 계산합니다. 이름이 아니라 불변식으로 확인합니다.",
+        "각 수리는 실제 row, gradient delta, similarity, pooled vector를 다시 계산합니다. 이름이 아니라 조건으로 확인합니다.",
         "Every repair recomputes actual rows, gradient deltas, similarity, and pooled vectors. The condition—not the label—determines success.",
       )}
       actions={(
@@ -241,7 +241,7 @@ export function EmbeddingDebuggerLab({
               <DirectChoice
                 compact
                 label={t("실행할 수리", "Repair to run")}
-                ariaLabel={t(`${index + 1}번 문제 수리`, `Repair for incident ${index + 1}`)}
+                ariaLabel={t(`${index + 1}번 사례 수리`, `Repair for incident ${index + 1}`)}
                 value={answer}
                 options={copy.options.map((option) => ({ value: option, label: repairCopy[option][locale] }))}
                 onChange={(repair) => changeAnswer(scenario, repair)}
@@ -256,7 +256,7 @@ export function EmbeddingDebuggerLab({
                   {t("규칙 확인", "Run check")}
                 </button>
                 <button type="button" className="button button-ghost" onClick={() => resetScenario(scenario)}>
-                  {t(`문제 ${index + 1} 초기화`, `Reset incident ${index + 1}`)}
+                  {t(`사례 ${index + 1} 초기화`, `Reset incident ${index + 1}`)}
                 </button>
               </div>
               {result ? (

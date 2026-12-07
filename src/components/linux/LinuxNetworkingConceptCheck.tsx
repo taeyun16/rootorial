@@ -260,7 +260,7 @@ export function LinuxNetworkingConceptCheck({
           "Retrace the fd, route, link-hop, TCP, and application boundaries",
         ),
         checkAnswers: t(
-          "네트워크 경로 결과 확인하기",
+          "네트워크 경로 판단 확인하기",
           "Check the network-path decisions",
         ),
         completed: t(

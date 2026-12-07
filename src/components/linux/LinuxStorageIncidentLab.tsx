@@ -97,7 +97,7 @@ export function LinuxStorageIncidentLab({
       setEngineError("");
       onCompletionChange(storageIncidentIds.every((incidentId) => next[incidentId]?.correct));
     } catch {
-      setEngineError(t("파일시스템 문제 검사기를 실행하지 못했습니다. 모든 문제를 초기화해 다시 시작하세요.", "The filesystem-incident grader could not run. Reset all incidents and start again."));
+      setEngineError(t("파일시스템 사례 검사기를 실행하지 못했습니다. 모든 사례를 초기화해 다시 시작하세요.", "The filesystem-incident grader could not run. Reset all incidents and start again."));
       onCompletionChange(false);
     }
   };
@@ -122,14 +122,14 @@ export function LinuxStorageIncidentLab({
       "underlay-device": t("unmount 뒤 README.local은 rootfs에 있습니다.", "After unmounting, README.local is on rootfs."),
       "underlay-inode": t("rootfs underlay의 README.local은 inode 4입니다.", "README.local in the rootfs underlay is inode 4."),
       "merged-view": t("mount view는 underlay와 병합되지 않습니다.", "The mounted view does not merge with the underlay."),
-      "free-blocks": t("문제 기록의 free data block은 128입니다.", "The incident record has 128 free data blocks."),
+      "free-blocks": t("사례 기록의 free data block은 128입니다.", "The incident record has 128 free data blocks."),
       "free-inodes": t("새 파일이 실패한 원인은 free inode가 0이기 때문입니다.", "Creation fails because free inodes are zero."),
       "create-outcome": t("free inode가 0이면 내용이 빈 파일도 ENOSPC로 실패합니다.", "With zero free inodes, even an empty file fails with ENOSPC."),
       "repaired-free-blocks": t("삭제 대상 empty.tmp는 data block이 없는 기존 빈 파일이므로 inode를 회수해도 free block은 128입니다.", "The existing empty.tmp target has no data blocks, so deleting it reclaims an inode while free blocks remain 128."),
       "repaired-free-inodes": t("기존 빈 파일 empty.tmp를 삭제하면 free inode가 1이 됩니다.", "Deleting the existing empty file empty.tmp produces one free inode."),
       "repaired-outcome": t("free inode 1과 free block 128이면 create가 성공합니다.", "With one free inode and 128 free blocks, creation succeeds."),
       "link-count": t("마지막 pathname까지 unlink했으므로 link count는 0입니다.", "After unlinking the last pathname, link count is zero."),
-      "open-refs": t("문제 기록에는 아직 열린 fd 하나가 있으므로 open refs는 1입니다.", "The incident still has one open fd, so open refs equals one."),
+      "open-refs": t("사례 기록에는 아직 열린 fd 하나가 있으므로 open refs는 1입니다.", "The incident still has one open fd, so open refs equals one."),
       "blocks-allocated": t("link 0이어도 open ref 1이 있으면 block은 유지됩니다.", "At link count zero, one open reference still retains the blocks."),
       "after-close-reclaim": t("마지막 open ref를 close하면 link와 open ref가 모두 0이어서 block을 회수합니다.", "Closing the last open reference leaves zero links and opens, so the blocks are reclaimed."),
       "temp-write": t("먼저 최종 파일과 같은 부모에 temp를 만들고 완성된 새 내용을 써야 합니다.", "First create the temporary file in the destination's parent and write the complete new contents."),
@@ -153,24 +153,24 @@ export function LinuxStorageIncidentLab({
   return (
     <InteractiveLab
       kicker={t("별도 활동 · FILESYSTEM INCIDENTS", "SEPARATE ACTIVITY · FILESYSTEM INCIDENTS")}
-      title={t("네 개의 저장 문제를 상태 불변식으로 수리하세요", "Repair four storage incidents with state conditions")}
+      title={t("네 개의 저장 사례를 상태 조건으로 수리하세요", "Repair four storage incidents with state conditions")}
       description={t("정답 preset 이름이 아니라 mount lookup, 자원 수치, link·open reference와 실제 단계 순서를 계산해 확인합니다.", "Grading computes mount lookup, capacity values, link and open references, and the actual step order—not an answer preset name.")}
       className="storage-incident-lab"
-      actions={<button type="button" className="button button-secondary" onClick={reset}>{t("모든 문제 초기화", "Reset all incidents")}</button>}
+      actions={<button type="button" className="button button-secondary" onClick={reset}>{t("모든 사례 초기화", "Reset all incidents")}</button>}
     >
       <span className="sr-only" data-interactive-ready={interactiveReady ? "true" : "false"} />
       {engineError ? <div className="storage-engine-error" role="alert">{engineError}</div> : null}
       <div className="storage-incident-body">
-        <div className="storage-incident-progress" role="status" aria-live="polite"><strong>{completed} / {storageIncidentIds.length}</strong><span>{t("의미 규칙을 통과한 문제", "incidents passing their checks")}</span></div>
+        <div className="storage-incident-progress" role="status" aria-live="polite"><strong>{completed} / {storageIncidentIds.length}</strong><span>{t("의미 규칙을 통과한 사례", "incidents passing their checks")}</span></div>
         <div className="storage-incident-grid">
           <fieldset className={`storage-incident-card ${evaluations["mount-shadow"]?.correct ? "is-correct" : evaluations["mount-shadow"] ? "is-incorrect" : ""}`}>
             <legend>01 · {t("합쳐져 보인 mount", "Mount appeared merged")}</legend>
             <pre>{`mounted: /srv/data/report.bin
 unmounted: /srv/data/README.local`}</pre>
             <ChoiceField label={t("mounted filesystem", "Mounted filesystem")} value={drafts["mount-shadow"].mountedDevice ?? ""} onValueChange={(value) => setField("mount-shadow", "mountedDevice", value)} options={[{ value: "", label: "—" }, { value: "rootfs", label: "rootfs" }, { value: "datafs", label: "datafs" }]} />
-            <label><span>{t("mounted inode", "Mounted inode")}</span><input type="number" aria-label={t("mount 문제 mounted inode", "Mount incident mounted inode")} value={drafts["mount-shadow"].mountedInode ?? ""} onChange={(event) => setField("mount-shadow", "mountedInode", event.target.value)} /></label>
+            <label><span>{t("mounted inode", "Mounted inode")}</span><input type="number" aria-label={t("mount 사례 mounted inode", "Mount incident mounted inode")} value={drafts["mount-shadow"].mountedInode ?? ""} onChange={(event) => setField("mount-shadow", "mountedInode", event.target.value)} /></label>
             <ChoiceField label={t("unmounted filesystem", "Unmounted filesystem")} value={drafts["mount-shadow"].underlayDevice ?? ""} onValueChange={(value) => setField("mount-shadow", "underlayDevice", value)} options={[{ value: "", label: "—" }, { value: "rootfs", label: "rootfs" }, { value: "datafs", label: "datafs" }]} />
-            <label><span>{t("underlay inode", "Underlay inode")}</span><input type="number" aria-label={t("mount 문제 underlay inode", "Mount incident underlay inode")} value={drafts["mount-shadow"].underlayInode ?? ""} onChange={(event) => setField("mount-shadow", "underlayInode", event.target.value)} /></label>
+            <label><span>{t("underlay inode", "Underlay inode")}</span><input type="number" aria-label={t("mount 사례 underlay inode", "Mount incident underlay inode")} value={drafts["mount-shadow"].underlayInode ?? ""} onChange={(event) => setField("mount-shadow", "underlayInode", event.target.value)} /></label>
             <ChoiceField label={t("두 view가 병합되는가", "Are the views merged?")} value={drafts["mount-shadow"].mergedView ?? ""} onValueChange={(value) => setField("mount-shadow", "mergedView", value)} options={[{ value: "", label: "—" }, { value: "true", label: t("예", "Yes") }, { value: "false", label: t("아니요", "No") }]} />
             <button type="button" className="button button-primary" onClick={() => audit("mount-shadow")}>{t("namespace 실행·진단", "Run namespace diagnosis")}</button>
             {evaluations["mount-shadow"] ? <p className="storage-incident-feedback" role="status" aria-live="polite">{feedbackFor("mount-shadow", evaluations["mount-shadow"])}</p> : null}
@@ -179,8 +179,8 @@ unmounted: /srv/data/README.local`}</pre>
           <fieldset className={`storage-incident-card ${evaluations["inode-exhaustion"]?.correct ? "is-correct" : evaluations["inode-exhaustion"] ? "is-incorrect" : ""}`}>
             <legend>02 · {t("block만 본 ENOSPC", "ENOSPC diagnosed from blocks alone")}</legend>
             <p>{t("df -h: 128 free blocks · df -i: 0 free inodes · touch 새 빈 파일 실패 · 수리: data block이 없는 기존 empty.tmp 삭제", "df -h: 128 free blocks · df -i: 0 free inodes · touch of a new empty file fails · repair: delete existing empty.tmp, which has no data blocks")}</p>
-            <label><span>free blocks</span><input type="number" aria-label={t("고갈 문제 free blocks", "Exhaustion incident free blocks")} value={drafts["inode-exhaustion"].freeBlocks ?? ""} onChange={(event) => setField("inode-exhaustion", "freeBlocks", event.target.value)} /></label>
-            <label><span>free inodes</span><input type="number" aria-label={t("고갈 문제 free inodes", "Exhaustion incident free inodes")} value={drafts["inode-exhaustion"].freeInodes ?? ""} onChange={(event) => setField("inode-exhaustion", "freeInodes", event.target.value)} /></label>
+            <label><span>free blocks</span><input type="number" aria-label={t("고갈 사례 free blocks", "Exhaustion incident free blocks")} value={drafts["inode-exhaustion"].freeBlocks ?? ""} onChange={(event) => setField("inode-exhaustion", "freeBlocks", event.target.value)} /></label>
+            <label><span>free inodes</span><input type="number" aria-label={t("고갈 사례 free inodes", "Exhaustion incident free inodes")} value={drafts["inode-exhaustion"].freeInodes ?? ""} onChange={(event) => setField("inode-exhaustion", "freeInodes", event.target.value)} /></label>
             <ChoiceField label="touch outcome" value={drafts["inode-exhaustion"].createOutcome ?? ""} onValueChange={(value) => setField("inode-exhaustion", "createOutcome", value)} options={[{ value: "", label: "—" }, { value: "succeeds", label: t("성공", "Succeeds") }, { value: "enospc", label: "ENOSPC" }]} />
             <label><span>{t("기존 empty.tmp 삭제 뒤 blocks", "Blocks after deleting existing empty.tmp")}</span><input type="number" aria-label={t("수리 뒤 free blocks", "Free blocks after repair")} value={drafts["inode-exhaustion"].repairedFreeBlocks ?? ""} onChange={(event) => setField("inode-exhaustion", "repairedFreeBlocks", event.target.value)} /></label>
             <label><span>{t("기존 empty.tmp 삭제 뒤 inodes", "Inodes after deleting existing empty.tmp")}</span><input type="number" aria-label={t("수리 뒤 free inodes", "Free inodes after repair")} value={drafts["inode-exhaustion"].repairedFreeInodes ?? ""} onChange={(event) => setField("inode-exhaustion", "repairedFreeInodes", event.target.value)} /></label>
@@ -209,7 +209,7 @@ unmounted: /srv/data/README.local`}</pre>
             {evaluations["crash-safe-replace"] ? <p className="storage-incident-feedback" role="status" aria-live="polite">{feedbackFor("crash-safe-replace", evaluations["crash-safe-replace"])}</p> : null}
           </fieldset>
         </div>
-        {completed === storageIncidentIds.length ? <p className="storage-incidents-mastered" role="status">{t("문제 진단 완료 — namespace, 용량, 수명과 crash durability의 네 오진을 상태로 수리했습니다.", "Incident diagnosis complete — you repaired all four namespace, capacity, lifetime, and crash-durability misdiagnoses with state.")}</p> : null}
+        {completed === storageIncidentIds.length ? <p className="storage-incidents-mastered" role="status">{t("사례 진단 완료 — namespace, 용량, 수명과 crash durability의 네 오진을 상태로 수리했습니다.", "Incident diagnosis complete — you repaired all four namespace, capacity, lifetime, and crash-durability misdiagnoses with state.")}</p> : null}
       </div>
     </InteractiveLab>
   );

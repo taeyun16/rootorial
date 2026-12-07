@@ -203,8 +203,8 @@ test("completes five traces, four repairs, and concepts in the Korean draft prev
   ] as const;
   for (let index = 0; index < repairs.length; index += 1) {
     const incident = incidents.nth(index);
-    await choose(incident, `${index + 1}번 Self-Attention 문제 수리`, repairs[index]);
-    const applyRepair = incident.getByRole("button", { name: `${index + 1}번 Self-Attention 문제 수리 적용 및 규칙 실행` });
+    await choose(incident, `${index + 1}번 Self-Attention 사례 수리`, repairs[index]);
+    const applyRepair = incident.getByRole("button", { name: `${index + 1}번 Self-Attention 사례 수리 적용 및 규칙 실행` });
     await applyRepair.click();
     await expect(applyRepair).toBeFocused();
     await expect(incident).toHaveAttribute("data-repair-result", "correct");

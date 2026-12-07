@@ -123,7 +123,7 @@ test("completes permission policy, four incidents, and concepts in the Korean ad
   const traversal = incidents.nth(0);
   await traversal.getByRole("group", { name: "적용할 수리" })
     .getByRole("button", { name: "directory와 file을 chmod 777" }).click();
-  await traversal.getByRole("button", { name: "수리 적용·정책 결과" }).click();
+  await traversal.getByRole("button", { name: "수리 적용·정책 확인" }).click();
   await expect(traversal).toHaveClass(/is-incorrect/);
   await expect(traversal.locator(".permission-incident-feedback")).toContainText("과잉 허용");
   await expect(traversal.locator(".permission-incident-feedback")).toContainText(
@@ -144,7 +144,7 @@ test("completes permission policy, four incidents, and concepts in the Korean ad
   ]) {
     await page.getByRole("button", { name: answer, exact: true }).click();
   }
-  await page.getByRole("button", { name: "권한 결과 확인하기" }).click();
+  await page.getByRole("button", { name: "권한 판단 확인하기" }).click();
   await expect(page.locator(".concept-check-summary")).toContainText("아직 섞인 경계가 있습니다");
   await expect(page.locator(".concept-feedback-incorrect")).toContainText(
     "PID는 프로세스를 찾는 번호일 뿐 권한 클래스가 아닙니다",
@@ -153,7 +153,7 @@ test("completes permission policy, four incidents, and concepts in the Korean ad
     name: "프로세스의 effective UID·GID와 supplementary group",
     exact: true,
   }).click();
-  await page.getByRole("button", { name: "권한 결과 확인하기" }).click();
+  await page.getByRole("button", { name: "권한 판단 확인하기" }).click();
   await expect(page.getByText("이해 확인 완료 — 두 필수 활동의 완료 상태를 확인하세요.")).toBeVisible();
 
   await expect(page.locator(".chapter-finish .is-complete")).toHaveCount(3);

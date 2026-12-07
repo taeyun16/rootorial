@@ -94,7 +94,7 @@ const copy = {
         short: "MOVE THREAD",
         label: "setns(app)",
         summary: "thread는 app으로 이동하지만 먼저 만든 listener는 host socket table에 남습니다.",
-        invariant: "새 syscall은 현재 thread view를 사용하지만 기존 socket의 creation namespace는 바뀌지 않습니다.",
+        invariant: "새로 부르는 syscall은 thread가 지금 속한 namespace에서 실행됩니다. 하지만 이미 만든 socket이 속한 namespace는 바뀌지 않습니다.",
         announcement: "thread는 app namespace로 이동했습니다. host에서 만든 listener는 host socket table에 그대로 남아 있습니다.",
       },
       {

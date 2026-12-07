@@ -363,7 +363,7 @@ export function LinuxPermissionPolicyLab({
       </div>
 
       <div className={`permission-live-feedback is-${tone}`} role="status" aria-live="polite" aria-atomic="true">
-        <strong>{complete ? t("필수 실습 완료", "Required lab complete") : tone === "incorrect" ? t("첫 실패와 과도 권한을 다시 확인하세요", "Recheck the first failure and overgrants") : t("결과 근거", "Decision evidence")}</strong>
+        <strong>{complete ? t("필수 실습 완료", "Required lab complete") : tone === "incorrect" ? t("첫 실패와 과도 권한을 다시 확인하세요", "Recheck the first failure and overgrants") : t("판단 근거", "Decision evidence")}</strong>
         <p>{feedback}</p>
       </div>
     </InteractiveLab>

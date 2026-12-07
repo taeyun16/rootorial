@@ -343,7 +343,7 @@ export function LinuxTinySystemAssemblyLab({
             ...predictionOptions.map((option) => ({ value: option.id, label: isKo ? option.ko : option.en })),
           ]}
         />
-        <button type="button" className="button button-primary" onClick={runAssembly}>{t("부팅·요청 실행하고 결과", "Run boot and request, then grade")}</button>
+        <button type="button" className="button button-primary" onClick={runAssembly}>{t("부팅·요청 실행하고 확인", "Run boot and request, then grade")}</button>
       </fieldset>
 
       <div className={`tiny-system-live-feedback${feedback ? feedback.correct ? " is-correct" : " is-incorrect" : ""}`} role="status" aria-live="polite">

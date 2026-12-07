@@ -192,7 +192,7 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
             <p>{t("R·S·T·Z는 서로 다른 상태입니다. R은 실행 가능, S는 입력이나 이벤트 대기, T는 signal로 정지, Z는 이미 종료했지만 부모의 wait를 기다리는 상태입니다. sleeping, stopped, zombie를 모두 ‘죽었다’고 읽으면 복구 동작을 고를 수 없습니다.", "R, S, T, and Z are distinct. R is runnable, S waits for input or an event, T is signal-stopped, and Z has exited but awaits the parent's wait. If you call sleeping, stopped, and zombie processes all ‘dead’, you cannot choose the right way to recover each one.")}</p>
             <div className="process-state-legend">
               <article><strong>R</strong><span>{t("실행 가능", "runnable")}</span><p>{t("교육용 queue의 tick 후보", "Eligible for a teaching-queue tick")}</p></article>
-              <article><strong>S</strong><span>{t("대기", "sleeping")}</span><p>{t("입력·문제가 오면 R로", "Returns to R when input or an event arrives")}</p></article>
+              <article><strong>S</strong><span>{t("대기", "sleeping")}</span><p>{t("입력이나 이벤트가 오면 R로", "Returns to R when input or an event arrives")}</p></article>
               <article><strong>T</strong><span>{t("정지", "stopped")}</span><p>{t("SIGCONT로 이전 조건 복원", "SIGCONT restores the prior condition")}</p></article>
               <article><strong>Z</strong><span>{t("종료 정보 보존", "termination status retained")}</span><p>{t("signal이 아니라 부모 wait 필요", "Needs parent wait, not another signal")}</p></article>
             </div>
@@ -230,7 +230,7 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
           <section className="chapter-finish">
             <p className="eyebrow">CHECKPOINT</p>
             <h2>{t("이제 프로세스 행을 다음 상태로 바꾸는 원인을 설명할 수 있습니다", "You can now explain what moves a process row into its next state")}</h2>
-            <p>{t("두 자식의 PID, stdout, 정지, 재개, 종료, wait를 직접 관찰하고 네 문제를 실제 상태 결과로 해결하며 다섯 개념을 연결하면 이 챕터의 목표에 도달했습니다.", "You have reached the goal after observing two children's PID, stdout, stop, resume, exit, and wait transitions; solving four incidents by actual state results; and connecting all five concepts.")}</p>
+            <p>{t("두 자식의 PID, stdout, 정지, 재개, 종료, wait를 직접 관찰하고 네 사례를 실제 상태 결과로 해결하며 다섯 개념을 연결하면 이 챕터의 목표에 도달했습니다.", "You have reached the goal after observing two children's PID, stdout, stop, resume, exit, and wait transitions; solving four incidents by actual state results; and connecting all five concepts.")}</p>
             <div className="process-completion-checklist" role="status" aria-live="polite">
               <span className={lifecycleLabComplete ? "is-complete" : undefined}>{lifecycleLabComplete ? "✓" : "○"} {t("프로세스 수명주기 실습", "Process lifecycle lab")}</span>
               <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("상태 4문제", "Four state incidents")}</span>
@@ -241,7 +241,7 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
               slug="processes-and-signals"
               canComplete={canComplete}
               lockedMessage={t(
-                "프로세스 수명주기 실습, 상태 문제 네 개와 이해 확인 다섯 문제를 모두 마치면 완료할 수 있습니다.",
+                "프로세스 수명주기 실습, 상태 사례 네 개와 이해 확인 다섯 문제를 모두 마치면 완료할 수 있습니다.",
                 "Finish the process lifecycle lab, all four state incidents, and all five concept questions to complete the chapter.",
               )}
             />

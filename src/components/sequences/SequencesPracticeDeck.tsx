@@ -81,7 +81,7 @@ export function SequencesPracticeDeck() {
           skillId: t("재현", "reproduce"),
           label: "h[t]",
           title: t(
-            "새 sequence에서 함께 쓰는 recurrence를 재현하세요",
+            "새 sequence에서 공유 recurrence를 재현하세요",
             "Reproduce shared recurrence on fresh sequences",
           ),
           summary: t(
@@ -194,7 +194,7 @@ export function SequencesPracticeDeck() {
           "independent-token-states": t("이전 state 없는 독립 row", "independent token rows"),
         }[recurrencePrediction],
         explanation: t(
-          "함께 쓰는 cell은 weight를 재사용하지만 매 timestep의 다른 prefix state를 trace에 남깁니다.",
+          "공유 cell은 weight를 재사용하지만 매 timestep의 다른 prefix state를 trace에 남깁니다.",
           "The shared cell reuses weights while retaining one different prefix state at every timestep.",
         ),
       },

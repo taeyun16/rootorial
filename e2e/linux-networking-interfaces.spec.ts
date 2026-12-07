@@ -66,10 +66,10 @@ async function completeFigure(figure: Locator) {
 async function repairAllIncidents(page: TestPage) {
   const lab = page.locator(".network-view-incident-lab");
   const incidents = [
-    { incident: /문제 1 · eth0 행이 없다/, repair: "device/driver 복구 → eth0 생성" },
-    { incident: /문제 2 · eth0 DOWN/, repair: "ip link set eth0 up" },
-    { incident: /문제 3 · UP, NO-CARRIER/, repair: "cable/virtual peer 복구" },
-    { incident: /문제 4 · localhost delivery 실패/, repair: "127.0.0.1/8을 lo에 복구" },
+    { incident: /사례 1 · eth0 행이 없다/, repair: "device/driver 복구 → eth0 생성" },
+    { incident: /사례 2 · eth0 DOWN/, repair: "ip link set eth0 up" },
+    { incident: /사례 3 · UP, NO-CARRIER/, repair: "cable/virtual peer 복구" },
+    { incident: /사례 4 · localhost delivery 실패/, repair: "127.0.0.1/8을 lo에 복구" },
   ] as const;
 
   await expect(lab.locator(".network-view-incident-rail > li")).toHaveCount(4);

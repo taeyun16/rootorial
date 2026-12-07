@@ -119,7 +119,7 @@ async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = 
   for (let index = 1; index < answers.length; index += 1) {
     await questions.nth(index).getByRole("button", { name: answers[index], exact: true }).click();
   }
-  const submit = page.getByRole("button", { name: isKo ? "service path 결과 확인" : "Check service path decisions" });
+  const submit = page.getByRole("button", { name: isKo ? "service path 판단 확인" : "Check service path decisions" });
   await submit.click();
   if (retryFirst) {
     await expect(questions.nth(0)).toContainText("authority state와 resolver가 현재 사용할 수 있는 cached answer를 분리하세요");

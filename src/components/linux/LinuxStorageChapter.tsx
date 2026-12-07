@@ -29,7 +29,7 @@ const tocItems = {
     { id: "lifetime", label: "link와 열린 파일 수명" },
     { id: "durability", label: "cache와 영속성" },
     { id: "storage-lab", label: "필수 경로·저장 실습" },
-    { id: "incidents", label: "파일시스템 문제 진단" },
+    { id: "incidents", label: "파일시스템 사례 진단" },
     { id: "real-linux", label: "실제 Linux 관찰" },
     { id: "transfer", label: "네트워크로 전이" },
     { id: "check", label: "이해 확인" },
@@ -183,7 +183,7 @@ export function LinuxStorageChapter({ learnerCount = 0 }: { learnerCount?: numbe
 
           <section className="article-section" id="incidents">
             <div className="margin-label">07 — DEBUG FILESYSTEM INCIDENTS</div>
-            <h2>{t("용량 숫자나 파일 이름 하나 대신 수명과 영속성의 불변식을 수리합니다", "Repair lifetime and durability conditions, not a single capacity number or filename")}</h2>
+            <h2>{t("용량 숫자나 파일 이름 하나 대신 수명과 영속성의 조건을 수리합니다", "Repair lifetime and durability conditions, not a single capacity number or filename")}</h2>
             <p>{t("다음 활동은 mount shadow, inode 고갈, deleted-open 파일, crash-safe 교체를 각각 의미론적 상태로 확인합니다. 모든 계산은 브라우저 안의 결정론적 TypeScript 모델에서 실행되며 외부 VM이나 네트워크는 완료 조건이 아닙니다.", "The next activity covers a mount that hides files, running out of inodes, a file that is deleted but still open, and replacing a file safely across a crash. Each answer is checked against the computed state. Everything runs in the page; no external VM or network is needed.")}</p>
             <LinuxStorageIncidentLab onCompletionChange={setIncidentsComplete} />
           </section>
@@ -213,14 +213,14 @@ df -i /path/to/file`}</pre>
             <LinuxStorageConceptCheck onMasteryChange={setConceptsMastered} />
             <div className="storage-completion-checklist" role="status" aria-live="polite">
               <span className={pathLabComplete ? "is-complete" : undefined}>{pathLabComplete ? "✓" : "○"} {t("필수 경로·저장 실습", "Required path and storage lab")}</span>
-              <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("파일시스템 문제 진단", "Filesystem incident diagnosis")}</span>
+              <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("파일시스템 사례 진단", "Filesystem incident diagnosis")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("개념 확인", "Concept check")}</span>
             </div>
             <CompleteChapter
               curriculumSlug={LINUX_CURRICULUM_SLUG}
               slug="storage-and-filesystems"
               canComplete={canComplete}
-              lockedMessage={t("필수 실습, 문제 진단과 다섯 개념 확인을 모두 완료하세요.", "Complete the required lab, incident diagnosis, and all five concept checks.")}
+              lockedMessage={t("필수 실습, 사례 진단과 다섯 개념 확인을 모두 완료하세요.", "Complete the required lab, incident diagnosis, and all five concept checks.")}
             />
           </section>
 

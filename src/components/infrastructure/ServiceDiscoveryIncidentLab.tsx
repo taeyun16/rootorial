@@ -98,7 +98,7 @@ export function ServiceDiscoveryIncidentLab({
     "restart-app": t("backend app을 재시작", "restart the backend app"),
     "probe-backend-service-port": t("backend namespace의 실제 service port probe", "probe the real service port in the backend namespace"),
     "probe-host-localhost": t("edge host localhost만 계속 probe", "keep probing edge-host localhost"),
-    "treat-dns-as-health": t("DNS answer가 있으면 healthy로 결과", "treat any DNS answer as healthy"),
+    "treat-dns-as-health": t("DNS answer가 있으면 healthy로 판단", "treat any DNS answer as healthy"),
     "exclude-from-new-connections": t("unhealthy backend를 신규 connection 후보에서 제외", "exclude the unhealthy backend from new connections"),
     "keep-with-affinity": t("affinity가 있으면 unhealthy target 유지", "keep the unhealthy target when affinity exists"),
     "add-retries": t("같은 unhealthy target으로 retry 추가", "add retries to the same unhealthy target"),
@@ -116,7 +116,7 @@ export function ServiceDiscoveryIncidentLab({
       } satisfies Record<ServiceDiscoveryIncidentId, string>)[result.incidentId]
     : ({
         "expired-dns-cache": t("app state가 아니라 resolver cache expiry를 수리하세요.", "Repair resolver-cache expiry, not app state."),
-        "health-check-wrong-scope": t("DNS나 host localhost는 backend readiness를 증명하지 않습니다.", "DNS and host localhost do not prove backend readiness."),
+        "health-check-wrong-scope": t("DNS answer나 host의 localhost 확인은 backend가 요청을 받을 준비가 됐다는 증거가 아닙니다.", "DNS and host localhost do not prove backend readiness."),
         "unhealthy-backend-still-eligible": t("retry나 affinity보다 health eligibility가 먼저입니다.", "Health eligibility comes before retries or affinity."),
         "affinity-to-retired-backend": t("sticky mapping은 unhealthy target을 보존할 권한이 없습니다.", "A sticky mapping cannot preserve an unhealthy target."),
       } satisfies Record<ServiceDiscoveryIncidentId, string>)[result.incidentId];
@@ -126,12 +126,12 @@ export function ServiceDiscoveryIncidentLab({
       <div className="service-lab-header">
         <div>
           <p className="concept-check-kicker">REQUIRED ACTIVITY · SERVICE-PATH INCIDENTS</p>
-          <h3 id="service-incidents-title">{t("stale answer와 unhealthy selection의 네 문제 수리", "Repair four stale-answer and unhealthy-selection incidents")}</h3>
+          <h3 id="service-incidents-title">{t("stale answer와 unhealthy selection의 네 사례 수리", "Repair four stale-answer and unhealthy-selection incidents")}</h3>
           <p>{t("각 선택은 같은 DNS, health, affinity 조건으로 다시 확인됩니다.", "Each choice is regraded through the same DNS, health, and affinity conditions.")}</p>
         </div>
         <strong>{completed.length} / {incidentIds.length}</strong>
       </div>
-      <div className="service-lab-toolbar"><button type="button" className="button button-ghost" onClick={resetAll}>{t("모든 문제 초기화", "Reset all incidents")}</button></div>
+      <div className="service-lab-toolbar"><button type="button" className="button button-ghost" onClick={resetAll}>{t("모든 사례 초기화", "Reset all incidents")}</button></div>
       {runtimeFailed ? <div className="service-feedback is-error" role="alert">{t("브라우저 service model을 실행하지 못했습니다. 초기화 후 다시 시도하세요.", "The browser service model failed. Reset and try again.")}</div> : null}
       <div className="service-incident-grid">
         {incidentIds.map((incidentId) => {

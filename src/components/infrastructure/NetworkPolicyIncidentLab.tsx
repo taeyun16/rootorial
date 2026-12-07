@@ -76,13 +76,13 @@ export function NetworkPolicyIncidentLab({
       number: "01",
       title: t("app:8080 allow가 INPUT chain에 있음", "The app:8080 allow is attached to INPUT"),
       evidence: "packet path → client → router → app\nchain input counter → 0 packets\nchain forward policy drop → app SYN dropped",
-      prompt: t("router-local service를 열지 않고 transit packet이 실제로 지나는 hook을 수리하세요.", "Repair the hook traversed by the transit packet without opening a router-local service."),
+      prompt: t("router 자신의 service는 열지 말고, 지나가는 packet이 실제로 거치는 hook에 rule을 두세요.", "Repair the hook traversed by the transit packet without opening a router-local service."),
     },
     "deny-before-allow": {
       number: "02",
       title: t("terminal drop이 specific allow보다 앞에 있음", "A terminal drop precedes the specific allow"),
       evidence: "forward rule 01 → counter drop packets 18\nforward rule 02 → tcp dport 8080 accept packets 0",
-      prompt: t("base policy를 fail-open으로 바꾸지 말고 terminal verdict 순서를 수리하세요.", "Repair terminal-verdict order without changing the base policy to fail open."),
+      prompt: t("base policy를 accept로 바꾸지 말고, 평가를 끝내는 verdict의 순서를 고치세요.", "Repair terminal-verdict order without changing the base policy to fail open."),
     },
     "missing-established-reply": {
       number: "03",
@@ -119,7 +119,7 @@ export function NetworkPolicyIncidentLab({
       } satisfies Record<NetworkPolicyIncidentId, string>)[result.incidentId];
     }
     return ({
-      "service-rule-on-input": t("INPUT은 router 자체 목적 traffic만 봅니다. app으로 지나가는 packet은 FORWARD에 정책을 두세요.", "INPUT sees traffic addressed to the router itself. Put the app transit policy on FORWARD."),
+      "service-rule-on-input": t("INPUT은 목적지가 router 자신인 traffic만 봅니다. app으로 지나가는 packet에 대한 policy는 FORWARD에 두세요.", "INPUT sees traffic addressed to the router itself. Put the app transit policy on FORWARD."),
       "deny-before-allow": t("policy accept는 rule order를 수리하지 않습니다. specific allow가 terminal drop보다 먼저 와야 합니다.", "Policy accept does not repair rule order. The specific allow must precede the terminal drop."),
       "missing-established-reply": t("ephemeral port 전체를 여는 것은 최소 허용이 아닙니다. conntrack의 ESTABLISHED state를 사용하세요.", "Opening every ephemeral port is not least allow. Use conntrack ESTABLISHED state."),
       "default-accept-leak": t("한 port deny는 다른 protocol을 계속 놓칩니다. base chain 자체를 fail-closed로 만드세요.", "One port deny still misses other protocols. Make the base chain itself fail closed."),
@@ -135,13 +135,13 @@ export function NetworkPolicyIncidentLab({
       <div className="network-policy-lab-header">
         <div>
           <p className="concept-check-kicker">REQUIRED ACTIVITY · FIREWALL INCIDENTS</p>
-          <h3 id="network-policy-incidents-title">{t("hook, order, state, default의 네 문제 수리", "Repair four hook, order, state, and default incidents")}</h3>
+          <h3 id="network-policy-incidents-title">{t("hook, order, state, default의 네 사례 수리", "Repair four hook, order, state, and default incidents")}</h3>
           <p>{t("각 수리는 같은 packet probe 검사기로 다시 실행됩니다.", "Every repair is re-executed through the same packet-probe checker.")}</p>
         </div>
         <strong>{completed.length} / {incidentIds.length}</strong>
       </div>
       <div className="network-policy-lab-toolbar">
-        <button type="button" className="button button-ghost" onClick={resetAll}>{t("모든 문제 초기화", "Reset all incidents")}</button>
+        <button type="button" className="button button-ghost" onClick={resetAll}>{t("모든 사례 초기화", "Reset all incidents")}</button>
       </div>
       {runtimeFailed ? <div className="network-policy-feedback is-error" role="alert">{t("브라우저 policy model을 실행하지 못했습니다. 초기화 후 다시 시도하세요.", "The browser policy model failed. Reset and try again.")}</div> : null}
       <div className="network-policy-incident-grid">

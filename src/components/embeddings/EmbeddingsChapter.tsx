@@ -347,7 +347,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
             <div className="margin-label">08 — OPTIONAL REMEDIATION · DEBUG</div>
             <h2>{t("lookup, gradient, geometry, pooling 경계를 숫자로 복구합니다", "Restore lookup, gradient, geometry, and pooling boundaries with numbers")}</h2>
             <p>{t(
-              "각 문제의 수리는 실제 vector를 다시 계산합니다. softmax로 embedding 좌표를 확률화하거나 반복 token을 dedupe하는 등 그럴듯한 오답이 어떤 불변식을 깨는지 확인하세요.",
+              "각 사례의 수리는 실제 vector를 다시 계산합니다. softmax로 embedding 좌표를 확률화하거나 반복 token을 dedupe하는 등 그럴듯한 오답이 어떤 조건을 깨는지 확인하세요.",
               "Each incident recomputes real vectors. See which condition is broken by plausible mistakes such as turning embedding coordinates into probabilities or deduplicating repeated tokens.",
             )}</p>
             <EmbeddingDebuggerLab onCompletionChange={setDebuggerComplete} />
@@ -402,7 +402,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
             <p className="eyebrow">CHECKPOINT</p>
             <h2>{t("이제 token을 trainable vector row로 바꾸고 그 한계를 읽을 수 있습니다", "You can now turn tokens into trainable vector rows and read their limits")}</h2>
             <p>{t(
-              "Shape를 예측하고 one-hot 동치와 반복 gradient를 증명한 뒤 다섯 개념을 연결하면 핵심 목표에 도달합니다. Embedding 문제는 선택 보강입니다.",
+              "Shape를 예측하고 one-hot 동치와 반복 gradient를 증명한 뒤 다섯 개념을 연결하면 핵심 목표에 도달합니다. Embedding 사례는 선택 보강입니다.",
               "You reach the core goal after predicting shapes, proving one-hot equivalence and repeated gradients, and connecting all five concepts. Embedding incidents are optional remediation.",
             )}</p>
             <div className="embeddings-completion-checklist" role="status" aria-live="polite">

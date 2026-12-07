@@ -175,7 +175,7 @@ test("completes memory evidence, four repairs, and concepts in the Korean draft 
   ] as const;
   for (let index = 0; index < repairs.length; index += 1) {
     const incident = incidents.nth(index);
-    await choose(incident, `${index + 1}번 sequence 문제 수리`, repairs[index]);
+    await choose(incident, `${index + 1}번 sequence 사례 수리`, repairs[index]);
     const applyRepair = incident.getByRole("button", { name: "수리 적용·규칙 확인" });
     await applyRepair.click();
     await expect(applyRepair).toBeFocused();

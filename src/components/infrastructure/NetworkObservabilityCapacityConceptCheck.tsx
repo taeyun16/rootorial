@@ -34,24 +34,24 @@ export function NetworkObservabilityCapacityConceptCheck({
       correctAnswer: infrastructureNetworkObservabilityQuestions["observation-scope"].correctAnswer,
       answerLabel: t("정답: object를 소유한 namespace에서 probe 실행", "Answer: run the probe in the object's owning namespace"),
       correctFeedback: t("맞았습니다. 명령 output에는 실행한 network view가 암묵적으로 포함됩니다.", "Correct. Command output implicitly includes the network view from which it ran."),
-      incorrectFeedback: t("도구보다 observation scope를 먼저 기록하세요. host socket table은 app socket table이 아닙니다.", "Record the observation scope before the tool. The host socket table is not the app socket table."),
+      incorrectFeedback: t("어떤 도구를 썼는지보다 어디에서 관찰했는지를 먼저 적으세요. host의 socket table은 app의 socket table이 아닙니다.", "Record the observation scope before the tool. The host socket table is not the app socket table."),
     },
     {
       id: "counter-window",
       index: "02",
       prompt: t(
-        "edge egress drop counter가 20,000입니다. 현재 1분 문제에서 drop이 발생했음을 입증하려면 무엇이 더 필요할까요?",
+        "edge egress drop counter가 20,000입니다. 현재 1분 장애 구간에서 drop이 발생했음을 입증하려면 무엇이 더 필요할까요?",
         "The edge-egress drop counter is 20,000. What else is required to prove drops occurred during the current one-minute incident?",
       ),
       options: [
         { value: "same-interface-window-delta", label: t("같은 interface의 window 시작·끝 값을 비교", "Compare start and end values for the same interface and window") },
         { value: "absolute-counter-alone", label: t("누적값 20,000만 기록", "Record only the accumulated value of 20,000") },
-        { value: "reset-counter-before-incident", label: t("문제 도중 counter를 먼저 reset", "Reset the counter during the incident") },
+        { value: "reset-counter-before-incident", label: t("장애 도중 counter를 먼저 reset", "Reset the counter during the incident") },
       ],
       correctAnswer: infrastructureNetworkObservabilityQuestions["counter-window"].correctAnswer,
       answerLabel: t("정답: 동일 scope와 window의 delta", "Answer: a delta from the same scope and window"),
-      correctFeedback: t("맞았습니다. 누적 counter의 크기가 아니라 문제 window의 증가량이 현재 drop을 입증합니다.", "Correct. The increase during the incident window, not the accumulated magnitude, establishes current drops."),
-      incorrectFeedback: t("counter가 언제부터 누적됐는지 알 수 없다면 현재 문제와 연결할 수 없습니다.", "Without knowing when accumulation began, the counter cannot be tied to the current incident."),
+      correctFeedback: t("맞았습니다. 누적 counter의 크기가 아니라 장애 구간의 증가량이 현재 drop을 입증합니다.", "Correct. The increase during the incident window, not the accumulated magnitude, establishes current drops."),
+      incorrectFeedback: t("counter가 언제부터 누적됐는지 알 수 없다면 현재 장애와 연결할 수 없습니다.", "Without knowing when accumulation began, the counter cannot be tied to the current incident."),
     },
     {
       id: "capture-absence",
@@ -68,7 +68,7 @@ export function NetworkObservabilityCapacityConceptCheck({
       correctAnswer: infrastructureNetworkObservabilityQuestions["capture-absence"].correctAnswer,
       answerLabel: t("정답: 부재 증거도 scope와 window에 묶입니다", "Answer: negative evidence remains bound to scope and window"),
       correctFeedback: t("맞았습니다. 인접 capture와 비교해야 packet이 어느 경계 전에 멈췄는지 좁힐 수 있습니다.", "Correct. Compare an adjacent capture to narrow where the packet stopped."),
-      incorrectFeedback: t("빈 capture를 global silence로 확대하지 마세요. interface, filter와 시간 범위를 함께 읽어야 합니다.", "Do not expand an empty capture into global silence. Read the interface, filter, and time range together."),
+      incorrectFeedback: t("capture가 비어 있다고 해서 어디에도 packet이 없다고 넓혀 말하지 마세요. 어느 interface에서, 어떤 filter로, 어느 시간 동안 본 것인지 함께 읽어야 합니다.", "Do not expand an empty capture into global silence. Read the interface, filter, and time range together."),
     },
     {
       id: "limiting-resource",
@@ -91,7 +91,7 @@ export function NetworkObservabilityCapacityConceptCheck({
       id: "queue-role",
       index: "05",
       prompt: t(
-        "지속 offered load가 drain capacity보다 큰 상태에서 queue만 확대하면 무엇이 바뀔까요?",
+        "들어오는 양이 빠져나가는 용량보다 계속 많을 때 queue만 키우면 무엇이 달라질까요?",
         "When sustained offered load exceeds drain capacity, what changes if only the queue is enlarged?",
       ),
       options: [
@@ -101,8 +101,8 @@ export function NetworkObservabilityCapacityConceptCheck({
       ],
       correctAnswer: infrastructureNetworkObservabilityQuestions["queue-role"].correctAnswer,
       answerLabel: t("정답: queue는 burst buffer이지 지속 capacity가 아닙니다", "Answer: a queue is a burst buffer, not sustained capacity"),
-      correctFeedback: t("맞았습니다. 지속 overload는 drain capacity나 offered load를 바꿔야 합니다.", "Correct. Sustained overload requires changing drain capacity or offered load."),
-      incorrectFeedback: t("buffer와 service rate를 분리하세요. 더 큰 buffer는 service rate를 높이지 않습니다.", "Separate buffering from service rate. A larger buffer does not increase the service rate."),
+      correctFeedback: t("맞았습니다. 과부하가 계속될 때는 빠져나가는 용량을 늘리거나 들어오는 양을 줄여야 합니다.", "Correct. Sustained overload requires changing drain capacity or offered load."),
+      incorrectFeedback: t("buffer 크기와 처리 속도는 다릅니다. buffer를 키워도 처리 속도는 빨라지지 않습니다.", "Separate buffering from service rate. A larger buffer does not increase the service rate."),
     },
   ];
 
@@ -117,8 +117,8 @@ export function NetworkObservabilityCapacityConceptCheck({
         description: t("다섯 문제와 두 필수 활동을 모두 마쳐야 완료 조건이 열립니다.", "Finish all five questions and both required activities to unlock completion."),
         correct: t("증거와 용량 규칙을 정확히 분리했습니다", "Evidence and capacity requirements are separated correctly"),
         incorrect: t("namespace, window, resource ratio를 다시 추적하세요", "Retrace the namespace, window, and resource ratios"),
-        checkAnswers: t("관측·용량 결과 확인", "Check observability and capacity decisions"),
-        completed: t("이해 확인 완료 — lab과 문제 완료 상태를 확인하세요.", "Concept check complete — now confirm the lab and incident states."),
+        checkAnswers: t("관측·용량 판단 확인", "Check observability and capacity decisions"),
+        completed: t("이해 확인 완료 — lab과 사례 완료 상태를 확인하세요.", "Concept check complete — now confirm the lab and incident states."),
         retry: t("증거 주장 하나가 scope를 벗어나거나 capacity 단위가 섞였습니다.", "One evidence claim exceeds its scope or capacity units remain mixed."),
         idle: t("다섯 답을 고른 뒤 증거 규칙을 확인하세요.", "Choose all five answers, then check what each observation proves."),
       }}

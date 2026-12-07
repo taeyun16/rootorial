@@ -192,7 +192,7 @@ export const chaptersKo: Chapter[] = [
     title: "Transformer 블록",
     subtitle: "Attention만으로는 충분하지 않다",
     description:
-      "결정적 누적된 위치 신호를 첫 블록 입력에 한 번 더하고, pre-LayerNorm causal Self-Attention과 position-wise FFN을 residual 경로로 감싸 [T,d_model]을 보존하는 decoder-only block을 실행·디버깅합니다.",
+      "결정적인 절대 위치 신호를 첫 블록 입력에 한 번 더하고, pre-LayerNorm causal Self-Attention과 position-wise FFN을 residual 경로로 감싸 [T,d_model]을 보존하는 decoder-only block을 실행·디버깅합니다.",
     runtime: "TypeScript Transformer 블록 모델",
     estimatedMinutes: TRANSFORMER_BLOCK_CHAPTER_ESTIMATED_MINUTES,
     developmentStatus: "complete",

@@ -160,7 +160,7 @@ async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = 
         "the connection fails because the reply path is missing",
       ];
   const submit = page.getByRole("button", {
-    name: locale === "ko" ? "토폴로지 결과 확인" : "Check topology decisions",
+    name: locale === "ko" ? "토폴로지 판단 확인" : "Check topology decisions",
   });
 
   if (retryFirst) {

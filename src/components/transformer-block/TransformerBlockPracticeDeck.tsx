@@ -383,7 +383,7 @@ export function TransformerBlockPracticeDeck() {
           ),
         }[stackPrediction],
         explanation: t(
-          "stack은 state update를 누적합니다. 이 예시의 누적된 position은 첫 block 입력에서만 더합니다.",
+          "stack은 state update를 누적합니다. 이 예시의 absolute position은 첫 block 입력에서만 더합니다.",
           "A stack accumulates state updates. This example adds absolute position only at the first block input.",
         ),
       },

@@ -377,7 +377,7 @@ export function LinuxStoragePathLab({
           <button type="button" className="button button-secondary" onClick={writeCache} disabled={!evidence.unlinkLifetimeVerified}>{t("이 round에 cache 쓰기", "Write cache this round")}</button>
           <button type="button" className="button button-secondary" onClick={fsyncFile} disabled={!canFsyncSecondRound}>{t("두 번째 round: file fsync", "Second round: fsync file")}</button>
           <label className="storage-wide-control"><span>{t("crash 뒤 version marker 예측", "Predict version marker after crash")}</span><input aria-label={t("crash 뒤 남을 version marker 예측", "Predicted version marker after crash")} value={crashPrediction} onChange={(event) => setCrashPrediction(event.target.value)} /></label>
-          <button type="button" className="button button-primary storage-run-action" onClick={injectCrash} disabled={!evidence.unlinkLifetimeVerified}>{t("이 round crash 주입·결과", "Crash this round and evaluate")}</button>
+          <button type="button" className="button button-primary storage-run-action" onClick={injectCrash} disabled={!evidence.unlinkLifetimeVerified}>{t("이 round crash 주입·확인", "Crash this round and evaluate")}</button>
         </div>
 
         <div className="storage-evidence" role="status" aria-live="polite">

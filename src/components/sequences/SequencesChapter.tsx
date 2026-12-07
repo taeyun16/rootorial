@@ -123,7 +123,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
             <div className="lesson-objectives">
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
               <ul>
-                <li>{t("ordered embedding [B,T,D]를 함께 쓰는 cell에 순서대로 넣어 hidden trace [B,T,H]와 final state [B,H]를 구분할 수 있다.", "Feed ordered embeddings [B,T,D] through a shared cell and distinguish hidden trace [B,T,H] from final state [B,H].")}</li>
+                <li>{t("ordered embedding [B,T,D]를 공유 cell에 순서대로 넣어 hidden trace [B,T,H]와 final state [B,H]를 구분할 수 있다.", "Feed ordered embeddings [B,T,D] through a shared cell and distinguish hidden trace [B,T,H] from final state [B,H].")}</li>
                 <li>{t("hₜ=tanh(Wₓxₜ+Wₕhₜ₋₁)을 펼쳐 같은 token multiset의 순서가 final state를 바꿈을 증명할 수 있다.", "Unroll h_t=tanh(W_x x_t+W_h h_(t-1)) and prove that order changes final state for the same token multiset.")}</li>
                 <li>{t("첫 token으로 가는 gradient를 local Jacobian의 곱으로 계산해 forward 기억과 gradient 보존을 구분할 수 있다.", "Compute the gradient to the first token as a product of local Jacobians and distinguish forward memory from gradient preservation.")}</li>
                 <li>{t("LSTM의 carry, write, reveal gate를 조립하고 cₜ와 hₜ의 역할을 구분할 수 있다.", "Assemble LSTM carry, write, and reveal gates and distinguish c_t from h_t.")}</li>
@@ -245,7 +245,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
             <NotebookCell
               title={t("batch에서 순서 민감성 증명", "Prove order sensitivity in a batch")}
               initialCode={sequencesBatchedUnrollCode}
-              description={<p>{t("[1,0,−1]과 역순 [−1,0,1]을 [2,3,1] batch로 묶고 r=0.5인 함께 쓰는 cell을 시간축으로 펼칩니다. 두 row의 원소 multiset은 같지만 trace가 각각 [0.761594,0.363399,−0.674144]와 그 부호 반전이 되고 final [2,1]도 달라지는지 확인하세요.", "Batch [1,0,−1] and its reverse [−1,0,1] as [2,3,1], then unroll one shared cell with r=0.5 over time. Confirm that equal element multisets yield traces [0.761594,0.363399,−0.674144] and its sign reversal, plus different final states with shape [2,1].")}</p>}
+              description={<p>{t("[1,0,−1]과 역순 [−1,0,1]을 [2,3,1] batch로 묶고 r=0.5인 공유 cell을 시간축으로 펼칩니다. 두 row의 원소 multiset은 같지만 trace가 각각 [0.761594,0.363399,−0.674144]와 그 부호 반전이 되고 final [2,1]도 달라지는지 확인하세요.", "Batch [1,0,−1] and its reverse [−1,0,1] as [2,3,1], then unroll one shared cell with r=0.5 over time. Confirm that equal element multisets yield traces [0.761594,0.363399,−0.674144] and its sign reversal, plus different final states with shape [2,1].")}</p>}
               hint={<p>{t("첫 축은 두 sequence를 함께 계산하는 batch이고 둘째 축만 시간입니다. recurrent update는 batch 축을 섞지 않습니다.", "The first axis batches two independent sequences while only the second axis is time. The recurrent update must not mix examples across the batch axis.")}</p>}
               editorMinHeight={640}
               ariaLabel={t("batch RNN unroll NumPy 코드", "NumPy code for a batched RNN unroll")}
@@ -289,7 +289,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
             <div className="margin-label">07 — OPTIONAL REMEDIATION · DEBUG</div>
             <h2>{t("순서, prefix, carry, reveal 경계를 숫자로 복구합니다", "Restore order, prefix, carry, and reveal boundaries with numbers")}</h2>
             <p>{t(
-              "각 문제의 수리는 실제 state transition과 gate probe를 실행해 확인합니다. 이름이 그럴듯한 선택이 아니라 순서 민감성, causal prefix, cell update, hidden reveal 불변식을 모두 지키는지를 확인하세요.",
+              "각 사례의 수리는 실제 state transition과 gate probe를 실행해 확인합니다. 이름이 그럴듯한 선택이 아니라 순서 민감성, causal prefix, cell update, hidden reveal 조건을 모두 지키는지를 확인하세요.",
               "Each repair is graded by running actual state transitions and gate probes. Judge it by whether order still matters, each state depends only on its prefix, the cell is updated correctly, and the output gate controls what is revealed, not by whether its name sounds right.",
             )}</p>
             <SequenceDebuggerLab onCompletionChange={setDebuggerComplete} />

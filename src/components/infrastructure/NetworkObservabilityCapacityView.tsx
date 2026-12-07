@@ -82,7 +82,7 @@ export function NetworkObservabilityCapacityView({
         <div>
           <span>PACKET PATH · EVIDENCE SCOPE</span>
           <strong>{state.evidenceGradeState === "not-run"
-            ? t("증거 결과 전", "Evidence not graded")
+            ? t("증거 확인 전", "Evidence not graded")
             : state.evidenceGradeState === "passed"
               ? t("같은 flow·window에 정렬됨", "Aligned to one flow and window")
               : t("scope 또는 주장 불일치", "Scope or claim mismatch")}</strong>

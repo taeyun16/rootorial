@@ -137,7 +137,7 @@ async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = 
   for (let index = 0; index < answers.length; index += 1) {
     await questions.nth(index).getByRole("button", { name: answers[index], exact: true }).click();
   }
-  const submit = page.getByRole("button", { name: locale === "ko" ? "정책 결과 확인" : "Check policy decisions" });
+  const submit = page.getByRole("button", { name: locale === "ko" ? "정책 판단 확인" : "Check policy decisions" });
   if (retryFirst) {
     await questions.nth(0).getByRole("button", {
       name: locale === "ko" ? "router-local packet처럼 INPUT" : "INPUT, like router-local traffic",
@@ -212,7 +212,7 @@ test("completes FORWARD, INPUT, incidents, and concepts in the Korean draft prev
 
   await repairIncidents(page, "ko");
   await answerConcepts(page, "ko", true);
-  await expect(page.getByText("이해 확인 완료 — 두 policy mode와 문제 완료 상태를 확인하세요.", { exact: true })).toBeVisible();
+  await expect(page.getByText("이해 확인 완료 — 두 policy mode와 사례 완료 상태를 확인하세요.", { exact: true })).toBeVisible();
   await expect(page.locator(".network-completion-checklist .is-complete")).toHaveCount(4);
   await expect(completion).toHaveAttribute("data-completion-ready", "true");
   await expect(completion).toBeDisabled();

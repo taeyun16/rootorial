@@ -32,8 +32,8 @@ export function ServiceDiscoveryConceptCheck({
       ],
       correctAnswer: infrastructureServiceDiscoveryQuestions["dns-ttl-lifecycle"].correctAnswer,
       answerLabel: t("정답: TTL 만료 경계가 cache 수명을 결정합니다", "Answer: the TTL expiry boundary controls cache lifetime"),
-      correctFeedback: t("맞았습니다. authority 변경과 resolver cache 만료는 서로 다른 문제입니다.", "Correct. Authority change and resolver-cache expiry are separate events."),
-      incorrectFeedback: t("authority state와 resolver가 현재 사용할 수 있는 cached answer를 분리하세요.", "Separate authority state from the cached answer the resolver may still use."),
+      correctFeedback: t("맞았습니다. authority 변경과 resolver cache 만료는 서로 다른 일입니다.", "Correct. Authority change and resolver-cache expiry are separate events."),
+      incorrectFeedback: t("authority가 지금 가진 record와, resolver가 cache에서 아직 쓸 수 있는 answer를 구분하세요.", "Separate authority state from the cached answer the resolver may still use."),
     },
     {
       id: "dns-health-boundary",
@@ -47,7 +47,7 @@ export function ServiceDiscoveryConceptCheck({
       correctAnswer: infrastructureServiceDiscoveryQuestions["dns-health-boundary"].correctAnswer,
       answerLabel: t("정답: DNS answer는 readiness 증거가 아닙니다", "Answer: a DNS answer is not readiness evidence"),
       correctFeedback: t("맞았습니다. 이름 해석 성공 뒤에도 VIP listener와 backend health를 따로 검증해야 합니다.", "Correct. After successful name resolution, verify the VIP listener and backend health separately."),
-      incorrectFeedback: t("address discovery와 service health를 서로 다른 control-plane state로 보세요.", "Treat address discovery and service health as separate control-plane states."),
+      incorrectFeedback: t("주소를 찾는 일과 service가 healthy한지는 서로 다른 상태입니다. 따로 보세요.", "Treat address discovery and service health as separate control-plane states."),
     },
     {
       id: "health-eligibility",
@@ -61,7 +61,7 @@ export function ServiceDiscoveryConceptCheck({
       correctAnswer: infrastructureServiceDiscoveryQuestions["health-eligibility"].correctAnswer,
       answerLabel: t("정답: registration과 eligibility는 다릅니다", "Answer: registration and eligibility differ"),
       correctFeedback: t("맞았습니다. pool에 존재하는 것과 새 flow를 받을 수 있는 것은 별도 상태입니다.", "Correct. Presence in the pool and eligibility for new flows are separate states."),
-      incorrectFeedback: t("health와 draining state가 신규 connection 후보 set을 좁힌다는 점을 확인하세요.", "Remember that health and draining state narrow the candidate set for new connections."),
+      incorrectFeedback: t("health와 draining 상태에 따라 새 connection을 받을 후보가 줄어든다는 점을 확인하세요.", "Remember that health and draining state narrow the candidate set for new connections."),
     },
     {
       id: "l4-selection-unit",
@@ -104,7 +104,7 @@ export function ServiceDiscoveryConceptCheck({
         description: t("다섯 문제와 두 필수 mode를 모두 완료해야 챕터 완료 조건이 열립니다.", "Finish all five questions and both required modes to unlock chapter completion."),
         correct: t("DNS, health, affinity 경계를 정확히 분리했습니다", "DNS, health, and affinity boundaries are separated correctly"),
         incorrect: t("cache 수명과 backend eligibility를 다시 추적하세요", "Retrace cache lifetime and backend eligibility"),
-        checkAnswers: t("service path 결과 확인", "Check service path decisions"),
+        checkAnswers: t("service path 판단 확인", "Check service path decisions"),
         completed: t("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", "Concept check complete — now confirm both activity states."),
         retry: t("name resolution과 connection selection 중 하나가 아직 섞여 있습니다.", "Name resolution and connection selection are still mixed somewhere."),
         idle: t("다섯 답을 고른 뒤 service path를 확인하세요.", "Choose all five answers, then check the service path."),

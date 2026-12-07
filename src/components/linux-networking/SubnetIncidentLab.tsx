@@ -70,7 +70,7 @@ export function SubnetIncidentLab({ onCompletionChange }: { onCompletionChange?:
 
   return (
     <div className="subnet-incident-lab">
-      <div className="subnet-incident-tabs" role="tablist" aria-label={t("장애 문제", "Network incidents")}>
+      <div className="subnet-incident-tabs" role="tablist" aria-label={t("장애 사례", "Network incidents")}>
         {subnetIncidentIds.map((id, index) => <button key={id} type="button" role="tab" id={`${tabId}-${id}`} aria-controls={panelId} tabIndex={active === id ? 0 : -1} aria-selected={active === id} className={active === id ? "is-active" : solved[id] ? "is-solved" : undefined} onClick={() => activateIncident(id)} onKeyDown={(event) => navigateIncident(event, index)}><span>{solved[id] ? "✓" : String(index + 1).padStart(2, "0")}</span>{incidentCopy[id][locale === "ko" ? 0 : 1]}</button>)}
       </div>
       <div className="subnet-incident-scene" id={panelId} role="tabpanel" aria-labelledby={`${tabId}-${active}`}>

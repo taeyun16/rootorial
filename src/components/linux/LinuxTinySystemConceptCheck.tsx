@@ -226,7 +226,7 @@ export function LinuxTinySystemConceptCheck({
         "Answer: observation of a real fixed guest, not evidence of a completed build or network path",
       ),
       correctFeedback: t(
-        "맞았습니다. v86 선택 심화는 실제 kernel 표식을 모델과 비교하는 데 유용하지만 prebuilt image를 부팅하며 emulated NIC에 network relay/backend를 연결하지 않습니다. 그래서 외부 service 경로는 증명되지 않고 필수 조립과 완료 결과는 결정론적 모델에 남습니다.",
+        "맞았습니다. v86 선택 심화는 실제 kernel 표식을 모델과 비교하는 데 유용하지만 prebuilt image를 부팅하며 emulated NIC에 network relay/backend를 연결하지 않습니다. 그래서 외부 service 경로는 증명되지 않고 필수 조립과 완료 여부는 결정론적 모델에 남습니다.",
         "Right. The optional v86 run is useful for comparing real kernel markers with the model, but it boots a prebuilt image and connects no network relay or backend to its emulated NIC. It therefore proves no external service path, and required assembly and completion remain in the deterministic model.",
       ),
       incorrectFeedback: t(
@@ -264,7 +264,7 @@ export function LinuxTinySystemConceptCheck({
           "Check the tiny-Linux rules",
         ),
         completed: t(
-          "이해 확인 완료 — 조립 실습과 문제 진단의 완료 상태를 확인하세요.",
+          "이해 확인 완료 — 조립 실습과 사례 진단의 완료 상태를 확인하세요.",
           "Concept check complete — now confirm the assembly and incident activity states.",
         ),
         retry: t(
