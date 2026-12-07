@@ -128,12 +128,12 @@ export function TrainingPracticeDeck() {
       "Evidence for this challenge is complete.",
     ),
     failed: t(
-      "첫 실패 계약을 확인하고 같은 문제를 다시 실행하세요.",
-      "Inspect the first failed contract, then run the same challenge again.",
+      "첫 실패 규칙을 확인하고 같은 문제를 다시 실행하세요.",
+      "Inspect the first failed rule, then run the same challenge again.",
     ),
-    expected: t("기대 계약", "EXPECTED"),
+    expected: t("기대 규칙", "EXPECTED"),
     actual: t("실제 결과", "ACTUAL"),
-    firstFailed: t("먼저 고칠 계약", "FIX THIS CONTRACT FIRST"),
+    firstFailed: t("먼저 고칠 규칙", "FIX THIS RULE FIRST"),
   };
 
   const updateAttempt = (
@@ -218,7 +218,7 @@ export function TrainingPracticeDeck() {
           `g=${gradientText(second.gradient)} · Σg=${formatNumber(second.gradientSum)} · `
           + `CE ${formatNumber(second.beforeLoss)} → ${formatNumber(second.afterLoss)}`,
         explanation: t(
-          "logit 순서와 정답 class가 바뀌어도 같은 fused Softmax·CE gradient 계약을 적용합니다.",
+          "logit 순서와 정답 class가 바뀌어도 같은 fused Softmax·CE gradient 규칙을 적용합니다.",
           "The same fused Softmax-plus-CE gradient applies when both logit order and true class change.",
         ),
       },
@@ -362,7 +362,7 @@ export function TrainingPracticeDeck() {
           `g=${formatNumber(second.gradient)} · t=${second.stateAfter.step} · `
           + `θ′=${formatNumber(second.nextParameter)}`,
         explanation: t(
-          "parameter, gradient, moment 부호가 달라도 fresh gradient와 persistent state의 수명 계약은 같습니다.",
+          "parameter, gradient, moment 부호가 달라도 fresh gradient와 persistent state의 수명 규칙은 같습니다.",
           "Parameter, gradient, and moment signs changed, but fresh-gradient and persistent-state lifetimes stay the same.",
         ),
       },
@@ -468,8 +468,8 @@ logits = logits - learningRate * gradLogits
 visible: logits=[1.2,-0.4,0.6], y=2
 second:  logits=[-0.3,1.4,0.2], y=0`}</code></pre>
             <p>{t(
-              "fixture와 learning rate는 고정됩니다.",
-              "Fixtures and learning rates stay fixed.",
+              "예시와 learning rate는 고정됩니다.",
+              "Examples and learning rates stay fixed.",
             )}</p>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
@@ -585,7 +585,7 @@ second:  B=3 → duplicate to B=6`}</code></pre>
               disabled={!batchPrediction || !batchReduction}
               onClick={runDiagnose}
             >
-              {t("두 batch 복제 계약 실행", "Run both duplicated-batch contracts")}
+              {t("두 batch 복제 규칙 확인", "Run both duplicated-batch rules")}
             </button>
             <button
               type="button"

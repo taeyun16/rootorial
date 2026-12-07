@@ -32,7 +32,7 @@ export function EmbeddingsConceptCheck({
         { value: "ids-measure-meaning", label: t("더 큰 ID가 더 긴 의미를 뜻한다", "A larger ID means a longer meaning") },
       ],
       correctAnswer: embeddingQuestions["tokenizer-contract"].correctAnswer,
-      answerLabel: t("정답: tokenization은 모델 계약", "Answer: tokenization is a model contract"),
+      answerLabel: t("정답: tokenization은 모델 규칙", "Answer: tokenization is a model rule"),
       correctFeedback: t(
         "맞았습니다. ID는 vocab row 주소이며 자연어의 보편적인 단어 번호가 아닙니다.",
         "Right. An ID is a vocabulary-row address, not a universal word number.",
@@ -142,18 +142,18 @@ export function EmbeddingsConceptCheck({
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}
       copy={{
-        kicker: "READ THE EMBEDDING CONTRACT",
+        kicker: "READ THE EMBEDDING RULE",
         title: t("token ID에서 순서를 잃는 pooling까지 연결하세요", "Connect token IDs through order-losing pooling"),
         description: t(
           "다섯 문제와 필수 lookup·gradient lab을 마치면 챕터 완료 조건이 열립니다.",
           "Finish all five questions and the required lookup-and-gradient lab to unlock the chapter gate.",
         ),
-        correct: t("임베딩 계약을 정확히 읽었습니다", "Embedding contract read correctly"),
+        correct: t("임베딩 규칙을 정확히 읽었습니다", "Embedding rule read correctly"),
         incorrect: t("token·row·geometry·pooling 경계를 다시 추적하세요", "Retrace token, row, geometry, and pooling boundaries"),
-        checkAnswers: t("임베딩 계약 확인하기", "Check the embedding contract"),
+        checkAnswers: t("임베딩 규칙 확인하기", "Check the embedding rule"),
         completed: t("이해 확인 완료 — 필수 lookup·gradient lab의 완료 상태를 확인하세요.", "Concept check complete — now confirm the required lookup-and-gradient lab."),
         retry: t("tokenizer·lookup·gradient·cosine·pooling 중 일부가 아직 섞여 있습니다.", "Some boundaries among tokenizer, lookup, gradient, cosine, and pooling are still mixed."),
-        idle: t("다섯 답을 고른 뒤 임베딩 계약을 확인하세요.", "Choose all five answers, then check the embedding contract."),
+        idle: t("다섯 답을 고른 뒤 임베딩 규칙을 확인하세요.", "Choose all five answers, then check the embedding rule."),
       }}
     />
   );

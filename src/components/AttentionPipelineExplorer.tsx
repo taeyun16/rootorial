@@ -540,8 +540,8 @@ export function AttentionPipelineExplorer({
             <span>VALUE-ONLY COUNTERFACTUAL</span>
             <h4 id="attention-counterfactual-title">{t("선택한 row의 value만 바꾸면 무엇이 변할까요?", "What changes if only the selected row's value changes?")}</h4>
             <p>{t(
-              "query와 모든 key는 고정하고 선택한 value vector만 반대로 바꿉니다. 실행 전에 계약을 예측하세요.",
-              "Keep the query and every key fixed, then flip only the selected value vector. Predict the contract before running.",
+              "query와 모든 key는 고정하고 선택한 value vector만 반대로 바꿉니다. 실행 전에 규칙을 예측하세요.",
+              "Keep the query and every key fixed, then flip only the selected value vector. Predict the rule before running.",
             )}</p>
           </div>
           <DirectChoice

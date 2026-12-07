@@ -125,12 +125,12 @@ export function TransformerBlockPracticeDeck() {
       "Evidence for this challenge is complete.",
     ),
     failed: t(
-      "첫 실패 계약을 확인하고 같은 문제를 다시 실행하세요.",
-      "Inspect the first failed contract, then run the same challenge again.",
+      "첫 실패 규칙을 확인하고 같은 문제를 다시 실행하세요.",
+      "Inspect the first failed rule, then run the same challenge again.",
     ),
-    expected: t("기대 계약", "EXPECTED"),
+    expected: t("기대 규칙", "EXPECTED"),
     actual: t("실제 결과", "ACTUAL"),
-    firstFailed: t("먼저 고칠 계약", "FIX THIS CONTRACT FIRST"),
+    firstFailed: t("먼저 고칠 규칙", "FIX THIS RULE FIRST"),
   };
 
   const updateAttempt = (
@@ -383,8 +383,8 @@ export function TransformerBlockPracticeDeck() {
           ),
         }[stackPrediction],
         explanation: t(
-          "stack은 state update를 누적합니다. 이 fixture의 absolute position은 첫 block 입력에서만 더합니다.",
-          "A stack accumulates state updates. This fixture adds absolute position only at the first block input.",
+          "stack은 state update를 누적합니다. 이 예시의 absolute position은 첫 block 입력에서만 더합니다.",
+          "A stack accumulates state updates. This example adds absolute position only at the first block input.",
         ),
       },
       {
@@ -419,7 +419,7 @@ export function TransformerBlockPracticeDeck() {
         actual:
           `max|y₂−expected|=${format(secondError)} · row0=${vectorText(second.actualSecond.output[0])}`,
         explanation: t(
-          "다른 token 수에서도 position 재주입이나 stream 재시작 없이 같은 handoff 계약을 지켜야 합니다.",
+          "다른 token 수에서도 position 재주입이나 stream 재시작 없이 같은 handoff 규칙을 지켜야 합니다.",
           "A second token count must preserve the same handoff without reinjecting position or restarting the stream.",
         ),
       },
@@ -476,8 +476,8 @@ export function TransformerBlockPracticeDeck() {
           "Can you preserve Transformer Block state outside the guided lab?",
         ),
         description: t(
-          "필수 position·norm·residual·FFN 조립 lab과 다른 state·shift·stack fixture로 재현·진단·전이를 증명합니다. 완료 진도와는 분리됩니다.",
-          "Prove reproduction, diagnosis, and transfer on fresh state, shift, and stack fixtures outside the required position, norm, residual, and FFN assembly lab. This stays separate from chapter completion.",
+          "필수 position·norm·residual·FFN 조립 lab과 다른 state·shift·stack 예시로 재현·진단·전이를 증명합니다. 완료 진도와는 분리됩니다.",
+          "Prove reproduction, diagnosis, and transfer on fresh state, shift, and stack examples outside the required position, norm, residual, and FFN assembly lab. This stays separate from chapter completion.",
         ),
         challengeNavigation: t(
           "Transformer Block 독립 연습 문제",
@@ -513,11 +513,11 @@ export function TransformerBlockPracticeDeck() {
           <div
             className="practice-support-code"
             aria-label={t(
-              "고정 residual fixture",
-              "Fixed residual fixtures",
+              "고정 residual 예시",
+              "Fixed residual examples",
             )}
           >
-            <span>{t("고정 residual fixture", "FIXED RESIDUAL FIXTURES")}</span>
+            <span>{t("고정 residual 예시", "FIXED RESIDUAL EXAMPLES")}</span>
             <pre><code>{`A = Attention(LN(x0))
 x1 = learnerResidual1(x0, A)
 F = FFN(LN(x1))
@@ -586,7 +586,7 @@ visible and second: fresh 3-feature states`}</code></pre>
                 onClick={runResidual}
               >
                 {t(
-                  "두 residual fixture 실행",
+                  "두 residual 예시 실행",
                   "Run both fresh residual ledgers",
                 )}
               </button>
@@ -602,13 +602,13 @@ visible and second: fresh 3-feature states`}</code></pre>
           <div
             className="practice-support-code"
             aria-label={t(
-              "고정 pre-norm shift fixture",
-              "Fixed pre-norm shift fixtures",
+              "고정 pre-norm shift 예시",
+              "Fixed pre-norm shift examples",
             )}
           >
             <span>{t(
-              "고정 pre-norm shift fixture",
-              "FIXED PRE-NORM SHIFT FIXTURES",
+              "고정 pre-norm shift 예시",
+              "FIXED PRE-NORM SHIFT EXAMPLES",
             )}</span>
             <pre><code>{`branch(x) = FixedBranch(LN(x))
 y = learnerNormBoundary(x, branch)
@@ -687,8 +687,8 @@ second:  c=-1.5`}</code></pre>
                 onClick={runShift}
               >
                 {t(
-                  "두 pre-norm shift 계약 실행",
-                  "Run both pre-norm shift contracts",
+                  "두 pre-norm shift 규칙 확인",
+                  "Run both pre-norm shift rules",
                 )}
               </button>
               <button type="button" className="button button-secondary" onClick={resetCurrent}>
@@ -703,11 +703,11 @@ second:  c=-1.5`}</code></pre>
           <div
             className="practice-support-code"
             aria-label={t(
-              "고정 two-block fixture",
-              "Fixed two-block fixtures",
+              "고정 two-block 예시",
+              "Fixed two-block examples",
             )}
           >
-            <span>{t("고정 two-block fixture", "FIXED TWO-BLOCK FIXTURES")}</span>
+            <span>{t("고정 two-block 예시", "FIXED TWO-BLOCK EXAMPLES")}</span>
             <pre><code>{`x0 = E + P
 y1 = block1(x0)
 y2 = block2(learnerHandoff(E, P, y1))

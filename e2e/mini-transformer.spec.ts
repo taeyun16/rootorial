@@ -95,7 +95,7 @@ async function completeChallenge({
   await configure();
   await choose(lab, "Mini Transformer challenge 예측", prediction);
   await lab.getByRole("button", { name: "Mini Transformer 실행" }).click();
-  await expect(lab.locator(".mini-transformer-live-feedback")).toContainText("예측과 실행 계약이 맞았습니다");
+  await expect(lab.locator(".mini-transformer-live-feedback")).toContainText("예측과 실행 규칙이 맞았습니다");
   await lab.getByRole("button", { name: requiredCell }).click();
   await expect(lab.locator(".mini-transformer-evidence .is-complete")).toHaveCount(completedCount);
 }
@@ -162,7 +162,7 @@ test("completes five model challenges, four repairs, and concepts in the Korean 
   await expect(lab.locator(".mini-transformer-evidence .is-complete")).toHaveCount(0);
   await choose(lab, "Mini Transformer challenge 예측", "bos-and-vocabulary-ids");
   await run.click();
-  await expect(lab.locator(".mini-transformer-live-feedback")).toContainText("예측과 실행 계약이 맞았습니다");
+  await expect(lab.locator(".mini-transformer-live-feedback")).toContainText("예측과 실행 규칙이 맞았습니다");
   await lab.getByRole("button", { name: /^token IDs \[T,1\], 1:the, id: 1$/ }).click();
   await expect(lab.locator(".mini-transformer-live-feedback")).toContainText("아직 필수 수치 증거가 아닙니다");
   await expect(lab.locator(".mini-transformer-evidence .is-complete")).toHaveCount(0);
@@ -226,12 +226,12 @@ test("completes five model challenges, four repairs, and concepts in the Korean 
     await applyRepair.click();
     await expect(applyRepair).toBeFocused();
     await expect(incident).toHaveClass(/is-incorrect/);
-    await expect(incident.locator(".mini-transformer-debug-feedback")).toContainText("계약 불일치");
+    await expect(incident.locator(".mini-transformer-debug-feedback")).toContainText("규칙 불일치");
     await choose(incident, repairLabel, correctRepairs[index]);
     await applyRepair.click();
     await expect(applyRepair).toBeFocused();
     await expect(incident).toHaveClass(/is-correct/);
-    await expect(incident.getByText("계약 복구", { exact: true })).toBeVisible();
+    await expect(incident.getByText("규칙 복구", { exact: true })).toBeVisible();
   }
   await expect(page.locator(".mini-transformer-debug-progress strong")).toHaveText("4 / 4");
 
@@ -240,7 +240,7 @@ test("completes five model challenges, four repairs, and concepts in the Korean 
   await page.locator('input[name="softmax-loss-axis"][value="vocabulary-axis-per-token-row"]').check();
   await page.locator('input[name="head-update"][value="subtract-loss-gradient-from-head"]').check();
   await page.locator('input[name="autoregressive-loop"][value="append-recompute-stop-on-eos-or-limit"]').check();
-  await page.getByRole("button", { name: "Mini Transformer 계약 확인하기" }).click();
+  await page.getByRole("button", { name: "Mini Transformer 규칙 확인하기" }).click();
   await expect(page.getByText("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", { exact: true })).toBeVisible();
 
   await expect(page.locator(".mini-transformer-completion-checklist .is-complete")).toHaveCount(3);
@@ -255,7 +255,7 @@ test("completes five model challenges, four repairs, and concepts in the Korean 
   expect(heavyRuntimeRequests).toEqual([]);
 });
 
-test("retries and completes independent Mini Transformer practice on fresh fixtures", async ({ page }) => {
+test("retries and completes independent Mini Transformer practice on fresh examples", async ({ page }) => {
   test.setTimeout(120_000);
   const consoleErrors = watchConsoleErrors(page);
 
@@ -284,7 +284,7 @@ test("retries and completes independent Mini Transformer practice on fresh fixtu
   );
   await choose(practice, "learnerPrefixRead", "reuse-full-last-row");
   await practice.getByRole("button", {
-    name: "Run both causal-prefix fixtures",
+    name: "Run both causal-prefix examples",
   }).click();
   await expect(practice.locator(".practice-result")).toHaveClass(/is-failed/);
   await expect(practice.locator(".practice-result")).toContainText(
@@ -302,7 +302,7 @@ test("retries and completes independent Mini Transformer practice on fresh fixtu
     "compare-matching-prefix-rows",
   );
   await practice.getByRole("button", {
-    name: "Run both causal-prefix fixtures",
+    name: "Run both causal-prefix examples",
   }).click();
   await expect(practice.locator(".practice-result")).toHaveClass(/is-passed/);
 
@@ -320,7 +320,7 @@ test("retries and completes independent Mini Transformer practice on fresh fixtu
     "separate-training-and-generation",
   );
   await practice.getByRole("button", {
-    name: "Run both row-read fixtures",
+    name: "Run both row-read examples",
   }).click();
   await expect(practice.locator(".practice-result")).toHaveClass(/is-passed/);
 
@@ -333,7 +333,7 @@ test("retries and completes independent Mini Transformer practice on fresh fixtu
   );
   await choose(practice, "learnerKvCache", "append-keys-and-values");
   await practice.getByRole("button", {
-    name: "Run both KV-cache fixtures",
+    name: "Run both KV-cache examples",
   }).click();
   await expect(practice.locator(".practice-result")).toHaveClass(/is-passed/);
   await expect(practice.locator(".practice-deck-header > strong")).toHaveText("3 / 3");
@@ -442,7 +442,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   await choose(lab, "Mini Transformer challenge prediction", "embedding-plus-position-once");
   await activate(run, true);
   await expect(run).toBeFocused();
-  await expect(lab.locator(".mini-transformer-live-feedback")).toContainText("Prediction and execution contracts match");
+  await expect(lab.locator(".mini-transformer-live-feedback")).toContainText("Prediction and execution rules match");
 
   const embedStage = lab.locator(".step-explorer").getByRole("tab", { name: /02.*Embedding \+ position/ });
   await activate(embedStage, true);
@@ -514,7 +514,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
     await answer.press("Space");
     await expect(answer).toBeChecked();
   }
-  const checkConcepts = page.getByRole("button", { name: "Check the Mini Transformer contract" });
+  const checkConcepts = page.getByRole("button", { name: "Check the Mini Transformer rule" });
   await activate(checkConcepts, true);
   await expect(page.getByText("Concept check complete — now confirm both activity states.", { exact: true })).toBeVisible();
 

@@ -20,7 +20,7 @@
 .nat-topology-map { display: grid; grid-template-columns: minmax(0, 1fr) 7rem minmax(0, 1fr) 7rem minmax(0, 1fr); gap: .7rem; align-items: center; margin-top: 1rem; }
 .nat-node { min-width: 0; min-height: 13rem; padding: 1rem; border: 1px solid #526174; background: rgba(6, 13, 24, .6); }
 .nat-node > span, .nat-node > code { display: block; overflow-wrap: anywhere; }
-.nat-node > span { color: #8fcbd2; font: 700 .68rem ui-monospace, monospace; letter-spacing: .08em; }
+.nat-node > span { color: #8fcbd2; font: 700 0.6875rem ui-monospace, monospace; letter-spacing: .08em; }
 .nat-node > strong { display: block; margin: .35rem 0; font-size: 1.05rem; }
 .nat-node ul { padding-left: 1rem; }
 .nat-node[data-node-state="attention"] { border-color: #e16f65; }
@@ -38,11 +38,11 @@
 .nat-node-controls .infrastructure-state-switch[aria-checked="true"] { border-color: #57bd7b; background: rgba(46, 125, 79, .24); }
 .nat-connector svg { width: 100%; }
 .nat-connector path { fill: none; stroke: #73c7ce; stroke-width: 2; }
-.nat-connector span { display: block; text-align: center; font: 600 .65rem ui-monospace, monospace; }
+.nat-connector span { display: block; text-align: center; font: 600 0.6875rem ui-monospace, monospace; }
 .nat-tuple-ledger { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin: 1rem 0; }
 .nat-tuple-ledger > div { min-width: 0; padding: .75rem; border: 1px solid #455266; }
 .nat-tuple-ledger span, .nat-tuple-ledger code { display: block; }
-.nat-tuple-ledger span { font: 700 .66rem ui-monospace, monospace; color: #ffca76; }
+.nat-tuple-ledger span { font: 700 0.6875rem ui-monospace, monospace; color: #ffca76; }
 .nat-tuple-ledger code { margin-top: .3rem; white-space: normal; overflow-wrap: anywhere; }
 .nat-path-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .nat-path-grid ol { padding: 0; list-style: none; }
@@ -56,7 +56,7 @@
 .nat-feedback.is-success { border-color: #57bd7b; }
 .nat-feedback.is-error { border-color: #e16f65; }
 .nat-incident-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.nat-incident-card > span { font: 700 .68rem ui-monospace, monospace; color: #ffca76; }
+.nat-incident-card > span { font: 700 0.6875rem ui-monospace, monospace; color: #ffca76; }
 .nat-incident-card .button { margin-top: .35rem; }
 @container (max-width: 56.25rem) {
   .nat-topology-map { grid-template-columns: 1fr; }

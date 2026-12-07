@@ -87,8 +87,8 @@ export function SelfAttentionConceptCheck({
       id: "causal-mask",
       index: "03",
       prompt: t(
-        "autoregressive Self-Attention에서 query i가 미래 key j>i를 읽지 못하게 하는 올바른 계약은?",
-        "Which contract prevents autoregressive self-attention query i from reading future key j greater than i?",
+        "autoregressive Self-Attention에서 query i가 미래 key j>i를 읽지 못하게 하는 올바른 규칙은?",
+        "Which rule prevents autoregressive self-attention query i from reading future key j greater than i?",
       ),
       options: [
         {
@@ -111,8 +111,8 @@ export function SelfAttentionConceptCheck({
         "Right. Each query row sums to one over its current and past keys, while every future weight is exactly zero.",
       ),
       incorrectFeedback: t(
-        "미래 value가 context에 들어온 뒤 지우면 누출을 막은 routing 계약이 아닙니다. score 단계에서 j>i를 차단하고 현재 token은 허용하세요.",
-        "Erasing future values after they entered context does not repair the routing contract. Block j greater than i at the score stage while keeping the current token visible.",
+        "미래 value가 context에 들어온 뒤 지우면 누출을 막은 routing 규칙이 아닙니다. score 단계에서 j>i를 차단하고 현재 token은 허용하세요.",
+        "Erasing future values after they entered context does not repair the routing rule. Block j greater than i at the score stage while keeping the current token visible.",
       ),
     },
     {
@@ -169,7 +169,7 @@ export function SelfAttentionConceptCheck({
         },
       ],
       correctAnswer: selfAttentionQuestions["position-boundary"].correctAnswer,
-      answerLabel: t("정답: visibility와 position은 다른 계약", "Answer: visibility and position are separate contracts"),
+      answerLabel: t("정답: visibility와 position은 다른 규칙", "Answer: visibility and position are separate rules"),
       correctFeedback: t(
         "맞았습니다. 이 장은 causal routing과 [N,d_model] 출력까지 완성합니다. 위치 신호·residual·normalization·FFN 조립은 다음 장의 범위입니다.",
         "Right. This chapter completes causal routing through an [N,d_model] output. Positional signals, residuals, normalization, and FFN assembly belong to the next chapter.",
@@ -187,18 +187,18 @@ export function SelfAttentionConceptCheck({
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}
       copy={{
-        kicker: "TRACE THE SELF-ATTENTION CONTRACT",
+        kicker: "TRACE THE SELF-ATTENTION RULE",
         title: t("token row에서 causal multi-head 출력까지 추적하세요", "Trace token rows through causal multi-head output"),
         description: t(
           "다섯 문제와 workbench의 핵심 challenge 세 개를 모두 마쳐야 챕터 완료 조건이 열립니다.",
           "Finish all five questions and the three core workbench challenges to unlock the chapter gate.",
         ),
-        correct: t("Self-Attention 계약을 정확히 추적했습니다", "Self-attention contract traced correctly"),
+        correct: t("Self-Attention 규칙을 정확히 추적했습니다", "Self-attention rule traced correctly"),
         incorrect: t("projection·scaling·mask·head 경계를 다시 추적하세요", "Retrace the projection, scaling, mask, and head boundaries"),
-        checkAnswers: t("Self-Attention 계약 확인하기", "Check the self-attention contract"),
+        checkAnswers: t("Self-Attention 규칙 확인하기", "Check the self-attention rule"),
         completed: t("이해 확인 완료 — 핵심 challenge 세 개의 완료 상태를 확인하세요.", "Concept check complete — now confirm all three core challenge states."),
         retry: t("Q/K/V 정보원, causal visibility 또는 head shape가 아직 섞여 있습니다.", "Some Q/K/V sources, causal visibility, or head shapes are still mixed."),
-        idle: t("다섯 답을 고른 뒤 Self-Attention 계약을 확인하세요.", "Choose all five answers, then check the self-attention contract."),
+        idle: t("다섯 답을 고른 뒤 Self-Attention 규칙을 확인하세요.", "Choose all five answers, then check the self-attention rule."),
       }}
     />
   );

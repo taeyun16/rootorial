@@ -67,7 +67,7 @@ export function AttentionConceptCheck({
       answerLabel: t("정답: query 행 × key 열 = [Nq,Nk]", "Answer: query rows by key columns gives [Nq,Nk]"),
       correctFeedback: t(
         "맞았습니다. dₖ 축이 내적으로 사라지고 query 수와 key 수가 남습니다. 이 장의 필수 lab은 Nq=1이므로 한 key-axis score row를 봅니다.",
-        "Right. The d_k axis contracts, leaving the number of queries and keys. The required lab uses Nq=1, so it shows one key-axis score row.",
+        "Right. The d_k axis rules, leaving the number of queries and keys. The required lab uses Nq=1, so it shows one key-axis score row.",
       ),
       incorrectFeedback: t(
         "맞닿는 dₖ를 내적해 없앤 뒤 바깥 축을 읽으세요. value 폭 dᵥ는 아직 score 계산에 등장하지 않습니다.",
@@ -110,8 +110,8 @@ export function AttentionConceptCheck({
       id: "value-context",
       index: "04",
       prompt: t(
-        "weights [Nq,Nk]와 values [Nk,dᵥ]에서 context를 만드는 올바른 계약은?",
-        "Which contract correctly creates context from weights [Nq,Nk] and values [Nk,d_v]?",
+        "weights [Nq,Nk]와 values [Nk,dᵥ]에서 context를 만드는 올바른 규칙은?",
+        "Which rule correctly creates context from weights [Nq,Nk] and values [Nk,d_v]?",
       ),
       options: [
         {
@@ -162,8 +162,8 @@ export function AttentionConceptCheck({
       correctAnswer: attentionQuestions["attention-boundary"].correctAnswer,
       answerLabel: t("정답: 단일-query cross-attention부터", "Answer: single-query cross-attention first"),
       correctFeedback: t(
-        "맞았습니다. 이번 장은 Q/K/V 역할과 soft routing을 분리해 익힙니다. 다음 장에서 같은 sequence의 모든 query와 추가 계약을 조립합니다.",
-        "Right. This chapter isolates Q/K/V roles and soft routing. The next chapter assembles every query from the same sequence plus the additional contracts.",
+        "맞았습니다. 이번 장은 Q/K/V 역할과 soft routing을 분리해 익힙니다. 다음 장에서 같은 sequence의 모든 query와 추가 규칙을 조립합니다.",
+        "Right. This chapter isolates Q/K/V roles and soft routing. The next chapter assembles every query from the same sequence plus the additional rules.",
       ),
       incorrectFeedback: t(
         "현재 완료 조건은 decoder query 하나와 source memory만 사용합니다. scaling, causal mask, learned all-token projections와 multi-head를 실행했다면 다음 장의 범위를 앞당긴 것입니다.",
@@ -178,18 +178,18 @@ export function AttentionConceptCheck({
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}
       copy={{
-        kicker: "TRACE THE ATTENTION CONTRACT",
+        kicker: "TRACE THE ATTENTION RULE",
         title: t("query·key·value의 경계를 끝까지 추적하세요", "Trace query, key, and value boundaries end to end"),
         description: t(
           "다섯 문제와 필수 Attention routing lab을 마치면 챕터 완료 조건이 열립니다.",
           "Finish all five questions and the required Attention routing lab to unlock the chapter gate.",
         ),
-        correct: t("Attention 계약을 정확히 추적했습니다", "Attention contract traced correctly"),
+        correct: t("Attention 규칙을 정확히 추적했습니다", "Attention rule traced correctly"),
         incorrect: t("score·softmax·value 경계를 다시 추적하세요", "Retrace score, softmax, and value boundaries"),
-        checkAnswers: t("Attention 계약 확인하기", "Check the Attention contract"),
+        checkAnswers: t("Attention 규칙 확인하기", "Check the Attention rule"),
         completed: t("이해 확인 완료 — 필수 Attention routing lab의 완료 상태를 확인하세요.", "Concept check complete — now confirm the required Attention routing lab."),
         retry: t("Q/K/V 역할, shape 또는 장 경계가 아직 섞여 있습니다.", "Some Q/K/V roles, shapes, or chapter boundaries are still mixed."),
-        idle: t("다섯 답을 고른 뒤 Attention 계약을 확인하세요.", "Choose all five answers, then check the Attention contract."),
+        idle: t("다섯 답을 고른 뒤 Attention 규칙을 확인하세요.", "Choose all five answers, then check the Attention rule."),
       }}
     />
   );

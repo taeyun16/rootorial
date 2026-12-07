@@ -146,12 +146,12 @@ export function EmbeddingsPracticeDeck() {
       "Evidence for this challenge is complete.",
     ),
     failed: t(
-      "첫 실패 계약을 확인하고 같은 문제를 다시 실행하세요.",
-      "Inspect the first failed contract, then run the same challenge again.",
+      "첫 실패 규칙을 확인하고 같은 문제를 다시 실행하세요.",
+      "Inspect the first failed rule, then run the same challenge again.",
     ),
-    expected: t("기대 계약", "EXPECTED"),
+    expected: t("기대 규칙", "EXPECTED"),
     actual: t("실제 결과", "ACTUAL"),
-    firstFailed: t("먼저 고칠 계약", "FIX THIS CONTRACT FIRST"),
+    firstFailed: t("먼저 고칠 규칙", "FIX THIS RULE FIRST"),
   };
 
   const updateAttempt = (
@@ -224,8 +224,8 @@ export function EmbeddingsPracticeDeck() {
         expected: rowsText(expectedSecond),
         actual: `${idsText(second.shape)} · ${rowsText(second.rows)}`,
         explanation: t(
-          "sequence 길이와 ID가 모두 바뀌어도 같은 direct-row 계약이 세 위치에 적용됩니다.",
-          "The same direct-row contract applies to three positions when both sequence length and IDs change.",
+          "sequence 길이와 ID가 모두 바뀌어도 같은 direct-row 규칙이 세 위치에 적용됩니다.",
+          "The same direct-row rule applies to three positions when both sequence length and IDs change.",
         ),
       },
     ]);
@@ -458,9 +458,9 @@ export function EmbeddingsPracticeDeck() {
         <div className="practice-workspace">
           <div
             className="practice-support-code"
-            aria-label={t("고정 lookup fixture", "Fixed lookup fixtures")}
+            aria-label={t("고정 lookup 예시", "Fixed lookup examples")}
           >
-            <span>{t("고정 lookup fixture", "FIXED LOOKUP FIXTURES")}</span>
+            <span>{t("고정 lookup 예시", "FIXED LOOKUP EXAMPLES")}</span>
             <pre><code>{`rows = learnerLookup(E, ids)
 
 visible: ids=[9,10]
@@ -507,7 +507,7 @@ E shape: [11,2]`}</code></pre>
               disabled={!lookupPrediction || !lookupPolicy}
               onClick={runReproduce}
             >
-              {t("두 lookup fixture 실행", "Run both lookup fixtures")}
+              {t("두 lookup 예시 실행", "Run both lookup examples")}
             </button>
             <button
               type="button"
@@ -580,7 +580,7 @@ second row 4:
               disabled={!scatterPrediction || !scatterPolicy}
               onClick={runDiagnose}
             >
-              {t("두 scatter-add 계약 실행", "Run both scatter-add contracts")}
+              {t("두 scatter-add 규칙 확인", "Run both scatter-add rules")}
             </button>
             <button
               type="button"
@@ -599,9 +599,9 @@ second row 4:
         <div className="practice-workspace">
           <div
             className="practice-support-code"
-            aria-label={t("고정 unseen-word fixture", "Fixed unseen-word fixtures")}
+            aria-label={t("고정 unseen-word 예시", "Fixed unseen-word examples")}
           >
-            <span>{t("고정 unseen-word fixture", "FIXED UNSEEN-WORD FIXTURES")}</span>
+            <span>{t("고정 unseen-word 예시", "FIXED UNSEEN-WORD EXAMPLES")}</span>
             <pre><code>{`pieces = wholeWordTokenizer(text)
 ids = learnerUnknownPath(pieces)
 rows = E[ids]
@@ -609,8 +609,8 @@ rows = E[ids]
 visible: "river glows"
 second:  "cat comet"`}</code></pre>
             <p>{t(
-              "whole-word vocab과 [UNK]=1 계약은 고정됩니다.",
-              "The whole-word vocabulary and [UNK]=1 contract stay fixed.",
+              "whole-word vocab과 [UNK]=1 규칙은 고정됩니다.",
+              "The whole-word vocabulary and [UNK]=1 rule stay fixed.",
             )}</p>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>

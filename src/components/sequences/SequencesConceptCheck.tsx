@@ -126,8 +126,8 @@ export function SequencesConceptCheck({
       correctAnswer: sequenceQuestions["causal-prefix"].correctAnswer,
       answerLabel: t("정답: prefix-only state, 더 짧은 정보 경로", "Answer: prefix-only state and a shorter information path"),
       correctFeedback: t(
-        "맞았습니다. Attention의 Q/K/V 계산은 다음 장에서 다루며, position과 causal mask도 별도 계약으로 남습니다.",
-        "Right. The next chapter handles Q/K/V computation; position and causal masking remain separate contracts.",
+        "맞았습니다. Attention의 Q/K/V 계산은 다음 장에서 다루며, position과 causal mask도 별도 규칙으로 남습니다.",
+        "Right. The next chapter handles Q/K/V computation; position and causal masking remain separate rules.",
       ),
       incorrectFeedback: t(
         "생성 시점에 아직 존재하지 않는 미래 입력을 읽으면 leakage입니다. Attention도 순서·인과 규칙을 따로 받아야 합니다.",
@@ -142,18 +142,18 @@ export function SequencesConceptCheck({
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}
       copy={{
-        kicker: "TRACE THE SEQUENCE CONTRACT",
+        kicker: "TRACE THE SEQUENCE RULE",
         title: t("순서·gradient·gate·causal prefix를 연결하세요", "Connect order, gradients, gates, and causal prefixes"),
         description: t(
           "다섯 문제와 필수 sequence memory lab을 마치면 챕터 완료 조건이 열립니다.",
           "Finish all five questions and the required sequence-memory lab to unlock the chapter gate.",
         ),
-        correct: t("시퀀스 계약을 정확히 추적했습니다", "Sequence contract traced correctly"),
+        correct: t("시퀀스 규칙을 정확히 추적했습니다", "Sequence rule traced correctly"),
         incorrect: t("hidden·gradient·cell·causal 경계를 다시 추적하세요", "Retrace hidden-state, gradient, cell, and causal boundaries"),
-        checkAnswers: t("시퀀스 계약 확인하기", "Check the sequence contract"),
+        checkAnswers: t("시퀀스 규칙 확인하기", "Check the sequence rule"),
         completed: t("이해 확인 완료 — 필수 sequence memory lab의 완료 상태를 확인하세요.", "Concept check complete — now confirm the required sequence-memory lab."),
         retry: t("순서·gradient·gate·causal prefix 중 일부가 아직 섞여 있습니다.", "Some boundaries among order, gradients, gates, and causal prefixes are still mixed."),
-        idle: t("다섯 답을 고른 뒤 시퀀스 계약을 확인하세요.", "Choose all five answers, then check the sequence contract."),
+        idle: t("다섯 답을 고른 뒤 시퀀스 규칙을 확인하세요.", "Choose all five answers, then check the sequence rule."),
       }}
     />
   );

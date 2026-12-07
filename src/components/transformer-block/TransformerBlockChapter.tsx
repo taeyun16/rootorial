@@ -41,7 +41,7 @@ const tocItems = {
     { id: "ffn", label: "Position-wise FFN" },
     { id: "transformer-block-lab", label: "핵심 3 challenge lab" },
     { id: "numpy-bridge", label: "NumPy 블록 원장" },
-    { id: "debug", label: "선택 · 블록 계약 디버깅" },
+    { id: "debug", label: "선택 · 블록 규칙 디버깅" },
     { id: "practice", label: "선택 · 독립 수행" },
     { id: "transfer", label: "Mini Transformer로 전이" },
     { id: "check", label: "이해 확인" },
@@ -55,7 +55,7 @@ const tocItems = {
     { id: "ffn", label: "Position-wise FFN" },
     { id: "transformer-block-lab", label: "Three-core-challenge lab" },
     { id: "numpy-bridge", label: "NumPy block ledger" },
-    { id: "debug", label: "Optional · Debug block contracts" },
+    { id: "debug", label: "Optional · Debug block rules" },
     { id: "practice", label: "Optional · Independent practice" },
     { id: "transfer", label: "Transfer to the Mini Transformer" },
     { id: "check", label: "Concept check" },
@@ -133,7 +133,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
               <article><span>MINI TRANSFORMER</span><strong>model path</strong><p>one block · logits · loss</p></article>
             </div>
             <figure className="chapter-shape-ledger">
-              <figcaption>{t("BLOCK SHAPE LEDGER · 실행 전에 각 stage의 입출력과 보존 조건을 읽으세요", "BLOCK SHAPE LEDGER · Read each stage's input, output, and preserved contract before running")}</figcaption>
+              <figcaption>{t("BLOCK SHAPE LEDGER · 실행 전에 각 stage의 입출력과 보존 조건을 읽으세요", "BLOCK SHAPE LEDGER · Read each stage's input, output, and preserved rule before running")}</figcaption>
               <div className="chapter-shape-ledger-scroll">
                 <table>
                   <thead><tr><th scope="col">STAGE</th><th scope="col">INPUT</th><th scope="col">OUTPUT</th><th scope="col">INVARIANT</th></tr></thead>
@@ -155,7 +155,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
 
           <section className="article-section" id="position">
             <div className="margin-label">02 — POSITION ONCE AT INPUT</div>
-            <h2>{t("이 fixture에서는 첫 블록 전에 absolute sinusoidal position을 더합니다", "This fixture adds absolute sinusoidal position before the first block")}</h2>
+            <h2>{t("이 예시에서는 첫 블록 전에 absolute sinusoidal position을 더합니다", "This example adds absolute sinusoidal position before the first block")}</h2>
             <p>{t(
               "causal mask는 미래를 볼 수 없게 하지만 token의 절대 위치 vector를 만들지는 않습니다. 이 장은 계산이 투명한 sinusoidal P를 embedding E와 같은 shape로 한 번 더해 x₀를 만듭니다. 실제 모델은 learned position, RoPE 또는 relative bias 같은 다른 방식을 사용할 수 있습니다.",
               "A causal mask hides the future but does not create an absolute position vector. This chapter adds a transparent sinusoidal P once to same-shaped embeddings E to form x0. Real models may instead use learned positions, RoPE, or relative bias.",
@@ -194,10 +194,10 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
             <div className="margin-label">05 — FEATURE AXIS, TOKEN BY TOKEN</div>
             <h2>{t("LayerNorm은 token을 서로 섞지 않고 각 row의 feature 통계를 사용합니다", "LayerNorm uses each row's feature statistics without mixing tokens")}</h2>
             <p>{t(
-              "각 token row t에서 d_model개 feature의 평균 μₜ와 분산 σ²ₜ를 구합니다. fixture는 γ=1, β=0이라 정규화 row의 평균이 약 0, 분산이 약 1입니다. 실제 γ와 β는 학습되므로 최종 출력 통계가 반드시 0과 1일 필요는 없습니다.",
-              "For each token row t, compute mean mu_t and variance sigma squared_t over d_model features. The fixture uses gamma=1 and beta=0, so normalized rows have mean near zero and variance near one. Learned gamma and beta in a real model need not preserve those final statistics.",
+              "각 token row t에서 d_model개 feature의 평균 μₜ와 분산 σ²ₜ를 구합니다. 예시는 γ=1, β=0이라 정규화 row의 평균이 약 0, 분산이 약 1입니다. 실제 γ와 β는 학습되므로 최종 출력 통계가 반드시 0과 1일 필요는 없습니다.",
+              "For each token row t, compute mean mu_t and variance sigma squared_t over d_model features. The example uses gamma=1 and beta=0, so normalized rows have mean near zero and variance near one. Learned gamma and beta in a real model need not preserve those final statistics.",
             )}</p>
-            <p>{t("norm1과 norm2는 서로 다른 LayerNorm module입니다. fixture는 두 parameter set을 각각 보관하되 계산을 투명하게 하려고 둘 다 같은 identity 값으로 초기화합니다.", "Norm1 and norm2 are distinct LayerNorm modules. The fixture stores two separate parameter sets, initialized to the same identity values only to keep the arithmetic transparent.")}</p>
+            <p>{t("norm1과 norm2는 서로 다른 LayerNorm module입니다. 예시는 두 parameter set을 각각 보관하되 계산을 투명하게 하려고 둘 다 같은 identity 값으로 초기화합니다.", "Norm1 and norm2 are distinct LayerNorm modules. The example stores two separate parameter sets, initialized to the same identity values only to keep the arithmetic transparent.")}</p>
             <div className="transformer-block-formula-stack">
               <MathFormula latex={String.raw`\mu_t=\frac1d\sum_j x_{t,j},\qquad \sigma_t^2=\frac1d\sum_j(x_{t,j}-\mu_t)^2`} display />
               <MathFormula latex={String.raw`\operatorname{LN}(x_t)=\gamma\odot\frac{x_t-\mu_t}{\sqrt{\sigma_t^2+\epsilon}}+\beta`} display />
@@ -209,8 +209,8 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
             <div className="margin-label">06 — SHARED MLP, INDEPENDENT ROWS</div>
             <h2>{t("Attention이 token을 섞은 뒤 FFN은 각 token의 feature를 비선형 변환합니다", "After attention mixes tokens, the FFN transforms each token's features nonlinearly")}</h2>
             <p>{t(
-              "같은 W₁,b₁,W₂,b₂를 모든 token row에 공유하지만 row끼리 곱하지 않습니다. 이 fixture는 작은 d_ff=6과 ReLU를 사용해 활성/비활성 hidden unit을 직접 보입니다. GELU·SiLU를 쓰는 모델도 있지만 여기서는 실행과 설명을 ReLU로 고정합니다.",
-              "The same W1, b1, W2, and b2 are shared across token rows, but rows are never multiplied together. This fixture uses a small d_ff=6 and ReLU so active and inactive hidden units are directly visible. Some models use GELU or SiLU; execution and explanation here stay fixed to ReLU.",
+              "같은 W₁,b₁,W₂,b₂를 모든 token row에 공유하지만 row끼리 곱하지 않습니다. 이 예시는 작은 d_ff=6과 ReLU를 사용해 활성/비활성 hidden unit을 직접 보입니다. GELU·SiLU를 쓰는 모델도 있지만 여기서는 실행과 설명을 ReLU로 고정합니다.",
+              "The same W1, b1, W2, and b2 are shared across token rows, but rows are never multiplied together. This example uses a small d_ff=6 and ReLU so active and inactive hidden units are directly visible. Some models use GELU or SiLU; execution and explanation here stay fixed to ReLU.",
             )}</p>
             <MathFormula latex={String.raw`\operatorname{FFN}(z_t)=\operatorname{ReLU}(z_tW_1+b_1)W_2+b_2`} display />
           </section>
@@ -225,8 +225,8 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
               "The first cell starts token 0 at E=[1,0,2,0] and P=[0,1,0,1]. It computes feature mean 1.25 and variance 0.1875 for x0=[1,1,2,1], then verifies a stage ledger through the pre-norm attention branch and row-wise ReLU FFN to y=[3.438475,0.113746,1.676509,0.039093], always preserving shape [4,4].",
             )}</p>
             <p>{t(
-              "이 고정 fixture는 이 장의 axis·순서·shape 계약을 증명하지만, 학습된 실제 모델의 품질이나 attention 의미를 증명하지는 않습니다. 둘째 셀은 그 경계를 더 좁혀 첫 residual에서 만든 x₁을 건너뛰고 x₀를 다시 더하는 버그를 실행 실패로 드러냅니다.",
-              "This fixed fixture proves the chapter's axis, order, and shape contract; it does not prove the quality or semantics of a trained model. The second cell narrows the boundary further by exposing, as an executed failure, the bug of skipping x1 from the first residual and adding x0 again.",
+              "이 고정 예시는 이 장의 axis·순서·shape 규칙을 증명하지만, 학습된 실제 모델의 품질이나 attention 의미를 증명하지는 않습니다. 둘째 셀은 그 경계를 더 좁혀 첫 residual에서 만든 x₁을 건너뛰고 x₀를 다시 더하는 버그를 실행 실패로 드러냅니다.",
+              "This fixed example proves the chapter's axis, order, and shape rule; it does not prove the quality or semantics of a trained model. The second cell narrows the boundary further by exposing, as an executed failure, the bug of skipping x1 from the first residual and adding x0 again.",
             )}</p>
             <div className="concept-callout">
               <span className="callout-mark">Py</span>
@@ -264,8 +264,8 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
             <div className="margin-label">09 — OPTIONAL REMEDIATION · REPAIR CONSOLE</div>
             <h2>{t("position·axis·skip source·FFN 경계를 실행 결과로 수리합니다", "Repair position, axis, skip-source, and FFN boundaries from executed results")}</h2>
             <p>{t(
-              "각 사건은 후보 조립을 같은 fixture에 적용하고 위치 차이, row 통계, residual identity, token 독립성, 최종 shape를 다시 계산합니다. option 이름이 아니라 결과 invariant가 맞아야 통과합니다.",
-              "Each incident applies a candidate assembly to the same fixture and recomputes positional differences, row statistics, residual identity, token independence, and final shape. The resulting invariants—not an option label—must pass.",
+              "각 사건은 후보 조립을 같은 예시에 적용하고 위치 차이, row 통계, residual identity, token 독립성, 최종 shape를 다시 계산합니다. option 이름이 아니라 결과 invariant가 맞아야 통과합니다.",
+              "Each incident applies a candidate assembly to the same example and recomputes positional differences, row statistics, residual identity, token independence, and final shape. The resulting invariants—not an option label—must pass.",
             )}</p>
             <TransformerBlockDebuggerLab onCompletionChange={setDebuggerComplete} />
           </section>

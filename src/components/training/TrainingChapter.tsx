@@ -296,8 +296,8 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
                 "Each batch creates a fresh grad_logits array while m, v, and step persist outside the loop. Confirm that the final one-row batch [6] runs and reaches adam_step=4 with final_full_loss=0.225353.",
               )}</p>}
               hint={<p>{t(
-                "batches의 마지막 배열을 지우거나 Adam state 초기화를 for loop 안으로 옮겨 보세요. update 수, tail 처리, 최종 loss 중 어떤 계약이 먼저 깨지는지 비교할 수 있습니다.",
-                "Remove the final array from batches or move Adam-state initialization inside the for loop. Compare which contract breaks first: update count, tail handling, or final loss.",
+                "batches의 마지막 배열을 지우거나 Adam state 초기화를 for loop 안으로 옮겨 보세요. update 수, tail 처리, 최종 loss 중 어떤 규칙이 먼저 깨지는지 비교할 수 있습니다.",
+                "Remove the final array from batches or move Adam-state initialization inside the for loop. Compare which rule breaks first: update count, tail handling, or final loss.",
               )}</p>}
               editorMinHeight={980}
               ariaLabel={t("한 epoch Adam trace NumPy 코드", "NumPy code for a one-epoch Adam trace")}
@@ -350,7 +350,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
 
           <section className="article-section" id="debug">
             <div className="margin-label">07 — OPTIONAL REMEDIATION · DEBUG</div>
-            <h2>{t("훈련 loop의 경계는 실행 결과로 수리합니다", "Repair training-loop boundaries by executing their contracts")}</h2>
+            <h2>{t("훈련 loop의 경계는 실행 결과로 수리합니다", "Repair training-loop boundaries by executing their rules")}</h2>
             <p>{t(
               "softmax 축, fused CE 입력, gradient와 Adam state의 수명, dropout train/eval 모드를 각각 고쳐 보세요. 모든 patch는 실제 수치를 다시 계산하고 구체적인 실패 원인을 돌려줍니다.",
               "Repair the softmax axis, fused-CE input, gradient versus Adam-state lifetime, and dropout train/eval mode. Every patch reruns real numbers and reports the specific failure cause.",
@@ -367,7 +367,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
               "Rebuild gradients and optimizer state on fresh batches",
             )}</h2>
             <p>{t(
-              "Softmax·CE output gradient를 한 행에서 재현하고, batch 복제에 대한 mean-gradient 불변식을 진단한 뒤, fresh gradient와 persistent Adam state의 수명 계약을 새 숫자에 전이합니다.",
+              "Softmax·CE output gradient를 한 행에서 재현하고, batch 복제에 대한 mean-gradient 불변식을 진단한 뒤, fresh gradient와 persistent Adam state의 수명 규칙을 새 숫자에 전이합니다.",
               "Reproduce a one-row Softmax-plus-CE output gradient, diagnose mean-gradient invariance under batch duplication, then transfer fresh-gradient and persistent-Adam-state lifetimes to new numbers.",
             )}</p>
             <TrainingPracticeDeck />
@@ -426,7 +426,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
             )}</p>
             <div className="training-completion-checklist" role="status" aria-live="polite">
               <span className={batchLabComplete ? "is-complete" : undefined}>{batchLabComplete ? "✓" : "○"} {t("필수 mini-batch·Adam lab", "Required mini-batch and Adam lab")}</span>
-              <span className={`is-optional${debuggerComplete ? " is-complete" : ""}`}>{debuggerComplete ? "✓" : t("선택", "Optional")} {t("훈련 계약 복구 4개", "Four training-contract repairs")}</span>
+              <span className={`is-optional${debuggerComplete ? " is-complete" : ""}`}>{debuggerComplete ? "✓" : t("선택", "Optional")} {t("훈련 규칙 복구 4개", "Four training-rule repairs")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
             <CompleteChapter

@@ -34,8 +34,8 @@ export function MiniTransformerConceptCheck({
       correctAnswer: miniTransformerQuestions["shifted-target"].correctAnswer,
       answerLabel: t("정답: 입력과 target을 한 칸 shift", "Answer: shift inputs and targets by one"),
       correctFeedback: t(
-        "맞았습니다. 실행 fixture의 [BOS, the, cat, sat, .] 각 row는 [the, cat, sat, ., EOS]를 예측하며 미래 target은 입력으로 새지 않습니다.",
-        "Right. Each row of the executable fixture [BOS, the, cat, sat, .] predicts [the, cat, sat, ., EOS] without leaking the future target into its input.",
+        "맞았습니다. 실행 예시의 [BOS, the, cat, sat, .] 각 row는 [the, cat, sat, ., EOS]를 예측하며 미래 target은 입력으로 새지 않습니다.",
+        "Right. Each row of the executable example [BOS, the, cat, sat, .] predicts [the, cat, sat, ., EOS] without leaking the future target into its input.",
       ),
       incorrectFeedback: t(
         "현재 token을 복사하는 분류가 아닙니다. row t는 causal prefix x≤t만 읽고 token t+1의 loss를 만듭니다.",
@@ -103,8 +103,8 @@ export function MiniTransformerConceptCheck({
       correctAnswer: miniTransformerQuestions["head-update"].correctAnswer,
       answerLabel: t("정답: θ ← θ - η∇L", "Answer: theta becomes theta minus eta times gradient L"),
       correctFeedback: t(
-        "맞았습니다. fixture는 hidden state를 고정하고 LM head만 한 번 업데이트해 같은 batch의 loss가 내려가는지 검증합니다.",
-        "Right. The fixture freezes hidden states and updates only the LM head once, verifying that loss falls on the same batch.",
+        "맞았습니다. 예시는 hidden state를 고정하고 LM head만 한 번 업데이트해 같은 batch의 loss가 내려가는지 검증합니다.",
+        "Right. The example freezes hidden states and updates only the LM head once, verifying that loss falls on the same batch.",
       ),
       incorrectFeedback: t(
         "gradient는 loss가 증가하는 방향입니다. 이 활동은 그 반대 방향으로 LM-head projection과 bias만 한 번 이동합니다.",
@@ -126,8 +126,8 @@ export function MiniTransformerConceptCheck({
       correctAnswer: miniTransformerQuestions["autoregressive-loop"].correctAnswer,
       answerLabel: t("정답: append → recompute → EOS/limit", "Answer: append, recompute, then EOS or limit"),
       correctFeedback: t(
-        "맞았습니다. 이 작은 fixture는 cache 없이 전체 prefix를 다시 계산하므로 실행한 구현과 설명이 일치합니다.",
-        "Right. This tiny fixture has no cache and recomputes the full prefix, keeping the explanation aligned with the executed implementation.",
+        "맞았습니다. 이 작은 예시는 cache 없이 전체 prefix를 다시 계산하므로 실행한 구현과 설명이 일치합니다.",
+        "Right. This tiny example has no cache and recomputes the full prefix, keeping the explanation aligned with the executed implementation.",
       ),
       incorrectFeedback: t(
         "causal LM은 다음 token 하나를 만든 뒤 그 token을 다음 입력에 포함합니다. EOS와 maxNewTokens가 두 독립적인 종료 안전장치입니다.",
@@ -147,7 +147,7 @@ export function MiniTransformerConceptCheck({
         description: t("다섯 문제와 핵심 workbench challenge 세 개를 모두 마쳐야 마지막 챕터 완료 조건이 열립니다.", "Finish all five questions and the three core workbench challenges to unlock the final chapter gate."),
         correct: t("Mini Transformer 경계를 정확히 연결했습니다", "Mini Transformer boundaries connected correctly"),
         incorrect: t("shift·LM head·loss·decode 경계를 다시 추적하세요", "Retrace the shift, LM head, loss, and decoding boundaries"),
-        checkAnswers: t("Mini Transformer 계약 확인하기", "Check the Mini Transformer contract"),
+        checkAnswers: t("Mini Transformer 규칙 확인하기", "Check the Mini Transformer rule"),
         completed: t("이해 확인 완료 — 핵심 challenge 세 개의 완료 상태를 확인하세요.", "Concept check complete — now confirm all three core challenge states."),
         retry: t("입력/target shift, vocabulary축 또는 generation loop가 아직 섞여 있습니다.", "The input/target shift, vocabulary axis, or generation loop is still mixed."),
         idle: t("다섯 답을 고른 뒤 전체 모델 경계를 확인하세요.", "Choose all five answers, then check the complete model boundary."),

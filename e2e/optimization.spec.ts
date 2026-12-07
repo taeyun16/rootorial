@@ -77,27 +77,27 @@ async function completeOptimizationPractice(
   await choose(practice, "실행 전 update 방향 예측", "follows");
   await choose(practice, "bias: weights.bias ___ η × gradient.bias", "add");
   await choose(practice, "slope: weights.slope ___ η × gradient.slope", "subtract");
-  await practice.getByRole("button", { name: "공개·전이 fixture 실행" }).click();
-  await expect(practice.getByText("첫 실패 계약을 확인하고 같은 문제를 다시 실행하세요.")).toBeVisible();
+  await practice.getByRole("button", { name: "공개·전이 예시 실행" }).click();
+  await expect(practice.getByText("첫 실패 규칙을 확인하고 같은 문제를 다시 실행하세요.")).toBeVisible();
   await expect(practice.getByText("[-2, 1.5]", { exact: true })).toBeVisible();
   await expect(practice.getByText("[-1, 1.5]", { exact: true })).toBeVisible();
 
   await choose(practice, "실행 전 update 방향 예측", "opposes");
   await choose(practice, "bias: weights.bias ___ η × gradient.bias", "subtract");
-  await practice.getByRole("button", { name: "공개·전이 fixture 실행" }).click();
+  await practice.getByRole("button", { name: "공개·전이 예시 실행" }).click();
   await expect(practice.getByText("이 문제의 증거가 완성되었습니다.")).toBeVisible();
 
   await practice.getByRole("button", { name: /Overshoot 진단/ }).click();
   await choose(practice, "다음 loss 예측", "loss-increases");
-  await choose(practice, "첫 실패 계약", "overshoot");
+  await choose(practice, "첫 실패 규칙", "overshoot");
   await choose(practice, "세 후보 중 가장 안정적인 복구 η", "0.2");
   await practice.getByRole("button", { name: "실행하고 첫 실패 경계 확인" }).click();
   await expect(practice.getByText("η=0.2 · loss 8 → 0.32", { exact: true })).toHaveCount(2);
 
   await practice.getByRole("button", { name: /새 곡률/ }).click();
-  await choose(practice, "공개 fixture 결과 예측", "lands-on-target");
-  await choose(practice, "두 fixture를 한 번에 푸는 η", "0.1");
-  await practice.getByRole("button", { name: "두 fixture 실행" }).click();
+  await choose(practice, "공개 예시 결과 예측", "lands-on-target");
+  await choose(practice, "두 예시를 한 번에 푸는 η", "0.1");
+  await practice.getByRole("button", { name: "두 예시 실행" }).click();
   await expect(practice.getByText("w′=1.5 · loss=0", { exact: true })).toBeVisible();
   await expect(practice.getByLabel("3 / 3")).toBeVisible();
   await expect(practice.getByText("재현·진단·전이 세 증거를 모두 만들었습니다.")).toBeVisible();
@@ -125,7 +125,7 @@ test("completes both optimization activities in the admin draft preview", async 
   await expect(page.locator(".lesson-article").getByRole("heading", { name: "학습과 최적화" })).toBeVisible();
   await expect(page.getByText("필수 실습 · LEARNING-RATE REPAIR", { exact: true })).toBeVisible();
   await expect(page.getByText("별도 활동 · ONE-STEP DEBUGGER", { exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "실제 NumPy에서 trace와 gradient 계약을 함께 확인하세요" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "실제 NumPy에서 trace와 gradient 규칙을 함께 확인하세요" })).toBeVisible();
   await expect(page.getByText("NumPy로 MSE gradient descent 실행", { exact: true })).toBeVisible();
   await expect(page.getByText("finite difference로 MSE gradient 수리", { exact: true })).toBeVisible();
   await expect(page.locator(".optimization-notebook-section .notebook-cell")).toHaveCount(2);
@@ -200,7 +200,7 @@ test("keeps the English draft keyboard-usable at 390px and its public URL closed
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`${previewPath}?lang=en`);
   await expect(page.getByRole("heading", { name: "Learning and Optimization" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Check both the trace and gradient contract in real NumPy" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Check both the trace and gradient rule in real NumPy" })).toBeVisible();
   await expect(page.getByText("Repair the MSE gradient with finite differences", { exact: true })).toBeVisible();
   await expect(page.locator(".optimization-notebook-section .notebook-cell")).toHaveCount(2);
 
@@ -288,9 +288,9 @@ test("keeps the English draft keyboard-usable at 390px and its public URL closed
   await expect(practice.getByRole("heading", { name: "Can you rebuild the same rule with new numbers?" })).toBeVisible();
   await practice.getByRole("button", { name: /New curvature/ }).focus();
   await practice.getByRole("button", { name: /New curvature/ }).press("Enter");
-  await choose(practice, "Predict the visible-fixture outcome", "lands-on-target");
-  await choose(practice, "One η for both fixtures", "0.1");
-  const runTransfer = practice.getByRole("button", { name: "Run both fixtures" });
+  await choose(practice, "Predict the visible-example outcome", "lands-on-target");
+  await choose(practice, "One η for both examples", "0.1");
+  const runTransfer = practice.getByRole("button", { name: "Run both examples" });
   await runTransfer.focus();
   await runTransfer.press("Enter");
   await expect(practice.getByText("w′=1.5 · loss=0", { exact: true })).toBeVisible();

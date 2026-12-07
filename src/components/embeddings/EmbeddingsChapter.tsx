@@ -47,7 +47,7 @@ const tocItems = {
     { id: "geometry", label: "cosine geometry" },
     { id: "pooling", label: "masked mean" },
     { id: "numpy-bridge", label: "NumPy로 다시 증명" },
-    { id: "debug", label: "선택 · 계약 디버깅" },
+    { id: "debug", label: "선택 · 규칙 디버깅" },
     { id: "practice", label: "선택 · 독립 연습" },
     { id: "transfer", label: "순서로 전이" },
     { id: "check", label: "이해 확인" },
@@ -60,7 +60,7 @@ const tocItems = {
     { id: "geometry", label: "Cosine geometry" },
     { id: "pooling", label: "Masked mean" },
     { id: "numpy-bridge", label: "Recheck in NumPy" },
-    { id: "debug", label: "Optional · Contract debugging" },
+    { id: "debug", label: "Optional · Rule debugging" },
     { id: "practice", label: "Optional · Independent practice" },
     { id: "transfer", label: "Transfer to order" },
     { id: "check", label: "Concept check" },
@@ -150,8 +150,8 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
           <TransformerLearningGuide chapterSlug="embeddings" />
 
           <section className="article-section" id="tokenizer">
-            <div className="margin-label">01 — TOKENIZER CONTRACT</div>
-            <h2>{t("token은 자연어의 보편 단위가 아니라 모델의 입력 계약입니다", "A token is a model input contract, not a universal language unit")}</h2>
+            <div className="margin-label">01 — TOKENIZER RULE</div>
+            <h2>{t("token은 자연어의 보편 단위가 아니라 모델의 입력 규칙입니다", "A token is a model input rule, not a universal language unit")}</h2>
             <p>{t(
               "tokenizer는 문자열을 vocab에 있는 pieces로 나누고 각 piece에 integer ID를 붙입니다. 같은 kitten도 vocab과 분할 규칙에 따라 한 token, kit+##ten, 또는 [UNK]가 될 수 있습니다.",
               "A tokenizer splits a string into vocabulary pieces and assigns an integer ID to each. The same kitten may become one token, kit+##ten, or [UNK], depending on vocabulary and split rules.",
@@ -249,7 +249,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
             <div className="concept-callout misconception-callout">
               <span className="callout-mark">!</span>
               <div>
-                <strong>{t("미참조 row가 0인 것은 data-gradient 계약입니다", "Unreferenced rows are zero under the data-gradient contract")}</strong>
+                <strong>{t("미참조 row가 0인 것은 data-gradient 규칙입니다", "Unreferenced rows are zero under the data-gradient rule")}</strong>
                 <p>{t(
                   "weight decay나 다른 optimizer 규칙은 data-gradient가 0인 row도 바꿀 수 있습니다. 여기서는 이전 장의 lookup 경로만 분리해 관찰합니다.",
                   "Weight decay or other optimizer rules may still change a row with zero data gradient. Here we isolate only the lookup path carried from the previous chapter.",
@@ -319,8 +319,8 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
               <div>
                 <strong>{t("선택 심화이며 두 셀은 각각 완결된 실험입니다", "Optional extension; both cells are self-contained experiments")}</strong>
                 <p>{t(
-                  "브라우저가 공유 Pyodide 런타임과 NumPy를 처음 실행할 때만 지연 로드합니다. 다운로드가 실패해도 필수 lookup lab, 디버거, 챕터 완료에는 영향이 없습니다. 각 셀은 필요한 fixture를 모두 다시 만들므로 다른 셀이 남긴 상태에 의존하지 않습니다.",
-                  "The browser lazily loads the shared Pyodide runtime and NumPy only when a cell first runs. A download failure never blocks the required lookup lab, debugger, or chapter completion. Each cell rebuilds every fixture it needs and does not depend on state left by the other.",
+                  "브라우저가 공유 Pyodide 런타임과 NumPy를 처음 실행할 때만 지연 로드합니다. 다운로드가 실패해도 필수 lookup lab, 디버거, 챕터 완료에는 영향이 없습니다. 각 셀은 필요한 예시를 모두 다시 만들므로 다른 셀이 남긴 상태에 의존하지 않습니다.",
+                  "The browser lazily loads the shared Pyodide runtime and NumPy only when a cell first runs. A download failure never blocks the required lookup lab, debugger, or chapter completion. Each cell rebuilds every example it needs and does not depend on state left by the other.",
                 )}</p>
               </div>
             </div>
@@ -358,12 +358,12 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
           <section className="article-section" id="practice">
             <div className="margin-label">09 — OPTIONAL PRACTICE · REPRODUCE / DIAGNOSE / TRANSFER</div>
             <h2>{t(
-              "새 token fixture에서 lookup·scatter-add·[UNK] 경계를 다시 조립합니다",
-              "Rebuild lookup, scatter-add, and [UNK] boundaries on fresh token fixtures",
+              "새 token 예시에서 lookup·scatter-add·[UNK] 경계를 다시 조립합니다",
+              "Rebuild lookup, scatter-add, and [UNK] boundaries on fresh token examples",
             )}</h2>
             <p>{t(
-              "새 ID의 direct lookup을 재현하고, occurrence별 gradient가 부분 또는 완전 상쇄되는 반복 row를 진단한 뒤, 처음 보는 단어가 공용 [UNK] row로 이동하는 계약을 전이합니다.",
-              "Reproduce direct lookup for new IDs, diagnose repeated rows whose occurrence gradients partially or fully cancel, then transfer the contract to unseen words that map to a shared [UNK] row.",
+              "새 ID의 direct lookup을 재현하고, occurrence별 gradient가 부분 또는 완전 상쇄되는 반복 row를 진단한 뒤, 처음 보는 단어가 공용 [UNK] row로 이동하는 규칙을 전이합니다.",
+              "Reproduce direct lookup for new IDs, diagnose repeated rows whose occurrence gradients partially or fully cancel, then transfer the rule to unseen words that map to a shared [UNK] row.",
             )}</p>
             <EmbeddingsPracticeDeck />
           </section>
@@ -407,7 +407,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
             )}</p>
             <div className="embeddings-completion-checklist" role="status" aria-live="polite">
               <span className={lookupLabComplete ? "is-complete" : undefined}>{lookupLabComplete ? "✓" : "○"} {t("필수 lookup·gradient lab", "Required lookup and gradient lab")}</span>
-              <span className={`is-optional${debuggerComplete ? " is-complete" : ""}`}>{debuggerComplete ? "✓" : t("선택", "Optional")} {t("embedding 계약 복구 4개", "Four embedding-contract repairs")}</span>
+              <span className={`is-optional${debuggerComplete ? " is-complete" : ""}`}>{debuggerComplete ? "✓" : t("선택", "Optional")} {t("embedding 규칙 복구 4개", "Four embedding-rule repairs")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
             <CompleteChapter
@@ -415,8 +415,8 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
               slug="embeddings"
               canComplete={canComplete}
               lockedMessage={t(
-                "필수 lookup lab과 이해 확인 다섯 문제를 마치면 완료할 수 있습니다. Embedding 계약 복구는 선택 보강입니다.",
-                "Finish the required lookup lab and all five concept questions. Embedding-contract repairs are optional remediation.",
+                "필수 lookup lab과 이해 확인 다섯 문제를 마치면 완료할 수 있습니다. Embedding 규칙 복구는 선택 보강입니다.",
+                "Finish the required lookup lab and all five concept questions. Embedding-rule repairs are optional remediation.",
               )}
             />
           </section>

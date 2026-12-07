@@ -113,7 +113,7 @@ test("completes mini-batch training, four repairs, and concepts in the Korean ad
   await expect(incidents).toHaveCount(4);
   const softmaxIncident = incidents.nth(0);
   await choose(softmaxIncident, "1번 사건 patch", "global-softmax");
-  await softmaxIncident.getByRole("button", { name: "patch 적용·계약 실행" }).click();
+  await softmaxIncident.getByRole("button", { name: "patch 적용·규칙 확인" }).click();
   await expect(softmaxIncident).toHaveClass(/is-incorrect/);
   await expect(softmaxIncident.locator(".training-debug-feedback")).toContainText("softmax 분모");
 
@@ -126,11 +126,11 @@ test("completes mini-batch training, four repairs, and concepts in the Korean ad
   for (let index = 0; index < repairs.length; index += 1) {
     const incident = incidents.nth(index);
     await choose(incident, `${index + 1}번 사건 patch`, repairs[index]);
-    const run = incident.getByRole("button", { name: "patch 적용·계약 실행" });
+    const run = incident.getByRole("button", { name: "patch 적용·규칙 확인" });
     await run.click();
     await expect(run).toBeFocused();
     await expect(incident).toHaveClass(/is-correct/);
-    await expect(incident.getByText("계약 복구", { exact: true })).toBeVisible();
+    await expect(incident.getByText("규칙 복구", { exact: true })).toBeVisible();
   }
   await expect(page.locator(".training-debug-progress strong")).toHaveText("4 / 4");
 
@@ -235,7 +235,7 @@ test("keeps the English draft keyboard-usable at 390px with no heavy runtime or 
 
   const firstIncident = page.locator(".training-debug-card").first();
   await choose(firstIncident, "Patch for incident 1", "column-softmax");
-  const runRepair = firstIncident.getByRole("button", { name: "Apply patch and run contract" });
+  const runRepair = firstIncident.getByRole("button", { name: "Apply patch and run rule" });
   await runRepair.focus();
   await runRepair.press("Enter");
   await expect(runRepair).toBeFocused();
@@ -274,7 +274,7 @@ test("retries and completes the independent Training practice on fresh batches",
   await choose(practice, "learnerGradient", "probabilities-only");
   await practice.getByRole("button", { name: "Run both class rows" }).click();
   await expect(practice.getByText(
-    "Inspect the first failed contract, then run the same challenge again.",
+    "Inspect the first failed rule, then run the same challenge again.",
   )).toBeVisible();
 
   await choose(
@@ -303,7 +303,7 @@ test("retries and completes the independent Training practice on fresh batches",
   );
   await choose(practice, "learnerReduction", "mean");
   await practice.getByRole("button", {
-    name: "Run both duplicated-batch contracts",
+    name: "Run both duplicated-batch rules",
   }).click();
   await expect(practice.getByText("✓ Mean reduction", { exact: true })).toBeVisible();
 

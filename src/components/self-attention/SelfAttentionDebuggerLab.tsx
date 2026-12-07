@@ -226,10 +226,10 @@ export function SelfAttentionDebuggerLab({
     <InteractiveLab
       className="self-attention-debugger-lab"
       kicker={t("별도 활동 · CAUSAL MULTI-HEAD REPAIR CONSOLE", "SEPARATE ACTIVITY · CAUSAL MULTI-HEAD REPAIR CONSOLE")}
-      title={t("실행 결과로 네 Self-Attention 계약을 수리하세요", "Repair four Self-Attention contracts from executed results")}
+      title={t("실행 결과로 네 Self-Attention 규칙을 수리하세요", "Repair four Self-Attention rules from executed results")}
       description={t(
-        "각 repair는 고정된 4-token fixture에 후보 연산을 실제 적용합니다. Q/K/V projection, scale, mask 질량과 output shape가 의미론적으로 맞아야 통과합니다.",
-        "Each repair executes a candidate operation against a fixed four-token fixture. Q/K/V projections, scaling, mask mass, and output shape must be semantically correct to pass.",
+        "각 repair는 고정된 4-token 예시에 후보 연산을 실제 적용합니다. Q/K/V projection, scale, mask 질량과 output shape가 의미론적으로 맞아야 통과합니다.",
+        "Each repair executes a candidate operation against a fixed four-token example. Q/K/V projections, scaling, mask mass, and output shape must be semantically correct to pass.",
       )}
       actions={(
         <button
@@ -238,7 +238,7 @@ export function SelfAttentionDebuggerLab({
           aria-label={t("Self-Attention debugger 전체 초기화", "Reset the entire Self-Attention debugger")}
           onClick={resetAll}
         >
-          {t("fixture·debugger 초기화", "Reset fixture and debugger")}
+          {t("예시·debugger 초기화", "Reset example and debugger")}
         </button>
       )}
     >
@@ -251,11 +251,11 @@ export function SelfAttentionDebuggerLab({
         aria-label={t(`복구한 Self-Attention 계약 ${solved} / ${selfAttentionDebuggerScenarioIds.length}`, `${solved} of ${selfAttentionDebuggerScenarioIds.length} Self-Attention contracts restored`)}
       >
         <div>
-          <span>{t("복구한 계약", "CONTRACTS RESTORED")}</span>
+          <span>{t("복구한 규칙", "RULES RESTORED")}</span>
           <strong>{solved} / {selfAttentionDebuggerScenarioIds.length}</strong>
         </div>
         <span>{complete
-          ? t("네 projection·scaling·mask·handoff 계약이 모두 결정적 검사를 통과했습니다.", "All projection, scaling, mask, and handoff contracts passed deterministic checks.")
+          ? t("네 projection·scaling·mask·handoff 규칙이 모두 결정적 검사를 통과했습니다.", "All projection, scaling, mask, and handoff rules passed deterministic checks.")
           : t("오답은 실제 질량·entropy·shape와 다음 수리 방향을 설명합니다.", "Wrong repairs explain the resulting mass, entropy, shape, and next repair direction.")}</span>
       </div>
 
@@ -263,8 +263,8 @@ export function SelfAttentionDebuggerLab({
         <div className="self-attention-runtime-fallback" role="alert">
           <strong>{t("로컬 Self-Attention debugger runtime 실패", "Local Self-Attention debugger runtime failure")}</strong>
           <p>{t(
-            "해당 후보를 결정적으로 계산하지 못했습니다. 다른 사건의 정답은 보존되며, fixture를 바꾸지 않고 이 사건의 실행 버튼으로 돌아갈 수 있습니다.",
-            "This candidate could not be computed deterministically. Correct work in other incidents is preserved, and you can return to this incident's run button without changing the fixture.",
+            "해당 후보를 결정적으로 계산하지 못했습니다. 다른 사건의 정답은 보존되며, 예시를 바꾸지 않고 이 사건의 실행 버튼으로 돌아갈 수 있습니다.",
+            "This candidate could not be computed deterministically. Correct work in other incidents is preserved, and you can return to this incident's run button without changing the example.",
           )}</p>
           <button
             ref={recoveryButtonRef}
@@ -272,7 +272,7 @@ export function SelfAttentionDebuggerLab({
             className="button button-secondary"
             onClick={recoverRuntime}
           >
-            {t("기본 fixture로 안전하게 복귀", "Return safely to the default fixture")}
+            {t("기본 예시로 안전하게 복귀", "Return safely to the default example")}
           </button>
         </div>
       ) : null}
@@ -317,7 +317,7 @@ export function SelfAttentionDebuggerLab({
                   aria-label={t(`${index + 1}번 Self-Attention 사건 repair 적용 및 계약 실행`, `Apply repair and run contract for Self-Attention incident ${index + 1}`)}
                   onClick={() => runRepair(scenarioId)}
                 >
-                  {t("repair 적용·계약 실행", "Apply repair and run contract")}
+                  {t("repair 적용·규칙 확인", "Apply repair and run rule")}
                 </button>
                 <button
                   type="button"
@@ -336,7 +336,7 @@ export function SelfAttentionDebuggerLab({
                   aria-live="polite"
                   aria-atomic="true"
                 >
-                  <strong>{result.correct ? t("계약 복구", "Contract restored") : t("결함이 남아 있습니다", "Failure remains")}</strong>
+                  <strong>{result.correct ? t("규칙 복구", "Rule restored") : t("결함이 남아 있습니다", "Failure remains")}</strong>
                   <p>{resultFeedback(result, locale)}</p>
                 </div>
               ) : null}

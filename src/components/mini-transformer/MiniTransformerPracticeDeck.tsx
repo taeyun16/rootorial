@@ -124,12 +124,12 @@ export function MiniTransformerPracticeDeck() {
       "Evidence for this challenge is complete.",
     ),
     failed: t(
-      "첫 실패 계약을 확인하고 같은 문제를 다시 실행하세요.",
-      "Inspect the first failed contract, then run the same challenge again.",
+      "첫 실패 규칙을 확인하고 같은 문제를 다시 실행하세요.",
+      "Inspect the first failed rule, then run the same challenge again.",
     ),
-    expected: t("기대 계약", "EXPECTED"),
+    expected: t("기대 규칙", "EXPECTED"),
     actual: t("실제 결과", "ACTUAL"),
-    firstFailed: t("먼저 고칠 계약", "FIX THIS CONTRACT FIRST"),
+    firstFailed: t("먼저 고칠 규칙", "FIX THIS RULE FIRST"),
   };
 
   const updateAttempt = (
@@ -235,8 +235,8 @@ export function MiniTransformerPracticeDeck() {
         actual:
           `max prefix-logit error=${format(secondError)} · last prefix row=${rowText(second.actual.at(-1) ?? [])}`,
         explanation: t(
-          "token 값이 달라도 동일 위치의 causal-prefix 계약은 유지되어야 합니다.",
-          "Changing token values must preserve the same-position causal-prefix contract.",
+          "token 값이 달라도 동일 위치의 causal-prefix 규칙은 유지되어야 합니다.",
+          "Changing token values must preserve the same-position causal-prefix rule.",
         ),
       },
     ]);
@@ -470,8 +470,8 @@ export function MiniTransformerPracticeDeck() {
           "Can you preserve Mini Transformer state flow outside the guided lab?",
         ),
         description: t(
-          "필수 one-block·loss·generation lab과 다른 prefix·row·cache fixture로 재현·진단·전이를 증명합니다. 완료 진도와는 분리됩니다.",
-          "Prove reproduction, diagnosis, and transfer on fresh prefix, row, and cache fixtures outside the required one-block, loss, and generation lab. This stays separate from chapter completion.",
+          "필수 one-block·loss·generation lab과 다른 prefix·row·cache 예시로 재현·진단·전이를 증명합니다. 완료 진도와는 분리됩니다.",
+          "Prove reproduction, diagnosis, and transfer on fresh prefix, row, and cache examples outside the required one-block, loss, and generation lab. This stays separate from chapter completion.",
         ),
         challengeNavigation: t(
           "Mini Transformer 독립 연습 문제",
@@ -504,8 +504,8 @@ export function MiniTransformerPracticeDeck() {
     >
       {activeId === "reproduce-causal-prefix" ? (
         <div className="practice-workspace">
-          <div className="practice-support-code" aria-label={t("고정 causal-prefix fixture", "Fixed causal-prefix fixtures")}>
-            <span>{t("고정 causal-prefix fixture", "FIXED CAUSAL-PREFIX FIXTURES")}</span>
+          <div className="practice-support-code" aria-label={t("고정 causal-prefix 예시", "Fixed causal-prefix examples")}>
+            <span>{t("고정 causal-prefix 예시", "FIXED CAUSAL-PREFIX EXAMPLES")}</span>
             <pre><code>{`short = forward(prefix).logits
 long  = forward(prefix + suffix).logits
 
@@ -546,7 +546,7 @@ visible and second: fresh token IDs`}</code></pre>
             />
             <div className="practice-run-actions">
               <button type="button" className="button button-primary" disabled={!prefixPrediction || !prefixPolicy} onClick={runPrefix}>
-                {t("두 causal prefix fixture 실행", "Run both causal-prefix fixtures")}
+                {t("두 causal prefix 예시 실행", "Run both causal-prefix examples")}
               </button>
               <button type="button" className="button button-secondary" onClick={resetCurrent}>
                 {t("현재 문제 초기화", "Reset current challenge")}
@@ -557,8 +557,8 @@ visible and second: fresh token IDs`}</code></pre>
         </div>
       ) : activeId === "diagnose-train-generate-rows" ? (
         <div className="practice-workspace">
-          <div className="practice-support-code" aria-label={t("고정 row-read fixture", "Fixed row-read fixtures")}>
-            <span>{t("고정 row-read fixture", "FIXED ROW-READ FIXTURES")}</span>
+          <div className="practice-support-code" aria-label={t("고정 row-read 예시", "Fixed row-read examples")}>
+            <span>{t("고정 row-read 예시", "FIXED ROW-READ EXAMPLES")}</span>
             <pre><code>{`logits: [T, V]
 loss = CE(logits[t], shifted_target[t])
 next = argmax(logits[last])
@@ -599,7 +599,7 @@ learnerRowBoundary(logits, targets)`}</code></pre>
             />
             <div className="practice-run-actions">
               <button type="button" className="button button-primary" disabled={!rowPrediction || !rowPolicy} onClick={runRows}>
-                {t("두 row-read fixture 실행", "Run both row-read fixtures")}
+                {t("두 row-read 예시 실행", "Run both row-read examples")}
               </button>
               <button type="button" className="button button-secondary" onClick={resetCurrent}>
                 {t("현재 문제 초기화", "Reset current challenge")}
@@ -610,8 +610,8 @@ learnerRowBoundary(logits, targets)`}</code></pre>
         </div>
       ) : (
         <div className="practice-workspace">
-          <div className="practice-support-code" aria-label={t("고정 KV-cache fixture", "Fixed KV-cache fixtures")}>
-            <span>{t("고정 KV-cache fixture", "FIXED KV-CACHE FIXTURES")}</span>
+          <div className="practice-support-code" aria-label={t("고정 KV-cache 예시", "Fixed KV-cache examples")}>
+            <span>{t("고정 KV-cache 예시", "FIXED KV-CACHE EXAMPLES")}</span>
             <pre><code>{`for each new token t:
   q_t, k_t, v_t = fixed projections
   learnerKvCache.append(k_t, v_t)
@@ -653,7 +653,7 @@ compare with full causal recompute`}</code></pre>
             />
             <div className="practice-run-actions">
               <button type="button" className="button button-primary" disabled={!cachePrediction || !cachePolicy} onClick={runCache}>
-                {t("두 KV-cache fixture 실행", "Run both KV-cache fixtures")}
+                {t("두 KV-cache 예시 실행", "Run both KV-cache examples")}
               </button>
               <button type="button" className="button button-secondary" onClick={resetCurrent}>
                 {t("현재 문제 초기화", "Reset current challenge")}

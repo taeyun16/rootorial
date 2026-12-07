@@ -67,7 +67,7 @@ test("completes memory evidence, four repairs, and concepts in the Korean draft 
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
   await expect(page.locator(".lesson-article").getByRole("heading", { name: "순서가 있는 데이터" })).toBeVisible();
   await expect(page.getByText("필수 LAB · ORDER → STATE → MEMORY", { exact: true })).toBeVisible();
-  await expect(page.getByText("별도 활동 · SEQUENCE CONTRACT DEBUGGER", { exact: true })).toBeVisible();
+  await expect(page.getByText("별도 활동 · SEQUENCE RULE DEBUGGER", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "시간축 recurrence와 gradient 경로를 실제 NumPy로 다시 펼칩니다" })).toBeVisible();
   await expect(page.getByText("batch에서 순서 민감성 증명", { exact: true })).toBeVisible();
   await expect(page.getByText("긴 recurrent 경로의 gradient 수리", { exact: true })).toBeVisible();
@@ -163,7 +163,7 @@ test("completes memory evidence, four repairs, and concepts in the Korean draft 
   await expect(incidents).toHaveCount(4);
   const orderIncident = incidents.nth(0);
   await choose(orderIncident, "1번 sequence 사건 repair", "mean-pooling");
-  await orderIncident.getByRole("button", { name: "repair 적용·계약 실행" }).click();
+  await orderIncident.getByRole("button", { name: "repair 적용·규칙 확인" }).click();
   await expect(orderIncident).toHaveClass(/is-incorrect/);
   await expect(orderIncident.locator(".sequences-debug-feedback")).toContainText("평균은 교환법칙");
 
@@ -176,11 +176,11 @@ test("completes memory evidence, four repairs, and concepts in the Korean draft 
   for (let index = 0; index < repairs.length; index += 1) {
     const incident = incidents.nth(index);
     await choose(incident, `${index + 1}번 sequence 사건 repair`, repairs[index]);
-    const applyRepair = incident.getByRole("button", { name: "repair 적용·계약 실행" });
+    const applyRepair = incident.getByRole("button", { name: "repair 적용·규칙 확인" });
     await applyRepair.click();
     await expect(applyRepair).toBeFocused();
     await expect(incident).toHaveClass(/is-correct/);
-    await expect(incident.getByText("계약 복구", { exact: true })).toBeVisible();
+    await expect(incident.getByText("규칙 복구", { exact: true })).toBeVisible();
   }
   await expect(page.locator(".sequences-debug-progress strong")).toHaveText("4 / 4");
 
@@ -189,7 +189,7 @@ test("completes memory evidence, four repairs, and concepts in the Korean draft 
   await page.locator('input[name="temporal-gradient"][value="product-of-local-jacobians"]').check();
   await page.locator('input[name="lstm-cell-update"][value="forget-carry-plus-input-candidate"]').check();
   await page.locator('input[name="causal-prefix"][value="state-uses-current-and-past-only"]').check();
-  await page.getByRole("button", { name: "시퀀스 계약 확인하기" }).click();
+  await page.getByRole("button", { name: "시퀀스 규칙 확인하기" }).click();
   await expect(page.getByText("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.")).toBeVisible();
 
   await expect(page.locator(".sequences-completion-checklist .is-complete")).toHaveCount(3);
@@ -303,7 +303,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
 
   const firstIncident = page.locator(".sequences-debug-card").first();
   await choose(firstIncident, "Repair for sequence incident 1", "mean-pooling");
-  const applyRepair = firstIncident.getByRole("button", { name: "Apply repair and run contract" });
+  const applyRepair = firstIncident.getByRole("button", { name: "Apply repair and run rule" });
   await applyRepair.focus();
   await applyRepair.press("Enter");
   await expect(applyRepair).toBeFocused();
@@ -321,7 +321,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   expect(consoleErrors).toEqual([]);
 });
 
-test("retries and completes the independent Sequences practice on fresh fixtures", async ({ page }) => {
+test("retries and completes the independent Sequences practice on fresh examples", async ({ page }) => {
   test.setTimeout(120_000);
   const consoleErrors = watchConsoleErrors(page);
   await signInAsAdmin(page);
@@ -334,12 +334,12 @@ test("retries and completes the independent Sequences practice on fresh fixtures
 
   await choose(practice, "Predict the state trace for both sequences", "final-state-only");
   await choose(practice, "learnerRecurrence", "input-only");
-  await practice.getByRole("button", { name: "Run both recurrence fixtures" }).click();
-  await expect(practice.getByText("Inspect the first failed contract, then run the same challenge again.")).toBeVisible();
+  await practice.getByRole("button", { name: "Run both recurrence examples" }).click();
+  await expect(practice.getByText("Inspect the first failed rule, then run the same challenge again.")).toBeVisible();
 
   await choose(practice, "Predict the state trace for both sequences", "state-per-timestep");
   await choose(practice, "learnerRecurrence", "shared-recurrence");
-  await practice.getByRole("button", { name: "Run both recurrence fixtures" }).click();
+  await practice.getByRole("button", { name: "Run both recurrence examples" }).click();
   await expect(practice.getByText("1 / 3", { exact: true })).toBeVisible();
 
   const gradientChallenge = practice.getByRole("button", {
@@ -349,7 +349,7 @@ test("retries and completes the independent Sequences practice on fresh fixtures
   await gradientChallenge.press("Enter");
   await choose(practice, "Predict the x0→hT gradient path", "all-local-edges");
   await choose(practice, "learnerTemporalPath", "include-recurrent-gains");
-  await practice.getByRole("button", { name: "Run both temporal-gradient contracts" }).click();
+  await practice.getByRole("button", { name: "Run both temporal-gradient rules" }).click();
 
   const carryChallenge = practice.getByRole("button", {
     name: "03 · Transfer c / h",

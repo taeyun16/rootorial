@@ -133,12 +133,12 @@ export function AttentionPracticeDeck() {
       "Evidence for this challenge is complete.",
     ),
     failed: t(
-      "첫 실패 계약을 확인하고 같은 문제를 다시 실행하세요.",
-      "Inspect the first failed contract, then run the same challenge again.",
+      "첫 실패 규칙을 확인하고 같은 문제를 다시 실행하세요.",
+      "Inspect the first failed rule, then run the same challenge again.",
     ),
-    expected: t("기대 계약", "EXPECTED"),
+    expected: t("기대 규칙", "EXPECTED"),
     actual: t("실제 결과", "ACTUAL"),
-    firstFailed: t("먼저 고칠 계약", "FIX THIS CONTRACT FIRST"),
+    firstFailed: t("먼저 고칠 규칙", "FIX THIS RULE FIRST"),
   };
 
   const updateAttempt = (
@@ -224,7 +224,7 @@ export function AttentionPracticeDeck() {
         actual: `top=${second.topSlotId} · α=${vectorText(second.weights)} · c=${vectorText(second.context)}`,
         explanation: t(
           "query·key·value 숫자가 모두 바뀌어도 qKᵀ→softmax→αV 경계는 같습니다.",
-          "The qK transpose, softmax, and alpha V boundaries stay the same when every fixture value changes.",
+          "The qK transpose, softmax, and alpha V boundaries stay the same when every example value changes.",
         ),
       },
     ]);
@@ -455,9 +455,9 @@ export function AttentionPracticeDeck() {
         <div className="practice-workspace">
           <div
             className="practice-support-code"
-            aria-label={t("고정 Attention fixture", "Fixed Attention fixtures")}
+            aria-label={t("고정 Attention 예시", "Fixed Attention examples")}
           >
-            <span>{t("고정 Attention fixture", "FIXED ATTENTION FIXTURES")}</span>
+            <span>{t("고정 Attention 예시", "FIXED ATTENTION EXAMPLES")}</span>
             <pre><code>{`scores = q @ K.T
 weights = learnerNormalize(scores)
 context = learnerRead(weights, K, V)
@@ -530,8 +530,8 @@ second:  q=[-0.5,1.1], rows=3, d_v=3`}</code></pre>
               onClick={runReproduce}
             >
               {t(
-                "두 Attention routing fixture 실행",
-                "Run both Attention routing fixtures",
+                "두 Attention routing 예시 실행",
+                "Run both Attention routing examples",
               )}
             </button>
             <button
@@ -553,9 +553,9 @@ second:  q=[-0.5,1.1], rows=3, d_v=3`}</code></pre>
         <div className="practice-workspace">
           <div
             className="practice-support-code"
-            aria-label={t("고정 row 순열 fixture", "Fixed row-permutation fixtures")}
+            aria-label={t("고정 row 순열 예시", "Fixed row-permutation examples")}
           >
-            <span>{t("고정 row 순열 fixture", "FIXED ROW-PERMUTATION FIXTURES")}</span>
+            <span>{t("고정 row 순열 예시", "FIXED ROW-PERMUTATION EXAMPLES")}</span>
             <pre><code>{`baseline = attention(q, K, V, labels)
 reordered = learnerReorder(sourceRows)
 
@@ -633,8 +633,8 @@ second permutation:  [1,2,0]`}</code></pre>
               onClick={runDiagnose}
             >
               {t(
-                "두 row-pairing 계약 실행",
-                "Run both row-pairing contracts",
+                "두 row-pairing 규칙 확인",
+                "Run both row-pairing rules",
               )}
             </button>
             <button
@@ -656,9 +656,9 @@ second permutation:  [1,2,0]`}</code></pre>
         <div className="practice-workspace">
           <div
             className="practice-support-code"
-            aria-label={t("고정 score-shift fixture", "Fixed score-shift fixtures")}
+            aria-label={t("고정 score-shift 예시", "Fixed score-shift examples")}
           >
-            <span>{t("고정 score-shift fixture", "FIXED SCORE-SHIFT FIXTURES")}</span>
+            <span>{t("고정 score-shift 예시", "FIXED SCORE-SHIFT EXAMPLES")}</span>
             <pre><code>{`baseline = learnerSoftmax(scores)
 shifted  = learnerSoftmax(scores + offset)
 context  = weights @ V

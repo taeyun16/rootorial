@@ -86,7 +86,7 @@ test("completes five traces, four repairs, and concepts in the Korean draft prev
   await expect(page).toHaveTitle("[미리보기] 08. Self-Attention · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    "같은 입력에서 Q·K·V를 따로 투영해 모든 token row의 scaled dot-product를 계산하고, causal mask와 multi-head 분할·병합 계약을 실행하며 정보 누출과 shape 결함을 디버깅합니다.",
+    "같은 입력에서 Q·K·V를 따로 투영해 모든 token row의 scaled dot-product를 계산하고, causal mask와 multi-head 분할·병합 규칙을 실행하며 정보 누출과 shape 결함을 디버깅합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
   await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
@@ -134,7 +134,7 @@ test("completes five traces, four repairs, and concepts in the Korean draft prev
   const projectionPrediction = await choose(lab, "Self-Attention challenge 예측", "same-x-separate-qkv");
   await run.click();
   await expect(projectionPrediction).toBeFocused();
-  await expect(lab.locator(".self-attention-live-feedback")).toContainText("예측과 실행 계약이 맞았습니다");
+  await expect(lab.locator(".self-attention-live-feedback")).toContainText("예측과 실행 규칙이 맞았습니다");
   const inspectProjection = lab.getByRole("button", { name: "선택 token의 Q/K/V row 검사" });
   await choose(lab, "관찰할 Self-Attention head", "0");
   await choose(lab, "관찰할 query token", "1");
@@ -191,7 +191,7 @@ test("completes five traces, four repairs, and concepts in the Korean draft prev
   await expect(incidents).toHaveCount(4);
   const projectionIncident = incidents.nth(0);
   await choose(projectionIncident, "1번 Self-Attention 사건 repair", "reuse-query-for-kv");
-  await projectionIncident.getByRole("button", { name: "1번 Self-Attention 사건 repair 적용 및 계약 실행" }).click();
+  await projectionIncident.getByRole("button", { name: "1번 Self-Attention 사건 repair 적용 및 규칙 확인" }).click();
   await expect(projectionIncident).toHaveAttribute("data-repair-result", "incorrect");
   await expect(projectionIncident.locator(".self-attention-debug-feedback")).toContainText("역할별 값이 붕괴");
 
@@ -208,7 +208,7 @@ test("completes five traces, four repairs, and concepts in the Korean draft prev
     await applyRepair.click();
     await expect(applyRepair).toBeFocused();
     await expect(incident).toHaveAttribute("data-repair-result", "correct");
-    await expect(incident.getByText("계약 복구", { exact: true })).toBeVisible();
+    await expect(incident.getByText("규칙 복구", { exact: true })).toBeVisible();
   }
   await expect(page.locator(".self-attention-debug-progress strong")).toHaveText("4 / 4");
 
@@ -217,7 +217,7 @@ test("completes five traces, four repairs, and concepts in the Korean draft prev
   await chooseConceptOption(page, "causal-mask", 0);
   await chooseConceptOption(page, "multi-head-contract", 1);
   await chooseConceptOption(page, "position-boundary", 2);
-  await page.getByRole("button", { name: "Self-Attention 계약 확인하기" }).click();
+  await page.getByRole("button", { name: "Self-Attention 규칙 확인하기" }).click();
   await expect(page.getByText("이해 확인 완료 — 핵심 challenge 세 개의 완료 상태를 확인하세요.")).toBeVisible();
 
   await expect(page.locator(".self-attention-completion-checklist .is-complete")).toHaveCount(3);
@@ -246,7 +246,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   await expect(page).toHaveTitle("[Preview] 08. Self-Attention · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    "Project Q, K, and V separately from the same input, compute scaled dot products for every token row, then execute causal-masking and multi-head split/merge contracts while debugging information leaks and shape defects.",
+    "Project Q, K, and V separately from the same input, compute scaled dot products for every token row, then execute causal-masking and multi-head split/merge rules while debugging information leaks and shape defects.",
   );
   await expect(page.getByRole("heading", { name: "Self-Attention", exact: true })).toBeVisible();
   expect(await page.locator(".lesson-article select").count()).toBe(0);
@@ -313,7 +313,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   await run.focus();
   await run.press("Enter");
   await expect(scalingPrediction).toBeFocused();
-  await expect(lab.locator(".self-attention-live-feedback")).toContainText("Prediction and executed contract match");
+  await expect(lab.locator(".self-attention-live-feedback")).toContainText("Prediction and executed rule match");
 
   const scoresStage = lab.getByRole("button", { name: /raw · scaled/ });
   await scoresStage.focus();
@@ -386,7 +386,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   const firstIncident = page.locator(".self-attention-debug-card").first();
   const repairSelect = choiceGroup(firstIncident, "Repair for Self-Attention incident 1");
   await choose(firstIncident, "Repair for Self-Attention incident 1", "reuse-query-for-kv");
-  const applyRepair = firstIncident.getByRole("button", { name: "Apply repair and run contract for Self-Attention incident 1" });
+  const applyRepair = firstIncident.getByRole("button", { name: "Apply repair and run rule for Self-Attention incident 1" });
   await applyRepair.focus();
   await applyRepair.press("Enter");
   await expect(applyRepair).toBeFocused();
@@ -422,7 +422,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
     "position-boundary",
   ] as const;
   for (const questionId of conceptQuestionIds) await chooseConceptOption(page, questionId, 0);
-  const checkConcepts = page.getByRole("button", { name: "Check the self-attention contract" });
+  const checkConcepts = page.getByRole("button", { name: "Check the self-attention rule" });
   await checkConcepts.focus();
   await checkConcepts.press("Enter");
   await expect(page.locator(".concept-check-summary")).toContainText("still mixed");
@@ -448,7 +448,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   expect(heavyRuntimeRequests).toEqual([]);
 });
 
-test("retries and completes the independent Self-Attention practice on fresh fixtures", async ({ page }) => {
+test("retries and completes the independent Self-Attention practice on fresh examples", async ({ page }) => {
   test.setTimeout(120_000);
   const consoleErrors = watchConsoleErrors(page);
 
@@ -477,7 +477,7 @@ test("retries and completes the independent Self-Attention practice on fresh fix
   );
   await choose(practice, "learnerPermute", "permute-keys-only");
   await practice.getByRole("button", {
-    name: "Run both row-permutation fixtures",
+    name: "Run both row-permutation examples",
   }).click();
   await expect(practice.locator(".practice-result")).toHaveClass(/is-failed/);
   await expect(practice.locator(".practice-result")).toContainText(
@@ -495,7 +495,7 @@ test("retries and completes the independent Self-Attention practice on fresh fix
     "permute-input-before-qkv",
   );
   await practice.getByRole("button", {
-    name: "Run both row-permutation fixtures",
+    name: "Run both row-permutation examples",
   }).click();
   await expect(practice.locator(".practice-result")).toHaveClass(/is-passed/);
 
@@ -509,7 +509,7 @@ test("retries and completes the independent Self-Attention practice on fresh fix
   );
   await choose(practice, "learnerBoundary", "no-position-signal");
   await practice.getByRole("button", {
-    name: "Run both duplicate-row contracts",
+    name: "Run both duplicate-row rules",
   }).click();
   await expect(practice.locator(".practice-result")).toHaveClass(/is-passed/);
 
@@ -526,7 +526,7 @@ test("retries and completes the independent Self-Attention practice on fresh fix
     "permute-input-and-visibility",
   );
   await practice.getByRole("button", {
-    name: "Run both causal relabel fixtures",
+    name: "Run both causal relabel examples",
   }).click();
   await expect(practice.locator(".practice-result")).toHaveClass(/is-passed/);
   await expect(practice.locator(".practice-deck-header > strong")).toHaveText("3 / 3");

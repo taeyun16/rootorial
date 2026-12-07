@@ -81,7 +81,7 @@ async function completeChallenge({
   await configure();
   await choose(lab, "Transformer block challenge 예측", prediction);
   await lab.getByRole("button", { name: "Transformer block 조립 실행" }).click();
-  await expect(lab.locator(".transformer-block-live-feedback")).toContainText("예측과 실행 계약이 맞았습니다");
+  await expect(lab.locator(".transformer-block-live-feedback")).toContainText("예측과 실행 규칙이 맞았습니다");
   await lab.getByRole("button", { name: requiredCell }).click();
   await expect(lab.locator(".transformer-block-evidence .is-complete")).toHaveCount(completedCount);
 }
@@ -143,7 +143,7 @@ test("completes five block challenges, four repairs, and concepts in the Korean 
   await expect(lab.locator(".transformer-block-evidence .is-complete")).toHaveCount(0);
   await choose(lab, "Transformer block challenge 예측", "position-added-before-attention");
   await run.click();
-  await expect(lab.locator(".transformer-block-live-feedback")).toContainText("예측과 실행 계약이 맞았습니다");
+  await expect(lab.locator(".transformer-block-live-feedback")).toContainText("예측과 실행 규칙이 맞았습니다");
   await lab.getByRole("button", { name: /^target x₀ = E \+ P \[4,4\], the, d0:/ }).click();
   await expect(lab.locator(".transformer-block-live-feedback")).toContainText("아직 필수 수치 증거가 아닙니다");
   await expect(lab.locator(".transformer-block-evidence .is-complete")).toHaveCount(0);
@@ -214,7 +214,7 @@ test("completes five block challenges, four repairs, and concepts in the Korean 
     await applyRepair.click();
     await expect(applyRepair).toBeFocused();
     await expect(incident).toHaveAttribute("data-repair-result", "correct");
-    await expect(incident.getByText("계약 복구", { exact: true })).toBeVisible();
+    await expect(incident.getByText("규칙 복구", { exact: true })).toBeVisible();
   }
   await expect(page.locator(".transformer-block-debug-progress strong")).toHaveText("4 / 4");
 
@@ -223,7 +223,7 @@ test("completes five block challenges, four repairs, and concepts in the Korean 
   await page.locator('input[name="layernorm-axis"][value="features-within-token"]').check();
   await page.locator('input[name="positionwise-ffn"][value="shared-mlp-each-token-row"]').check();
   await page.locator('input[name="block-handoff"][value="hidden-state-same-token-model-shape"]').check();
-  await page.getByRole("button", { name: "Transformer block 계약 확인하기" }).click();
+  await page.getByRole("button", { name: "Transformer block 규칙 확인하기" }).click();
   await expect(page.getByText("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", { exact: true })).toBeVisible();
 
   await expect(page.locator(".transformer-block-completion-checklist .is-complete")).toHaveCount(3);
@@ -327,7 +327,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   await run.focus();
   await run.press("Enter");
   await expect(correctPrediction).toBeFocused();
-  await expect(lab.locator(".transformer-block-live-feedback")).toContainText("Prediction and executed contract match");
+  await expect(lab.locator(".transformer-block-live-feedback")).toContainText("Prediction and executed rule match");
 
   const normStage = lab.locator(".step-explorer").getByRole("tab", { name: "02 LN(x₀)", exact: true });
   await normStage.focus();
@@ -360,7 +360,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   const firstIncident = page.locator('.transformer-block-debug-card[data-scenario-id="position-placement"]');
   const repairSelect = choiceGroup(firstIncident, "Repair for Transformer block incident 1");
   await choose(firstIncident, "Repair for Transformer block incident 1", "omit-position-signal");
-  const applyRepair = firstIncident.getByRole("button", { name: "Apply repair and run contract for Transformer block incident 1" });
+  const applyRepair = firstIncident.getByRole("button", { name: "Apply repair and run rule for Transformer block incident 1" });
   await applyRepair.focus();
   await applyRepair.press("Enter");
   await expect(applyRepair).toBeFocused();
@@ -397,7 +397,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
     await answer.press("Space");
     await expect(answer).toBeChecked();
   }
-  const checkConcepts = page.getByRole("button", { name: "Check the Transformer block contract" });
+  const checkConcepts = page.getByRole("button", { name: "Check the Transformer block rule" });
   await checkConcepts.focus();
   await checkConcepts.press("Enter");
   await expect(page.getByText("Concept check complete — now confirm both activity states.", { exact: true })).toBeVisible();
@@ -413,7 +413,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   expect(heavyRuntimeRequests).toEqual([]);
 });
 
-test("retries and completes independent Transformer Block practice on fresh fixtures", async ({ page }) => {
+test("retries and completes independent Transformer Block practice on fresh examples", async ({ page }) => {
   test.setTimeout(120_000);
   const consoleErrors = watchConsoleErrors(page);
 
@@ -475,7 +475,7 @@ test("retries and completes independent Transformer Block practice on fresh fixt
   );
   await choose(practice, "learnerNormBoundary", "prenorm-plus-skip");
   await practice.getByRole("button", {
-    name: "Run both pre-norm shift contracts",
+    name: "Run both pre-norm shift rules",
   }).click();
   await expect(practice.locator(".practice-result")).toHaveClass(/is-passed/);
 

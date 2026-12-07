@@ -172,8 +172,8 @@ export function EmbeddingDebuggerLab({
       setRuntimeError("");
     } catch {
       setRuntimeError(t(
-        "결정적 embedding 계약 실행에 실패했습니다. debugger를 초기화한 뒤 다시 시도하세요.",
-        "The deterministic embedding contract failed. Reset the debugger and try again.",
+        "결정적 embedding 규칙 확인에 실패했습니다. debugger를 초기화한 뒤 다시 시도하세요.",
+        "The deterministic embedding rule failed. Reset the debugger and try again.",
       ));
     }
   }
@@ -200,8 +200,8 @@ export function EmbeddingDebuggerLab({
   return (
     <InteractiveLab
       className="embeddings-debugger-lab"
-      kicker={t("별도 활동 · EMBEDDING CONTRACT DEBUGGER", "SEPARATE ACTIVITY · EMBEDDING CONTRACT DEBUGGER")}
-      title={t("계산 결과로 네 embedding 계약을 복구하세요", "Restore four embedding contracts from computed results")}
+      kicker={t("별도 활동 · EMBEDDING RULE DEBUGGER", "SEPARATE ACTIVITY · EMBEDDING RULE DEBUGGER")}
+      title={t("계산 결과로 네 embedding 규칙을 복구하세요", "Restore four embedding rules from computed results")}
       description={t(
         "각 repair는 실제 row, gradient delta, similarity, pooled vector를 다시 계산합니다. 이름이 아니라 불변식으로 판정합니다.",
         "Every repair recomputes actual rows, gradient deltas, similarity, and pooled vectors. The invariant—not the label—determines success.",
@@ -214,7 +214,7 @@ export function EmbeddingDebuggerLab({
     >
       <div className="embeddings-debug-progress" role="status" aria-live="polite" data-interactive-ready="true">
         <div>
-          <span>{t("복구한 계약", "CONTRACTS RESTORED")}</span>
+          <span>{t("복구한 규칙", "RULES RESTORED")}</span>
           <strong>{solved} / {embeddingDebuggerScenarioIds.length}</strong>
         </div>
         <span>{complete
@@ -253,7 +253,7 @@ export function EmbeddingDebuggerLab({
                   disabled={!answer}
                   onClick={() => runRepair(scenario)}
                 >
-                  {t("계약 실행", "Run contract")}
+                  {t("규칙 확인", "Run check")}
                 </button>
                 <button type="button" className="button button-ghost" onClick={() => resetScenario(scenario)}>
                   {t(`사건 ${index + 1} 초기화`, `Reset incident ${index + 1}`)}

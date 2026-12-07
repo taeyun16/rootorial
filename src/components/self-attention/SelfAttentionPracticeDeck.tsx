@@ -150,12 +150,12 @@ export function SelfAttentionPracticeDeck() {
       "Evidence for this challenge is complete.",
     ),
     failed: t(
-      "첫 실패 계약을 확인하고 같은 문제를 다시 실행하세요.",
-      "Inspect the first failed contract, then run the same challenge again.",
+      "첫 실패 규칙을 확인하고 같은 문제를 다시 실행하세요.",
+      "Inspect the first failed rule, then run the same challenge again.",
     ),
-    expected: t("기대 계약", "EXPECTED"),
+    expected: t("기대 규칙", "EXPECTED"),
     actual: t("실제 결과", "ACTUAL"),
-    firstFailed: t("먼저 고칠 계약", "FIX THIS CONTRACT FIRST"),
+    firstFailed: t("먼저 고칠 규칙", "FIX THIS RULE FIRST"),
   };
 
   const updateAttempt = (
@@ -258,7 +258,7 @@ export function SelfAttentionPracticeDeck() {
         actual: `max|Y'−P·Y|=${format(maximumError(second.permuted.contexts, second.expectedContexts))} · row0=${vectorText(second.permuted.contexts[0])}`,
         explanation: t(
           "다른 길이와 순열에서도 성립해야 특정 숫자에 맞춘 우연한 수리가 아닙니다.",
-          "A second length and permutation rule out a repair that only fits one numeric fixture.",
+          "A second length and permutation rule out a repair that only fits one numeric example.",
         ),
       },
     ]);
@@ -322,8 +322,8 @@ export function SelfAttentionPracticeDeck() {
         expected: `c0=c2=${vectorText(visible.firstContext)}`,
         actual: `c0=${vectorText(visible.firstContext)} · c2=${vectorText(visible.secondContext)}`,
         explanation: t(
-          "row index를 query에 몰래 더하거나 causal prefix를 적용하면 두 위치가 구분되어 이 계약이 깨집니다.",
-          "Secretly adding row index to queries or applying a causal prefix distinguishes the two positions and breaks this contract.",
+          "row index를 query에 몰래 더하거나 causal prefix를 적용하면 두 위치가 구분되어 이 규칙이 깨집니다.",
+          "Secretly adding row index to queries or applying a causal prefix distinguishes the two positions and breaks this rule.",
         ),
       },
       {
@@ -424,8 +424,8 @@ export function SelfAttentionPracticeDeck() {
         expected: `max|Y'−P·Y|=0.000000 · row0=${vectorText(second.expectedContexts[0])}`,
         actual: `max|Y'−P·Y|=${format(maximumError(second.transferred.contexts, second.expectedContexts))} · row0=${vectorText(second.transferred.contexts[0])}`,
         explanation: t(
-          "T=4에서도 동일한 edge relabel 계약을 재현해야 mask shape와 token axis의 결합을 설명할 수 있습니다.",
-          "Reproducing the same edge-relabeling contract at T=4 connects mask shape to the token axis.",
+          "T=4에서도 동일한 edge relabel 규칙을 재현해야 mask shape와 token axis의 결합을 설명할 수 있습니다.",
+          "Reproducing the same edge-relabeling rule at T=4 connects mask shape to the token axis.",
         ),
       },
     ]);
@@ -481,8 +481,8 @@ export function SelfAttentionPracticeDeck() {
           "Can you preserve Self-Attention row semantics outside the guided lab?",
         ),
         description: t(
-          "필수 projection·mask·multi-head lab과 다른 row 순열·duplicate·visibility fixture로 재현·진단·전이를 증명합니다. 완료 진도와는 분리됩니다.",
-          "Prove reproduction, diagnosis, and transfer with row permutations, duplicates, and visibility fixtures outside the required projection, mask, and multi-head lab. This stays separate from chapter completion.",
+          "필수 projection·mask·multi-head lab과 다른 row 순열·duplicate·visibility 예시로 재현·진단·전이를 증명합니다. 완료 진도와는 분리됩니다.",
+          "Prove reproduction, diagnosis, and transfer with row permutations, duplicates, and visibility examples outside the required projection, mask, and multi-head lab. This stays separate from chapter completion.",
         ),
         challengeNavigation: t(
           "Self-Attention 독립 연습 문제",
@@ -518,13 +518,13 @@ export function SelfAttentionPracticeDeck() {
           <div
             className="practice-support-code"
             aria-label={t(
-              "고정 non-causal 순열 fixture",
-              "Fixed non-causal permutation fixtures",
+              "고정 non-causal 순열 예시",
+              "Fixed non-causal permutation examples",
             )}
           >
             <span>{t(
-              "고정 non-causal 순열 fixture",
-              "FIXED NON-CAUSAL PERMUTATION FIXTURES",
+              "고정 non-causal 순열 예시",
+              "FIXED NON-CAUSAL PERMUTATION EXAMPLES",
             )}</span>
             <pre><code>{`Y = selfAttention(X, visibility="all")
 expected = P @ Y
@@ -604,8 +604,8 @@ second:  T=4, P=[1,3,0,2]`}</code></pre>
               onClick={runReproduce}
             >
               {t(
-                "두 row 순열 fixture 실행",
-                "Run both row-permutation fixtures",
+                "두 row 순열 예시 실행",
+                "Run both row-permutation examples",
               )}
             </button>
             <button
@@ -628,13 +628,13 @@ second:  T=4, P=[1,3,0,2]`}</code></pre>
           <div
             className="practice-support-code"
             aria-label={t(
-              "고정 duplicate-row fixture",
-              "Fixed duplicate-row fixtures",
+              "고정 duplicate-row 예시",
+              "Fixed duplicate-row examples",
             )}
           >
             <span>{t(
-              "고정 duplicate-row fixture",
-              "FIXED DUPLICATE-ROW FIXTURES",
+              "고정 duplicate-row 예시",
+              "FIXED DUPLICATE-ROW EXAMPLES",
             )}</span>
             <pre><code>{`Q, K, V = sharedRowwiseProject(X)
 Y = attention(Q, K, V, learnerBoundary)
@@ -713,8 +713,8 @@ second:  X[1] == X[3]`}</code></pre>
               onClick={runDiagnose}
             >
               {t(
-                "두 duplicate-row 계약 실행",
-                "Run both duplicate-row contracts",
+                "두 duplicate-row 규칙 확인",
+                "Run both duplicate-row rules",
               )}
             </button>
             <button
@@ -737,13 +737,13 @@ second:  X[1] == X[3]`}</code></pre>
           <div
             className="practice-support-code"
             aria-label={t(
-              "고정 causal visibility fixture",
-              "Fixed causal visibility fixtures",
+              "고정 causal visibility 예시",
+              "Fixed causal visibility examples",
             )}
           >
             <span>{t(
-              "고정 causal visibility fixture",
-              "FIXED CAUSAL VISIBILITY FIXTURES",
+              "고정 causal visibility 예시",
+              "FIXED CAUSAL VISIBILITY EXAMPLES",
             )}</span>
             <pre><code>{`Y = selfAttention(X, visibility=M)
 expected = P @ Y
@@ -824,8 +824,8 @@ M'[r,c] = M[P[r], P[c]]`}</code></pre>
               onClick={runTransfer}
             >
               {t(
-                "두 causal relabel fixture 실행",
-                "Run both causal relabel fixtures",
+                "두 causal relabel 예시 실행",
+                "Run both causal relabel examples",
               )}
             </button>
             <button

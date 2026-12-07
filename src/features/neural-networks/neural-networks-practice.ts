@@ -98,7 +98,7 @@ readonly PracticeChallengeDefinition<NeuralNetworksPracticeChallengeId>[] = [
     skillId: "transfer",
     label: "XOR → XNOR",
     title: "Transfer one learned boundary to the complementary rule",
-    summary: "Keep the hidden representation and change only the output-logit contract.",
+    summary: "Keep the hidden representation and change only the output-logit rule.",
   },
 ] as const;
 

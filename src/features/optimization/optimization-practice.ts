@@ -35,7 +35,7 @@ export const optimizationPracticeChallenges = [
     label: "Overshoot",
     title: "Separate a correct direction from an unstable step size",
     summary:
-      "The update subtracts the gradient, yet the next loss rises. Diagnose the first failed contract and choose the smallest useful repair.",
+      "The update subtracts the gradient, yet the next loss rises. Diagnose the first failed rule and choose the smallest useful repair.",
   },
   {
     id: "transfer-curvature",
@@ -44,7 +44,7 @@ export const optimizationPracticeChallenges = [
     label: "New curvature",
     title: "Transfer the update rule to a steeper quadratic",
     summary:
-      "Choose one learning rate that succeeds on both a visible case and a second fixture with different starting and target values.",
+      "Choose one learning rate that succeeds on both a visible case and a second example with different starting and target values.",
   },
 ] as const satisfies readonly PracticeChallengeDefinition<OptimizationPracticeChallengeId>[];
 

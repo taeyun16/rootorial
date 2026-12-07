@@ -210,7 +210,7 @@ export function SequenceDebuggerLab({
   return (
     <InteractiveLab
       className="sequences-debugger-lab"
-      kicker={t("별도 활동 · SEQUENCE CONTRACT DEBUGGER", "SEPARATE ACTIVITY · SEQUENCE CONTRACT DEBUGGER")}
+      kicker={t("별도 활동 · SEQUENCE RULE DEBUGGER", "SEPARATE ACTIVITY · SEQUENCE RULE DEBUGGER")}
       title={t("계산으로 네 sequence 경계를 복구하세요", "Restore four sequence boundaries by computation")}
       description={t(
         "각 repair는 order sensitivity, causal prefix, LSTM cell update, output boundary를 실제 수치로 다시 실행합니다.",
@@ -227,7 +227,7 @@ export function SequenceDebuggerLab({
         data-interactive-ready="true"
       >
         <div>
-          <span>{t("복구한 계약", "CONTRACTS RESTORED")}</span>
+          <span>{t("복구한 규칙", "RULES RESTORED")}</span>
           <strong>{solved} / {sequenceDebuggerScenarioIds.length}</strong>
         </div>
         <span>{complete
@@ -239,8 +239,8 @@ export function SequenceDebuggerLab({
         <div className="sequences-runtime-fallback" role="alert">
           <strong>{t("로컬 debugger runtime 실패", "Local debugger runtime failure")}</strong>
           <p>{t(
-            "계약 계산을 완료하지 못했습니다. 네트워크 없는 초기 상태로 돌아가 다시 실행하세요.",
-            "The contract computation did not complete. Return to the network-free initial state and run again.",
+            "규칙 계산을 완료하지 못했습니다. 네트워크 없는 초기 상태로 돌아가 다시 실행하세요.",
+            "The rule computation did not complete. Return to the network-free initial state and run again.",
           )}</p>
           <button type="button" className="button button-ghost" onClick={recoverFromRuntimeError}>
             {t("안전하게 초기화", "Reset safely")}
@@ -278,7 +278,7 @@ export function SequenceDebuggerLab({
                   disabled={!answer}
                   onClick={() => runRepair(scenario)}
                 >
-                  {t("repair 적용·계약 실행", "Apply repair and run contract")}
+                  {t("repair 적용·규칙 확인", "Apply repair and run rule")}
                 </button>
                 <button
                   type="button"
@@ -291,7 +291,7 @@ export function SequenceDebuggerLab({
               </div>
               {result ? (
                 <div className="sequences-debug-feedback" id={feedbackId} role="status" aria-live="polite" aria-atomic="true">
-                  <strong>{result.correct ? t("계약 복구", "Contract restored") : t("결함이 남아 있습니다", "Failure remains")}</strong>
+                  <strong>{result.correct ? t("규칙 복구", "Rule restored") : t("결함이 남아 있습니다", "Failure remains")}</strong>
                   <p>{resultFeedback(scenario, result, locale)}</p>
                 </div>
               ) : null}

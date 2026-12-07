@@ -38,7 +38,7 @@ const tocItems = {
     { id: "attention-lab", label: "필수 Attention lab" },
     { id: "causal-ledger", label: "Q·K·V 변화 원장" },
     { id: "numpy-bridge", label: "NumPy routing bridge" },
-    { id: "debug", label: "선택 · routing 계약 디버깅" },
+    { id: "debug", label: "선택 · routing 규칙 디버깅" },
     { id: "practice", label: "선택 · 독립 Attention 연습" },
     { id: "transfer", label: "Self-Attention으로 전이" },
     { id: "check", label: "이해 확인" },
@@ -50,7 +50,7 @@ const tocItems = {
     { id: "attention-lab", label: "Required Attention lab" },
     { id: "causal-ledger", label: "Q/K/V causal ledger" },
     { id: "numpy-bridge", label: "NumPy routing bridge" },
-    { id: "debug", label: "Optional · Debug routing contracts" },
+    { id: "debug", label: "Optional · Debug routing rules" },
     { id: "practice", label: "Optional · Independent Attention practice" },
     { id: "transfer", label: "Transfer to Self-Attention" },
     { id: "check", label: "Concept check" },
@@ -331,8 +331,8 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
             <div className="margin-label">07 — OPTIONAL REMEDIATION · ROUTING DEBUGGER</div>
             <h2>{t("Softmax 축·QK 방향·context 재료·query 독립성을 실행 결과로 수리합니다", "Repair the softmax axis, QK direction, context source, and query independence from executed results")}</h2>
             <p>{t(
-              "그럴듯한 이름을 고르는 활동이 아닙니다. 고정된 Q·K·V로 각 후보 연산을 실제 실행하고, 네 사건에 걸쳐 score shape, query별 weight 행 합, top source row와 context 폭을 검사해 key축 Softmax·QKᵀ·αV·독립 query row 계약을 판정합니다.",
-              "This is not an exercise in choosing plausible labels. It executes every candidate operation against fixed Q, K, and V, then uses score shape, per-query weight sums, top source rows, and context width across four incidents to judge key-axis softmax, QK transpose, alpha V, and independent query-row contracts.",
+              "그럴듯한 이름을 고르는 활동이 아닙니다. 고정된 Q·K·V로 각 후보 연산을 실제 실행하고, 네 사건에 걸쳐 score shape, query별 weight 행 합, top source row와 context 폭을 검사해 key축 Softmax·QKᵀ·αV·독립 query row 규칙을 판정합니다.",
+              "This is not an exercise in choosing plausible labels. It executes every candidate operation against fixed Q, K, and V, then uses score shape, per-query weight sums, top source rows, and context width across four incidents to judge key-axis softmax, QK transpose, alpha V, and independent query-row rules.",
             )}</p>
             <AttentionDebuggerLab onCompletionChange={setDebuggerComplete} />
           </section>
@@ -346,8 +346,8 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
             <div className="margin-label">09 — TRANSFER TO SELF-ATTENTION</div>
             <h2>{t("query 하나를 이해한 뒤에만 모든 token query를 쌓습니다", "Stack all-token queries only after understanding one query")}</h2>
             <p>{t(
-              "이번 장은 decoder query 하나가 encoder source K/V를 읽는 cross-attention으로 경계를 고정했습니다. 다음 장에서는 같은 sequence의 모든 token이 query를 만들고, 그 sequence에서 learned Q/K/V projection을 구성합니다. 차원에 따른 score scaling, autoregressive decoder의 causal mask, 여러 head를 나누고 합치는 계약도 다음 장에서 실행합니다. 이 장의 완료 경로에는 어느 것도 필요하지 않습니다.",
-              "This chapter fixes the boundary at cross-attention: one decoder query reads encoder-source K/V. The next chapter lets every token in one sequence form a query and builds learned Q/K/V projections from that sequence. It will also execute dimension-dependent score scaling, causal masking for an autoregressive decoder, and the split-and-merge contract for multiple heads. None belongs to this chapter's completion path.",
+              "이번 장은 decoder query 하나가 encoder source K/V를 읽는 cross-attention으로 경계를 고정했습니다. 다음 장에서는 같은 sequence의 모든 token이 query를 만들고, 그 sequence에서 learned Q/K/V projection을 구성합니다. 차원에 따른 score scaling, autoregressive decoder의 causal mask, 여러 head를 나누고 합치는 규칙도 다음 장에서 실행합니다. 이 장의 완료 경로에는 어느 것도 필요하지 않습니다.",
+              "This chapter fixes the boundary at cross-attention: one decoder query reads encoder-source K/V. The next chapter lets every token in one sequence form a query and builds learned Q/K/V projections from that sequence. It will also execute dimension-dependent score scaling, causal masking for an autoregressive decoder, and the split-and-merge rule for multiple heads. None belongs to this chapter's completion path.",
             )}</p>
             <div className="attention-transfer-task">
               <strong>{t("전이 과제", "TRANSFER TASK")}</strong>
@@ -366,7 +366,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
             <AttentionConceptCheck onMasteryChange={setConceptsMastered} />
             <div className="attention-completion-checklist" role="status" aria-live="polite">
               <span className={labComplete ? "is-complete" : undefined}>{labComplete ? "✓" : "○"} {t("필수 Attention routing lab", "Required Attention routing lab")}</span>
-              <span className={`is-optional${debuggerComplete ? " is-complete" : ""}`}>{debuggerComplete ? "✓" : t("선택", "Optional")} {t("routing 계약 복구", "Routing-contract repairs")}</span>
+              <span className={`is-optional${debuggerComplete ? " is-complete" : ""}`}>{debuggerComplete ? "✓" : t("선택", "Optional")} {t("routing 규칙 복구", "Routing-rule repairs")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
             <CompleteChapter

@@ -131,7 +131,7 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
                 <li>{t("head별 QKᵀ/√d_h를 계산하고 scaling 전후의 top key와 분포 포화를 비교할 수 있다.", "Compute QK transpose divided by sqrt(d_h) per head and compare top keys and distribution saturation before and after scaling.")}</li>
                 <li>{t("future key logit을 Softmax 전에 차단해 미래 weight 0, 허용 row 합 1, 현재 token 허용을 검증할 수 있다.", "Block future-key logits before softmax and verify zero future weight, unit mass over allowed keys, and visibility of the current token.")}</li>
                 <li>{t("[H,T,d_h] head를 독립 실행하고 feature 축으로 concat해 [T,d_model]을 복원할 수 있다.", "Run [H,T,d_h] heads independently and concatenate their features back to [T,d_model].")}</li>
-                <li>{t("mask는 visibility만 제한하며 position·residual·LayerNorm·FFN은 다음 Transformer block의 계약임을 구분할 수 있다.", "Distinguish a visibility mask from position, residual, LayerNorm, and FFN contracts reserved for the next Transformer block.")}</li>
+                <li>{t("mask는 visibility만 제한하며 position·residual·LayerNorm·FFN은 다음 Transformer block의 규칙임을 구분할 수 있다.", "Distinguish a visibility mask from position, residual, LayerNorm, and FFN rules reserved for the next Transformer block.")}</li>
               </ul>
             </div>
           </header>
@@ -154,8 +154,8 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
               <div>
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
                 <p>{t(
-                  "내적·transpose·matrix shape, 안정적 row Softmax, ordered embedding rows, causal prefix, 그리고 직전 장의 Q/K/V·QKᵀ·αV 계약을 그대로 사용합니다.",
-                  "Reuse dot products, transpose and matrix shapes, stable row softmax, ordered embedding rows, causal prefixes, and the prior chapter's Q/K/V, QK transpose, and alpha V contracts.",
+                  "내적·transpose·matrix shape, 안정적 row Softmax, ordered embedding rows, causal prefix, 그리고 직전 장의 Q/K/V·QKᵀ·αV 규칙을 그대로 사용합니다.",
+                  "Reuse dot products, transpose and matrix shapes, stable row softmax, ordered embedding rows, causal prefixes, and the prior chapter's Q/K/V, QK transpose, and alpha V rules.",
                 )}</p>
                 <PreviousChapterLink />
               </div>
@@ -166,8 +166,8 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
             <div className="margin-label">02 — ONE X, THREE LEARNED ROLES</div>
             <h2>{t("같은 입력을 세 번 복사하지 않고 세 역할로 투영합니다", "Project one input into three roles instead of copying it three times")}</h2>
             <p>{t(
-              "Q·K·V는 같은 X에서 시작하지만 일반적으로 같지 않습니다. 고정된 투영 행렬은 실제 모델에서 학습되는 parameter를 투명한 fixture로 보여 줍니다. 이 장에서는 투영값을 학습하지 않고, 만들어진 역할과 shape를 검사합니다.",
-              "Q, K, and V start from the same X but are generally not equal. Fixed projection matrices make normally learned parameters inspectable in this fixture. This chapter does not train them; it inspects their roles and shapes.",
+              "Q·K·V는 같은 X에서 시작하지만 일반적으로 같지 않습니다. 고정된 투영 행렬은 실제 모델에서 학습되는 parameter를 투명한 예시로 보여 줍니다. 이 장에서는 투영값을 학습하지 않고, 만들어진 역할과 shape를 검사합니다.",
+              "Q, K, and V start from the same X but are generally not equal. Fixed projection matrices make normally learned parameters inspectable in this example. This chapter does not train them; it inspects their roles and shapes.",
             )}</p>
             <div className="self-attention-formula-stack">
               <MathFormula latex={String.raw`Q=XW_Q,\qquad K=XW_K,\qquad V=XW_V`} display />
@@ -176,7 +176,7 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
             </div>
             <div className="concept-callout misconception-callout">
               <span className="callout-mark">≠</span>
-              <div><strong>{t("Q=K=V=X가 기본 계약은 아닙니다", "Q=K=V=X is not the general contract")}</strong><p>{t("같은 row가 질문·주소·내용 역할에서 다른 숫자가 될 수 있습니다. 특정 head가 반드시 문법이나 의미를 담당한다는 보장도 없습니다.", "The same row may carry different numbers as question, address, and content. A particular head is not guaranteed to represent syntax or semantics.")}</p></div>
+              <div><strong>{t("Q=K=V=X가 기본 규칙은 아닙니다", "Q=K=V=X is not the general rule")}</strong><p>{t("같은 row가 질문·주소·내용 역할에서 다른 숫자가 될 수 있습니다. 특정 head가 반드시 문법이나 의미를 담당한다는 보장도 없습니다.", "The same row may carry different numbers as question, address, and content. A particular head is not guaranteed to represent syntax or semantics.")}</p></div>
             </div>
           </section>
 
@@ -207,7 +207,7 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
                 <tbody>{maskCells.map((row, queryIndex) => <tr key={queryIndex}><th scope="row">q{queryIndex}</th>{row.map((allowed, keyIndex) => <td className={allowed ? "is-allowed" : "is-blocked"} aria-label={allowed ? t(`query ${queryIndex}에서 key ${keyIndex} 허용`, `key ${keyIndex} allowed for query ${queryIndex}`) : t(`query ${queryIndex}에서 미래 key ${keyIndex} 차단`, `future key ${keyIndex} blocked for query ${queryIndex}`)} key={keyIndex}>{allowed ? t("허용", "allow") : t("차단", "blocked")}</td>)}</tr>)}</tbody>
               </table>
             </div>
-            <p className="self-attention-precision-note">{t("mask는 visibility 규칙입니다. token 순서 자체를 vector에 새겨 넣는 positional representation은 다음 장의 별도 계약입니다.", "A mask is a visibility rule. Positional representation, which puts order information into token vectors, remains a separate contract for the next chapter.")}</p>
+            <p className="self-attention-precision-note">{t("mask는 visibility 규칙입니다. token 순서 자체를 vector에 새겨 넣는 positional representation은 다음 장의 별도 규칙입니다.", "A mask is a visibility rule. Positional representation, which puts order information into token vectors, remains a separate rule for the next chapter.")}</p>
           </section>
 
           <section className="article-section" id="heads">
@@ -229,8 +229,8 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
             <div className="margin-label">06 — FIXED NUMERIC TRACE</div>
             <h2>{t("sat query 한 행을 score에서 concat까지 끝까지 추적합니다", "Trace one sat query row from scores through concatenation")}</h2>
             <p>{t(
-              "필수 lab과 같은 the · cat · sat · <pad> fixture에서 zero-based head 1, 즉 두 번째 head의 sat query를 고정합니다. 한 행을 끝까지 계산하면 scaling과 mask가 어디에 놓이고, weight가 어떤 V row를 섞으며, 두 head가 어느 축으로 합쳐지는지 숫자로 연결됩니다.",
-              "Use the same the · cat · sat · <pad> fixture as the required lab and fix the sat query in zero-based head 1, the second head. Following one row end to end connects the placement of scaling and masking to the V rows mixed by the weights and the feature axis used to rejoin both heads.",
+              "필수 lab과 같은 the · cat · sat · <pad> 예시에서 zero-based head 1, 즉 두 번째 head의 sat query를 고정합니다. 한 행을 끝까지 계산하면 scaling과 mask가 어디에 놓이고, weight가 어떤 V row를 섞으며, 두 head가 어느 축으로 합쳐지는지 숫자로 연결됩니다.",
+              "Use the same the · cat · sat · <pad> example as the required lab and fix the sat query in zero-based head 1, the second head. Following one row end to end connects the placement of scaling and masking to the V rows mixed by the weights and the feature axis used to rejoin both heads.",
             )}</p>
             <div className="self-attention-worked-trace" role="group" aria-label={t("sat query Self-Attention 수치 추적", "Numeric self-attention trace for the sat query")}>
               <article>
@@ -284,8 +284,8 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
               <div>
                 <strong>{t("선택 심화이며 챕터 완료 조건이 아닙니다", "Optional extension; never a chapter-completion gate")}</strong>
                 <p>{t(
-                  "실행 버튼을 누를 때만 공유 Pyodide와 NumPy를 지연 로드합니다. 다운로드가 실패해도 필수 lab·debugger·이해 확인에는 영향이 없습니다. 두 셀은 영어로 된 완전한 fixture를 각각 다시 만들며 서로의 실행 상태에 의존하지 않습니다.",
-                  "The shared Pyodide runtime and NumPy load lazily only after you run a cell. A download failure does not affect the required lab, debugger, or concept check. Both English-only cells rebuild a complete fixture and do not depend on each other's execution state.",
+                  "실행 버튼을 누를 때만 공유 Pyodide와 NumPy를 지연 로드합니다. 다운로드가 실패해도 필수 lab·debugger·이해 확인에는 영향이 없습니다. 두 셀은 영어로 된 완전한 예시를 각각 다시 만들며 서로의 실행 상태에 의존하지 않습니다.",
+                  "The shared Pyodide runtime and NumPy load lazily only after you run a cell. A download failure does not affect the required lab, debugger, or concept check. Both English-only cells rebuild a complete example and do not depend on each other's execution state.",
                 )}</p>
               </div>
             </div>
@@ -313,8 +313,8 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
             <div className="margin-label">08 — OPTIONAL REMEDIATION · REPAIR CONSOLE</div>
             <h2>{t("projection·scaling·mask·head merge를 실행 결과로 수리합니다", "Repair projections, scaling, masks, and head merging from executed results")}</h2>
             <p>{t(
-              "네 사건은 후보 연산을 고정 fixture에 실제 적용합니다. Q/K/V shape, scaled score, 미래·padding mass, query row 합, merged output shape를 다시 계산해 계약이 복구됐는지 판정합니다.",
-              "Each of four incidents executes candidate operations against the fixed fixture. It recomputes Q/K/V shapes, scaled scores, future and padding mass, query-row sums, and merged-output shape to judge whether the contract is restored.",
+              "네 사건은 후보 연산을 고정 예시에 실제 적용합니다. Q/K/V shape, scaled score, 미래·padding mass, query row 합, merged output shape를 다시 계산해 규칙이 복구됐는지 판정합니다.",
+              "Each of four incidents executes candidate operations against the fixed example. It recomputes Q/K/V shapes, scaled scores, future and padding mass, query-row sums, and merged-output shape to judge whether the rule is restored.",
             )}</p>
             <SelfAttentionDebuggerLab onCompletionChange={setDebuggerComplete} />
           </section>

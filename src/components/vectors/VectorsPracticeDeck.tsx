@@ -114,10 +114,10 @@ export function VectorsPracticeDeck() {
   const resultLabels = {
     idle: t("예측과 선택 영역을 채운 뒤 실행하세요.", "Make your prediction and fill in your controls, then run."),
     passed: t("이 문제의 증거가 완성되었습니다.", "Evidence for this challenge is complete."),
-    failed: t("첫 실패 계약을 확인하고 같은 문제를 다시 실행하세요.", "Inspect the first failed contract, then run the same challenge again."),
-    expected: t("기대 계약", "EXPECTED"),
+    failed: t("첫 실패 규칙을 확인하고 같은 문제를 다시 실행하세요.", "Inspect the first failed rule, then run the same challenge again."),
+    expected: t("기대 규칙", "EXPECTED"),
     actual: t("실제 결과", "ACTUAL"),
-    firstFailed: t("먼저 고칠 계약", "FIX THIS CONTRACT FIRST"),
+    firstFailed: t("먼저 고칠 규칙", "FIX THIS RULE FIRST"),
   };
 
   const updateAttempt = (
@@ -181,8 +181,8 @@ export function VectorsPracticeDeck() {
         expected: "(3, 6)",
         actual: shapeText(second),
         explanation: t(
-          "고정된 4나 6이 아니라 추론 축을 사용해야 입력 크기가 바뀌어도 계약을 지킵니다.",
-          "The inferred axis, rather than a fixed 4 or 6, preserves the contract when input size changes.",
+          "고정된 4나 6이 아니라 추론 축을 사용해야 입력 크기가 바뀌어도 규칙을 지킵니다.",
+          "The inferred axis, rather than a fixed 4 or 6, preserves the rule when input size changes.",
         ),
       },
     ]);
@@ -214,7 +214,7 @@ export function VectorsPracticeDeck() {
       },
       {
         id: "first-failed-axis",
-        label: t("첫 실패 계약", "First failed contract"),
+        label: t("첫 실패 규칙", "First failed rule"),
         passed: broadcastAxis === "feature" && broken.failedAxisFromRight === 0,
         expected: t("feature 축 · 오른쪽에서 첫 번째", "feature axis · first from the right"),
         actual: {
@@ -372,7 +372,7 @@ export function VectorsPracticeDeck() {
 
 visible.length = 12
 second.length  = 18`}</code></pre>
-            <p>{t("세 행은 고정되고 원소 수만 바뀝니다.", "The three-row contract is fixed; only the element count changes.")}</p>
+            <p>{t("세 행은 고정되고 원소 수만 바뀝니다.", "The three-row rule is fixed; only the element count changes.")}</p>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("편집 가능 영역", "EDITABLE REGION")}</strong>

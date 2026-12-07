@@ -147,7 +147,7 @@
   display: block;
   margin-top: 0.28rem;
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
   line-height: 1.35;
 }
 
@@ -217,7 +217,7 @@
 
 .namespace-editor-contract > span {
   color: #aab9b0;
-  font: 800 0.66rem/1.2 var(--mono);
+  font: 800 0.6875rem/1.2 var(--mono);
   letter-spacing: 0.08em;
 }
 
@@ -231,7 +231,7 @@
 
 .namespace-editor-contract strong {
   color: var(--code-text);
-  font: 800 0.64rem/1.2 var(--mono);
+  font: 800 0.6875rem/1.2 var(--mono);
   letter-spacing: 0.04em;
 }
 

@@ -384,7 +384,7 @@ export function SequenceMemoryLab({
               aria-label={t("RNN recurrent gain", "RNN recurrent gain")}
             />
             <small>{t(
-              "gain을 낮추면 먼 신호의 hidden·gradient가 더 빨리 감쇠합니다. 계약 밖 값은 안전 fallback을 엽니다.",
+              "gain을 낮추면 먼 신호의 hidden·gradient가 더 빨리 감쇠합니다. 규칙 밖 값은 안전 fallback을 엽니다.",
               "A lower gain makes distant hidden state and gradients decay faster. An out-of-contract value opens the safe fallback.",
             )}</small>
           </label>

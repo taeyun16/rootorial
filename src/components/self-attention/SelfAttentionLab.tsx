@@ -191,15 +191,15 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
           : challengeId === "padding-key" && (!config.exposePaddingKey || config.causal)
             ? t("causal mask는 끄고 padding key 노출 반사실을 켜세요.", "Turn causal masking off and expose the padding key for this counterfactual.")
             : config.inputGain !== 1
-              ? t("숙달 증거는 input gain 1.0의 canonical fixture에서 기록합니다.", "Mastery evidence uses the canonical fixture at input gain 1.0.")
+              ? t("숙달 증거는 input gain 1.0의 canonical 예시에서 기록합니다.", "Mastery evidence uses the canonical example at input gain 1.0.")
               : t("prediction과 현재 설정을 다시 점검하세요.", "Recheck the prediction and current setup.");
       setFeedback(grade.correct ? {
         correct: true,
-        title: t("예측과 실행 계약이 맞았습니다", "Prediction and executed contract match"),
+        title: t("예측과 실행 규칙이 맞았습니다", "Prediction and executed rule match"),
         message: t(`이제 ${requiredInspection[challengeId]} 단계의 수치를 직접 검사해 이 challenge를 기록하세요.`, `Inspect the numeric ${requiredInspection[challengeId]} stage to record this challenge.`),
       } : {
         correct: false,
-        title: grade.predictionCorrect ? t("설정 계약이 아직 깨져 있습니다", "The setup contract is still broken") : t("예측과 실행 결과가 다릅니다", "The prediction differs from the executed result"),
+        title: grade.predictionCorrect ? t("설정 규칙이 아직 깨져 있습니다", "The setup rule is still broken") : t("예측과 실행 결과가 다릅니다", "The prediction differs from the executed result"),
         message: configHint,
       });
       requestAnimationFrame(() => predictionRef.current?.querySelector<HTMLButtonElement>("button")?.focus());
@@ -350,7 +350,7 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
             <div>
               <DirectChoice compact label={t("관찰할 query token", "Query token to inspect")} value={selectedQuery} options={selfAttentionTokens.slice(0, 3).map((token, index) => ({ value: index, label: `${index} · ${token}` }))} onChange={(value) => { setSelectedQuery(value); setSelectedCell(null); }} />
               <DirectChoice compact label={t("관찰할 Self-Attention head", "Self-Attention head to inspect")} value={selectedHead} options={[{ value: 0, label: "head 0" }, { value: 1, label: "head 1" }]} onChange={(value) => { setSelectedHead(value); setSelectedCell(null); }} />
-              <label><span>{t("입력 gain · fixture stress test", "Input gain · fixture stress test")}</span><input aria-label={t("Self-Attention 입력 gain", "Self-Attention input gain")} type="number" inputMode="decimal" min="0.25" max="4" step="0.25" value={gainInput} onChange={(event) => { setGainInput(event.currentTarget.value); invalidateRun(); }} /></label>
+              <label><span>{t("입력 gain · 예시 stress test", "Input gain · example stress test")}</span><input aria-label={t("Self-Attention 입력 gain", "Self-Attention input gain")} type="number" inputMode="decimal" min="0.25" max="4" step="0.25" value={gainInput} onChange={(event) => { setGainInput(event.currentTarget.value); invalidateRun(); }} /></label>
             </div>
           </details>
           <DirectChoice className="direct-choice-prediction" groupRef={predictionRef} label={t("실행 전 예측", "Prediction before running")} ariaLabel={t("Self-Attention challenge 예측", "Self-Attention challenge prediction")} value={prediction} options={challengeCopy[challengeId].predictions.map(([value, label]) => ({ value, label }))} onChange={(value) => { setPrediction(value as SelfAttentionPrediction); invalidateRun(); }} />
@@ -372,7 +372,7 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
         <div className="self-attention-stage-panel" id="self-attention-stage-panel">
           {!trace ? <header><span>{activeStage.toUpperCase()}</span><strong>{t("아직 실행 trace가 없습니다", "No executed trace yet")}</strong><p>{t("prediction을 고른 뒤 pipeline을 실행하면 이 단계의 실제 matrix가 나타납니다.", "Choose a prediction and run the pipeline to reveal the actual matrices for this stage.")}</p></header> : null}
           {trace && head && activeStage === "projections" ? <>
-            <header><span>PROJECTIONS · HEAD {selectedHead}</span><strong>{t("같은 token row의 Q·K·V 역할을 비교하세요", "Compare Q, K, and V roles for the same token row")}</strong><p>{t("색이 아니라 row label과 수치를 읽으세요. 이 fixture의 W는 고정되어 있지만 실제 모델에서는 학습됩니다.", "Read row labels and values, not color alone. W is fixed in this fixture but learned in a real model.")}</p></header>
+            <header><span>PROJECTIONS · HEAD {selectedHead}</span><strong>{t("같은 token row의 Q·K·V 역할을 비교하세요", "Compare Q, K, and V roles for the same token row")}</strong><p>{t("색이 아니라 row label과 수치를 읽으세요. 이 예시의 W는 고정되어 있지만 실제 모델에서는 학습됩니다.", "Read row labels and values, not color alone. W is fixed in this example but learned in a real model.")}</p></header>
             <div className="self-attention-matrix-stack"><MatrixGrid values={head.q as number[][]} label={`Q head ${selectedHead} [4,2]`} rowLabels={rowLabels} columnLabels={headColumns} selectedRow={selectedQuery} tone="terra" /><MatrixGrid values={head.k as number[][]} label={`K head ${selectedHead} [4,2]`} rowLabels={rowLabels} columnLabels={headColumns} selectedRow={selectedQuery} tone="indigo" /><MatrixGrid values={head.v as number[][]} label={`V head ${selectedHead} [4,2]`} rowLabels={rowLabels} columnLabels={headColumns} selectedRow={selectedQuery} tone="forest" /></div>
             <button type="button" className="button button-secondary" onClick={() => recordInspection("projections")}>{t("선택 token의 Q/K/V row 검사", "Inspect the selected token's Q/K/V rows")}</button>
           </> : null}

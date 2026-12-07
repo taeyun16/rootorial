@@ -85,7 +85,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
     },
     layernorm: {
       label: t("2 · feature-axis LN", "2 · Feature-axis LN"),
-      prompt: t("각 token row의 feature mean·variance와 epsilon 계약을 예측하고 pre-norm을 복구하세요.", "Predict each token row's feature mean, variance, and epsilon contract, then repair pre-norm."),
+      prompt: t("각 token row의 feature mean·variance와 epsilon 규칙을 예측하고 pre-norm을 복구하세요.", "Predict each token row's feature mean, variance, and epsilon rule, then repair pre-norm."),
       predictions: [
         ["token-axis-normalized", t("feature마다 token축을 정규화한다", "normalize the token axis for each feature")],
         ["epsilon-unnecessary", t("variance가 있으므로 epsilon은 불필요하다", "epsilon is unnecessary when variance is nonzero")],
@@ -126,7 +126,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
   }>;
 
   const misconceptionHints: Partial<Record<TransformerBlockPrediction, string>> = {
-    "position-omitted": t("causal mask는 미래 visibility만 제한하고 absolute position vector를 만들지 않습니다. 이 fixture에서는 첫 block 전에 E와 P를 더하세요.", "A causal mask only limits future visibility; it does not create an absolute position vector. Add E and P before the first block in this fixture."),
+    "position-omitted": t("causal mask는 미래 visibility만 제한하고 absolute position vector를 만들지 않습니다. 이 예시에서는 첫 block 전에 E와 P를 더하세요.", "A causal mask only limits future visibility; it does not create an absolute position vector. Add E and P before the first block in this example."),
     "position-added-after-output": t("block 출력 뒤에 P를 더하면 Attention과 FFN이 위치를 읽지 못합니다. P는 첫 norm보다 앞선 입력 경계에 있어야 합니다.", "Adding P after the block prevents attention and the FFN from reading position. P belongs at the input boundary before the first normalization."),
     "token-axis-normalized": t("LayerNorm은 feature마다 여러 token을 묶지 않습니다. 각 token row 안의 d_model feature로 mean과 variance를 계산하세요.", "LayerNorm does not group multiple tokens per feature. Compute mean and variance over d_model features within each token row."),
     "epsilon-unnecessary": t("constant 또는 tiny-variance row에서는 epsilon이 없으면 분모가 0에 가까워져 비유한값이 생길 수 있습니다. sqrt(variance+epsilon)을 사용하세요.", "A constant or tiny-variance row can produce a zero-like denominator and non-finite values without epsilon. Use sqrt(variance+epsilon)."),
@@ -209,13 +209,13 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
                 ? t("FFN 출력을 x₁에 더하는 두 번째 residual을 켜세요.", "Enable the second residual that adds the FFN output to x1.")
                 : config.layerNormEpsilon !== TRANSFORMER_BLOCK_LAYER_NORM_EPSILON
                   ? t("LayerNorm epsilon을 0.00001로 복구하세요.", "Restore LayerNorm epsilon to 0.00001.")
-                  : t("prediction과 선택한 block 계약을 다시 점검하세요.", "Recheck the prediction and selected block contract.");
+                  : t("prediction과 선택한 block 규칙을 다시 점검하세요.", "Recheck the prediction and selected block rule.");
       const required = transformerBlockChallengeRequirements[challengeId].requiredInspection;
       setActiveStage(required.stage);
       setSelectedCell({ row: required.tokenIndex, column: required.featureIndex });
       setFeedback(grade.correct ? {
         correct: true,
-        title: t("예측과 실행 계약이 맞았습니다", "Prediction and executed contract match"),
+        title: t("예측과 실행 규칙이 맞았습니다", "Prediction and executed rule match"),
         message: t(`이제 token ${required.tokenIndex}, feature ${required.featureIndex}의 ${required.stage} 수치를 직접 눌러 증거를 기록하세요.`, `Now select token ${required.tokenIndex}, feature ${required.featureIndex} in ${required.stage} to record numeric evidence.`),
       } : {
         correct: false,
@@ -388,7 +388,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
             <div className="transformer-block-matrix-stack"><MatrixGrid values={trace.tokenEmbeddings as number[][]} label="token embeddings E [4,4]" rowLabels={rowLabels} columnLabels={featureLabels} tone="terra" formatValue={formatValue} /><MatrixGrid values={trace.scaledPositionSignal as number[][]} label={`position signal ${trace.config.positionScale}·P [4,4]`} rowLabels={rowLabels} columnLabels={featureLabels} tone="forest" formatValue={formatValue} />{targetGrid(trace.x0, trace.config.positionScale === 1 ? "target x₀ = E + P [4,4]" : `executed x₀ = E + ${trace.config.positionScale}·P [4,4]`, "position-input")}</div>
           </> : null}
           {trace && activeStage === "norm1" ? <>
-            <header><span>{trace.config.preNorm ? "FEATURE-AXIS LAYERNORM APPLIED" : "LAYERNORM BYPASSED IN EXECUTED BRANCH"}</span><strong>{trace.config.preNorm ? t("token 1의 feature row 통계와 d2 값을 검사하세요", "Inspect token 1's feature-row statistics and d2 value") : t("실행된 Attention 입력은 정규화되지 않은 x₀입니다", "The executed attention input is the unnormalized x0")}</strong><p>{trace.config.preNorm ? t("fixture γ=1, β=0이며 variance contract는 σ²/(σ²+ε)입니다.", "The fixture uses gamma=1 and beta=0; the variance contract is sigma squared divided by sigma squared plus epsilon.") : t("reference LN trace가 계산되어도 branch가 우회했으므로 Attention은 x₀를 직접 읽습니다.", "A reference LN trace is still computed, but the bypassed branch makes attention read x0 directly.")}</p></header>
+            <header><span>{trace.config.preNorm ? "FEATURE-AXIS LAYERNORM APPLIED" : "LAYERNORM BYPASSED IN EXECUTED BRANCH"}</span><strong>{trace.config.preNorm ? t("token 1의 feature row 통계와 d2 값을 검사하세요", "Inspect token 1's feature-row statistics and d2 value") : t("실행된 Attention 입력은 정규화되지 않은 x₀입니다", "The executed attention input is the unnormalized x0")}</strong><p>{trace.config.preNorm ? t("예시 γ=1, β=0이며 variance contract는 σ²/(σ²+ε)입니다.", "The example uses gamma=1 and beta=0; the variance rule is sigma squared divided by sigma squared plus epsilon.") : t("reference LN trace가 계산되어도 branch가 우회했으므로 Attention은 x₀를 직접 읽습니다.", "A reference LN trace is still computed, but the bypassed branch makes attention read x0 directly.")}</p></header>
             <div className="transformer-block-matrix-stack"><MatrixGrid values={trace.x0 as number[][]} label="x₀ before LN [4,4]" rowLabels={rowLabels} columnLabels={featureLabels} tone="terra" formatValue={formatValue} />{targetGrid(trace.attention.input, trace.config.preNorm ? "target LN(x₀) [4,4]" : "executed Attention input x₀ · LN bypassed [4,4]", "norm1")}</div>
             {trace.config.preNorm
               ? <div className="transformer-block-stat-grid">{trace.norm1.rows.slice(0, 3).map((row) => <span key={row.tokenIndex}><strong>token {row.tokenIndex}</strong> μ={formatValue(row.outputMean)} · var={formatValue(row.outputVariance)}</span>)}</div>
