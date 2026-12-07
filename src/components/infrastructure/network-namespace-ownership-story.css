@@ -44,8 +44,6 @@
 .namespace-ownership-story-header > h3 {
   max-width: 48rem;
   color: var(--ink);
-  font: 800 clamp(1.45rem, 4cqi, 2.45rem)/1.16 var(--serif);
-  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
@@ -567,7 +565,7 @@
 
 .namespace-ownership-delta-row > p {
   color: var(--muted);
-  font-size: 0.6875rem;
+  font-size: var(--text-caption);
   line-height: 1.45;
 }
 
@@ -592,7 +590,7 @@
 
 .namespace-ownership-invariant > p {
   color: var(--muted);
-  font-size: 0.74rem;
+  font-size: var(--text-caption);
   line-height: 1.5;
 }
 
@@ -612,7 +610,7 @@
 
 .namespace-ownership-story > figcaption > p {
   margin: 0;
-  font-size: 0.72rem;
+  font-size: var(--text-caption);
   line-height: 1.5;
 }
 
