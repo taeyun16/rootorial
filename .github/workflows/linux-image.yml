@@ -72,6 +72,8 @@ jobs:
           version="$(node -p "require('./package.json').dependencies.unkernel")"
           mkdir "$RUNNER_TEMP/labs" && cd "$RUNNER_TEMP/labs"
           npm init -y >/dev/null
+          # npm 11 writes "type": "commonjs"; kernel-labs.ts is an ES module.
+          npm pkg set type=module
           npm install --no-audit --no-fund "unkernel@${version}" >/dev/null
           mkdir -p scripts/linux-image src/features/linux-runtime
           cp "$GITHUB_WORKSPACE/scripts/linux-image/verify-labs.mjs" scripts/linux-image/
