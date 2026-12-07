@@ -7,6 +7,10 @@ import { resolve } from "node:path";
 
 const image = resolve(process.argv[2] ?? "");
 const vm = await createKernel({ distro: image });
+let consoleText = "";
+vm.onOutput((bytes) => { consoleText += Buffer.from(bytes).toString(); });
+await new Promise((done) => setTimeout(done, 3000));
+console.log("--- console (base messages)\n" + consoleText.split("\n").filter((line) => /kw-|base shell|Welcome|distro|overlay|cannot/i.test(line)).join("\n"));
 const lab = `
 set -eu
 ip -V
