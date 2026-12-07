@@ -194,3 +194,50 @@ Confirmed unchanged: `dig +noall +answer` line shape, NXDOMAIN status, `Connecti
 2. **Korean sentence-level rewrite outside Infrastructure Design body text (not done).** About 870 Korean strings are still dominated by English words: Infrastructure Design labs and checks (about 150 left of 263), Linux Systems (about 200), Transformer chapters 4–10 (about 360), Linux Networking data (about 20). Many of those words are terms (token, gradient, namespace), but the sentences have not been read aloud and reworked the way the infrastructure body text was.
 3. **Playwright specs outside CI.** CI runs 19 of 49 spec files. The other 30 were updated for every string this review changed (static check), but were not run. Not run by CI: attention, embeddings, infrastructure-* (8), linux-assembly, linux-boot, linux-experiment, linux-memory, linux-networking, linux-networking-chapter-routes, linux-networking-interfaces, linux-permissions, linux-processes, linux-storage, local-auth-discussion, mini-transformer, moderation, neural-networks, optimization, self-attention, sequences, social-discussion, training, transformer-block.
 4. Sections that mention the browser Linux runtime were not edited.
+
+## Fourth pass: the two open items, by hand
+
+Open items 1 and 2 above, worked curriculum by curriculum (Transformer, Linux Systems, Infrastructure Design, Linux Networking),
+one commit each. Every replacement was written by hand and applied with an exact-match edit; scripts were used only to list
+candidate strings, to count coverage, and to find tests and browser specs that pin a changed string.
+
+**How strings were picked.** A Korean literal counts as "stacked English" when at least two Latin words make up 35% or more
+of its words (the list is generated from `origin/main`). Main learner path first: headings, objectives, lab prompts and
+feedback, concept-check questions, options and feedback; then debuggers and practice decks. English short strings were read
+from a per-file dump of the second argument of `t(ko, en)` and of `en:` fields.
+
+**Rules followed.**
+
+- Keep the term a learner types or sees in output (gradient, softmax, logits, token, embedding, LayerNorm, residual, mask,
+  namespace, veth, route, conntrack, NAT, ...); turn the rest into Korean; restructure the sentence instead of swapping words.
+- In Korean prose a lab is 실습; "lab" stays only in all-caps kickers (`REQUIRED LAB · …`).
+- Harness words that leaked into short strings were replaced in both languages: completion gate → 챕터 완료,
+  boundary (as a noun for "the part you got wrong") → the concrete thing, evidence produced → challenges completed,
+  deterministic check → check, recover safely → return to, local runtime failure → what failed, didactic → teaching, fresh → new,
+  원장 (ledger) → 흐름 or 단계별 값.
+
+### Transformer from Zero (chapters 1–10)
+
+| | In scope (on `origin/main`) | Rewritten |
+|---|---|---|
+| Korean literals | 3,168 (1,135 stacked by the rule above) | 993 (744 of the stacked ones) |
+| English literals, multi-word, ≤ 220 chars | 3,110 | 306 |
+
+Counted with a literal-level diff over the ten chapter folders, the attention explorer, the chapter models' repair labels,
+`transformerLearningGuide.ts` and the catalog. "Rewritten" means the exact base literal no longer occurs in the file.
+
+Examples:
+
+- "BCE에서 시작한 output signal δ²=p−y는 … sigmoid의 local derivative H⊙(1−H)을 만나 δ¹이 됩니다" →
+  "BCE에서 시작한 출력 신호 δ²=p−y는 … sigmoid의 국소 미분 H⊙(1−H)를 만나 δ¹이 됩니다"
+- "Softmax·CE output gradient를 한 행에서 재현하고, batch 복제에 대한 mean-gradient 불변성을 진단한 뒤, fresh gradient와
+  persistent Adam state의 수명 규칙을 새 숫자에 전이합니다" → "한 행에서 Softmax·CE의 출력 gradient를 재현하고, batch를 복제해도
+  평균 gradient가 그대로인지 진단한 뒤, 매번 새로 계산하는 gradient와 계속 남는 Adam state의 수명 규칙을 새 숫자에 적용합니다"
+- "로컬 Self-Attention runtime 실패" → "브라우저에서 Self-Attention을 계산하지 못했습니다"; "Local … runtime failure" →
+  "Self-Attention failed to compute in the browser"
+- "Finish all five questions and the required mini-batch lab to unlock the chapter gate." → "… to complete the chapter."
+- Practice levels "단일 경계 / 복합 경계" ("Single boundary / Multi-boundary") → "한 단계 / 여러 단계" ("One step / Several steps").
+
+Not changed on purpose: concept-question ids and answer values; registry keys; ALL-CAPS kickers; code identifiers and
+command text; the chapter-1 (public) body text, which the third pass had already settled; terms such as causal prefix,
+teacher forcing, scatter-add, recurrent gain, which a learner meets in papers and library docs.
