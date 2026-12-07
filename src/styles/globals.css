@@ -13470,7 +13470,7 @@ textarea:focus-visible {
 
 .linux-verdict,
 .linux-shell-section,
-.linux-v86-section,
+.linux-kernel-section,
 .linux-experiment-notes {
   width: min(1240px, calc(100% - 48px));
   margin: 0 auto;
@@ -13635,7 +13635,7 @@ textarea:focus-visible {
 
 .linux-terminal-toolbar button,
 .linux-terminal-form button,
-.v86-command-form button {
+.kernel-command-form button {
   border: 1px solid #3b4b41;
   background: transparent;
   color: #aebdb3;
@@ -13650,7 +13650,7 @@ textarea:focus-visible {
 
 .linux-terminal-toolbar button:hover,
 .linux-terminal-form button:hover,
-.v86-command-form button:hover {
+.kernel-command-form button:hover {
   border-color: #78c99d;
   color: #9be2bb;
 }
@@ -13710,7 +13710,7 @@ textarea:focus-visible {
 }
 
 .linux-terminal-form input,
-.v86-command-form input {
+.kernel-command-form input {
   width: 100%;
   min-height: 44px;
   border: 0;
@@ -13720,13 +13720,13 @@ textarea:focus-visible {
 }
 
 .linux-terminal-form input:focus-visible,
-.v86-command-form input:focus-visible {
+.kernel-command-form input:focus-visible {
   outline: 2px solid #9be2bb;
   outline-offset: 3px;
 }
 
 .linux-terminal-form input::placeholder,
-.v86-command-form input::placeholder {
+.kernel-command-form input::placeholder {
   color: #89988e;
 }
 
@@ -13736,7 +13736,7 @@ textarea:focus-visible {
 }
 
 .linux-terminal-form button:disabled,
-.v86-command-form button:disabled {
+.kernel-command-form button:disabled {
   cursor: default;
   opacity: .38;
 }
@@ -13872,7 +13872,7 @@ textarea:focus-visible {
 }
 
 .linux-command-examples > span,
-.v86-suggestions > span {
+.kernel-suggestions > span {
   color: var(--muted);
   font: 750 11px var(--mono);
   letter-spacing: .08em;
@@ -13880,7 +13880,7 @@ textarea:focus-visible {
 }
 
 .linux-command-examples > div,
-.v86-suggestions > div {
+.kernel-suggestions > div {
   margin-top: 14px;
   display: flex;
   flex-wrap: wrap;
@@ -13889,7 +13889,7 @@ textarea:focus-visible {
 
 .linux-command-examples button,
 .linux-task-card li button,
-.v86-suggestions button {
+.kernel-suggestions button {
   border: 1px solid #bbc2bc;
   background: #f7f5ef;
   color: #35423a;
@@ -13898,14 +13898,14 @@ textarea:focus-visible {
 }
 
 .linux-command-examples button,
-.v86-suggestions button {
+.kernel-suggestions button {
   min-height: 34px;
   padding: 0 10px;
 }
 
 .linux-command-examples button:hover,
 .linux-task-card li button:hover,
-.v86-suggestions button:hover {
+.kernel-suggestions button:hover {
   border-color: #237048;
   color: #155b3a;
 }
@@ -14004,7 +14004,7 @@ textarea:focus-visible {
   text-transform: uppercase;
 }
 
-.linux-v86-section {
+.linux-kernel-section {
   padding: 0 0 clamp(110px, 12vw, 170px);
   scroll-margin-top: 30px;
 }
@@ -14035,8 +14035,8 @@ textarea:focus-visible {
 
 .linux-runtime-state.is-error > span { background: #c65c52; }
 
-.v86-terminal-placeholder,
-.v86-terminal-output {
+.kernel-terminal-placeholder,
+.kernel-terminal-output {
   min-height: 420px;
   margin: 0;
   border: 1px solid #27342c;
@@ -14045,7 +14045,7 @@ textarea:focus-visible {
   box-shadow: inset 0 0 60px rgba(0, 0, 0, .18);
 }
 
-.v86-terminal-placeholder {
+.kernel-terminal-placeholder {
   padding: 40px;
   display: grid;
   place-content: center;
@@ -14054,7 +14054,7 @@ textarea:focus-visible {
   text-align: center;
 }
 
-.v86-terminal-placeholder > span {
+.kernel-terminal-placeholder > span {
   width: 68px;
   height: 68px;
   display: grid;
@@ -14065,14 +14065,14 @@ textarea:focus-visible {
   font: 26px var(--mono);
 }
 
-.v86-terminal-placeholder p {
+.kernel-terminal-placeholder p {
   max-width: 560px;
   margin: 0;
   color: #9bac9f;
   font: 11px/1.7 var(--mono);
 }
 
-.v86-terminal-output {
+.kernel-terminal-output {
   max-height: 600px;
   padding: 22px;
   overflow: auto;
@@ -14082,7 +14082,7 @@ textarea:focus-visible {
   scrollbar-color: #34443a transparent;
 }
 
-.v86-download {
+.kernel-download {
   padding: 12px 0;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -14091,12 +14091,12 @@ textarea:focus-visible {
   font: 11px var(--mono);
 }
 
-.v86-download strong {
+.kernel-download strong {
   color: var(--ink);
   text-align: right;
 }
 
-.v86-download progress {
+.kernel-download progress {
   grid-column: 1 / -1;
   width: 100%;
   height: 5px;
@@ -14119,14 +14119,14 @@ textarea:focus-visible {
   overflow-wrap: anywhere;
 }
 
-.v86-controls {
+.kernel-controls {
   margin-top: 18px;
   display: flex;
   align-items: center;
   gap: 9px;
 }
 
-.v86-controls .button {
+.kernel-controls .button {
   min-height: 44px;
   padding: 0 17px;
   gap: 18px;
@@ -14144,17 +14144,17 @@ textarea:focus-visible {
   color: #4a554d;
 }
 
-.v86-boot-time {
+.kernel-boot-time {
   margin-left: auto;
   color: #42624f;
   font: 11px var(--mono);
 }
 
-.v86-command-form {
+.kernel-command-form {
   margin-top: 26px;
 }
 
-.v86-command-form > label {
+.kernel-command-form > label {
   display: block;
   margin-bottom: 8px;
   color: var(--muted);
@@ -14163,7 +14163,7 @@ textarea:focus-visible {
   text-transform: uppercase;
 }
 
-.v86-command-form > div {
+.kernel-command-form > div {
   min-height: 52px;
   padding: 0 10px 0 15px;
   display: grid;
@@ -14176,16 +14176,16 @@ textarea:focus-visible {
   font: 11px var(--mono);
 }
 
-.v86-command-form button {
+.kernel-command-form button {
   min-height: 32px;
   padding: 0 12px;
 }
 
-.v86-suggestions {
+.kernel-suggestions {
   margin-top: 22px;
 }
 
-.v86-suggestions button:disabled {
+.kernel-suggestions button:disabled {
   cursor: default;
   opacity: .42;
 }
@@ -14805,13 +14805,13 @@ textarea:focus-visible {
   font-size: 12px;
 }
 
-.boot-v86-embed.linux-v86-section {
+.boot-kernel-embed.linux-kernel-section {
   width: 100%;
   margin: 34px 0 0;
 }
 
 .linux-boot-chapter-shell .concept-callout a,
-.boot-v86-embed a {
+.boot-kernel-embed a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -14992,7 +14992,7 @@ textarea:focus-visible {
 
   .linux-verdict,
   .linux-shell-section,
-  .linux-v86-section,
+  .linux-kernel-section,
   .linux-experiment-notes {
     width: calc(100% - 32px);
   }
@@ -15050,17 +15050,17 @@ textarea:focus-visible {
     padding: 22px 16px;
   }
 
-  .v86-terminal-placeholder,
-  .v86-terminal-output {
+  .kernel-terminal-placeholder,
+  .kernel-terminal-output {
     min-height: 360px;
   }
 
-  .v86-controls {
+  .kernel-controls {
     align-items: flex-start;
     flex-wrap: wrap;
   }
 
-  .v86-boot-time {
+  .kernel-boot-time {
     width: 100%;
     margin: 5px 0 0;
   }
@@ -15153,7 +15153,7 @@ textarea:focus-visible {
     padding: 20px 16px 0;
   }
 
-  .boot-v86-embed.linux-v86-section {
+  .boot-kernel-embed.linux-kernel-section {
     width: 100%;
     margin-right: 0;
     margin-left: 0;
@@ -23915,12 +23915,12 @@ textarea:focus-visible {
   border-bottom: 0;
 }
 
-.tiny-system-v86-embed {
+.tiny-system-kernel-embed {
   margin-top: 24px;
 }
 
 .tiny-system-prerequisite a,
-.tiny-system-v86-embed a {
+.tiny-system-kernel-embed a {
   display: inline-flex;
   min-height: 44px;
   align-items: center;

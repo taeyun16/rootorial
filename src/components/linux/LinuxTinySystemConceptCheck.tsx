@@ -195,21 +195,21 @@ export function LinuxTinySystemConceptCheck({
       id: "optional-v86-scope",
       index: "05",
       prompt: isKo
-        ? <>선택형 v86가 외부의 고정 Buildroot image를 32-bit x86 PC로 부팅했습니다. 이 관찰이 이 챕터에서 직접 증명하는 것은?</>
-        : <>The optional v86 runtime booted a fixed external Buildroot image as a 32-bit x86 PC. What does this observation directly establish in this chapter?</>,
+        ? <>선택 실험이 미리 빌드된 고정 Linux 커널을 브라우저에서 부팅했습니다. 이 관찰이 이 챕터에서 직접 증명하는 것은?</>
+        : <>The optional experiment booted a fixed, prebuilt Linux kernel in the browser. What does this observation directly establish in this chapter?</>,
       options: [
         {
           value: "v86-proves-network-path",
           label: t(
-            "guest 배너에 network 문구가 있으므로 실제 NIC·route·reportd end-to-end 경로가 검증됐다는 증거",
-            "Because the guest banner mentions networking, it proves a real NIC, route, and end-to-end reportd path",
+            "guest 안에서 interface가 보이므로 실제 NIC·route·reportd end-to-end 경로가 검증됐다는 증거",
+            "Because interfaces are visible inside the guest, it proves a real NIC, route, and end-to-end reportd path",
           ),
         },
         {
           value: "v86-builds-student-artifact",
           label: t(
-            "v86가 브라우저에서 학습자의 Buildroot config를 compile하고 custom rootfs를 만들었다는 증거",
-            "It proves that v86 compiled the learner's Buildroot configuration and produced a custom rootfs in the browser",
+            "브라우저가 학습자의 kernel config를 compile하고 custom rootfs를 만들었다는 증거",
+            "It proves that the browser compiled the learner's kernel configuration and produced a custom rootfs",
           ),
         },
         {
@@ -226,12 +226,12 @@ export function LinuxTinySystemConceptCheck({
         "Answer: observation of a real fixed guest, not evidence of a completed build or network path",
       ),
       correctFeedback: t(
-        "맞았습니다. v86 선택 심화는 실제 kernel 표식을 모델과 비교하는 데 유용하지만 prebuilt image를 부팅하며 emulated NIC에 network relay/backend를 연결하지 않습니다. 그래서 외부 service 경로는 증명되지 않고 필수 조립과 완료 여부는 결정론적 모델에 남습니다.",
-        "Right. The optional v86 run is useful for comparing real kernel markers with the model, but it boots a prebuilt image and connects no network relay or backend to its emulated NIC. It therefore proves no external service path, and required assembly and completion remain in the deterministic model.",
+        "맞았습니다. 선택 심화는 실제 kernel 표식을 모델과 비교하는 데 유용하지만 미리 빌드된 kernel을 부팅하며 guest에 바깥 network를 연결하지 않습니다. 그래서 외부 service 경로는 증명되지 않고 필수 조립과 완료 여부는 결정론적 모델에 남습니다.",
+        "Right. The optional run is useful for comparing real kernel markers with the model, but it boots a prebuilt kernel and attaches no outside network to the guest. It therefore proves no external service path, and required assembly and completion remain in the deterministic model.",
       ),
       incorrectFeedback: t(
-        "관찰한 것과 만들거나 검증한 것을 구분하세요. 고정 image 부팅은 kernel·PID 1·mount·shell을 보여 주지만 custom Buildroot build 또는 실제 network service 경로를 만들지 않습니다.",
-        "Separate what was observed from what was built or verified. Booting a fixed image exposes the kernel, PID 1, mounts, and shell; it does not create a custom Buildroot build or a real network service path.",
+        "관찰한 것과 만들거나 검증한 것을 구분하세요. 고정 kernel 부팅은 kernel·PID 1·mount·shell을 보여 주지만 custom build 또는 실제 network service 경로를 만들지 않습니다.",
+        "Separate what was observed from what was built or verified. Booting a fixed kernel exposes the kernel, PID 1, mounts, and shell; it does not create a custom build or a real network service path.",
       ),
     },
   ];

@@ -888,7 +888,7 @@ test("keeps the bilingual Linux roadmap structurally aligned", () => {
       concepts: linuxChaptersKo[7].concepts,
     },
     {
-      runtime: "시스템 조립 모델 · 선택 v86",
+      runtime: "시스템 조립 모델 · 선택 실제 커널",
       description:
         "kernel image와 rootfs artifact를 구분하고 PID 1의 mount·최소 권한 service·network 순서를 조립한 뒤, 경계별 증거로 reportd readiness를 진단합니다.",
       concepts: ["artifact · rootfs", "PID 1 · service", "readiness · evidence"],
@@ -901,7 +901,7 @@ test("keeps the bilingual Linux roadmap structurally aligned", () => {
       concepts: linuxChaptersEn[7].concepts,
     },
     {
-      runtime: "System assembly model · optional v86",
+      runtime: "System assembly model · optional real kernel",
       description:
         "Separate kernel-image and rootfs artifacts, assemble PID 1's mounts, least-privilege service, and network order, then diagnose reportd readiness with evidence at each boundary.",
       concepts: ["artifact · rootfs", "PID 1 · service", "readiness · evidence"],

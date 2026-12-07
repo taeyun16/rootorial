@@ -176,8 +176,8 @@ export function LinuxShellChapter({ learnerCount = 0 }: { learnerCount?: number 
             <h2>{t("같은 명령을 실제 Linux 커널에서도 비교해 보세요", "Compare the same ideas on a real Linux kernel")}</h2>
             <p>
               {t(
-                "필수 실습은 빠르고 반복 가능한 교육 모델에서 진행합니다. 선택 실험에서는 v86이 BIOS부터 Buildroot Linux를 실제로 부팅하며 uname, mount와 ps 결과를 보여 줍니다. 외부 부팅 자산을 내려받기 때문에 챕터 완료 조건에는 포함하지 않습니다.",
-                "The required lab uses a fast, repeatable teaching model. The optional experiment uses v86 to boot real Buildroot Linux from its BIOS and exposes uname, mount, and ps. Because it downloads external boot assets, it is not required for chapter completion.",
+                "필수 실습은 빠르고 반복 가능한 교육 모델에서 진행합니다. 선택 실험에서는 WebAssembly로 컴파일한 실제 Linux 커널을 부팅해 uname, mount와 ps 결과를 보여 줍니다. 커널을 내려받아야 하고 최신 브라우저가 필요하기 때문에 챕터 완료 조건에는 포함하지 않습니다.",
+                "The required lab uses a fast, repeatable teaching model. The optional experiment boots a real Linux kernel compiled to WebAssembly and exposes uname, mount, and ps. Because it downloads the kernel and needs a recent browser, it is not required for chapter completion.",
               )}
             </p>
             <div className="linux-runtime-compare">

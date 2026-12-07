@@ -225,21 +225,27 @@ npx playwright test e2e/linux-curriculum.spec.ts --project=chromium --no-deps
 - 교육용 셸: 인메모리 파일시스템 위에서 `pwd`, `ls`, `cd`, `cat`, `mkdir`,
   `touch`, `echo >`, `rm`, `tree`를 즉시 실행하고 파일 트리와 과제 상태를 함께
   보여줍니다. 실제 Linux 커널은 아닙니다.
-- 실제 커널: 사용자가 시작 버튼을 누를 때만 BSD-2-Clause의
-  [`v86`](https://github.com/copy/v86)을 동적 로드하고, 32비트 x86 PC와
-  Buildroot Linux를 직렬 콘솔까지 부팅합니다.
+- 실제 커널: 사용자가 시작 버튼을 누를 때만
+  [`unkernel`](https://github.com/pithings/unkernel)을 동적 로드합니다. Linux
+  커널 자체를 WebAssembly로 컴파일한 것이라 PC를 에뮬레이션하지 않고, 펌웨어
+  단계 없이 커널 초기화 → initramfs → `/init` → BusyBox 셸로 부팅합니다. 커널
+  안에서 network namespace, veth, bridge를 실제로 만들 수 있습니다.
 
-v86 WASM, SeaBIOS와 Buildroot 이미지는 allowlist된 동일 출처 Worker 경로를
-통해 공식 upstream에서 실험용으로 전달합니다. 정식 커리큘럼으로 전환하기 전에는
-재현 가능한 자체 Buildroot 이미지, 체크섬 고정, R2 또는 정적 자산 호스팅,
-SeaBIOS/Linux/BusyBox의 라이선스 고지와 대응 소스 제공 방식을 결정해야 합니다.
+커널 파일(`unkernel.wasm`, 12MB, 전송 시 약 5MB)은 npm 패키지에서 빌드 산출물로
+복사되어 같은 출처의 정적 자산으로 제공됩니다. 외부 서버에서 받는 것은 없습니다.
+버전은 `package.json`에 정확히 고정합니다(프로젝트가 초기 단계라 자주 바뀝니다).
+커널은 GPL-2.0, SDK는 MIT이며 고지는 `public/licenses/unkernel/`에 함께 배포합니다.
+버전을 올릴 때는 이 폴더의 파일도 패키지의 것으로 다시 복사합니다.
 
-빠른 브라우저 셸 E2E는 외부 커널을 받지 않습니다. 실제 부팅 E2E는 약 14MB의
-외부 자산을 받으므로 명시적으로 opt-in합니다.
+JSPI(`WebAssembly.Suspending`)가 필요합니다: Chrome·Edge 137+, Firefox 153+,
+Safari 27+(iOS 27). 지원하지 않는 브라우저에서는 안내와 함께 결정론적 대체
+활동으로 돌아갑니다. 게스트에는 바깥 네트워크를 연결하지 않았습니다.
+
+실제 부팅 E2E는 외부 자산이 필요 없으므로 익명 스위트에서 항상 돕니다. 커널을
+부팅해 두 network namespace를 veth로 잇고 ping이 통하는지 확인합니다.
 
 ```bash
-npx playwright test e2e/linux-experiment.spec.ts --project=chromium --no-deps
-RUN_V86_E2E=1 npx playwright test e2e/linux-experiment.spec.ts --project=chromium --no-deps --grep "boots Buildroot"
+npx playwright test --config playwright.anonymous.config.ts linux-experiment
 ```
 
 ## `llms.txt` maintenance

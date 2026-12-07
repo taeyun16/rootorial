@@ -297,8 +297,8 @@ export const linuxChaptersKo: Chapter[] = [
     title: "전원이 켜지고 셸이 뜨기까지",
     subtitle: "BIOS, 커널과 init이 한 줄의 프롬프트를 만드는 과정",
     description:
-      "결정론적 부팅 모델에서 실패 경계를 복구하고, 선택형 v86 실험과 비교하며 펌웨어에서 커널, init과 직렬 콘솔 셸까지 추적합니다.",
-    runtime: "부팅 모델 · 선택 v86",
+      "결정론적 부팅 모델에서 실패 경계를 복구하고, 선택형 실제 커널 실험과 비교하며 펌웨어에서 커널, init과 콘솔 셸까지 추적합니다.",
+    runtime: "부팅 모델 · 선택 실제 커널",
     estimatedMinutes: LINUX_BOOT_CHAPTER_ESTIMATED_MINUTES,
     developmentStatus: "complete",
     status: "available",
@@ -376,7 +376,7 @@ export const linuxChaptersKo: Chapter[] = [
     subtitle: "부팅부터 네트워크까지 배운 층을 하나의 시스템으로",
     description:
       "kernel image와 rootfs artifact를 구분하고 PID 1의 mount·최소 권한 service·network 순서를 조립한 뒤, 경계별 증거로 reportd readiness를 진단합니다.",
-    runtime: "시스템 조립 모델 · 선택 v86",
+    runtime: "시스템 조립 모델 · 선택 실제 커널",
     estimatedMinutes: LINUX_TINY_SYSTEM_CHAPTER_ESTIMATED_MINUTES,
     developmentStatus: "complete",
     status: "available",
@@ -404,8 +404,8 @@ export const linuxChaptersEn: Chapter[] = [
     title: "From Power-On to a Shell",
     subtitle: "How BIOS, the kernel, and init produce one command prompt",
     description:
-      "Repair failed boundaries in a deterministic boot model, compare them with an optional v86 run, and trace firmware through the kernel, init, and the serial console shell.",
-    runtime: "Boot model · optional v86",
+      "Repair failed boundaries in a deterministic boot model, compare them with an optional real-kernel run, and trace firmware through the kernel, init, and the console shell.",
+    runtime: "Boot model · optional real kernel",
     estimatedMinutes: LINUX_BOOT_CHAPTER_ESTIMATED_MINUTES,
     developmentStatus: "complete",
     status: "available",
@@ -483,7 +483,7 @@ export const linuxChaptersEn: Chapter[] = [
     subtitle: "Combine every layer from boot to networking",
     description:
       "Separate kernel-image and rootfs artifacts, assemble PID 1's mounts, least-privilege service, and network order, then diagnose reportd readiness with evidence at each boundary.",
-    runtime: "System assembly model · optional v86",
+    runtime: "System assembly model · optional real kernel",
     estimatedMinutes: LINUX_TINY_SYSTEM_CHAPTER_ESTIMATED_MINUTES,
     developmentStatus: "complete",
     status: "available",

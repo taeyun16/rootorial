@@ -79,7 +79,7 @@ test("renders the Linux browser runtime experiment", async () => {
   assert.match(html, /교육용 시뮬레이터 · 실제 Linux 아님/);
   assert.match(html, /Rootorial 셸 시뮬레이터/);
   assert.match(html, /실제 Linux 커널 부팅/);
-  assert.match(html, /v86가 32비트 x86 PC를 WebAssembly로 에뮬레이션/);
+  assert.match(html, /WebAssembly로 컴파일한 Linux 커널\(unkernel\)을 이 브라우저 탭에서 그대로 부팅/);
   assert.match(html, /Linux 부팅 시작/);
   assert.match(html, /브라우저 Linux 실험 · Rootorial/);
   assert.match(html, /교육용 가상 파일시스템과 셸 명령을 실습합니다/);

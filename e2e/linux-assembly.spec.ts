@@ -18,9 +18,9 @@ function watchHeavyRuntimeRequests(page: TestPage) {
     const url = new URL(request.url());
     const path = url.pathname.toLowerCase();
     if (
-      path.includes("/api/experiments/linux-assets/")
-      || path.includes("/node_modules/.vite/deps/v86")
-      || path.includes("/node_modules/v86/")
+      path.includes("unkernel")
+      || path.includes("/node_modules/.vite/deps/unkernel")
+      || path.includes("/node_modules/unkernel/")
       || path.includes("pyodide")
       || /\.(?:wasm|onnx)$/.test(path)
     ) requests.push(request.url());
