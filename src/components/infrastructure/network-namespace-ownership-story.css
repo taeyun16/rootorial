@@ -44,8 +44,6 @@
 .namespace-ownership-story-header > h3 {
   max-width: 48rem;
   color: var(--ink);
-  font: 800 clamp(1.45rem, 4cqi, 2.45rem)/1.16 var(--serif);
-  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 

@@ -165,3 +165,132 @@ test("keyboard focus is drawn on disclosure summaries and custom focusable eleme
   assert.ok(ring, "shared focus ring rule");
   assert.deepEqual(["summary:focus-visible", '[tabindex="0"]:focus-visible'].filter((selector) => !ring.selectors.includes(selector)), []);
 });
+
+// ── Second pass (the owner asked for the remaining differences to be unified) ─────────────────────
+
+/** Selector fragments by heading role. A heading named here is drawn only by the shared scale in globals.css. */
+const headingRoles = {
+  "--heading-guide-size": [".curriculum-chapter-compass header h2", ".transformer-learning-guide-header h2"],
+  "--heading-lab-size": [".interactive-lab-header h3", ".executable-figure-title", ".namespace-ownership-story-header h3",
+    ".concept-check-intro h3", ".tensor-shape-header h3", ".shape-debug-header h3", ".vector-basics-header h3",
+    ".notation-guide-heading h3", ".concept-stage-title", '[class*="-lab-header"] h3', ".practice-deck-header h3",
+    ".subnet-incident-scene h3", ".network-observability-incident-header h3"],
+  "--heading-panel-size": [".transformer-key-terms-heading h3", ".linux-networking-handoff h3", ".curriculum-readiness-copy h3", ".principle-grid h3"],
+  "--heading-card-size": [".concept-definition-grid article h3", ".shape-debug-mission-heading h4", ".tensor-broadcast-heading h4",
+    ".tensor-stage-copy h4", ".notation-explanation h4", ".practice-deck-stage > header h4", ".vector-first-action h2"],
+  "--heading-label-size": ['[class*="-incident-grid"] article h4', ".advanced-incident header h3", ".formula-explorer h3", ".namespace-editor-inspector h4"],
+  "--heading-display-size": [".section-heading h2", ".principles h2", ".platform-method > h2", ".platform-footer h2"],
+};
+
+test("equivalent headings share one size, weight and face in every curriculum", async () => {
+  // Review finding N4/N5: lab titles were 18.72px sans 700 (infrastructure), 26–37px serif 500–800 (others);
+  // the chapter compass was 38px/700 beside the Transformer guide's 38px/500; panel titles 25–32px, 500–700;
+  // the home page set two section headings in 70–76px sans 700 and one in 57.6px serif 500.
+  const { tokens } = await rootTokens();
+  const css = await readFile("src/styles/globals.css", "utf8");
+  const scale = css.slice(css.indexOf("/* ── Heading scale"));
+  assert.ok(scale.length > 100, "globals.css needs a `Heading scale` section");
+  const scaleRules = rules(scale);
+  const missing = [];
+  for (const [token, fragments] of Object.entries(headingRoles)) {
+    assert.ok(tokens.has(token), `${token} is defined in :root`);
+    for (const fragment of fragments) {
+      const drawn = scaleRules.some((rule) => rule.selectors.some((selector) => selector.endsWith(fragment)) && rule.body.includes(`var(${token})`));
+      if (!drawn) missing.push(`${fragment} does not use ${token}`);
+    }
+  }
+  assert.deepEqual(missing, []);
+
+  // Nothing after or beside the scale sizes these headings again with a literal.
+  const competing = [];
+  const fragments = Object.values(headingRoles).flat();
+  for (const { file, css: sheet } of await stylesheets()) {
+    const body = file.endsWith("globals.css") ? sheet.slice(0, sheet.indexOf("/* ── Heading scale")) : sheet;
+    if (file.endsWith("globals.css")) continue; // earlier rules in globals lose to the scale by order and specificity
+    for (const rule of rules(body)) {
+      const hit = rule.selectors.find((selector) => fragments.some((fragment) => !fragment.startsWith("[") && selector.endsWith(fragment)));
+      if (hit && /font(?:-size|-weight|-family)?\s*:/.test(rule.body)) competing.push(`${file}: ${hit}`);
+    }
+  }
+  assert.deepEqual(competing, []);
+});
+
+test("every chapter hero is a paper hero", async () => {
+  // Review finding N2: the Neural Networks hero alone was a dark violet gradient with light ink.
+  const { readFile: read } = await import("node:fs/promises");
+  const heroClasses = new Set();
+  const walk = async (dir) => {
+    for (const item of await readdir(dir, { withFileTypes: true })) {
+      const path = join(dir, item.name);
+      if (item.isDirectory()) await walk(path);
+      else if (item.name.endsWith(".tsx")) {
+        for (const match of (await read(path, "utf8")).matchAll(/className="lesson-hero([^"]*)"/g)) {
+          for (const name of match[1].trim().split(/\s+/).filter(Boolean)) heroClasses.add(name);
+        }
+      }
+    }
+  };
+  await walk("src");
+  assert.ok(heroClasses.has("neural-networks-hero"));
+  const failures = [];
+  for (const { file, css } of await stylesheets()) {
+    for (const rule of rules(css)) {
+      const hero = rule.selectors.find((selector) => [...heroClasses].some((name) => selector === `.${name}` || selector.startsWith(`.${name} `) || selector.startsWith(`.${name} >`)));
+      if (!hero) continue;
+      const background = rule.body.match(/background(?:-image|-color)?\s*:([^;]*)/)?.[1] ?? "";
+      for (const colour of background.match(/#[0-9a-f]{6}\b/gi) ?? []) {
+        if (luminance(colour) < 0.5) failures.push(`${file}: ${hero} dark background ${colour}`);
+      }
+      const ink = rule.body.match(/(?:^|[;\s])color\s*:\s*(#[0-9a-f]{6})\b/i)?.[1];
+      if (ink && /\b(?:h1|\.lesson-deck|\.eyebrow)\b/.test(hero) && luminance(ink) > 0.5) failures.push(`${file}: ${hero} light ink ${ink}`);
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("lab controls are one touch target tall wherever the pointer is a finger", async () => {
+  // Review finding N3: file-tree rows 29px, command chips 34px, mission buttons 38px and 16px sliders on a
+  // tablet, which gets the desktop layout.
+  const css = await readFile("src/styles/globals.css", "utf8");
+  const block = css.match(/@media \(pointer: coarse\), \(max-width: 760px\) \{([\s\S]*?)\n\}\n/g)?.join("\n") ?? "";
+  for (const needle of [":is(button, select, summary", 'input[type="range"]', "min-height: var(--touch-target)", "min-width: var(--touch-target)"]) {
+    assert.ok(block.includes(needle), `touch block needs ${needle}`);
+  }
+});
+
+test("phones tuck the floating feedback button until it is asked for", async () => {
+  // Review finding N6: it covered the right edge of the lede until the first scroll.
+  const css = await readFile("src/styles/globals.css", "utf8");
+  assert.match(css, /@media \(max-width: 760px\) \{[\s\S]*?\.content-feedback\.is-tucked:not\(:focus-within\) \{[\s\S]*?opacity: 0;/);
+  const component = await readFile("src/components/ContentFeedback.tsx", "utf8");
+  assert.match(component, /useState\(FEEDBACK_STARTS_TUCKED\)/);
+});
+
+test("the strongest heatmap cell still carries its ink value at WCAG AA", async () => {
+  // Review finding N9 (lab states): at full intensity a matrix heatmap cell was 78% forest/indigo or 73%
+  // terracotta under ink text: 3.3–3.8:1.
+  const { resolve } = await rootTokens();
+  const css = await readFile("src/styles/globals.css", "utf8");
+  const cells = [...css.matchAll(/background: rgba\((\d+), (\d+), (\d+), calc\(([\d.]+) \+ var\(--matrix-intensity\) \* ([\d.]+)\)\);/g)];
+  assert.equal(cells.length, 7);
+  const failures = [];
+  for (const cell of cells) {
+    const alpha = Number(cell[4]) + Number(cell[5]);
+    for (const surface of ["--paper-raised", "--paper", "--paper-subtle"]) {
+      const under = resolve(surface);
+      const mixed = `#${[1, 2, 3].map((at, index) =>
+        Math.round(Number(cell[at]) * alpha + parseInt(under.slice(1 + index * 2, 3 + index * 2), 16) * (1 - alpha)).toString(16).padStart(2, "0")).join("")}`;
+      const ratio = contrast(resolve("--ink"), mixed);
+      if (ratio < 4.5) failures.push(`rgba(${cell[1]}, ${cell[2]}, ${cell[3]}) at ${alpha.toFixed(2)} on ${surface}: ${ratio.toFixed(2)}`);
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("a step that is not reached yet is muted by colour, not by fading its text", async () => {
+  // Review finding N9: evidence ladders, boundary sequences and state timelines drew pending steps at
+  // opacity .5–.58, which put their labels at 2.4–3.9:1.
+  const css = await readFile("src/components/interactive/evidence/EvidenceLens.css", "utf8");
+  const faded = rules(css).filter((rule) => /\bli\b/.test(rule.selectors.join(",")) && /opacity\s*:\s*0?\.\d/.test(rule.body));
+  assert.deepEqual(faded.map((rule) => rule.selectors.join(", ")), []);
+});

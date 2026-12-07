@@ -71,6 +71,17 @@
   --measure-support: 34rem;
   /* Smallest hit area for a link or control (WCAG 2.5.5). */
   --touch-target: 44px;
+
+  /* Heading scale. One face and weight; a heading's size comes from its role, not from its chapter. */
+  --heading-family: var(--serif);
+  --heading-weight: 500;
+  --heading-display-size: clamp(38px, 4vw, 58px); /* a section of a home page */
+  --heading-section-size: clamp(34px, 3vw, 46px); /* a numbered section of a chapter */
+  --heading-guide-size: 38px; /* the study guide at the top of a chapter */
+  --heading-lab-size: 34px; /* the title of a lab, figure, practice deck or check */
+  --heading-panel-size: 25px; /* a panel beside or after the reading */
+  --heading-card-size: 22px; /* a card inside a lab or grid */
+  --heading-label-size: 17px; /* a row or incident title in interface type */
   --shadow: 0 14px 44px rgba(37, 36, 32, 0.08);
   --sans: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo",
     -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
@@ -11248,7 +11259,7 @@ summary:focus-visible,
   height: 44px;
   padding: 0 4px;
   border: 1px solid rgba(68, 82, 65, 0.12);
-  background: rgba(68, 82, 65, calc(0.06 + var(--matrix-intensity) * 0.72));
+  background: rgba(68, 82, 65, calc(0.06 + var(--matrix-intensity) * 0.56));
   color: var(--ink);
   cursor: pointer;
   font-family: var(--mono);
@@ -11256,9 +11267,9 @@ summary:focus-visible,
   font-variant-numeric: tabular-nums;
   transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
 }
-.matrix-grid-indigo td button { background: rgba(76, 91, 100, calc(0.06 + var(--matrix-intensity) * 0.72)); }
-.matrix-grid-terra td button { background: rgba(152, 82, 60, calc(0.06 + var(--matrix-intensity) * 0.67)); }
-.matrix-grid td button.matrix-cell-negative { background: rgba(152, 82, 60, calc(0.06 + var(--matrix-intensity) * 0.67)); }
+.matrix-grid-indigo td button { background: rgba(76, 91, 100, calc(0.06 + var(--matrix-intensity) * 0.6)); }
+.matrix-grid-terra td button { background: rgba(152, 82, 60, calc(0.06 + var(--matrix-intensity) * 0.64)); }
+.matrix-grid td button.matrix-cell-negative { background: rgba(152, 82, 60, calc(0.06 + var(--matrix-intensity) * 0.64)); }
 .matrix-grid td button:disabled { cursor: default; opacity: 1; }
 .matrix-grid td button:hover:not(:disabled),
 .matrix-grid td button.matrix-cell-active {
@@ -12804,17 +12815,18 @@ summary:focus-visible,
   justify-content: flex-start;
 }
 
+/* The strongest cell stays light enough for the ink value printed on it (was 3.3–3.8:1 at full intensity). */
 .array-diagram-heatmap.matrix-grid-forest td > button {
-  background: rgba(68, 82, 65, calc(0.06 + var(--matrix-intensity) * 0.72));
+  background: rgba(68, 82, 65, calc(0.06 + var(--matrix-intensity) * 0.56));
 }
 
 .array-diagram-heatmap.matrix-grid-indigo td > button {
-  background: rgba(76, 91, 100, calc(0.06 + var(--matrix-intensity) * 0.72));
+  background: rgba(76, 91, 100, calc(0.06 + var(--matrix-intensity) * 0.6));
 }
 
 .array-diagram-heatmap.matrix-grid-terra td > button,
 .array-diagram-heatmap td > button.array-cell-negative {
-  background: rgba(152, 82, 60, calc(0.06 + var(--matrix-intensity) * 0.67));
+  background: rgba(152, 82, 60, calc(0.06 + var(--matrix-intensity) * 0.64));
 }
 
 .tensor-diagram {
@@ -16401,18 +16413,12 @@ summary:focus-visible,
 }
 
 /* Neural networks chapter */
+/* A paper hero like every other chapter, with the light violet wash the neighbouring Transformer chapters use. */
 .neural-networks-hero {
   background:
-    radial-gradient(circle at 88% 18%, rgba(112, 85, 189, .2), transparent 28%),
-    linear-gradient(145deg, #17131f 0%, #272038 58%, #352458 100%);
+    radial-gradient(circle at 88% 18%, rgba(112, 85, 189, .12), transparent 28%),
+    var(--paper);
 }
-
-/* Scope dark-surface ink to hero copy; the objectives keep their light paper ink. */
-.neural-networks-hero h1 { color: #fbf7ed; }
-.neural-networks-hero .lesson-deck { color: #e8e0f2; }
-.neural-networks-hero .eyebrow,
-.neural-networks-hero .lesson-deck em,
-.neural-networks-hero > .public-learning-proof { color: #ddccff; }
 
 .neural-prerequisite a,
 .neural-prerequisite > div > span {
@@ -25013,7 +25019,8 @@ html:lang(ko) {
   }
 }
 
-/* Phones: the floating feedback button slides away while scrolling down so it never covers lesson controls. */
+/* Phones: the floating feedback button starts tucked away (it sat on the lede's right edge), comes out when the
+   reader scrolls back up or reaches the end, and slides away again on the way down. Focus always shows it. */
 @media (max-width: 760px) {
   .content-feedback {
     transition: transform 180ms ease, opacity 180ms ease;
@@ -25282,4 +25289,134 @@ html:lang(ko) {
 .concept-callout code,
 .concept-callout .syntax-code {
   background: rgba(255, 255, 255, 0.1);
+}
+
+/* ── Heading scale (December 2026 design review, N4/N5) ─────────────────────────────────────────
+   Equivalent headings were drawn per chapter: lab titles at 18.72px sans 700 in the infrastructure labs and
+   26–37px serif 500–800 elsewhere, the chapter compass at weight 700 beside the Transformer guide at 500.
+   Size, weight and face now come from the role tokens in :root; a rule below is the only place a heading
+   of that role is sized. */
+@media (max-width: 760px) {
+  :root {
+    --heading-guide-size: 28px;
+    --heading-lab-size: 27px;
+    --heading-panel-size: 23px;
+    --heading-card-size: 20px;
+  }
+}
+
+/* Home pages: every section heading in the display voice (two were 70–76px sans 700). */
+.section-heading h2,
+.principles h2,
+.platform-method > h2,
+.platform-footer h2 {
+  font-family: var(--heading-family);
+  font-size: var(--heading-display-size);
+  font-weight: var(--heading-weight);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+
+/* The study guide that opens a chapter. */
+.chapter-shell .curriculum-chapter-compass header h2,
+.chapter-shell .transformer-learning-guide-header h2 {
+  font-family: var(--heading-family);
+  font-size: var(--heading-guide-size);
+  font-weight: var(--heading-weight);
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+}
+
+/* The title of a lab, an executable figure, a practice deck or a concept check. */
+.chapter-shell .interactive-lab-header h3,
+.chapter-shell .executable-figure-title,
+.chapter-shell .namespace-ownership-story-header h3,
+.chapter-shell .concept-check-intro h3,
+.chapter-shell .tensor-shape-header h3,
+.chapter-shell .shape-debug-header h3,
+.chapter-shell .vector-basics-header h3,
+.chapter-shell .notation-guide-heading h3,
+.chapter-shell .concept-stage-title,
+.chapter-shell [class*="-lab-header"] h3,
+.chapter-shell .practice-deck-header h3,
+.chapter-shell .subnet-incident-scene h3,
+.chapter-shell .network-observability-incident-header h3,
+.chapter-shell .namespace-platform-incident-header h3 {
+  font-family: var(--heading-family);
+  font-size: var(--heading-lab-size);
+  font-weight: var(--heading-weight);
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+
+/* A panel beside or after the reading: key terms, the next path, readiness, principles. */
+.chapter-shell .transformer-key-terms-heading h3,
+.linux-networking-handoff h3,
+.curriculum-readiness-copy h3,
+.principle-grid h3 {
+  font-family: var(--heading-family);
+  font-size: var(--heading-panel-size);
+  font-weight: var(--heading-weight);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+/* A card inside a lab or a grid. */
+.chapter-shell .concept-definition-grid article h3,
+.chapter-shell .shape-debug-mission-heading h4,
+.chapter-shell .tensor-broadcast-heading h4,
+.chapter-shell .tensor-stage-copy h4,
+.chapter-shell .notation-explanation h4,
+.chapter-shell .practice-deck-stage > header h4,
+.chapter-shell .vector-first-action h2 {
+  font-family: var(--heading-family);
+  font-size: var(--heading-card-size);
+  font-weight: var(--heading-weight);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+/* A row, incident or tool title in interface type. Any other h4 inside a lesson takes this by default. */
+:where(.lesson-article) h4,
+.chapter-shell [class*="-incident-grid"] article h4,
+.chapter-shell .advanced-incident header h3,
+.chapter-shell .namespace-editor-inspector h4,
+.chapter-shell .formula-explorer h3 {
+  font-family: var(--sans);
+  font-size: var(--heading-label-size);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+}
+
+/* ── Touch targets in labs (December 2026 design review, N3) ───────────────────────────────────
+   A tablet gets the desktop layout with a finger for a pointer: file-tree rows were 29px, command chips 34px,
+   mission buttons 38px, sliders 16px. Wherever the pointer is coarse, and on every phone, a lab control is at
+   least one touch target in each direction; a radio or checkbox is reached through its label. */
+@media (pointer: coarse), (max-width: 760px) {
+  :is(.lesson-article, .concept-learning-stage) :is(button, select, summary, [role="tab"], [role="radio"], [role="switch"]),
+  :is(.lesson-article, .concept-learning-stage) input:not([type="radio"], [type="checkbox"], [type="range"], [type="hidden"]) {
+    min-height: var(--touch-target);
+  }
+
+  :is(.lesson-article, .concept-learning-stage) :is(button, [role="tab"], [role="radio"], [role="switch"]) {
+    min-width: var(--touch-target);
+  }
+
+  :is(.lesson-article, .concept-learning-stage) input[type="range"] {
+    min-height: var(--touch-target);
+  }
+
+  /* The chapter's table of contents is a row of links between 761px and 1120px; they were 38px tall there. */
+  .article-toc a {
+    min-height: var(--touch-target);
+  }
+
+  :is(.lesson-article, .concept-learning-stage) label:has(> input:is([type="radio"], [type="checkbox"])) {
+    min-height: var(--touch-target);
+  }
 }

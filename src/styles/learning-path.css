@@ -69,7 +69,7 @@
 .lesson-first-action { margin-block: 8px 16px; }
 .lesson-hero > .optional-learning-section { margin-bottom: 0; }
 .vector-first-action { margin-block: 24px; padding: 20px; border: 1px solid var(--forest); border-radius: 12px; }
-.vector-first-action h2 { margin-top: 0; font-size: 24px; }
+.vector-first-action h2 { margin-top: 0; }
 .vector-first-action fieldset { display: flex; flex-wrap: wrap; gap: 8px 16px; border: 0; padding: 0; margin-block: 16px; }
 .vector-first-action label, .vector-first-action a { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; }
 .vector-first-action nav { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-block: 12px; }

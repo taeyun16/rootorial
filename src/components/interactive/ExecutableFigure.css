@@ -75,10 +75,6 @@
 .executable-figure-title {
   max-width: var(--measure-reading);
   color: var(--executable-figure-text);
-  font-family: var(--serif);
-  font-size: clamp(1.45rem, 4cqi, 2.45rem);
-  line-height: 1.16;
-  letter-spacing: -0.025em;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
@@ -147,10 +143,6 @@
     padding: var(--executable-figure-compact-body-padding-block)
       var(--executable-figure-compact-body-padding-inline);
     gap: var(--executable-figure-compact-body-gap);
-  }
-
-  .executable-figure-title {
-    font-size: clamp(1.3rem, 7cqi, 1.75rem);
   }
 
   .executable-figure-description {
