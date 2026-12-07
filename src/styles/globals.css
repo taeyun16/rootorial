@@ -25450,3 +25450,71 @@ html:lang(ko) {
     min-height: var(--touch-target);
   }
 }
+
+/* Real-kernel lab steps (RealLinuxTerminal with a lab): numbered commands with the reason for each. */
+.kernel-lab-steps {
+  margin: 22px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  counter-reset: none;
+}
+
+.kernel-lab-steps li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 0 0 10px;
+  border-bottom: 1px solid #d3d6d0;
+}
+
+.kernel-lab-steps button {
+  width: 100%;
+  min-height: var(--touch-target);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid #bbc2bc;
+  background: #f7f5ef;
+  color: #22302a;
+  cursor: pointer;
+  text-align: left;
+}
+
+.kernel-lab-steps button > span {
+  flex: none;
+  color: #1c7349;
+  font: 750 var(--text-caption)/1 var(--mono);
+}
+
+.kernel-lab-steps button > code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  background: none;
+  color: inherit;
+  font: var(--text-caption)/1.4 var(--mono);
+}
+
+.kernel-lab-steps button:hover:not(:disabled),
+.kernel-lab-steps button:focus-visible {
+  border-color: #1c7349;
+}
+
+.kernel-lab-steps button:disabled {
+  cursor: default;
+  color: #4b5650;
+}
+
+.kernel-lab-steps p {
+  margin: 0;
+  color: #3c4842;
+  font-size: var(--text-caption);
+  line-height: 1.55;
+  max-width: var(--measure-support, 34rem);
+}
+
+.network-kernel-lab {
+  margin-top: 28px;
+}

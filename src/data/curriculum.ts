@@ -499,7 +499,7 @@ export const linuxNetworkingChaptersKo: Chapter[] = [
     subtitle: "한 호스트의 네트워크를 이루는 가장 작은 상태",
     description:
       "인터페이스의 존재와 링크 상태를 구분하고, MAC 주소·IPv4 주소·프리픽스와 루프백을 배치한 뒤 localhost 통신이 호스트 안에서 어떻게 끝나는지 관찰합니다.",
-    runtime: "브라우저 실습 · 실제 Linux 명령으로 확인",
+    runtime: "브라우저 실습 · 실제 커널 실습",
     estimatedMinutes: 45,
     developmentStatus: "complete",
     status: "available",
@@ -512,7 +512,7 @@ export const linuxNetworkingChaptersKo: Chapter[] = [
     subtitle: "목적지가 같은 링크에 있는지 먼저 확인하기",
     description:
       "IPv4 주소와 프리픽스로 같은 링크인지 계산하고, ARP 이웃과 기본 게이트웨이가 로컬·원격 목적지로 향하는 프레임을 어떻게 결정하는지 실행합니다.",
-    runtime: "브라우저 실습 · 실제 Linux 명령으로 확인",
+    runtime: "브라우저 실습 · 실제 커널 실습",
     estimatedMinutes: 55,
     developmentStatus: "complete",
     status: "available",
@@ -525,7 +525,7 @@ export const linuxNetworkingChaptersKo: Chapter[] = [
     subtitle: "목적지에서 송신 인터페이스와 다음 홉까지",
     description:
       "라우팅 표에서 가장 길게 일치하는 프리픽스와 metric으로 송신 인터페이스·출발지 주소·다음 홉을 선택하고, 라우터를 지나는 동안 링크 헤더와 TTL이 어떻게 바뀌는지 추적합니다.",
-    runtime: "브라우저 실습 · 실제 Linux 명령으로 확인",
+    runtime: "브라우저 실습 · 실제 커널 실습",
     estimatedMinutes: 55,
     developmentStatus: "complete",
     status: "available",
@@ -538,7 +538,7 @@ export const linuxNetworkingChaptersKo: Chapter[] = [
     subtitle: "프로세스의 바이트가 원격 애플리케이션에 도착하는 경계",
     description:
       "파일 번호(fd)가 가리키는 소켓을 확인하고, 서버가 주소와 포트를 열어 연결을 받아들이는 과정을 추적합니다. 이어 TCP가 바이트를 확인하고 프로그램에 넘기는 경계를 관찰합니다.",
-    runtime: "브라우저 실습 · 실제 Linux 명령으로 확인",
+    runtime: "브라우저 실습 · 실제 커널 실습",
     estimatedMinutes: 60,
     developmentStatus: "complete",
     status: "available",
@@ -551,7 +551,7 @@ export const linuxNetworkingChaptersKo: Chapter[] = [
     subtitle: "이름을 endpoint로 바꾸고 실패한 경계를 구분하기",
     description:
       "이름 해석기(resolver)가 호스트 이름을 주소로 바꾸고 결과를 보관하는 시간을 읽습니다. 이름, 이동 경로, TCP 연결, 애플리케이션 응답 중 어디서 실패했는지 증거로 구분합니다.",
-    runtime: "브라우저 실습 · 실제 Linux 명령으로 확인",
+    runtime: "브라우저 실습 · 실제 커널 실습",
     estimatedMinutes: 50,
     developmentStatus: "complete",
     status: "available",
@@ -564,7 +564,7 @@ export const linuxNetworkingChaptersKo: Chapter[] = [
     subtitle: "증상에서 인터페이스, 경로, 소켓 경계를 순서대로 찾기",
     description:
       "네트워크 출입구, 주소, 경로, 이웃, 소켓, 이름 해석과 패킷 캡처 순서로 증거를 모읍니다. 여러 결함이 섞여 있어도 가장 먼저 끊긴 경계를 찾습니다.",
-    runtime: "브라우저 진단 실습 · 실제 Linux 명령으로 확인",
+    runtime: "브라우저 진단 실습 · 실제 커널 실습",
     estimatedMinutes: 75,
     developmentStatus: "complete",
     status: "available",
@@ -580,7 +580,7 @@ export const linuxNetworkingChaptersEn: Chapter[] = [
     subtitle: "The smallest state that forms one host's network view",
     description:
       "Separate interface existence from link state, place MAC and IPv4 addresses with prefixes, and observe which boundary contains loopback and localhost.",
-    runtime: "Interactive browser lab · verify with Linux commands",
+    runtime: "Interactive browser lab · real-kernel lab",
     estimatedMinutes: 45,
     developmentStatus: "complete",
     status: "available",
@@ -593,7 +593,7 @@ export const linuxNetworkingChaptersEn: Chapter[] = [
     subtitle: "Decide whether a destination is on the same link first",
     description:
       "Compute same-link reachability from an IPv4 address and prefix, then execute how ARP neighbors and the default gateway determine the frame toward a remote destination.",
-    runtime: "Interactive browser lab · verify with Linux commands",
+    runtime: "Interactive browser lab · real-kernel lab",
     estimatedMinutes: 55,
     developmentStatus: "complete",
     status: "available",
@@ -606,7 +606,7 @@ export const linuxNetworkingChaptersEn: Chapter[] = [
     subtitle: "From a destination to an egress interface and next hop",
     description:
       "Select the egress, source address, and next hop with longest-prefix matching and metrics, then trace how link headers and TTL change across routers.",
-    runtime: "Interactive browser lab · verify with Linux commands",
+    runtime: "Interactive browser lab · real-kernel lab",
     estimatedMinutes: 55,
     developmentStatus: "complete",
     status: "available",
@@ -619,7 +619,7 @@ export const linuxNetworkingChaptersEn: Chapter[] = [
     subtitle: "The boundaries between process bytes and a remote application",
     description:
       "Separate an fd from its kernel socket, connect bind, listen, connect, and accept to a four-tuple, then diagnose TCP stream, ACK, receive-queue, and recv boundaries.",
-    runtime: "Interactive browser lab · verify with Linux commands",
+    runtime: "Interactive browser lab · real-kernel lab",
     estimatedMinutes: 60,
     developmentStatus: "complete",
     status: "available",
@@ -632,7 +632,7 @@ export const linuxNetworkingChaptersEn: Chapter[] = [
     subtitle: "Turn a name into an endpoint and separate the failing boundary",
     description:
       "Read how a resolver turns a hostname into an address and applies record TTL, then separate name-resolution, route, TCP-connect, and application-response failures with distinct evidence.",
-    runtime: "Interactive browser lab · verify with Linux commands",
+    runtime: "Interactive browser lab · real-kernel lab",
     estimatedMinutes: 50,
     developmentStatus: "complete",
     status: "available",
@@ -645,7 +645,7 @@ export const linuxNetworkingChaptersEn: Chapter[] = [
     subtitle: "Locate interface, route, and socket boundaries from symptoms",
     description:
       "Align ip link, address, route, and neigh output with ss, dig or getent, curl, and tcpdump evidence to diagnose a service path containing several simultaneous faults.",
-    runtime: "Interactive diagnosis lab · verify with Linux commands",
+    runtime: "Interactive diagnosis lab · real-kernel lab",
     estimatedMinutes: 75,
     developmentStatus: "complete",
     status: "available",
@@ -687,7 +687,7 @@ export const infrastructureChaptersKo: Chapter[] = [
     subtitle: "사설 주소의 흐름을 경계에서 상태 있게 번역하기",
     description:
       "router namespace의 forwarding, SNAT·MASQUERADE와 conntrack reply 경로를 연결하고 asymmetric path와 stale state를 진단합니다.",
-    runtime: "TypeScript packet-state 모델 · 선택 nftables",
+    runtime: "TypeScript packet-state 모델 · 실제 커널 nftables 실습",
     estimatedMinutes: 80,
     developmentStatus: "complete",
     status: "available",
@@ -794,7 +794,7 @@ export const infrastructureChaptersEn: Chapter[] = [
     subtitle: "Translate private-address flows statefully at a boundary",
     description:
       "Connect forwarding, SNAT or masquerade, and conntrack reply paths in a router namespace, then diagnose asymmetric paths and stale state.",
-    runtime: "TypeScript packet-state model · optional nftables",
+    runtime: "TypeScript packet-state model · real-kernel nftables lab",
     estimatedMinutes: 80,
     developmentStatus: "complete",
     status: "available",

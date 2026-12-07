@@ -13,6 +13,8 @@ on:
   pull_request:
     paths:
       - scripts/linux-image/**
+      - src/features/linux-runtime/kernel-labs.ts
+      - src/features/linux-runtime/network-image.json
       - .github/workflows/linux-image.yml
   workflow_dispatch:
     inputs:
@@ -48,6 +50,35 @@ jobs:
           name: rootorial-net-image
           path: ${{ runner.temp }}/image/
           if-no-files-found: error
+
+  labs:
+    name: Run every lesson lab on the pinned image
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Download the pinned image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$(node -p "require('./src/features/linux-runtime/network-image.json').tag")"
+          sum="$(node -p "require('./src/features/linux-runtime/network-image.json').sha256")"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern rootorial-net.erofs --dir "$RUNNER_TEMP"
+          echo "$sum  $RUNNER_TEMP/rootorial-net.erofs" | sha256sum -c -
+      - name: Run the labs as a learner would
+        run: |
+          version="$(node -p "require('./package.json').dependencies.unkernel")"
+          mkdir "$RUNNER_TEMP/labs" && cd "$RUNNER_TEMP/labs"
+          npm init -y >/dev/null
+          # npm 11 writes "type": "commonjs"; kernel-labs.ts is an ES module.
+          npm pkg set type=module
+          npm install --no-audit --no-fund "unkernel@${version}" >/dev/null
+          mkdir -p scripts/linux-image src/features/linux-runtime
+          cp "$GITHUB_WORKSPACE/scripts/linux-image/verify-labs.mjs" scripts/linux-image/
+          cp "$GITHUB_WORKSPACE/src/features/linux-runtime/kernel-labs.ts" src/features/linux-runtime/
+          node scripts/linux-image/verify-labs.mjs "$RUNNER_TEMP/rootorial-net.erofs"
 
   publish:
     name: Attach the image to a release

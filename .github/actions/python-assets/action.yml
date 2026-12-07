@@ -32,3 +32,9 @@ runs:
         npm run python:prepare -- --download
         rm -f work/pyodide/${{ steps.pyodide.outputs.version }}/pyodide-*.tar.bz2
         rm -rf work/pyodide/${{ steps.pyodide.outputs.version }}/extracted
+
+    # The real-kernel labs boot a pinned image built by linux-image.yml and published as a release.
+    # The build and the browser tests both serve it from public/linux.
+    - name: Prepare the Linux lab image
+      shell: bash
+      run: npm run linux:ensure
