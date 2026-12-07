@@ -175,3 +175,61 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  # 변경 게이트(CLAUDE.md 1절, baton.toml). 타입(1)과 테스트(2)는 위의 job 들이 이미 보므로 여기서는
+  # 마이그레이션(3), 층 구조(4), 린트(5), 번들 크기(6), 배포 순서(7)만 돌린다. 합치기 전의 판정이라 PR 에서만 돈다.
+  # 게이트 도구·CI 같은 보호 경로를 바꾼 PR 은 게이트가 통과해도 이 job 이 빨갛다: 사람이 따로 보라는 뜻이다.
+  gates:
+    name: Gates (migrations, structure, lint, bundle)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          # baton.toml 의 toolchain_expect 와 같아야 한다
+          node-version: '22.13.0'
+          cache: 'npm'
+      - run: npm ci
+      # 기준은 PR 대상 브랜치의 끝이고, 정책(baton.toml)과 허용 목록은 기준 커밋의 것을 쓴다.
+      # 받아들인 게이트(`Gate-Accept: <id>=<사유>`)와 운영 D1 적용 확인(`D1-Applied: <파일>`)은 커밋 메시지와
+      # PR 본문에서 읽는다. 본문은 실행할 때 다시 읽으므로, 본문을 고친 뒤 이 job 만 다시 돌리면 된다.
+      - name: gates
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}
+        run: |
+          PR_BODY=$(gh api "$PR_URL" --jq '.body // ""' || true)
+          export D1_APPLIED="$PR_BODY"
+          mapfile -t ACCEPTS < <({ git log --format=%B "$BASE..HEAD"; printf '%s\n' "$PR_BODY"; } | tr -d '\r' | sed -n 's/^Gate-Accept: *//p' | sort -u)
+          ARGS=(); for a in "${ACCEPTS[@]}"; do ARGS+=(--accept "$a"); done
+          code=0
+          node tools/gates.mjs --base "$BASE" --only 3,4,5,6,7 "${ARGS[@]}" > "$RUNNER_TEMP/gates.out" 2>&1 || code=$?
+          cat "$RUNNER_TEMP/gates.out"
+          { echo '```'; cat "$RUNNER_TEMP/gates.out"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
+      # 게이트 도구나 정책, 마이그레이션이 바뀌었으면 게이트 자신이 알려진 나쁜 변경을 아직 거부하는지 본다.
+      - name: gates self-test
+        if: ${{ !cancelled() }}
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --name-only "$BASE" | grep -qE '^(tools/|baton\.toml$|biome\.json$|drizzle/|db/)'; then
+            node tools/test_gates.mjs
+          else
+            echo "게이트 도구·정책·마이그레이션이 바뀌지 않아 돌리지 않는다"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gate-logs
+          path: outputs/gates/
+          if-no-files-found: ignore
+          retention-days: 7

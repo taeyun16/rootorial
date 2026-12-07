@@ -1,0 +1,67 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+	"vcs": {
+		"enabled": false
+	},
+	"files": {
+		"ignoreUnknown": true,
+		"includes": [
+			"src/**",
+			"db/**",
+			"tests/**",
+			"e2e/**",
+			"scripts/**",
+			"tools/**",
+			"*.ts",
+			"!src/routeTree.gen.ts",
+			"!**/*.css",
+			"!**/*.svg",
+			"!!outputs",
+			"!!node_modules",
+			"!!.wrangler",
+			"!!dist",
+			"!!work",
+			"!!public"
+		]
+	},
+	"formatter": {
+		"enabled": false
+	},
+	"assist": {
+		"enabled": false
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"preset": "recommended",
+			"a11y": {
+				"noAriaHiddenOnFocusable": "warn",
+				"noAutofocus": "warn",
+				"noInteractiveElementToNoninteractiveRole": "warn",
+				"noNoninteractiveElementToInteractiveRole": "warn",
+				"noNoninteractiveTabindex": "warn",
+				"noStaticElementInteractions": "warn",
+				"noSvgWithoutTitle": "warn",
+				"useAriaPropsSupportedByRole": "warn",
+				"useFocusableInteractive": "warn",
+				"useKeyWithClickEvents": "warn",
+				"useSemanticElements": "warn",
+				"useValidAnchor": "warn"
+			},
+			"correctness": {
+				"noComponentHookFactories": "warn",
+				"useExhaustiveDependencies": "warn"
+			},
+			"security": {
+				"noDangerouslySetInnerHtml": "warn"
+			},
+			"suspicious": {
+				"noArrayIndexKey": "warn",
+				"noControlCharactersInRegex": "warn",
+				"noEmptyInterface": "warn",
+				"noImplicitAnyLet": "warn",
+				"useIterableCallbackReturn": "warn"
+			}
+		}
+	}
+}

@@ -1,0 +1,64 @@
+# 게이트 기록
+
+변경마다 잰 것을 커밋·명령과 함께 적는다(CLAUDE.md 4절). 새 기록은 아래에 덧붙인다.
+
+## 2026-12-07 게이트를 처음 들임
+
+기준 `3f8ac43`(main), Node v22.23.5, 클라우드 세션(Linux). 이 변경은 게이트 도구·정책·문서·CI 만 더하고 제품 코드
+(`src/`, `db/`, `drizzle/`)는 바꾸지 않는다.
+
+명령: `node tools/gates.mjs --base origin/main` (종료 코드 1: 게이트는 통과, 보호 경로가 바뀌어 사람이 본다).
+발동하지 않은 3·4·7 은 `node tools/gates.mjs --base origin/main --all --only 3,4,7` 로 따로 돌려 기준값을 쟀다.
+
+| 게이트 | 판정 | 근거 |
+|---|---|---|
+| 1 타입 | PASS | `tsc --noEmit` 종료 코드 0(25.7초), `-p tsconfig.e2e.json` 0(4.9초), `-p tsconfig.runtime.json` 0(3.0초) |
+| 2 테스트 | PASS | `npm test`: `# tests 599`, `# pass 599`, `# fail 0`(58.5초, 빌드 포함). `check:curriculum-interactions` 종료 코드 0. `tools/test_gates.mjs`: `test result: ok. 28 passed; 0 failed`(50.4초) |
+| 3 마이그레이션 | NOT_TRIGGERED | 따로 돌림: `migrations: 11 files (11 from base, 0 new), 19 tables on a fresh database, schema in sync`, PASS |
+| 4 층 구조 | NOT_TRIGGERED | 따로 돌림: `structure: 0 new, 3 known entries (9 diagnostics covered by the allow-list)`, PASS. 알려진 부채는 서버에서만 도는데 이름이 서버 모듈의 꼴이 아닌 파일 셋: `system-events.ts` 5건, `clerk-webhook.ts` 2건, `progress-repository.ts` 2건 |
+| 5 린트 | PASS | `lint: 오류 0, 경고 809 (허용 809), 파일 513개`. 기준에 허용 목록이 없어 이 변경의 것으로 판정했다(처음 들이는 변경) |
+| 6 번들 크기 | PASS | Worker 업로드 gzip 2306.09 KiB → 2306.03 KiB(−0.00%), 압축 전 10140.56 KiB → 10141.08 KiB(+0.01%), 모듈 124개. Cloudflare 한도(압축 전 64 MiB)의 15.5% |
+| 7 배포 순서 | NOT_TRIGGERED | 따로 돌림: `d1-apply: no new migrations, nothing to apply before merging`, PASS |
+
+보호 경로가 바뀌었다(이 변경이 게이트 도구 자체를 들인다): `.github/workflows/ci.yml`, `baton.toml`, `biome.json`, `tools/*`.
+그래서 판정은 GREEN 이 아니고 사람이 본다.
+
+### 기준값
+
+- **Worker 번들**: `wrangler deploy --dry-run` 의 `Total Upload: 10141.08 KiB / gzip: 2306.03 KiB`, 124 모듈. 같은 트리를 두 번
+  빌드하면 같은 값이 나온다. 다른 폴더에 복사해 빌드하면 gzip 이 2307.34 KiB 로 0.06% 달랐다(경로가 번들에 섞이는 만큼의 잡음).
+  가장 큰 서버 청크: `PracticeDeck` 1,501 kB, `three.module` 1,220 kB, `router` 904 kB, `DiscussionMarkdown` 733 kB, `libv86` 433 kB.
+  Cloudflare 의 한도는 압축 전 64 MiB 로 Free·Paid 가 같고 압축한 크기에는 한도가 없다
+  (https://developers.cloudflare.com/workers/platform/limits/ 2026-12-07 에 읽음).
+- **린트**(Biome 2.6.10, recommended): 규칙을 내리기 전에는 오류 495, 경고 314, 알림 69. 이미 걸리던 오류 규칙 20개를 경고로
+  내려 오류 0, 경고 809(33개 규칙)에서 시작한다. 많은 순서: `a11y/useSemanticElements` 195, `suspicious/noExplicitAny` 154,
+  `a11y/useAriaPropsSupportedByRole` 128, `style/noNonNullAssertion` 108, `correctness/useExhaustiveDependencies` 42,
+  `suspicious/useIterableCallbackReturn` 36, `a11y/useFocusableInteractive` 33, `suspicious/noArrayIndexKey` 28. 전체는 `tools/lint.allow`.
+- **층 구조**: import 그래프(2026-12-07): components → features 386, features → components 40(파일 2개), routes → components 21,
+  routes → features 22, features → db 8(파일 4개), components·routes → db 0, data → 다른 층 0.
+- **마이그레이션**: 11개 파일, 빈 DB 에 표 19개. `drizzle-kit generate` 는 "No schema changes".
+  `wrangler d1 migrations apply DB --local --persist-to <임시 폴더>` 로도 11개가 차례로 올라갔다.
+- **시험**: `tests/*.test.mjs` 599개.
+
+### 게이트 자신의 시험 (`node tools/test_gates.mjs`, 28 passed; 0 failed)
+
+심지 않은 그대로 통과하는 것 6가지(마이그레이션, 배포 순서, 층 구조, 린트, 실행기 GREEN, 바르게 더한 마이그레이션)와,
+심은 나쁜 변경 22가지를 기대한 종료 코드와 글귀로 거부하는 것:
+
+- 마이그레이션(7): 적용된 파일을 고침 → `changed since`. 지움 → `removed`. 번호를 건너뜀 → `expected the name to start with 0011_`.
+  쓴 번호를 다시 씀. 장부에 없음 → `is not in drizzle/meta/_journal.json`. 빈 DB 에 안 올라감 → `does not apply to a fresh database`.
+  스키마만 고침 → `schema drift`.
+- 배포 순서(5): 확인 없음 → BLOCKED(종료 코드 2). 다른 번호만 확인 → BLOCKED. 확인을 적음 → PASS 가 아니라 ACCEPTED(3).
+  실행기에서 `NOT GREEN (7=BLOCKED)`. 마이그레이션 실패는 `--accept` 로 받아들여지지 않음(`NOT GREEN (3=FAIL)`).
+- 층 구조(5): 화면이 `db/` 를 들여옴, 서버 모듈 밖에서 `D1Database`·`.prepare(`, `src/data` 가 화면을 들여옴, 허용된 부채가 늘어남
+  (`6 found, 5 allowed`), 후보가 허용 목록을 늘려도 기준의 목록으로 판정.
+- 린트(2): 새 종류의 오류(`noDebugger`), 경고가 허용 건수를 넘음(`noExplicitAny` 155 > 154).
+- 실행기(2): `tools/` 나 `.github/` 를 바꾸면 게이트가 통과해도 초록이 아님.
+- 번들(1): 압축되지 않는 글 약 400 KiB 를 `src/server.ts` 에 심음 → gzip +10% 를 넘어 FAIL.
+
+### 확인하지 못한 것
+
+- baton 자체로는 돌려 보지 않았다. `baton.toml` 이 `baton plan` 으로 읽히는지 모른다.
+- 운영 D1 에는 닿지 않았다. `d1_apply_gate.mjs --check remote` 는 `--check local` 로만 돌려 봤다.
+- 로컬 Playwright 브라우저 시험은 돌리지 않았다(CI 가 돌린다).
+- Workers Builds 의 실제 빌드·배포 명령은 Cloudflare 대시보드에 있어 저장소에서 확인하지 못했다.
