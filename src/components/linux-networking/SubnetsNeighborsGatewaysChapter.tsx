@@ -3,6 +3,8 @@ import { useState } from "react";
 import { LINUX_NETWORKING_CURRICULUM_SLUG, linuxNetworkingChaptersEn, linuxNetworkingChaptersKo } from "../../data/curriculum";
 import { canCompleteSubnetsChapter } from "../../features/linux-networking/subnets-neighbors-and-gateways";
 import { useLocale } from "../../features/localization/localization";
+import { kernelLabs } from "../../features/linux-runtime/kernel-labs";
+import { RealLinuxTerminal } from "../linux/RealLinuxTerminal";
 import { AuthControls } from "../AuthControls";
 import { ChapterToc } from "../ChapterToc";
 import { CitationSection } from "../CitationSection";
@@ -23,12 +25,12 @@ const tocItems = {
   ko: [
     { id: "boundary", label: "/24 경계 계산" }, { id: "next-hop", label: "다음 홉과 ARP" },
     { id: "required-figure", label: "필수 경로 실습" }, { id: "incidents", label: "경계별 장애 복구" },
-    { id: "real-linux", label: "실제 Linux 관찰" }, { id: "transfer", label: "라우팅으로 전이" }, { id: "check", label: "이해 확인" },
+    { id: "real-linux", label: "실제 커널 실습" }, { id: "transfer", label: "라우팅으로 전이" }, { id: "check", label: "이해 확인" },
   ],
   en: [
     { id: "boundary", label: "Compute the /24 boundary" }, { id: "next-hop", label: "Next hop and ARP" },
     { id: "required-figure", label: "Required path lab" }, { id: "incidents", label: "Repair boundary failures" },
-    { id: "real-linux", label: "Observe real Linux" }, { id: "transfer", label: "Transfer to routing" }, { id: "check", label: "Concept check" },
+    { id: "real-linux", label: "Real kernel lab" }, { id: "transfer", label: "Transfer to routing" }, { id: "check", label: "Concept check" },
   ],
 } as const;
 
@@ -76,7 +78,7 @@ export function SubnetsNeighborsGatewaysChapter({ learnerCount = 0, continuation
 
           <section className="article-section" id="incidents"><div className="margin-label">04 — REPAIR THE BROKEN BOUNDARY</div><h2>{t("비슷한 도달 실패를 서로 다른 증거로 분리하세요", "Separate similar reachability failures with different evidence")}</h2><p>{t("사례마다 한 경계만 고장 납니다. 전체 초기화 대신 증거와 일치하는 최소 복구를 실행하세요.", "Each incident breaks one thing. Apply the smallest repair that the observation supports instead of resetting everything.")}</p><SubnetIncidentLab onCompletionChange={setIncidentsComplete} /></section>
 
-          <section className="article-section" id="real-linux"><div className="margin-label">05 — OPTIONAL REAL LINUX OBSERVATION</div><h2>{t("실제 Linux에서도 같은 결정 순서를 읽어 보세요", "Read the same decision order on real Linux")}</h2><p>{t("아래 명령은 현재 상태를 바꾸지 않습니다. 인터페이스 주소, 연결 경로와 이웃 표를 각각 읽고 어떤 사실을 직접 증명하는지 비교하세요.", "These commands do not change state. Read interface addresses, selected routes, and the neighbor table separately and compare what each directly proves.")}</p><pre className="network-view-observation-command"><code>{`ip -4 addr show dev eth0\nip route get 10.20.0.44\nip route get 203.0.113.20\nip neigh show dev eth0`}</code></pre></section>
+          <section className="article-section" id="real-linux"><div className="margin-label">05 — OPTIONAL REAL KERNEL LAB</div><h2>{t("실제 커널에서도 같은 결정 순서를 확인하세요", "Check the same decision order on a real kernel")}</h2><p>{t("아래 실습은 이 브라우저에서 실제 Linux 커널을 부팅하고 위 그림의 네트워크를 그대로 만들어 둡니다. 인터페이스 주소, 선택된 경로, 이웃 표를 차례로 읽고 각각이 직접 증명하는 것을 비교하세요. 챕터 완료 조건에는 들어가지 않습니다.", "The lab below boots a real Linux kernel in this browser and builds the network from the figure above. Read the interface address, the selected route, and the neighbor table in turn, and compare what each directly proves. It is not required for chapter completion.")}</p><div className="linux-kernel-section network-kernel-lab"><RealLinuxTerminal locale={locale} lab={kernelLabs["subnets-neighbors-and-gateways"]} fallbackHref="#incidents" /></div></section>
 
           <section className="article-section" id="transfer"><div className="margin-label">06 — TRANSFER TO ROUTING AND INFRASTRUCTURE</div><h2>{t("다음에는 여러 경로 중 가장 구체적인 경로를 고릅니다", "Next, choose the most specific route among several candidates")}</h2><p>{t("이번 장은 연결된 /24와 기본 경로 하나만 사용했습니다. 다음 장에서는 여러 프리픽스와 metric을 비교하고 router를 지나는 packet path를 추적합니다.", "This chapter used one connected /24 and one default route. The next chapter compares multiple prefixes and metrics, then traces the packet path across a router.")}</p><LinuxNetworkingHandoff targetChapter="veth-bridges-and-routing" preview={preview} continuationAvailable={continuationAvailable} /></section>
 

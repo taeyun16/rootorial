@@ -16,3 +16,18 @@ unkernel 의 기본 Alpine 이미지에는 BusyBox `ip`(netns 없음)만 있고 
   Alpine 의 mkfs.erofs 에는 zstd 가 없다. 크기는 약 17.5MB 이고 브라우저는 범위 요청으로 필요한 블록만 읽는다.
 - `masquerade` 는 이 커널에 없다(`No such file or directory`). NAT 는 `snat to <주소>` 로 한다.
 - 패키지는 스크립트 없이(`--no-scripts`) 설치한다. 아키텍처가 달라 컨테이너에서 실행할 수 없기 때문이다.
+
+## 실습 정의와 검증
+
+- 실습은 `src/features/linux-runtime/kernel-labs.ts` 에 있다. 장마다 준비 스크립트(namespace 로 다른 컴퓨터를 만든다)와
+  학습자가 누르는 단계, 단계마다 커널이 실제로 내야 하는 출력(`expect`)이 있다. 학습자의 셸이 그 장의 호스트(10.20.0.2)거나
+  NAT 장에서는 라우터다.
+- `verify-labs.mjs <이미지>` 는 학습자처럼 콘솔에 한 줄씩 쳐서 모든 단계의 출력을 확인한다. PR 이 실습이나 고정한 이미지를
+  바꾸면 `linux-image.yml` 의 `labs` job 이 고정한 릴리스 이미지로 돌린다. Node 24 가 필요하다(unkernel 의 요구).
+- 사이트는 `network-image.json` 에 고정한 릴리스를 쓴다. `npm run linux:ensure`(빌드의 일부)가 그것을 받아 크기와 sha256 을
+  확인한 뒤 `public/linux/rootorial-net-<sha 앞 12자>/` 에 1MiB 조각과 `manifest.json` 으로 나눠 둔다.
+  Cloudflare 의 정적 자산은 Range 요청을 무시해서(2026-12-07 운영에서 `Range: bytes=0-9` 가 200 과 파일 전체를 돌려줬다)
+  SDK 의 HTTP 디스크를 쓸 수 없다. 브라우저는 `src/components/linux/chunked-image-disk.ts` 로 게스트가 읽는 조각만 받아
+  sha256 을 확인한다. 조각은 `public/_headers` 로 1년 캐시한다(경로에 이미지 체크섬이 들어 있어 바뀌면 경로가 바뀐다).
+- 이미지를 바꾸는 순서: `packages.txt` 나 `build.sh` 를 고쳐 합친다 → main 에서 새 릴리스가 생긴다 →
+  `network-image.json` 의 tag·sha256·size 를 그 릴리스로 바꾸는 PR 을 낸다(`labs` job 이 새 이미지로 실습을 돌린다).

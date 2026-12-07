@@ -3,6 +3,8 @@ import { useState } from "react";
 import { INFRASTRUCTURE_CURRICULUM_SLUG, infrastructureChaptersEn, infrastructureChaptersKo } from "../../data/curriculum";
 import { canCompleteEgressNatChapter } from "../../features/infrastructure/egress-nat";
 import { useLocale } from "../../features/localization/localization";
+import { kernelLabs } from "../../features/linux-runtime/kernel-labs";
+import { RealLinuxTerminal } from "../linux/RealLinuxTerminal";
 import { AuthControls } from "../AuthControls";
 import { ChapterToc } from "../ChapterToc";
 import { CitationSection } from "../CitationSection";
@@ -25,7 +27,7 @@ const tocItems = {
     { id: "reply-path", label: "stateful reply path" },
     { id: "nat-lab", label: "필수 egress flow lab" },
     { id: "incidents", label: "네 NAT 사례" },
-    { id: "real-linux", label: "선택 Linux 관찰" },
+    { id: "real-linux", label: "선택 실제 커널 실습" },
     { id: "transfer", label: "firewall policy로 전이" },
     { id: "check", label: "이해 확인" },
   ],
@@ -36,7 +38,7 @@ const tocItems = {
     { id: "reply-path", label: "Stateful reply path" },
     { id: "nat-lab", label: "Required egress flow lab" },
     { id: "incidents", label: "Four NAT incidents" },
-    { id: "real-linux", label: "Optional Linux observation" },
+    { id: "real-linux", label: "Optional real kernel lab" },
     { id: "transfer", label: "Transfer to firewall policy" },
     { id: "check", label: "Concept check" },
   ],
@@ -59,7 +61,6 @@ export function EgressNatChapter({ learnerCount = 0 }: { learnerCount?: number }
     "REPLY       198.51.100.20:443 → 203.0.113.10:61000",
     "RESTORED    198.51.100.20:443 → 10.20.0.2:41000",
   ].join("\n");
-  const observations = ["nft -nn -a list ruleset", "conntrack -L -o extended", "ip route get 198.51.100.20", "ip -br address show wan0"].join("\n");
 
   return (
     <main className="chapter-shell infrastructure-chapter-shell egress-nat-chapter-shell">
@@ -91,7 +92,7 @@ export function EgressNatChapter({ learnerCount = 0 }: { learnerCount?: number }
 
           <section className="article-section" id="incidents"><div className="margin-label">06 — DEBUG FOUR NAT AND CONNTRACK INCIDENTS</div><h2>{t("넓은 우회책 대신 최초 실패 translation 조건을 수리합니다", "Repair the first failed translation condition instead of adding a broad workaround")}</h2><p>{t("네 가지 결함을 다시 실행합니다. rule이 잘못된 hook에 있는 경우, gateway가 가지지 않은 주소를 쓴 경우, reply가 다른 router로 돌아오는 경우, 바뀌는 주소에 고정 rule을 쓴 경우입니다. private 주소를 upstream에 알리거나, conntrack을 끄거나, 만료된 주소를 다시 고정하는 것은 요구사항을 충족하는 대신 없애 버리는 것이므로 통과하지 않습니다.", "Four faults are run again here: a rule on the wrong hook, an address the gateway does not own, a reply that returns by another router, and a fixed rule on an address that changes. Advertising the private address, disabling conntrack, or repinning an expired address removes the requirement instead of meeting it, and does not pass.")}</p><NatConntrackIncidentLab onCompletionChange={setIncidentsComplete} /></section>
 
-          <section className="article-section" id="real-linux"><div className="margin-label">07 — OPTIONAL REAL NFTABLES OBSERVATION</div><h2>{t("실제 Linux에서는 rule handle과 conntrack tuple을 읽기 전용으로 맞춥니다", "On real Linux, align read-only rule handles with conntrack tuples")}</h2><p>{t("아래 명령은 마음대로 써도 되는 일회용 Linux 환경에서, 권한이 있을 때만 실행하세요. root shell과 외부 network는 완료 조건이 아닙니다. 필요한 것은 모두 브라우저의 모델로 할 수 있습니다.", "Use these observations only in a disposable Linux environment with suitable permission. A root shell and external network are not completion requirements; everything required can be done with the model in the browser.")}</p><pre className="network-observation-command">{observations}</pre></section>
+          <section className="article-section" id="real-linux"><div className="margin-label">07 — OPTIONAL REAL KERNEL LAB</div><h2>{t("실제 커널에서 nftables 규칙과 conntrack 항목을 맞춰 봅니다", "Match nftables rules with conntrack entries on a real kernel")}</h2><p>{t("아래 실습은 이 브라우저에서 실제 Linux 커널을 부팅하고, 이 셸을 라우터로 둔 채 client와 위쪽 망을 namespace로 만들어 둡니다. 규칙을 넣기 전과 뒤를 비교하고, 응답이 돌아오는 근거를 conntrack 항목에서 찾으세요. 챕터 완료 조건에는 들어가지 않습니다.", "The lab below boots a real Linux kernel in this browser, makes this shell the router, and builds the client and the upstream network as namespaces. Compare before and after adding the rule, and find in the conntrack entry why replies come back. It is not required for chapter completion.")}</p><div className="linux-kernel-section network-kernel-lab"><RealLinuxTerminal locale={locale} lab={kernelLabs["egress-nat-and-conntrack"]} fallbackHref="#incidents" /></div></section>
 
           <section className="article-section" id="transfer"><div className="margin-label">08 — TRANSFER TO LEAST-ALLOW POLICY</div><h2>{t("연결 가능한 route와 stateful NAT 위에 firewall policy를 추가합니다", "Add firewall policy on top of reachable routes and stateful NAT")}</h2><div className="network-transfer-task"><strong>{t("전이 과제", "TRANSFER TASK")}</strong><p>{t("지금의 왕복 flow는 그대로 두고, client가 443으로 나가는 것만 허용하며 router 자신의 listener는 열지 않는다고 합시다. 세 가지를 따로 적으세요. 지나가는 packet을 보는 hook, 이미 맺어진 연결의 reply를 받아들이는 rule, 그 밖의 packet에 적용되는 기본 처리입니다.", "Keep this round-trip flow while allowing only client egress to port 443 without opening a router-local listener. Name three things separately: the hook that sees transit packets, the rule that admits replies of established connections, and what happens to everything else.")}</p></div></section>
 

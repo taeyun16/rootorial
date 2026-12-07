@@ -241,6 +241,11 @@ JSPI(`WebAssembly.Suspending`)가 필요합니다: Chrome·Edge 137+, Firefox 15
 Safari 27+(iOS 27). 지원하지 않는 브라우저에서는 안내와 함께 결정론적 대체
 활동으로 돌아갑니다. 게스트에는 바깥 네트워크를 연결하지 않았습니다.
 
+네트워킹 2~6장과 인프라의 NAT 장에는 같은 커널로 도는 선택 실습이 있습니다. 이 실습은 iproute2·nftables를 넣은
+별도 Alpine 이미지를 쓰고, 학습자의 셸을 그 장의 호스트(또는 라우터)로 둔 채 다른 컴퓨터를 network namespace로 만듭니다.
+이미지와 실습의 검증은 `scripts/linux-image/README.md`에 있습니다. 빌드(`npm run build`)는 고정한 이미지를 GitHub
+릴리스에서 받아 `public/linux/`에 조각으로 둡니다(`npm run linux:ensure`).
+
 실제 부팅 E2E는 외부 자산이 필요 없으므로 익명 스위트에서 항상 돕니다. 커널을
 부팅해 두 network namespace를 veth로 잇고 ping이 통하는지 확인합니다.
 
