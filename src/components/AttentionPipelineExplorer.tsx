@@ -316,7 +316,7 @@ export function AttentionPipelineExplorer({
     if (!counterfactualPrediction) {
       setFeedbackTone("error");
       setFeedback(t(
-        "value만 바꿀 때 score·weight·context 중 무엇이 변할지 먼저 예측하세요.",
+        "value만 바꿀 때 score, weight, context 중 무엇이 변할지 먼저 예측하세요.",
         "First predict what changes among scores, weights, and context when only a value changes.",
       ));
       return;

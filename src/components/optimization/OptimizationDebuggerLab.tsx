@@ -26,28 +26,28 @@ const scenarioCopy: Record<
   }
 > = {
   "positive-gradient": {
-    title: { ko: "사건 1 · 양의 gradient", en: "Incident 1 · Positive gradient" },
+    title: { ko: "사례 1 · 양의 gradient", en: "Incident 1 · Positive gradient" },
     clue: {
       ko: "현재 w=3이고 목표는 1입니다. gradient=4일 때 손실을 실제로 줄이는 동작을 고르세요.",
       en: "The current w is 3 and the target is 1. With gradient=4, choose an action that actually lowers the loss.",
     },
   },
   "negative-gradient": {
-    title: { ko: "사건 2 · 음의 gradient", en: "Incident 2 · Negative gradient" },
+    title: { ko: "사례 2 · 음의 gradient", en: "Incident 2 · Negative gradient" },
     clue: {
       ko: "현재 w=-1이고 gradient=-4입니다. 음수를 뺄 때 어느 방향으로 움직이는지 확인하세요.",
       en: "The current w is -1 and the gradient is -4. Track which way subtraction moves when the gradient is negative.",
     },
   },
   "steep-gradient": {
-    title: { ko: "사건 3 · 가파른 곡면", en: "Incident 3 · Steep surface" },
+    title: { ko: "사례 3 · 가파른 곡면", en: "Incident 3 · Steep surface" },
     clue: {
       ko: "L(w)=4(w-1)²라 gradient가 8입니다. 방향이 맞아도 보폭이 크면 최솟값을 건너뜁니다.",
       en: "For L(w)=4(w-1)², the gradient is 8. Even the right direction can overshoot with a large step.",
     },
   },
   "small-gradient": {
-    title: { ko: "사건 4 · 작지만 남은 gradient", en: "Incident 4 · Small but nonzero gradient" },
+    title: { ko: "사례 4 · 작지만 남은 gradient", en: "Incident 4 · Small but nonzero gradient" },
     clue: {
       ko: "현재 w=1.1이고 gradient≈0.2입니다. 작은 값을 0으로 오해해 너무 일찍 멈추지 마세요.",
       en: "The current w is 1.1 and the gradient is about 0.2. Do not mistake a small value for zero and stop too early.",
@@ -141,9 +141,9 @@ export function OptimizationDebuggerLab({
   return (
     <InteractiveLab
       kicker={t("별도 활동 · ONE-STEP DEBUGGER", "SEPARATE ACTIVITY · ONE-STEP DEBUGGER")}
-      title={t("공식이 아니라 실제 손실 변화로 업데이트를 판정하세요", "Judge each update by its actual loss change")}
+      title={t("공식이 아니라 실제 손실 변화로 업데이트를 확인하세요", "Judge each update by its actual loss change")}
       description={t(
-        "각 사건에서 동작과 학습률을 고르면 엔진이 다음 w와 loss를 계산합니다. 네 사건을 모두 실제 내리막 조건으로 해결하세요.",
+        "각 사례에서 동작과 학습률을 고르면 엔진이 다음 w와 loss를 계산합니다. 네 사례를 모두 실제 내리막 조건으로 해결하세요.",
         "Choose an action and learning rate for each incident. The engine computes the next w and loss; solve all four using the actual downhill condition.",
       )}
       actions={<button type="button" className="button button-secondary" onClick={resetDebugger}>{t("디버거 초기화", "Reset debugger")}</button>}
@@ -153,7 +153,7 @@ export function OptimizationDebuggerLab({
         <strong>{solvedCount} / {optimizerDebuggerScenarioIds.length}</strong>
         <span>{solvedCount === optimizerDebuggerScenarioIds.length
           ? t("네 업데이트를 모두 loss 감소로 검증했습니다.", "All four updates were verified by loss reduction.")
-          : t("해결한 optimizer 사건", "Optimizer incidents solved")}</span>
+          : t("해결한 optimizer 사례", "Optimizer incidents solved")}</span>
       </div>
 
       <div className="optimization-debug-grid">
@@ -200,7 +200,7 @@ export function OptimizationDebuggerLab({
                 disabled={!answer?.action || (answer.action !== "stop" && answer.learningRate === undefined)}
                 onClick={() => checkScenario(scenarioId)}
               >
-                {t("업데이트 실행·판정", "Run and grade update")}
+                {t("업데이트 실행·확인", "Run and grade update")}
               </button>
               {result ? (
                 <div className="optimization-debug-feedback" id={feedbackId} role="status" aria-live="polite">

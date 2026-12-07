@@ -17,7 +17,7 @@ const incidentCopy: Record<TransformerBlockDebuggerScenarioId, {
 }> = {
   "position-placement": {
     title: {
-      ko: "사건 01 · 같은 token의 순서를 구분하지 못합니다",
+      ko: "사례 01 · 같은 token의 순서를 구분하지 못합니다",
       en: "Incident 01 · Identical tokens cannot be ordered",
     },
     clue: {
@@ -27,7 +27,7 @@ const incidentCopy: Record<TransformerBlockDebuggerScenarioId, {
   },
   "layernorm-contract": {
     title: {
-      ko: "사건 02 · token row의 정규화 통계가 깨졌습니다",
+      ko: "사례 02 · token row의 정규화 통계가 깨졌습니다",
       en: "Incident 02 · Per-token normalization statistics broke",
     },
     clue: {
@@ -37,7 +37,7 @@ const incidentCopy: Record<TransformerBlockDebuggerScenarioId, {
   },
   "attention-residual": {
     title: {
-      ko: "사건 03 · 첫 skip path가 원래 state를 잃었습니다",
+      ko: "사례 03 · 첫 skip path가 원래 state를 잃었습니다",
       en: "Incident 03 · The first skip path lost the original state",
     },
     clue: {
@@ -47,7 +47,7 @@ const incidentCopy: Record<TransformerBlockDebuggerScenarioId, {
   },
   "ffn-second-skip": {
     title: {
-      ko: "사건 04 · FFN이 token 독립성 또는 두 번째 skip을 잃었습니다",
+      ko: "사례 04 · FFN이 token 독립성 또는 두 번째 skip을 잃었습니다",
       en: "Incident 04 · The FFN lost token independence or the second skip",
     },
     clue: {
@@ -70,12 +70,12 @@ function resultFeedback(result: TransformerBlockRepairResult, locale: "ko" | "en
   if (result.reason === "contract-restored") {
     if (result.scenarioId === "position-placement") {
       return isKo
-        ? `E+P 입력 오차 ${formatNumber(metrics.positionInputError)}, canonical block 출력 오차 ${formatNumber(metrics.positionOutputError)}입니다. position을 첫 norm 전에 한 번 더하는 경계를 복구했습니다.`
-        : `E+P input error is ${formatNumber(metrics.positionInputError)} and canonical block-output error is ${formatNumber(metrics.positionOutputError)}. Position is restored once before the first normalization.`;
+        ? `E+P 입력 오차 ${formatNumber(metrics.positionInputError)}, 기준 block 출력 오차 ${formatNumber(metrics.positionOutputError)}입니다. position을 첫 norm 전에 한 번 더하는 경계를 복구했습니다.`
+        : `E+P input error is ${formatNumber(metrics.positionInputError)} and reference block-output error is ${formatNumber(metrics.positionOutputError)}. Position is restored once before the first normalization.`;
     }
     if (result.scenarioId === "layernorm-contract") {
       return isKo
-        ? `row mean 최대 절댓값 ${formatNumber(metrics.maxRowMean)}, variance 계약 오차 ${formatNumber(metrics.maxVarianceContractError)}, epsilon ${formatNumber(metrics.epsilon)}, tiny-variance probe 비유한값 ${metrics.nonFiniteStabilityValues}개입니다.`
+        ? `row mean 최대 절댓값 ${formatNumber(metrics.maxRowMean)}, variance 규칙 오차 ${formatNumber(metrics.maxVarianceContractError)}, epsilon ${formatNumber(metrics.epsilon)}, tiny-variance probe 비유한값 ${metrics.nonFiniteStabilityValues}개입니다.`
         : `Maximum absolute row mean is ${formatNumber(metrics.maxRowMean)}, variance-rule error is ${formatNumber(metrics.maxVarianceContractError)}, epsilon is ${formatNumber(metrics.epsilon)}, and the tiny-variance probe has ${metrics.nonFiniteStabilityValues} non-finite values.`;
     }
     if (result.scenarioId === "attention-residual") {
@@ -95,7 +95,7 @@ function resultFeedback(result: TransformerBlockRepairResult, locale: "ko" | "en
   }
   if (result.reason === "position-added-too-late") {
     return isKo
-      ? `P를 block 출력에 실제 더해도 입력 오차 ${formatNumber(metrics.positionInputError)}, canonical 출력 오차 ${formatNumber(metrics.positionOutputError)}가 남습니다. Attention과 FFN이 위치를 읽도록 첫 norm 전으로 옮기세요.`
+      ? `P를 block 출력에 실제 더해도 입력 오차 ${formatNumber(metrics.positionInputError)}, 기준 출력 오차 ${formatNumber(metrics.positionOutputError)}가 남습니다. Attention과 FFN이 위치를 읽도록 첫 norm 전으로 옮기세요.`
       : `Even after actually adding P to the block output, input error is ${formatNumber(metrics.positionInputError)} and canonical-output error is ${formatNumber(metrics.positionOutputError)}. Move it before the first normalization so attention and the FFN can read position.`;
   }
   if (result.reason === "wrong-normalization-axis") {
@@ -224,8 +224,8 @@ export function TransformerBlockDebuggerLab({
       kicker={t("별도 활동 · PRE-NORM BLOCK REPAIR CONSOLE", "SEPARATE ACTIVITY · PRE-NORM BLOCK REPAIR CONSOLE")}
       title={t("실행 결과로 네 Transformer block 규칙을 수리하세요", "Repair four Transformer block rules from executed results")}
       description={t(
-        "각 repair는 같은 4-token 예시에 후보 조립을 실제 적용합니다. position·LayerNorm·residual·row-wise FFN invariant가 의미론적으로 맞아야 통과합니다.",
-        "Each repair executes a candidate assembly on the same four-token example. Position, LayerNorm, residual, and row-wise FFN invariants must be semantically correct to pass.",
+        "각 수리는 같은 4-token 예시에 후보 조립을 실제 적용합니다. position, LayerNorm, residual, row-wise FFN 조건이 의미론적으로 맞아야 통과합니다.",
+        "Each repair executes a candidate assembly on the same four-token example. Position, LayerNorm, residual, and row-wise FFN conditions must be semantically correct to pass.",
       )}
       actions={<button type="button" className="button button-ghost" aria-label={t("Transformer block debugger 전체 초기화", "Reset the entire Transformer block debugger")} onClick={resetAll}>{t("예시·debugger 초기화", "Reset example and debugger")}</button>}
     >
@@ -235,17 +235,17 @@ export function TransformerBlockDebuggerLab({
         role="status"
         aria-live="polite"
         aria-atomic="true"
-        aria-label={t(`복구한 Transformer block 계약 ${solved} / ${transformerBlockDebuggerScenarioIds.length}`, `${solved} of ${transformerBlockDebuggerScenarioIds.length} Transformer block contracts restored`)}
+        aria-label={t(`복구한 Transformer block 규칙 ${solved} / ${transformerBlockDebuggerScenarioIds.length}`, `${solved} of ${transformerBlockDebuggerScenarioIds.length} Transformer block rules restored`)}
       >
         <div><span>{t("복구한 규칙", "RULES RESTORED")}</span><strong>{solved} / {transformerBlockDebuggerScenarioIds.length}</strong></div>
         <span>{complete
-          ? t("position·normalization·두 residual·FFN 규칙이 모두 결정적 검사를 통과했습니다.", "Position, normalization, both residuals, and FFN rules passed deterministic checks.")
+          ? t("position, normalization, 두 residual·FFN 규칙이 모두 결정적 검사를 통과했습니다.", "Position, normalization, both residuals, and FFN rules passed deterministic checks.")
           : t("오답은 계산된 오차와 다음 수리 방향을 설명합니다.", "Wrong repairs explain the computed error and next repair direction.")}</span>
       </div>
 
       {runtimeFailure ? <div className="transformer-block-runtime-fallback" role="alert">
         <strong>{t("로컬 Transformer block debugger runtime 실패", "Local Transformer block debugger runtime failure")}</strong>
-        <p>{t("해당 후보를 결정적으로 계산하지 못했습니다. 다른 사건의 결과를 보존한 채 이 사건의 실행 버튼으로 돌아갑니다.", "This candidate could not be computed deterministically. Results from other incidents are preserved while you return to this incident's run button.")}</p>
+        <p>{t("해당 후보를 결정적으로 계산하지 못했습니다. 다른 사례의 결과를 보존한 채 이 사례의 실행 버튼으로 돌아갑니다.", "This candidate could not be computed deterministically. Results from other incidents are preserved while you return to this incident's run button.")}</p>
         <button ref={recoveryButtonRef} type="button" className="button button-secondary" onClick={recoverRuntime}>{t("기본 예시로 안전하게 복귀", "Return safely to the default example")}</button>
       </div> : null}
 
@@ -268,7 +268,7 @@ export function TransformerBlockDebuggerLab({
               <legend>{copy.title[locale]}</legend>
               <p id={clueId}>{copy.clue[locale]}</p>
               <DirectChoice
-                label={t(`${index + 1}번 Transformer block 사건 repair`, `Repair for Transformer block incident ${index + 1}`)}
+                label={t(`${index + 1}번 Transformer block 사례 수리`, `Repair for Transformer block incident ${index + 1}`)}
                 value={answer}
                 options={scenario.options.map((option) => ({ value: option.id, label: option[isKo ? "labelKo" : "labelEn"] }))}
                 onChange={(value) => chooseRepair(scenarioId, value as TransformerBlockRepair)}
@@ -279,10 +279,10 @@ export function TransformerBlockDebuggerLab({
                   type="button"
                   className="button button-secondary"
                   disabled={!answer}
-                  aria-label={t(`${index + 1}번 Transformer block 사건 repair 적용 및 계약 실행`, `Apply repair and run contract for Transformer block incident ${index + 1}`)}
+                  aria-label={t(`${index + 1}번 Transformer block 사례 수리 적용 및 규칙 실행`, `Apply repair and run rule for Transformer block incident ${index + 1}`)}
                   onClick={() => runRepair(scenarioId)}
-                >{t("repair 적용·규칙 확인", "Apply repair and run rule")}</button>
-                <button type="button" className="button button-ghost" aria-label={t(`${index + 1}번 Transformer block 사건 초기화`, `Reset Transformer block incident ${index + 1}`)} onClick={() => resetScenario(scenarioId)}>{t("사건 초기화", "Reset incident")}</button>
+                >{t("수리 적용·규칙 확인", "Apply repair and run rule")}</button>
+                <button type="button" className="button button-ghost" aria-label={t(`${index + 1}번 Transformer block 사례 초기화`, `Reset Transformer block incident ${index + 1}`)} onClick={() => resetScenario(scenarioId)}>{t("사례 초기화", "Reset incident")}</button>
               </div>
               {result ? <div id={feedbackId} className={`transformer-block-debug-feedback ${result.correct ? "is-correct" : "is-incorrect"}`} role="status" aria-live="polite" aria-atomic="true">
                 <strong>{result.correct ? t("규칙 복구", "Rule restored") : t("결함이 남아 있습니다", "Failure remains")}</strong>

@@ -124,7 +124,7 @@ async function repairIncidents(page: TestPage, locale: "ko" | "en") {
   for (let index = 0; index < repairs.length; index += 1) {
     const card = cards.nth(index);
     await choose(card, `policy-incident-${incidents[index]}-repair`, repairs[index]);
-    await card.getByRole("button", { name: locale === "ko" ? "packet suite 재실행·판정" : "Re-run packet suite and grade" }).click();
+    await card.getByRole("button", { name: locale === "ko" ? "packet suite 재실행·확인" : "Re-run packet suite and grade" }).click();
     await expect(card.locator(".network-policy-feedback")).toHaveClass(/is-success/);
   }
 }
@@ -132,12 +132,12 @@ async function repairIncidents(page: TestPage, locale: "ko" | "en") {
 async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = false) {
   const questions = page.locator(".concept-question");
   const answers = locale === "ko"
-    ? ["transit packet이므로 FORWARD", "필요한 flow만 명시적으로 allow하고 나머지는 drop", "먼저 match한 terminal drop에서 chain 평가 종료", "ct state established accept", "아무것도 수리되지 않음 — route·forwarding·NAT는 별도 invariant"]
-    : ["FORWARD, because the packet is in transit", "explicitly allow required flows and drop everything else", "the first matching terminal drop ends chain evaluation", "ct state established accept", "nothing—routes, forwarding, and NAT are separate invariants"];
+    ? ["transit packet이므로 FORWARD", "필요한 flow만 명시적으로 allow하고 나머지는 drop", "먼저 match한 terminal drop에서 chain 평가 종료", "ct state established accept", "아무것도 수리되지 않음 — route, forwarding, NAT는 별도 조건"]
+    : ["FORWARD, because the packet is in transit", "explicitly allow required flows and drop everything else", "the first matching terminal drop ends chain evaluation", "ct state established accept", "nothing—routes, forwarding, and NAT are separate conditions"];
   for (let index = 0; index < answers.length; index += 1) {
     await questions.nth(index).getByRole("button", { name: answers[index], exact: true }).click();
   }
-  const submit = page.getByRole("button", { name: locale === "ko" ? "정책 판정 확인" : "Check policy decisions" });
+  const submit = page.getByRole("button", { name: locale === "ko" ? "정책 판단 확인" : "Check policy decisions" });
   if (retryFirst) {
     await questions.nth(0).getByRole("button", {
       name: locale === "ko" ? "router-local packet처럼 INPUT" : "INPUT, like router-local traffic",
@@ -173,7 +173,7 @@ test("completes FORWARD, INPUT, incidents, and concepts in the Korean draft prev
   await expect(page).toHaveTitle("[미리보기] 04. 네트워크 정책과 firewall · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    "namespace 경계마다 default-deny 정책을 세우고 stateful nftables chain의 hook·direction·rule order를 검증합니다.",
+    "namespace 경계마다 default-deny 정책을 세우고 stateful nftables chain의 hook, direction, rule order를 검증합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
@@ -212,7 +212,7 @@ test("completes FORWARD, INPUT, incidents, and concepts in the Korean draft prev
 
   await repairIncidents(page, "ko");
   await answerConcepts(page, "ko", true);
-  await expect(page.getByText("이해 확인 완료 — 두 policy mode와 사건 완료 상태를 확인하세요.", { exact: true })).toBeVisible();
+  await expect(page.getByText("이해 확인 완료 — 두 policy mode와 사례 완료 상태를 확인하세요.", { exact: true })).toBeVisible();
   await expect(page.locator(".network-completion-checklist .is-complete")).toHaveCount(4);
   await expect(completion).toHaveAttribute("data-completion-ready", "true");
   await expect(completion).toBeDisabled();

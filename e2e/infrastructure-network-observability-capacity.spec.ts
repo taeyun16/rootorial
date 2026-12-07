@@ -68,7 +68,7 @@ async function completeEvidence(lab: Locator, locale: "ko" | "en") {
   await expect(visual).toHaveAttribute("data-evidence-state", "aligned");
   await expect(visual).toHaveAttribute("data-evidence-grade-state", "not-run");
   await lab.getByRole("button", {
-    name: locale === "ko" ? "네 evidence receipt 판정" : "Grade four evidence receipts",
+    name: locale === "ko" ? "네 증거 기록 확인" : "Grade four evidence records",
   }).click();
   await expect(visual).toHaveAttribute("data-evidence-grade-state", "passed");
 }
@@ -98,7 +98,7 @@ async function completeCapacityScenario(
   await expect(visual).toHaveAttribute("data-bottleneck", "not-run");
   await expect(visual.locator('[data-utilization-state="not-run"]')).toHaveCount(3);
   await lab.getByRole("button", {
-    name: locale === "ko" ? "baseline 계산·plan 판정" : "Calculate baseline and grade plan",
+    name: locale === "ko" ? "baseline 계산·plan 확인" : "Calculate baseline and grade plan",
   }).click();
   await expect(visual).toHaveAttribute("data-grade-state", "passed");
   await expect(visual).toHaveAttribute("data-bottleneck", values.prediction);
@@ -139,13 +139,13 @@ async function repairIncidents(page: TestPage, locale: "ko" | "en") {
 async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = false) {
   const questions = page.locator(".concept-question");
   const answers = locale === "ko"
-    ? [/app namespace 안에서 `ss`를 실행/, /같은 interface의 window 시작·끝 값을 비교/, /capture point·flow·window에서 관측되지 않음/, /한도를 넘은 가장 높은 demand\/capacity ratio/, /drop 시점을 늦추지만 throughput은 늘리지 않고 delay를 키울 수 있음/]
-    : [/Run `ss` inside the app namespace/, /Compare start and end values for the same interface and window/, /not observed at that capture point for that flow and window/, /highest demand-to-capacity ratio that crosses its limit/, /delays drops but does not add throughput and may increase delay/];
+    ? [/app namespace 안에서 ss를 실행/, /같은 interface의 window 시작·끝 값을 비교/, /capture point, flow, window에서 관측되지 않음/, /한도를 넘은 가장 높은 demand\/capacity ratio/, /drop 시점을 늦추지만 throughput은 늘리지 않고 delay를 키울 수 있음/]
+    : [/Run ss inside the app namespace/, /Compare start and end values for the same interface and window/, /not observed at that capture point for that flow and window/, /highest demand-to-capacity ratio that crosses its limit/, /delays drops but does not add throughput and may increase delay/];
   for (let index = 0; index < answers.length; index += 1) {
     await questions.nth(index).getByRole("button", { name: answers[index] }).click();
   }
   const submit = page.getByRole("button", {
-    name: locale === "ko" ? "관측·용량 판정 확인" : "Check observability and capacity decisions",
+    name: locale === "ko" ? "관측·용량 판단 확인" : "Check observability and capacity decisions",
   });
   if (retryFirst) {
     await questions.nth(0).getByRole("button", {
@@ -153,7 +153,7 @@ async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = 
     }).click();
     await submit.click();
     await expect(questions.nth(0)).toContainText(
-      locale === "ko" ? "host socket table은 app socket table이 아닙니다" : "The host socket table is not the app socket table",
+      locale === "ko" ? "host의 socket table은 app의 socket table이 아닙니다" : "The host socket table is not the app socket table",
     );
     await questions.nth(0).getByRole("button", { name: answers[0] }).click();
   }
@@ -179,7 +179,7 @@ test("completes evidence, three capacity scenarios, incidents, and concepts in t
   await expect(page).toHaveTitle("[미리보기] 07. 네트워크 관측과 용량 · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    "ip·ss·tcpdump·counter 증거를 한 packet path에 정렬하고 queue·bandwidth·connection limit의 포화 지점을 추정합니다.",
+    "ip, ss, tcpdump, counter 증거를 한 packet path에 정렬하고 queue, bandwidth, connection limit의 포화 지점을 추정합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
@@ -221,12 +221,12 @@ test("completes evidence, three capacity scenarios, incidents, and concepts in t
     plannedUtilization: "0.64",
   });
   await choose(lab, "capacity-plan", "increase-edge-queue");
-  await lab.getByRole("button", { name: "baseline 계산·plan 판정" }).click();
+  await lab.getByRole("button", { name: "baseline 계산·plan 확인" }).click();
   await expect(visual).toHaveAttribute("data-grade-state", "failed");
   await expect(visual.getByTestId("network-observability-capacity-summary"))
     .toContainText(/edge bandwidth.*utilization 128%.*상태 포화 또는 용량 초과/);
   await choose(lab, "capacity-plan", "upgrade-edge-link");
-  await lab.getByRole("button", { name: "baseline 계산·plan 판정" }).click();
+  await lab.getByRole("button", { name: "baseline 계산·plan 확인" }).click();
   await expect(visual).toHaveAttribute("data-grade-state", "passed");
   await completeCapacityScenario(lab, "ko", {
     scenarioButton: /^BURST QUEUE/,
@@ -250,20 +250,20 @@ test("completes evidence, three capacity scenarios, incidents, and concepts in t
   await expect(visual).toHaveAttribute("data-grade-state", "not-run");
   await expect(visual).toHaveAttribute("data-bottleneck", "not-run");
   await choose(lab, "capacity-bottleneck-prediction", "app-connections");
-  await lab.getByRole("button", { name: "baseline 계산·plan 판정" }).click();
+  await lab.getByRole("button", { name: "baseline 계산·plan 확인" }).click();
   await expect(visual).toHaveAttribute("data-grade-state", "passed");
 
   const routeEditor = lab.locator('[data-probe-editor="client-route"]');
   await choose(routeEditor, "evidence-client-route-scope", "host");
-  await lab.getByRole("button", { name: "네 evidence receipt 판정" }).click();
+  await lab.getByRole("button", { name: "네 증거 기록 확인" }).click();
   await expect(lab.locator(".network-observability-lab-feedback")).toHaveClass(/is-error/);
   await choose(routeEditor, "evidence-client-route-scope", "client");
-  await lab.getByRole("button", { name: "네 evidence receipt 판정" }).click();
+  await lab.getByRole("button", { name: "네 증거 기록 확인" }).click();
   await expect(lab.locator(".network-observability-lab-feedback")).toHaveClass(/is-success/);
 
   await repairIncidents(page, "ko");
   await answerConcepts(page, "ko", true);
-  await expect(page.getByText("이해 확인 완료 — lab과 사건 완료 상태를 확인하세요.", { exact: true })).toBeVisible();
+  await expect(page.getByText("이해 확인 완료 — lab과 사례 완료 상태를 확인하세요.", { exact: true })).toBeVisible();
   await expect(page.locator(".network-observability-completion-checklist .is-complete")).toHaveCount(6);
   await expect(completion).toHaveAttribute("data-completion-ready", "true");
   await expect(completion).toBeDisabled();

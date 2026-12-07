@@ -33,16 +33,16 @@ export function InterfacesAddressesLoopbackConceptCheck({
       ),
       options: [
         {
-          value: "interface-exists-while-link-down",
-          label: t("행은 존재, DOWN은 operstate, UP flag 부재는 admin down", "The row proves existence, DOWN is operstate, and the absent UP flag means admin down"),
-        },
-        {
           value: "interface-does-not-exist",
           label: t("eth0 장치가 존재하지 않는다", "The eth0 device does not exist"),
         },
         {
           value: "address-is-unreachable",
           label: t("모든 IPv4 주소가 원격에서 도달 가능하지 않다", "Every IPv4 address is unreachable remotely"),
+        },
+        {
+          value: "interface-exists-while-link-down",
+          label: t("행은 존재, DOWN은 operstate, UP flag 부재는 admin down", "The row proves existence, DOWN is operstate, and the absent UP flag means admin down"),
         },
       ],
       correctAnswer: "interface-exists-while-link-down",
@@ -60,16 +60,16 @@ export function InterfacesAddressesLoopbackConceptCheck({
       ),
       options: [
         {
+          value: "prefix-turns-link-up",
+          label: t("/24가 인터페이스의 링크 상태를 up으로 변경", "/24 changes the interface link state to up"),
+        },
+        {
           value: "address-on-interface-prefix-defines-network",
           label: t("주소는 인터페이스의 IPv4 식별값, /24는 네트워크 경계", "The address is the interface's IPv4 identity; /24 defines the network boundary"),
         },
         {
           value: "address-is-mac-prefix-is-port",
           label: t("주소는 MAC, /24는 애플리케이션 포트", "The address is a MAC; /24 is an application port"),
-        },
-        {
-          value: "prefix-turns-link-up",
-          label: t("/24가 인터페이스의 링크 상태를 up으로 변경", "/24 changes the interface link state to up"),
         },
       ],
       correctAnswer: "address-on-interface-prefix-defines-network",
@@ -83,12 +83,12 @@ export function InterfacesAddressesLoopbackConceptCheck({
       prompt: t("127.0.0.1로 향한 패킷 경로는 어디까지 나갈까요?", "How far does a packet path to 127.0.0.1 travel?"),
       options: [
         {
-          value: "loopback-stays-inside-current-network-view",
-          label: t("현재 호스트 안의 lo와 로컬 네트워크 스택", "Through lo and the local stack inside the current host network view"),
-        },
-        {
           value: "ethernet-default-gateway",
           label: t("eth0 프레임과 기본 게이트웨이", "An eth0 frame and the default gateway"),
+        },
+        {
+          value: "loopback-stays-inside-current-network-view",
+          label: t("현재 호스트 안의 lo와 로컬 네트워크 스택", "Through lo and the local stack inside the current host network view"),
         },
         {
           value: "all-hosts-loopback",
@@ -106,16 +106,16 @@ export function InterfacesAddressesLoopbackConceptCheck({
       prompt: t("localhost는 인터페이스 이름일까요, 호스트 이름일까요?", "Is localhost an interface name or a hostname?"),
       options: [
         {
-          value: "localhost-resolves-to-loopback",
-          label: t("127.0.0.1 같은 루프백 주소로 해석되는 호스트 이름", "A hostname that resolves to a loopback address such as 127.0.0.1"),
+          value: "localhost-is-gateway",
+          label: t("로컬 서브넷 게이트웨이의 별칭", "An alias for the local subnet's gateway"),
         },
         {
           value: "localhost-is-interface",
           label: t("커널이 반드시 만드는 인터페이스 이름", "An interface name the kernel must create"),
         },
         {
-          value: "localhost-is-gateway",
-          label: t("로컬 서브넷 게이트웨이의 별칭", "An alias for the local subnet's gateway"),
+          value: "localhost-resolves-to-loopback",
+          label: t("127.0.0.1 같은 루프백 주소로 해석되는 호스트 이름", "A hostname that resolves to a loopback address such as 127.0.0.1"),
         },
       ],
       correctAnswer: "localhost-resolves-to-loopback",
@@ -133,12 +133,12 @@ export function InterfacesAddressesLoopbackConceptCheck({
           label: t("링크 상태, 주소, 선택된 경로를 각각 확인", "Inspect link, address, and the selected route as separate evidence"),
         },
         {
-          value: "ping-only",
-          label: t("ping 결과 하나로 모든 층 판정", "Use one ping result to judge every layer"),
-        },
-        {
           value: "change-dns-first",
           label: t("인터페이스 상태와 무관하게 DNS부터 교체", "Replace DNS first regardless of interface state"),
+        },
+        {
+          value: "ping-only",
+          label: t("ping 결과 하나로 모든 층 결과", "Use one ping result to judge every layer"),
         },
       ],
       correctAnswer: "inspect-link-address-and-route-separately",

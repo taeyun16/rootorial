@@ -79,7 +79,7 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
   await expect(page.locator(".lesson-article").getByRole("heading", { name: "Attention" })).toBeVisible();
   await expect(page.getByText("필수 LAB · PREDICT → ROUTE → INSPECT", { exact: true })).toBeVisible();
   await expect(page.getByText("별도 활동 · ATTENTION ROUTING DEBUGGER", { exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "한 역할만 바꾸고 score·weight·context의 이동을 추적합니다" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "한 역할만 바꾸고 score, weight, context의 이동을 추적합니다" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "세 query의 routing과 value read를 실제 NumPy로 연결합니다" })).toBeVisible();
   await expect(page.getByText("세 query의 Attention routing trace", { exact: true })).toBeVisible();
   await expect(page.getByText("weights·V context 한 줄 수리", { exact: true })).toBeVisible();
@@ -163,8 +163,8 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
   const incidents = page.locator(".attention-debug-card");
   await expect(incidents).toHaveCount(4);
   const softmaxIncident = incidents.nth(0);
-  await choose(softmaxIncident, "1번 Attention 사건 repair", "normalize-values-by-feature");
-  await softmaxIncident.getByRole("button", { name: "1번 Attention 사건 repair 적용 및 규칙 확인" }).click();
+  await choose(softmaxIncident, "1번 Attention 사례 수리", "normalize-values-by-feature");
+  await softmaxIncident.getByRole("button", { name: "1번 Attention 사례 수리 적용 및 규칙 실행" }).click();
   await expect(softmaxIncident).toHaveClass(/is-incorrect/);
   await expect(softmaxIncident.locator(".attention-debug-feedback")).toContainText("value feature를 정규화");
 
@@ -176,8 +176,8 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
   ] as const;
   for (let index = 0; index < repairs.length; index += 1) {
     const incident = incidents.nth(index);
-    await choose(incident, `${index + 1}번 Attention 사건 repair`, repairs[index]);
-    const applyRepair = incident.getByRole("button", { name: `${index + 1}번 Attention 사건 repair 적용 및 계약 실행` });
+    await choose(incident, `${index + 1}번 Attention 사례 수리`, repairs[index]);
+    const applyRepair = incident.getByRole("button", { name: `${index + 1}번 Attention 사례 수리 적용 및 규칙 실행` });
     await applyRepair.click();
     await expect(applyRepair).toBeFocused();
     await expect(incident).toHaveClass(/is-correct/);

@@ -48,7 +48,7 @@ async function choose(controlRoot: Locator, controlId: string, value: string) {
 
 async function assembleEvidence(lab: Locator, locale: "ko" | "en") {
   await lab.getByRole("button", {
-    name: locale === "ko" ? "7개 evaluator 실행" : "Run seven evaluators",
+    name: locale === "ko" ? "7개 검사기 실행" : "Run seven checkers",
   }).click();
   const visual = lab.getByTestId("namespace-platform-visualization");
   await expect(visual).toHaveAttribute("data-evidence-state", "verified");
@@ -130,7 +130,7 @@ async function repairIncidents(page: TestPage, locale: "ko" | "en") {
     const card = cards.nth(index);
     await card.locator(`[data-control-id^="platform-incident-"] [data-choice-value="${repairs[index]}"]`).click();
     await card.getByRole("button", {
-      name: locale === "ko" ? "repair 후 전체 contract 재실행" : "Re-run the full contract after repair",
+      name: locale === "ko" ? "수리 후 전체 규칙 재실행" : "Re-run the full check after repair",
     }).click();
     await expect(card.locator(".namespace-platform-incident-feedback")).toHaveClass(/is-success/);
   }
@@ -139,23 +139,23 @@ async function repairIncidents(page: TestPage, locale: "ko" | "en") {
 async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = false) {
   const questions = page.locator(".concept-question");
   const answers = locale === "ko"
-    ? [/현재 canonical evaluator를 재실행/, /edge public tcp\/443 only/, /edge NAT와 conntrack reverse/, /독립 zone B path/, /모든 resource가 70% 이하/]
-    : [/Re-run the current canonical evaluator/, /edge public tcp\/443 only/, /Use edge NAT and conntrack/, /independent Zone B path/, /Pass because every resource/];
+    ? [/현재 기준 검사기를 재실행/, /edge public tcp\/443 only/, /edge NAT와 conntrack reverse/, /독립 zone B path/, /모든 resource가 70% 이하/]
+    : [/Re-run the current reference checker/, /edge public tcp\/443 only/, /Use edge NAT and conntrack/, /independent Zone B path/, /Pass because every resource/];
   for (let index = 0; index < answers.length; index += 1) {
     await questions.nth(index).getByRole("button", { name: answers[index] }).click();
   }
   const submit = page.getByRole("button", {
-    name: locale === "ko" ? "platform 설계 판정 확인" : "Check platform design decisions",
+    name: locale === "ko" ? "platform 설계 판단 확인" : "Check platform design decisions",
   });
   if (retryFirst) {
     await questions.nth(0).getByRole("button", {
-      name: locale === "ko" ? "저장된 verdict를 그대로 신뢰" : "Trust the stored verdict",
+      name: locale === "ko" ? "저장된 결과를 그대로 신뢰" : "Trust the stored result",
     }).click();
     await submit.click();
     await expect(questions.nth(0)).toContainText(
       locale === "ko"
-        ? "stale·tampered 결과를 구분하려면"
-        : "Current adapter revisions and evaluator results are required",
+        ? "stale·변조된 결과를 구분하려면"
+        : "Current adapter revisions and checker results are required",
     );
     await questions.nth(0).getByRole("button", { name: answers[0] }).click();
   }
@@ -182,7 +182,7 @@ test("completes the Korean namespace-platform capstone while the public chapter 
   await expect(page).toHaveTitle("[미리보기] 08. namespace 플랫폼 조립하기 · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    "client·edge·app·data namespace를 요구사항에서 조립하고 route, NAT, policy, discovery와 failure evidence로 설계 결정을 검증합니다.",
+    "client, edge, app, data namespace를 요구사항에서 조립하고 route, NAT, policy, discovery와 failure 증거로 설계 결정을 검증합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
@@ -247,7 +247,7 @@ test("completes the Korean namespace-platform capstone while the public chapter 
 
   await repairIncidents(page, "ko");
   await answerConcepts(page, "ko", true);
-  await expect(page.getByText("개념 확인 완료 — studio와 incident 완료 상태를 확인하세요.", { exact: true })).toBeVisible();
+  await expect(page.getByText("개념 확인 완료 — studio와 사례 완료 상태를 확인하세요.", { exact: true })).toBeVisible();
   await expect(page.locator(".namespace-platform-completion-checklist .is-complete")).toHaveCount(7);
   await expect(completion).toHaveAttribute("data-completion-ready", "true");
   await expect(completion).toBeDisabled();
@@ -310,7 +310,7 @@ test("keeps the English capstone keyboard-usable at 390px with reduced motion", 
   await expect(visual.locator(".namespace-platform-map > svg")).toBeHidden();
   await expect(lab.getByLabel("Public ingress: not ready")).toBeVisible();
   const disabledIncidentButton = page.locator(".namespace-platform-incident-grid article").first()
-    .getByRole("button", { name: "Re-run the full contract after repair" });
+    .getByRole("button", { name: "Re-run the full check after repair" });
   await expect(disabledIncidentButton).toBeDisabled();
   await expect(disabledIncidentButton).toHaveCSS("opacity", "0.48");
   await assembleEvidence(lab, "en");
@@ -336,7 +336,7 @@ test("keeps the English capstone keyboard-usable at 390px with reduced motion", 
 
   const firstIncident = page.locator('.namespace-platform-incident-grid article[data-incident-id="app-publicly-exposed"]');
   await firstIncident.locator('[data-control-id^="platform-incident-"] [data-choice-value="make-app-private"]').click();
-  const runIncident = firstIncident.getByRole("button", { name: "Re-run the full contract after repair" });
+  const runIncident = firstIncident.getByRole("button", { name: "Re-run the full check after repair" });
   await runIncident.focus();
   await runIncident.press("Enter");
   await expect(runIncident).toBeFocused();

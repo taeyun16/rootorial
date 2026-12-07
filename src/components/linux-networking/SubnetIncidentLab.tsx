@@ -8,7 +8,8 @@ import {
   type SubnetRepairId,
 } from "../../features/linux-networking/subnets-neighbors-and-gateways";
 
-const repairs: SubnetRepairId[] = ["restore-prefix-24", "refresh-peer-neighbor", "restore-default-route", "restore-on-link-gateway"];
+// Shown in an order that does not mirror the incident tabs, so position does not give the answer away.
+const repairs: SubnetRepairId[] = ["restore-default-route", "restore-prefix-24", "restore-on-link-gateway", "refresh-peer-neighbor"];
 
 export function SubnetIncidentLab({ onCompletionChange }: { onCompletionChange?: (complete: boolean) => void }) {
   const { locale } = useLocale();
@@ -26,6 +27,12 @@ export function SubnetIncidentLab({ onCompletionChange }: { onCompletionChange?:
     "wrong-peer-mac": ["이웃 MAC이 오래된 값", "Neighbor MAC is stale", "10.20.0.44의 프레임이 이전 장치로 향합니다.", "Frames for 10.20.0.44 target an old device."],
     "default-route-missing": ["기본 경로가 사라짐", "Default route is missing", "같은 링크는 되지만 203.0.113.20은 경로 선택에서 막힙니다.", "On-link delivery works, but the remote destination is blocked at route selection."],
     "gateway-off-link": ["게이트웨이가 링크 밖에 있음", "Gateway is off-link", "10.21.0.1의 MAC을 현재 /24에서 해석할 수 없습니다.", "The host cannot resolve 10.21.0.1 on the current /24."],
+  };
+  const incidentWhy: Record<SubnetIncidentId, [string, string]> = {
+    "prefix-too-wide": ["/16은 앞 16비트만 비교하므로 10.20.44.9도 같은 링크로 보고 직접 ARP합니다. 그 주소는 실제로는 다른 링크에 있어 답이 오지 않습니다. /24로 되돌리면 게이트웨이를 거치는 결과가 돌아옵니다.", "A /16 compares only the first 16 bits, so the host treats 10.20.44.9 as on-link and sends ARP for it directly. That address is really on another link, so no answer comes. Restoring /24 brings back the decision to go through the gateway."],
+    "wrong-peer-mac": ["경로 결과는 맞았고 틀린 것은 IP→MAC 항목뿐입니다. 이웃 항목을 지우면 다음 패킷이 ARP를 다시 보내 현재 장치의 MAC을 받습니다.", "The route decision was right; only the IP-to-MAC entry was wrong. Removing the neighbor entry makes the next packet send ARP again and learn the current device's MAC."],
+    "default-route-missing": ["같은 링크 통신이 된다는 것은 주소와 프리픽스가 정상이라는 뜻입니다. 링크 밖 목적지에 일치하는 경로가 없을 뿐이므로 기본 경로만 되돌립니다.", "Working on-link delivery shows the address and prefix are fine. Only a route matching off-link destinations is missing, so restore just the default route."],
+    "gateway-off-link": ["다음 홉은 같은 링크에서 ARP로 닿을 수 있어야 합니다. 10.21.0.1은 10.20.0.0/24 밖이므로 호스트는 그 MAC을 알아낼 방법이 없습니다. 게이트웨이를 같은 /24 안의 10.20.0.1로 되돌립니다.", "A next hop must be reachable by ARP on the local link. 10.21.0.1 lies outside 10.20.0.0/24, so the host has no way to learn its MAC. Restore the gateway to 10.20.0.1 inside the same /24."],
   };
   const repairCopy: Record<SubnetRepairId, [string, string]> = {
     "restore-prefix-24": ["10.20.0.2/24로 복구", "Restore 10.20.0.2/24"],
@@ -57,13 +64,13 @@ export function SubnetIncidentLab({ onCompletionChange }: { onCompletionChange?:
 
   function repair(id: SubnetRepairId) {
     const result = evaluateSubnetIncidentRepair(active, id);
-    setFeedback(result.correct ? t("정확한 경계만 복구했습니다.", "You repaired exactly the broken boundary.") : t("이 조치는 현재 증거와 맞지 않습니다.", "That change does not match the current evidence."));
+    setFeedback(result.correct ? `${t("정확한 경계만 복구했습니다.", "You repaired exactly the broken boundary.")} ${incidentWhy[active][locale === "ko" ? 0 : 1]}` : t("이 조치는 현재 증거와 맞지 않습니다.", "That change does not match the current evidence."));
     if (result.correct) setSolved((current) => ({ ...current, [active]: id }));
   }
 
   return (
     <div className="subnet-incident-lab">
-      <div className="subnet-incident-tabs" role="tablist" aria-label={t("장애 사건", "Network incidents")}>
+      <div className="subnet-incident-tabs" role="tablist" aria-label={t("장애 사례", "Network incidents")}>
         {subnetIncidentIds.map((id, index) => <button key={id} type="button" role="tab" id={`${tabId}-${id}`} aria-controls={panelId} tabIndex={active === id ? 0 : -1} aria-selected={active === id} className={active === id ? "is-active" : solved[id] ? "is-solved" : undefined} onClick={() => activateIncident(id)} onKeyDown={(event) => navigateIncident(event, index)}><span>{solved[id] ? "✓" : String(index + 1).padStart(2, "0")}</span>{incidentCopy[id][locale === "ko" ? 0 : 1]}</button>)}
       </div>
       <div className="subnet-incident-scene" id={panelId} role="tabpanel" aria-labelledby={`${tabId}-${active}`}>

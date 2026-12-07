@@ -135,7 +135,7 @@ async function repairIncidents(page: TestPage, locale: "ko" | "en") {
   for (let index = 0; index < repairs.length; index += 1) {
     const card = cards.nth(index);
     await choose(card, `veth-incident-${incidents[index]}-repair`, repairs[index]);
-    const run = card.getByRole("button", { name: locale === "ko" ? "상태 재실행·판정" : "Re-run state and grade" });
+    const run = card.getByRole("button", { name: locale === "ko" ? "상태 재실행·확인" : "Re-run state and grade" });
     await run.click();
     await expect(card.locator(".veth-feedback")).toHaveClass(/is-success/);
   }
@@ -160,7 +160,7 @@ async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = 
         "the connection fails because the reply path is missing",
       ];
   const submit = page.getByRole("button", {
-    name: locale === "ko" ? "토폴로지 판정 확인" : "Check topology decisions",
+    name: locale === "ko" ? "토폴로지 판단 확인" : "Check topology decisions",
   });
 
   if (retryFirst) {
@@ -205,14 +205,14 @@ test("completes bridge, router, incidents, and concepts in the Korean draft prev
   await page.evaluate(() => localStorage.removeItem("rootorial-progress"));
   const response = await page.goto(previewPath);
   expect(response?.status()).toBe(200);
-  await expect(page).toHaveTitle("[미리보기] 02. veth·bridge·routing으로 토폴로지 조립 · Rootorial");
+  await expect(page).toHaveTitle("[미리보기] 02. veth, bridge, routing으로 토폴로지 조립 · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    "veth pair와 bridge 또는 router namespace를 선택하고, 겹치지 않는 CIDR·address·default route·return path를 조립합니다.",
+    "veth pair와 bridge 또는 router namespace를 선택하고, 겹치지 않는 CIDR, address, default route·return path를 조립합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
-  await expect(page.locator(".lesson-article").getByRole("heading", { name: "veth·bridge·routing으로 토폴로지 조립", exact: true })).toBeVisible();
+  await expect(page.locator(".lesson-article").getByRole("heading", { name: "veth, bridge, routing으로 토폴로지 조립", exact: true })).toBeVisible();
   await expect(page.getByText("REQUIRED LAB · BUILD BOTH PATHS", { exact: true })).toBeVisible();
   await expect(page.getByText("REQUIRED ACTIVITY · TOPOLOGY INCIDENTS", { exact: true })).toBeVisible();
 

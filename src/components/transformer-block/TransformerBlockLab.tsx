@@ -103,7 +103,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
     },
     "positionwise-ffn": {
       label: t("4 · row-wise FFN", "4 · Row-wise FFN"),
-      prompt: t("FFN parameter 공유와 token 독립성을 예측하고 shared ReLU FFN을 복구하세요.", "Predict FFN parameter sharing and token independence, then repair the shared ReLU FFN."),
+      prompt: t("FFN parameter 공유와 token 독립성을 예측하고 공유 ReLU FFN을 복구하세요.", "Predict FFN parameter sharing and token independence, then repair the shared ReLU FFN."),
       predictions: [
         ["one-ffn-per-position", t("position마다 별도 FFN parameter를 쓴다", "use separate FFN parameters at every position")],
         ["ffn-mixes-token-rows", t("FFN이 token row끼리 섞는다", "the FFN mixes token rows")],
@@ -209,7 +209,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
                 ? t("FFN 출력을 x₁에 더하는 두 번째 residual을 켜세요.", "Enable the second residual that adds the FFN output to x1.")
                 : config.layerNormEpsilon !== TRANSFORMER_BLOCK_LAYER_NORM_EPSILON
                   ? t("LayerNorm epsilon을 0.00001로 복구하세요.", "Restore LayerNorm epsilon to 0.00001.")
-                  : t("prediction과 선택한 block 규칙을 다시 점검하세요.", "Recheck the prediction and selected block rule.");
+                  : t("예측과 선택한 block 규칙을 다시 점검하세요.", "Recheck the prediction and selected block rule.");
       const required = transformerBlockChallengeRequirements[challengeId].requiredInspection;
       setActiveStage(required.stage);
       setSelectedCell({ row: required.tokenIndex, column: required.featureIndex });
@@ -247,7 +247,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
       setFeedback({
         correct: false,
         title: t("아직 필수 수치 증거가 아닙니다", "This is not the required numeric evidence yet"),
-        message: t(`${required.stage}의 token ${required.tokenIndex}, feature ${required.featureIndex} cell을 선택해 해당 invariant를 확인하세요.`, `Select token ${required.tokenIndex}, feature ${required.featureIndex} in ${required.stage} to inspect the required invariant.`),
+        message: t(`${required.stage}의 token ${required.tokenIndex}, feature ${required.featureIndex} cell을 선택해 해당 조건을 확인하세요.`, `Select token ${required.tokenIndex}, feature ${required.featureIndex} in ${required.stage} to inspect the required condition.`),
       });
       return;
     }
@@ -341,7 +341,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
     <InteractiveLab
       kicker={t("CORE LAB · 핵심 3 + 선택 2 · PREDICT → CONFIGURE → ASSEMBLE → INSPECT", "CORE LAB · 3 CORE + 2 OPTIONAL · PREDICT → CONFIGURE → ASSEMBLE → INSPECT")}
       title={t("Pre-Norm Block Assembly Workbench", "Pre-Norm Block Assembly Workbench")}
-      description={t("LayerNorm·FFN·block handoff의 핵심 preset 세 개를 완료하면 통과합니다. 나머지 두 preset은 선택 탐색입니다.", "Complete the three core LayerNorm, FFN, and block-handoff presets. The other two presets are optional exploration.")}
+      description={t("LayerNorm, FFN, block handoff의 핵심 preset 세 개를 완료하면 통과합니다. 나머지 두 preset은 선택 탐색입니다.", "Complete the three core LayerNorm, FFN, and block-handoff presets. The other two presets are optional exploration.")}
       className="transformer-block-workbench"
       actions={<button ref={resetButtonRef} type="button" className="button button-ghost" aria-label={t("전체 lab 초기화 · Transformer block lab 전체 초기화", "Reset entire lab · Reset the entire Transformer block lab")} onClick={resetAll}>{t("전체 lab 초기화", "Reset entire lab")}</button>}
     >
@@ -355,8 +355,8 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
         </div>
 
         <div className="transformer-block-control-panel">
-          <p className="challenge-control-summary">{t("현재 challenge의 깨진 경계 하나만 복구합니다. 다른 block invariant는 preset이 canonical 값으로 유지합니다.", "Repair the one broken boundary for this challenge. The preset keeps every other block invariant canonical.")}</p>
-          {challengeId === "position-input" ? <label><span>{t("position scale · canonical 1", "Position scale · canonical 1")}</span><input aria-label={t("Transformer block position scale", "Transformer block position scale")} type="number" inputMode="decimal" min="0" max="2" step="0.25" value={positionScaleInput} onChange={(event) => { setPositionScaleInput(event.currentTarget.value); invalidateRun(); }} /></label> : null}
+          <p className="challenge-control-summary">{t("현재 challenge의 깨진 경계 하나만 복구합니다. 다른 block 조건은 preset이 기준 값으로 유지합니다.", "Repair the one broken boundary for this challenge. The preset keeps every other part of the block at its reference value.")}</p>
+          {challengeId === "position-input" ? <label><span>{t("position scale · reference 1", "Position scale · reference 1")}</span><input aria-label={t("Transformer block position scale", "Transformer block position scale")} type="number" inputMode="decimal" min="0" max="2" step="0.25" value={positionScaleInput} onChange={(event) => { setPositionScaleInput(event.currentTarget.value); invalidateRun(); }} /></label> : null}
           {challengeId === "layernorm" ? <DirectChoice compact label={t("Transformer block pre-norm", "Transformer block pre-norm")} value={configState.preNorm ? 1 : 0} options={[{ value: 0, label: t("LN branch 우회", "bypass normalized branch") }, { value: 1, label: "pre-LayerNorm" }]} onChange={(value) => updateConfig({ preNorm: value === 1 })} /> : null}
           {challengeId === "attention-residual" ? <DirectChoice compact label={t("Transformer block 첫 residual", "Transformer block first residual")} value={configState.firstResidual ? 1 : 0} options={[{ value: 0, label: t("x₀ 교체", "replace x0") }, { value: 1, label: "x₀ + MHA" }]} onChange={(value) => updateConfig({ firstResidual: value === 1 })} /> : null}
           {challengeId === "positionwise-ffn" ? <DirectChoice compact label={t("Transformer block FFN 공유", "Transformer block FFN sharing")} value={configState.sharedFfn ? 1 : 0} options={[{ value: 0, label: t("position별 별도", "separate per position") }, { value: 1, label: t("모든 row 공유", "shared by every row") }]} onChange={(value) => updateConfig({ sharedFfn: value === 1 })} /> : null}
@@ -373,7 +373,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
         </div>
 
         <div className={`transformer-block-live-feedback${feedback ? feedback.correct ? " is-correct" : " is-incorrect" : ""}`} role="status" aria-live="polite" aria-atomic="true">
-          <strong>{feedback?.title ?? t("실행 전 prediction과 조립 설정을 고정하세요", "Lock a prediction and assembly setup before running")}</strong>
+          <strong>{feedback?.title ?? t("실행 전 예측과 조립 설정을 고정하세요", "Lock a prediction and assembly setup before running")}</strong>
           <span>{feedback?.message ?? challengeCopy[challengeId].prompt}</span>
         </div>
 
@@ -382,13 +382,13 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
         <StepExplorer stages={stages} activeStage={activeStage} onStageChange={(stage) => { setActiveStage(stage); setSelectedCell(null); }} ariaLabel={t("Transformer block 계산 단계", "Transformer block computation stages")} panelId="transformer-block-stage-panel" />
 
         <div className="transformer-block-stage-panel" id="transformer-block-stage-panel">
-          {!trace ? <header><span>{activeStage.toUpperCase()}</span><strong>{t("아직 조립 trace가 없습니다", "No assembly trace yet")}</strong><p>{t("prediction을 고르고 block을 실행하면 이 단계의 matrix와 invariant가 나타납니다.", "Choose a prediction and run the block to reveal this stage's matrices and invariants.")}</p></header> : null}
+          {!trace ? <header><span>{activeStage.toUpperCase()}</span><strong>{t("아직 조립 trace가 없습니다", "No assembly trace yet")}</strong><p>{t("예측을 고르고 block을 실행하면 이 단계의 matrix와 조건이 나타납니다.", "Choose a prediction and run the block to reveal this stage's matrices and conditions.")}</p></header> : null}
           {trace && activeStage === "position-input" ? <>
-            <header><span>EMBEDDING + SCALED SINUSOIDAL POSITION</span><strong>{t(`token 1, feature 0에서 실행된 E + ${trace.config.positionScale}·P = x₀를 확인하세요`, `Inspect the executed E plus ${trace.config.positionScale} times P equals x0 at token 1, feature 0`)}</strong><p>{t("canonical scale 1의 정답 실행에서 x₀ target cell을 눌러야 evidence가 기록됩니다.", "Evidence is recorded only by selecting the x0 target cell after a correct canonical-scale-1 run.")}</p></header>
+            <header><span>EMBEDDING + SCALED SINUSOIDAL POSITION</span><strong>{t(`token 1, feature 0에서 실행된 E + ${trace.config.positionScale}·P = x₀를 확인하세요`, `Inspect the executed E plus ${trace.config.positionScale} times P equals x0 at token 1, feature 0`)}</strong><p>{t("기준 scale 1의 정답 실행에서 x₀ target cell을 눌러야 증거가 기록됩니다.", "Evidence is recorded only by selecting the x0 target cell after a correct canonical-scale-1 run.")}</p></header>
             <div className="transformer-block-matrix-stack"><MatrixGrid values={trace.tokenEmbeddings as number[][]} label="token embeddings E [4,4]" rowLabels={rowLabels} columnLabels={featureLabels} tone="terra" formatValue={formatValue} /><MatrixGrid values={trace.scaledPositionSignal as number[][]} label={`position signal ${trace.config.positionScale}·P [4,4]`} rowLabels={rowLabels} columnLabels={featureLabels} tone="forest" formatValue={formatValue} />{targetGrid(trace.x0, trace.config.positionScale === 1 ? "target x₀ = E + P [4,4]" : `executed x₀ = E + ${trace.config.positionScale}·P [4,4]`, "position-input")}</div>
           </> : null}
           {trace && activeStage === "norm1" ? <>
-            <header><span>{trace.config.preNorm ? "FEATURE-AXIS LAYERNORM APPLIED" : "LAYERNORM BYPASSED IN EXECUTED BRANCH"}</span><strong>{trace.config.preNorm ? t("token 1의 feature row 통계와 d2 값을 검사하세요", "Inspect token 1's feature-row statistics and d2 value") : t("실행된 Attention 입력은 정규화되지 않은 x₀입니다", "The executed attention input is the unnormalized x0")}</strong><p>{trace.config.preNorm ? t("예시 γ=1, β=0이며 variance contract는 σ²/(σ²+ε)입니다.", "The example uses gamma=1 and beta=0; the variance rule is sigma squared divided by sigma squared plus epsilon.") : t("reference LN trace가 계산되어도 branch가 우회했으므로 Attention은 x₀를 직접 읽습니다.", "A reference LN trace is still computed, but the bypassed branch makes attention read x0 directly.")}</p></header>
+            <header><span>{trace.config.preNorm ? "FEATURE-AXIS LAYERNORM APPLIED" : "LAYERNORM BYPASSED IN EXECUTED BRANCH"}</span><strong>{trace.config.preNorm ? t("token 1의 feature row 통계와 d2 값을 검사하세요", "Inspect token 1's feature-row statistics and d2 value") : t("실행된 Attention 입력은 정규화되지 않은 x₀입니다", "The executed attention input is the unnormalized x0")}</strong><p>{trace.config.preNorm ? t("예시 γ=1, β=0이며 variance 규칙은 σ²/(σ²+ε)입니다.", "The example uses gamma=1 and beta=0; the variance rule is sigma squared divided by sigma squared plus epsilon.") : t("reference LN trace가 계산되어도 branch가 우회했으므로 Attention은 x₀를 직접 읽습니다.", "A reference LN trace is still computed, but the bypassed branch makes attention read x0 directly.")}</p></header>
             <div className="transformer-block-matrix-stack"><MatrixGrid values={trace.x0 as number[][]} label="x₀ before LN [4,4]" rowLabels={rowLabels} columnLabels={featureLabels} tone="terra" formatValue={formatValue} />{targetGrid(trace.attention.input, trace.config.preNorm ? "target LN(x₀) [4,4]" : "executed Attention input x₀ · LN bypassed [4,4]", "norm1")}</div>
             {trace.config.preNorm
               ? <div className="transformer-block-stat-grid">{trace.norm1.rows.slice(0, 3).map((row) => <span key={row.tokenIndex}><strong>token {row.tokenIndex}</strong> μ={formatValue(row.outputMean)} · var={formatValue(row.outputVariance)}</span>)}</div>

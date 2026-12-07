@@ -27,7 +27,7 @@ for (const width of [360, 390, 1440]) {
     await lab.getByLabel("RNN recurrent gain", { exact: true }).fill("0");
     await lab.locator('[data-choice-value="faded"]').click();
     await lab.getByRole("button", { name: "Run sequence recurrence", exact: true }).click();
-    await expect(lab.getByRole("alert")).toContainText("outside the contract");
+    await expect(lab.getByRole("alert")).toContainText("outside the allowed range");
     await lab.getByRole("button", { name: "Reset safely", exact: true }).click();
     const choice = lab.locator('[data-choice-value="retained"]');
     await expect(choice).toBeFocused();

@@ -192,7 +192,7 @@ export function NeuralNetworkXorLab({
       actions={<button type="button" className="button button-secondary" onClick={resetLab}>{t("전체 초기화", "Reset lab")}</button>}
       className="neural-xor-lab"
     >
-      <p className="lab-term-help">{t("affine은 가중합+편향입니다. 예: 2x₁+x₂−1. sigmoid는 이 점수를 확률로 바꾸며, half-plane은 경계 직선의 한쪽 영역입니다. 먼저 최대 개수 하나만 판단하세요.", "An affine map is a weighted sum plus bias, e.g. 2x₁+x₂−1. Sigmoid maps its score to probability; a half-plane is one side of a boundary line. Judge only the maximum count first.")}</p>
+      <p className="lab-term-help">{t("affine은 가중합+편향입니다. 예: 2x₁+x₂−1. sigmoid는 이 점수를 확률로 바꾸며, half-plane은 경계 직선의 한쪽 영역입니다. 먼저 최대 개수 하나만 판단하세요.", "An affine map is a weighted sum plus bias, e.g. 2x₁+x₂−1. Sigmoid maps its score to probability; a half-plane is one side of a boundary line. For now, decide only the largest number of points it can classify correctly.")}</p>
       <fieldset className="neural-prediction-step">
         <legend>{t("1 · 단일 직선 경계 예측", "1 · Predict one linear boundary")}</legend>
         <DirectChoice
@@ -246,7 +246,7 @@ export function NeuralNetworkXorLab({
           <DirectChoice compact label={t("output affine head", "Output affine head")} value={config.outputHead} options={outputHeadIds.map((id) => ({ value: id, label: outputCopy[id] }))} onChange={(outputHead: OutputHeadId) => patchConfig({ outputHead })} />
         </div>
         <button type="button" className="button neural-run-button" disabled={!evidence.linearFailureObserved} onClick={runNetwork}>
-          {t("네 행 forward pass 실행·판정", "Run and grade four-row forward pass")}
+          {t("네 행 forward pass 실행·확인", "Run and grade four-row forward pass")}
         </button>
         {!evidence.linearFailureObserved ? <p className="neural-builder-hint">{t("먼저 1단계의 직선 경계를 실행해 한계를 관찰하세요.", "Run the linear boundary in step 1 before rebuilding it.")}</p> : null}
       </section>

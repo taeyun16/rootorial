@@ -116,7 +116,7 @@ export function SubnetPathFigure({ onMasteryChange }: { onMasteryChange?: (maste
         {snapshot.output.map((line) => <pre key={line}>{line}</pre>)}
       </div>
       <p className="subnet-phase-note"><strong>{currentIndex + 1} / 6</strong> {t("ARP는 다음 홉의 MAC을 찾습니다. 원격 IP 자체의 MAC을 찾지 않습니다.", "ARP resolves the next hop's MAC. It does not resolve the remote IP's MAC.")}</p>
-      </> : <div className="network-evidence-locked" role="status">{t("예측을 확정하기 전에는 다음 홉과 프레임 판정을 숨깁니다.", "Next-hop and frame verdicts stay hidden until the prediction is confirmed.")}</div>}
+      </> : <div className="network-evidence-locked" role="status">{t("예측을 확정하기 전에는 다음 홉과 프레임 결과를 숨깁니다.", "Next-hop and frame results stay hidden until the prediction is confirmed.")}</div>}
     </ExecutableFigure>
   );
 }

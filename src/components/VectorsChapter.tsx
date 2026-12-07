@@ -163,7 +163,7 @@ export function VectorsChapter({ learnerCount = 0 }: { learnerCount?: number }) 
                   <li>벡터를 방향과 크기로 설명할 수 있다.</li>
                   <li>덧셈, 뺄셈, 스칼라 배와 정규화를 해석할 수 있다.</li>
                   <li>NumPy의 rank-1 배열, 행·열벡터와 reshape를 구분할 수 있다.</li>
-                  <li>stack·axis·브로드캐스팅으로 batch, tokens, d_model shape를 읽고 오류를 고칠 수 있다.</li>
+                  <li>stack, axis, 브로드캐스팅으로 batch, tokens, d_model shape를 읽고 오류를 고칠 수 있다.</li>
                   <li>내적을 두 벡터의 정렬 정도로 해석할 수 있다.</li>
                 </ul>
               ) : (

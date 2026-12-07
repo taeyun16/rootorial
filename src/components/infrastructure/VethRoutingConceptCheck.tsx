@@ -50,8 +50,8 @@ export function VethRoutingConceptCheck({
         "The client and app peers are attached to br0, but their addresses are in different subnets. What will the bridge not do?",
       ),
       options: [
-        { value: "same-l2-domain-only", label: t("서로 다른 CIDR 사이의 IP routing", "IP routing between different CIDRs") },
         { value: "routes-between-any-cidr", label: t("MAC 기반 L2 frame forwarding", "MAC-based Layer 2 frame forwarding") },
+        { value: "same-l2-domain-only", label: t("서로 다른 CIDR 사이의 IP routing", "IP routing between different CIDRs") },
         { value: "enables-nat-by-default", label: t("veth frame을 peer로 전달", "delivery of veth frames to their peers") },
       ],
       correctAnswer: infrastructureVethRoutingQuestions["bridge-forwarding-scope"].correctAnswer,
@@ -61,7 +61,7 @@ export function VethRoutingConceptCheck({
         "Correct. A bridge forwards at Layer 2; it does not automatically create routes or act as a gateway between IP subnets.",
       ),
       incorrectFeedback: t(
-        "bridge port 연결과 IP route를 분리하세요. 서로 다른 CIDR을 건너려면 router와 forwarding이 필요합니다.",
+        "bridge에 port를 붙이는 것과 IP route는 다른 일입니다. 서로 다른 CIDR 사이를 오가려면 router와 forwarding이 필요합니다.",
         "Separate bridge-port attachment from IP routing. Crossing different CIDRs requires a router and forwarding.",
       ),
     },
@@ -69,22 +69,22 @@ export function VethRoutingConceptCheck({
       id: "gateway-reachability",
       index: "03",
       prompt: t(
-        "client가 10.30.0.0/24를 `via 10.99.0.1`로 보내려 하지만 eth0은 10.20.0.2/24입니다. 최초 실패 조건은?",
+        "client가 10.30.0.0/24를 via 10.99.0.1로 보내려 하지만 eth0은 10.20.0.2/24입니다. 최초 실패 조건은?",
         "The client routes 10.30.0.0/24 via 10.99.0.1, while eth0 is 10.20.0.2/24. What fails first?",
       ),
       options: [
-        { value: "gateway-must-be-on-link", label: t("gateway가 선택한 egress link에서 on-link가 아님", "the gateway is not on-link through the selected egress") },
-        { value: "gateway-may-be-any-address", label: t("gateway 주소는 어느 subnet이어도 됨", "a gateway may be in any subnet") },
         { value: "destination-must-equal-gateway", label: t("destination CIDR가 gateway 주소와 같아야 함", "the destination CIDR must equal the gateway address") },
+        { value: "gateway-may-be-any-address", label: t("gateway 주소는 어느 subnet이어도 됨", "a gateway may be in any subnet") },
+        { value: "gateway-must-be-on-link", label: t("gateway가 선택한 egress link에서 on-link가 아님", "the gateway is not on-link through the selected egress") },
       ],
       correctAnswer: infrastructureVethRoutingQuestions["gateway-reachability"].correctAnswer,
       answerLabel: t("정답: next-hop gateway는 먼저 on-link여야 합니다", "Answer: the next-hop gateway must first be on-link"),
       correctFeedback: t(
-        "맞았습니다. kernel은 remote destination을 보내기 전에 local link에서 next-hop gateway를 resolve할 수 있어야 합니다.",
+        "맞았습니다. kernel은 멀리 있는 destination으로 보내기 전에, 같은 link에서 next hop인 gateway의 MAC을 알아낼 수 있어야 합니다.",
         "Correct. Before sending toward a remote destination, the kernel must be able to resolve the next-hop gateway on the local link.",
       ),
       incorrectFeedback: t(
-        "route의 destination과 next hop을 나누세요. gateway는 destination을 대체하지 않으며 local egress에서 직접 도달 가능해야 합니다.",
+        "route의 destination과 next hop은 다릅니다. gateway가 destination을 대신하는 것이 아니고, gateway는 나가는 interface에서 바로 닿을 수 있는 곳이어야 합니다.",
         "Separate the route destination from its next hop. A gateway does not replace the destination and must be directly reachable on the local egress.",
       ),
     },
@@ -97,8 +97,8 @@ export function VethRoutingConceptCheck({
       ),
       options: [
         { value: "enable-ip-forwarding", label: "net.ipv4.ip_forward=1" },
-        { value: "attach-both-links-to-loopback", label: t("두 link를 lo에 연결", "attach both links to lo") },
         { value: "bind-listener-on-router", label: t("router에서 app listener 생성", "create the app listener on the router") },
+        { value: "attach-both-links-to-loopback", label: t("두 link를 lo에 연결", "attach both links to lo") },
       ],
       correctAnswer: infrastructureVethRoutingQuestions["router-forwarding"].correctAnswer,
       answerLabel: t("정답: router namespace에서 IP forwarding 활성화", "Answer: enable IP forwarding inside the router namespace"),
@@ -115,22 +115,22 @@ export function VethRoutingConceptCheck({
       id: "return-path",
       index: "05",
       prompt: t(
-        "client → app SYN이 도착했지만 app에는 10.20.0.0/24로 돌아가는 route가 없습니다. 연결 판정은?",
+        "client → app SYN이 도착했지만 app에는 10.20.0.0/24로 돌아가는 route가 없습니다. 연결 판단은?",
         "The client-to-app SYN arrives, but app has no route back to 10.20.0.0/24. What is the connection outcome?",
       ),
       options: [
-        { value: "reply-needs-route-back", label: t("reply path가 없어 왕복 연결 실패", "the connection fails because the reply path is missing") },
         { value: "forward-route-is-enough", label: t("forward path가 있으므로 연결 성공", "the connection succeeds because the forward path exists") },
         { value: "tcp-discovers-route-automatically", label: t("TCP가 자동으로 return route 생성", "TCP automatically creates the return route") },
+        { value: "reply-needs-route-back", label: t("reply path가 없어 왕복 연결 실패", "the connection fails because the reply path is missing") },
       ],
       correctAnswer: infrastructureVethRoutingQuestions["return-path"].correctAnswer,
       answerLabel: t("정답: request와 reply 모두 route가 필요합니다", "Answer: both request and reply need routes"),
       correctFeedback: t(
-        "맞았습니다. one-way reachability는 TCP 연결이 아닙니다. app의 reply도 router를 통해 client subnet으로 돌아갈 수 있어야 합니다.",
+        "맞았습니다. 한 방향 reachability는 TCP 연결이 아닙니다. app의 reply도 router를 통해 client subnet으로 돌아갈 수 있어야 합니다.",
         "Correct. One-way reachability is not a TCP connection. The app reply must also return through the router to the client subnet.",
       ),
       incorrectFeedback: t(
-        "SYN 도착과 handshake 완료를 분리하세요. return route가 없으면 SYN-ACK가 client로 돌아가지 못합니다.",
+        "SYN이 도착한 것과 handshake가 끝난 것은 다릅니다. 돌아오는 route가 없으면 SYN-ACK가 client에게 가지 못합니다.",
         "Separate SYN arrival from handshake completion. Without a return route, the SYN-ACK cannot get back to the client.",
       ),
     },
@@ -143,11 +143,11 @@ export function VethRoutingConceptCheck({
       onSubmitAttempt={recordAnswers}
       copy={{
         kicker: "VETH → TRANSIT → ROUTE → RETURN",
-        title: t("두 방향의 topology contract를 판정하세요", "Judge the two-way topology contract"),
+        title: t("두 방향의 topology 규칙을 확인하세요", "Judge the two-way topology"),
         description: t("다섯 문제와 두 필수 활동을 모두 마쳐야 챕터 완료 조건이 열립니다.", "Finish all five questions and both required activities to unlock chapter completion."),
         correct: t("L2와 L3 경계를 정확히 구분했습니다", "The Layer 2 and Layer 3 boundaries are separated correctly"),
-        incorrect: t("veth peer·bridge·gateway·return path를 다시 추적하세요", "Retrace the veth peers, bridge, gateway, and return path"),
-        checkAnswers: t("토폴로지 판정 확인", "Check topology decisions"),
+        incorrect: t("veth peer, bridge, gateway, return path를 다시 추적하세요", "Retrace the veth peers, bridge, gateway, and return path"),
+        checkAnswers: t("토폴로지 판단 확인", "Check topology decisions"),
         completed: t("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", "Concept check complete — now confirm both activity states."),
         retry: t("forward path와 return path 중 하나가 아직 섞여 있습니다.", "One of the forward or return paths is still mixed."),
         idle: t("다섯 답을 고른 뒤 왕복 topology를 확인하세요.", "Choose all five answers, then check the round-trip topology."),

@@ -184,7 +184,7 @@ export function NetworkPacketTopologyView({ machine, locale }: Props) {
           <em data-phase={visual.phase}>{t(...phaseNames[visual.phase])}</em>
         </div>
         <p>{t(
-          "아래 그림은 별도 animation 상태가 아니라 이 실습의 socket·route·frame·ACK 상태를 그대로 투영합니다.",
+          "아래 그림은 별도 animation 상태가 아니라 이 실습의 socket, route, frame, ACK 상태를 그대로 투영합니다.",
           "The view below projects this lab's socket, route, frame, and ACK state without separate animation state.",
         )}</p>
       </figcaption>

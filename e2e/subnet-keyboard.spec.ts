@@ -40,7 +40,8 @@ for (const width of [360, 390, 1440]) {
     await page.keyboard.press("ArrowUp");
     await expect(tabs.first()).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(lab.getByRole("button", { name: "Restore 10.20.0.2/24", exact: true })).toBeFocused();
+    // Repairs are listed in an order that does not mirror the incident tabs; the first one is the default route.
+    await expect(lab.getByRole("button", { name: "Restore default via 10.20.0.1", exact: true })).toBeFocused();
     await expect(lab.locator('[role="tab"][tabindex="0"]')).toHaveCount(1);
     await expect(page.getByRole("button", { name: /Complete this chapter/ })).toBeDisabled();
   });

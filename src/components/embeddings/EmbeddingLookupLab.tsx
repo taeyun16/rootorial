@@ -346,7 +346,7 @@ export function EmbeddingLookupLab({
       kicker={t("필수 LAB · TOKEN → ROW → GRADIENT", "REQUIRED LAB · TOKEN → ROW → GRADIENT")}
       title={t("token ID가 고른 row와 반복 gradient를 직접 추적하세요", "Trace the row selected by a token ID and its repeated gradient")}
       description={t(
-        "작은 고정 vocab은 원리를 드러내기 위한 교육 모델입니다. 실제 tokenizer와 table은 모델마다 다르지만 shape·lookup·gradient 규칙은 같습니다.",
+        "작은 고정 vocab은 원리를 드러내기 위한 교육 모델입니다. 실제 tokenizer와 table은 모델마다 다르지만 shape, lookup, gradient 규칙은 같습니다.",
         "This small fixed vocabulary is a didactic model that exposes the mechanism. Real tokenizers and tables vary by model, but the shape, lookup, and gradient rules stay.",
       )}
       actions={(

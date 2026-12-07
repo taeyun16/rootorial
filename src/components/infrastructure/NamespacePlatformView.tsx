@@ -73,10 +73,10 @@ export function NamespacePlatformView({
         <div>
           <span>EVIDENCE BUNDLE · CH 01–07</span>
           <strong>{state.evidenceState === "not-run"
-            ? t("검증 전 — verdict 숨김", "Not verified — verdict hidden")
+            ? t("검증 전 — 결과 숨김", "Not verified — result hidden")
             : state.evidenceState === "verified"
-              ? t("7개 receipt 검증됨", "Seven receipts verified")
-              : t("receipt contract 불일치", "Receipt contract mismatch")}</strong>
+              ? t("7개 기록 검증됨", "Seven records verified")
+              : t("기록 불일치", "Record mismatch")}</strong>
         </div>
         <div>
           <span>SCENARIO · {scenarioLabel}</span>
@@ -86,7 +86,7 @@ export function NamespacePlatformView({
         </div>
       </figcaption>
 
-      <div className="namespace-platform-receipt-rail" aria-label={t("선행 챕터 evidence receipt 상태", "Prerequisite chapter evidence receipt status") }>
+      <div className="namespace-platform-receipt-rail" aria-label={t("선행 챕터 증거 기록 상태", "Prerequisite chapter evidence record status") }>
         {state.receipts.map(({ chapterId, status }, index) => (
           <span data-receipt-chapter={chapterId} data-receipt-status={status} key={chapterId}>
             CH{String(index + 1).padStart(2, "0")} · {status === "not-run" ? "—" : status === "verified" ? "✓" : "!"}

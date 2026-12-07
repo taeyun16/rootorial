@@ -16,7 +16,7 @@ const scenarioCopy: Record<TrainingDebuggerScenarioId, {
   options: TrainingRepair[];
 }> = {
   "softmax-contract": {
-    title: { ko: "사건 01 · 표본이 서로의 확률을 훔칩니다", en: "Incident 01 · Samples steal probability from one another" },
+    title: { ko: "사례 01 · 표본이 서로의 확률을 훔칩니다", en: "Incident 01 · Samples steal probability from one another" },
     clue: {
       ko: "logits[batch, class]에 큰 수가 들어오자 일부 행의 합이 1이 아니고, 다른 표본을 바꾸면 첫 행 확률도 바뀝니다.",
       en: "With large logits[batch, class], some row sums are not one, and editing another sample changes the first row's probabilities.",
@@ -24,15 +24,15 @@ const scenarioCopy: Record<TrainingDebuggerScenarioId, {
     options: ["row-stable", "column-softmax", "global-softmax"],
   },
   "loss-contract": {
-    title: { ko: "사건 02 · 확신한 오답이 싸게 계산됩니다", en: "Incident 02 · A confidently wrong row looks cheap" },
+    title: { ko: "사례 02 · 확신한 오답이 싸게 계산됩니다", en: "Incident 02 · A confidently wrong row looks cheap" },
     clue: {
-      ko: "loss가 정답 label 대신 argmax를 읽거나, batch를 복제했을 때 두 배가 됩니다. fused CE의 입력·target·reduction을 함께 복구하세요.",
+      ko: "loss가 정답 label 대신 argmax를 읽거나, batch를 복제했을 때 두 배가 됩니다. fused CE의 입력, target, reduction을 함께 복구하세요.",
       en: "Loss reads argmax instead of the true label, or doubles when the batch is duplicated. Restore fused CE input, target, and reduction together.",
     },
     options: ["true-class-mean-logits", "argmax-mean", "true-class-sum", "double-softmax"],
   },
   "state-lifetime": {
-    title: { ko: "사건 03 · zero_grad가 Adam 기억까지 지웁니다", en: "Incident 03 · zero_grad erases Adam memory" },
+    title: { ko: "사례 03 · zero_grad가 Adam 기억까지 지웁니다", en: "Incident 03 · zero_grad erases Adam memory" },
     clue: {
       ko: "두 번째 batch 전에 일반 gradient buffer는 비워야 하지만 m·v와 t는 이어져야 합니다. 둘의 수명을 분리하세요.",
       en: "Before batch two, clear the ordinary gradient buffer while preserving m, v, and t. Separate their lifetimes.",
@@ -40,7 +40,7 @@ const scenarioCopy: Record<TrainingDebuggerScenarioId, {
     options: ["clear-gradient-keep-moments", "accumulate-gradient", "reset-all-state"],
   },
   "dropout-mode": {
-    title: { ko: "사건 04 · 같은 validation이 매번 바뀝니다", en: "Incident 04 · The same validation changes every run" },
+    title: { ko: "사례 04 · 같은 validation이 매번 바뀝니다", en: "Incident 04 · The same validation changes every run" },
     clue: {
       ko: "train에서는 inverted dropout이 activation의 기댓값을 보존해야 하고, validation에서는 mask 자체를 꺼야 합니다.",
       en: "In training, inverted dropout should preserve expected activation; in validation, the mask itself must be off.",
@@ -133,7 +133,7 @@ function feedback(result: TrainingRepairResult, locale: "ko" | "en") {
       ? `eval 결과가 seed에 따라 ${metric(result.metrics.evalSeedOne)} / ${metric(result.metrics.evalSeedTwo)}로 바뀝니다. validation 전에 eval mode로 전환하세요.`
       : `Eval changes by seed: ${metric(result.metrics.evalSeedOne)} / ${metric(result.metrics.evalSeedTwo)}. Switch to eval mode before validation.`;
   }
-  return isKo ? "이 사건에 맞는 patch를 선택하세요." : "Choose a patch that matches this incident.";
+  return isKo ? "이 사례에 맞는 patch를 선택하세요." : "Choose a patch that matches this incident.";
 }
 
 export function TrainingLoopDebugger({
@@ -204,8 +204,8 @@ export function TrainingLoopDebugger({
       kicker={t("별도 활동 · TRAINING LOOP DEBUGGER", "SEPARATE ACTIVITY · TRAINING LOOP DEBUGGER")}
       title={t("숫자로 실행해 네 훈련 규칙을 복구하세요", "Run the numbers and restore four training rules")}
       description={t(
-        "각 patch는 실제 row sum, loss, gradient buffer·Adam state, dropout 출력을 계산합니다. 이름이 그럴듯한지가 아니라 불변식이 복구됐는지 판정합니다.",
-        "Each patch computes real row sums, loss, gradient-buffer and Adam state, or dropout outputs. The invariant—not the patch name—determines the result.",
+        "각 patch는 실제 row sum, loss, gradient buffer·Adam state, dropout 출력을 계산합니다. 이름이 그럴듯한지가 아니라 조건이 복구됐는지 확인합니다.",
+        "Each patch computes real row sums, loss, gradient-buffer and Adam state, or dropout outputs. The condition—not the patch name—determines the result.",
       )}
       actions={(
         <button type="button" className="button button-ghost" onClick={resetAll}>
@@ -242,7 +242,7 @@ export function TrainingLoopDebugger({
               <DirectChoice
                 compact
                 label={t("실행할 patch", "Patch to run")}
-                ariaLabel={t(`${index + 1}번 사건 patch`, `Patch for incident ${index + 1}`)}
+                ariaLabel={t(`${index + 1}번 사례 patch`, `Patch for incident ${index + 1}`)}
                 value={answer}
                 options={copy.options.map((option) => ({ value: option, label: repairCopy[option][locale] }))}
                 onChange={(repair) => changeAnswer(scenario, repair)}
@@ -259,10 +259,10 @@ export function TrainingLoopDebugger({
                 <button
                   type="button"
                   className="button button-ghost"
-                  aria-label={t(`${index + 1}번 훈련 사건 초기화`, `Reset training incident ${index + 1}`)}
+                  aria-label={t(`${index + 1}번 훈련 사례 초기화`, `Reset training incident ${index + 1}`)}
                   onClick={() => resetScenario(scenario)}
                 >
-                  {t("사건 초기화", "Reset incident")}
+                  {t("사례 초기화", "Reset incident")}
                 </button>
               </div>
               {result ? (

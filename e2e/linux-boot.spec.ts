@@ -61,7 +61,7 @@ test("completes both boot activities in the admin draft preview without saving p
   await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
   await expect(page.locator(".lesson-article").getByRole("heading", { name: "전원이 켜지고 셸이 뜨기까지" })).toBeVisible();
-  await expect(page.getByText("필수 실습 · BOOT CONTRACT", { exact: true })).toBeVisible();
+  await expect(page.getByText("필수 실습 · 부팅 순서", { exact: true })).toBeVisible();
   await expect(page.getByText("별도 활동 · LAST GOOD MARKER", { exact: true })).toBeVisible();
 
   await completeBootContract(page);

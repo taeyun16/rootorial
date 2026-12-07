@@ -189,7 +189,7 @@ const infrastructurePresentation = {
     principles: [
       ["경계부터 모델링", "프로세스, 인터페이스, route와 socket이 어느 경계에 속하는지 먼저 분리합니다."],
       ["경로를 직접 실행", "연결, 정책과 실패 상태를 결정론적 모델에서 바꾸고 실제 결과를 비교합니다."],
-      ["증거로 결정", "ip, ss, packet path와 invariant를 설계 선택의 근거로 남깁니다."],
+      ["증거로 결정", "ip, ss, packet path와 조건을 설계 선택의 근거로 남깁니다."],
     ],
     main: "INFRASTRUCTURE DESIGN CURRICULUM",
     road: "namespace 경계에서 검증 가능한 플랫폼까지",
@@ -211,7 +211,7 @@ const infrastructurePresentation = {
     principles: [
       ["Model the boundary", "Separate which boundary owns each process, interface, route, and socket before connecting them."],
       ["Execute the path", "Change connectivity, policy, and failure state in deterministic models, then compare the actual result."],
-      ["Decide from evidence", "Use ip, ss, packet paths, and invariants as the evidence behind each design choice."],
+      ["Decide from evidence", "Use ip, ss, packet paths, and conditions as the evidence behind each design choice."],
     ],
     main: "INFRASTRUCTURE DESIGN CURRICULUM",
     road: "From namespace boundaries to a verifiable platform",

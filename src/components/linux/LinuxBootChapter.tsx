@@ -128,7 +128,7 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
               <span className="callout-mark">↩</span>
               <div>
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
-                <p>{t("터미널·셸·프롬프트를 구분하고, /가 파일시스템 루트이며 오류가 시스템 상태의 단서라는 지난 챕터의 규칙만 사용합니다. PID와 시그널 지식은 아직 필요하지 않습니다.", "Use only the previous chapter's rules: distinguish terminal, shell, and prompt; know that / is the filesystem root; and treat errors as evidence. You do not need prior knowledge of PIDs or signals.")}</p>
+                <p>{t("터미널·셸·프롬프트를 구분하고, /가 파일시스템 루트이며 오류가 시스템 상태의 단서라는 지난 챕터의 규칙만 사용합니다. PID와 시그널 지식은 아직 필요하지 않습니다.", "You need only what the previous chapter taught: the difference between terminal, shell, and prompt; that / is the root of the filesystem; and that an error message is information. You do not need prior knowledge of PIDs or signals.")}</p>
                 <Link
                   to="/curricula/$curriculumSlug/chapters/$chapterSlug"
                   params={{ curriculumSlug: LINUX_CURRICULUM_SLUG, chapterSlug: "shell-and-filesystem" }}
@@ -159,7 +159,7 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
               <span className="callout-mark">!</span>
               <div>
                 <strong>{t("커널이 떴다 ≠ 시스템이 준비됐다", "Kernel running ≠ system ready")}</strong>
-                <p>{t("커널 로그가 보여도 rootfs, init 또는 콘솔 셸 경계에서 멈출 수 있습니다. 이 모델의 정상 프롬프트는 네 경계를 통과했다는 마지막 표식입니다. 일반 Linux의 initramfs·복구 프롬프트는 정상 부팅 완료를 뜻하지 않을 수 있습니다. init은 커널의 일부도, 언제나 systemd인 것도 아닙니다.", "A visible kernel log can still be followed by a failure at rootfs, init, or the console shell. This model's expected prompt is the final marker that its four boundaries passed; an initramfs or rescue prompt on a general Linux system may not mean normal boot completed. Init is neither part of the kernel nor always systemd.")}</p>
+                <p>{t("커널 로그가 보여도 rootfs, init 또는 콘솔 셸 경계에서 멈출 수 있습니다. 이 모델의 정상 프롬프트는 네 경계를 통과했다는 마지막 표식입니다. 일반 Linux의 initramfs·복구 프롬프트는 정상 부팅 완료를 뜻하지 않을 수 있습니다. init은 커널의 일부도, 언제나 systemd인 것도 아닙니다.", "A visible kernel log can still be followed by a failure at rootfs, init, or the console shell. In this model the expected prompt is the last marker and shows that all four handoffs succeeded. On a general Linux system, an initramfs or rescue prompt does not necessarily mean that normal boot completed. Init is neither part of the kernel nor always systemd.")}</p>
               </div>
             </div>
           </section>
@@ -174,7 +174,7 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
             <p>
               {t(
                 "부팅 로그가 길어도 질문은 작습니다. 마지막으로 성공한 주체가 누구인지 찾으면 원인이 있을 수 없는 앞 단계와 아직 시작하지 못한 뒷 단계를 동시에 지울 수 있습니다. 아래 로그는 정확한 게스트 캡처가 아니라 경계를 연습하기 위한 반복 가능한 교육 모델입니다.",
-                "Even a long boot log reduces to one small question: who succeeded last? That marker rules out earlier stages and tells you which later stages never began. The snippets below are repeatable teaching models, not claimed verbatim captures from the guest image.",
+                "Even a long boot log comes down to one small question: which stage was the last to succeed? That marker rules out the earlier stages and tells you which later stages never began. The snippets below are simplified for teaching; they are not verbatim captures from the guest image.",
               )}
             </p>
             <LinuxBootFailureLab onCompletionChange={setDiagnosticsComplete} />
@@ -206,7 +206,7 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
             <p>
               {t(
                 "부팅이 끝나면 경계는 사라지지 않고 부모·자식 관계로 남습니다. 아래 표에서 프롬프트보다 먼저 존재한 프로세스와 다음 명령의 부모를 예측해 보세요. 시그널과 종료 규칙은 다음 챕터에서 직접 조작합니다.",
-                "After boot, the handoffs remain visible as parent-child relationships. Predict which process existed before the prompt and which process will parent the next command. You will manipulate signals and termination rules in the next chapter.",
+                "After boot, the handoffs remain visible as parent-child relationships. Predict which process existed before the prompt and which process will parent the next command. The next chapter works with signals and process termination.",
               )}
             </p>
             <pre className="boot-process-preview" aria-label={t("고정 게스트 부팅 뒤 프로세스 트리", "Process tree after boot in the fixed guest")}>{`PID  PPID  COMMAND\n  1     0  init\n 42     1  sh\n 73    42  ps`}</pre>
@@ -227,11 +227,11 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
             <p>
               {t(
                 "실패한 인계를 설정으로 복구하고, 로그의 마지막 성공 표식으로 장애를 진단하고, 커널·init·셸의 책임을 설명하면 이 챕터의 목표에 도달했습니다.",
-                "You have reached the goal when you can repair a failed handoff through configuration, diagnose logs from their last good marker, and explain the separate responsibilities of the kernel, init, and shell.",
+                "You have reached the goal when you can repair a failed handoff by changing configuration, diagnose a log from its last good marker, and explain what the kernel, init, and the shell are each responsible for.",
               )}
             </p>
             <div className="boot-completion-checklist" role="status" aria-live="polite">
-              <span className={bootLabComplete ? "is-complete" : undefined}>{bootLabComplete ? "✓" : "○"} {t("부팅 계약 실습", "Boot contract lab")}</span>
+              <span className={bootLabComplete ? "is-complete" : undefined}>{bootLabComplete ? "✓" : "○"} {t("부팅 순서 실습", "Boot handoff lab")}</span>
               <span className={diagnosticsComplete ? "is-complete" : undefined}>{diagnosticsComplete ? "✓" : "○"} {t("장애 진단 4개", "Four failure diagnoses")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
@@ -240,8 +240,8 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
               slug="boot-to-shell"
               canComplete={canComplete}
               lockedMessage={t(
-                "부팅 계약 실습, 장애 진단 네 사건과 이해 확인 다섯 문제를 모두 마치면 완료할 수 있습니다.",
-                "Finish the boot contract lab, all four failure incidents, and all five concept questions to complete the chapter.",
+                "부팅 순서 실습, 장애 진단 네 사례와 이해 확인 다섯 문제를 모두 마치면 완료할 수 있습니다.",
+                "Finish the boot handoff lab, all four failure incidents, and all five concept questions to complete the chapter.",
               )}
             />
           </section>

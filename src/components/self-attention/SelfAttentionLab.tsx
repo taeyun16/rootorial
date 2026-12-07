@@ -191,8 +191,8 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
           : challengeId === "padding-key" && (!config.exposePaddingKey || config.causal)
             ? t("causal mask는 끄고 padding key 노출 반사실을 켜세요.", "Turn causal masking off and expose the padding key for this counterfactual.")
             : config.inputGain !== 1
-              ? t("숙달 증거는 input gain 1.0의 canonical 예시에서 기록합니다.", "Mastery evidence uses the canonical example at input gain 1.0.")
-              : t("prediction과 현재 설정을 다시 점검하세요.", "Recheck the prediction and current setup.");
+              ? t("숙달 증거는 input gain 1.0의 기준 예시에서 기록합니다.", "Mastery evidence uses the reference example at input gain 1.0.")
+              : t("예측과 현재 설정을 다시 점검하세요.", "Recheck the prediction and current setup.");
       setFeedback(grade.correct ? {
         correct: true,
         title: t("예측과 실행 규칙이 맞았습니다", "Prediction and executed rule match"),
@@ -271,7 +271,7 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
     setFeedback({
       correct: true,
       title: t("관찰 증거를 기록했습니다", "Inspection evidence recorded"),
-      message: t("다른 preset으로 이동해 다음 projection·mask·head 경계를 예측하세요.", "Move to another preset and predict the next projection, mask, or head boundary."),
+      message: t("다른 preset으로 이동해 다음 projection, mask, head 경계를 예측하세요.", "Move to another preset and predict the next projection, mask, or head boundary."),
     });
   };
 
@@ -339,7 +339,7 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
         </div>
 
         <div className="self-attention-control-panel">
-          <p className="challenge-control-summary">{t("현재 challenge가 바꾸는 경계만 표시합니다. 나머지 invariant는 preset이 canonical 값으로 고정합니다.", "Only the boundary changed by this challenge is shown. The preset locks every other invariant to its canonical value.")}</p>
+          <p className="challenge-control-summary">{t("현재 challenge가 바꾸는 경계만 표시합니다. 나머지 조건은 preset이 기준 값으로 고정합니다.", "Only the boundary changed by this challenge is shown. The preset locks every other condition to its reference value.")}</p>
           {challengeId === "scaling" ? <DirectChoice compact label={t("Self-Attention score scaling", "Self-Attention score scaling")} value={configState.scaleScores ? 1 : 0} options={[{ value: 0, label: t("나누지 않음", "unscaled") }, { value: 1, label: "÷ √d_h" }]} onChange={(value) => updateConfig({ scaleScores: value === 1 })} /> : null}
           {challengeId === "causal-mask" ? <DirectChoice compact label={t("Self-Attention causal mask", "Self-Attention causal mask")} value={configState.causal ? 1 : 0} options={[{ value: 0, label: t("양방향", "bidirectional") }, { value: 1, label: "causal · j≤i" }]} onChange={(value) => updateConfig({ causal: value === 1 })} /> : null}
           {challengeId === "padding-key" ? <DirectChoice compact label={t("Self-Attention padding key visibility", "Self-Attention padding key visibility")} value={configState.exposePaddingKey ? 1 : 0} options={[{ value: 0, label: t("차단", "masked") }, { value: 1, label: t("반사실 노출", "counterfactual exposed") }]} onChange={(value) => updateConfig({ exposePaddingKey: value === 1 })} /> : null}
@@ -361,7 +361,7 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
         </div>
 
         <div className={`self-attention-live-feedback${feedback ? feedback.correct ? " is-correct" : " is-incorrect" : ""}`} role="status" aria-live="polite" aria-atomic="true">
-          <strong>{feedback?.title ?? t("실행 전 prediction과 설정을 고정하세요", "Lock a prediction and setup before running")}</strong>
+          <strong>{feedback?.title ?? t("실행 전 예측과 설정을 고정하세요", "Lock a prediction and setup before running")}</strong>
           <span>{feedback?.message ?? challengeCopy[challengeId].prompt}</span>
         </div>
 
@@ -370,7 +370,7 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
         <StepExplorer stages={stages} activeStage={activeStage} onStageChange={(stage) => { setActiveStage(stage as SelfAttentionInspectStage); setSelectedCell(null); }} ariaLabel={t("Self-Attention 계산 단계", "Self-Attention computation stages")} panelId="self-attention-stage-panel" />
 
         <div className="self-attention-stage-panel" id="self-attention-stage-panel">
-          {!trace ? <header><span>{activeStage.toUpperCase()}</span><strong>{t("아직 실행 trace가 없습니다", "No executed trace yet")}</strong><p>{t("prediction을 고른 뒤 pipeline을 실행하면 이 단계의 실제 matrix가 나타납니다.", "Choose a prediction and run the pipeline to reveal the actual matrices for this stage.")}</p></header> : null}
+          {!trace ? <header><span>{activeStage.toUpperCase()}</span><strong>{t("아직 실행 trace가 없습니다", "No executed trace yet")}</strong><p>{t("예측을 고른 뒤 pipeline을 실행하면 이 단계의 실제 matrix가 나타납니다.", "Choose a prediction and run the pipeline to reveal the actual matrices for this stage.")}</p></header> : null}
           {trace && head && activeStage === "projections" ? <>
             <header><span>PROJECTIONS · HEAD {selectedHead}</span><strong>{t("같은 token row의 Q·K·V 역할을 비교하세요", "Compare Q, K, and V roles for the same token row")}</strong><p>{t("색이 아니라 row label과 수치를 읽으세요. 이 예시의 W는 고정되어 있지만 실제 모델에서는 학습됩니다.", "Read row labels and values, not color alone. W is fixed in this example but learned in a real model.")}</p></header>
             <div className="self-attention-matrix-stack"><MatrixGrid values={head.q as number[][]} label={`Q head ${selectedHead} [4,2]`} rowLabels={rowLabels} columnLabels={headColumns} selectedRow={selectedQuery} tone="terra" /><MatrixGrid values={head.k as number[][]} label={`K head ${selectedHead} [4,2]`} rowLabels={rowLabels} columnLabels={headColumns} selectedRow={selectedQuery} tone="indigo" /><MatrixGrid values={head.v as number[][]} label={`V head ${selectedHead} [4,2]`} rowLabels={rowLabels} columnLabels={headColumns} selectedRow={selectedQuery} tone="forest" /></div>
@@ -391,7 +391,7 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
             <div className="self-attention-stage-inspection">{t(`선택 query row 합: ${head.rowSums[selectedQuery].toFixed(6)} · padding query row 합: ${head.rowSums[3].toFixed(6)}`, `Selected query row sum: ${head.rowSums[selectedQuery].toFixed(6)} · padding query row sum: ${head.rowSums[3].toFixed(6)}`)}</div>
           </> : null}
           {trace && activeStage === "output" ? <>
-            <header><span>HEAD CONTEXTS → CONCAT → OUTPUT</span><strong>{t("같은 token row의 head feature를 이어 붙여 [T,4]를 유지합니다", "Concatenate head features for the same token row to preserve [T,4]")}</strong><p>{t("residual-compatible shape만 확인하며 residual·LayerNorm·FFN은 실행하지 않습니다.", "Verify only the residual-compatible shape; residual, LayerNorm, and FFN do not run here.")}</p></header>
+            <header><span>HEAD CONTEXTS → CONCAT → OUTPUT</span><strong>{t("같은 token row의 head feature를 이어 붙여 [T,4]를 유지합니다", "Concatenate head features for the same token row to preserve [T,4]")}</strong><p>{t("residual-compatible shape만 확인하며 residual, LayerNorm, FFN은 실행하지 않습니다.", "Verify only the residual-compatible shape; residual, LayerNorm, and FFN do not run here.")}</p></header>
             <div className="self-attention-matrix-stack"><MatrixGrid values={trace.heads[0].contexts as number[][]} label="head 0 context [4,2]" rowLabels={rowLabels} columnLabels={headColumns} selectedRow={selectedQuery} tone="terra" formatValue={formatValue} /><MatrixGrid values={trace.heads[1].contexts as number[][]} label="head 1 context [4,2]" rowLabels={rowLabels} columnLabels={headColumns} selectedRow={selectedQuery} tone="indigo" formatValue={formatValue} /><MatrixGrid values={trace.concatenated as number[][]} label="concat [4,4]" rowLabels={rowLabels} columnLabels={["h0d0", "h0d1", "h1d0", "h1d1"]} selectedRow={selectedQuery} tone="forest" formatValue={formatValue} /><MatrixGrid values={trace.attentionOutput as number[][]} label="attention output [4,4]" rowLabels={rowLabels} columnLabels={["o0", "o1", "o2", "o3"]} selectedRow={selectedQuery} tone="forest" formatValue={formatValue} /></div>
             <button type="button" className="button button-secondary" onClick={() => recordInspection("output")}>{t("선택 token의 두 head와 [T,4] handoff 검사", "Inspect both heads and the [T,4] handoff for the selected token")}</button>
           </> : null}

@@ -99,7 +99,7 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
             <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">{t(
               "앞의 아홉 장을 작은 decoder-only next-token 모델 하나로 닫습니다. 브라우저 안의 결정적 TypeScript 예시를 사용해 token ID부터 loss와 생성 loop까지 실제 숫자로 실행하며, 학습된 대형 모델이나 WebGPU backend가 있다고 가장하지 않습니다.",
-              "Close the previous nine chapters by assembling one tiny decoder-only next-token model. A deterministic in-browser TypeScript example executes real numbers from token IDs through loss and the generation loop, without pretending that a trained large model or WebGPU backend exists.",
+              "Close the previous nine chapters by assembling one tiny decoder-only next-token model. A small example runs in your browser and computes real numbers from token IDs through the loss to the generation loop. It does not pretend to be a large trained model.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives">
@@ -121,7 +121,7 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
             <h2>{t("Transformer block은 hidden state를 만들고, language-model head가 다음 token 문제로 바꿉니다", "The Transformer block creates hidden state; the language-model head turns it into a next-token problem")}</h2>
             <p>{t(
               "직전 장의 block output은 vocabulary 확률이 아니라 [T,d_model] state였습니다. 이 장은 deterministic tokenizer, 하나의 block, final LayerNorm, LM head와 decoding controller를 명시적으로 연결합니다. 한 block과 작은 vocabulary를 쓰는 이유는 각 경계의 shape와 숫자를 화면에 전부 보이기 위해서입니다.",
-              "The previous chapter's block output was a [T,d_model] state, not a vocabulary probability. This chapter explicitly connects a deterministic tokenizer, one block, final LayerNorm, an LM head, and a decoding controller. One block and a tiny vocabulary keep every boundary's shape and numbers visible.",
+              "The previous chapter's block output was a [T,d_model] state, not a vocabulary probability. This chapter connects, one step at a time, a tokenizer, one block, the final LayerNorm, an LM head, and a decoding loop. With one block and a tiny vocabulary, the shape and the numbers at every step stay visible.",
             )}</p>
             <div className="mini-transformer-boundary-grid" role="group" aria-label={t("Mini Transformer 전체 경계", "Complete Mini Transformer boundary")}>
               <article><span>TEXT</span><strong>token IDs</strong><p>BOS · vocabulary · EOS</p></article>
@@ -183,8 +183,8 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
             <div className="margin-label">04 — STABLE PROBABILITIES AND ONE UPDATE</div>
             <h2>{t("각 prefix의 vocabulary 후보끼리 경쟁시키고 shifted target의 loss를 평균합니다", "Compete vocabulary candidates within each prefix and average shifted-target loss")}</h2>
             <p>{t(
-              "각 row에서 max logit을 먼저 빼도 Softmax 확률은 바뀌지 않으며 overflow를 피합니다. 활동은 hidden state를 고정하고 W_vocab과 b_vocab만 한 번 업데이트합니다. 이는 end-to-end corpus training이 아니라 gradient·loss·LM-head 경계를 확인하는 작은 학습 probe입니다.",
-              "Subtracting the maximum logit within each row preserves softmax probabilities while avoiding overflow. The activity freezes hidden states and updates only W_vocab and b_vocab once. This is a small probe of gradient, loss, and LM-head boundaries—not end-to-end corpus training.",
+              "각 row에서 max logit을 먼저 빼도 Softmax 확률은 바뀌지 않으며 overflow를 피합니다. 활동은 hidden state를 고정하고 W_vocab과 b_vocab만 한 번 업데이트합니다. 이는 end-to-end corpus training이 아니라 gradient, loss, LM-head 경계를 확인하는 작은 학습 probe입니다.",
+              "Subtracting the maximum logit within each row preserves softmax probabilities while avoiding overflow. The activity freezes hidden states and updates only W_vocab and b_vocab once. This is a small experiment with the gradient, the loss, and the LM head. It is not end-to-end training on a corpus.",
             )}</p>
             <div className="mini-transformer-formula-stack">
               <MathFormula latex={String.raw`p_{t,v}=\frac{e^{z_{t,v}-\max_jz_{t,j}}}{\sum_k e^{z_{t,k}-\max_jz_{t,j}}},\qquad L=-\frac1T\sum_t\log p_{t,y_t}`} display />
@@ -235,7 +235,7 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
               ariaLabel={t("shifted cross entropy와 LM-head 갱신 NumPy 코드", "NumPy code for shifted cross entropy and an LM-head update")}
             />
             <NotebookCell
-              title={t("append·recompute·stop generation controller 수리", "Repair the append, recompute, and stop generation controller")}
+              title={t("append, recompute, stop generation controller 수리", "Repair the append, recompute, and stop generation controller")}
               initialCode={miniTransformerGenerationRepairCode}
               description={<p>{t("기본 코드는 새 token으로 prefix 마지막 항목을 덮어써 길이를 계속 3으로 유지합니다. REPAIR 아래 한 줄을 prefix.append(next_token_id)로 바꾸면 sat → . → cat → cat → cat을 생성하고 prefix 길이가 3→4→5→6→7로 자라며 max-length에서 멈춥니다.", "The default code overwrites the final prefix item, so its length remains three. Change the line below REPAIR to prefix.append(next_token_id): generation becomes sat → . → cat → cat → cat, prefix lengths grow 3→4→5→6→7, and the controller stops at max length.")}</p>}
               hint={<p>{t("greedy argmax는 현재 전체 prefix의 마지막 logits row에서 고릅니다. 이 예시에는 KV cache가 없으므로 token을 append한 뒤 다음 loop에서 전체 prefix를 다시 전달해야 합니다.", "Greedy argmax selects from the last logits row of the current full prefix. This example has no KV cache, so append the token and pass the whole enlarged prefix again on the next loop.")}</p>}
@@ -247,8 +247,8 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
               <div>
                 <strong>{t("이 두 probe가 증명하는 것과 증명하지 않는 것을 구분하세요", "Separate what these probes prove from what they do not prove")}</strong>
                 <p>{t(
-                  "이 실행은 shifted pair, vocabulary-axis CE, 한 LM-head update의 방향, greedy append/recompute/stop 불변식을 증명합니다. tokenizer 품질, 전체 block의 end-to-end 학습, 일반적인 문장 생성 품질, 학습된 언어 모델, KV cache의 정확성은 증명하지 않습니다. generation token은 학습 결과가 아니라 손으로 정한 예시입니다.",
-                  "These executions prove shifted pairs, vocabulary-axis cross entropy, the direction of one LM-head update, and greedy append/recompute/stop invariants. They do not prove tokenizer quality, end-to-end block training, general generation quality, a learned language model, or KV-cache correctness. Generation tokens come from a hand-authored example, not training.",
+                  "이 실행은 shifted pair, vocabulary-axis CE, 한 LM-head update의 방향, greedy append/recompute/stop 조건을 증명합니다. tokenizer 품질, 전체 block의 end-to-end 학습, 일반적인 문장 생성 품질, 학습된 언어 모델, KV cache의 정확성은 증명하지 않습니다. generation token은 학습 결과가 아니라 손으로 정한 예시입니다.",
+                  "These runs show four things: inputs and targets are shifted by one, cross entropy is taken over the vocabulary axis, one LM-head update moves in the right direction, and greedy generation appends, recomputes, and stops correctly. They show nothing about tokenizer quality, end-to-end training of the block, the quality of generated text, a learned language model, or the correctness of a KV cache. Generation tokens come from a hand-authored example, not training.",
                 )}</p>
               </div>
             </div>
@@ -256,10 +256,10 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
 
           <section className="article-section" id="debug">
             <div className="margin-label">08 — OPTIONAL REMEDIATION · REPAIR CONSOLE</div>
-            <h2>{t("tokenizer·causality·LM head·decode loop를 실행 결과로 수리합니다", "Repair tokenizer, causality, the LM head, and the decoding loop from executed results")}</h2>
+            <h2>{t("tokenizer, causality, LM head·decode loop를 실행 결과로 수리합니다", "Repair tokenizer, causality, the LM head, and the decoding loop from executed results")}</h2>
             <p>{t(
-              "각 사건은 후보 조립을 같은 tiny 예시에 실제 적용하고 shifted IDs, future leakage, row probability sum, loss 변화, prefix replay와 stop reason을 다시 계산합니다. 설명처럼 들리는 option이 아니라 수치 invariant가 맞아야 통과합니다.",
-              "Each incident executes a candidate assembly on the same tiny example and recomputes shifted IDs, future leakage, row probability sums, loss movement, prefix replay, and stop reason. Numeric invariants—not an option that merely sounds plausible—must pass.",
+              "각 사례는 후보 조립을 같은 tiny 예시에 실제 적용하고 shifted IDs, future leakage, row probability sum, loss 변화, prefix replay와 stop reason을 다시 계산합니다. 설명처럼 들리는 option이 아니라 수치 조건이 맞아야 통과합니다.",
+              "Each incident executes a candidate assembly on the same tiny example and recomputes shifted IDs, future leakage, row probability sums, loss movement, prefix replay, and stop reason. What must pass are the numbers, not an option that merely sounds right.",
             )}</p>
             <MiniTransformerDebuggerLab onCompletionChange={setDebuggerComplete} />
           </section>
@@ -274,7 +274,7 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
             <h2>{t("크기가 커져도 경계는 유지되고 구현 전략이 추가됩니다", "The boundaries remain as scale grows; implementation strategies are added")}</h2>
             <div className="mini-transformer-transfer-task"><strong>{t("전이 과제", "TRANSFER TASK")}</strong><p>{t(
               "block을 12개로 늘리고 tied embedding, subword vocabulary, KV cache, temperature sampling을 추가한다고 가정하세요. [T,d_model]을 유지하는 부분, [T,V]가 처음 생기는 부분, training에서만 필요한 shifted loss, generation에서만 필요한 append/stop controller를 네 범주로 분류하세요. cache는 결과 의미를 바꾸지 않고 중복 계산만 줄여야 합니다.",
-              "Suppose you scale to 12 blocks and add tied embeddings, a subword vocabulary, a KV cache, and temperature sampling. Classify what preserves [T,d_model], where [T,V] first appears, what shifted loss is training-only, and what append/stop controller is generation-only. A cache must reduce repeated computation without changing result semantics.",
+              "Suppose you scale to 12 blocks and add tied embeddings, a subword vocabulary, a KV cache, and temperature sampling. Classify what preserves [T,d_model], where [T,V] first appears, what shifted loss is training-only, and what append/stop controller is generation-only. A cache must reduce repeated computation without changing any result.",
             )}</p></div>
           </section>
 
@@ -287,7 +287,7 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
             <div className="mini-transformer-completion-checklist" role="status" aria-live="polite">
               <strong>{t("완료 조건", "COMPLETION GATE")}</strong>
               <span className={labComplete ? "is-complete" : undefined}>{labComplete ? "✓" : "○"} {t("핵심 challenge 3개", "Three core challenges")}</span>
-              <span className={`is-optional${debuggerComplete ? " is-complete" : ""}`}>{debuggerComplete ? "✓" : t("선택", "Optional")} {t("별도 debugger 4사건", "Four separate debugger incidents")}</span>
+              <span className={`is-optional${debuggerComplete ? " is-complete" : ""}`}>{debuggerComplete ? "✓" : t("선택", "Optional")} {t("별도 debugger 4사례", "Four separate debugger incidents")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
             <CompleteChapter curriculumSlug={TRANSFORMER_CURRICULUM_SLUG} slug="mini-transformer" canComplete={canComplete} lockedMessage={t("핵심 challenge 세 개와 다섯 개념 확인을 완료하세요. 나머지 challenge와 debugger는 선택입니다.", "Complete the three core challenges and all five concept checks. The remaining challenges and debugger are optional.")} />

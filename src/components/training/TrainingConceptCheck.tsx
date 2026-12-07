@@ -28,9 +28,9 @@ export function TrainingConceptCheck({
         "With seven samples and batch size two, how many optimizer.step() calls occur in one epoch, and what is the tail-batch size?",
       ),
       options: [
-        { value: "ceil-samples-over-batch", label: "4 updates · tail 1" },
         { value: "one-update-per-epoch", label: "1 update · tail 7" },
         { value: "floor-drop-tail", label: "3 updates · tail dropped" },
+        { value: "ceil-samples-over-batch", label: "4 updates · tail 1" },
       ],
       correctAnswer: trainingQuestions["epoch-update-count"].correctAnswer,
       answerLabel: t("정답: ceil(7/2)=4", "Answer: ceil(7/2)=4"),
@@ -50,9 +50,9 @@ export function TrainingConceptCheck({
         ? <>logits shape가 <MathFormula latex={String.raw`[B,K]`} />일 때 각 표본의 class 확률 합을 1로 만드는 softmax 축은?</>
         : <>For logits with shape <MathFormula latex={String.raw`[B,K]`} />, which softmax axis makes each sample's class probabilities sum to one?</>,
       options: [
+        { value: "whole-batch-global", label: t("B×K 전체 셀", "All B×K cells globally") },
         { value: "classes-within-each-row", label: t("각 행 안의 K classes", "The K classes within each row") },
         { value: "samples-down-each-column", label: t("각 열 아래의 B samples", "The B samples down each column") },
-        { value: "whole-batch-global", label: t("B×K 전체 셀", "All B×K cells globally") },
       ],
       correctAnswer: trainingQuestions["softmax-axis"].correctAnswer,
       answerLabel: t("정답: sample row의 class 축", "Answer: the class axis within each sample row"),
@@ -73,8 +73,8 @@ export function TrainingConceptCheck({
         "Which input and batch reduction are correct for a typical fused CrossEntropyLoss?",
       ),
       options: [
-        { value: "raw-logits-true-label-mean", label: t("raw logits · true label · mean", "raw logits · true label · mean") },
         { value: "probabilities-argmax-sum", label: t("softmax 확률 · argmax · sum", "softmax probabilities · argmax · sum") },
+        { value: "raw-logits-true-label-mean", label: t("raw logits · true label · mean", "raw logits · true label · mean") },
         { value: "thresholded-classes", label: t("threshold class만 전달", "pass thresholded classes only") },
       ],
       correctAnswer: trainingQuestions["fused-cross-entropy"].correctAnswer,
@@ -96,9 +96,9 @@ export function TrainingConceptCheck({
         "Across epochs 1→5, train loss is 0.82→0.55→0.31→0.18→0.12 while validation loss is 0.86→0.58→0.37→0.41→0.53. Which checkpoint should be kept?",
       ),
       options: [
-        { value: "minimum-validation-loss", label: t("epoch 3 · validation minimum", "epoch 3 · validation minimum") },
-        { value: "minimum-training-loss", label: t("epoch 5 · training minimum", "epoch 5 · training minimum") },
         { value: "last-epoch-always", label: t("항상 마지막 epoch", "always the final epoch") },
+        { value: "minimum-training-loss", label: t("epoch 5 · training minimum", "epoch 5 · training minimum") },
+        { value: "minimum-validation-loss", label: t("epoch 3 · validation minimum", "epoch 3 · validation minimum") },
       ],
       correctAnswer: trainingQuestions["checkpoint-choice"].correctAnswer,
       answerLabel: t("정답: validation loss가 최소인 epoch 3", "Answer: epoch three, where validation loss is lowest"),
@@ -120,8 +120,8 @@ export function TrainingConceptCheck({
       ),
       options: [
         { value: "train-random-eval-off", label: t("train: random mask/(1-p) · eval: dropout off", "train: random mask/(1-p) · eval: dropout off") },
-        { value: "random-in-both", label: t("train·eval 모두 random mask", "random masks in train and eval") },
         { value: "off-in-both", label: t("train·eval 모두 dropout off", "dropout off in train and eval") },
+        { value: "random-in-both", label: t("train·eval 모두 random mask", "random masks in train and eval") },
       ],
       correctAnswer: trainingQuestions["dropout-mode"].correctAnswer,
       answerLabel: t("정답: train에서만 stochastic, eval에서는 off", "Answer: stochastic only in train, off in eval"),
@@ -152,7 +152,7 @@ export function TrainingConceptCheck({
         incorrect: t("shape·state·평가 경계를 다시 추적하세요", "Retrace shape, state, and evaluation boundaries"),
         checkAnswers: t("훈련 루프 확인하기", "Check the training loop"),
         completed: t("이해 확인 완료 — 필수 mini-batch lab 상태를 확인하세요.", "Concept check complete — now confirm the required mini-batch lab."),
-        retry: t("epoch·softmax·loss·validation·dropout 중 일부 경계가 아직 섞여 있습니다.", "Some boundaries among epochs, softmax, loss, validation, and dropout are still mixed."),
+        retry: t("epoch, softmax, loss, validation, dropout 중 일부 경계가 아직 섞여 있습니다.", "Some boundaries among epochs, softmax, loss, validation, and dropout are still mixed."),
         idle: t("다섯 답을 고른 뒤 훈련 루프를 확인하세요.", "Choose all five answers, then check the training loop."),
       }}
     />

@@ -165,26 +165,26 @@ export function subnetPhaseSnapshot(id: SubnetPhaseId): SubnetPhaseSnapshot {
   const gateway = { address: SUBNET_GATEWAY_ADDRESS, mac: SUBNET_GATEWAY_MAC, state: "reachable" as const };
   if (id === "inspect-prefix") {
     const state = stateWith(SUBNET_GATEWAY_ADDRESS, []);
-    return Object.freeze({ id, command: "ip -4 addr show dev eth0", state, decision: decideDelivery(state, SUBNET_PEER_ADDRESS), output: Object.freeze(["inet 10.20.0.2/24 scope global eth0", "derived network 10.20.0.0/24"]) });
+    return Object.freeze({ id, command: "ip -4 addr show dev eth0", state, decision: decideDelivery(state, SUBNET_PEER_ADDRESS), output: Object.freeze(["inet 10.20.0.2/24 scope global eth0", "# derived network: 10.20.0.0/24"]) });
   }
   if (id === "resolve-peer") {
     const state = stateWith(SUBNET_GATEWAY_ADDRESS, []);
-    return Object.freeze({ id, command: "ip route get 10.20.0.44", state, decision: decideDelivery(state, SUBNET_PEER_ADDRESS), output: Object.freeze(["10.20.0.44 dev eth0 src 10.20.0.2", "ARP: who has 10.20.0.44?"]) });
+    return Object.freeze({ id, command: "ip route get 10.20.0.44", state, decision: decideDelivery(state, SUBNET_PEER_ADDRESS), output: Object.freeze(["10.20.0.44 dev eth0 src 10.20.0.2", "# ARP request: who has 10.20.0.44?"]) });
   }
   if (id === "send-peer") {
     const state = stateWith(SUBNET_GATEWAY_ADDRESS, [peer]);
-    return Object.freeze({ id, command: "ip neigh show 10.20.0.44", state, decision: decideDelivery(state, SUBNET_PEER_ADDRESS), output: Object.freeze(["10.20.0.44 dev eth0 lladdr 02:00:00:00:00:44 REACHABLE", "frame dst 02:00:00:00:00:44"]) });
+    return Object.freeze({ id, command: "ip neigh show 10.20.0.44", state, decision: decideDelivery(state, SUBNET_PEER_ADDRESS), output: Object.freeze(["10.20.0.44 dev eth0 lladdr 02:00:00:00:00:44 REACHABLE", "# frame dst 02:00:00:00:00:44"]) });
   }
   if (id === "choose-gateway") {
     const state = stateWith(SUBNET_GATEWAY_ADDRESS, [peer]);
-    return Object.freeze({ id, command: "ip route get 203.0.113.20", state, decision: decideDelivery(state, SUBNET_REMOTE_ADDRESS), output: Object.freeze(["203.0.113.20 via 10.20.0.1 dev eth0 src 10.20.0.2", "ARP target 10.20.0.1 — not 203.0.113.20"]) });
+    return Object.freeze({ id, command: "ip route get 203.0.113.20", state, decision: decideDelivery(state, SUBNET_REMOTE_ADDRESS), output: Object.freeze(["203.0.113.20 via 10.20.0.1 dev eth0 src 10.20.0.2", "# ARP target: 10.20.0.1, not 203.0.113.20"]) });
   }
   if (id === "send-remote") {
     const state = stateWith(SUBNET_GATEWAY_ADDRESS, [peer, gateway]);
-    return Object.freeze({ id, command: "ip neigh show 10.20.0.1", state, decision: decideDelivery(state, SUBNET_REMOTE_ADDRESS), output: Object.freeze(["10.20.0.1 dev eth0 lladdr 02:00:00:00:00:01 REACHABLE", "frame dst 02:00:00:00:00:01 · IP dst 203.0.113.20"]) });
+    return Object.freeze({ id, command: "ip neigh show 10.20.0.1", state, decision: decideDelivery(state, SUBNET_REMOTE_ADDRESS), output: Object.freeze(["10.20.0.1 dev eth0 lladdr 02:00:00:00:00:01 REACHABLE", "# frame dst 02:00:00:00:00:01 · IP dst 203.0.113.20"]) });
   }
   const state = stateWith(null, [peer, gateway]);
-  return Object.freeze({ id, command: "ip route del default", state, decision: decideDelivery(state, SUBNET_REMOTE_ADDRESS), output: Object.freeze(["default route removed", "203.0.113.20: network is unreachable"]) });
+  return Object.freeze({ id, command: "ip route del default && ip route get 203.0.113.20", state, decision: decideDelivery(state, SUBNET_REMOTE_ADDRESS), output: Object.freeze(["RTNETLINK answers: Network is unreachable", "# ip route del prints nothing; the next lookup finds no route"]) });
 }
 
 export const subnetIncidentIds = [

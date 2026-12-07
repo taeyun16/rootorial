@@ -112,7 +112,7 @@ test("completes mini-batch training, four repairs, and concepts in the Korean ad
   const incidents = page.locator(".training-debug-card");
   await expect(incidents).toHaveCount(4);
   const softmaxIncident = incidents.nth(0);
-  await choose(softmaxIncident, "1번 사건 patch", "global-softmax");
+  await choose(softmaxIncident, "1번 사례 patch", "global-softmax");
   await softmaxIncident.getByRole("button", { name: "patch 적용·규칙 확인" }).click();
   await expect(softmaxIncident).toHaveClass(/is-incorrect/);
   await expect(softmaxIncident.locator(".training-debug-feedback")).toContainText("softmax 분모");
@@ -125,7 +125,7 @@ test("completes mini-batch training, four repairs, and concepts in the Korean ad
   ] as const;
   for (let index = 0; index < repairs.length; index += 1) {
     const incident = incidents.nth(index);
-    await choose(incident, `${index + 1}번 사건 patch`, repairs[index]);
+    await choose(incident, `${index + 1}번 사례 patch`, repairs[index]);
     const run = incident.getByRole("button", { name: "patch 적용·규칙 확인" });
     await run.click();
     await expect(run).toBeFocused();

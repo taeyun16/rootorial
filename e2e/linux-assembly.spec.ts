@@ -61,7 +61,7 @@ async function completeAssembly(
   const isKo = locale === "ko";
   const lab = page.locator(".tiny-system-assembly-lab");
   const run = lab.getByRole("button", {
-    name: isKo ? "부팅·요청 실행하고 판정" : "Run boot and request, then grade",
+    name: isKo ? "부팅·요청 실행하고 확인" : "Run boot and request, then grade",
   });
 
   await choose(lab, isKo ? "다음 stop code" : "Next stop code", isKo ? "/init 실행 bit가 없음" : "/init has no execute bit");
@@ -151,10 +151,10 @@ async function completeIncidents(
   await choose(supervision, isKo ? "zombie 처리" : "Zombie action", "wait(child)");
   await choose(supervision, isKo ? "서비스 재시작" : "Service restart", "spawn child");
   await supervision.getByRole("spinbutton", {
-    name: isKo ? "PID 1 사건 새 PID" : "PID 1 incident new PID",
+    name: isKo ? "PID 1 사례 새 PID" : "PID 1 incident new PID",
   }).fill("8");
   await supervision.getByRole("spinbutton", {
-    name: isKo ? "PID 1 사건 새 PPID" : "PID 1 incident new PPID",
+    name: isKo ? "PID 1 사례 새 PPID" : "PID 1 incident new PPID",
   }).fill("1");
   await choose(supervision, isKo ? "PID 1 유지" : "PID 1 remains", "true");
   await supervision.getByRole("button", {
@@ -183,7 +183,7 @@ async function completeIncidents(
     ["sendFd", "4"],
   ] as const) {
     await listener.getByRole("spinbutton", {
-      name: `${isKo ? "listener 사건" : "Listener incident"} ${key}`,
+      name: `${isKo ? "listener 문제" : "Listener incident"} ${key}`,
     }).fill(value);
   }
   await listener.getByRole("button", {
@@ -207,7 +207,7 @@ async function completeConceptChecks(
     await questions.nth(index).getByRole("button", { name: correctAnswers[index] }).click();
   }
   const submit = page.getByRole("button", {
-    name: isKo ? "작은 Linux 계약 확인하기" : "Check the tiny-Linux contracts",
+    name: isKo ? "작은 Linux 규칙 확인하기" : "Check the tiny-Linux rules",
   });
   if (useKeyboard) {
     await submit.focus();
@@ -217,7 +217,7 @@ async function completeConceptChecks(
   }
   await expect(page.getByText(
     isKo
-      ? "이해 확인 완료 — 조립 실습과 사건 진단의 완료 상태를 확인하세요."
+      ? "이해 확인 완료 — 조립 실습과 사례 진단의 완료 상태를 확인하세요."
       : "Concept check complete — now confirm the assembly and incident activity states.",
   )).toBeVisible();
 }
@@ -266,7 +266,7 @@ test("completes assembly, incidents, and concepts in the Korean admin draft prev
   await conceptQuestions.nth(2).getByRole("button", { name: /reportd의 egid/ }).click();
   await conceptQuestions.nth(3).getByRole("button", { name: /mount·credentials/ }).click();
   await conceptQuestions.nth(4).getByRole("button", { name: /고정 guest의 실제 kernel/ }).click();
-  await page.getByRole("button", { name: "작은 Linux 계약 확인하기" }).click();
+  await page.getByRole("button", { name: "작은 Linux 규칙 확인하기" }).click();
   await expect(conceptQuestions.nth(0)).toContainText("artifact, PID 1, 권한과 readiness 증거를 다시 나누세요");
   await expect(page.locator(".tiny-system-completion-checklist .is-complete")).toHaveCount(2);
   await completeConceptChecks(page, "ko");

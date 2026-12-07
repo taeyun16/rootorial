@@ -157,7 +157,7 @@ export function LinuxShellChapter({ learnerCount = 0 }: { learnerCount?: number 
               <span className="callout-mark">!</span>
               <div>
                 <strong>{t("오류도 결과입니다", "An error is still a result")}</strong>
-                <p>{t("Permission denied는 명령이 무의미했다는 뜻이 아니라, 대상 파일이나 상위 디렉터리에 현재 사용자가 필요한 권한을 갖지 못했다는 단서입니다. 실습 마지막 과제에서는 존재하는 /etc/os-release 파일의 쓰기 경계를 직접 확인합니다.", "Permission denied does not mean the command was meaningless. It tells you that the current user lacks a required permission on the target or one of its parent directories. The final task observes that boundary on the existing /etc/os-release file.")}</p>
+                <p>{t("Permission denied는 명령이 무의미했다는 뜻이 아니라, 대상 파일이나 상위 디렉터리에 현재 사용자가 필요한 권한을 갖지 못했다는 단서입니다. 실습 마지막 과제에서는 존재하는 /etc/os-release 파일의 쓰기 경계를 직접 확인합니다.", "Permission denied does not mean the command was meaningless. It tells you that the current user lacks a required permission on the target or one of its parent directories. In the final task you will see this happen with the existing file /etc/os-release.")}</p>
               </div>
             </div>
             <p>
@@ -181,7 +181,7 @@ export function LinuxShellChapter({ learnerCount = 0 }: { learnerCount?: number 
               )}
             </p>
             <div className="linux-runtime-compare">
-              <article><span>{t("필수", "REQUIRED")}</span><strong>{t("교육용 셸", "Teaching shell")}</strong><p>{t("경로와 파일 상태를 즉시 초기화하고 정확하게 판정합니다.", "Resets path and file state instantly for deterministic assessment.")}</p></article>
+              <article><span>{t("필수", "REQUIRED")}</span><strong>{t("교육용 셸", "Teaching shell")}</strong><p>{t("경로와 파일 상태를 즉시 초기화하고 정확하게 확인합니다.", "Resets path and file state instantly for deterministic assessment.")}</p></article>
               <article><span>{t("선택", "OPTIONAL")}</span><strong>{t("실제 Linux VM", "Real Linux VM")}</strong><p>{t("BIOS, 커널, init과 프로세스가 실제로 동작하는 전체 시스템입니다.", "A complete system where BIOS, the kernel, init, and processes actually run.")}</p></article>
             </div>
             <a className="button button-secondary" href={experimentHref}>

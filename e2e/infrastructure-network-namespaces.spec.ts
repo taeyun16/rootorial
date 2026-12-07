@@ -90,7 +90,7 @@ async function completeTopology(lab: Locator, locale: "ko" | "en") {
   await expect(visual).toHaveAttribute("data-boundary-state", "working-boundaries");
   await expect(visual).toHaveAttribute("data-grade-state", "not-run");
   const run = lab.getByRole("button", {
-    name: isKo ? "reachability 실행·설계 판정" : "Run reachability and grade design",
+    name: isKo ? "reachability 실행·설계 확인" : "Run reachability and grade design",
   });
   await activate(run);
   await expect(run).toBeFocused();
@@ -119,7 +119,7 @@ async function repairAllIncidents(page: TestPage) {
     );
     await activate(repair);
     await expect(repair).toHaveAttribute("aria-pressed", "true");
-    const run = incident.getByRole("button", { name: "상태 재실행·판정" });
+    const run = incident.getByRole("button", { name: "상태 재실행·확인" });
     await activate(run);
     await expect(run).toBeFocused();
     await expect(incident.locator(".namespace-feedback")).toHaveClass(/is-success/);
@@ -136,7 +136,7 @@ async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = 
     await questions.nth(index).getByRole("button", { name: answers[index] }).click();
   }
   const submit = page.getByRole("button", {
-    name: locale === "ko" ? "namespace 경계 판정 확인" : "Check namespace-boundary decisions",
+    name: locale === "ko" ? "namespace 경계 판단 확인" : "Check namespace-boundary decisions",
   });
   if (retryFirst) {
     await questions.nth(0).getByRole("button", {
@@ -281,7 +281,7 @@ test("completes the namespace topology, four incidents, and concepts in the Kore
   await activate(topology.locator(
     '[data-control-id="namespace-prediction"] [data-choice-value="host-can-reach"]',
   ));
-  await topology.getByRole("button", { name: "reachability 실행·설계 판정" }).click();
+  await topology.getByRole("button", { name: "reachability 실행·설계 확인" }).click();
   await expect(topology.locator(".namespace-feedback")).toContainText("예측을 다시 보세요");
   await expect(visual).toHaveAttribute("data-grade-state", "failed");
   await expect(visual.locator(".namespace-boundary-probe-list > li")).toHaveCount(5);
@@ -301,7 +301,7 @@ test("completes the namespace topology, four incidents, and concepts in the Kore
   await expect(visual.locator('[data-result="not-run"]')).toHaveCount(5);
   await moveObject(topology, "app-listener", "app");
   await expect(visual).toHaveAttribute("data-boundary-state", "working-boundaries");
-  await topology.getByRole("button", { name: "reachability 실행·설계 판정" }).click();
+  await topology.getByRole("button", { name: "reachability 실행·설계 확인" }).click();
   await expect(visual).toHaveAttribute("data-grade-state", "passed");
 
   await repairAllIncidents(page);

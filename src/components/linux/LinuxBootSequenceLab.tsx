@@ -172,10 +172,10 @@ export function LinuxBootSequenceLab({
 
   return (
     <InteractiveLab
-      kicker={t("필수 실습 · BOOT CONTRACT", "REQUIRED LAB · BOOT CONTRACT")}
+      kicker={t("필수 실습 · 부팅 순서", "REQUIRED LAB · BOOT HANDOFFS")}
       title={t(
-        "부팅 계약을 고쳐 프롬프트까지 연결하세요",
-        "Repair the boot contract and reach a prompt",
+        "부팅 순서를 고쳐 프롬프트까지 연결하세요",
+        "Repair the boot sequence and reach a prompt",
       )}
       description={t(
         "이 모델은 펌웨어 뒤에 커널 이미지를 직접 넘깁니다. 한 번 실패시키고, 마지막 표식의 원인을 고쳐 다시 실행하세요.",
