@@ -1,0 +1,8 @@
+{
+  "id": "3dfe7dd5d9ef8bf2",
+  "environment": "python · Python 3.13.18 · NumPy 2.5.3",
+  "command": "print(128 * 4096 // 1024)",
+  "output": "512",
+  "capturedBy": "scripts/facts/observe.mjs",
+  "capturedAt": "2026-12-07T15:08:32.438Z"
+}

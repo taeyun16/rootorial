@@ -123,3 +123,9 @@
 되돌리기(U)로 제안으로 돌아감, 1280px·390px 에서 가로 넘침 0, 콘솔 오류 0(처음 돌렸을 때 같은 자리의 같은 값에서 React key 가 겹쳐 고쳤다).
 
 확인하지 못한 것: 운영의 `/admin/facts`(마이그레이션 적용 전), 실제 Clerk 관리자 로그인으로 들어가는 길, CI 에서 다시 관찰하기(5절).
+
+## 2026-12-08 · 장부 위의 보강 (content/strengthen-on-ledger, 기준 feat/fact-ledger `5621a09`)
+
+- `npm run check:facts`: 발견 10 → 0(알려진 것 10 → 0). 주장 12 → 14, 관찰 152 → 204(새로 바뀐 실습 단계의 출력. 옛 관찰은 지우지 않았다).
+- `scripts/linux-image/verify-labs.mjs`(실습 이미지, Node 24): 8개 실습 모두 통과, 88 → 107 단계.
+- `npx tsc --noEmit` 종료 0. 린트 경고 807 → 807. `node --test tests/*.test.mjs` 667 통과, 실패 0.

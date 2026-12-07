@@ -11,7 +11,7 @@
       "reason": "16자 이름 veth-client-host 로 veth 를 만들면 커널이 거부했다(관찰 bb05410a0450dbd6). 13자 veth-app-host 는 만들어졌다(관찰 60b7598e7aefcd08).",
       "proposedBy": "agent:claude-opus-5.5",
       "evidence": ["bb05410a0450dbd6", "60b7598e7aefcd08"],
-      "mentions": { "pattern": "\\b(veth-[a-z0-9]+-(?:host|peer|ns|br|ctr))\\b", "measure": "length" }
+      "mentions": { "pattern": "\\b(veth-[a-z0-9]+-(?:host|peer|ns|br|ctr|rtr))(?![\\w-])", "measure": "length" }
     },
     {
       "id": "linux/default-ttl",

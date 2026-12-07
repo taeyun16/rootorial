@@ -178,7 +178,7 @@ unmounted: /srv/data/README.local`}</pre>
 
           <fieldset className={`storage-incident-card ${evaluations["inode-exhaustion"]?.correct ? "is-correct" : evaluations["inode-exhaustion"] ? "is-incorrect" : ""}`}>
             <legend>02 · {t("block만 보고 진단한 ENOSPC", "ENOSPC diagnosed from blocks alone")}</legend>
-            <p>{t("df -h: 128 free blocks · df -i: 0 free inodes · touch 새 빈 파일 실패 · 수리: data block이 없는 기존 empty.tmp 삭제", "df -h: 128 free blocks · df -i: 0 free inodes · touch of a new empty file fails · repair: delete existing empty.tmp, which has no data blocks")}</p>
+            <p>{t("df -h: Avail 512K(4 KiB block 128개) · df -i: IFree 0 · touch 새 빈 파일 실패 · 수리: data block이 없는 기존 empty.tmp 삭제", "df -h: Avail 512K (128 free 4 KiB blocks) · df -i: IFree 0 · touch of a new empty file fails · repair: delete existing empty.tmp, which has no data blocks")}</p>
             <label><span>free blocks</span><input type="number" aria-label={t("고갈 사례 free blocks", "Exhaustion incident free blocks")} value={drafts["inode-exhaustion"].freeBlocks ?? ""} onChange={(event) => setField("inode-exhaustion", "freeBlocks", event.target.value)} /></label>
             <label><span>free inodes</span><input type="number" aria-label={t("고갈 사례 free inodes", "Exhaustion incident free inodes")} value={drafts["inode-exhaustion"].freeInodes ?? ""} onChange={(event) => setField("inode-exhaustion", "freeInodes", event.target.value)} /></label>
             <ChoiceField label="touch outcome" value={drafts["inode-exhaustion"].createOutcome ?? ""} onValueChange={(value) => setField("inode-exhaustion", "createOutcome", value)} options={[{ value: "", label: "—" }, { value: "succeeds", label: t("성공", "Succeeds") }, { value: "enospc", label: "ENOSPC" }]} />

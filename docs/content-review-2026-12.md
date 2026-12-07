@@ -339,3 +339,37 @@ recently and already reads well; most of the 110 "stacked" strings are command l
   those words but not each read aloud.
 - Infrastructure Design labs: strings that are mostly hook, chain and command names were left as they are.
 - The browser specs outside CI were updated statically for every pinned string this pass changed but were not run locally.
+
+## Fifth pass: on the fact ledger (December 8)
+
+The fact ledger (`docs/fact-ledger.md`) compared every command output in the source with real output from the lab kernel
+and Linux network namespaces, and checked twelve seeded claims. Everything it found is fixed here.
+
+| What | Where | Fix |
+|---|---|---|
+| Interface names of 16 bytes (`veth-client-host`, and `veth-client-rtr` renamed for symmetry). The kernel refuses them: `Error: Attribute failed policy validation.` | Infrastructure 2 (text, incident, model) | `veth-cli-host`, `veth-cli-rtr` (13 and 12 bytes) |
+| A literal `ip route get` line ending in `metric 20` (overwritten before it reaches the screen, but still in the source) | Networking 3 model | metric removed |
+| `(no rule)` drawn as nft output | Infrastructure 3 incident | the real output of an empty chain, then a `#` note |
+| `bridge link → …; no veth-app-host` | Infrastructure 2 incident | a real `bridge link` row, then a `#` note |
+| The figure's route table had two `198.51.100.0/24` routes; the real-kernel lab of the same chapter had neither, and compared metrics on a different prefix | Networking 3 | the lab starts from the figure's table (default metric 100, `203.0.113.0/24` metric 20) and the learner adds the two `198.51.100.0/24` routes and watches metric 20 win |
+
+Remaining weaknesses from the per-chapter tables that this pass addressed:
+
+- **Networking 2**: the lab now changes the host to a /26 and has the learner predict `.44` (inside), `.63` (the broadcast
+  address: `ip route get` prints `broadcast 10.20.0.63`) and `.64` (next block, via the gateway). Removing the /24 address also
+  removes the default route that stood on it; the lab shows that.
+- **Networking 3**: the learner edits the route table (above).
+- **Networking 4**: teardown and UDP. After the echo connection closes, `ss -tano` shows the client in `TIME-WAIT` with its
+  timer and the server without one; `ss -lun` shows `UNCONN`; a datagram to a closed UDP port returns exit status 0 and nothing.
+  Two explanatory paragraphs added (FIN/TIME-WAIT/RST, UDP).
+- **Networking 5**: one name with two addresses. On this musl guest `getent ahostsv4` returns both in file order, `getent hosts`
+  the first, and `wget` succeeds on the first while the second is dead. One paragraph added.
+- **Linux 5**: the maps example now splits `[heap]` (0x4000–0x5000) from an anonymous mapping with no pathname (0x5000–0x6000),
+  matching the lab's page 0x5, and the legend says what an empty pathname means.
+- **Linux 6**: `df -h` is quoted with a size (`Avail 512K`, 128 free 4 KiB blocks), not a block count. Claim `storage/free-space-of-128-blocks`.
+- **Linux 7**: the figure's same-link peer is `10.0.0.42`, as in the lab. Claim `networking/same-link-peer-address` keeps them together.
+
+All eight labs pass on the real image (`scripts/linux-image/verify-labs.mjs`): 107 steps (was 88).
+
+Still open: Networking 6 (choosing the next command; MTU and firewall faults), Networking 5 record types and negative caching
+(the lab image has no DNS server), Networking 3 source-address selection, Infrastructure 3 letting the learner try snat on prerouting.

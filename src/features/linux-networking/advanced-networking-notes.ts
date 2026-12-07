@@ -68,6 +68,14 @@ export const advancedChapterNotes: Record<AdvancedLinuxNetworkingSlug, AdvancedC
         "TCP는 패킷이 아니라 바이트에 번호를 붙입니다. 그림에서 클라이언트는 sequence 1001부터 5바이트를 보내고 서버 커널은 ack 1006으로 답합니다. 1006 앞의 바이트를 모두 받았다는 뜻입니다. 커널은 바이트가 socket의 receive queue에 들어오면 application과 상관없이 ACK를 보냅니다. application이 recv를 부르지 않으면 ACK는 계속 나가면서 queue(ss의 Recv-Q)만 커지고, receive window가 다 차면 보내는 쪽이 멈춥니다.",
         "TCP numbers bytes, not packets. In the figure the client sends 5 bytes starting at sequence 1001, and the server's kernel answers ack 1006: every byte before 1006 has arrived. The kernel sends that ACK on its own as soon as the bytes are in the socket's receive queue. If the application never calls recv, ACKs keep going out while the queue (Recv-Q in ss) grows, until the receive window is full and the sender has to stop.",
       ),
+      t(
+        "연결은 양쪽이 FIN을 보내고 서로 ACK해야 닫힙니다. 먼저 닫은 쪽(active close)은 마지막 ACK를 보낸 뒤 TIME-WAIT 상태로 남습니다. Linux에서는 60초입니다. 그동안 같은 4-tuple은 새 연결에 쓰이지 않으므로, 늦게 도착한 옛 연결의 패킷이 새 연결에 섞이지 않습니다. 짧은 연결을 아주 많이 여는 쪽에 TIME-WAIT가 쌓이는 이유입니다. listener가 없는 포트에 SYN이 오면 커널은 RST로 답하고, 보내는 쪽은 이것을 connection refused로 봅니다.",
+        "A connection closes when each side has sent a FIN and the other has acknowledged it. The side that closes first (the active close) stays in TIME-WAIT after sending the last ACK: 60 seconds on Linux. During that time the same four-tuple is not reused, so late packets from the old connection cannot slip into a new one. This is why TIME-WAIT piles up on whichever side opens and closes many short connections. When a SYN arrives for a port with no listener, the kernel answers with RST, and the sender reports connection refused.",
+      ),
+      t(
+        "UDP에는 연결도 handshake도 없습니다. socket은 데이터그램을 받을 준비만 하고, ss는 그 상태를 UNCONN으로 적습니다. 받는 socket이 없는 포트로 보내면 상대 커널이 ICMP port unreachable을 돌려줄 수 있지만, 한 번 보내고 마는 프로그램은 그것을 오류로 알리지 않습니다. 그래서 UDP 서비스가 살아 있는지는 응답이 돌아오는지로만 확인할 수 있습니다.",
+        "UDP has no connection and no handshake. A socket is only ready to receive datagrams, and ss shows that state as UNCONN. Sending to a port with no socket may make the peer's kernel return ICMP port unreachable, but a program that sends once and moves on does not report it as an error. Whether a UDP service is alive can only be checked by whether an answer comes back.",
+      ),
     ],
   },
   "dns-and-service-reachability": {
@@ -83,6 +91,10 @@ export const advancedChapterNotes: Record<AdvancedLinuxNetworkingSlug, AdvancedC
       t(
         "record마다 초 단위 TTL이 붙습니다. resolver는 TTL이 남아 있는 동안 cache의 답을 다시 쓸 수 있고, 다 지나면 다시 물어야 합니다. 따라서 record를 바꾼 뒤에도 클라이언트는 최대 TTL만큼 이전 주소를 계속 쓸 수 있으며, 아래 두 번째 장애가 이 경우입니다. TTL을 짧게 잡으면 이 구간이 줄어드는 대신 질의가 늘어납니다. 이 TTL은 3장에서 본 IP header의 TTL(라우터 hop 수)과 이름만 같은 다른 값입니다.",
         "Every record carries a TTL in seconds. A resolver may reuse a cached answer while TTL remains and must ask again once it has run out. After a record changes, clients can therefore keep using the old address for up to one TTL, which is the second incident below. A shorter TTL narrows that window at the cost of more queries. This TTL is unrelated to the IP header's TTL from chapter 3, which counts router hops; the two only share a name.",
+      ),
+      t(
+        "이름 하나에 주소가 여럿일 수 있습니다(A record 여러 개, 또는 /etc/hosts의 여러 줄). getaddrinfo는 주소를 모두 돌려주고, 대부분의 클라이언트는 앞의 주소부터 연결을 시도합니다. 그래서 요청 하나가 성공해도 나머지 주소가 살아 있다는 뜻은 아닙니다. 주소마다 따로 확인해야 합니다.",
+        "One name can have several addresses (several A records, or several lines in /etc/hosts). getaddrinfo returns them all, and most clients try them from the first. One successful request therefore says nothing about the other addresses; each has to be checked on its own.",
       ),
     ],
     boundary: [

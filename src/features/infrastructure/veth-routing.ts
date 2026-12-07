@@ -252,7 +252,7 @@ function createMachine(draft: VethTopologyDraft): VethTopologyMachine {
   const bridgeMode = draft.mode === "bridge";
   const interfaces: VethTopologyInterface[] = [
     { id: "client-eth0", name: "eth0", ownerNamespace: "client", peerId: "client-peer", pairId: "client-veth", up: draft.clientLinkUp, address: draft.clientAddress, bridgeId: null },
-    { id: "client-peer", name: bridgeMode ? "veth-client-host" : "veth-client-rtr", ownerNamespace: peerOwner(draft.clientPeerTarget), peerId: "client-eth0", pairId: "client-veth", up: draft.clientLinkUp, address: draft.clientPeerTarget === "router" ? draft.routerClientAddress : null, bridgeId: draft.clientPeerTarget === "bridge" ? "br0" : null },
+    { id: "client-peer", name: bridgeMode ? "veth-cli-host" : "veth-cli-rtr", ownerNamespace: peerOwner(draft.clientPeerTarget), peerId: "client-eth0", pairId: "client-veth", up: draft.clientLinkUp, address: draft.clientPeerTarget === "router" ? draft.routerClientAddress : null, bridgeId: draft.clientPeerTarget === "bridge" ? "br0" : null },
     { id: "app-eth0", name: "eth0", ownerNamespace: "app", peerId: "app-peer", pairId: "app-veth", up: draft.appLinkUp, address: draft.appAddress, bridgeId: null },
     { id: "app-peer", name: bridgeMode ? "veth-app-host" : "veth-app-rtr", ownerNamespace: peerOwner(draft.appPeerTarget), peerId: "app-eth0", pairId: "app-veth", up: draft.appLinkUp, address: draft.appPeerTarget === "router" ? draft.routerAppAddress : null, bridgeId: draft.appPeerTarget === "bridge" ? "br0" : null },
   ];
