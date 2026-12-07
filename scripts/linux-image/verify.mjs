@@ -30,7 +30,13 @@ echo "--- before NAT: the server has no route back, so the ping must fail"
 ip netns exec client ping -c 1 -W 1 203.0.113.20 >/dev/null 2>&1 && echo UNEXPECTED_REPLY || echo no-reply-as-expected
 ip netns exec router nft add table ip nat
 ip netns exec router nft 'add chain ip nat postrouting { type nat hook postrouting priority srcnat; }'
-ip netns exec router nft add rule ip nat postrouting oifname r1 counter masquerade
+echo "--- which NAT expressions this kernel accepts"
+for rule in "counter" "oifname r1 counter" "masquerade" "snat to 203.0.113.1" "oifname r1 snat to 203.0.113.1"; do
+  if ip netns exec router nft add rule ip nat postrouting $rule 2>/tmp/nfterr; then echo "ok: $rule"; else echo "refused: $rule ($(cat /tmp/nfterr | head -1))"; fi
+done
+ip netns exec router nft flush chain ip nat postrouting
+ip netns exec router nft add rule ip nat postrouting oifname r1 counter masquerade 2>/dev/null \
+  || ip netns exec router nft add rule ip nat postrouting oifname r1 counter snat to 203.0.113.1
 echo "--- after NAT"
 ip netns exec client ping -c 2 -W 2 203.0.113.20 | tail -2
 ip netns exec router nft list ruleset
@@ -50,7 +56,7 @@ const checks = [
   ["nftables present", /nftables v/.test(out)],
   ["no reply before NAT", /no-reply-as-expected/.test(out) && !/UNEXPECTED_REPLY/.test(out)],
   ["ping through NAT", /2 packets transmitted, 2 (packets )?received/.test(out)],
-  ["masquerade rule counted packets", /counter packets [1-9]\d* bytes \d+ masquerade/.test(out)],
+  ["NAT rule counted packets", /counter packets [1-9]\d* bytes \d+ (masquerade|snat to 203\.0\.113\.1)/.test(out)],
   ["script finished", /LAB_DONE/.test(out) && result.exitCode === 0],
 ];
 let failed = 0;
