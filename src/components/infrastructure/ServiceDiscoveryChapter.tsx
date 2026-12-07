@@ -110,7 +110,7 @@ export function ServiceDiscoveryChapter({ learnerCount = 0 }: { learnerCount?: n
           </section>
 
           <section className="article-section" id="ttl">
-            <div className="margin-label">02 — DNS TTL IS A CACHE CONTRACT</div>
+            <div className="margin-label">02 — DNS TTL IS A CACHE RULE</div>
             <h2>{t("authority 변경은 fresh resolver cache를 원격으로 지우지 않습니다", "An authority change does not remotely erase a fresh resolver cache")}</h2>
             <p>{t(
               "cached_at=100, TTL=60이면 record는 `now < 160` 동안 fresh입니다. 따라서 t=159에는 기존 10.40.0.10을 쓰고 t=160부터 authority의 10.40.0.20을 다시 얻습니다. 이 결정적 실습은 authority가 응답하고 resolver의 serve-stale 정책이 꺼진 정상 refresh 경계를 모델링합니다. refresh 실패 때 만료 데이터를 제한적으로 다시 쓰는 RFC 8767 정책은 별도 운영 예외입니다. migration은 이 최대 cache lifetime을 고려해 기존 VIP를 적어도 t=160까지 유지해야 합니다. TTL을 짧게 하는 것과 health check는 서로 대체할 수 없습니다.",

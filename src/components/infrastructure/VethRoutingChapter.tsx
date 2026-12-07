@@ -137,7 +137,7 @@ export function VethRoutingChapter({ learnerCount = 0 }: { learnerCount?: number
             <h2>{t("br0는 명시적으로 연결한 port 사이에서 frame을 전달합니다", "br0 forwards frames only among explicitly attached ports")}</h2>
             <p>{t(
               "bridge mode에서는 client와 app의 host-side veth peer를 둘 다 br0에 enslave합니다. 양쪽 endpoint와 br0가 UP이고 client·app 주소가 같은 subnet에서 서로 달라야 connected route와 ARP가 하나의 L2 domain에서 동작합니다. bridge는 다른 CIDR 사이의 route나 gateway를 자동으로 만들지 않습니다.",
-              "In bridge mode, enslave both host-side veth peers to br0. Both endpoints and br0 must be UP, while client and app addresses must be distinct members of the same subnet so connected routes and ARP operate in one Layer 2 domain. A bridge does not automatically route between different CIDRs or create a gateway.",
+              "In bridge mode, attach both host-side veth peers to br0 by setting br0 as their master. Both endpoints and br0 must be UP, while client and app addresses must be distinct members of the same subnet so connected routes and ARP operate in one Layer 2 domain. A bridge does not automatically route between different CIDRs or create a gateway.",
             )}</p>
             <div className="network-invariant-table" role="table" aria-label={t("bridge topology invariant", "Bridge topology invariants")}>
               <div role="row"><strong role="cell">PORTS</strong><span role="cell">veth-client-host · veth-app-host → master br0</span></div>
@@ -163,7 +163,7 @@ app:    10.30.0.2/24  route 10.20.0.0/24 via 10.30.0.1`}</pre>
             <h2>{t("forward path가 열려도 reply route가 없으면 TCP 연결은 완성되지 않습니다", "An open forward path cannot complete TCP without a reply route")}</h2>
             <p>{t(
               "client SYN이 app listener까지 도착하는 것은 절반의 증거입니다. app의 SYN-ACK도 client subnet으로 돌아갈 route와 on-link gateway를 가져야 합니다. 이 장의 판정기는 forward와 return trace를 별도로 실행하고, 가장 먼저 막힌 hop을 표시합니다.",
-              "A client SYN reaching the app listener is only half the evidence. The app's SYN-ACK also needs a route and on-link gateway back to the client subnet. This chapter's evaluator executes forward and return traces separately and exposes the first blocked hop.",
+              "A client SYN reaching the app listener is only half the evidence. The app's SYN-ACK also needs a route and on-link gateway back to the client subnet. This chapter's checker executes forward and return traces separately and exposes the first blocked hop.",
             )}</p>
           </section>
 
@@ -211,7 +211,7 @@ ip netns exec app ss -lnt '( sport = :8080 )'`}</pre>
               <strong>{t("전이 과제", "TRANSFER TASK")}</strong>
               <p>{t(
                 "router의 app-side path는 유지한 채 client를 private subnet으로 보고 외부 egress를 하나 더 추가한다고 가정하세요. 어떤 boundary에서 source address를 번역할지, reply를 어느 original flow와 연결할지, route failure와 conntrack failure를 어떤 증거로 구분할지 적으세요. NAT를 missing route의 대체물로 사용해서는 안 됩니다.",
-                "Keep the router's app-side path and add one external egress while treating the client as a private subnet. Identify where to translate the source address, how a reply maps back to the original flow, and which evidence separates route failure from conntrack failure. Do not use NAT as a substitute for a missing route.",
+                "Keep the router's app-side path and add one external egress while treating the client as a private subnet. Identify where to translate the source address, how a reply maps back to the original flow, and which evidence separates route failure from conntrack failure. NAT cannot stand in for a missing route.",
               )}</p>
             </div>
           </section>

@@ -1353,7 +1353,7 @@ test("derives localized metadata from the catalog without route-specific copies"
     {
       title: "07. Attention · Rootorial",
       description:
-        "단일 query와 분리된 Key·Value로 점수를 계산하고, key축 Softmax와 value 가중합 문맥을 실행하며 잘못된 Attention 계약을 디버깅합니다.",
+        "단일 query와 분리된 Key·Value로 점수를 계산하고, key축 Softmax와 value 가중합 문맥을 실행하며 잘못된 Attention 규칙을 디버깅합니다.",
     },
   );
   assert.deepEqual(
@@ -1361,7 +1361,7 @@ test("derives localized metadata from the catalog without route-specific copies"
     {
       title: "07. Attention · Rootorial",
       description:
-        "Compute scores from a single query and separate keys and values, then run key-axis softmax and a weighted-value context while debugging broken Attention contracts.",
+        "Compute scores from a single query and separate keys and values, then run key-axis softmax and a weighted-value context while debugging broken Attention rules.",
     },
   );
   assert.deepEqual(
@@ -1372,7 +1372,7 @@ test("derives localized metadata from the catalog without route-specific copies"
     {
       title: "08. Self-Attention · Rootorial",
       description:
-        "같은 입력에서 Q·K·V를 따로 투영해 모든 token row의 scaled dot-product를 계산하고, causal mask와 multi-head 분할·병합 계약을 실행하며 정보 누출과 shape 결함을 디버깅합니다.",
+        "같은 입력에서 Q·K·V를 따로 투영해 모든 token row의 scaled dot-product를 계산하고, causal mask와 multi-head 분할·병합 규칙을 실행하며 정보 누출과 shape 결함을 디버깅합니다.",
     },
   );
   assert.deepEqual(
@@ -1380,7 +1380,7 @@ test("derives localized metadata from the catalog without route-specific copies"
     {
       title: "08. Self-Attention · Rootorial",
       description:
-        "Project Q, K, and V separately from the same input, compute scaled dot products for every token row, then execute causal-masking and multi-head split/merge contracts while debugging information leaks and shape defects.",
+        "Project Q, K, and V separately from the same input, compute scaled dot products for every token row, then execute causal-masking and multi-head split/merge rules while debugging information leaks and shape defects.",
     },
   );
   assert.deepEqual(

@@ -119,7 +119,7 @@ export function LinuxMemoryDebuggerLab({
       "child-value": t("자식의 private frame에 요청한 값 99가 기록되어야 합니다.", "The requested value 99 must be written to the child's private frame."),
       "mapped-pages": t("maps의 세 구간 길이를 4 KiB page로 나누면 2+3+1=6 page입니다.", "Converting the three maps ranges to 4 KiB pages gives 2+3+1=6 pages."),
       "resident-pages": t("mincore 증거의 resident bit는 1+1+1=3 page입니다.", "The mincore evidence contains 1+1+1=3 resident pages."),
-      "residency-conclusion": t("/proc/<pid>/maps는 VMA 계약을 보여 주며 모든 page의 현재 RAM residency를 보장하지 않습니다.", "/proc/<pid>/maps shows VMA contracts; it does not guarantee that every page is currently resident in RAM."),
+      "residency-conclusion": t("/proc/<pid>/maps는 VMA 규칙을 보여 주며 모든 page의 현재 RAM residency를 보장하지 않습니다.", "/proc/<pid>/maps shows VMA rules; it does not guarantee that every page is currently resident in RAM."),
     };
     return evaluation.errors.map((error) => labels[error]).filter(Boolean).join(" ");
   };
@@ -130,7 +130,7 @@ export function LinuxMemoryDebuggerLab({
     <InteractiveLab
       kicker={t("별도 활동 · MEMORY INCIDENTS", "SEPARATE ACTIVITY · MEMORY INCIDENTS")}
       title={t("네 개의 메모리 진단 기록을 계산으로 수리하세요", "Repair four memory diagnostics with computed evidence")}
-      description={t("정답 preset 이름이 아니라 VPN·offset·frame·resident 상태의 실제 계약으로 판정합니다.", "Grading uses the actual VPN, offset, frame, and residency contracts—not the name of an answer preset.")}
+      description={t("정답 preset 이름이 아니라 VPN·offset·frame·resident 상태의 실제 규칙으로 판정합니다.", "Grading uses the actual VPN, offset, frame, and residency rules—not the name of an answer preset.")}
       className="memory-debugger-lab"
       actions={<button type="button" className="button button-secondary" onClick={reset}>{t("모든 사건 초기화", "Reset all incidents")}</button>}
     >
@@ -139,7 +139,7 @@ export function LinuxMemoryDebuggerLab({
       <div className="memory-debugger-body">
         <div className="memory-debug-progress" role="status" aria-live="polite">
           <strong>{completed} / {memoryIncidentIds.length}</strong>
-          <span>{t("의미 계약을 통과한 사건", "incidents passing their semantic contracts")}</span>
+          <span>{t("의미 규칙을 통과한 사건", "incidents passing their checks")}</span>
         </div>
         <div className="memory-debug-grid">
           <fieldset className={`memory-debug-card ${evaluations.translation?.correct ? "is-correct" : evaluations.translation ? "is-incorrect" : ""}`}>
@@ -186,7 +186,7 @@ export function LinuxMemoryDebuggerLab({
             {evaluations["maps-residency"] ? <p className="memory-debug-feedback" role="status" aria-live="polite">{feedbackFor("maps-residency", evaluations["maps-residency"])}</p> : null}
           </fieldset>
         </div>
-        {completed === memoryIncidentIds.length ? <p className="memory-debug-mastered" role="status">{t("사건 디버깅 완료 — 네 오진을 실제 translation·frame·residency 계약으로 수리했습니다.", "Incident debugging complete — all four misdiagnoses now satisfy the actual translation, frame, and residency contracts.")}</p> : null}
+        {completed === memoryIncidentIds.length ? <p className="memory-debug-mastered" role="status">{t("사건 디버깅 완료 — 네 오진을 실제 translation·frame·residency 규칙으로 수리했습니다.", "Incident debugging complete — all four misdiagnoses now satisfy the actual translation, frame, and residency rules.")}</p> : null}
       </div>
     </InteractiveLab>
   );

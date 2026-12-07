@@ -100,7 +100,7 @@ export function ServicePathView({
           <path className="service-control-edge" d="M625 145C720 205 805 205 900 145" />
         </svg>
         <article className="service-boundary-card" data-boundary-id="client"><span>01 · SOURCE</span><strong>client netns</strong><code>client-a</code><small>{t("새 connection", "new connection")}</small></article>
-        <article className="service-boundary-card" data-boundary-id="resolver"><span>02 · DISCOVERY</span><strong>resolver cache</strong><code>api.internal</code><small>{visual.mode === "dns-lifecycle" ? `TTL ${preview.dns.beforeExpiry.cacheExpiresAtSeconds}s` : t("fresh VIP answer", "fresh VIP answer")}</small></article>
+        <article className="service-boundary-card" data-boundary-id="resolver"><span>02 · DISCOVERY</span><strong>resolver cache</strong><code>api.internal</code><small>{visual.mode === "dns-lifecycle" ? `TTL 60s · ${t("만료", "expires")} t=${preview.dns.beforeExpiry.cacheExpiresAtSeconds}` : t("fresh VIP answer", "fresh VIP answer")}</small></article>
         <article className="service-boundary-card" data-boundary-id="edge"><span>03 · ENTRY</span><strong>L4 VIP</strong><code>10.40.0.20:8080</code><small>{t("connection selector", "connection selector")}</small></article>
         <div className="service-backend-pool" data-boundary-id="backend-pool">
           <span>04 · BACKEND POOL</span>

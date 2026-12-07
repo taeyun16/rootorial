@@ -166,7 +166,7 @@ export const chaptersKo: Chapter[] = [
     title: "Attention",
     subtitle: "필요한 정보를 직접 찾아보는 방법",
     description:
-      "단일 query와 분리된 Key·Value로 점수를 계산하고, key축 Softmax와 value 가중합 문맥을 실행하며 잘못된 Attention 계약을 디버깅합니다.",
+      "단일 query와 분리된 Key·Value로 점수를 계산하고, key축 Softmax와 value 가중합 문맥을 실행하며 잘못된 Attention 규칙을 디버깅합니다.",
     runtime: "TypeScript Attention 모델",
     estimatedMinutes: ATTENTION_CHAPTER_ESTIMATED_MINUTES,
     developmentStatus: "complete",
@@ -179,7 +179,7 @@ export const chaptersKo: Chapter[] = [
     title: "Self-Attention",
     subtitle: "같은 시퀀스의 토큰들이 서로를 읽는 법",
     description:
-      "같은 입력에서 Q·K·V를 따로 투영해 모든 token row의 scaled dot-product를 계산하고, causal mask와 multi-head 분할·병합 계약을 실행하며 정보 누출과 shape 결함을 디버깅합니다.",
+      "같은 입력에서 Q·K·V를 따로 투영해 모든 token row의 scaled dot-product를 계산하고, causal mask와 multi-head 분할·병합 규칙을 실행하며 정보 누출과 shape 결함을 디버깅합니다.",
     runtime: "TypeScript Self-Attention 모델",
     estimatedMinutes: SELF_ATTENTION_CHAPTER_ESTIMATED_MINUTES,
     developmentStatus: "complete",
@@ -254,13 +254,13 @@ export const chaptersEn: Chapter[] = [
   {
     number: 7, slug: "attention", title: "Attention",
     subtitle: "Finding the information that matters directly",
-    description: "Compute scores from a single query and separate keys and values, then run key-axis softmax and a weighted-value context while debugging broken Attention contracts.",
+    description: "Compute scores from a single query and separate keys and values, then run key-axis softmax and a weighted-value context while debugging broken Attention rules.",
     runtime: "TypeScript attention model", estimatedMinutes: ATTENTION_CHAPTER_ESTIMATED_MINUTES, developmentStatus: "complete", status: "available", concepts: ["Query · Key roles", "key-axis Softmax", "Value · context"],
   },
   {
     number: 8, slug: "self-attention", title: "Self-Attention",
     subtitle: "Letting every token read the same sequence",
-    description: "Project Q, K, and V separately from the same input, compute scaled dot products for every token row, then execute causal-masking and multi-head split/merge contracts while debugging information leaks and shape defects.",
+    description: "Project Q, K, and V separately from the same input, compute scaled dot products for every token row, then execute causal-masking and multi-head split/merge rules while debugging information leaks and shape defects.",
     runtime: "TypeScript self-attention model", estimatedMinutes: SELF_ATTENTION_CHAPTER_ESTIMATED_MINUTES, developmentStatus: "complete", status: "available", concepts: ["Q/K/V projections · token rows", "scaled scores · causal mask", "multi-head split · concatenate"],
   },
   {

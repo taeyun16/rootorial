@@ -25,7 +25,7 @@ const tocItems = {
   ko: [
     { id: "reachability-first", label: "정책 전 reachability" },
     { id: "hooks", label: "INPUT·FORWARD·OUTPUT" },
-    { id: "default-deny", label: "default-deny 계약" },
+    { id: "default-deny", label: "default-deny 규칙" },
     { id: "rule-order", label: "terminal verdict 순서" },
     { id: "stateful-return", label: "stateful reply" },
     { id: "policy-lab", label: "필수 policy builder" },
@@ -37,7 +37,7 @@ const tocItems = {
   en: [
     { id: "reachability-first", label: "Reachability before policy" },
     { id: "hooks", label: "INPUT, FORWARD, OUTPUT" },
-    { id: "default-deny", label: "The default-deny contract" },
+    { id: "default-deny", label: "The default-deny rule" },
     { id: "rule-order", label: "Terminal-verdict order" },
     { id: "stateful-return", label: "Stateful replies" },
     { id: "policy-lab", label: "Required policy builder" },
@@ -124,7 +124,7 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
             <h2>{t("firewall은 연결 가능한 path를 제한하지만 route를 만들지는 않습니다", "A firewall constrains a reachable path; it does not create one")}</h2>
             <p>{t(
               "route lookup, on-link gateway, IP forwarding, NAT binding과 return path 중 하나라도 실패하면 `accept` rule을 추가해도 packet은 도착하지 않습니다. 이 장의 가상 환경은 Chapter 3까지 검증된 topology를 고정하고 filter policy만 바꿉니다. 따라서 drop counter가 0일 때는 먼저 packet이 해당 hook까지 도달했는지 확인해야 합니다.",
-              "If route lookup, an on-link gateway, IP forwarding, the NAT binding, or the return path fails, adding an `accept` rule cannot deliver the packet. This chapter's virtual environment fixes the topology proven through Chapter 3 and changes only filter policy. A zero drop counter therefore first asks whether the packet reached that hook at all.",
+              "If route lookup, an on-link gateway, IP forwarding, the NAT binding, or the return path fails, adding an `accept` rule cannot deliver the packet. This chapter's virtual environment fixes the topology proven through Chapter 3 and changes only filter policy. When a drop counter stays at zero, first ask whether the packet reached that hook at all.",
             )}</p>
             <div className="network-policy-preflight" role="list" aria-label={t("policy 이전 reachability preflight", "Reachability preflight before policy")}>
               <span role="listitem">✓ route · gateway</span>
@@ -136,7 +136,7 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
 
           <section className="article-section" id="hooks">
             <div className="margin-label">02 — FINAL DESTINATION SELECTS THE HOOK</div>
-            <h2>{t("interface에 들어왔다는 사실만으로 INPUT packet이 되지는 않습니다", "Arrival on an interface does not by itself make a packet INPUT traffic")}</h2>
+            <h2>{t("interface에 들어왔다는 사실만으로 INPUT packet이 되지는 않습니다", "Arriving on an interface does not by itself make a packet INPUT traffic")}</h2>
             <p>{t(
               "routing decision 뒤 destination이 router 자신의 local address이면 INPUT, 다른 namespace나 host로 전달되면 FORWARD입니다. router process가 만든 packet은 OUTPUT을 통과합니다. chain 이름은 임의 문자열일 수 있으므로 실제 의미는 이름이 아니라 base chain의 `hook` 선언에서 읽어야 합니다.",
               "After routing, traffic destined for the router's own local address uses INPUT; traffic forwarded to another namespace or host uses FORWARD. Packets created by a router process use OUTPUT. Chain names are arbitrary strings, so read behavior from the base chain's `hook` declaration rather than its name.",
@@ -150,7 +150,7 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
 
           <section className="article-section" id="default-deny">
             <div className="margin-label">03 — EXPLICIT ALLOW · FAIL-CLOSED DEFAULT</div>
-            <h2>{t("default-deny는 known bad 목록이 아니라 unmatched traffic의 계약입니다", "Default deny is a contract for unmatched traffic, not a known-bad list")}</h2>
+            <h2>{t("default-deny는 known bad 목록이 아니라 unmatched traffic의 규칙입니다", "Default deny is a rule for unmatched traffic, not a known-bad list")}</h2>
             <p>{t(
               "필요한 flow를 source, destination, protocol, port와 connection state로 좁혀 allow한 뒤 base chain policy를 drop으로 둡니다. `tcp dport 22 drop`처럼 현재 아는 port만 막고 policy accept를 남기면 새로운 UDP service와 untracked packet이 계속 통과합니다. 표본 probe 통과와 fail-closed invariant를 둘 다 검사해야 합니다.",
               "Narrow required flows by source, destination, protocol, port, and connection state, then set the base-chain policy to drop. Denying only a known port such as `tcp dport 22 drop` while leaving policy accept still permits new UDP services and untracked packets. Validate both sampled probes and the fail-closed invariant.",
@@ -200,8 +200,8 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
             <div className="margin-label">07 — DEBUG FOUR FIREWALL INCIDENTS</div>
             <h2>{t("rule을 더 넓히기 전에 packet이 본 hook과 첫 terminal verdict를 찾습니다", "Find the observed hook and first terminal verdict before widening a rule")}</h2>
             <p>{t(
-              "wrong hook, deny-before-allow, missing ESTABLISHED rule과 policy accept leak을 같은 evaluator로 다시 실행합니다. router INPUT을 불필요하게 열거나 모든 ephemeral port를 허용하는 우회책은 통과하지 않습니다.",
-              "Re-execute a wrong hook, deny-before-allow, missing ESTABLISHED rule, and policy-accept leak through the same evaluator. Workarounds that unnecessarily open router INPUT or every ephemeral port do not pass.",
+              "wrong hook, deny-before-allow, missing ESTABLISHED rule과 policy accept leak을 같은 검사기로 다시 실행합니다. router INPUT을 불필요하게 열거나 모든 ephemeral port를 허용하는 우회책은 통과하지 않습니다.",
+              "Re-execute a wrong hook, deny-before-allow, missing ESTABLISHED rule, and policy-accept leak through the same checker. Workarounds that unnecessarily open router INPUT or every ephemeral port do not pass.",
             )}</p>
             <NetworkPolicyIncidentLab onCompletionChange={setIncidentsComplete} />
           </section>
@@ -221,7 +221,7 @@ conntrack -L -o extended`}</pre>
 
           <section className="article-section" id="transfer">
             <div className="margin-label">09 — TRANSFER TO DISCOVERY · LOAD BALANCING</div>
-            <h2>{t("endpoint가 바뀌면 policy identity와 stable entry point도 다시 설계해야 합니다", "Changing endpoints force a redesign of policy identity and stable entry points")}</h2>
+            <h2>{t("endpoint가 바뀌면 policy identity와 stable entry point도 다시 설계해야 합니다", "Changing endpoints force you to rethink policy identity and stable entry points")}</h2>
             <div className="network-transfer-task">
               <strong>{t("전이 과제", "TRANSFER TASK")}</strong>
               <p>{t(

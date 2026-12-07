@@ -307,7 +307,7 @@ export function NetworkNamespaceTopologyLab({
                 />
               ) : null}
               <div className="namespace-editor-contract">
-                <span>{t("설계 계약", "DESIGN CONTRACT")}</span>
+                <span>{t("설계 규칙", "DESIGN REQUIREMENTS")}</span>
                 <p><strong>{t("같은 namespace", "SAME NAMESPACE")}</strong> service process · listener · local health probe</p>
                 <p><strong>{t("서로 다른 namespace", "DIFFERENT NAMESPACES")}</strong> app · data · host</p>
                 <p><strong>{t("interface 상태", "INTERFACE STATE")}</strong> app lo UP · data lo UP</p>

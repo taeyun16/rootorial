@@ -28,9 +28,9 @@ export function NeuralNetworksConceptCheck({
         ? <>뉴런의 <MathFormula latex={String.raw`z=\mathbf{x}\cdot\mathbf{w}+b`} />를 0과 1 사이 확률로 바꾸는 단계는?</>
         : <>Which step turns a neuron's <MathFormula latex={String.raw`z=\mathbf{x}\cdot\mathbf{w}+b`} /> into a probability between 0 and 1?</>,
       options: [
-        { value: "sigmoid-maps-logit-to-probability", label: "p = sigmoid(z)" },
-        { value: "threshold-creates-probability", label: t("threshold가 확률 자체를 생성", "A threshold creates the probability") },
         { value: "bce-creates-logit", label: t("BCE가 logit을 생성", "BCE creates the logit") },
+        { value: "threshold-creates-probability", label: t("threshold가 확률 자체를 생성", "A threshold creates the probability") },
+        { value: "sigmoid-maps-logit-to-probability", label: "p = sigmoid(z)" },
       ],
       correctAnswer: neuralNetworkQuestions["logit-to-probability"].correctAnswer,
       answerLabel: t("정답: sigmoid가 logit을 probability로 매핑", "Answer: sigmoid maps a logit to probability"),
@@ -53,8 +53,8 @@ export function NeuralNetworksConceptCheck({
       ),
       options: [
         { value: "confident-wrong-costs-most", label: t("p=0.01 — 틀린 쪽을 강하게 확신", "p=0.01 — confidently wrong") },
-        { value: "near-threshold-costs-most", label: t("p=0.49 — threshold에 가까움", "p=0.49 — close to the threshold") },
         { value: "same-accuracy-same-loss", label: t("둘 다 class 0이므로 같은 loss", "Both are class 0, so loss is equal") },
+        { value: "near-threshold-costs-most", label: t("p=0.49 — threshold에 가까움", "p=0.49 — close to the threshold") },
       ],
       correctAnswer: neuralNetworkQuestions["bce-penalty"].correctAnswer,
       answerLabel: t("정답: 확신한 오답의 비용이 가장 큼", "Answer: confident wrong predictions cost most"),
@@ -76,9 +76,9 @@ export function NeuralNetworksConceptCheck({
         "What happens to XOR expressiveness when the activation between two Linear layers is removed?",
       ),
       options: [
-        { value: "nonlinearity-bends-boundaries", label: t("비선형성이 사라져 두 affine이 하나의 직선 경계로 축약", "Without nonlinearity, two affine maps collapse into one linear boundary") },
         { value: "depth-alone-solves-xor", label: t("층 수만으로 XOR 해결", "Depth alone solves XOR") },
         { value: "activation-only-changes-speed", label: t("표현력은 같고 속도만 변함", "Only speed changes, not expressiveness") },
+        { value: "nonlinearity-bends-boundaries", label: t("비선형성이 사라져 두 affine이 하나의 직선 경계로 축약", "Without nonlinearity, two affine maps collapse into one linear boundary") },
       ],
       correctAnswer: neuralNetworkQuestions["activation-purpose"].correctAnswer,
       answerLabel: t("정답: activation이 경계를 비선형으로 만듦", "Answer: activation makes the boundary nonlinear"),
@@ -100,9 +100,9 @@ export function NeuralNetworksConceptCheck({
         "When hidden OR and NAND mark different patterns across the four XOR rows, what should the output neuron do?",
       ),
       options: [
+        { value: "average-labels", label: t("정답 label 네 개를 평균", "Average the four labels") },
         { value: "combine-hidden-features", label: t("두 hidden feature를 결합해 양성 행만 높은 logit으로 만듦", "Combine both hidden features so only positive rows get high logits") },
         { value: "copy-first-input", label: t("x₁만 그대로 복사", "Copy only x₁") },
-        { value: "average-labels", label: t("정답 label 네 개를 평균", "Average the four labels") },
       ],
       correctAnswer: neuralNetworkQuestions["xor-hidden-features"].correctAnswer,
       answerLabel: t("정답: hidden feature를 조합", "Answer: combine hidden features"),
@@ -123,8 +123,8 @@ export function NeuralNetworksConceptCheck({
         ? <>W¹[2,2]을 update할 <MathFormula latex={String.raw`\nabla_{W^1}L`} />의 shape는?</>
         : <>What is the shape of <MathFormula latex={String.raw`\nabla_{W^1}L`} /> used to update W¹[2,2]?</>,
       options: [
-        { value: "gradient-matches-first-weights", label: "∇W¹ [2,2]" },
         { value: "hidden-activation-gradient", label: "∂L/∂H [4,2]" },
+        { value: "gradient-matches-first-weights", label: "∇W¹ [2,2]" },
         { value: "output-delta-shape", label: "δ² [4,1]" },
       ],
       correctAnswer: neuralNetworkQuestions["layer-shapes"].correctAnswer,

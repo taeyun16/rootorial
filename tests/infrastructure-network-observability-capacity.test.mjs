@@ -20,8 +20,8 @@ test("names the capacity target as thirty percent headroom", () => {
     new URL("../src/components/infrastructure/NetworkObservabilityCapacityLab.tsx", import.meta.url),
     "utf8",
   );
-  assert.match(source, /misses the 30% headroom contract/);
-  assert.doesNotMatch(source, /70% headroom contract/);
+  assert.match(source, /misses the 30% headroom requirement/);
+  assert.doesNotMatch(source, /70% headroom (?:contract|requirement)/);
 });
 
 test("aligns four namespace-scoped receipts to one flow and window", () => {

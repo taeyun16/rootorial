@@ -583,7 +583,7 @@ test("keeps the bilingual Transformer roadmap structurally aligned", () => {
       subtitle: "같은 시퀀스의 토큰들이 서로를 읽는 법",
       runtime: "TypeScript Self-Attention 모델",
       description:
-        "같은 입력에서 Q·K·V를 따로 투영해 모든 token row의 scaled dot-product를 계산하고, causal mask와 multi-head 분할·병합 계약을 실행하며 정보 누출과 shape 결함을 디버깅합니다.",
+        "같은 입력에서 Q·K·V를 따로 투영해 모든 token row의 scaled dot-product를 계산하고, causal mask와 multi-head 분할·병합 규칙을 실행하며 정보 누출과 shape 결함을 디버깅합니다.",
       concepts: ["Q/K/V 투영 · token row 토큰 행", "scaled score 점수 · causal mask 인과 마스크", "multi-head 다중헤드 split 분할 · concat 병합"],
     },
   );
@@ -598,7 +598,7 @@ test("keeps the bilingual Transformer roadmap structurally aligned", () => {
       subtitle: "Letting every token read the same sequence",
       runtime: "TypeScript self-attention model",
       description:
-        "Project Q, K, and V separately from the same input, compute scaled dot products for every token row, then execute causal-masking and multi-head split/merge contracts while debugging information leaks and shape defects.",
+        "Project Q, K, and V separately from the same input, compute scaled dot products for every token row, then execute causal-masking and multi-head split/merge rules while debugging information leaks and shape defects.",
       concepts: ["Q/K/V projections · token rows", "scaled scores · causal mask", "multi-head split · concatenate"],
     },
   );
@@ -611,7 +611,7 @@ test("keeps the bilingual Transformer roadmap structurally aligned", () => {
     {
       runtime: "TypeScript Attention 모델",
       description:
-        "단일 query와 분리된 Key·Value로 점수를 계산하고, key축 Softmax와 value 가중합 문맥을 실행하며 잘못된 Attention 계약을 디버깅합니다.",
+        "단일 query와 분리된 Key·Value로 점수를 계산하고, key축 Softmax와 value 가중합 문맥을 실행하며 잘못된 Attention 규칙을 디버깅합니다.",
       concepts: ["Query · Key 역할", "key축 Softmax", "Value 값 · context 문맥"],
     },
   );
@@ -624,7 +624,7 @@ test("keeps the bilingual Transformer roadmap structurally aligned", () => {
     {
       runtime: "TypeScript attention model",
       description:
-        "Compute scores from a single query and separate keys and values, then run key-axis softmax and a weighted-value context while debugging broken Attention contracts.",
+        "Compute scores from a single query and separate keys and values, then run key-axis softmax and a weighted-value context while debugging broken Attention rules.",
       concepts: ["Query · Key roles", "key-axis Softmax", "Value · context"],
     },
   );

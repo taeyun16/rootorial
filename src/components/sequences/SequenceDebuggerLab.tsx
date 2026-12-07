@@ -98,8 +98,8 @@ function resultFeedback(
   }
   if (result.reason === "order-canonicalized") {
     return isKo
-      ? "정렬은 입력의 실제 순서를 임의의 canonical order로 바꿉니다. 원래 index 순서를 보존하세요."
-      : "Sorting replaces the input's real order with an arbitrary canonical order. Preserve original indices.";
+      ? "정렬은 입력의 실제 순서를 임의의 정렬 순서로 바꿉니다. 원래 index 순서를 보존하세요."
+      : "Sorting replaces the input's real order with an arbitrary sorted order. Preserve original indices.";
   }
   if (result.reason === "future-leakage") {
     return isKo

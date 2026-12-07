@@ -27,13 +27,6 @@ export function LinuxNetworkingConceptCheck({
         : <><code>socket()</code> returned <code>fd 4</code> to a process. When it next calls <code>send(fd 4, buffer)</code>, which statement correctly describes the fd and byte boundary?</>,
       options: [
         {
-          value: "fd-references-kernel-socket",
-          label: t(
-            "fd 4는 이 프로세스의 커널 socket 참조이고, send는 user buffer의 byte를 그 socket의 send buffer로 복사",
-            "fd 4 is this process's reference to a kernel socket, and send copies bytes from the user buffer into that socket's send buffer",
-          ),
-        },
-        {
           value: "fd-number-crosses-network",
           label: t(
             "fd 번호 4가 TCP header에 들어가 원격 프로세스의 같은 번호 fd를 선택",
@@ -45,6 +38,13 @@ export function LinuxNetworkingConceptCheck({
           label: t(
             "fd 4는 원격 파일 자체이며 send가 로컬 kernel을 거치지 않고 그 파일에 직접 기록",
             "fd 4 is the remote file itself, so send writes to it directly without passing through the local kernel",
+          ),
+        },
+        {
+          value: "fd-references-kernel-socket",
+          label: t(
+            "fd 4는 이 프로세스의 커널 socket 참조이고, send는 user buffer의 byte를 그 socket의 send buffer로 복사",
+            "fd 4 is this process's reference to a kernel socket, and send copies bytes from the user buffer into that socket's send buffer",
           ),
         },
       ],
@@ -70,6 +70,13 @@ export function LinuxNetworkingConceptCheck({
         : <>The destination is <code>198.51.100.140</code>. The route table contains <code>198.51.100.0/24 via 192.0.2.1</code>, <code>198.51.100.128/25 via 192.0.2.254</code>, and a default route. Which route should be selected?</>,
       options: [
         {
+          value: "default-route-wins",
+          label: t(
+            "default route는 모든 주소와 일치하므로 항상 default gateway",
+            "The default gateway because a default route matches every address and therefore always wins",
+          ),
+        },
+        {
           value: "most-specific-prefix",
           label: t(
             "목적지와 일치하는 route 중 prefix가 가장 긴 /25, next hop 192.0.2.254",
@@ -81,13 +88,6 @@ export function LinuxNetworkingConceptCheck({
           label: t(
             "표에 먼저 적힌 /24, next hop 192.0.2.1",
             "The /24 route via 192.0.2.1 because it appears first",
-          ),
-        },
-        {
-          value: "default-route-wins",
-          label: t(
-            "default route는 모든 주소와 일치하므로 항상 default gateway",
-            "The default gateway because a default route matches every address and therefore always wins",
           ),
         },
       ],
@@ -113,17 +113,17 @@ export function LinuxNetworkingConceptCheck({
         : <>Client <code>192.0.2.10/24</code> sends through gateway <code>192.0.2.1</code> to server <code>198.51.100.20</code> on another subnet. What destinations do the client's first frame and its enclosed IP packet use?</>,
       options: [
         {
-          value: "gateway-mac-keeps-remote-ip",
-          label: t(
-            "frame은 gateway의 MAC, IP packet은 계속 remote server의 IP 198.51.100.20",
-            "The frame targets the gateway's MAC while the IP packet keeps remote server IP 198.51.100.20",
-          ),
-        },
-        {
           value: "remote-mac-directly",
           label: t(
             "client가 다른 subnet을 건너 remote server의 MAC을 직접 알아내 frame에 사용",
             "The client discovers the remote server's MAC across subnets and uses it in the frame",
+          ),
+        },
+        {
+          value: "gateway-mac-keeps-remote-ip",
+          label: t(
+            "frame은 gateway의 MAC, IP packet은 계속 remote server의 IP 198.51.100.20",
+            "The frame targets the gateway's MAC while the IP packet keeps remote server IP 198.51.100.20",
           ),
         },
         {
@@ -140,8 +140,8 @@ export function LinuxNetworkingConceptCheck({
         "Answer: the link destination is the next hop; the IP destination is the end host",
       ),
       correctFeedback: t(
-        "맞았습니다. 이 no-NAT fixture에서 client는 같은 link에 있는 gateway의 MAC을 neighbor table로 해석합니다. router는 다음 link의 frame header를 새로 만들지만 IP destination은 remote server로 유지합니다.",
-        "Right. In this no-NAT fixture, the client resolves the MAC of the gateway on its own link. The router builds a new frame header for the next link, while the IP destination remains the remote server.",
+        "맞았습니다. 이 no-NAT 예시에서 client는 같은 link에 있는 gateway의 MAC을 neighbor table로 해석합니다. router는 다음 link의 frame header를 새로 만들지만 IP destination은 remote server로 유지합니다.",
+        "Right. In this no-NAT example, the client resolves the MAC of the gateway on its own link. The router builds a new frame header for the next link, while the IP destination remains the remote server.",
       ),
       incorrectFeedback: t(
         "end-to-end IP destination과 hop-by-hop link destination을 나누세요. 다른 subnet의 MAC은 client link에서 직접 도달하지 않으므로 client는 route가 정한 next hop의 MAC으로 frame을 보냅니다.",
@@ -152,14 +152,14 @@ export function LinuxNetworkingConceptCheck({
       id: "cumulative-ack",
       index: "04",
       prompt: isKo
-        ? <>server TCP가 client에게 <code>ACK 1100</code>을 보냈습니다. 이 fixture에서 client가 sequence 1000부터 byte를 보냈다면 ACK가 직접 보장하는 것은?</>
-        : <>Server TCP sent <code>ACK 1100</code> to the client. In this fixture, the client began sending bytes at sequence 1000. What does the ACK directly establish?</>,
+        ? <>server TCP가 client에게 <code>ACK 1100</code>을 보냈습니다. 이 예시에서 client가 sequence 1000부터 byte를 보냈다면 ACK가 직접 보장하는 것은?</>
+        : <>Server TCP sent <code>ACK 1100</code> to the client. In this example, the client began sending bytes at sequence 1000. What does the ACK directly establish?</>,
       options: [
         {
-          value: "ack-covers-contiguous-bytes",
+          value: "ack-means-application-read",
           label: t(
-            "server TCP가 1099까지 연속된 byte를 받았고 다음으로 1100을 기대함",
-            "Server TCP received contiguous bytes through 1099 and expects 1100 next",
+            "server application이 모든 byte를 recv하고 업무 처리까지 끝냈음",
+            "The server application called recv for every byte and finished processing them",
           ),
         },
         {
@@ -170,17 +170,17 @@ export function LinuxNetworkingConceptCheck({
           ),
         },
         {
-          value: "ack-means-application-read",
+          value: "ack-covers-contiguous-bytes",
           label: t(
-            "server application이 모든 byte를 recv하고 업무 처리까지 끝냈음",
-            "The server application called recv for every byte and finished processing them",
+            "server TCP가 1099까지 연속된 byte를 받았고 다음으로 1100을 기대함",
+            "Server TCP received contiguous bytes through 1099 and expects 1100 next",
           ),
         },
       ],
       correctAnswer: linuxNetworkingQuestions["cumulative-ack"].correctAnswer,
       answerLabel: t(
         "정답: 1099까지 연속 수신, 다음 기대 sequence 1100",
-        "Answer: contiguous receipt through 1099; next expected sequence 1100",
+        "Answer: contiguous bytes received through 1099; next expected sequence 1100",
       ),
       correctFeedback: t(
         "맞았습니다. TCP ACK 값은 다음에 기대하는 byte sequence이므로 앞선 연속 구간을 누적 확인합니다. 중간 byte가 비면 뒤 byte가 도착해도 ACK는 그 첫 gap을 넘어가지 않습니다.",
@@ -206,17 +206,17 @@ export function LinuxNetworkingConceptCheck({
           ),
         },
         {
-          value: "listener-becomes-connected",
-          label: t(
-            "fd 3 자체가 CONNECTED로 바뀌고 accept의 fd 5는 같은 fd의 별칭",
-            "fd 3 itself becomes CONNECTED and fd 5 from accept is merely an alias for the same fd",
-          ),
-        },
-        {
           value: "send-return-proves-application",
           label: t(
             "client send가 성공하고 ACK가 왔으므로 recv 없이도 server application 처리가 완료",
             "Because client send succeeded and an ACK arrived, server application processing is complete without recv",
+          ),
+        },
+        {
+          value: "listener-becomes-connected",
+          label: t(
+            "fd 3 자체가 CONNECTED로 바뀌고 accept의 fd 5는 같은 fd의 별칭",
+            "fd 3 itself becomes CONNECTED and fd 5 from accept is merely an alias for the same fd",
           ),
         },
       ],
@@ -227,7 +227,7 @@ export function LinuxNetworkingConceptCheck({
       ),
       correctFeedback: t(
         "맞았습니다. listening socket은 새 연결을 계속 받을 수 있고 accept가 반환한 별도 socket fd가 한 client의 byte stream을 담당합니다. TCP ACK는 peer transport 수신을 말하지만 application 소비는 recv 결과로 확인해야 합니다.",
-        "Right. The listening socket remains available for new connections, while the separate socket fd returned by accept owns one client's byte stream. A TCP ACK establishes peer transport receipt; application consumption requires evidence from recv.",
+        "Right. The listening socket remains available for new connections, while the separate socket fd returned by accept owns one client's byte stream. A TCP ACK establishes that the peer's TCP received the bytes; application consumption requires evidence from recv.",
       ),
       incorrectFeedback: t(
         "listener, accepted connection, application 소비를 세 경계로 분리하세요. accept는 listener를 변환하지 않고 새 connected fd를 반환하며, send와 ACK만으로 remote process의 recv나 처리를 증명할 수 없습니다.",

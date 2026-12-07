@@ -70,12 +70,12 @@ function resultFeedback(result: TransformerBlockRepairResult, locale: "ko" | "en
   if (result.reason === "contract-restored") {
     if (result.scenarioId === "position-placement") {
       return isKo
-        ? `E+P 입력 오차 ${formatNumber(metrics.positionInputError)}, canonical block 출력 오차 ${formatNumber(metrics.positionOutputError)}입니다. position을 첫 norm 전에 한 번 더하는 경계를 복구했습니다.`
-        : `E+P input error is ${formatNumber(metrics.positionInputError)} and canonical block-output error is ${formatNumber(metrics.positionOutputError)}. Position is restored once before the first normalization.`;
+        ? `E+P 입력 오차 ${formatNumber(metrics.positionInputError)}, 기준 block 출력 오차 ${formatNumber(metrics.positionOutputError)}입니다. position을 첫 norm 전에 한 번 더하는 경계를 복구했습니다.`
+        : `E+P input error is ${formatNumber(metrics.positionInputError)} and reference block-output error is ${formatNumber(metrics.positionOutputError)}. Position is restored once before the first normalization.`;
     }
     if (result.scenarioId === "layernorm-contract") {
       return isKo
-        ? `row mean 최대 절댓값 ${formatNumber(metrics.maxRowMean)}, variance 계약 오차 ${formatNumber(metrics.maxVarianceContractError)}, epsilon ${formatNumber(metrics.epsilon)}, tiny-variance probe 비유한값 ${metrics.nonFiniteStabilityValues}개입니다.`
+        ? `row mean 최대 절댓값 ${formatNumber(metrics.maxRowMean)}, variance 규칙 오차 ${formatNumber(metrics.maxVarianceContractError)}, epsilon ${formatNumber(metrics.epsilon)}, tiny-variance probe 비유한값 ${metrics.nonFiniteStabilityValues}개입니다.`
         : `Maximum absolute row mean is ${formatNumber(metrics.maxRowMean)}, variance-rule error is ${formatNumber(metrics.maxVarianceContractError)}, epsilon is ${formatNumber(metrics.epsilon)}, and the tiny-variance probe has ${metrics.nonFiniteStabilityValues} non-finite values.`;
     }
     if (result.scenarioId === "attention-residual") {
@@ -95,7 +95,7 @@ function resultFeedback(result: TransformerBlockRepairResult, locale: "ko" | "en
   }
   if (result.reason === "position-added-too-late") {
     return isKo
-      ? `P를 block 출력에 실제 더해도 입력 오차 ${formatNumber(metrics.positionInputError)}, canonical 출력 오차 ${formatNumber(metrics.positionOutputError)}가 남습니다. Attention과 FFN이 위치를 읽도록 첫 norm 전으로 옮기세요.`
+      ? `P를 block 출력에 실제 더해도 입력 오차 ${formatNumber(metrics.positionInputError)}, 기준 출력 오차 ${formatNumber(metrics.positionOutputError)}가 남습니다. Attention과 FFN이 위치를 읽도록 첫 norm 전으로 옮기세요.`
       : `Even after actually adding P to the block output, input error is ${formatNumber(metrics.positionInputError)} and canonical-output error is ${formatNumber(metrics.positionOutputError)}. Move it before the first normalization so attention and the FFN can read position.`;
   }
   if (result.reason === "wrong-normalization-axis") {
@@ -235,7 +235,7 @@ export function TransformerBlockDebuggerLab({
         role="status"
         aria-live="polite"
         aria-atomic="true"
-        aria-label={t(`복구한 Transformer block 계약 ${solved} / ${transformerBlockDebuggerScenarioIds.length}`, `${solved} of ${transformerBlockDebuggerScenarioIds.length} Transformer block contracts restored`)}
+        aria-label={t(`복구한 Transformer block 규칙 ${solved} / ${transformerBlockDebuggerScenarioIds.length}`, `${solved} of ${transformerBlockDebuggerScenarioIds.length} Transformer block rules restored`)}
       >
         <div><span>{t("복구한 규칙", "RULES RESTORED")}</span><strong>{solved} / {transformerBlockDebuggerScenarioIds.length}</strong></div>
         <span>{complete
@@ -279,7 +279,7 @@ export function TransformerBlockDebuggerLab({
                   type="button"
                   className="button button-secondary"
                   disabled={!answer}
-                  aria-label={t(`${index + 1}번 Transformer block 사건 repair 적용 및 계약 실행`, `Apply repair and run contract for Transformer block incident ${index + 1}`)}
+                  aria-label={t(`${index + 1}번 Transformer block 사건 repair 적용 및 규칙 실행`, `Apply repair and run rule for Transformer block incident ${index + 1}`)}
                   onClick={() => runRepair(scenarioId)}
                 >{t("repair 적용·규칙 확인", "Apply repair and run rule")}</button>
                 <button type="button" className="button button-ghost" aria-label={t(`${index + 1}번 Transformer block 사건 초기화`, `Reset Transformer block incident ${index + 1}`)} onClick={() => resetScenario(scenarioId)}>{t("사건 초기화", "Reset incident")}</button>

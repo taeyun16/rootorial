@@ -27,6 +27,13 @@ export function LinuxPermissionsConceptCheck({
         : <><code>cat /srv/release/plan.txt</code> issues a file-read request. In this chapter's permission model, which subject does the kernel compare with the file metadata?</>,
       options: [
         {
+          value: "process-id",
+          label: t(
+            "프로세스의 PID 숫자",
+            "The process's numeric PID",
+          ),
+        },
+        {
           value: "effective-uid-and-groups",
           label: t(
             "프로세스의 effective UID·GID와 supplementary group",
@@ -38,13 +45,6 @@ export function LinuxPermissionsConceptCheck({
           label: t(
             "명령을 입력한 terminal 장치의 owner",
             "The owner of the terminal device where the command was typed",
-          ),
-        },
-        {
-          value: "process-id",
-          label: t(
-            "프로세스의 PID 숫자",
-            "The process's numeric PID",
           ),
         },
       ],
@@ -71,17 +71,17 @@ export function LinuxPermissionsConceptCheck({
       ),
       options: [
         {
-          value: "owner-then-group-then-other",
-          label: t(
-            "owner 클래스만 선택되므로 읽기 거부",
-            "The owner class alone is selected, so read is denied",
-          ),
-        },
-        {
           value: "combine-all-classes",
           label: t(
             "owner·group·other 비트를 합쳐 r이 있으므로 허용",
             "Combine owner, group, and other; any r allows the read",
+          ),
+        },
+        {
+          value: "owner-then-group-then-other",
+          label: t(
+            "owner 클래스만 선택되므로 읽기 거부",
+            "The owner class alone is selected, so read is denied",
           ),
         },
         {
@@ -114,10 +114,10 @@ export function LinuxPermissionsConceptCheck({
         : <><code>plan.txt</code> has an r bit available to Joon, but its parent directory <code>/srv/release</code> has no x bit available to Joon. Which directory permission enables opening the file path?</>,
       options: [
         {
-          value: "execute-allows-traversal",
+          value: "file-write-opens-parent",
           label: t(
-            "디렉터리 x가 경로 탐색을 허용",
-            "Directory x permits path traversal",
+            "대상 파일 w가 부모 디렉터리를 열어 줌",
+            "The target file's w bit opens its parent directory",
           ),
         },
         {
@@ -128,10 +128,10 @@ export function LinuxPermissionsConceptCheck({
           ),
         },
         {
-          value: "file-write-opens-parent",
+          value: "execute-allows-traversal",
           label: t(
-            "대상 파일 w가 부모 디렉터리를 열어 줌",
-            "The target file's w bit opens its parent directory",
+            "디렉터리 x가 경로 탐색을 허용",
+            "Directory x permits path traversal",
           ),
         },
       ],
@@ -164,17 +164,17 @@ export function LinuxPermissionsConceptCheck({
           ),
         },
         {
-          value: "target-file-write",
-          label: t(
-            "대상 old.txt의 w",
-            "w on the target old.txt",
-          ),
-        },
-        {
           value: "target-file-read",
           label: t(
             "대상 old.txt의 r",
             "r on the target old.txt",
+          ),
+        },
+        {
+          value: "target-file-write",
+          label: t(
+            "대상 old.txt의 w",
+            "w on the target old.txt",
           ),
         },
       ],
@@ -201,13 +201,6 @@ export function LinuxPermissionsConceptCheck({
       ),
       options: [
         {
-          value: "smallest-sufficient-grant",
-          label: t(
-            "필요한 주체·객체·동작에만 최소 비트를 부여하고 결과를 검증",
-            "Grant only the minimum bits for the required subjects, objects, and actions, then verify the result",
-          ),
-        },
-        {
           value: "chmod-777",
           label: t(
             "실패를 피하도록 디렉터리와 파일을 모두 chmod 777",
@@ -219,6 +212,13 @@ export function LinuxPermissionsConceptCheck({
           label: t(
             "우선 모든 쓰기를 허용하고 나중에 필요 여부를 감사",
             "Allow all writes first and audit whether they were needed later",
+          ),
+        },
+        {
+          value: "smallest-sufficient-grant",
+          label: t(
+            "필요한 주체·객체·동작에만 최소 비트를 부여하고 결과를 검증",
+            "Grant only the minimum bits for the required subjects, objects, and actions, then verify the result",
           ),
         },
       ],

@@ -207,7 +207,7 @@ async function completeConceptChecks(
     await questions.nth(index).getByRole("button", { name: correctAnswers[index] }).click();
   }
   const submit = page.getByRole("button", {
-    name: isKo ? "작은 Linux 계약 확인하기" : "Check the tiny-Linux contracts",
+    name: isKo ? "작은 Linux 규칙 확인하기" : "Check the tiny-Linux rules",
   });
   if (useKeyboard) {
     await submit.focus();
@@ -266,7 +266,7 @@ test("completes assembly, incidents, and concepts in the Korean admin draft prev
   await conceptQuestions.nth(2).getByRole("button", { name: /reportd의 egid/ }).click();
   await conceptQuestions.nth(3).getByRole("button", { name: /mount·credentials/ }).click();
   await conceptQuestions.nth(4).getByRole("button", { name: /고정 guest의 실제 kernel/ }).click();
-  await page.getByRole("button", { name: "작은 Linux 계약 확인하기" }).click();
+  await page.getByRole("button", { name: "작은 Linux 규칙 확인하기" }).click();
   await expect(conceptQuestions.nth(0)).toContainText("artifact, PID 1, 권한과 readiness 증거를 다시 나누세요");
   await expect(page.locator(".tiny-system-completion-checklist .is-complete")).toHaveCount(2);
   await completeConceptChecks(page, "ko");

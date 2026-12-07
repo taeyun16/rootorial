@@ -204,7 +204,7 @@ test("completes five traces, four repairs, and concepts in the Korean draft prev
   for (let index = 0; index < repairs.length; index += 1) {
     const incident = incidents.nth(index);
     await choose(incident, `${index + 1}번 Self-Attention 사건 repair`, repairs[index]);
-    const applyRepair = incident.getByRole("button", { name: `${index + 1}번 Self-Attention 사건 repair 적용 및 계약 실행` });
+    const applyRepair = incident.getByRole("button", { name: `${index + 1}번 Self-Attention 사건 repair 적용 및 규칙 실행` });
     await applyRepair.click();
     await expect(applyRepair).toBeFocused();
     await expect(incident).toHaveAttribute("data-repair-result", "correct");
@@ -408,7 +408,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
     const incident = page.locator(".self-attention-debug-card").nth(index);
     await choose(incident, `Repair for Self-Attention incident ${index + 1}`, repairs[index]);
     await incident.getByRole("button", {
-      name: `Apply repair and run contract for Self-Attention incident ${index + 1}`,
+      name: `Apply repair and run rule for Self-Attention incident ${index + 1}`,
     }).press("Enter");
     await expect(incident).toHaveAttribute("data-repair-result", "correct");
   }

@@ -142,15 +142,15 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
 
           <section className="article-section" id="regions">
             <div className="margin-label">02 — VIRTUAL MEMORY AREAS</div>
-            <h2>{t("maps는 가상 영역의 계약을 보여 줍니다", "maps shows contracts for virtual regions")}</h2>
-            <p>{t("/proc/<pid>/maps의 각 행은 [start, end) 가상 범위와 read·write·execute, private/shared 계약, file offset과 pathname을 기록합니다. 아래 주소·page 크기·frame ID는 계산을 위한 교육 fixture이며 ASLR과 다양한 실제 page 크기를 생략합니다. 특히 maps에는 물리 frame 번호나 각 page의 현재 RAM residency가 없습니다.", "Each /proc/<pid>/maps row records a [start, end) virtual range, read/write/execute permissions, private/shared contract, file offset, and pathname. The addresses, page size, and frame IDs below are teaching fixtures for calculation; they omit ASLR and the range of real page sizes. Crucially, maps contains neither physical frame numbers nor each page's current RAM residency.")}</p>
+            <h2>{t("maps는 가상 영역의 규칙을 보여 줍니다", "maps shows the rules of each virtual region")}</h2>
+            <p>{t("/proc/<pid>/maps의 각 행은 [start, end) 가상 범위와 read·write·execute, private/shared 구분, file offset과 pathname을 기록합니다. 아래 주소·page 크기·frame ID는 계산을 위한 교육 예시이며 ASLR과 다양한 실제 page 크기를 생략합니다. 특히 maps에는 물리 frame 번호나 각 page의 현재 RAM residency가 없습니다.", "Each /proc/<pid>/maps row records a [start, end) virtual range, read/write/execute permissions, private/shared flag, file offset, and pathname. The addresses, page size, and frame IDs below are teaching examples for calculation; they omit ASLR and the range of real page sizes. Crucially, maps contains neither physical frame numbers nor each page's current RAM residency.")}</p>
             <div className="memory-maps-card">
               <pre aria-label={t("교육용 proc maps 예시", "Teaching proc maps example")}>{`00001000-00003000 r-xp 00000000 08:01 120 /opt/demo
 00004000-00006000 rw-p 00000000 00:00   0 [heap]
 00007000-00008000 rw-p 00000000 00:00   0 [stack]`}</pre>
               <dl>
                 <div><dt>rwx</dt><dd>{t("VMA가 허용하는 접근 종류", "Access kinds permitted by the VMA")}</dd></div>
-                <div><dt>p / s</dt><dd>{t("private COW 계약 / shared 계약", "Private-COW / shared contract")}</dd></div>
+                <div><dt>p / s</dt><dd>{t("private COW / shared 구분", "Private-COW / shared flag")}</dd></div>
                 <div><dt>offset · path</dt><dd>{t("file-backed byte 범위의 출발점", "Start of a file-backed byte range")}</dd></div>
                 <div><dt>{t("표에 없음", "NOT SHOWN")}</dt><dd>{t("PTE·PFN·현재 residency", "PTE, PFN, or current residency")}</dd></div>
               </dl>
@@ -158,7 +158,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
             <div className="memory-region-grid">
               <article><span>stack</span><strong>{t("호출 lifetime", "Call lifetime")}</strong><p>{t("return 뒤 frame이 논리적으로 끝납니다. local이 항상 RAM의 stack에 놓인다고 가정하지 마세요.", "A frame logically ends after return. Do not assume every local necessarily resides on a RAM stack.")}</p></article>
               <article><span>heap</span><strong>{t("allocator lifetime", "Allocator lifetime")}</strong><p>{t("malloc/free가 관리하지만 brk와 anonymous mmap 사용은 allocator에 달려 있습니다. free가 즉시 VMA를 지운다는 보장도 없습니다.", "malloc/free manages it, but use of brk versus anonymous mmap depends on the allocator. free need not immediately remove a VMA.")}</p></article>
-              <article><span>mmap</span><strong>{t("mapping lifetime", "Mapping lifetime")}</strong><p>{t("munmap 또는 프로세스 종료까지 유지되며 anonymous/file-backed, private/shared 계약을 명시합니다.", "It lasts until munmap or process exit and declares anonymous/file-backed and private/shared contracts.")}</p></article>
+              <article><span>mmap</span><strong>{t("mapping lifetime", "Mapping lifetime")}</strong><p>{t("munmap 또는 프로세스 종료까지 유지되며 anonymous/file-backed, private/shared 구분을 명시합니다.", "It lasts until munmap or process exit and declares anonymous/file-backed and private/shared flags.")}</p></article>
             </div>
           </section>
 
@@ -173,7 +173,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
               <span aria-hidden="true">→</span>
               <span><small>PA</small><strong>0x7 | 018</strong></span>
             </div>
-            <p>{t("PTE는 frame뿐 아니라 present와 read/write/execute 권한도 가집니다. VMA가 rw-p여도 fork 직후 private page의 현재 PTE는 COW를 위해 write-protected일 수 있습니다. VMA 계약과 순간적인 PTE 상태를 같은 writable 값으로 합치지 않는 이유입니다.", "A PTE carries present and read/write/execute state in addition to the frame. Even when a VMA says rw-p, a private page's current PTE may be write-protected after fork to implement COW. That is why the VMA contract and momentary PTE state must not be collapsed into one writable value.")}</p>
+            <p>{t("PTE는 frame뿐 아니라 present와 read/write/execute 권한도 가집니다. VMA가 rw-p여도 fork 직후 private page의 현재 PTE는 COW를 위해 write-protected일 수 있습니다. VMA 규칙과 순간적인 PTE 상태를 같은 writable 값으로 합치지 않는 이유입니다.", "A PTE carries present and read/write/execute state in addition to the frame. Even when a VMA says rw-p, a private page's current PTE may be write-protected after fork to implement COW. That is why the VMA rule and momentary PTE state must not be collapsed into one writable value.")}</p>
           </section>
 
           <section className="article-section" id="tlb-fault">
@@ -187,7 +187,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
             </ol>
             <details className="memory-prediction-answer">
               <summary>{t("예측: page fault가 발생했다면 프로그램 버그가 확정일까요?", "Predict: does a page fault prove the program has a bug?")}</summary>
-              <p>{t("아닙니다. 첫 접근의 demand paging과 COW 첫 쓰기도 정상 실행 경로의 page fault입니다. 커널이 fault 원인과 VMA 계약을 검사한 뒤 복구 또는 signal을 결정합니다.", "No. Demand paging on first access and the first COW write are normal execution paths that use page faults. The kernel checks the cause and VMA contract before choosing recovery or a signal.")}</p>
+              <p>{t("아닙니다. 첫 접근의 demand paging과 COW 첫 쓰기도 정상 실행 경로의 page fault입니다. 커널이 fault 원인과 VMA 규칙을 검사한 뒤 복구 또는 signal을 결정합니다.", "No. Demand paging on first access and the first COW write are normal execution paths that use page faults. The kernel checks the cause and VMA rule before choosing recovery or a signal.")}</p>
             </details>
           </section>
 
@@ -203,7 +203,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
           <section className="article-section linux-real-bridge" id="real-linux">
             <div className="margin-label">07 — REAL LINUX BOUNDARY</div>
             <h2>{t("실제 관찰은 선택 사항이며 PFN을 약속하지 않습니다", "Real observation is optional and does not promise PFNs")}</h2>
-            <p>{t("필수 실습의 frame 번호는 교육용입니다. 실제 Linux에서는 /proc/self/maps로 VMA를 읽고 /proc/self/status의 VmSize·VmRSS를 비교할 수 있지만, maps만으로 page별 residency나 PFN을 볼 수 없습니다. /proc/pagemap의 PFN 정보는 보안상 제한될 수 있으므로 이 챕터는 권한 상승을 완료 조건으로 요구하지 않습니다.", "Frame numbers in the required lab are teaching-only. On real Linux, /proc/self/maps exposes VMAs and /proc/self/status lets you compare VmSize with VmRSS, but maps alone does not reveal per-page residency or PFNs. PFN information in /proc/pagemap may be security-restricted, so this chapter never requires elevated privileges for completion.")}</p>
+            <p>{t("필수 실습의 frame 번호는 교육용입니다. 실제 Linux에서는 /proc/self/maps로 VMA를 읽고 /proc/self/status의 VmSize·VmRSS를 비교할 수 있지만, maps만으로 page별 residency나 PFN을 볼 수 없습니다. /proc/self/pagemap의 PFN 정보는 보안상 제한될 수 있으므로 이 챕터는 권한 상승을 완료 조건으로 요구하지 않습니다.", "Frame numbers in the required lab are teaching-only. On real Linux, /proc/self/maps exposes VMAs and /proc/self/status lets you compare VmSize with VmRSS, but maps alone does not reveal per-page residency or PFNs. PFN information in /proc/self/pagemap may be security-restricted, so this chapter never requires elevated privileges for completion.")}</p>
             <pre className="memory-observation-command" aria-label={t("선택 Linux 관찰 명령", "Optional Linux observation commands")}>{`$ sed -n '1,12p' /proc/self/maps
 $ grep -E 'Vm(Size|RSS)' /proc/self/status
 $ getconf PAGESIZE`}</pre>
@@ -216,7 +216,7 @@ $ getconf PAGESIZE`}</pre>
             <p>{t("maps 행이 0x2000에서 시작하고 file offset이 0x1000이라면 VA 0x2340의 file offset은 0x1000+(0x2340−0x2000)=0x1340입니다. 첫 접근은 그 file-backed page를 읽는 fault를 만들 수 있습니다. 그러나 그 byte가 어느 장치 block에 있는지, pathname이 어떤 inode를 가리키고 어느 mount를 통과하는지는 page table이 답하지 않습니다. 다음 장이 그 저장 계층을 연결합니다.", "If a maps row begins at 0x2000 with file offset 0x1000, VA 0x2340 corresponds to file offset 0x1000+(0x2340−0x2000)=0x1340. First access may fault while loading that file-backed page. But the page table cannot say which device block contains the byte, which inode the pathname names, or which mount is crossed. The next chapter connects that storage layer.")}</p>
             <div className="memory-transfer-task">
               <strong>{t("전이 과제", "TRANSFER TASK")}</strong>
-              <p>{t("file-backed maps 행 하나에서 VA의 file offset과 private/shared 계약을 계산한 뒤, ‘pathname → mount → directory entry → inode → block’ 중 page table 다음에 필요한 정보를 한 문장으로 적어 보세요.", "Given one file-backed maps row, compute the VA's file offset and private/shared contract, then write one sentence naming what must be learned next along pathname → mount → directory entry → inode → block.")}</p>
+              <p>{t("file-backed maps 행 하나에서 VA의 file offset과 private/shared 구분을 계산한 뒤, ‘pathname → mount → directory entry → inode → block’ 중 page table 다음에 필요한 정보를 한 문장으로 적어 보세요.", "Given one file-backed maps row, compute the VA's file offset and private/shared flag, then write one sentence naming what must be learned next along pathname → mount → directory entry → inode → block.")}</p>
             </div>
           </section>
 

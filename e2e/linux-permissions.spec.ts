@@ -73,7 +73,7 @@ async function repairIncident(
   await auditButton.click();
   await expect(incident).toHaveClass(/is-correct/);
   await expect(auditButton).toBeFocused();
-  await expect(incident.getByText("최소 권한 계약 통과", { exact: true })).toBeVisible();
+  await expect(incident.getByText("최소 권한 규칙 통과", { exact: true })).toBeVisible();
 }
 
 test("completes permission policy, four incidents, and concepts in the Korean admin draft preview", async ({ page }) => {

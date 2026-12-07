@@ -120,7 +120,7 @@ export function InterfacesAddressesLoopbackChapter({
                 <li>{t("MAC 주소와 IPv4 주소·프리픽스가 담당하는 정보를 구분할 수 있다.", "Distinguish a MAC address from an IPv4 address and prefix.")}</li>
                 <li>{t("localhost 이름 해석과 lo를 통한 로컬 전달이 별도 단계임을 설명할 수 있다.", "Explain why localhost resolution and local delivery through lo are separate steps.")}</li>
                 <li>{t("인터페이스·링크·주소·루프백 장애를 가장 작은 수정으로 복구할 수 있다.", "Repair interface, link, address, and loopback failures with the smallest change.")}</li>
-                <li>{t("Linux 명령 출력에서 직접 확인한 사실과 아직 추론할 수 없는 사실을 구분할 수 있다.", "Separate facts observed in Linux command output from facts that still cannot be inferred.")}</li>
+                <li>{t("Linux 명령 출력에서 직접 확인한 사실과 아직 추론할 수 없는 사실을 구분할 수 있다.", "Distinguish what Linux command output shows from what it does not let you conclude.")}</li>
               </ul>
             </div>
           </header>
@@ -185,8 +185,8 @@ export function InterfacesAddressesLoopbackChapter({
 
           <section className="article-section" id="required-figure">
             <div className="margin-label">04 — REQUIRED STATE-CHANGE LAB</div>
-            <h2>{t("명령 하나가 어떤 상태만 바꾸는지 직접 비교하세요", "Execute which state—and only which state—each command changes")}</h2>
-            <p>{t("아래 실습에서 명령을 차례로 실행하며 그림, 상태표와 명령 출력이 함께 어떻게 바뀌는지 비교하세요. 마지막에는 주소를 남긴 채 lo를 내려 통신이 막히는 경우까지 확인합니다.", "Run the commands in order and compare how the diagram, state table, and command output change together. Finish by lowering lo while keeping its address and observe why delivery stops.")}</p>
+            <h2>{t("명령 하나가 어떤 상태만 바꾸는지 직접 비교하세요", "See which state each command changes, and that it changes nothing else")}</h2>
+            <p>{t("아래 실습에서 명령을 차례로 실행하며 그림, 상태표와 명령 출력이 함께 어떻게 바뀌는지 비교하세요. 마지막에는 주소를 남긴 채 lo를 내려 통신이 막히는 경우까지 확인합니다.", "Run the commands in order and compare how the diagram, state table, and command output change together. Finish by bringing lo down while keeping its address, and observe why delivery stops.")}</p>
             <LinuxNetworkViewFigure onMasteryChange={setFigureMastered} />
           </section>
 

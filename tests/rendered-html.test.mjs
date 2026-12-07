@@ -1173,7 +1173,7 @@ test("SSR-renders the bilingual network observability and capacity chapter with 
   const englishHtml = await englishResponse.text();
   assert.match(englishHtml, /<html[^>]+lang="en"/);
   assert.match(englishHtml, /align symptoms to one packet path, flow, and time window/);
-  assert.match(englishHtml, /Align four receipts and calculate three limiting resources/);
+  assert.match(englishHtml, /Align four records and calculate three limiting resources/);
   assert.match(englishHtml, /Repair four evidence and capacity incidents at the first failed invariant/);
   assert.match(englishHtml, /data-testid="network-observability-visualization"/);
   assert.match(englishHtml, /data-evidence-state="unaligned"/);
@@ -1220,7 +1220,7 @@ test("SSR-renders the bilingual namespace platform capstone with test-only publi
   const html = await response.text();
   assert.match(html, /client·edge·app·data namespace를 하나의 플랫폼으로 조립하고/);
   assert.match(html, /06 — REQUIRED NAMESPACE PLATFORM STUDIO/);
-  assert.match(html, /Ch1–7 canonical evaluator 직접 재실행/);
+  assert.match(html, /Ch1–7 기준 검사기 직접 재실행/);
   assert.match(html, /07 — REPAIR FOUR ARCHITECTURE INCIDENTS/);
   assert.match(html, /data-testid="namespace-platform-visualization"/);
   assert.match(html, /data-evidence-state="not-run"/);
@@ -1236,7 +1236,7 @@ test("SSR-renders the bilingual namespace platform capstone with test-only publi
   const englishHtml = await englishResponse.text();
   assert.match(englishHtml, /<html[^>]+lang="en"/);
   assert.match(englishHtml, /assembles client, edge, app, and data namespaces into one platform/i);
-  assert.match(englishHtml, /Execute seven receipts and four scenarios in one workspace/);
+  assert.match(englishHtml, /Execute seven records and four scenarios in one workspace/);
   assert.match(englishHtml, /Repair four platform incidents with minimal architecture changes/);
   assert.match(englishHtml, /data-testid="namespace-platform-visualization"/);
   assert.match(englishHtml, /data-evidence-state="not-run"/);

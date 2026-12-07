@@ -136,7 +136,7 @@ export function VethRoutingIncidentLab({
         <div>
           <p className="concept-check-kicker">REQUIRED ACTIVITY · TOPOLOGY INCIDENTS</p>
           <h3 id="veth-routing-incidents-title">{t("L2 edge와 L3 return path의 네 사건 수리", "Repair four Layer 2 edge and Layer 3 return-path incidents")}</h3>
-          <p>{t("각 선택은 같은 topology evaluator로 다시 실행됩니다.", "Every choice is re-executed through the same topology evaluator.")}</p>
+          <p>{t("각 선택은 같은 topology 검사기로 다시 실행됩니다.", "Every choice is re-executed through the same topology checker.")}</p>
         </div>
         <strong>{completed.length} / {incidentIds.length}</strong>
       </div>

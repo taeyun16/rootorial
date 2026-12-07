@@ -212,8 +212,8 @@ export function NetworkObservabilityCapacityLab({
         ));
       } else {
         setFeedback(message(
-          "병목 예측은 맞지만 plan 뒤에도 한 resource가 30% headroom contract를 충족하지 못합니다.",
-          "The bottleneck prediction is correct, but one resource still misses the 30% headroom contract after the plan.",
+          "병목 예측은 맞지만 plan 뒤에도 한 resource가 30% headroom 규칙을 충족하지 못합니다.",
+          "The bottleneck prediction is correct, but one resource still misses the 30% headroom requirement after the plan.",
           "error",
         ));
       }
@@ -226,8 +226,8 @@ export function NetworkObservabilityCapacityLab({
       });
       publishCompletion({ [scenarioCompletionKey[activeScenario]]: false });
       setFeedback(message(
-        "capacity fixture를 실행하지 못했습니다. 현재 scenario를 초기화하세요.",
-        "The capacity fixture could not run. Reset the current scenario.",
+        "capacity 예시를 실행하지 못했습니다. 현재 scenario를 초기화하세요.",
+        "The capacity example could not run. Reset the current scenario.",
         "error",
       ));
     }
@@ -246,8 +246,8 @@ export function NetworkObservabilityCapacityLab({
     });
     invalidateScenario(activeScenario);
     setFeedback(message(
-      "현재 capacity fixture를 초기화했습니다. demand와 limit를 비교해 다시 예측하세요.",
-      "The current capacity fixture was reset. Compare demand with limits and predict again.",
+      "현재 capacity 예시를 초기화했습니다. demand와 limit를 비교해 다시 예측하세요.",
+      "The current capacity example was reset. Compare demand with limits and predict again.",
     ));
   }
 
@@ -272,7 +272,7 @@ export function NetworkObservabilityCapacityLab({
 
       {runtimeFailed ? (
         <div className="network-observability-runtime-alert" role="alert">
-          {t("브라우저 증거·용량 모델을 실행하지 못했습니다. fixture를 초기화하면 외부 runtime 없이 다시 시작합니다.", "The browser evidence and capacity model could not run. Reset a fixture to restart without an external runtime.")}
+          {t("브라우저 증거·용량 모델을 실행하지 못했습니다. 예시를 초기화하면 외부 runtime 없이 다시 시작합니다.", "The browser evidence and capacity model could not run. Reset an example to restart without an external runtime.")}
         </div>
       ) : null}
 
@@ -286,7 +286,7 @@ export function NetworkObservabilityCapacityLab({
         </header>
         <p className="network-observability-window-key"><code>flow=request-17</code><code>window=12:00–12:01</code></p>
         <InfrastructureWorkspace
-          label={t("패킷 경로와 probe receipt 작업 공간", "Packet path and probe receipt workspace")}
+          label={t("패킷 경로와 probe 기록 작업 공간", "Packet path and probe record workspace")}
           stage={(
             <>
               <NetworkObservabilityCapacityView
@@ -316,7 +316,7 @@ export function NetworkObservabilityCapacityLab({
                     <InfrastructureChoiceRail
                       compact
                       controlId={`evidence-${receipt.probeId}-claim`}
-                      label={t("이 receipt가 지지하는 claim은?", "What claim does this receipt support?")}
+                      label={t("이 기록이 지지하는 claim은?", "What claim does this record support?")}
                       value={receipt.claim}
                       options={claimOptions(receipt.probeId).map((claim) => ({
                         value: claim,
@@ -334,7 +334,7 @@ export function NetworkObservabilityCapacityLab({
           )}
           inspector={(
             <div className="network-observability-evidence-contract">
-              <span>{t("관측 계약", "OBSERVATION CONTRACT")}</span>
+              <span>{t("관측 규칙", "OBSERVATION RULE")}</span>
               <strong>flow=request-17</strong>
               <strong>window=12:00–12:01</strong>
               <p>{t("probe는 object를 소유한 namespace에서 실행하고 claim은 관측 범위 안에 둡니다.", "Run each probe in the namespace that owns the object and keep its claim inside the observed scope.")}</p>
@@ -342,7 +342,7 @@ export function NetworkObservabilityCapacityLab({
           )}
         />
         <div className="network-observability-action-row">
-          <button type="button" className="button button-primary" onClick={runEvidence}>{t("네 evidence receipt 판정", "Grade four evidence receipts")}</button>
+          <button type="button" className="button button-primary" onClick={runEvidence}>{t("네 evidence 기록 판정", "Grade four evidence records")}</button>
           <button type="button" className="button button-ghost" onClick={resetEvidence}>{t("증거 scaffold 초기화", "Reset evidence scaffold")}</button>
         </div>
       </section>

@@ -27,8 +27,8 @@ export function LinuxProcessesConceptCheck({
         "What can you observe after launching the same /usr/bin/report program twice from a shell?",
       ),
       options: [
-        { value: "same-program-distinct-processes", label: t("같은 프로그램 이미지지만 서로 다른 PID의 두 프로세스", "Two processes with distinct PIDs running the same program image") },
         { value: "one-program-one-pid", label: t("프로그램 파일마다 영구 PID 하나", "One permanent PID for each program file") },
+        { value: "same-program-distinct-processes", label: t("같은 프로그램 이미지지만 서로 다른 PID의 두 프로세스", "Two processes with distinct PIDs running the same program image") },
         { value: "pid-identifies-file", label: t("PID가 실행 파일 자체의 번호", "The PID is the program file's own number") },
       ],
       correctAnswer: linuxProcessQuestions["program-vs-process"].correctAnswer,
@@ -50,9 +50,9 @@ export function LinuxProcessesConceptCheck({
         "In a typical shell model, fork creates child PID 73 and that child successfully execs. What happens to PID 73?",
       ),
       options: [
-        { value: "exec-replaces-image-keeps-pid", label: t("프로그램 이미지는 교체되지만 PID 73은 유지", "The program image is replaced while PID 73 stays") },
-        { value: "exec-creates-another-pid", label: t("exec가 새 PID 74를 추가 생성", "exec creates another PID 74") },
         { value: "fork-replaces-shell", label: t("부모 셸 PID 42가 사라짐", "Parent shell PID 42 disappears") },
+        { value: "exec-creates-another-pid", label: t("exec가 새 PID 74를 추가 생성", "exec creates another PID 74") },
+        { value: "exec-replaces-image-keeps-pid", label: t("프로그램 이미지는 교체되지만 PID 73은 유지", "The program image is replaced while PID 73 stays") },
       ],
       correctAnswer: linuxProcessQuestions["fork-exec-pid"].correctAnswer,
       answerLabel: t("정답: exec 뒤에도 같은 PID", "Answer: the same PID after exec"),
@@ -73,8 +73,8 @@ export function LinuxProcessesConceptCheck({
         : <><code>report &gt; out.log</code> writes to stdout and also reports an error on stderr. Where do they appear without another redirection?</>,
       options: [
         { value: "redirects-stdout-only", label: t("stdout은 out.log, stderr는 terminal", "stdout goes to out.log; stderr stays on the terminal") },
-        { value: "redirects-all-three", label: t("stdin·stdout·stderr가 모두 out.log", "stdin, stdout, and stderr all go to out.log") },
         { value: "changes-program-file", label: t("report 실행 파일 자체가 out.log로 이동", "The report executable itself moves to out.log") },
+        { value: "redirects-all-three", label: t("stdin·stdout·stderr가 모두 out.log", "stdin, stdout, and stderr all go to out.log") },
       ],
       correctAnswer: linuxProcessQuestions["stdio-redirection"].correctAnswer,
       answerLabel: t("정답: fd 1만 out.log", "Answer: only fd 1 goes to out.log"),
@@ -95,9 +95,9 @@ export function LinuxProcessesConceptCheck({
         "You must stop a service but want to give it a chance to clean up first. What is a reasonable sequence?",
       ),
       options: [
-        { value: "term-before-kill", label: t("SIGTERM을 보내고 관찰한 뒤, 무응답일 때만 SIGKILL", "Send SIGTERM and observe; use SIGKILL only if it remains unresponsive") },
         { value: "kill-first", label: t("항상 SIGKILL부터 보내기", "Always begin with SIGKILL") },
         { value: "stop-then-wait", label: t("SIGSTOP 뒤 바로 waitpid", "Send SIGSTOP and immediately waitpid") },
+        { value: "term-before-kill", label: t("SIGTERM을 보내고 관찰한 뒤, 무응답일 때만 SIGKILL", "Send SIGTERM and observe; use SIGKILL only if it remains unresponsive") },
       ],
       correctAnswer: linuxProcessQuestions["signal-choice"].correctAnswer,
       answerLabel: t("정답: TERM 뒤 필요할 때 KILL", "Answer: TERM, then KILL only if needed"),
@@ -118,9 +118,9 @@ export function LinuxProcessesConceptCheck({
         "A child finished executing, but its parent has not waited yet, so ps shows Z. Which description is accurate?",
       ),
       options: [
+        { value: "zombie-still-runs", label: t("zombie가 CPU를 계속 사용하며 실행 중", "The zombie keeps running on the CPU") },
         { value: "zombie-until-wait", label: t("CPU 작업은 끝났고 부모가 종료 정보를 회수할 때까지 행이 남음", "CPU work is finished; a row remains until the parent collects termination status") },
         { value: "signal-reaps-zombie", label: t("zombie에 SIGKILL을 보내면 부모 대신 회수", "SIGKILL sent to the zombie reaps it for the parent") },
-        { value: "zombie-still-runs", label: t("zombie가 CPU를 계속 사용하며 실행 중", "The zombie keeps running on the CPU") },
       ],
       correctAnswer: linuxProcessQuestions["wait-reaps-child"].correctAnswer,
       answerLabel: t("정답: 종료 정보가 wait를 기다림", "Answer: termination status awaits wait"),

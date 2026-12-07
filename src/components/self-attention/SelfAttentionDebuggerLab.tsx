@@ -70,22 +70,22 @@ function resultFeedback(result: SelfAttentionRepairResult, locale: "ko" | "en") 
   if (result.reason === "contract-restored") {
     if (result.scenarioId === "qkv-projections") {
       return isKo
-        ? `fixture를 다시 실행해 Q/K/V가 각각 [4,${metrics.qColumns}] · [4,${metrics.kColumns}] · [4,${metrics.vColumns}]을 유지하면서 서로 다른 projection 값과 일치함을 확인했습니다.`
-        : `Re-running the fixture confirmed Q, K, and V retain [4,${metrics.qColumns}], [4,${metrics.kColumns}], and [4,${metrics.vColumns}] while matching their distinct projected values.`;
+        ? `예시를 다시 실행해 Q/K/V가 각각 [4,${metrics.qColumns}] · [4,${metrics.kColumns}] · [4,${metrics.vColumns}]을 유지하면서 서로 다른 projection 값과 일치함을 확인했습니다.`
+        : `Re-running the example confirmed Q, K, and V retain [4,${metrics.qColumns}], [4,${metrics.kColumns}], and [4,${metrics.vColumns}] while matching their distinct projected values.`;
     }
     if (result.scenarioId === "score-scaling") {
       return isKo
-        ? `QKᵀ를 √d_h=${formatNumber(metrics.divisor)}로 나눈 뒤 검사 행의 entropy는 ${formatNumber(metrics.entropy)}입니다. canonical scaled distribution과 일치합니다.`
-        : `After dividing QK transpose by sqrt(d_h)=${formatNumber(metrics.divisor)}, the inspected row has entropy ${formatNumber(metrics.entropy)} and matches the canonical scaled distribution.`;
+        ? `QKᵀ를 √d_h=${formatNumber(metrics.divisor)}로 나눈 뒤 검사 행의 entropy는 ${formatNumber(metrics.entropy)}입니다. 기준 scaled distribution과 일치합니다.`
+        : `After dividing QK transpose by sqrt(d_h)=${formatNumber(metrics.divisor)}, the inspected row has entropy ${formatNumber(metrics.entropy)} and matches the reference scaled distribution.`;
     }
     if (result.scenarioId === "mask-softmax") {
       return isKo
-        ? `미래 질량 ${formatNumber(metrics.futureMass)}, padding 질량 ${formatNumber(metrics.paddingMass)}, active 행 최소 합 ${formatNumber(metrics.minimumActiveRowSum)}, inactive query 질량 ${formatNumber(metrics.inactiveQueryMass)}입니다. visibility와 정규화 계약을 모두 복구했습니다.`
-        : `Future mass is ${formatNumber(metrics.futureMass)}, padding mass is ${formatNumber(metrics.paddingMass)}, the minimum active-row sum is ${formatNumber(metrics.minimumActiveRowSum)}, and inactive-query mass is ${formatNumber(metrics.inactiveQueryMass)}. Both visibility and normalization contracts are restored.`;
+        ? `미래 질량 ${formatNumber(metrics.futureMass)}, padding 질량 ${formatNumber(metrics.paddingMass)}, active 행 최소 합 ${formatNumber(metrics.minimumActiveRowSum)}, inactive query 질량 ${formatNumber(metrics.inactiveQueryMass)}입니다. visibility와 정규화 규칙을 모두 복구했습니다.`
+        : `Future mass is ${formatNumber(metrics.futureMass)}, padding mass is ${formatNumber(metrics.paddingMass)}, the minimum active-row sum is ${formatNumber(metrics.minimumActiveRowSum)}, and inactive-query mass is ${formatNumber(metrics.inactiveQueryMass)}. Both visibility and normalization rules are restored.`;
     }
     return isKo
-      ? `실행 결과는 [${metrics.outputRows},${metrics.outputColumns}]입니다. token 행을 늘리거나 head feature를 줄이지 않고 다음 block의 [T,d_model] 계약을 보존했습니다.`
-      : `The executed output is [${metrics.outputRows},${metrics.outputColumns}]. It preserves the next block's [T,d_model] contract without adding token rows or reducing head features.`;
+      ? `실행 결과는 [${metrics.outputRows},${metrics.outputColumns}]입니다. token 행을 늘리거나 head feature를 줄이지 않고 다음 block의 [T,d_model] 규칙을 보존했습니다.`
+      : `The executed output is [${metrics.outputRows},${metrics.outputColumns}]. It preserves the next block's [T,d_model] rule without adding token rows or reducing head features.`;
   }
 
   if (result.reason === "qkv-roles-collapsed") {
@@ -95,8 +95,8 @@ function resultFeedback(result: SelfAttentionRepairResult, locale: "ko" | "en") 
   }
   if (result.reason === "raw-input-bypassed-projections") {
     return isKo
-      ? `raw X를 그대로 재사용해 shape만 [4,${metrics.qColumns}]로 맞았습니다. shape 일치만으로는 projection 계약이 아니므로 XW_Q, XW_K, XW_V를 실행하세요.`
-      : `Reusing raw X happens to keep shape [4,${metrics.qColumns}], but shape equality alone does not satisfy the projection contract. Execute XW_Q, XW_K, and XW_V.`;
+      ? `raw X를 그대로 재사용해 shape만 [4,${metrics.qColumns}]로 맞았습니다. shape 일치만으로는 projection 규칙이 아니므로 XW_Q, XW_K, XW_V를 실행하세요.`
+      : `Reusing raw X happens to keep shape [4,${metrics.qColumns}], but shape equality alone does not satisfy the projection rule. Execute XW_Q, XW_K, and XW_V.`;
   }
   if (result.reason === "wrong-scale-divisor") {
     return isKo
@@ -248,7 +248,7 @@ export function SelfAttentionDebuggerLab({
         role="status"
         aria-live="polite"
         aria-atomic="true"
-        aria-label={t(`복구한 Self-Attention 계약 ${solved} / ${selfAttentionDebuggerScenarioIds.length}`, `${solved} of ${selfAttentionDebuggerScenarioIds.length} Self-Attention contracts restored`)}
+        aria-label={t(`복구한 Self-Attention 규칙 ${solved} / ${selfAttentionDebuggerScenarioIds.length}`, `${solved} of ${selfAttentionDebuggerScenarioIds.length} Self-Attention rules restored`)}
       >
         <div>
           <span>{t("복구한 규칙", "RULES RESTORED")}</span>
@@ -314,7 +314,7 @@ export function SelfAttentionDebuggerLab({
                   type="button"
                   className="button button-secondary"
                   disabled={!answer}
-                  aria-label={t(`${index + 1}번 Self-Attention 사건 repair 적용 및 계약 실행`, `Apply repair and run contract for Self-Attention incident ${index + 1}`)}
+                  aria-label={t(`${index + 1}번 Self-Attention 사건 repair 적용 및 규칙 실행`, `Apply repair and run rule for Self-Attention incident ${index + 1}`)}
                   onClick={() => runRepair(scenarioId)}
                 >
                   {t("repair 적용·규칙 확인", "Apply repair and run rule")}

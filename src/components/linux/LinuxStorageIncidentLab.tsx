@@ -114,7 +114,7 @@ export function LinuxStorageIncidentLab({
       if (id === "mount-shadow") return t("수리 완료. mount 중에는 datafs:inode 17이 보이고, unmount 뒤 rootfs:inode 4가 되며 두 directory는 합쳐지지 않습니다.", "Repair complete. The mounted view reaches datafs:inode 17; unmount reveals rootfs:inode 4, and the directories never merge.");
       if (id === "inode-exhaustion") return t("수리 완료. 128 free block과 0 free inode를 분리했고 data block이 없는 기존 빈 파일을 지워 inode 하나만 회수한 뒤 create가 성공함을 계산했습니다.", "Repair complete. You separated 128 free blocks from zero free inodes, deleted an existing empty file with no data blocks, and computed success after reclaiming its inode.");
       if (id === "deleted-open") return t("수리 완료. link count 0이어도 open ref 1이 block을 유지하고, 마지막 close 뒤 회수됩니다.", "Repair complete. One open reference keeps the blocks alive at link count zero; the final close reclaims them.");
-      return t("수리 완료. 최종 파일과 같은 부모의 temp data를 먼저 fsync하고 rename 뒤 그 parent directory를 fsync해 old-or-new crash contract를 만들었습니다.", "Repair complete. You fsynced same-parent temporary data before rename and that parent directory afterward, establishing the old-or-new crash contract.");
+      return t("수리 완료. 최종 파일과 같은 부모의 temp data를 먼저 fsync하고 rename 뒤 그 parent directory를 fsync해 old-or-new crash 보장을 만들었습니다.", "Repair complete. You fsynced same-parent temporary data before rename and that parent directory afterward, establishing the old-or-new crash guarantee.");
     }
     const labels: Record<string, string> = {
       "mounted-device": t("mount가 활성화되면 /srv/data/report.bin은 datafs에서 찾습니다.", "With the mount active, /srv/data/report.bin resolves on datafs."),
@@ -136,7 +136,7 @@ export function LinuxStorageIncidentLab({
       "temp-fsync-before-rename": t("rename 전에 같은 부모의 임시 파일 data를 fsync해야 합니다.", "The same-parent temporary file data must be fsynced before rename."),
       rename: t("같은 부모 디렉터리 안에서 temp를 최종 이름으로 rename해 namespace를 전환하세요.", "Rename the temporary file to the final name within the same parent directory."),
       "parent-directory-fsync": t("rename 뒤 그 parent directory를 fsync해 새 directory entry를 지속시키세요.", "After rename, fsync that parent directory to persist the new entry."),
-      "crash-guarantee": t("완전한 순서는 crash 뒤 old-or-new 완성본 계약을 만듭니다.", "The complete sequence establishes an old-or-new complete-file contract after a crash."),
+      "crash-guarantee": t("완전한 순서는 crash 뒤 old-or-new 완성본 보장을 만듭니다.", "The complete sequence establishes an old-or-new complete-file guarantee after a crash."),
     };
     return evaluation.errors.map((error) => labels[error]).filter(Boolean).join(" ");
   };
@@ -161,7 +161,7 @@ export function LinuxStorageIncidentLab({
       <span className="sr-only" data-interactive-ready={interactiveReady ? "true" : "false"} />
       {engineError ? <div className="storage-engine-error" role="alert">{engineError}</div> : null}
       <div className="storage-incident-body">
-        <div className="storage-incident-progress" role="status" aria-live="polite"><strong>{completed} / {storageIncidentIds.length}</strong><span>{t("의미 계약을 통과한 사건", "incidents passing semantic contracts")}</span></div>
+        <div className="storage-incident-progress" role="status" aria-live="polite"><strong>{completed} / {storageIncidentIds.length}</strong><span>{t("의미 규칙을 통과한 사건", "incidents passing their checks")}</span></div>
         <div className="storage-incident-grid">
           <fieldset className={`storage-incident-card ${evaluations["mount-shadow"]?.correct ? "is-correct" : evaluations["mount-shadow"] ? "is-incorrect" : ""}`}>
             <legend>01 · {t("합쳐져 보인 mount", "Mount appeared merged")}</legend>
@@ -204,7 +204,7 @@ unmounted: /srv/data/README.local`}</pre>
             <legend>04 · {t("rename만 믿은 config 교체", "Config replacement trusted rename alone")}</legend>
             <p>{t("temp는 config와 같은 부모 디렉터리에 둡니다. 네 단계를 순서대로 조립하고 crash 뒤 허용되는 결과를 고르세요.", "The temporary file shares config's parent directory. Assemble four steps in order and choose the allowed post-crash result.")}</p>
             {([1, 2, 3, 4] as const).map((index) => <ChoiceField key={index} label={t(`${index}번째 단계`, `Step ${index}`)} value={drafts["crash-safe-replace"][`step${index}`] ?? ""} onValueChange={(value) => setField("crash-safe-replace", `step${index}`, value)} options={stepOptions(index)} />)}
-            <ChoiceField label={t("crash 뒤 계약", "Post-crash contract")} value={drafts["crash-safe-replace"].crashGuarantee ?? ""} onValueChange={(value) => setField("crash-safe-replace", "crashGuarantee", value)} options={[{ value: "", label: "—" }, { value: "old-or-new", label: t("완성된 이전본 또는 새 본", "Complete old or complete new") }, { value: "new-only", label: t("새 본만", "New only") }, { value: "unspecified", label: t("보장 없음", "Unspecified") }]} />
+            <ChoiceField label={t("crash 뒤 보장", "Post-crash guarantee")} value={drafts["crash-safe-replace"].crashGuarantee ?? ""} onValueChange={(value) => setField("crash-safe-replace", "crashGuarantee", value)} options={[{ value: "", label: "—" }, { value: "old-or-new", label: t("완성된 이전본 또는 새 본", "Complete old or complete new") }, { value: "new-only", label: t("새 본만", "New only") }, { value: "unspecified", label: t("보장 없음", "Unspecified") }]} />
             <button type="button" className="button button-primary" onClick={() => audit("crash-safe-replace")}>{t("순서 실행·crash 진단", "Run sequence and diagnose crash")}</button>
             {evaluations["crash-safe-replace"] ? <p className="storage-incident-feedback" role="status" aria-live="polite">{feedbackFor("crash-safe-replace", evaluations["crash-safe-replace"])}</p> : null}
           </fieldset>

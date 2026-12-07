@@ -245,7 +245,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
   function recordInspection(stage: MiniTransformerInspectStage, row: number, column: number) {
     setSelectedCell({ row, column });
     if (!successfulAttempt || successfulAttempt.challengeId !== challengeId) {
-      setFeedback({ correct: false, title: t("먼저 정답 실행을 만드세요", "Create a correct run first"), message: t("prediction과 canonical 설정이 통과한 현재 attempt에서만 수치 evidence를 기록할 수 있습니다.", "Numeric evidence can be recorded only from the current attempt after prediction and canonical settings pass.") });
+      setFeedback({ correct: false, title: t("먼저 정답 실행을 만드세요", "Create a correct run first"), message: t("prediction과 기준 설정이 통과한 현재 attempt에서만 수치 evidence를 기록할 수 있습니다.", "Numeric evidence can be recorded only from the current attempt after prediction and reference settings pass.") });
       return;
     }
     const inspection = { stage, rowIndex: row, columnIndex: column };
@@ -327,9 +327,9 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
         </div>
 
         <div className="mini-transformer-control-panel">
-          <p className="challenge-control-summary">{t("end-to-end 경로 전체 대신 현재 challenge의 한 경계만 설정합니다. 나머지는 canonical 실행으로 고정됩니다.", "Configure one boundary for the current challenge instead of the whole end-to-end path. Everything else stays canonical.")}</p>
+          <p className="challenge-control-summary">{t("end-to-end 경로 전체 대신 현재 challenge의 한 경계만 설정합니다. 나머지는 기준 실행으로 고정됩니다.", "Configure one boundary for the current challenge instead of the whole end-to-end path. Everything else stays reference.")}</p>
           {challengeId === "tokenize" ? <DirectChoice compact label={t("Mini Transformer BOS 추가", "Mini Transformer add BOS")} value={configState.addBos ? 1 : 0} options={[{ value: 0, label: t("prompt만", "prompt only") }, { value: 1, label: "BOS + prompt" }]} onChange={(value) => updateConfig({ addBos: value === 1 })} /> : null}
-          {challengeId === "embed-position" ? <label><span>{t("position scale · canonical 1", "Position scale · canonical 1")}</span><input aria-label={t("Mini Transformer position scale", "Mini Transformer position scale")} type="number" inputMode="decimal" min="0" max="2" step="0.25" value={positionScaleInput} onChange={(event) => { setPositionScaleInput(event.currentTarget.value); invalidateRun(); }} /></label> : null}
+          {challengeId === "embed-position" ? <label><span>{t("position scale · reference 1", "Position scale · reference 1")}</span><input aria-label={t("Mini Transformer position scale", "Mini Transformer position scale")} type="number" inputMode="decimal" min="0" max="2" step="0.25" value={positionScaleInput} onChange={(event) => { setPositionScaleInput(event.currentTarget.value); invalidateRun(); }} /></label> : null}
           {challengeId === "causal-block" ? <DirectChoice compact label={t("Mini Transformer causal mask", "Mini Transformer causal mask")} value={configState.causal ? 1 : 0} options={[{ value: 0, label: t("미래 포함", "future visible") }, { value: 1, label: "causal prefix" }]} onChange={(value) => updateConfig({ causal: value === 1 })} /> : null}
           {challengeId === "vocab-projection" ? <DirectChoice compact label={t("Mini Transformer probability axis", "Mini Transformer probability axis")} value={configState.probabilityAxis} options={[{ value: "sequence", label: t("token sequence축", "token sequence") }, { value: "vocabulary", label: t("row별 vocabulary축", "vocabulary within each row") }]} onChange={(value) => updateConfig({ probabilityAxis: value as MiniTransformerConfig["probabilityAxis"] })} /> : null}
           {challengeId === "autoregressive-decode" ? <DirectChoice compact label={t("Mini Transformer prefix 재실행", "Mini Transformer prefix recomputation")} value={configState.recomputePrefix ? 1 : 0} options={[{ value: 0, label: t("첫 hidden 재사용", "reuse first hidden") }, { value: 1, label: t("append 후 전체 재실행", "rerun full prefix after append") }]} onChange={(value) => updateConfig({ recomputePrefix: value === 1 })} /> : null}

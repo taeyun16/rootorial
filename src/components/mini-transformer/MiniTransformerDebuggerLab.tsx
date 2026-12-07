@@ -47,8 +47,8 @@ function resultFeedback(result: MiniTransformerRepairResult, locale: "ko" | "en"
       ? `BOS present=${metrics.bosPresent}, vocabulary ID valid=${metrics.vocabularyIdsValid}입니다. text→ID→embedding lookup 경계를 복구했습니다.`
       : `BOS present=${metrics.bosPresent} and vocabulary IDs valid=${metrics.vocabularyIdsValid}. The text-to-ID-to-embedding boundary is restored.`;
     if (result.scenarioId === "causal-attention") return isKo
-      ? `미래 mass ${formatNumber(metrics.futureMass)}, visible row 최소 합 ${formatNumber(metrics.minimumRowSum)}입니다. mask-before-Softmax 계약이 통과했습니다.`
-      : `Future mass is ${formatNumber(metrics.futureMass)} and minimum visible-row sum is ${formatNumber(metrics.minimumRowSum)}. The mask-before-softmax contract passed.`;
+      ? `미래 mass ${formatNumber(metrics.futureMass)}, visible row 최소 합 ${formatNumber(metrics.minimumRowSum)}입니다. mask-before-Softmax 규칙이 통과했습니다.`
+      : `Future mass is ${formatNumber(metrics.futureMass)} and minimum visible-row sum is ${formatNumber(metrics.minimumRowSum)}. The mask-before-softmax rule passed.`;
     if (result.scenarioId === "vocab-probabilities") return isKo
       ? `logits 폭 ${metrics.logitsColumns}, row 확률합 오차 ${formatNumber(metrics.maxProbabilityRowSumError)}, shifted target=${metrics.shiftedTargetsCorrect}, loss ${formatNumber(metrics.lossBefore)}→${formatNumber(metrics.lossAfter)}입니다.`
       : `Logit width is ${metrics.logitsColumns}, row-probability-sum error is ${formatNumber(metrics.maxProbabilityRowSumError)}, shifted targets=${metrics.shiftedTargetsCorrect}, and loss is ${formatNumber(metrics.lossBefore)} to ${formatNumber(metrics.lossAfter)}.`;
@@ -78,8 +78,8 @@ function resultFeedback(result: MiniTransformerRepairResult, locale: "ko" | "en"
     ? `loss가 ${formatNumber(metrics.lossBefore)}→${formatNumber(metrics.lossAfter)}로 움직였습니다. gradient를 더하지 말고 learning-rate를 곱해 빼세요.`
     : `Loss moved from ${formatNumber(metrics.lossBefore)} to ${formatNumber(metrics.lossAfter)}. Subtract the learning-rate-scaled gradient rather than adding it.`;
   if (result.reason === "prefix-not-recomputed") return isKo
-    ? `prefix 재실행 실패가 ${metrics.prefixRecomputeFailures}회입니다. 이 fixture에는 cache가 없으므로 append된 전체 prefix를 다시 실행하세요.`
-    : `There are ${metrics.prefixRecomputeFailures} prefix-recompute failures. This fixture has no cache, so rerun the complete appended prefix.`;
+    ? `prefix 재실행 실패가 ${metrics.prefixRecomputeFailures}회입니다. 이 예시에는 cache가 없으므로 append된 전체 prefix를 다시 실행하세요.`
+    : `There are ${metrics.prefixRecomputeFailures} prefix-recompute failures. This example has no cache, so rerun the complete appended prefix.`;
   if (result.reason === "token-not-appended") return isKo
     ? `append 실패가 ${metrics.appendFailures}회입니다. 마지막 token을 교체하지 말고 prefix 길이를 한 칸 늘리세요.`
     : `There are ${metrics.appendFailures} append failures. Grow the prefix by one rather than replacing its last token.`;

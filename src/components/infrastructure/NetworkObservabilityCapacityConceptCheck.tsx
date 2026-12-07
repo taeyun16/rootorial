@@ -115,12 +115,12 @@ export function NetworkObservabilityCapacityConceptCheck({
         kicker: "SCOPE → WINDOW → DELTA → CAPACITY",
         title: t("증거의 범위와 용량 한도를 판정하세요", "Judge evidence scope and capacity limits"),
         description: t("다섯 문제와 두 필수 활동을 모두 마쳐야 완료 조건이 열립니다.", "Finish all five questions and both required activities to unlock completion."),
-        correct: t("증거와 용량 contract를 정확히 분리했습니다", "Evidence and capacity contracts are separated correctly"),
+        correct: t("증거와 용량 규칙을 정확히 분리했습니다", "Evidence and capacity requirements are separated correctly"),
         incorrect: t("namespace·window·resource ratio를 다시 추적하세요", "Retrace the namespace, window, and resource ratios"),
         checkAnswers: t("관측·용량 판정 확인", "Check observability and capacity decisions"),
         completed: t("이해 확인 완료 — lab과 사건 완료 상태를 확인하세요.", "Concept check complete — now confirm the lab and incident states."),
         retry: t("증거 claim 하나가 scope를 벗어나거나 capacity 단위가 섞였습니다.", "One evidence claim exceeds its scope or capacity units remain mixed."),
-        idle: t("다섯 답을 고른 뒤 증거 contract를 확인하세요.", "Choose all five answers, then check the evidence contract."),
+        idle: t("다섯 답을 고른 뒤 증거 규칙을 확인하세요.", "Choose all five answers, then check what each observation proves."),
       }}
     />
   );

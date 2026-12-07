@@ -156,7 +156,7 @@ async function completeStorageIncidents(page: TestPage) {
     .getByRole("button", { name: "4. 그 parent directory fsync", exact: true })
     .click();
   await crash
-    .getByRole("group", { name: "crash 뒤 계약", exact: true })
+    .getByRole("group", { name: "crash 뒤 보장", exact: true })
     .getByRole("button", { name: "완성된 이전본 또는 새 본", exact: true })
     .click();
   await crash.getByRole("button", { name: "순서 실행·crash 진단" }).click();
@@ -362,7 +362,7 @@ test("keeps the English storage draft keyboard-usable at 390px without heavy run
   await crash.getByRole("group", { name: "Step 3", exact: true }).getByRole("button", { name: "3. rename to final name", exact: true }).click();
   await crash.getByRole("group", { name: "Step 4", exact: true }).getByRole("button", { name: "4. fsync that parent directory", exact: true }).click();
   await crash
-    .getByRole("group", { name: "Post-crash contract", exact: true })
+    .getByRole("group", { name: "Post-crash guarantee", exact: true })
     .getByRole("button", { name: "Complete old or complete new", exact: true })
     .click();
   await crash.getByRole("button", { name: "Run sequence and diagnose crash" }).click();

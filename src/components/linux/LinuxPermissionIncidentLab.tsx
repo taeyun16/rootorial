@@ -123,8 +123,8 @@ const violationCopy: Record<string, { ko: string; en: string }> = {
     en: "other r remains on plan.txt, granting a file bit to unintended subjects.",
   },
   "reviewer-write-overgrant": {
-    ko: "reviewer에게 파일 w까지 부여되어 read-only 계약을 넘었습니다.",
-    en: "The reviewer received file w, exceeding the read-only contract.",
+    ko: "reviewer에게 파일 w까지 부여되어 read-only 규칙을 넘었습니다.",
+    en: "The reviewer received file w, exceeding the read-only rule.",
   },
   "deploy-group-missing-read": {
     ko: "deploy group에 스크립트 r이 없습니다.",
@@ -280,7 +280,7 @@ export function LinuxPermissionIncidentLab({
       <div className="permission-incident-progress" role="status" aria-live="polite" aria-atomic="true">
         <strong>{solvedCount} / {permissionIncidentIds.length}</strong>
         <span>{allComplete
-          ? t("네 사건을 모두 실제 권한 계약으로 해결했습니다.", "All four incidents are solved by actual permission contracts.")
+          ? t("네 사건을 모두 실제 권한 규칙으로 해결했습니다.", "All four incidents are solved by actual permission rules.")
           : t("해결한 최소 권한 사건", "Least-privilege incidents solved")}</span>
       </div>
 
@@ -349,7 +349,7 @@ export function LinuxPermissionIncidentLab({
                   aria-live="polite"
                   aria-atomic="true"
                 >
-                  <strong>{solved ? t("최소 권한 계약 통과", "Least-privilege contract passed") : t("수리가 아직 불완전합니다", "The repair is still incomplete")}</strong>
+                  <strong>{solved ? t("최소 권한 규칙 통과", "Least-privilege rule passed") : t("수리가 아직 불완전합니다", "The repair is still incomplete")}</strong>
                   {solved ? <p>{copy.complete[locale]}</p> : (
                     <div className="permission-incident-feedback-groups">
                       {sections.map((section) => (

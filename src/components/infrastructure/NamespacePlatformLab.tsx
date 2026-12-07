@@ -65,8 +65,8 @@ export function NamespacePlatformLab({
   const [completion, setCompletion] = useState<NamespacePlatformLabCompletion>(emptyCompletion);
   const [feedback, setFeedback] = useState({
     tone: "idle" as "idle" | "success" | "error",
-    ko: "먼저 Ch1–7 evaluator를 재실행해 evidence bundle을 조립하세요.",
-    en: "Start by re-running the Chapter 1–7 evaluators to assemble the evidence bundle.",
+    ko: "먼저 Ch1–7 검사기를 재실행해 evidence bundle을 조립하세요.",
+    en: "Start by re-running the Chapter 1–7 checkers to assemble the evidence bundle.",
   });
   const [interactiveReady, setInteractiveReady] = useState(false);
   const [runtimeFailed, setRuntimeFailed] = useState(false);
@@ -95,8 +95,8 @@ export function NamespacePlatformLab({
     setRuntimeFailed(false);
     setFeedback({
       tone: "idle",
-      ko: preset === "working" ? "검증 가능한 설계 초안을 불러왔습니다. 네 scenario를 각각 실행하세요." : "불완전한 scaffold를 불러왔습니다. boundary contract를 수리하세요.",
-      en: preset === "working" ? "Loaded the verifiable design draft. Run each of the four scenarios." : "Loaded the incomplete scaffold. Repair its boundary contracts.",
+      ko: preset === "working" ? "검증 가능한 설계 초안을 불러왔습니다. 네 scenario를 각각 실행하세요." : "불완전한 scaffold를 불러왔습니다. boundary 규칙을 수리하세요.",
+      en: preset === "working" ? "Loaded the verifiable design draft. Run each of the four scenarios." : "Loaded the incomplete scaffold. Repair its boundary requirements.",
     });
   }
 
@@ -295,14 +295,14 @@ export function NamespacePlatformLab({
       setEvidence(result);
       updateCompletion({ evidence: result.passed });
       setFeedback(result.passed
-        ? { tone: "success", ko: "Ch1–7 canonical evaluator가 모두 통과해 versioned receipt 7개를 만들었습니다.", en: "All Chapter 1–7 canonical evaluators passed and produced seven versioned receipts." }
+        ? { tone: "success", ko: "Ch1–7 기준 검사기가 모두 통과해 versioned 기록 7개를 만들었습니다.", en: "All Chapter 1–7 reference checkers passed and produced seven versioned records." }
         : { tone: "error", ko: `Evidence bundle 거부: ${result.reason}`, en: `Evidence bundle rejected: ${result.reason}` });
     } catch {
       setRuntimeFailed(true);
       setReceipts([]);
       setEvidence(null);
       updateCompletion({ evidence: false });
-      setFeedback({ tone: "error", ko: "선행 evaluator bundle을 실행하지 못했습니다. evidence를 초기화하세요.", en: "The prerequisite evaluator bundle could not run. Reset the evidence." });
+      setFeedback({ tone: "error", ko: "선행 검사기 bundle을 실행하지 못했습니다. evidence를 초기화하세요.", en: "The prerequisite checker bundle could not run. Reset the evidence." });
     }
   }
 
@@ -311,7 +311,7 @@ export function NamespacePlatformLab({
     setEvidence(null);
     updateCompletion({ evidence: false });
     setRuntimeFailed(false);
-    setFeedback({ tone: "idle", ko: "Evidence receipt를 비웠습니다. canonical evaluator를 다시 실행하세요.", en: "Evidence receipts were cleared. Run the canonical evaluators again." });
+    setFeedback({ tone: "idle", ko: "Evidence 기록을 비웠습니다. 기준 검사기를 다시 실행하세요.", en: "Evidence records were cleared. Run the reference checkers again." });
   }
 
   function runActiveScenario() {
@@ -357,7 +357,7 @@ export function NamespacePlatformLab({
         <div>
           <p className="concept-check-kicker">REQUIRED STUDIO · VERIFY → ASSEMBLE → RUN</p>
           <h3 id="namespace-platform-lab-title">{t("evidence를 재실행하고 네 namespace platform을 검증", "Re-run evidence and verify a four-namespace platform")}</h3>
-          <p>{t("고정 screenshot이 아니라 실제 Ch1–7 evaluator와 Ch7 capacity 계산을 실행합니다.", "This runs the actual Chapter 1–7 evaluators and Chapter 7 capacity calculation rather than trusting a screenshot.")}</p>
+          <p>{t("고정 screenshot이 아니라 실제 Ch1–7 검사기와 Ch7 capacity 계산을 실행합니다.", "This runs the actual Chapter 1–7 checkers and Chapter 7 capacity calculation rather than trusting a screenshot.")}</p>
         </div>
         <strong>{Object.values(completion).filter(Boolean).length} / 5</strong>
       </header>
@@ -365,16 +365,16 @@ export function NamespacePlatformLab({
       {runtimeFailed ? <div className="namespace-platform-runtime-alert" role="alert">{t("브라우저 platform 모델 실행이 중단됐습니다. 현재 workspace를 초기화하세요.", "The browser platform model stopped. Reset the current workspace.")}</div> : null}
 
       <section className="namespace-platform-evidence-workspace" aria-labelledby="namespace-platform-evidence-title">
-        <header><div><span>01 · VERSIONED EVIDENCE</span><h4 id="namespace-platform-evidence-title">{t("Ch1–7 canonical evaluator 직접 재실행", "Directly re-run the Chapter 1–7 canonical evaluators")}</h4></div><strong>{receipts.length} / 7</strong></header>
+        <header><div><span>01 · VERSIONED EVIDENCE</span><h4 id="namespace-platform-evidence-title">{t("Ch1–7 기준 검사기 직접 재실행", "Directly re-run the Chapter 1–7 reference checkers")}</h4></div><strong>{receipts.length} / 7</strong></header>
         <div className="namespace-platform-action-row">
-          <button type="button" className="button button-primary" onClick={assembleEvidence}>{t("7개 evaluator 실행", "Run seven evaluators")}</button>
+          <button type="button" className="button button-primary" onClick={assembleEvidence}>{t("7개 검사기 실행", "Run seven checkers")}</button>
           <button type="button" className="button button-ghost" onClick={resetEvidence}>{t("evidence 초기화", "Reset evidence")}</button>
         </div>
-        <pre aria-label={t("생성된 evidence receipt revision", "Generated evidence receipt revisions")}>{receiptSummary || t("아직 receipt가 없습니다.", "No receipts yet.")}</pre>
+        <pre aria-label={t("생성된 evidence 기록 revision", "Generated evidence record revisions")}>{receiptSummary || t("아직 기록이 없습니다.", "No records yet.")}</pre>
       </section>
 
       <section className="namespace-platform-design-workspace" aria-labelledby="namespace-platform-design-title">
-        <header><div><span>02 · PLATFORM CONTRACT</span><h4 id="namespace-platform-design-title">{t("public edge와 private app·data 경계를 조립", "Assemble a public edge and private app/data boundaries")}</h4></div><span>client → edge → app → data</span></header>
+        <header><div><span>02 · PLATFORM REQUIREMENTS</span><h4 id="namespace-platform-design-title">{t("public edge와 private app·data 경계를 조립", "Assemble a public edge and private app/data boundaries")}</h4></div><span>client → edge → app → data</span></header>
         <div className="namespace-platform-preset-row" role="group" aria-label={t("platform 설계 preset", "Platform design presets") }>
           <button type="button" className="button button-ghost" onClick={() => loadPreset("scaffold")}>{t("불완전한 scaffold", "Incomplete scaffold")}</button>
           <button type="button" className="button button-secondary" onClick={() => loadPreset("working")}>{t("검증 가능한 blueprint", "Verifiable blueprint")}</button>
@@ -414,7 +414,7 @@ export function NamespacePlatformLab({
                     label={t("data address 노출", "Data address exposure")}
                     value={namespaceScope("data")}
                     options={[
-                      { value: "private", label: "private", detail: "10.40.0.20" },
+                      { value: "private", label: "private", detail: "10.40.0.10" },
                       { value: "public", label: "public", detail: t("외부에 직접 노출", "Directly exposed") },
                     ]}
                     onChange={(value) => applyDesignChoice("data-exposure", value)}
@@ -564,7 +564,7 @@ export function NamespacePlatformLab({
           )}
           inspector={(
             <div className="namespace-platform-contract-inspector">
-              <span>LIVE CONTRACT</span>
+              <span>LIVE REQUIREMENTS</span>
               <strong>{Object.values(readiness).filter(Boolean).length} / {Object.keys(readiness).length}</strong>
               <ul aria-live="polite">
                 {contractReadiness.map(({ id, label, ready }) => {
@@ -577,7 +577,7 @@ export function NamespacePlatformLab({
                   );
                 })}
               </ul>
-              <p>{t("카드를 누르면 아키텍처 계약과 시각 상태가 즉시 다시 계산됩니다.", "Each card immediately recalculates the architecture contract and visual state.")}</p>
+              <p>{t("카드를 누르면 아키텍처 규칙과 시각 상태가 즉시 다시 계산됩니다.", "Each card immediately recalculates the architecture requirement and visual state.")}</p>
             </div>
           )}
         />

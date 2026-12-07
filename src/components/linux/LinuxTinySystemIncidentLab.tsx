@@ -18,7 +18,7 @@ type BooleanIncidentKey = "preserveKernel" | "preserveInitramfs" | "pid1Remains"
 const incidentCopy = {
   "init-handoff": {
     title: { ko: "사건 1 · rootfs는 열렸지만 PID 1이 없다", en: "Incident 1 · Rootfs opened, but PID 1 is missing" },
-    log: "[kernel] initramfs unpacked at /\nRun /sbin/init as init process\nFailed to execute /sbin/init: -2",
+    log: "[kernel] initramfs unpacked at /\nRun /sbin/init as init process\nFailed to execute /sbin/init (error -2)",
     clue: {
       ko: "커널과 같은 initramfs를 보존하면서 실제 artifact 안의 첫 userspace 경로를 골라야 합니다.",
       en: "Keep the same kernel and initramfs while selecting the first-userspace path that actually exists in the artifact.",
@@ -42,7 +42,7 @@ const incidentCopy = {
   },
   "remote-listener": {
     title: { ko: "사건 4 · localhost에서는 되지만 원격 SYN은 RST", en: "Incident 4 · Localhost works, but remote SYN receives RST" },
-    log: "LISTEN 0 16 127.0.0.1:8080 users:((\"reportd\",pid=7,fd=3))\nremote probe 10.0.0.20:8080 -> RST",
+    log: "LISTEN 0 16 127.0.0.1:8080 0.0.0.0:* users:((\"reportd\",pid=7,fd=3))\nremote probe 10.0.0.20:8080 -> RST",
     clue: {
       ko: "listener fd는 유지하고 remote 주소에 match한 뒤 별도 accepted fd로만 payload를 보내야 합니다.",
       en: "Keep the listener fd, match the remote address, then send payload only through a distinct accepted fd.",
@@ -111,8 +111,8 @@ export function LinuxTinySystemIncidentLab({
       );
     } catch {
       setEngineError(t(
-        "사건 판정 모델을 실행하지 못했습니다. 네트워크 없이 같은 fixture를 다시 시작할 수 있습니다.",
-        "The incident evaluator could not run. Restart the same fixture without a network runtime.",
+        "사건 판정 모델을 실행하지 못했습니다. 네트워크 없이 같은 예시를 다시 시작할 수 있습니다.",
+        "The incident checker could not run. Restart the same example without a network runtime.",
       ));
       onCompletionChange(false);
     }
@@ -142,7 +142,7 @@ export function LinuxTinySystemIncidentLab({
       "artifact-preservation": { ko: "이미 통과한 kernel과 initramfs artifact는 보존해야 합니다.", en: "Preserve the kernel and initramfs artifacts that already passed." },
       "reap-action": { ko: "zombie의 부모 PID 1이 wait 계열 호출로 종료 상태를 회수해야 합니다.", en: "Parent PID 1 must collect the zombie's exit status with a wait-family call." },
       "restart-parent": { ko: "새 reportd는 PID 1의 child여야 합니다. PID 8, PPID 1을 다시 확인하세요.", en: "The new reportd must be a child of PID 1. Recheck PID 8 and PPID 1." },
-      "service-identity": { ko: "root 우회가 아니라 UID 1100, GID 4000인 reportd를 유지하세요.", en: "Keep reportd at UID 1100 and GID 4000 instead of bypassing the contract as root." },
+      "service-identity": { ko: "root 우회가 아니라 UID 1100, GID 4000인 reportd를 유지하세요.", en: "Keep reportd at UID 1100 and GID 4000 instead of bypassing the rule as root." },
       "directory-contract": { ko: "/srv는 root:report 0750이어야 path search는 service group에만 열립니다.", en: "/srv must be root:report 0750 so path search is available only to the service group." },
       "report-contract": { ko: "report.txt를 root:report 0640으로 만들어 group read만 허용하세요.", en: "Set report.txt to root:report 0640 to grant group read only." },
       "least-privilege": { ko: "service read는 허용하되 append와 guest read는 모두 거부되어야 합니다.", en: "Allow service read while denying both append and guest read." },
@@ -175,10 +175,10 @@ export function LinuxTinySystemIncidentLab({
   return (
     <InteractiveLab
       kicker={t("별도 활동 · CROSS-LAYER INCIDENTS", "SEPARATE ACTIVITY · CROSS-LAYER INCIDENTS")}
-      title={t("마지막 성공 표식 뒤의 한 계약만 수리하세요", "Repair one contract after the last good marker")}
+      title={t("마지막 성공 표식 뒤의 한 규칙만 수리하세요", "Repair one rule after the last good marker")}
       description={t(
-        "각 제출은 fixture에 적용되어 전체 상태가 다시 계산됩니다. root·chmod 777 같은 넓은 우회나 fd 혼동은 일부 값이 맞아도 통과하지 않습니다.",
-        "Every submission is applied to its fixture and the full state is recomputed. Broad root or chmod 777 bypasses and fd confusion fail even when some values happen to match.",
+        "각 제출은 예시에 적용되어 전체 상태가 다시 계산됩니다. root·chmod 777 같은 넓은 우회나 fd 혼동은 일부 값이 맞아도 통과하지 않습니다.",
+        "Every submission is applied to its example and the full state is recomputed. Broad root or chmod 777 bypasses and fd confusion fail even when some values happen to match.",
       )}
       actions={<button type="button" className="button button-secondary" onClick={resetIncidents}>{t("사건 초기화", "Reset incidents")}</button>}
       className="tiny-system-incident-lab"
@@ -247,7 +247,7 @@ export function LinuxTinySystemIncidentLab({
               ) : null}
 
               <button type="button" className="button button-secondary" onClick={() => checkIncident(id)}>{t("상태 재계산·진단", "Recompute state and diagnose")}</button>
-              {result ? <div className="tiny-system-incident-feedback" id={feedbackId} role="status" aria-live="polite"><strong>{result.correct ? t("복구 계약 통과", "Repair contract passed") : t("계약을 다시 추적하세요", "Trace the contract again")}</strong><p>{feedback(id, result)}</p></div> : null}
+              {result ? <div className="tiny-system-incident-feedback" id={feedbackId} role="status" aria-live="polite"><strong>{result.correct ? t("복구 규칙 통과", "Repair rule passed") : t("규칙을 다시 추적하세요", "Trace the rule again")}</strong><p>{feedback(id, result)}</p></div> : null}
             </fieldset>
           );
         })}

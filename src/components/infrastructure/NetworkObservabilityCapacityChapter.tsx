@@ -133,8 +133,8 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
             <div className="margin-label">02 — NAMESPACE-SCOPED IP · SS</div>
             <h2>{t("host output은 다른 namespace의 object 부재를 증명하지 않습니다", "Host output does not establish absence of objects in another namespace")}</h2>
             <p>{t(
-              "`ip route`, `ip -s link`와 `ss`는 실행한 process의 current network namespace view를 읽습니다. host의 `ss -lnt`가 비어 있어도 app namespace의 listener는 정상일 수 있습니다. 모든 receipt에 `observer=app`처럼 observation scope를 명시해야 재현 가능한 증거가 됩니다.",
-              "`ip route`, `ip -s link`, and `ss` read the current network-namespace view of the executing process. An empty host `ss -lnt` can coexist with a healthy app listener. Every receipt needs an observation scope such as `observer=app` to become reproducible evidence.",
+              "`ip route`, `ip -s link`와 `ss`는 실행한 process의 current network namespace view를 읽습니다. host의 `ss -lnt`가 비어 있어도 app namespace의 listener는 정상일 수 있습니다. 모든 기록에 `observer=app`처럼 observation scope를 명시해야 재현 가능한 증거가 됩니다.",
+              "`ip route`, `ip -s link`, and `ss` read the current network-namespace view of the executing process. An empty host `ss -lnt` can coexist with a healthy app listener. Every record needs an observation scope such as `observer=app` to become reproducible evidence.",
             )}</p>
             <div className="network-invariant-table" role="table" aria-label={t("관측 명령과 직접 claim", "Observation commands and direct claims")}>
               <div role="row"><strong role="cell">ip route get</strong><span role="cell">egress · next hop · source address</span></div>
@@ -177,10 +177,10 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
 
           <section className="article-section" id="observability-capacity-lab">
             <div className="margin-label">06 — REQUIRED EVIDENCE · CAPACITY LAB</div>
-            <h2>{t("네 receipt를 정렬하고 세 limiting resource를 직접 계산하세요", "Align four receipts and calculate three limiting resources")}</h2>
+            <h2>{t("네 기록을 정렬하고 세 limiting resource를 직접 계산하세요", "Align four records and calculate three limiting resources")}</h2>
             <p>{t(
-              "먼저 각 probe를 올바른 namespace와 bounded claim에 연결합니다. 그런 다음 bandwidth, burst queue와 connection-limit fixture에서 실행 전 병목을 예측하고, plan 뒤 모든 utilization이 70% 이하인지 판정합니다. 실행 전 시각화는 계산 결과와 limiting resource를 숨깁니다.",
-              "First connect each probe to the correct namespace and bounded claim. Then predict the bottleneck in bandwidth, burst-queue, and connection-limit fixtures, and judge whether every utilization falls to 70% or below after the plan. Before execution, the visualization hides calculated ratios and the limiting resource.",
+              "먼저 각 probe를 올바른 namespace와 bounded claim에 연결합니다. 그런 다음 bandwidth, burst queue와 connection-limit 예시에서 실행 전 병목을 예측하고, plan 뒤 모든 utilization이 70% 이하인지 판정합니다. 실행 전 시각화는 계산 결과와 limiting resource를 숨깁니다.",
+              "First connect each probe to the correct namespace and bounded claim. Then predict the bottleneck in bandwidth, burst-queue, and connection-limit examples, and judge whether every utilization falls to 70% or below after the plan. Before execution, the visualization hides calculated ratios and the limiting resource.",
             )}</p>
             <NetworkObservabilityCapacityLab onCompletionChange={setLabCompletion} />
           </section>
@@ -199,8 +199,8 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
             <div className="margin-label">08 — OPTIONAL REAL LINUX OBSERVATION</div>
             <h2>{t("실제 Linux에서는 timestamp·namespace·interface를 output과 함께 보존합니다", "On real Linux, preserve timestamp, namespace, and interface with every output")}</h2>
             <p>{t(
-              "권한이 있는 disposable Linux 환경에서만 아래 read-only 관찰을 시도하세요. 실제 traffic이나 root shell은 완료 조건이 아니며, 브라우저 fixture가 필수 계산의 결정론적 가상 환경입니다.",
-              "Try the read-only observations below only in a disposable Linux environment with suitable permission. Real traffic and a root shell are not completion requirements; the browser fixtures are the deterministic virtual environment for every required calculation.",
+              "권한이 있는 disposable Linux 환경에서만 아래 read-only 관찰을 시도하세요. 실제 traffic이나 root shell은 완료 조건이 아니며, 브라우저 예시가 필수 계산의 결정론적 가상 환경입니다.",
+              "Try the read-only observations below only in a disposable Linux environment with suitable permission. Real traffic and a root shell are not completion requirements; the browser examples are the deterministic virtual environment for every required calculation.",
             )}</p>
             <pre className="network-observation-command" aria-label={t("선택 Linux network observability 명령", "Optional Linux network-observability commands")}>{[
               "date -Ins",
@@ -215,12 +215,12 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
 
           <section className="article-section" id="transfer">
             <div className="margin-label">09 — TRANSFER TO THE PLATFORM CAPSTONE</div>
-            <h2>{t("다음 장은 이전 lab을 반복하지 않고 versioned evidence receipt를 소비합니다", "The next chapter consumes versioned evidence receipts instead of repeating prior labs")}</h2>
+            <h2>{t("다음 장은 이전 lab을 반복하지 않고 versioned evidence 기록을 소비합니다", "The next chapter consumes versioned evidence records instead of repeating prior labs")}</h2>
             <div className="network-transfer-task">
               <strong>{t("전이 과제", "TRANSFER TASK")}</strong>
               <p>{t(
-                "이번 장의 receipt에 `chapter=7`, `flow=request-17`, `window=12:00–12:01`, 세 utilization과 `verdict=passed`를 기록한다고 가정하세요. 이 receipt는 capacity와 observation coverage를 입증하지만 namespace isolation, NAT 또는 policy를 대신 입증하지는 않습니다. capstone에서 각 claim이 어느 장의 evidence를 필요로 하는지 구분하세요.",
-                "Assume this chapter's receipt records `chapter=7`, `flow=request-17`, `window=12:00–12:01`, all three utilizations, and `verdict=passed`. It establishes capacity and observation coverage, but it does not independently establish namespace isolation, NAT, or policy. In the capstone, keep each claim attached to evidence from the chapter that proves it.",
+                "이번 장의 기록에 `chapter=7`, `flow=request-17`, `window=12:00–12:01`, 세 utilization과 `verdict=passed`를 기록한다고 가정하세요. 이 기록은 capacity와 observation coverage를 입증하지만 namespace isolation, NAT 또는 policy를 대신 입증하지는 않습니다. capstone에서 각 claim이 어느 장의 evidence를 필요로 하는지 구분하세요.",
+                "Assume this chapter's record stores `chapter=7`, `flow=request-17`, `window=12:00–12:01`, all three utilizations, and `verdict=passed`. It establishes capacity and observation coverage, but it does not independently establish namespace isolation, NAT, or policy. In the capstone, keep each claim attached to evidence from the chapter that proves it.",
               )}</p>
             </div>
           </section>
@@ -229,7 +229,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
             <div className="margin-label">10 — CONCEPT CHECK</div>
             <NetworkObservabilityCapacityConceptCheck onMasteryChange={setConceptsMastered} />
             <div className="network-observability-completion-checklist" role="status" aria-live="polite">
-              <span className={labCompletion.evidence ? "is-complete" : undefined}>{labCompletion.evidence ? "✓" : "○"} {t("evidence receipt 4개 정렬", "Four evidence receipts aligned")}</span>
+              <span className={labCompletion.evidence ? "is-complete" : undefined}>{labCompletion.evidence ? "✓" : "○"} {t("evidence 기록 4개 정렬", "Four evidence records aligned")}</span>
               <span className={labCompletion.bandwidth ? "is-complete" : undefined}>{labCompletion.bandwidth ? "✓" : "○"} bandwidth</span>
               <span className={labCompletion.queue ? "is-complete" : undefined}>{labCompletion.queue ? "✓" : "○"} burst queue</span>
               <span className={labCompletion.connections ? "is-complete" : undefined}>{labCompletion.connections ? "✓" : "○"} connections</span>

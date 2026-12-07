@@ -27,8 +27,8 @@ export function EmbeddingsConceptCheck({
         "Why can kitten be one token for one model but kit + ##ten for this chapter's subword tokenizer?",
       ),
       options: [
-        { value: "tokens-depend-on-tokenizer", label: t("token 경계와 ID는 tokenizer vocab·규칙에 달려 있다", "Token boundaries and IDs depend on tokenizer vocabulary and rules") },
         { value: "one-word-one-token", label: t("모든 단어는 항상 token 하나다", "Every word is always exactly one token") },
+        { value: "tokens-depend-on-tokenizer", label: t("token 경계와 ID는 tokenizer vocab·규칙에 달려 있다", "Token boundaries and IDs depend on tokenizer vocabulary and rules") },
         { value: "ids-measure-meaning", label: t("더 큰 ID가 더 긴 의미를 뜻한다", "A larger ID means a longer meaning") },
       ],
       correctAnswer: embeddingQuestions["tokenizer-contract"].correctAnswer,
@@ -50,9 +50,9 @@ export function EmbeddingsConceptCheck({
         "What output shape results from looking up token IDs [B,T] in embedding table E[V,D]?",
       ),
       options: [
-        { value: "ids-bt-to-vectors-btd", label: "[B,T] → [B,T,D]" },
-        { value: "ids-bt-to-vocabulary-btv", label: "[B,T] → [B,T,V]" },
         { value: "ids-bt-to-one-vector-d", label: "[B,T] → [D]" },
+        { value: "ids-bt-to-vocabulary-btv", label: "[B,T] → [B,T,V]" },
+        { value: "ids-bt-to-vectors-btd", label: "[B,T] → [B,T,D]" },
       ],
       correctAnswer: embeddingQuestions["lookup-shape"].correctAnswer,
       answerLabel: t("정답: 각 위치에 D-vector 하나", "Answer: one D-vector at each position"),
@@ -74,8 +74,8 @@ export function EmbeddingsConceptCheck({
       ),
       options: [
         { value: "referenced-rows-sum-contributions", label: t("row 2에 두 기여가 더해지고 row 5에 한 기여가 생긴다", "Two contributions add into row 2; one reaches row 5") },
-        { value: "all-rows-receive-gradient", label: t("vocab 모든 row가 같은 gradient를 받는다", "Every vocabulary row receives the same gradient") },
         { value: "duplicates-are-deduplicated", label: t("반복 token은 자동으로 한 번만 센다", "Repeated tokens are automatically deduplicated") },
+        { value: "all-rows-receive-gradient", label: t("vocab 모든 row가 같은 gradient를 받는다", "Every vocabulary row receives the same gradient") },
       ],
       correctAnswer: embeddingQuestions["repeated-gradient"].correctAnswer,
       answerLabel: t("정답: 참조한 row에 occurrence별 기여 합산", "Answer: sum occurrence contributions into referenced rows"),
@@ -96,9 +96,9 @@ export function EmbeddingsConceptCheck({
         "What correctly describes cosine similarity after multiplying a candidate vector by positive scalar seven?",
       ),
       options: [
-        { value: "angle-not-id-or-magnitude", label: t("방향이 같아 cosine은 유지되며 zero vector에서는 정의되지 않는다", "Direction is unchanged, so cosine stays; it is undefined for a zero vector") },
         { value: "larger-id-more-similar", label: t("ID와 vector 크기가 커져 더 비슷해진다", "The larger ID and magnitude make it more similar") },
         { value: "zero-vector-cosine-zero", label: t("zero vector와의 cosine은 항상 0이다", "Cosine with a zero vector is always zero") },
+        { value: "angle-not-id-or-magnitude", label: t("방향이 같아 cosine은 유지되며 zero vector에서는 정의되지 않는다", "Direction is unchanged, so cosine stays; it is undefined for a zero vector") },
       ],
       correctAnswer: embeddingQuestions["cosine-contract"].correctAnswer,
       answerLabel: t("정답: cosine은 정규화된 방향 비교", "Answer: cosine compares normalized directions"),
@@ -119,9 +119,9 @@ export function EmbeddingsConceptCheck({
         "What can masked plain-mean pooling do, and what is its limitation?",
       ),
       options: [
+        { value: "pad-must-enter-denominator", label: t("PAD도 평균 분모에 반드시 포함해야 한다", "PAD must always enter the mean denominator") },
         { value: "masked-mean-drops-pad-and-order", label: t("PAD 영향은 제거하지만 같은 token multiset의 순서는 잃는다", "It removes PAD influence but loses order for the same token multiset") },
         { value: "mean-preserves-order", label: t("평균만으로 모든 token 순서를 보존한다", "A mean alone preserves every token order") },
-        { value: "pad-must-enter-denominator", label: t("PAD도 평균 분모에 반드시 포함해야 한다", "PAD must always enter the mean denominator") },
       ],
       correctAnswer: embeddingQuestions["pooling-order"].correctAnswer,
       answerLabel: t("정답: padding invariant, order blind", "Answer: padding invariant, order blind"),

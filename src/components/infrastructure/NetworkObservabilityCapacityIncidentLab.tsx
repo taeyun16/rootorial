@@ -169,7 +169,7 @@ export function NetworkObservabilityCapacityIncidentLab({
                 {t("증거·용량 재실행", "Re-run evidence and capacity")}
               </button>
               <div className={`network-observability-incident-feedback${result ? result.passed ? " is-success" : " is-error" : ""}`} role="status" aria-live="polite">
-                {result ? reasonLabel(result) : t("수리를 선택한 뒤 같은 fixture를 다시 실행하세요.", "Choose a repair, then re-run the same fixture.")}
+                {result ? reasonLabel(result) : t("수리를 선택한 뒤 같은 예시를 다시 실행하세요.", "Choose a repair, then re-run the same example.")}
               </div>
             </article>
           );

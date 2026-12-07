@@ -27,10 +27,10 @@ export function LinuxStorageConceptCheck({
         : <>Another filesystem is mounted at <code>/srv/data</code>. Which lookup sequence reaches the bytes of <code>/srv/data/report.bin</code>?</>,
       options: [
         {
-          value: "mount-root-dentry-inode-block",
+          value: "path-points-directly-to-block",
           label: t(
-            "마운트된 root → report.bin 디렉터리 엔트리 → inode → data block",
-            "Mounted root → report.bin directory entry → inode → data block",
+            "경로 문자열이 directory와 inode를 건너뛰고 data block을 직접 가리킴",
+            "The path string skips the directory and inode and points directly to a data block",
           ),
         },
         {
@@ -41,10 +41,10 @@ export function LinuxStorageConceptCheck({
           ),
         },
         {
-          value: "path-points-directly-to-block",
+          value: "mount-root-dentry-inode-block",
           label: t(
-            "경로 문자열이 directory와 inode를 건너뛰고 data block을 직접 가리킴",
-            "The path string skips the directory and inode and points directly to a data block",
+            "마운트된 root → report.bin 디렉터리 엔트리 → inode → data block",
+            "Mounted root → report.bin directory entry → inode → data block",
           ),
         },
       ],
@@ -77,17 +77,17 @@ export function LinuxStorageConceptCheck({
           ),
         },
         {
-          value: "mount-merges-directories",
-          label: t(
-            "두 디렉터리의 항목이 하나의 목록으로 자동 병합됨",
-            "Entries from both directories are automatically merged into one listing",
-          ),
-        },
-        {
           value: "mount-deletes-underlay",
           label: t(
             "마운트하는 순간 README.local과 기존 디렉터리 내용이 삭제됨",
             "Mounting deletes README.local and the previous directory contents",
+          ),
+        },
+        {
+          value: "mount-merges-directories",
+          label: t(
+            "두 디렉터리의 항목이 하나의 목록으로 자동 병합됨",
+            "Entries from both directories are automatically merged into one listing",
           ),
         },
       ],
@@ -113,13 +113,6 @@ export function LinuxStorageConceptCheck({
         : <><code>report.txt</code> and <code>latest.txt</code> are hard links to the same inode. After unlinking <code>report.txt</code>, <code>latest.txt</code> and an open fd remain. What follows?</>,
       options: [
         {
-          value: "same-inode-reclaim-after-zero-links-and-opens",
-          label: t(
-            "latest.txt와 fd는 같은 데이터를 읽고, link count와 open reference가 모두 0일 때 회수",
-            "latest.txt and the fd read the same data; reclaim waits for zero links and zero open references",
-          ),
-        },
-        {
           value: "hard-link-copies-blocks",
           label: t(
             "hard link 생성 시 inode와 data block이 복사되므로 두 파일은 즉시 독립",
@@ -131,6 +124,13 @@ export function LinuxStorageConceptCheck({
           label: t(
             "이름 하나를 unlink하는 즉시 inode와 block이 회수되어 남은 link와 fd가 끊김",
             "Unlinking one name immediately reclaims the inode and blocks, breaking the remaining link and fd",
+          ),
+        },
+        {
+          value: "same-inode-reclaim-after-zero-links-and-opens",
+          label: t(
+            "latest.txt와 fd는 같은 데이터를 읽고, link count와 open reference가 모두 0일 때 회수",
+            "latest.txt and the fd read the same data; reclaim waits for zero links and zero open references",
           ),
         },
       ],
@@ -156,6 +156,13 @@ export function LinuxStorageConceptCheck({
         : <><code>df -h</code> shows free data blocks, but <code>touch</code> fails with <code>ENOSPC</code> and <code>df -i</code> shows 100% inode use. What is the cause?</>,
       options: [
         {
+          value: "touch-needs-data-block-first",
+          label: t(
+            "빈 파일도 먼저 큰 data block을 할당해야 하므로 block 표시가 잘못됨",
+            "Even an empty file must allocate a large data block first, so the block report is wrong",
+          ),
+        },
+        {
           value: "free-blocks-zero-free-inodes",
           label: t(
             "파일 내용 공간은 남았지만 새 파일 객체를 나타낼 free inode가 없음",
@@ -167,13 +174,6 @@ export function LinuxStorageConceptCheck({
           label: t(
             "page cache가 가득 찼으므로 sync만 실행하면 새 inode가 생김",
             "The page cache is full, so running sync alone will create a new inode",
-          ),
-        },
-        {
-          value: "touch-needs-data-block-first",
-          label: t(
-            "빈 파일도 먼저 큰 data block을 할당해야 하므로 block 표시가 잘못됨",
-            "Even an empty file must allocate a large data block first, so the block report is wrong",
           ),
         },
       ],
@@ -199,17 +199,17 @@ export function LinuxStorageConceptCheck({
         : <>After a power loss, <code>config</code> must name either the complete new contents or the complete old contents. The temporary file is created in the same parent directory as <code>config</code>, and its page-cache copy may already be visible. Which replacement order establishes durability?</>,
       options: [
         {
-          value: "fsync-file-rename-fsync-parent",
-          label: t(
-            "같은 부모에 임시 파일 쓰기 → 임시 파일 fsync → config로 rename → 그 parent directory fsync",
-            "Write a temporary file in the same parent → fsync the file → rename it to config → fsync that parent directory",
-          ),
-        },
-        {
           value: "write-visible-means-durable",
           label: t(
             "새 내용이 read에 보이면 이미 영구 저장되었으므로 바로 rename",
             "Once a read sees the new contents, they are durable, so rename immediately",
+          ),
+        },
+        {
+          value: "fsync-file-rename-fsync-parent",
+          label: t(
+            "같은 부모에 임시 파일 쓰기 → 임시 파일 fsync → config로 rename → 그 parent directory fsync",
+            "Write a temporary file in the same parent → fsync the file → rename it to config → fsync that parent directory",
           ),
         },
         {

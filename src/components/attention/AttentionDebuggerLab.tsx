@@ -148,8 +148,8 @@ function resultFeedback(result: AttentionRepairResult, locale: "ko" | "en") {
   }
 
   return isKo
-    ? `실행 결과가 routing 계약을 복구하지 못했습니다. 기대 repair는 ${result.expectedRepair}입니다.`
-    : `The executed result did not restore the routing contract. Expected repair: ${result.expectedRepair}.`;
+    ? `실행 결과가 routing 규칙을 복구하지 못했습니다. 기대 repair는 ${result.expectedRepair}입니다.`
+    : `The executed result did not restore the routing rule. Expected repair: ${result.expectedRepair}.`;
 }
 
 export function AttentionDebuggerLab({
@@ -262,7 +262,7 @@ export function AttentionDebuggerLab({
       <div
         className="attention-debug-progress"
         data-interactive-ready="true"
-        aria-label={t(`복구한 routing 계약 ${solved} / ${attentionDebuggerScenarioIds.length}`, `${solved} of ${attentionDebuggerScenarioIds.length} routing contracts restored`)}
+        aria-label={t(`복구한 routing 규칙 ${solved} / ${attentionDebuggerScenarioIds.length}`, `${solved} of ${attentionDebuggerScenarioIds.length} routing rules restored`)}
       >
         <div>
           <span>{t("복구한 규칙", "RULES RESTORED")}</span>
@@ -327,7 +327,7 @@ export function AttentionDebuggerLab({
                   type="button"
                   className="button button-secondary"
                   disabled={!answer}
-                  aria-label={t(`${index + 1}번 Attention 사건 repair 적용 및 계약 실행`, `Apply repair and run contract for Attention incident ${index + 1}`)}
+                  aria-label={t(`${index + 1}번 Attention 사건 repair 적용 및 규칙 실행`, `Apply repair and run rule for Attention incident ${index + 1}`)}
                   onClick={() => runRepair(scenarioId)}
                 >
                   {t("repair 적용·규칙 확인", "Apply repair and run rule")}

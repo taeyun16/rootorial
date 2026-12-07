@@ -17,7 +17,7 @@ export function AdvancedNetworkIncidentLab({ config, onCompletionChange }: { con
         <div className="advanced-repair-actions" role="group" aria-label={locale === "ko" ? `${incident.title.ko} 복구 선택` : `Repairs for ${incident.title.en}`}>
           {incident.repairs.map((candidate) => <button type="button" key={candidate.id} className={selected === candidate.id ? "is-selected" : undefined} onClick={() => setRepairs((current) => ({ ...current, [incident.id]: candidate.id }))}>{candidate.label[locale]}</button>)}
         </div>
-        {selected ? <p className="advanced-repair-result" role="status"><strong>{correct ? locale === "ko" ? "복구 완료" : "Repaired" : locale === "ko" ? "증거와 맞지 않습니다" : "Does not match the evidence"}</strong>{correct ? incident.explanation[locale] : locale === "ko" ? "증상이 처음 끊기는 경계를 다시 확인하세요." : "Locate the first boundary where the symptom breaks."}</p> : null}
+        {selected ? <p className="advanced-repair-result" role="status"><strong>{correct ? locale === "ko" ? "복구 완료" : "Repaired" : locale === "ko" ? "증거와 맞지 않습니다" : "Does not match the evidence"}</strong>{correct ? incident.explanation[locale] : locale === "ko" ? "증상이 처음 끊기는 경계를 다시 확인하세요." : "Find the first boundary where the output stops matching a healthy path."}</p> : null}
       </article>;
     })}
     <p className="advanced-incident-progress" role="status">{complete ? locale === "ko" ? "모든 사건을 최소 변경으로 복구했습니다." : "Every incident is repaired with a minimal change." : `${Object.keys(repairs).filter((id) => evaluateAdvancedIncident(config.slug, id, repairs[id])).length} / ${config.incidents.length} ${locale === "ko" ? "사건 복구" : "incidents repaired"}`}</p>

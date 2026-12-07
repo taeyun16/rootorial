@@ -50,7 +50,7 @@ test("builds six cumulative figure phases from observable network state", () => 
   assert.equal(adminUp.invariants.eth0CarrierUp, false);
   assert.equal(adminUp.commands["eth0-operstate"].lines[0], "down");
   assert.equal(networkOperationalState(adminUp.machine.interfaces.find(({ id }) => id === "eth0")), "DOWN");
-  assert.match(adminUp.commands["ip-brief-link"].lines.join("\n"), /eth0\s+DOWN.*<BROADCAST,MULTICAST,UP>/);
+  assert.match(adminUp.commands["ip-brief-link"].lines.join("\n"), /eth0\s+DOWN.*<NO-CARRIER,BROADCAST,MULTICAST,UP>/);
 
   const addressed = networkViewPhaseSnapshot("address-added");
   assert.equal(addressed.invariants.eth0CarrierUp, false);

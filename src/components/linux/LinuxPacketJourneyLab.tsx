@@ -179,7 +179,7 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
           : t(`${label}을 실행할 수 없습니다: ${transition.reason}. 앞선 event와 현재 socket 상태를 확인하세요.`, `${label} cannot run: ${transition.reason}. Inspect the preceding event and current socket state.`),
       });
     } catch {
-      setEngineError(t("결정론적 packet engine이 실패했습니다. 초기화하면 같은 fixture로 네트워크 없이 복구됩니다.", "The deterministic packet engine failed. Reset to recover the same fixture without a network."));
+      setEngineError(t("결정론적 packet engine이 실패했습니다. 초기화하면 같은 예시로 네트워크 없이 복구됩니다.", "The deterministic packet engine failed. Reset to recover the same example without a network."));
       onCompletionChange(false);
     }
   };
@@ -211,7 +211,7 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
             ? segment.index === 1
               ? t("두 번째 segment가 유실되어 ACK는 2461에 머뭅니다. 세 번째 segment를 보내 gap 뒤의 누적 ACK를 관찰하세요.", "The second segment was dropped, so ACK remains at 2461. Send the third segment and observe the cumulative ACK behind the gap.")
               : t(`segment ${segment.index + 1}을 전달했습니다. receiver의 next expected byte와 ACK가 어떻게 변했는지 확인하세요.`, `Segment ${segment.index + 1} was delivered. Inspect how the receiver's next expected byte and ACK changed.`)
-            : t("이 선택으로도 실제 모델 상태는 바뀌었지만 필수 loss fixture와 다릅니다. event trace를 읽고 실습을 초기화해 첫째·셋째는 전달, 둘째는 유실로 인과를 다시 만드세요.", "The model recorded this choice, but it differs from the required loss fixture. Read the event trace, reset, and rebuild the causal path with the first and third delivered and the second dropped."),
+            : t("이 선택으로도 실제 모델 상태는 바뀌었지만 필수 loss 예시와 다릅니다. event trace를 읽고 실습을 초기화해 첫째·셋째는 전달, 둘째는 유실로 인과를 다시 만드세요.", "The model recorded this choice, but it differs from the required loss example. Read the event trace, reset, and rebuild the causal path with the first and third delivered and the second dropped."),
       });
     } catch {
       setEngineError(t("segment 전송 모델이 실패했습니다. 실습을 초기화해 다시 시작하세요.", "The segment transmission model failed. Reset the lab and start again."));
@@ -334,7 +334,7 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
         <article><span>ROUTE · NEIGHBOR</span><strong>{socket?.nextHop ?? "—"}</strong><p>{socket?.interfaceId ?? "—"} · {socket?.nextHopMac ?? "—"}</p></article>
         <article><span>TCP BYTE STATE</span><strong>snd_una {socket?.sendUnacknowledged ?? 1000} · snd_nxt {socket?.sendNext ?? 1000}</strong><p>receiver next {socket?.receiverNextExpected ?? 1001}</p></article>
         <article><span>SERVER PID 91</span><strong>{machine.listeners[0] ? `listener fd ${machine.listeners[0].fd} · ${machine.listeners[0].state.toUpperCase()}` : t("listener 없음", "no listener")}</strong><p>{accepted ? `accepted fd ${accepted.fd} · ${accepted.state.toUpperCase()}` : pending ? `${t("accept queue", "accept queue")} 1 · ${t("fd 미할당", "fd not assigned")}` : t("accept queue 대기", "waiting for accept queue")}</p></article>
-        <article><span>APPLICATION DELIVERY</span><strong>{accepted?.applicationReceivedBytes ? `recv(fd ${accepted.fd}) → ${accepted.applicationReceivedBytes} B` : `${t("receive queue", "receive queue")} ${accepted?.receiveQueueBytes ?? 0} B`}</strong><p>{t("TCP ACK만으로 application의 byte 인수나 처리를 증명하지 않습니다.", "A TCP ACK alone proves neither application receipt nor processing.")}</p></article>
+        <article><span>APPLICATION DELIVERY</span><strong>{accepted?.applicationReceivedBytes ? `recv(fd ${accepted.fd}) → ${accepted.applicationReceivedBytes} B` : `${t("receive queue", "receive queue")} ${accepted?.receiveQueueBytes ?? 0} B`}</strong><p>{t("TCP ACK만으로 application의 byte 인수나 처리를 증명하지 않습니다.", "A TCP ACK alone proves neither that the application received the bytes nor that it processed them.")}</p></article>
       </div>
 
       <div className="network-segment-grid" role="group" aria-label={t("TCP segment 상태", "TCP segment state")}>
@@ -348,7 +348,7 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
         <div className="network-layer-detail" role="group" aria-label={t("선택한 network layer 상세", "Selected network layer detail")}>
           {selectedLayer === "socket" ? <><span>PROCESS → KERNEL</span><strong>fd 4 → TCP socket</strong><p>{t("process-local descriptor · wire field 아님", "Process-local descriptor · not an on-wire field")}</p></> : null}
           {selectedLayer === "tcp" ? <><span>TCP HEADER · BYTE STREAM</span><strong>{lastFrame ? `${lastFrame.sourcePort} → ${lastFrame.destinationPort} · seq ${lastFrame.sequenceStart}` : "49152 → 443"}</strong><p>{t("port와 sequence는 end-to-end transport 상태입니다.", "Ports and sequence numbers are end-to-end transport state.")}</p></> : null}
-          {selectedLayer === "ip" ? <><span>IPV4 HEADER</span><strong>{lastFrame ? `${lastFrame.sourceIp} → ${lastFrame.destinationIp} · TTL ${lastFrame.ttl}` : "10.0.0.10 → 203.0.113.20"}</strong><p>{t("router는 TTL을 줄이지만 이 no-NAT fixture의 destination IP는 유지합니다.", "A router decrements TTL while this no-NAT fixture retains the destination IP.")}</p></> : null}
+          {selectedLayer === "ip" ? <><span>IPV4 HEADER</span><strong>{lastFrame ? `${lastFrame.sourceIp} → ${lastFrame.destinationIp} · TTL ${lastFrame.ttl}` : "10.0.0.10 → 203.0.113.20"}</strong><p>{t("router는 TTL을 줄이지만 이 no-NAT 예시의 destination IP는 유지합니다.", "A router decrements TTL while this no-NAT example retains the destination IP.")}</p></> : null}
           {selectedLayer === "ethernet" ? <><span>ETHERNET HEADER · FCS EXCLUDED</span><strong>{lastFrame ? `${lastFrame.sourceMac} → ${lastFrame.destinationMac}` : `${NETWORK_GATEWAY_MAC} next hop`}</strong><p>{lastFrame ? `${lastFrame.ethernetBytesBeforeFcs} B ${t("before FCS", "before FCS")}` : t("gateway MAC은 첫 link의 목적지입니다.", "The gateway MAC is the first-link destination.")}</p></> : null}
         </div>
       </div>

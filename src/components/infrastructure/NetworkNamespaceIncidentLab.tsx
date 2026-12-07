@@ -98,7 +98,7 @@ export function NetworkNamespaceIncidentLab({
     "loopback-down": {
       number: "02",
       title: t("같은 namespace인데 local health가 ENETUNREACH", "Local health returns ENETUNREACH inside one namespace"),
-      evidence: "app$ ip -br link show lo → lo UNKNOWN DOWN\napp$ ss -lnt → 127.0.0.1:8080",
+      evidence: "app$ ip -br link show lo → lo DOWN 00:00:00:00:00:00 <LOOPBACK>\napp$ ss -lnt → 127.0.0.1:8080",
       prompt: t("listener를 옮기지 않고 최초 실패 경계를 수리하세요.", "Repair the first failed boundary without moving the listener."),
     },
     "socket-created-before-setns": {
@@ -182,7 +182,7 @@ export function NetworkNamespaceIncidentLab({
               <InfrastructureChoiceRail
                 compact
                 controlId={`namespace-incident-${incidentId}-repair`}
-                label={t("증거에 적용할 최소 수리", "Minimal repair to apply to the evidence")}
+                label={t("증거에 적용할 최소 수리", "Smallest repair that fits the evidence")}
                 value={repairs[incidentId] ?? ""}
                 options={fixture.repairOptions.map((repair) => ({
                   value: repair,

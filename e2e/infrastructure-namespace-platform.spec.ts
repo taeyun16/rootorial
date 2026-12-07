@@ -48,7 +48,7 @@ async function choose(controlRoot: Locator, controlId: string, value: string) {
 
 async function assembleEvidence(lab: Locator, locale: "ko" | "en") {
   await lab.getByRole("button", {
-    name: locale === "ko" ? "7개 evaluator 실행" : "Run seven evaluators",
+    name: locale === "ko" ? "7개 검사기 실행" : "Run seven checkers",
   }).click();
   const visual = lab.getByTestId("namespace-platform-visualization");
   await expect(visual).toHaveAttribute("data-evidence-state", "verified");
@@ -130,7 +130,7 @@ async function repairIncidents(page: TestPage, locale: "ko" | "en") {
     const card = cards.nth(index);
     await card.locator(`[data-control-id^="platform-incident-"] [data-choice-value="${repairs[index]}"]`).click();
     await card.getByRole("button", {
-      name: locale === "ko" ? "repair 후 전체 contract 재실행" : "Re-run the full contract after repair",
+      name: locale === "ko" ? "repair 후 전체 규칙 재실행" : "Re-run the full check after repair",
     }).click();
     await expect(card.locator(".namespace-platform-incident-feedback")).toHaveClass(/is-success/);
   }
@@ -155,7 +155,7 @@ async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = 
     await expect(questions.nth(0)).toContainText(
       locale === "ko"
         ? "stale·tampered 결과를 구분하려면"
-        : "Current adapter revisions and evaluator results are required",
+        : "Current adapter revisions and checker results are required",
     );
     await questions.nth(0).getByRole("button", { name: answers[0] }).click();
   }
@@ -310,7 +310,7 @@ test("keeps the English capstone keyboard-usable at 390px with reduced motion", 
   await expect(visual.locator(".namespace-platform-map > svg")).toBeHidden();
   await expect(lab.getByLabel("Public ingress: not ready")).toBeVisible();
   const disabledIncidentButton = page.locator(".namespace-platform-incident-grid article").first()
-    .getByRole("button", { name: "Re-run the full contract after repair" });
+    .getByRole("button", { name: "Re-run the full check after repair" });
   await expect(disabledIncidentButton).toBeDisabled();
   await expect(disabledIncidentButton).toHaveCSS("opacity", "0.48");
   await assembleEvidence(lab, "en");
@@ -336,7 +336,7 @@ test("keeps the English capstone keyboard-usable at 390px with reduced motion", 
 
   const firstIncident = page.locator('.namespace-platform-incident-grid article[data-incident-id="app-publicly-exposed"]');
   await firstIncident.locator('[data-control-id^="platform-incident-"] [data-choice-value="make-app-private"]').click();
-  const runIncident = firstIncident.getByRole("button", { name: "Re-run the full contract after repair" });
+  const runIncident = firstIncident.getByRole("button", { name: "Re-run the full check after repair" });
   await runIncident.focus();
   await runIncident.press("Enter");
   await expect(runIncident).toBeFocused();

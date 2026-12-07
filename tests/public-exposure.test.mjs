@@ -212,16 +212,16 @@ test("no stylesheet sets text smaller than 11px", async () => {
   assert.deepEqual(failures, []);
 });
 
-test("Transformer lessons explain in lesson words, not in the words of their test harness", async () => {
-  // Review finding: chapters 4–10 said 계약/fixture/evaluator (contract/fixture/evaluator) hundreds of
-  // times. Prose now says 규칙/예시/검사기 (rule/example/checker). Code samples keep their identifiers.
-  const forbidden = /계약|(?<![\w.-])(?:fixtures?|evaluators?|contracts?)(?![\w-])/i;
+test("lessons explain in lesson words, not in the words of their test harness", async () => {
+  // Review finding (PR #56): Transformer chapters 4–10 said 계약/fixture/evaluator hundreds of times.
+  // Review finding (content review, December 2026): the Linux, networking and infrastructure chapters did
+  // the same, and added "receipt" and "canonical" for the records and reference runs of their own checks.
+  // Prose now says 규칙/예시/검사기/기록/기준 (rule or requirement/example/checker/record/reference).
+  // Code samples keep their identifiers.
+  const forbidden = /계약|(?<![\w.-])(?:fixtures?|evaluators?|contracts?|receipts?|canonical)(?![\w-])/i;
   const failures = [];
   for (const entry of pages) {
-    if (entry.curriculum !== "transformer-from-zero") continue;
     const markup = visibleMarkup((await page(entry)).html)
-      // The shared glossary still defines these words for the Linux and infrastructure labs that use them.
-      .replace(/<details class="learning-lab-glossary"[\s\S]*?<\/details>/g, " ")
       .replace(/<(pre|code|textarea)\b[\s\S]*?<\/\1>/g, " ")
       .replace(/<[^>]+>/g, " ");
     const found = markup.match(forbidden);

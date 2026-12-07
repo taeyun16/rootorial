@@ -71,7 +71,7 @@ export function AttentionConceptCheck({
       ),
       incorrectFeedback: t(
         "맞닿는 dₖ를 내적해 없앤 뒤 바깥 축을 읽으세요. value 폭 dᵥ는 아직 score 계산에 등장하지 않습니다.",
-        "Contract the matching d_k dimensions, then read the outer axes. Value width d_v has not entered the score calculation yet.",
+        "Sum over the matching d_k dimensions, then read the outer axes. Value width d_v has not entered the score calculation yet.",
       ),
     },
     {

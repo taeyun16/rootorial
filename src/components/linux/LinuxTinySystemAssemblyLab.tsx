@@ -145,7 +145,7 @@ export function LinuxTinySystemAssemblyLab({
     setFeedback({
       correct: preset === "layered-recovery",
       text: preset === "layered-recovery"
-        ? t("필수 fixture를 복원했습니다. 먼저 상태를 바꾸지 말고 최초 실패를 예측·실행하세요.", "Required fixture restored. Predict and run the first failure before changing state.")
+        ? t("필수 예시를 복원했습니다. 먼저 상태를 바꾸지 말고 최초 실패를 예측·실행하세요.", "Required example restored. Predict and run the first failure before changing state.")
         : t("연습 preset은 경계 관찰용이며 완료 증거에는 포함되지 않습니다. 필수 preset으로 돌아오면 새 이력으로 시작합니다.", "Practice presets expose one boundary and do not count toward completion. Returning to the required preset starts a new journal."),
     });
     setEngineError("");
@@ -159,7 +159,7 @@ export function LinuxTinySystemAssemblyLab({
     try {
       const transition = setTinyLinuxConfigField(machine, field, value);
       if (!transition.ok) {
-        setFeedback({ correct: false, text: t("허용된 계약 값만 선택하세요.", "Choose one of the allowed contract values.") });
+        setFeedback({ correct: false, text: t("허용된 값만 선택하세요.", "Choose one of the allowed values.") });
         return;
       }
       acceptMachine(transition.machine);
@@ -199,7 +199,7 @@ export function LinuxTinySystemAssemblyLab({
         text: attempt.predictionCorrect
           ? attempt.stopCode === "served"
             ? t("예측이 맞았습니다. 이제 다섯 probe를 직접 열어 경계별 증거를 수집하세요.", "Prediction correct. Now open all five probes and collect boundary-specific evidence.")
-            : t(`예측이 맞았습니다: ${actualBoundaryCopy(attempt.stopCode, true)}. 이미 통과한 계약은 유지하고 이 경계의 한 값만 수리하세요.`, `Prediction correct: ${actualBoundaryCopy(attempt.stopCode, false)}. Preserve passed contracts and repair one value at this boundary.`)
+            : t(`예측이 맞았습니다: ${actualBoundaryCopy(attempt.stopCode, true)}. 이미 통과한 규칙은 유지하고 이 경계의 한 값만 수리하세요.`, `Prediction correct: ${actualBoundaryCopy(attempt.stopCode, false)}. Preserve passed rules and repair one value at this boundary.`)
           : t(`예측은 ${actualBoundaryCopy(prediction, true)}였지만 실제 최초 중단은 ${actualBoundaryCopy(attempt.stopCode, true)}입니다. 상태는 바뀌지 않았으므로 같은 경계를 다시 예측할 수 있습니다.`, `You predicted ${actualBoundaryCopy(prediction, false)}, but the first actual stop is ${actualBoundaryCopy(attempt.stopCode, false)}. State is unchanged, so you can predict the same boundary again.`),
       });
     } catch {
@@ -212,10 +212,10 @@ export function LinuxTinySystemAssemblyLab({
       const transition = inspectTinyLinuxStage(machine, stage);
       if (!transition.ok) {
         const text = transition.error === "stage-not-reached"
-          ? t("최근 실행이 아직 이 경계에 도달하지 않았습니다. 앞선 계약부터 수리하세요.", "The latest run has not reached this boundary. Repair the earlier contract first.")
+          ? t("최근 실행이 아직 이 경계에 도달하지 않았습니다. 앞선 규칙부터 수리하세요.", "The latest run has not reached this boundary. Repair the earlier rule first.")
           : transition.error === "stage-already-inspected"
             ? t("이 probe의 증거는 이미 이 실행 이력에 기록됐습니다.", "This probe is already recorded in the current run journal.")
-            : t("먼저 fixture를 실행해 runtime state를 만드세요.", "Run the fixture first to create runtime state.");
+            : t("먼저 예시를 실행해 runtime state를 만드세요.", "Run the example first to create runtime state.");
         setFeedback({ correct: false, text });
         return;
       }
@@ -232,8 +232,8 @@ export function LinuxTinySystemAssemblyLab({
 
   function failEngine() {
     setEngineError(t(
-      "시스템 조립 모델을 실행하지 못했습니다. 외부 runtime 없이 같은 필수 fixture를 다시 시작할 수 있습니다.",
-      "The system assembly model could not run. Restart the same required fixture without an external runtime.",
+      "시스템 조립 모델을 실행하지 못했습니다. 외부 runtime 없이 같은 필수 예시를 다시 시작할 수 있습니다.",
+      "The system assembly model could not run. Restart the same required example without an external runtime.",
     ));
     onCompletionChange(false);
   }
@@ -267,8 +267,8 @@ export function LinuxTinySystemAssemblyLab({
       kicker={t("필수 실습 · ASSEMBLE → PREDICT → PROBE", "REQUIRED LAB · ASSEMBLE → PREDICT → PROBE")}
       title={t("같은 artifact에서 최초 실패만 세 번 수리하세요", "Repair only the earliest failure three times in the same artifact")}
       description={t(
-        "필수 fixture는 /init execute bit → SYN-ACK return route → report group-read 순서로 막힙니다. 실행 전 예측, 한 값의 최소 수리, 최종 다섯 probe가 모두 journal에서 재현돼야 완료됩니다.",
-        "The required fixture stops at the /init execute bit, then the SYN-ACK return route, then report group read. Completion requires a pre-run prediction, one-value repair, and five final probes, all replayable from the journal.",
+        "필수 예시는 /init execute bit → SYN-ACK return route → report group-read 순서로 막힙니다. 실행 전 예측, 한 값의 최소 수리, 최종 다섯 probe가 모두 journal에서 재현돼야 완료됩니다.",
+        "The required example stops at the /init execute bit, then the SYN-ACK return route, then report group read. Completion requires a pre-run prediction, one-value repair, and five final probes, all replayable from the journal.",
       )}
       actions={<button ref={firstControlRef} type="button" className="button button-secondary" onClick={resetRequired}>{t("필수 실습 초기화", "Reset required lab")}</button>}
       className="tiny-system-assembly-lab"
@@ -278,11 +278,11 @@ export function LinuxTinySystemAssemblyLab({
         <div className="tiny-system-runtime-fallback" role="alert">
           <strong>{t("runtime fallback", "Runtime fallback")}</strong>
           <p>{engineError}</p>
-          <button type="button" className="button button-secondary" onClick={resetRequired}>{t("결정론적 fixture 다시 시작", "Restart deterministic fixture")}</button>
+          <button type="button" className="button button-secondary" onClick={resetRequired}>{t("결정론적 예시 다시 시작", "Restart deterministic example")}</button>
         </div>
       ) : null}
 
-      <div className="tiny-system-preset-row" role="group" aria-label={t("작은 Linux fixture preset", "Tiny Linux fixture presets") }>
+      <div className="tiny-system-preset-row" role="group" aria-label={t("작은 Linux 예시 preset", "Tiny Linux example presets") }>
         {presetCopy.map((preset) => (
           <button
             type="button"
@@ -392,7 +392,7 @@ export function LinuxTinySystemAssemblyLab({
             </>
           ) : <p>{latestAttempt
             ? t(`최근 실행은 ${activeStage} 경계에 도달하지 않았습니다. 긍정적인 readiness 증거를 만들지 않고 앞선 최초 실패를 수리하세요.`, `The latest run did not reach the ${activeStage} boundary. Repair the earlier first failure without creating affirmative readiness evidence.`)
-            : t("먼저 fixture를 실행하면 각 stage의 실제 state가 나타납니다.", "Run the fixture first to expose actual state at each stage.")}</p>}
+            : t("먼저 예시를 실행하면 각 stage의 실제 state가 나타납니다.", "Run the example first to expose actual state at each stage.")}</p>}
         </section>
       </div>
 
@@ -400,7 +400,7 @@ export function LinuxTinySystemAssemblyLab({
         {evidenceRows.map(({ stage, complete }) => <span className={complete ? "is-complete" : undefined} key={stage}>{complete ? "✓" : "○"} {stage}</span>)}
       </div>
       {mastered ? <p className="tiny-system-lab-mastered" role="status">{t("필수 조립 완료 — 세 최초 실패를 순서대로 수리하고 다섯 readiness 경계를 독립 probe로 증명했습니다.", "Required assembly complete — you repaired three first failures in order and established five readiness boundaries with independent probes.")}</p> : null}
-      <noscript><p>{t("JavaScript가 없어도 위 계약 설명은 읽을 수 있습니다. 상호작용을 켜면 로컬 결정론적 모델로 완료 증거를 만들 수 있습니다.", "The contract explanation remains readable without JavaScript. Enable interaction to build completion evidence in the local deterministic model.")}</p></noscript>
+      <noscript><p>{t("JavaScript가 없어도 위 규칙 설명은 읽을 수 있습니다. 상호작용을 켜면 로컬 결정론적 모델로 완료 증거를 만들 수 있습니다.", "The rule explanation remains readable without JavaScript. Enable interaction to build completion evidence in the local deterministic model.")}</p></noscript>
     </InteractiveLab>
   );
 }

@@ -89,7 +89,7 @@ export function LinuxNetworkIncidentLab({ onCompletionChange }: { onCompletionCh
       setEngineError("");
       onCompletionChange(networkIncidentIds.every((candidate) => next[candidate]?.correct));
     } catch {
-      setEngineError(t("네트워크 사건 판정기를 실행하지 못했습니다. 전체 초기화 뒤 외부 네트워크 없이 다시 시도하세요.", "The network incident evaluator failed. Reset all incidents and retry without an external network."));
+      setEngineError(t("네트워크 사건 판정기를 실행하지 못했습니다. 전체 초기화 뒤 외부 네트워크 없이 다시 시도하세요.", "The network incident checker failed. Reset all incidents and retry without an external network."));
       onCompletionChange(false);
     }
   };
@@ -110,7 +110,7 @@ export function LinuxNetworkIncidentLab({ onCompletionChange }: { onCompletionCh
       "route-interface": ["선택 route의 egress interface는 eth0입니다.", "The selected route uses egress interface eth0."],
       "next-hop": ["원격 subnet으로 나가는 다음 홉은 같은 link의 gateway 192.0.2.1입니다.", "The next hop toward the remote subnet is gateway 192.0.2.1 on the local link."],
       "ethernet-destination": ["첫 frame의 destination은 gateway neighbor MAC 02:00:00:00:00:21입니다.", "The first frame targets gateway neighbor MAC 02:00:00:00:00:21."],
-      "ip-destination": ["no-NAT fixture이므로 IP destination은 endpoint 203.0.113.20으로 남습니다.", "This no-NAT fixture retains endpoint 203.0.113.20 as its IP destination."],
+      "ip-destination": ["no-NAT 예시이므로 IP destination은 endpoint 203.0.113.20으로 남습니다.", "This no-NAT example retains endpoint 203.0.113.20 as its IP destination."],
       "outgoing-ttl": ["router가 TTL 3을 하나 줄여 outgoing TTL은 2입니다.", "The router decrements TTL 3 once, producing outgoing TTL 2."],
       "ack-after-gap": ["[5601,6201)이 비어 있으므로 뒤 range가 와도 next expected ACK는 5601입니다.", "Because [5601,6201) is missing, the next expected ACK remains 5601 even after the later range arrives."],
       "retransmit-sequence": ["재전송은 첫 missing byte 5601에서 시작합니다.", "Retransmission starts at the first missing byte, 5601."],
@@ -118,7 +118,7 @@ export function LinuxNetworkIncidentLab({ onCompletionChange }: { onCompletionCh
       "final-ack": ["gap이 채워지면 buffered [6201,6501)도 연속이 되어 final ACK는 6501입니다.", "Once the gap is filled, buffered [6201,6501) becomes contiguous, yielding final ACK 6501."],
       "network-delivered": ["이 사건은 IP packet이 server까지 도착한 뒤의 TCP demultiplex 실패입니다.", "In this incident, the IP packet reached the server before TCP demultiplexing failed."],
       "listener-matched": ["listener는 443뿐이고 SYN destination은 8443이므로 일치하지 않습니다.", "The only listener is on 443 while the SYN targets 8443, so no listener matches."],
-      "listener-response": ["도달 가능한 host의 닫힌 TCP port는 이 fixture에서 RST로 응답합니다.", "In this fixture, a reachable host responds with RST for a closed TCP port."],
+      "listener-response": ["도달 가능한 host의 닫힌 TCP port는 이 예시에서 RST로 응답합니다.", "In this example, a reachable host responds with RST for a closed TCP port."],
       "application-delivery": ["listener match와 accepted socket이 없으므로 application delivery도 false입니다.", "Without a listener match or accepted socket, application delivery is false."],
     };
     return evaluation.errors.map((error) => t(...(errors[error] ?? [error, error]))).join(" ");
@@ -135,7 +135,7 @@ export function LinuxNetworkIncidentLab({ onCompletionChange }: { onCompletionCh
       actions={<button type="button" className="button button-secondary" onClick={resetAll}>{t("모든 사건 초기화", "Reset all incidents")}</button>}
     >
       <span className="sr-only" data-interactive-ready={interactiveReady ? "true" : "false"} />
-      {engineError ? <div className="network-runtime-fallback" role="alert"><p>{engineError}</p><button type="button" className="button button-secondary" onClick={resetAll}>{t("판정기 다시 시작", "Restart evaluator")}</button></div> : null}
+      {engineError ? <div className="network-runtime-fallback" role="alert"><p>{engineError}</p><button type="button" className="button button-secondary" onClick={resetAll}>{t("판정기 다시 시작", "Restart checker")}</button></div> : null}
       <div className="network-incident-progress" role="group" aria-label={t("수리한 사건 진행률", "Repaired incident progress")}><div><span>{t("수리한 경계", "REPAIRED BOUNDARIES")}</span><p>{t("route · frame · byte stream · listener", "route · frame · byte stream · listener")}</p></div><strong>{completed} / {networkIncidentIds.length}</strong></div>
       <div className="network-incident-grid">
         <fieldset className={`network-incident-card ${evaluations["longest-prefix"]?.correct ? "is-correct" : evaluations["longest-prefix"] ? "is-incorrect" : ""}`}>

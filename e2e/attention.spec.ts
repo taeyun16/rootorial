@@ -177,7 +177,7 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
   for (let index = 0; index < repairs.length; index += 1) {
     const incident = incidents.nth(index);
     await choose(incident, `${index + 1}번 Attention 사건 repair`, repairs[index]);
-    const applyRepair = incident.getByRole("button", { name: `${index + 1}번 Attention 사건 repair 적용 및 계약 실행` });
+    const applyRepair = incident.getByRole("button", { name: `${index + 1}번 Attention 사건 repair 적용 및 규칙 실행` });
     await applyRepair.click();
     await expect(applyRepair).toBeFocused();
     await expect(incident).toHaveClass(/is-correct/);

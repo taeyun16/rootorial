@@ -191,7 +191,7 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
           : challengeId === "padding-key" && (!config.exposePaddingKey || config.causal)
             ? t("causal mask는 끄고 padding key 노출 반사실을 켜세요.", "Turn causal masking off and expose the padding key for this counterfactual.")
             : config.inputGain !== 1
-              ? t("숙달 증거는 input gain 1.0의 canonical 예시에서 기록합니다.", "Mastery evidence uses the canonical example at input gain 1.0.")
+              ? t("숙달 증거는 input gain 1.0의 기준 예시에서 기록합니다.", "Mastery evidence uses the reference example at input gain 1.0.")
               : t("prediction과 현재 설정을 다시 점검하세요.", "Recheck the prediction and current setup.");
       setFeedback(grade.correct ? {
         correct: true,
@@ -339,7 +339,7 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
         </div>
 
         <div className="self-attention-control-panel">
-          <p className="challenge-control-summary">{t("현재 challenge가 바꾸는 경계만 표시합니다. 나머지 invariant는 preset이 canonical 값으로 고정합니다.", "Only the boundary changed by this challenge is shown. The preset locks every other invariant to its canonical value.")}</p>
+          <p className="challenge-control-summary">{t("현재 challenge가 바꾸는 경계만 표시합니다. 나머지 invariant는 preset이 기준 값으로 고정합니다.", "Only the boundary changed by this challenge is shown. The preset locks every other invariant to its reference value.")}</p>
           {challengeId === "scaling" ? <DirectChoice compact label={t("Self-Attention score scaling", "Self-Attention score scaling")} value={configState.scaleScores ? 1 : 0} options={[{ value: 0, label: t("나누지 않음", "unscaled") }, { value: 1, label: "÷ √d_h" }]} onChange={(value) => updateConfig({ scaleScores: value === 1 })} /> : null}
           {challengeId === "causal-mask" ? <DirectChoice compact label={t("Self-Attention causal mask", "Self-Attention causal mask")} value={configState.causal ? 1 : 0} options={[{ value: 0, label: t("양방향", "bidirectional") }, { value: 1, label: "causal · j≤i" }]} onChange={(value) => updateConfig({ causal: value === 1 })} /> : null}
           {challengeId === "padding-key" ? <DirectChoice compact label={t("Self-Attention padding key visibility", "Self-Attention padding key visibility")} value={configState.exposePaddingKey ? 1 : 0} options={[{ value: 0, label: t("차단", "masked") }, { value: 1, label: t("반사실 노출", "counterfactual exposed") }]} onChange={(value) => updateConfig({ exposePaddingKey: value === 1 })} /> : null}

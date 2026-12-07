@@ -46,8 +46,8 @@ export function NetworkPolicyConceptCheck({
       id: "default-deny-contract",
       index: "02",
       prompt: t(
-        "default-deny 정책의 가장 작은 계약은 무엇일까요?",
-        "What is the smallest useful contract for a default-deny policy?",
+        "default-deny 정책의 가장 작은 규칙은 무엇일까요?",
+        "What is the smallest useful form of a default-deny policy?",
       ),
       options: [
         { value: "explicit-allow-else-drop", label: t("필요한 flow만 명시적으로 allow하고 나머지는 drop", "explicitly allow required flows and drop everything else") },
@@ -143,13 +143,13 @@ export function NetworkPolicyConceptCheck({
       onSubmitAttempt={recordAnswers}
       copy={{
         kicker: "HOOK → ORDER → STATE → LEAST ALLOW",
-        title: t("연결 가능한 path 위의 policy contract를 판정하세요", "Judge the policy contract on top of a reachable path"),
+        title: t("연결 가능한 path 위의 policy 규칙을 판정하세요", "Judge the policy on top of a reachable path"),
         description: t("다섯 문제와 두 필수 활동을 모두 마쳐야 챕터 완료 조건이 열립니다.", "Finish all five questions and both required activities to unlock chapter completion."),
         correct: t("hook·order·stateful reply를 정확히 분리했습니다", "Hook, order, and stateful reply are separated correctly"),
         incorrect: t("INPUT·FORWARD와 첫 terminal verdict를 다시 추적하세요", "Retrace INPUT, FORWARD, and the first terminal verdict"),
         checkAnswers: t("정책 판정 확인", "Check policy decisions"),
         completed: t("이해 확인 완료 — 두 policy mode와 사건 완료 상태를 확인하세요.", "Concept check complete — now confirm both policy modes and the incidents."),
-        retry: t("최소 허용 contract 중 하나가 아직 넓거나 잘못된 hook에 있습니다.", "One least-allow contract is still overbroad or attached to the wrong hook."),
+        retry: t("최소 허용 규칙 중 하나가 아직 넓거나 잘못된 hook에 있습니다.", "One least-allow rule is still overbroad or attached to the wrong hook."),
         idle: t("다섯 답을 고른 뒤 policy 경계를 확인하세요.", "Choose all five answers, then check the policy boundaries."),
       }}
     />

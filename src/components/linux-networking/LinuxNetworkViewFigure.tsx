@@ -34,7 +34,7 @@ const phaseCommands: Record<NetworkViewPhaseId, string> = {
   "address-added": "ip addr add 10.0.0.2/24 dev eth0",
   "lo-up": "ip link set lo up",
   "localhost-pass": "getent ahostsv4 localhost && ip route get 127.0.0.1",
-  "lo-down-counterfactual": "ip link set lo down && ip route get 127.0.0.1",
+  "lo-down-counterfactual": "ip link set lo down && ip -br link show && ip route get 127.0.0.1",
 };
 
 const phaseEvidenceCommands: Record<
@@ -46,7 +46,7 @@ const phaseEvidenceCommands: Record<
   "address-added": ["ip-brief-address", "eth0-operstate"],
   "lo-up": ["ip-brief-address"],
   "localhost-pass": ["getent-localhost-v4", "route-get-loopback"],
-  "lo-down-counterfactual": ["getent-localhost-v4", "route-get-loopback"],
+  "lo-down-counterfactual": ["ip-brief-link", "route-get-loopback"],
 };
 
 const phaseMutationCommands: Partial<Record<NetworkViewPhaseId, string>> = {
@@ -66,9 +66,9 @@ function phaseOutput(snapshot: NetworkViewPhaseSnapshot): string {
     lines.push(`$ ${output.command}`, ...output.lines);
   });
   if (snapshot.id === "localhost-pass") {
-    lines.push("ethernet frame: none", "localhost trace: usable inside host");
+    lines.push("# ethernet frame: none", "# localhost trace: usable inside host");
   } else if (snapshot.id === "lo-down-counterfactual") {
-    lines.push("ethernet frame: none", `localhost trace: blocked (${snapshot.localhostTrace.failure})`);
+    lines.push("# ethernet frame: none", `# localhost trace: blocked (${snapshot.localhostTrace.failure})`);
   }
   return lines.join("\n");
 }
@@ -185,8 +185,8 @@ const copy = {
       {
         short: "BREAK LO",
         label: "주소를 남기고 lo 내리기",
-        delta: "127.0.0.1/8은 남아 있지만 lo가 DOWN이라 같은 확인 요청이 차단됩니다.",
-        invariant: "주소가 있다는 사실만으로 인터페이스를 사용할 수 있다고 판단할 수 없습니다.",
+        delta: "127.0.0.1/8과 local 경로는 그대로 남아 ip route get도 같은 줄을 출력하지만, lo가 DOWN이라 같은 확인 요청은 응답을 받지 못합니다.",
+        invariant: "주소와 경로가 보인다는 사실만으로 인터페이스를 사용할 수 있다고 판단할 수 없습니다. 링크 상태는 ip -br link에서 따로 읽습니다.",
         announcement: "lo를 down으로 바꿨습니다. 127.0.0.1 slash 8은 남아 있지만 localhost 확인 요청은 차단됩니다.",
       },
     ],
@@ -263,8 +263,8 @@ const copy = {
       {
         short: "BREAK LO",
         label: "Keep the address, lower lo",
-        delta: "127.0.0.1/8 remains, but the same probe is blocked while lo is DOWN.",
-        invariant: "Address presence alone does not prove that an interface is usable.",
+        delta: "127.0.0.1/8 and its local route remain, so ip route get prints the same line, but the same probe gets no answer while lo is DOWN.",
+        invariant: "A visible address and route do not prove that an interface is usable. Read link state separately in ip -br link.",
         announcement: "Lo changed to down. 127.0.0.1 slash 8 remains, but the localhost probe is blocked.",
       },
     ],

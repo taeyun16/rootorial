@@ -68,7 +68,7 @@ async function completeEvidence(lab: Locator, locale: "ko" | "en") {
   await expect(visual).toHaveAttribute("data-evidence-state", "aligned");
   await expect(visual).toHaveAttribute("data-evidence-grade-state", "not-run");
   await lab.getByRole("button", {
-    name: locale === "ko" ? "네 evidence receipt 판정" : "Grade four evidence receipts",
+    name: locale === "ko" ? "네 evidence 기록 판정" : "Grade four evidence records",
   }).click();
   await expect(visual).toHaveAttribute("data-evidence-grade-state", "passed");
 }
@@ -255,10 +255,10 @@ test("completes evidence, three capacity scenarios, incidents, and concepts in t
 
   const routeEditor = lab.locator('[data-probe-editor="client-route"]');
   await choose(routeEditor, "evidence-client-route-scope", "host");
-  await lab.getByRole("button", { name: "네 evidence receipt 판정" }).click();
+  await lab.getByRole("button", { name: "네 evidence 기록 판정" }).click();
   await expect(lab.locator(".network-observability-lab-feedback")).toHaveClass(/is-error/);
   await choose(routeEditor, "evidence-client-route-scope", "client");
-  await lab.getByRole("button", { name: "네 evidence receipt 판정" }).click();
+  await lab.getByRole("button", { name: "네 evidence 기록 판정" }).click();
   await expect(lab.locator(".network-observability-lab-feedback")).toHaveClass(/is-success/);
 
   await repairIncidents(page, "ko");

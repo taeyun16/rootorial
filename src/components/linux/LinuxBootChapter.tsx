@@ -231,7 +231,7 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
               )}
             </p>
             <div className="boot-completion-checklist" role="status" aria-live="polite">
-              <span className={bootLabComplete ? "is-complete" : undefined}>{bootLabComplete ? "✓" : "○"} {t("부팅 계약 실습", "Boot contract lab")}</span>
+              <span className={bootLabComplete ? "is-complete" : undefined}>{bootLabComplete ? "✓" : "○"} {t("부팅 순서 실습", "Boot handoff lab")}</span>
               <span className={diagnosticsComplete ? "is-complete" : undefined}>{diagnosticsComplete ? "✓" : "○"} {t("장애 진단 4개", "Four failure diagnoses")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
@@ -240,8 +240,8 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
               slug="boot-to-shell"
               canComplete={canComplete}
               lockedMessage={t(
-                "부팅 계약 실습, 장애 진단 네 사건과 이해 확인 다섯 문제를 모두 마치면 완료할 수 있습니다.",
-                "Finish the boot contract lab, all four failure incidents, and all five concept questions to complete the chapter.",
+                "부팅 순서 실습, 장애 진단 네 사건과 이해 확인 다섯 문제를 모두 마치면 완료할 수 있습니다.",
+                "Finish the boot handoff lab, all four failure incidents, and all five concept questions to complete the chapter.",
               )}
             />
           </section>

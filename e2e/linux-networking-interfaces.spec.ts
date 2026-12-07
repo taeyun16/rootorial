@@ -296,7 +296,7 @@ test("keeps the English executable figure keyboard-usable at 390px with reduced 
   await answerAllConcepts(page, "en");
   expect(
     await findUndersizedVisibleTouchTargets(page.locator(".lesson-article"), 44),
-    "every currently visible enabled lesson target should meet the 44px mobile contract",
+    "every currently visible enabled lesson target should meet the 44px mobile rule",
   ).toEqual([]);
 
   expect(await figure.evaluate(
