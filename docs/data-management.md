@@ -129,21 +129,51 @@ main 에 합치면 Cloudflare Workers Builds 가 `npm run build` → `npx wrangl
 
 ## 4. 백업과 되살리기
 
-- 저장소에는 백업을 만드는 코드나 일정이 없다(`wrangler d1 export` 를 부르는 스크립트도 없다).
-- D1 에는 플랫폼의 Time Travel(시점 복구)이 있다: `npx wrangler d1 time-travel info rootorial`,
-  `npx wrangler d1 time-travel restore rootorial --timestamp <시각>`. 되돌릴 수 있는 기간은 플랜에 따라 다르다. 이 저장소의
-  어느 문서에도 복구를 해 본 기록이 없다.
-- 위험한 마이그레이션(자료를 옮기거나 지우는 것) 앞에서는 손으로 떠 둔다:
+- **매일 백업**: `.github/workflows/d1-backup.yml` 이 하루 한 번(03:17 KST) 운영 D1 을 `wrangler d1 export --remote` 로
+  떠서 gzip 한 뒤 **비공개 R2 버킷** `rootorial-backups` 의 `d1/rootorial/<UTC 시각>.sql.gz` 에 올린다.
+  저장소가 공개라 Actions 아티팩트에는 절대 올리지 않는다(누구나 내려받을 수 있다). 로그에도 내용은 찍지 않고 크기와
+  sha256 만 남긴다. 1KB 보다 작은 결과는 백업으로 받지 않고 실패로 둔다.
+- **켜려면 사람이 할 일**(이 저장소에서 할 수 없다):
+  1. R2 버킷을 만든다: `npx wrangler r2 bucket create rootorial-backups`
+  2. 보관 기간을 건다: `npx wrangler r2 bucket lifecycle add rootorial-backups expire-d1 d1/ --expire-days 35`
+  3. Cloudflare API 토큰을 만든다(권한: Account › D1 Read, Account › Workers R2 Storage Edit, 이 계정만).
+  4. GitHub 저장소 시크릿에 `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` 를 넣는다.
+  5. Actions 에서 "D1 backup" 을 손으로 한 번 돌려 R2 에 파일이 생기는지 본다.
+  시크릿이 없으면 작업은 경고만 남기고 끝난다(실패로 보이지 않는다).
+- **Time Travel**: D1 의 시점 복구도 있다. `npx wrangler d1 time-travel info rootorial`,
+  `npx wrangler d1 time-travel restore rootorial --timestamp <시각>`. 되돌릴 수 있는 기간은 플랜에 따라 다르다.
+  잘못된 마이그레이션처럼 "몇 분 전으로" 돌아가야 할 때는 이쪽이 빠르고, 매일 백업은 그 기간 밖이나 다른 DB 로 옮길 때 쓴다.
+- **되살리기 연습**(아직 해 본 기록이 없다. 해 보면 날짜와 결과를 여기에 적는다):
+  1. R2 에서 받는다: `npx wrangler r2 object get rootorial-backups/d1/rootorial/<시각>.sql.gz --file b.sql.gz --remote`
+  2. 풀어서 로컬 D1 에 넣는다: `gunzip b.sql.gz && npx wrangler d1 execute DB --local --persist-to /tmp/restore --file b.sql`
+  3. 표의 줄 수를 운영과 견준다: `npx wrangler d1 execute DB --local --persist-to /tmp/restore --command "select count(*) from learning_completions"`
+  운영에 되돌리는 것은 새 D1 을 만들어 넣고 `wrangler.jsonc` 의 `database_id` 를 바꾸는 쪽이 안전하다(덮어쓰지 않는다).
+- 위험한 마이그레이션(자료를 옮기거나 지우는 것) 앞에서는 손으로도 떠 둔다:
   `npx wrangler d1 export rootorial --remote --output backup-<날짜>.sql`. 파일에는 사용자 자료가 들어 있으므로 Git 에 넣지 않는다.
 - Durable Object 의 저장소와 큐의 메시지는 따로 떠 둘 길이 없다. 둘 다 D1 로 흘러가는 중간 상태다(1.2, 1.3).
 - 커리큘럼 내용은 Git 이 백업이다.
+
+### 4.1 보관 기간 (제안, 결정 필요)
+
+아직 아무것도 저절로 지워지지 않는다(5절). 아래는 표의 쓰임에 맞춘 제안이고, 정하면 코드(크론)로 옮긴다.
+
+| 자료 | 제안 | 까닭 |
+|---|---|---|
+| 학습 진도·완료·이어보기 | 계정이 있는 동안 | 사용자가 돌아와 이어서 하는 자료다 |
+| 학습 세션·시도(분석) | 13개월 뒤 지우고 월별 집계만 남김 | 연간 비교에 필요한 만큼만 |
+| 익명 노출 집계 | 집계라 그대로 | 개인을 가리키지 않는다 |
+| 토론 본문 | 지운 글은 30일 뒤 줄 자체를 지움 | 지금은 본문만 비우고 줄이 남는다 |
+| 신고·관리 기록 | 2년 | 반복 신고 판단에 필요 |
+| 시스템 사건·알림 전달 | 보낸 뒤 90일 | 재전송·장애 추적 기간 |
+| 탈퇴한 사용자 | 웹훅 `user.deleted` 를 받아 진도·세션은 지우고, 토론 글은 작성자를 익명으로 | 지금은 받지 않는다 |
+| 매일 백업 | 35일 | 한 달 전 상태까지 되돌릴 수 있게 |
 
 ## 5. 모르는 것, 정해지지 않은 것
 
 코드에서 답을 찾지 못한 것들이다. 정해지면 위의 표로 옮긴다.
 
 - **보관 기간이 없다.** 이틀 지난 글쓰기 제한 창과 만료된 presence 말고는 아무것도 저절로 지워지지 않는다. 학습 세션·시도·
-  방문 기록·시스템 이벤트는 계속 쌓인다. 얼마나 둘지 정한 것이 없다.
+  방문 기록·시스템 이벤트는 계속 쌓인다. 제안은 4.1 에 있고 아직 정해지지 않았다.
 - **탈퇴한 사용자의 자료.** Clerk 웹훅은 `user.created` 만 받는다. `user.deleted` 를 받아 그 사용자의 진도·세션·토론·신고를
   지우거나 익명으로 바꾸는 길이 없다. 사용자가 제 자료를 내려받거나 지워 달라고 할 때의 절차도 없다.
 - **D1 의 플랜과 Time Travel 기간, 운영 D1 의 크기.** 이 세션에서는 운영 D1 에 닿지 않았다.
