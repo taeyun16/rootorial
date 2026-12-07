@@ -59,3 +59,21 @@ test("the real-kernel lab either boots or explains why it cannot", async ({ page
   await lab.getByRole("button", { name: `Run 2: ${step.command}`, exact: true }).click();
   await expect.poll(async () => (await output.textContent() ?? "").slice(before), { timeout: 20_000 }).toMatch(step.expect as RegExp);
 });
+
+test("on a browser without JSPI the lab explains itself and offers the model instead", async ({ page }) => {
+  // Every engine in this suite has JSPI today, so remove it to check what older browsers get.
+  await page.addInitScript(() => {
+    Reflect.deleteProperty(WebAssembly, "Suspending");
+  });
+  const id = "routes-and-packet-paths";
+  await page.goto(`/admin/preview/curricula/linux-networking/chapters/${id}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true", { timeout: 60_000 });
+  const lab = page.locator(`[data-lab="${id}"]`);
+  await lab.scrollIntoViewIfNeeded();
+  const alert = lab.getByRole("alert");
+  await expect(alert).toContainText("JSPI");
+  await expect(alert.getByRole("link")).toHaveAttribute("href", "#incidents");
+  await expect(lab.getByRole("button", { name: "Start Linux boot" })).toBeDisabled();
+  // The required activities of the chapter remain usable.
+  await expect(page.locator("#incidents")).toBeVisible();
+});
