@@ -74,7 +74,7 @@ export function LinuxProcessesConceptCheck({
       options: [
         { value: "redirects-stdout-only", label: t("stdout은 out.log, stderr는 terminal", "stdout goes to out.log; stderr stays on the terminal") },
         { value: "changes-program-file", label: t("report 실행 파일 자체가 out.log로 이동", "The report executable itself moves to out.log") },
-        { value: "redirects-all-three", label: t("stdin·stdout·stderr가 모두 out.log", "stdin, stdout, and stderr all go to out.log") },
+        { value: "redirects-all-three", label: t("stdin, stdout, stderr가 모두 out.log", "stdin, stdout, and stderr all go to out.log") },
       ],
       correctAnswer: linuxProcessQuestions["stdio-redirection"].correctAnswer,
       answerLabel: t("정답: fd 1만 out.log", "Answer: only fd 1 goes to out.log"),
@@ -102,7 +102,7 @@ export function LinuxProcessesConceptCheck({
       correctAnswer: linuxProcessQuestions["signal-choice"].correctAnswer,
       answerLabel: t("정답: TERM 뒤 필요할 때 KILL", "Answer: TERM, then KILL only if needed"),
       correctFeedback: t(
-        "맞았습니다. SIGTERM은 처리하거나 무시할 수 있어 정리 기회를 줍니다. SIGKILL은 catch·block·ignore할 수 없어 마지막 강제 수단입니다.",
+        "맞았습니다. SIGTERM은 처리하거나 무시할 수 있어 정리 기회를 줍니다. SIGKILL은 catch, block, ignore할 수 없어 마지막 강제 수단입니다.",
         "Right. SIGTERM can be handled or ignored, allowing cleanup. SIGKILL cannot be caught, blocked, or ignored, so it is the final forceful step.",
       ),
       incorrectFeedback: t(
@@ -142,7 +142,7 @@ export function LinuxProcessesConceptCheck({
       onSubmitAttempt={recordAnswers}
       copy={{
         kicker: "READ THE PROCESS STATE",
-        title: t("PID·stdio·signal·wait를 하나의 수명주기로 연결하세요", "Connect PID, stdio, signals, and wait into one lifecycle"),
+        title: t("PID, stdio, signal, wait를 하나의 수명주기로 연결하세요", "Connect PID, stdio, signals, and wait into one lifecycle"),
         description: t("다섯 문제와 두 필수 활동을 모두 마치면 챕터 완료 조건이 열립니다.", "Finish all five questions and both required activities to unlock the chapter gate."),
         correct: t("상태 근거를 정확히 읽었습니다", "State evidence read correctly"),
         incorrect: t("상태 전이를 다시 확인하세요", "Recheck the state transition"),

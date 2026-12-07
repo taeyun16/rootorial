@@ -162,8 +162,8 @@ test("completes memory evidence, four repairs, and concepts in the Korean draft 
   const incidents = page.locator(".sequences-debug-card");
   await expect(incidents).toHaveCount(4);
   const orderIncident = incidents.nth(0);
-  await choose(orderIncident, "1번 sequence 문제 repair", "mean-pooling");
-  await orderIncident.getByRole("button", { name: "repair 적용·규칙 확인" }).click();
+  await choose(orderIncident, "1번 sequence 문제 수리", "mean-pooling");
+  await orderIncident.getByRole("button", { name: "수리 적용·규칙 확인" }).click();
   await expect(orderIncident).toHaveClass(/is-incorrect/);
   await expect(orderIncident.locator(".sequences-debug-feedback")).toContainText("평균은 교환법칙");
 
@@ -175,8 +175,8 @@ test("completes memory evidence, four repairs, and concepts in the Korean draft 
   ] as const;
   for (let index = 0; index < repairs.length; index += 1) {
     const incident = incidents.nth(index);
-    await choose(incident, `${index + 1}번 sequence 문제 repair`, repairs[index]);
-    const applyRepair = incident.getByRole("button", { name: "repair 적용·규칙 확인" });
+    await choose(incident, `${index + 1}번 sequence 문제 수리`, repairs[index]);
+    const applyRepair = incident.getByRole("button", { name: "수리 적용·규칙 확인" });
     await applyRepair.click();
     await expect(applyRepair).toBeFocused();
     await expect(incident).toHaveClass(/is-correct/);

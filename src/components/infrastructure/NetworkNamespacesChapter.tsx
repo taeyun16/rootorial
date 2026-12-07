@@ -26,12 +26,12 @@ const tocItems = {
   ko: [
     { id: "network-view", label: "namespace별 network view" },
     { id: "localhost", label: "localhost의 범위" },
-    { id: "ownership", label: "process·interface·socket 소유권" },
+    { id: "ownership", label: "process, interface, socket 소유권" },
     { id: "evidence", label: "관측 위치가 포함된 증거" },
     { id: "namespace-topology-lab", label: "필수 경계 토폴로지 lab" },
     { id: "incidents", label: "격리 문제 진단" },
     { id: "real-linux", label: "선택 iproute2 관찰" },
-    { id: "transfer", label: "veth·bridge·routing으로 전이" },
+    { id: "transfer", label: "veth, bridge, routing으로 전이" },
     { id: "check", label: "이해 확인" },
   ],
   en: [
@@ -104,7 +104,7 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
             <ChapterStartSlot />
             <p className="lesson-deck">
               {t(
-                "Linux networking 장에서 하나의 process가 packet을 socket과 route로 보냈습니다. 이제 같은 kernel 안에 여러 network view를 만들고, process·interface·socket이 어느 view에 속하는지 추적해 격리 경계를 설계합니다.",
+                "Linux networking 장에서 하나의 process가 packet을 socket과 route로 보냈습니다. 이제 같은 kernel 안에 여러 network view를 만들고, process, interface, socket이 어느 view에 속하는지 추적해 격리 경계를 설계합니다.",
                 "The Linux networking chapter followed one process as it sent a packet through a socket and route. Now create several network views inside the same kernel and trace which view owns each process, interface, and socket to design an isolation boundary.",
               )}
             </p>

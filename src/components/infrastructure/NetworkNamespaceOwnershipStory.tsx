@@ -78,7 +78,7 @@ const copy = {
         short: "TWO VIEWS",
         label: "두 view 관측",
         summary: "하나의 kernel 안에서도 host와 app은 서로 다른 network object 집합을 조회합니다.",
-        invariant: "같은 kernel을 공유해도 route·neighbor·socket table은 namespace별로 분리됩니다.",
+        invariant: "같은 kernel을 공유해도 route, neighbor, socket table은 namespace별로 분리됩니다.",
         announcement: "기준 상태. host와 app의 network view가 분리되어 있고 host listener는 host socket table에 있습니다.",
       },
       {

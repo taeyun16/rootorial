@@ -268,7 +268,7 @@ export function LinuxPermissionIncidentLab({
       kicker={t("별도 활동 · PERMISSION INCIDENTS", "SEPARATE ACTIVITY · PERMISSION INCIDENTS")}
       title={t("작동만 시키지 말고 네 권한 문제를 최소 권한으로 수리하세요", "Repair four permission incidents without granting more than required")}
       description={t(
-        "각 repair를 실제 owner·group·other 선택과 경로 검사에 적용합니다. 필요한 접근을 복구하는 동시에 과잉 허용과 직접 metadata 위반이 없는 결과만 통과합니다.",
+        "각 수리를 실제 owner·group·other 선택과 경로 검사에 적용합니다. 필요한 접근을 복구하는 동시에 과잉 허용과 직접 metadata 위반이 없는 결과만 통과합니다.",
         "Each repair runs through actual owner/group/other selection and path checks. A repair passes only when it restores required access without overgrants or direct metadata violations.",
       )}
       actions={<button type="button" className="button button-secondary" onClick={resetAll}>{t("문제 전체 초기화", "Reset all incidents")}</button>}
@@ -310,7 +310,7 @@ export function LinuxPermissionIncidentLab({
               />
 
               <ChoiceField
-                label={t("적용할 repair", "Repair to apply")}
+                label={t("적용할 수리", "Repair to apply")}
                 value={answer ?? ""}
                 disabled={solved}
                 onValueChange={(value) => {
@@ -329,7 +329,7 @@ export function LinuxPermissionIncidentLab({
                   disabled={!answer}
                   onClick={() => auditRepair(id)}
                 >
-                  {solved ? t("문제 해결됨", "Incident solved") : t("repair 적용·정책 결과", "Apply repair and audit")}
+                  {solved ? t("문제 해결됨", "Incident solved") : t("수리 적용·정책 결과", "Apply repair and audit")}
                 </button>
                 <button
                   type="button"

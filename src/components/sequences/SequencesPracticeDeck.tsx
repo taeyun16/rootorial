@@ -81,7 +81,7 @@ export function SequencesPracticeDeck() {
           skillId: t("재현", "reproduce"),
           label: "h[t]",
           title: t(
-            "새 sequence에서 shared recurrence를 재현하세요",
+            "새 sequence에서 함께 쓰는 recurrence를 재현하세요",
             "Reproduce shared recurrence on fresh sequences",
           ),
           summary: t(
@@ -105,7 +105,7 @@ export function SequencesPracticeDeck() {
           skillId: t("전이", "transfer"),
           label: "c / h",
           title: t(
-            "새 gate 값으로 carry·write·reveal을 전이하세요",
+            "새 gate 값으로 carry, write, reveal을 전이하세요",
             "Transfer carry, write, and reveal to fresh gates",
           ),
           summary: t(
@@ -194,7 +194,7 @@ export function SequencesPracticeDeck() {
           "independent-token-states": t("이전 state 없는 독립 row", "independent token rows"),
         }[recurrencePrediction],
         explanation: t(
-          "shared cell은 weight를 재사용하지만 매 timestep의 다른 prefix state를 trace에 남깁니다.",
+          "함께 쓰는 cell은 weight를 재사용하지만 매 timestep의 다른 prefix state를 trace에 남깁니다.",
           "The shared cell reuses weights while retaining one different prefix state at every timestep.",
         ),
       },
@@ -334,7 +334,7 @@ export function SequencesPracticeDeck() {
         expected: `c=${format(expectedSecond.cell)} · h=${format(expectedSecond.hidden)}`,
         actual: `c=${format(second.cell)} · h=${format(second.hidden)}`,
         explanation: t(
-          "새 gate 값에서도 f·old cell과 i·candidate를 더한 뒤 o로 hidden을 드러냅니다.",
+          "새 gate 값에서도 f·이전 cell과 i·후보를 더한 뒤 o로 hidden을 드러냅니다.",
           "Fresh gates still add f·old cell and i·candidate before o reveals hidden.",
         ),
       },
@@ -517,7 +517,7 @@ h = learnerReveal(o, c)
 
 visible: old=0.75, f=1, i=0, o=0
 second:  old=-0.5, g=0.8, f=0.8, i=0.25, o=0.7`}</code></pre>
-            <p>{t("cell·candidate와 세 gate 값은 고정됩니다.", "Cell, candidate, and all three gate values stay fixed.")}</p>
+            <p>{t("cell·후보와 세 gate 값은 고정됩니다.", "Cell, candidate, and all three gate values stay fixed.")}</p>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("전이 영역", "TRANSFER REGION")}</strong>

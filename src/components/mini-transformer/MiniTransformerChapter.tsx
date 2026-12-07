@@ -183,7 +183,7 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
             <div className="margin-label">04 — STABLE PROBABILITIES AND ONE UPDATE</div>
             <h2>{t("각 prefix의 vocabulary 후보끼리 경쟁시키고 shifted target의 loss를 평균합니다", "Compete vocabulary candidates within each prefix and average shifted-target loss")}</h2>
             <p>{t(
-              "각 row에서 max logit을 먼저 빼도 Softmax 확률은 바뀌지 않으며 overflow를 피합니다. 활동은 hidden state를 고정하고 W_vocab과 b_vocab만 한 번 업데이트합니다. 이는 end-to-end corpus training이 아니라 gradient·loss·LM-head 경계를 확인하는 작은 학습 probe입니다.",
+              "각 row에서 max logit을 먼저 빼도 Softmax 확률은 바뀌지 않으며 overflow를 피합니다. 활동은 hidden state를 고정하고 W_vocab과 b_vocab만 한 번 업데이트합니다. 이는 end-to-end corpus training이 아니라 gradient, loss, LM-head 경계를 확인하는 작은 학습 probe입니다.",
               "Subtracting the maximum logit within each row preserves softmax probabilities while avoiding overflow. The activity freezes hidden states and updates only W_vocab and b_vocab once. This is a small probe of gradient, loss, and LM-head boundaries—not end-to-end corpus training.",
             )}</p>
             <div className="mini-transformer-formula-stack">
@@ -235,7 +235,7 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
               ariaLabel={t("shifted cross entropy와 LM-head 갱신 NumPy 코드", "NumPy code for shifted cross entropy and an LM-head update")}
             />
             <NotebookCell
-              title={t("append·recompute·stop generation controller 수리", "Repair the append, recompute, and stop generation controller")}
+              title={t("append, recompute, stop generation controller 수리", "Repair the append, recompute, and stop generation controller")}
               initialCode={miniTransformerGenerationRepairCode}
               description={<p>{t("기본 코드는 새 token으로 prefix 마지막 항목을 덮어써 길이를 계속 3으로 유지합니다. REPAIR 아래 한 줄을 prefix.append(next_token_id)로 바꾸면 sat → . → cat → cat → cat을 생성하고 prefix 길이가 3→4→5→6→7로 자라며 max-length에서 멈춥니다.", "The default code overwrites the final prefix item, so its length remains three. Change the line below REPAIR to prefix.append(next_token_id): generation becomes sat → . → cat → cat → cat, prefix lengths grow 3→4→5→6→7, and the controller stops at max length.")}</p>}
               hint={<p>{t("greedy argmax는 현재 전체 prefix의 마지막 logits row에서 고릅니다. 이 예시에는 KV cache가 없으므로 token을 append한 뒤 다음 loop에서 전체 prefix를 다시 전달해야 합니다.", "Greedy argmax selects from the last logits row of the current full prefix. This example has no KV cache, so append the token and pass the whole enlarged prefix again on the next loop.")}</p>}
@@ -256,7 +256,7 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
 
           <section className="article-section" id="debug">
             <div className="margin-label">08 — OPTIONAL REMEDIATION · REPAIR CONSOLE</div>
-            <h2>{t("tokenizer·causality·LM head·decode loop를 실행 결과로 수리합니다", "Repair tokenizer, causality, the LM head, and the decoding loop from executed results")}</h2>
+            <h2>{t("tokenizer, causality, LM head·decode loop를 실행 결과로 수리합니다", "Repair tokenizer, causality, the LM head, and the decoding loop from executed results")}</h2>
             <p>{t(
               "각 문제는 후보 조립을 같은 tiny 예시에 실제 적용하고 shifted IDs, future leakage, row probability sum, loss 변화, prefix replay와 stop reason을 다시 계산합니다. 설명처럼 들리는 option이 아니라 수치 조건이 맞아야 통과합니다.",
               "Each incident executes a candidate assembly on the same tiny example and recomputes shifted IDs, future leakage, row probability sums, loss movement, prefix replay, and stop reason. Numeric conditions—not an option that merely sounds plausible—must pass.",

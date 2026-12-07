@@ -245,7 +245,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
   function recordInspection(stage: MiniTransformerInspectStage, row: number, column: number) {
     setSelectedCell({ row, column });
     if (!successfulAttempt || successfulAttempt.challengeId !== challengeId) {
-      setFeedback({ correct: false, title: t("먼저 정답 실행을 만드세요", "Create a correct run first"), message: t("prediction과 기준 설정이 통과한 현재 attempt에서만 수치 증거를 기록할 수 있습니다.", "Numeric evidence can be recorded only from the current attempt after prediction and reference settings pass.") });
+      setFeedback({ correct: false, title: t("먼저 정답 실행을 만드세요", "Create a correct run first"), message: t("예측과 기준 설정이 통과한 현재 attempt에서만 수치 증거를 기록할 수 있습니다.", "Numeric evidence can be recorded only from the current attempt after prediction and reference settings pass.") });
       return;
     }
     const inspection = { stage, rowIndex: row, columnIndex: column };
@@ -348,7 +348,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
         </div>
 
         <div className={`mini-transformer-live-feedback${feedback ? feedback.correct ? " is-correct" : " is-incorrect" : ""}`} role="status" aria-live="polite" aria-atomic="true">
-          <strong>{feedback?.title ?? t("실행 전 prediction과 모델 설정을 고정하세요", "Lock a prediction and model setup before running")}</strong>
+          <strong>{feedback?.title ?? t("실행 전 예측과 모델 설정을 고정하세요", "Lock a prediction and model setup before running")}</strong>
           <span>{feedback?.message ?? challengeCopy[challengeId].prompt}</span>
         </div>
 
@@ -357,7 +357,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
         <StepExplorer stages={stages} activeStage={activeStage} onStageChange={(stage) => { setActiveStage(stage); setSelectedCell(null); }} ariaLabel={t("Mini Transformer 계산 단계", "Mini Transformer computation stages")} panelId="mini-transformer-stage-panel" />
 
         <div className="mini-transformer-stage-panel" id="mini-transformer-stage-panel">
-          {!trace ? <header><span>{activeStage.toUpperCase()}</span><strong>{t("아직 실행 trace가 없습니다", "No execution trace yet")}</strong><p>{t("prediction을 고르고 모델을 실행하면 이 단계의 ID, matrix와 조건이 나타납니다.", "Choose a prediction and run the model to reveal IDs, matrices, and conditions for this stage.")}</p></header> : null}
+          {!trace ? <header><span>{activeStage.toUpperCase()}</span><strong>{t("아직 실행 trace가 없습니다", "No execution trace yet")}</strong><p>{t("예측을 고르고 모델을 실행하면 이 단계의 ID, matrix와 조건이 나타납니다.", "Choose a prediction and run the model to reveal IDs, matrices, and conditions for this stage.")}</p></header> : null}
           {trace && activeStage === "tokenize" ? <>
             <header><span>FIXED VOCABULARY TOKEN IDS</span><strong>{t("row 0의 BOS ID cell을 검사하세요", "Inspect the BOS ID cell in row 0")}</strong><p>{t(`prompt “${MINI_TRANSFORMER_LAB_PROMPT}” → [${trace.tokenIds.join(", ")}]`, `Prompt “${MINI_TRANSFORMER_LAB_PROMPT}” becomes [${trace.tokenIds.join(", ")}]`)}</p></header>
             <div className="mini-transformer-matrix-stack"><MatrixGrid values={trace.tokenIds.map((id) => [id]) as number[][]} label="token IDs [T,1]" rowLabels={trace.tokens.map((token, index) => `${index}:${token}`)} columnLabels={["id"]} selectedCell={selectedCell} targetCell={inspectionTarget("tokenize")} tone="terra" formatValue={(value) => String(value)} onSelectCell={(row, column) => recordInspection("tokenize", row, column)} /></div>

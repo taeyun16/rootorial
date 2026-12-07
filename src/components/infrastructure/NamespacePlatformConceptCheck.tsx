@@ -27,7 +27,7 @@ export function NamespacePlatformConceptCheck({
       correctAnswer: infrastructureNamespacePlatformQuestions["evidence-reexecution"].correctAnswer,
       answerLabel: t("정답: 현재 검사기 재실행", "Answer: re-run the current checker"),
       correctFeedback: t("맞았습니다. 기록은 결과를 대체하지 않고 재실행 가능한 규칙을 가리킵니다.", "Correct. A record points to a check that can be run again; it does not replace running it."),
-      incorrectFeedback: t("stale·tampered 결과를 구분하려면 현재 adapter revision과 검사기 결과가 필요합니다.", "Current adapter revisions and checker results are required to distinguish stale and tampered evidence."),
+      incorrectFeedback: t("stale·변조된 결과를 구분하려면 현재 adapter revision과 검사기 결과가 필요합니다.", "Current adapter revisions and checker results are required to distinguish stale and tampered evidence."),
     },
     {
       id: "public-ingress-boundary",
@@ -54,7 +54,7 @@ export function NamespacePlatformConceptCheck({
       ],
       correctAnswer: infrastructureNamespacePlatformQuestions["private-egress-state"].correctAnswer,
       answerLabel: t("정답: edge NAT + conntrack", "Answer: edge NAT plus conntrack"),
-      correctFeedback: t("맞았습니다. app private boundary와 stateful reply path를 동시에 보존합니다.", "Correct. This preserves both the private app boundary and the stateful reply path."),
+      correctFeedback: t("맞았습니다. app private 경계와 stateful reply path를 동시에 보존합니다.", "Correct. This preserves both the private app boundary and the stateful reply path."),
       incorrectFeedback: t("forward translation만으로 reply tuple이 private app으로 돌아오지 않습니다.", "Forward translation alone does not restore the reply tuple to the private app."),
     },
     {
@@ -95,11 +95,11 @@ export function NamespacePlatformConceptCheck({
       copy={{
         kicker: "EVIDENCE → BOUNDARY → PATH → FAILURE → HEADROOM",
         title: t("platform architecture 규칙을 최종 확인하세요", "Make the final platform architecture judgments"),
-        description: t("다섯 문제와 증거·scenario·incident 활동을 모두 마쳐야 완료할 수 있습니다.", "Complete all five questions plus the evidence, scenario, and incident activities."),
+        description: t("다섯 문제와 증거, scenario, 문제 활동을 모두 마쳐야 완료할 수 있습니다.", "Complete all five questions plus the evidence, scenario, and incident activities."),
         correct: t("architecture 경계와 proof 규칙을 정확히 연결했습니다", "Architecture boundaries and proof requirements are connected correctly"),
-        incorrect: t("최초로 위반된 boundary와 그것을 입증하는 증거를 다시 추적하세요", "Retrace the first violated boundary and the evidence that proves it"),
+        incorrect: t("최초로 위반된 경계와 그것을 입증하는 증거를 다시 추적하세요", "Retrace the first violated boundary and the evidence that proves it"),
         checkAnswers: t("platform 설계 결과 확인", "Check platform design decisions"),
-        completed: t("개념 확인 완료 — studio와 incident 완료 상태를 확인하세요.", "Concept check complete — confirm the studio and incident states."),
+        completed: t("개념 확인 완료 — studio와 문제 완료 상태를 확인하세요.", "Concept check complete — confirm the studio and incident states."),
         retry: t("한 설계 결정이 요구사항보다 넓거나 증거 범위를 벗어났습니다.", "One design decision is broader than the requirement or exceeds its evidence scope."),
         idle: t("다섯 답을 고른 뒤 platform 규칙을 확인하세요.", "Choose all five answers, then check the platform design."),
       }}

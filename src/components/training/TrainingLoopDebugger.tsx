@@ -26,7 +26,7 @@ const scenarioCopy: Record<TrainingDebuggerScenarioId, {
   "loss-contract": {
     title: { ko: "문제 02 · 확신한 오답이 싸게 계산됩니다", en: "Incident 02 · A confidently wrong row looks cheap" },
     clue: {
-      ko: "loss가 정답 label 대신 argmax를 읽거나, batch를 복제했을 때 두 배가 됩니다. fused CE의 입력·target·reduction을 함께 복구하세요.",
+      ko: "loss가 정답 label 대신 argmax를 읽거나, batch를 복제했을 때 두 배가 됩니다. fused CE의 입력, target, reduction을 함께 복구하세요.",
       en: "Loss reads argmax instead of the true label, or doubles when the batch is duplicated. Restore fused CE input, target, and reduction together.",
     },
     options: ["true-class-mean-logits", "argmax-mean", "true-class-sum", "double-softmax"],

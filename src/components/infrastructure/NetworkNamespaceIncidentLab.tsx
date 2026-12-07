@@ -120,7 +120,7 @@ export function NetworkNamespaceIncidentLab({
     "inspect-host": t("host ss -lnt만 다시 실행", "run host ss -lnt again"),
     "bring-app-loopback-up": t("app에서 ip link set lo up", "run ip link set lo up inside app"),
     "move-probe-host": t("health probe를 host로 이동", "move the health probe to the host"),
-    "recreate-listener-in-app": t("기존 socket을 닫고 app 안에서 socket·bind·listen 재실행", "close the old socket and recreate socket, bind, and listen inside app"),
+    "recreate-listener-in-app": t("기존 socket을 닫고 app 안에서 socket, bind, listen 재실행", "close the old socket and recreate socket, bind, and listen inside app"),
     "enable-host-loopback": t("host lo를 다시 UP", "bring host lo UP again"),
     "run-probe-in-app": t("app 안에서 curl 127.0.0.1:8080 실행하고 host 실패와 비교", "run curl 127.0.0.1:8080 inside app and compare it with host failure"),
     "bind-wildcard-on-host": t("app listener는 둔 채 host에서도 wildcard bind라고 가정", "assume the app wildcard is also bound on the host"),

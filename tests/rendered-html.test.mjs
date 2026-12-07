@@ -607,7 +607,7 @@ test("SSR-renders the bilingual Self-Attention chapter with an explicit test-onl
     /한 query가 바깥 memory를 읽던 Attention을, 같은 token sequence의 모든 row가 서로를 읽는 계산으로 확장합니다/,
   );
   assert.match(html, /raw = \[2, 1, 0, 1\]/);
-  assert.match(html, /고정 trace와 mask repair를 실제 NumPy로 다시 실행합니다/);
+  assert.match(html, /고정 trace와 mask 수리를 실제 NumPy로 다시 실행합니다/);
   assert.match(html, /고정 실행 준비/);
   assert.match(html, /43줄 · 실행 시 자동 포함/);
   assert.match(html, /50줄 · 실행 시 자동 포함/);
@@ -817,7 +817,7 @@ test("SSR-renders the bilingual network namespace chapter with test-only publica
   assert.match(html, /같은 kernel 안에 여러 network view를 만들고/);
   assert.match(html, /REQUIRED LAB · DESIGN THE BOUNDARY/);
   assert.match(html, /REQUIRED ACTIVITY · INCIDENT CONSOLE/);
-  assert.match(html, /veth·bridge·routing으로 토폴로지 조립/);
+  assert.match(html, /veth, bridge, routing으로 토폴로지 조립/);
   assert.match(html, /data-testid="network-namespace-visualization"/);
   assert.match(html, /data-boundary-state="collapsed"/);
   assert.match(html, /data-grade-state="not-run"/);
@@ -943,7 +943,7 @@ test("SSR-renders the bilingual egress NAT chapter with test-only publication ov
   const html = await response.text();
   assert.match(html, /앞 장에서 완성한 왕복 route 위에 source translation/);
   assert.match(html, /05 — REQUIRED EGRESS FLOW LAB/);
-  assert.match(html, /static SNAT와 dynamic MASQUERADE flow를 모두 조립하세요/);
+  assert.match(html, /고정 SNAT와 동적 MASQUERADE flow를 모두 조립하세요/);
   assert.match(html, /06 — DEBUG FOUR NAT AND CONNTRACK INCIDENTS/);
   assert.match(html, /data-testid="nat-conntrack-visualization"/);
   assert.match(html, /data-nat-mode="snat"/);
@@ -1066,7 +1066,7 @@ test("SSR-renders the bilingual network policy chapter with test-only publicatio
   );
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.match(html, /route·forwarding·NAT·conntrack으로 왕복 가능한 flow/);
+  assert.match(html, /route, forwarding, NAT, conntrack으로 왕복 가능한 flow/);
   assert.match(html, /06 — REQUIRED LEAST-ALLOW POLICY LAB/);
   assert.match(html, /FORWARD와 INPUT policy를 각각 최소 허용으로 완성하세요/);
   assert.match(html, /07 — DEBUG FOUR FIREWALL INCIDENTS/);
@@ -1102,7 +1102,7 @@ test("SSR-renders the bilingual availability chapter with test-only publication 
   const html = await response.text();
   assert.match(html, /replica 수를 늘리는 데서 멈추지 않고/);
   assert.match(html, /05 — REQUIRED FAILURE-DOMAIN LAB/);
-  assert.match(html, /placement와 dependency recovery 두 mode를 통과하세요/);
+  assert.match(html, /배치와 dependency recovery 두 mode를 통과하세요/);
   assert.match(html, /06 — DEBUG FOUR AVAILABILITY INCIDENTS/);
   assert.match(html, /data-testid="availability-failure-domain-visualization"/);
   assert.match(html, /data-grade-state="not-run"/);
@@ -1218,7 +1218,7 @@ test("SSR-renders the bilingual namespace platform capstone with test-only publi
   );
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.match(html, /client·edge·app·data namespace를 하나의 플랫폼으로 조립하고/);
+  assert.match(html, /client, edge, app, data namespace를 하나의 플랫폼으로 조립하고/);
   assert.match(html, /06 — REQUIRED NAMESPACE PLATFORM STUDIO/);
   assert.match(html, /Ch1–7 기준 검사기 직접 재실행/);
   assert.match(html, /07 — REPAIR FOUR ARCHITECTURE INCIDENTS/);

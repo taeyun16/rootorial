@@ -26,7 +26,7 @@ const tocItems = {
   ko: [
     { id: "requirements", label: "요구사항을 executable 규칙으로" },
     { id: "evidence", label: "주장마다 관찰 하나" },
-    { id: "boundaries", label: "client·edge·app·data 경계" },
+    { id: "boundaries", label: "client, edge, app, data 경계" },
     { id: "paths", label: "ingress·service·egress path" },
     { id: "failure-capacity", label: "zone 장애·900 rps" },
     { id: "namespace-platform-lab", label: "필수 platform studio" },
@@ -101,16 +101,16 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
             <div className="lesson-number">08</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">{t(
-              "마지막 장은 앞의 lab을 복사해 붙이지 않습니다. client·edge·app·data namespace를 하나의 플랫폼으로 조립하고, 각 요구사항을 어느 검사기와 증거 기록이 입증하는지 연결합니다. 정상 요청만 성공하는 그림이 아니라 private egress, zone A 상실과 900 rps peak까지 실행 가능한 architecture 규칙을 만듭니다.",
+              "마지막 장은 앞의 lab을 복사해 붙이지 않습니다. client, edge, app, data namespace를 하나의 플랫폼으로 조립하고, 각 요구사항을 어느 검사기와 증거 기록이 입증하는지 연결합니다. 정상 요청만 성공하는 그림이 아니라 private egress, zone A 상실과 900 rps peak까지 실행 가능한 architecture 규칙을 만듭니다.",
               "The final chapter does not copy the earlier labs. It assembles client, edge, app, and data namespaces into one platform, then connects each requirement to the checker and evidence record that proves it. The result is an executable architecture requirement covering private egress, loss of Zone A, and a 900-rps peak—not merely a diagram where the happy path works.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives"><span>{t("학습 목표", "LEARNING OBJECTIVES")}</span><ul>
               <li>{t("모호한 architecture 문장을 packet path와 observable 조건으로 바꿀 수 있다.", "Translate ambiguous architecture statements into packet paths and observable conditions.")}</li>
-              <li>{t("public edge와 private app·data의 exposure boundary를 최소 허용으로 설계할 수 있다.", "Design least-allow exposure boundaries for a public edge and private app/data services.")}</li>
+              <li>{t("public edge와 private app·data의 exposure 경계를 최소 허용으로 설계할 수 있다.", "Design least-allow exposure boundaries for a public edge and private app/data services.")}</li>
               <li>{t("ingress, 내부 service path와 stateful private egress를 서로 다른 규칙으로 검증할 수 있다.", "Verify ingress, internal service paths, and stateful private egress as separate requirements.")}</li>
               <li>{t("zone 장애와 peak capacity를 정상 요청 성공과 독립적으로 실행할 수 있다.", "Execute zone-failure and peak-capacity scenarios independently of happy-path success.")}</li>
-              <li>{t("stale·tampered 증거를 거부하고 현재 기준 검사기를 재실행할 수 있다.", "Reject stale or tampered evidence and re-run current reference checkers.")}</li>
+              <li>{t("stale·변조된 증거를 거부하고 현재 기준 검사기를 재실행할 수 있다.", "Reject stale or tampered evidence and re-run current reference checkers.")}</li>
             </ul></div>
           </header>
           <ChapterCompassSlot />
@@ -164,7 +164,7 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
             <div className="margin-label">03 — FOUR NETWORK VIEWS</div>
             <h2>{t("namespace를 box가 아니라 ownership과 exposure의 경계로 읽습니다", "Read namespaces as ownership and exposure boundaries, not merely boxes")}</h2>
             <p>{withInlineCode(t(
-              "client는 platform 밖의 요청자입니다. edge만 public address와 TCP 443 listener를 소유합니다. app의 8080과 data의 5432는 private route와 exact allow rule 안에 남습니다. `0.0.0.0` listener도 자신의 namespace 주소 전체에 bind할 뿐 다른 namespace의 public exposure를 만들지 않습니다.",
+              "client는 platform 밖의 요청자입니다. edge만 public address와 TCP 443 listener를 소유합니다. app의 8080과 data의 5432는 private route와 정확한 allow rule 안에 남습니다. `0.0.0.0` listener도 자신의 namespace 주소 전체에 bind할 뿐 다른 namespace의 public exposure를 만들지 않습니다.",
               "Client is the requester outside the platform. Only edge owns a public address and TCP 443 listener. App 8080 and data 5432 remain inside private routes and exact allow rules. Even a `0.0.0.0` listener binds all addresses in its own namespace; it does not create public exposure in another namespace.",
             ))}</p>
             <div className="network-invariant-table" role="table" aria-label={t("namespace별 ownership과 listener", "Ownership and listeners by namespace") }>
@@ -199,7 +199,7 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
 
           <section className="article-section" id="namespace-platform-lab">
             <div className="margin-label">06 — REQUIRED NAMESPACE PLATFORM STUDIO</div>
-            <h2>{t("일곱 기록과 네 scenario를 한 workspace에서 실행하세요", "Execute seven records and four scenarios in one workspace")}</h2>
+            <h2>{t("일곱 기록과 네 scenario를 한 작업 공간에서 실행하세요", "Execute seven records and four scenarios in one workspace")}</h2>
             <p>{t(
               "증거 bundle은 선행 개념이 현재 코드에서도 통과하는지 확인합니다. platform scenario는 현재 설계가 capstone 요구사항을 충족하는지 별도로 확인합니다. 둘 중 하나라도 실패하면 완료 조건은 닫힌 상태를 유지합니다. 실행 전에는 결과와 capacity ratio를 숨깁니다.",
               "The evidence bundle establishes that prerequisite concepts still pass in current code. Platform scenarios separately establish whether the current design meets capstone requirements. If either side fails, completion remains closed. Results and capacity ratios stay hidden before execution.",
@@ -209,9 +209,9 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
 
           <section className="article-section" id="incidents">
             <div className="margin-label">07 — REPAIR FOUR ARCHITECTURE INCIDENTS</div>
-            <h2>{t("우회가 아니라 최초로 깨진 boundary를 최소 변경으로 복구합니다", "Repair the first broken boundary with a minimal change rather than a workaround")}</h2>
+            <h2>{t("우회가 아니라 최초로 깨진 경계를 최소 변경으로 복구합니다", "Repair the first broken boundary with a minimal change rather than a workaround")}</h2>
             <p>{t(
-              "app public exposure, missing data route, stateless private egress와 zone-correlated platform을 다룹니다. public IP를 더 주거나 같은 zone의 replica를 늘리는 넓은 workaround는 실패합니다. 각 문제는 전체 platform 검사기를 다시 실행했을 때 정확히 하나의 repair만 통과합니다.",
+              "app public exposure, 빠진 data route, stateless private egress와 zone-correlated platform을 다룹니다. public IP를 더 주거나 같은 zone의 replica를 늘리는 넓은 우회책은 실패합니다. 각 문제는 전체 platform 검사기를 다시 실행했을 때 정확히 하나의 수리만 통과합니다.",
               "The incidents cover public app exposure, a missing data route, stateless private egress, and a zone-correlated platform. Broad workarounds such as adding public IPs or replicas in the same zone fail. Re-running the full platform checker leaves exactly one passing repair for each incident.",
             )}</p>
             <NamespacePlatformIncidentLab onCompletionChange={setIncidentsComplete} />
@@ -240,8 +240,8 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
             <div className="namespace-platform-decision-record">
               <div><strong>CONTEXT</strong><p>{t("public client, private services, zone 장애, 900 rps peak", "Public clients, private services, zone failure, and a 900-rps peak")}</p></div>
               <div><strong>DECISION</strong><p>{t("edge-only ingress, exact internal ports, stateful edge egress, cross-zone path", "Edge-only ingress, exact internal ports, stateful edge egress, and a cross-zone path")}</p></div>
-              <div><strong>EVIDENCE</strong><p>{t("Ch1–7 current 검사기 기록 + 네 capstone scenario", "Current Chapter 1–7 checker records plus four capstone scenarios")}</p></div>
-              <div><strong>TRADE-OFF</strong><p>{t("더 많은 구성 요소와 failover 비용을 감수해 exposure와 correlated failure를 줄임", "Accept more components and failover cost to reduce exposure and correlated failure")}</p></div>
+              <div><strong>EVIDENCE</strong><p>{t("Ch1–7 현재 검사기 기록 + 네 capstone scenario", "Current Chapter 1–7 checker records plus four capstone scenarios")}</p></div>
+              <div><strong>TRADE-OFF</strong><p>{t("더 많은 구성 요소와 failover 비용을 감수해 exposure와 동시 실패를 줄임", "Accept more components and failover cost to reduce exposure and correlated failure")}</p></div>
             </div>
           </section>
 
@@ -254,10 +254,10 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
               <span className={labCompletion.egress ? "is-complete" : undefined}>{labCompletion.egress ? "✓" : "○"} {t("private egress", "Private egress")}</span>
               <span className={labCompletion.failure ? "is-complete" : undefined}>{labCompletion.failure ? "✓" : "○"} {t("zone A 장애", "Zone A failure")}</span>
               <span className={labCompletion.peak ? "is-complete" : undefined}>{labCompletion.peak ? "✓" : "○"} 900 rps</span>
-              <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("네 incident", "Four incidents")}</span>
+              <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("네 문제", "Four incidents")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("다섯 개념", "Five concepts")}</span>
             </div>
-            <CompleteChapter curriculumSlug={INFRASTRUCTURE_CURRICULUM_SLUG} slug="assemble-a-namespace-platform" canComplete={canComplete} lockedMessage={t("증거 bundle, 네 scenario, 네 incident와 다섯 개념 확인을 모두 완료하세요.", "Complete the evidence bundle, four scenarios, four incidents, and five concept checks.")} />
+            <CompleteChapter curriculumSlug={INFRASTRUCTURE_CURRICULUM_SLUG} slug="assemble-a-namespace-platform" canComplete={canComplete} lockedMessage={t("증거 bundle, 네 scenario, 네 문제와 다섯 개념 확인을 모두 완료하세요.", "Complete the evidence bundle, four scenarios, four incidents, and five concept checks.")} />
           </section>
 
           <CitationSection
@@ -277,7 +277,7 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
             ]}
           />
 
-          <noscript>{t("Platform studio에는 JavaScript가 필요합니다. 위의 requirement, boundary, path와 선택 Linux 명령은 계속 읽을 수 있습니다.", "The platform studio requires JavaScript. The requirements, boundaries, paths, and optional Linux commands remain readable.")}</noscript>
+          <noscript>{t("Platform studio에는 JavaScript가 필요합니다. 위의 요구사항, 경계, path와 선택 Linux 명령은 계속 읽을 수 있습니다.", "The platform studio requires JavaScript. The requirements, boundaries, paths, and optional Linux commands remain readable.")}</noscript>
         </article>
       </div>
     </main>

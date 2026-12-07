@@ -16,7 +16,7 @@ export function LinuxNetworkingHandoff({ targetChapter, preview, continuationAva
     "network-namespaces-and-boundaries": { ko: "한 호스트에서 읽은 인터페이스·주소·루프백·소켓 상태를 여러 namespace의 독립된 네트워크 상태로 확장합니다.", en: "Extend interface, address, loopback, and socket state from one host into independent network views across namespaces." },
     "veth-bridges-and-routing": { ko: "같은 링크·다음 홉·경로 선택 규칙을 veth, bridge와 router namespace를 조립하는 설계 판단으로 확장합니다.", en: "Extend same-link, next-hop, and route-selection rules into design decisions for veth pairs, bridges, and router namespaces." },
     "service-discovery-and-load-balancing": { ko: "DNS와 endpoint 검증을 여러 서비스 인스턴스의 발견·상태·부하 분산 규칙으로 확장합니다.", en: "Extend DNS and endpoint verification into discovery, health, and load-balancing rules across service instances." },
-    "network-observability-and-capacity": { ko: "첫 실패 경계를 찾는 진단 순서를 namespace·NAT·policy를 가로지르는 관측과 용량 설계 규칙으로 확장합니다.", en: "Extend first-failure diagnosis into observability and capacity rules across namespaces, NAT, and policy boundaries." },
+    "network-observability-and-capacity": { ko: "첫 실패 경계를 찾는 진단 순서를 namespace, NAT, policy를 가로지르는 관측과 용량 설계 규칙으로 확장합니다.", en: "Extend first-failure diagnosis into observability and capacity rules across namespaces, NAT, and policy boundaries." },
   };
   const body = (bodies[targetChapter] ?? bodies["veth-bridges-and-routing"])[isKo ? "ko" : "en"];
   return (

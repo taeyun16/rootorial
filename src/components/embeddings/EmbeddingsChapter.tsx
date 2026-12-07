@@ -300,7 +300,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
               <div>
                 <strong>{t("plain mean은 문맥화된 sentence embedding이 아닙니다", "A plain mean is not a contextual sentence embedding")}</strong>
                 <p>{t(
-                  "static lookup row를 평균하면 간단한 baseline은 되지만 token interaction과 순서를 모델링하지 않습니다. pretrained contextual model을 실행했다고 부르지 않습니다.",
+                  "고정 lookup row를 평균하면 간단한 baseline은 되지만 token interaction과 순서를 모델링하지 않습니다. pretrained contextual model을 실행했다고 부르지 않습니다.",
                   "A mean of static lookup rows is a useful baseline, but it models neither token interactions nor order. We do not call it pretrained contextual inference.",
                 )}</p>
               </div>
@@ -311,7 +311,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
             <div className="margin-label">07 — NUMPY BRIDGE · OPTIONAL</div>
             <h2>{t("forward gather와 backward scatter-add를 실제 NumPy로 연결합니다", "Connect forward gather to backward scatter-add in real NumPy")}</h2>
             <p>{t(
-              "forward의 E[ids]는 token 위치마다 table row를 gather합니다. backward는 그 경로를 거꾸로 따라 각 위치의 upstream gradient를 원래 row에 scatter-add하며, 같은 ID가 반복되면 한 row에 모든 기여가 누적되어야 합니다. 첫 셀은 lookup·one-hot·masked mean을 한 trace로 검증하고, 둘째 셀은 반복 index 누적 버그를 직접 수리합니다.",
+              "forward의 E[ids]는 token 위치마다 table row를 gather합니다. backward는 그 경로를 거꾸로 따라 각 위치의 upstream gradient를 원래 row에 scatter-add하며, 같은 ID가 반복되면 한 row에 모든 기여가 누적되어야 합니다. 첫 셀은 lookup, one-hot, masked mean을 한 trace로 검증하고, 둘째 셀은 반복 index 누적 버그를 직접 수리합니다.",
               "Forward E[ids] gathers one table row per token position. Backward follows those paths in reverse and scatter-adds each upstream gradient into its source row, so repeated IDs must accumulate every contribution in one row. The first cell verifies lookup, one-hot equivalence, and masked mean in one trace; the second repairs a repeated-index accumulation bug.",
             )}</p>
             <div className="concept-callout">
@@ -325,7 +325,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
               </div>
             </div>
             <NotebookCell
-              title={t("lookup·one-hot·masked mean 동치 증명", "Prove lookup, one-hot, and masked-mean equivalence")}
+              title={t("lookup, one-hot, masked mean 동치 증명", "Prove lookup, one-hot, and masked-mean equivalence")}
               initialCode={embeddingsLookupMaskedMeanCode}
               description={<p>{t("교육용 E[11,2]와 IDs[2,3]를 직접 실행합니다. direct lookup과 one-hot 곱의 최대 차이가 0인지, PAD 0을 뺀 두 문장의 평균이 [2,2] shape인지 확인하세요.", "Execute the didactic E[11,2] and IDs[2,3]. Verify that direct lookup and one-hot multiplication have zero maximum difference, then confirm that excluding PAD 0 produces two means with shape [2,2].")}</p>}
               hint={<p>{t("둘째 문장의 마지막 ID 0을 3으로 바꿔 mask와 분모가 결과에 어떻게 반영되는지 비교한 뒤 셀을 초기화하세요.", "Change the final ID in the second sentence from 0 to 3, compare how the mask and denominator affect the result, then reset the cell.")}</p>}
@@ -345,9 +345,9 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
           <OptionalLearningSection title={t("선택 심화: 원인 찾기", "Optional depth: diagnose a failure")}>
           <section className="article-section" id="debug">
             <div className="margin-label">08 — OPTIONAL REMEDIATION · DEBUG</div>
-            <h2>{t("lookup·gradient·geometry·pooling 경계를 숫자로 복구합니다", "Restore lookup, gradient, geometry, and pooling boundaries with numbers")}</h2>
+            <h2>{t("lookup, gradient, geometry, pooling 경계를 숫자로 복구합니다", "Restore lookup, gradient, geometry, and pooling boundaries with numbers")}</h2>
             <p>{t(
-              "각 문제의 repair는 실제 vector를 다시 계산합니다. softmax로 embedding 좌표를 확률화하거나 반복 token을 dedupe하는 등 그럴듯한 오답이 어떤 불변식을 깨는지 확인하세요.",
+              "각 문제의 수리는 실제 vector를 다시 계산합니다. softmax로 embedding 좌표를 확률화하거나 반복 token을 dedupe하는 등 그럴듯한 오답이 어떤 불변식을 깨는지 확인하세요.",
               "Each incident recomputes real vectors. See which condition is broken by plausible mistakes such as turning embedding coordinates into probabilities or deduplicating repeated tokens.",
             )}</p>
             <EmbeddingDebuggerLab onCompletionChange={setDebuggerComplete} />

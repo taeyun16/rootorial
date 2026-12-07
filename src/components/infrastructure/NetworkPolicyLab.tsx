@@ -23,7 +23,7 @@ type LocalizedMessage = { ko: string; en: string };
 type Completion = { forward: boolean; input: boolean };
 
 const initialMessage: LocalizedMessage = {
-  ko: "FORWARD scaffold의 hook·default·order·state를 수리하고 packet suite 결과를 예측하세요.",
+  ko: "FORWARD scaffold의 hook, default, order, state를 수리하고 packet suite 결과를 예측하세요.",
   en: "Repair the FORWARD scaffold's hook, default, order, and state, then predict the packet-suite result.",
 };
 
@@ -125,7 +125,7 @@ export function NetworkPolicyLab({
           ? message("FORWARD 통과 — app:8080 NEW와 ESTABLISHED reply만 accept되고 나머지는 drop됩니다.", "FORWARD passed — only app:8080 NEW and its ESTABLISHED reply are accepted; everything else drops.")
           : message("INPUT 통과 — admin SSH와 ESTABLISHED local reply만 accept되고 나머지는 drop됩니다.", "INPUT passed — only admin SSH and ESTABLISHED local replies are accepted; everything else drops."));
       } else if (result.passed) {
-        setFeedback(message("policy는 최소 허용으로 통과했습니다. 실행 전 prediction을 probe 요구사항과 다시 비교하세요.", "The policy passes least allow. Compare the pre-run prediction with the probe requirements."));
+        setFeedback(message("policy는 최소 허용으로 통과했습니다. 실행 전 예측을 probe 요구사항과 다시 비교하세요.", "The policy passes least allow. Compare the pre-run prediction with the probe requirements."));
       } else {
         const reason = reasonLabel(result.reason);
         setFeedback(message(
@@ -183,7 +183,7 @@ export function NetworkPolicyLab({
             />
             <InfrastructureChoiceRail<NetworkPolicyDefault>
               controlId="policy-default"
-              label={t("unmatched packet의 base policy", "Base policy for unmatched packets")}
+              label={t("일치하지 않은 packet의 base policy", "Base policy for unmatched packets")}
               value={draft.defaultPolicy}
               compact
               options={[

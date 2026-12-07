@@ -32,7 +32,7 @@ const scenarioCopy: Record<SequenceDebuggerScenarioId, {
   "cell-update": {
     title: { ko: "문제 03 · LSTM cell이 기억과 새 후보를 뒤섞습니다", en: "Incident 03 · The LSTM cell mixes old memory and the new candidate" },
     clue: {
-      ko: "forget gate는 이전 cell branch에, input gate는 새 candidate branch에 각각 곱해져 더해집니다.",
+      ko: "forget gate는 이전 cell branch에, input gate는 새 후보 branch에 각각 곱해져 더해집니다.",
       en: "The forget gate scales the prior-cell branch; the input gate scales the new-candidate branch; then they add.",
     },
   },
@@ -79,7 +79,7 @@ function resultFeedback(
     }
     if (scenario === "cell-update") {
       return isKo
-        ? "이전 cell 기억과 새 candidate가 서로 다른 gate를 통과한 뒤 덧셈으로 합쳐집니다."
+        ? "이전 cell 기억과 새 후보가 서로 다른 gate를 통과한 뒤 덧셈으로 합쳐집니다."
         : "Prior cell memory and the new candidate pass through separate gates, then combine by addition.";
     }
     return isKo
@@ -88,7 +88,7 @@ function resultFeedback(
   }
   if (result.reason === "repair-not-applicable") {
     return isKo
-      ? "이 repair는 다른 sequence 경계를 다룹니다. 문제의 불변식과 직접 연결된 계산을 선택하세요."
+      ? "이 수리는 다른 sequence 경계를 다룹니다. 문제의 불변식과 직접 연결된 계산을 선택하세요."
       : "This repair targets a different sequence boundary. Choose the computation tied directly to this incident's condition.";
   }
   if (result.reason === "order-erased") {
@@ -108,7 +108,7 @@ function resultFeedback(
   }
   if (result.reason === "cell-branch-swapped") {
     return isKo
-      ? "input과 forget gate의 branch가 뒤바뀌었습니다. forget은 c_{t-1}, input은 새 candidate를 제어합니다."
+      ? "input과 forget gate의 branch가 뒤바뀌었습니다. forget은 c_{t-1}, input은 새 후보를 제어합니다."
       : "The input and forget branches are swapped. Forget controls c_{t-1}; input controls the new candidate.";
   }
   if (result.reason === "cell-branches-multiplied") {
@@ -213,7 +213,7 @@ export function SequenceDebuggerLab({
       kicker={t("별도 활동 · SEQUENCE RULE DEBUGGER", "SEPARATE ACTIVITY · SEQUENCE RULE DEBUGGER")}
       title={t("계산으로 네 sequence 경계를 복구하세요", "Restore four sequence boundaries by computation")}
       description={t(
-        "각 repair는 order sensitivity, causal prefix, LSTM cell update, output boundary를 실제 수치로 다시 실행합니다.",
+        "각 수리는 order sensitivity, causal prefix, LSTM cell update, output 경계를 실제 수치로 다시 실행합니다.",
         "Every repair recomputes order sensitivity, causal prefixes, the LSTM cell update, or its output boundary.",
       )}
       actions={(
@@ -265,8 +265,8 @@ export function SequenceDebuggerLab({
               <DirectChoice
                 compact
                 groupRef={index === 0 ? firstChoiceRef : undefined}
-                label={t("실행할 repair", "Repair to run")}
-                ariaLabel={t(`${index + 1}번 sequence 문제 repair`, `Repair for sequence incident ${index + 1}`)}
+                label={t("실행할 수리", "Repair to run")}
+                ariaLabel={t(`${index + 1}번 sequence 문제 수리`, `Repair for sequence incident ${index + 1}`)}
                 value={answer}
                 options={sequenceRepairOptions[scenario].map((repair) => ({ value: repair, label: repairCopy[repair][locale] }))}
                 onChange={(repair) => chooseRepair(scenario, repair)}
@@ -278,7 +278,7 @@ export function SequenceDebuggerLab({
                   disabled={!answer}
                   onClick={() => runRepair(scenario)}
                 >
-                  {t("repair 적용·규칙 확인", "Apply repair and run rule")}
+                  {t("수리 적용·규칙 확인", "Apply repair and run rule")}
                 </button>
                 <button
                   type="button"

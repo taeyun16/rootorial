@@ -92,7 +92,7 @@ export function EmbeddingsConceptCheck({
       id: "cosine-contract",
       index: "04",
       prompt: t(
-        "candidate vector를 양의 상수 7배로 키웠을 때 cosine similarity에 대한 올바른 설명은?",
+        "후보 vector를 양의 상수 7배로 키웠을 때 cosine similarity에 대한 올바른 설명은?",
         "What correctly describes cosine similarity after multiplying a candidate vector by positive scalar seven?",
       ),
       options: [
@@ -149,10 +149,10 @@ export function EmbeddingsConceptCheck({
           "Finish all five questions and the required lookup-and-gradient lab to unlock the chapter gate.",
         ),
         correct: t("임베딩 규칙을 정확히 읽었습니다", "Embedding rule read correctly"),
-        incorrect: t("token·row·geometry·pooling 경계를 다시 추적하세요", "Retrace token, row, geometry, and pooling boundaries"),
+        incorrect: t("token, row, geometry, pooling 경계를 다시 추적하세요", "Retrace token, row, geometry, and pooling boundaries"),
         checkAnswers: t("임베딩 규칙 확인하기", "Check the embedding rule"),
         completed: t("이해 확인 완료 — 필수 lookup·gradient lab의 완료 상태를 확인하세요.", "Concept check complete — now confirm the required lookup-and-gradient lab."),
-        retry: t("tokenizer·lookup·gradient·cosine·pooling 중 일부가 아직 섞여 있습니다.", "Some boundaries among tokenizer, lookup, gradient, cosine, and pooling are still mixed."),
+        retry: t("tokenizer, lookup, gradient, cosine, pooling 중 일부가 아직 섞여 있습니다.", "Some boundaries among tokenizer, lookup, gradient, cosine, and pooling are still mixed."),
         idle: t("다섯 답을 고른 뒤 임베딩 규칙을 확인하세요.", "Choose all five answers, then check the embedding rule."),
       }}
     />

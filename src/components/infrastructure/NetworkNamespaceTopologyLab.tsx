@@ -51,7 +51,7 @@ const initialDraft: NamespaceTopologyDraft = {
   ...namespaceTopologyPresets.collapsed,
 };
 const initialMessage: LocalizedMessage = {
-  ko: "예측을 고르고 process·listener·loopback 배치를 설계한 뒤 실행하세요.",
+  ko: "예측을 고르고 process, listener, loopback 배치를 설계한 뒤 실행하세요.",
   en: "Choose a prediction, design process, listener, and loopback placement, then run it.",
 };
 

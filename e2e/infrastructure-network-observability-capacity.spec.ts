@@ -139,8 +139,8 @@ async function repairIncidents(page: TestPage, locale: "ko" | "en") {
 async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = false) {
   const questions = page.locator(".concept-question");
   const answers = locale === "ko"
-    ? [/app namespace 안에서 `ss`를 실행/, /같은 interface의 window 시작·끝 값을 비교/, /capture point·flow·window에서 관측되지 않음/, /한도를 넘은 가장 높은 demand\/capacity ratio/, /drop 시점을 늦추지만 throughput은 늘리지 않고 delay를 키울 수 있음/]
-    : [/Run `ss` inside the app namespace/, /Compare start and end values for the same interface and window/, /not observed at that capture point for that flow and window/, /highest demand-to-capacity ratio that crosses its limit/, /delays drops but does not add throughput and may increase delay/];
+    ? [/app namespace 안에서 ss를 실행/, /같은 interface의 window 시작·끝 값을 비교/, /capture point, flow, window에서 관측되지 않음/, /한도를 넘은 가장 높은 demand\/capacity ratio/, /drop 시점을 늦추지만 throughput은 늘리지 않고 delay를 키울 수 있음/]
+    : [/Run ss inside the app namespace/, /Compare start and end values for the same interface and window/, /not observed at that capture point for that flow and window/, /highest demand-to-capacity ratio that crosses its limit/, /delays drops but does not add throughput and may increase delay/];
   for (let index = 0; index < answers.length; index += 1) {
     await questions.nth(index).getByRole("button", { name: answers[index] }).click();
   }
@@ -179,7 +179,7 @@ test("completes evidence, three capacity scenarios, incidents, and concepts in t
   await expect(page).toHaveTitle("[미리보기] 07. 네트워크 관측과 용량 · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    "ip·ss·tcpdump·counter 증거를 한 packet path에 정렬하고 queue·bandwidth·connection limit의 포화 지점을 추정합니다.",
+    "ip, ss, tcpdump, counter 증거를 한 packet path에 정렬하고 queue, bandwidth, connection limit의 포화 지점을 추정합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);

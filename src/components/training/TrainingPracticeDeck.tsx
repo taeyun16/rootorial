@@ -419,7 +419,7 @@ export function TrainingPracticeDeck() {
           "Can you rebuild a training step on fresh batches?",
         ),
         description: t(
-          "필수 mini-batch lab과 다른 class row·batch·optimizer state로 재현·진단·전이를 증명합니다. 완료 진도와는 분리됩니다.",
+          "필수 mini-batch lab과 다른 class row, batch, optimizer state로 재현·진단·전이를 증명합니다. 완료 진도와는 분리됩니다.",
           "Prove reproduction, diagnosis, and transfer with class rows, batches, and optimizer states outside the required lab. This stays separate from chapter completion.",
         ),
         challengeNavigation: t(

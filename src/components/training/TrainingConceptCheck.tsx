@@ -152,7 +152,7 @@ export function TrainingConceptCheck({
         incorrect: t("shape·state·평가 경계를 다시 추적하세요", "Retrace shape, state, and evaluation boundaries"),
         checkAnswers: t("훈련 루프 확인하기", "Check the training loop"),
         completed: t("이해 확인 완료 — 필수 mini-batch lab 상태를 확인하세요.", "Concept check complete — now confirm the required mini-batch lab."),
-        retry: t("epoch·softmax·loss·validation·dropout 중 일부 경계가 아직 섞여 있습니다.", "Some boundaries among epochs, softmax, loss, validation, and dropout are still mixed."),
+        retry: t("epoch, softmax, loss, validation, dropout 중 일부 경계가 아직 섞여 있습니다.", "Some boundaries among epochs, softmax, loss, validation, and dropout are still mixed."),
         idle: t("다섯 답을 고른 뒤 훈련 루프를 확인하세요.", "Choose all five answers, then check the training loop."),
       }}
     />

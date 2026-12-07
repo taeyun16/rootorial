@@ -120,7 +120,7 @@ export function VethRoutingIncidentLab({
     }
     return ({
       "dangling-bridge-peer": t("peer 소유권을 겹치게 하지 말고 host-side endpoint를 br0에 명시적으로 연결하세요.", "Do not overlap peer ownership; explicitly attach the host-side endpoint to br0."),
-      "duplicate-bridge-address": t("prefix 변경은 duplicate IP를 수리하지 않습니다. app에 같은 subnet의 고유 주소를 주세요.", "Changing the prefix does not repair a duplicate IP. Give app a unique address in the same subnet."),
+      "duplicate-bridge-address": t("prefix 변경은 중복된 IP를 수리하지 않습니다. app에 같은 subnet의 고유 주소를 주세요.", "Changing the prefix does not repair a duplicate IP. Give app a unique address in the same subnet."),
       "forwarding-disabled": t("NAT는 forwarding의 대체물이 아닙니다. router namespace의 IP forwarding을 직접 켜세요.", "NAT is not a substitute for forwarding. Enable IP forwarding in the router namespace."),
       "missing-return-route": t("forward route는 이미 있습니다. app에서 client subnet으로 돌아가는 route가 필요합니다.", "The forward route already exists. App needs a route back to the client subnet."),
     } satisfies Record<VethTopologyIncidentId, string>)[result.incidentId];

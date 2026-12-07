@@ -148,7 +148,7 @@ function resultFeedback(result: AttentionRepairResult, locale: "ko" | "en") {
   }
 
   return isKo
-    ? `실행 결과가 routing 규칙을 복구하지 못했습니다. 기대 repair는 ${result.expectedRepair}입니다.`
+    ? `실행 결과가 routing 규칙을 복구하지 못했습니다. 기대 수리는 ${result.expectedRepair}입니다.`
     : `The executed result did not restore the routing rule. Expected repair: ${result.expectedRepair}.`;
 }
 
@@ -245,7 +245,7 @@ export function AttentionDebuggerLab({
       kicker={t("별도 활동 · ATTENTION ROUTING DEBUGGER", "SEPARATE ACTIVITY · ATTENTION ROUTING DEBUGGER")}
       title={t("숫자로 실행해 네 routing 규칙을 복구하세요", "Execute the numbers and restore four routing rules")}
       description={t(
-        "각 repair는 같은 Q·K·V로 score, weight, context를 다시 계산합니다. 이름이 아니라 shape·행 합·top slot·context 폭으로 확인합니다.",
+        "각 수리는 같은 Q·K·V로 score, weight, context를 다시 계산합니다. 이름이 아니라 shape·행 합·top slot·context 폭으로 확인합니다.",
         "Every repair recomputes scores, weights, or context from the same Q, K, and V. Shape, row sums, top slots, and context width—not the label—decide the result.",
       )}
       actions={(
@@ -277,7 +277,7 @@ export function AttentionDebuggerLab({
         <div className="attention-runtime-fallback" role="alert">
           <strong>{t("로컬 Attention debugger runtime 실패", "Local Attention debugger runtime failure")}</strong>
           <p>{t(
-            "해당 repair를 결정적으로 계산하지 못했습니다. 기존 정답은 보존하고 이 문제의 실행 버튼으로 안전하게 돌아갈 수 있습니다.",
+            "해당 수리를 결정적으로 계산하지 못했습니다. 기존 정답은 보존하고 이 문제의 실행 버튼으로 안전하게 돌아갈 수 있습니다.",
             "This repair could not be computed deterministically. Existing correct work is preserved, and you can safely return to this incident's run button.",
           )}</p>
           <button
@@ -314,7 +314,7 @@ export function AttentionDebuggerLab({
               <DirectChoice
                 compact
                 label={`${scenario[isKo ? "labelKo" : "labelEn"]} · ${t("실행할 repair", "Repair to execute")}`}
-                ariaLabel={t(`${index + 1}번 Attention 문제 repair`, `Repair for Attention incident ${index + 1}`)}
+                ariaLabel={t(`${index + 1}번 Attention 문제 수리`, `Repair for Attention incident ${index + 1}`)}
                 value={answer}
                 options={scenario.options.map((option) => ({ value: option.id, label: option[isKo ? "labelKo" : "labelEn"] }))}
                 onChange={(repair) => chooseRepair(scenarioId, repair)}
@@ -327,10 +327,10 @@ export function AttentionDebuggerLab({
                   type="button"
                   className="button button-secondary"
                   disabled={!answer}
-                  aria-label={t(`${index + 1}번 Attention 문제 repair 적용 및 규칙 실행`, `Apply repair and run rule for Attention incident ${index + 1}`)}
+                  aria-label={t(`${index + 1}번 Attention 문제 수리 적용 및 규칙 실행`, `Apply repair and run rule for Attention incident ${index + 1}`)}
                   onClick={() => runRepair(scenarioId)}
                 >
-                  {t("repair 적용·규칙 확인", "Apply repair and run rule")}
+                  {t("수리 적용·규칙 확인", "Apply repair and run rule")}
                 </button>
                 <button
                   type="button"

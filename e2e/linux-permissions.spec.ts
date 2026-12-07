@@ -68,7 +68,7 @@ async function repairIncident(
   repairLabel: string,
 ) {
   const auditButton = incident.locator(".permission-incident-actions .button-primary");
-  await incident.getByRole("group", { name: "적용할 repair" })
+  await incident.getByRole("group", { name: "적용할 수리" })
     .getByRole("button", { name: repairLabel }).click();
   await auditButton.click();
   await expect(incident).toHaveClass(/is-correct/);
@@ -121,9 +121,9 @@ test("completes permission policy, four incidents, and concepts in the Korean ad
   const incidents = page.locator(".permission-incident-card");
   await expect(incidents).toHaveCount(4);
   const traversal = incidents.nth(0);
-  await traversal.getByRole("group", { name: "적용할 repair" })
+  await traversal.getByRole("group", { name: "적용할 수리" })
     .getByRole("button", { name: "directory와 file을 chmod 777" }).click();
-  await traversal.getByRole("button", { name: "repair 적용·정책 결과" }).click();
+  await traversal.getByRole("button", { name: "수리 적용·정책 결과" }).click();
   await expect(traversal).toHaveClass(/is-incorrect/);
   await expect(traversal.locator(".permission-incident-feedback")).toContainText("과잉 허용");
   await expect(traversal.locator(".permission-incident-feedback")).toContainText(

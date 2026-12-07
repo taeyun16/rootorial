@@ -85,7 +85,7 @@ export function NetworkObservabilityCapacityView({
             ? t("증거 결과 전", "Evidence not graded")
             : state.evidenceGradeState === "passed"
               ? t("같은 flow·window에 정렬됨", "Aligned to one flow and window")
-              : t("scope 또는 claim 불일치", "Scope or claim mismatch")}</strong>
+              : t("scope 또는 주장 불일치", "Scope or claim mismatch")}</strong>
         </div>
         <div>
           <span>CAPACITY PLAN · {scenarioLabel}</span>

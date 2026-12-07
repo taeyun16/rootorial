@@ -39,7 +39,7 @@ function message(ko: string, en: string, tone: FeedbackTone = "neutral"): Feedba
 }
 
 const initialFeedback = message(
-  "네 probe를 object를 소유한 namespace에 놓고 claim 범위를 좁히세요.",
+  "네 probe를 object를 소유한 namespace에 놓고 주장 범위를 좁히세요.",
   "Place all four probes in the namespace that owns the object and narrow each claim.",
 );
 
@@ -96,7 +96,7 @@ export function NetworkObservabilityCapacityLab({
     setEvidenceResult(null);
     publishCompletion({ evidence: false });
     setFeedback(message(
-      "증거 state가 바뀌었습니다. 같은 flow·window의 네 claim을 다시 확인하세요.",
+      "증거 state가 바뀌었습니다. 같은 flow·window의 네 주장을 다시 확인하세요.",
       "Evidence state changed. Re-grade all four claims from the same flow and window.",
     ));
   }
@@ -184,7 +184,7 @@ export function NetworkObservabilityCapacityLab({
     const plan = plans[activeScenario];
     if (!prediction || !plan) {
       setFeedback(message(
-        "먼저 limiting resource를 예측하고 capacity plan을 선택하세요.",
+        "먼저 병목 resource를 예측하고 capacity plan을 선택하세요.",
         "Predict the limiting resource and choose a capacity plan first.",
         "error",
       ));
@@ -265,7 +265,7 @@ export function NetworkObservabilityCapacityLab({
         <div>
           <p className="concept-check-kicker">REQUIRED LAB · ALIGN → CALCULATE → PLAN</p>
           <h3 id="network-observability-capacity-lab-title">{t("packet path 증거와 세 capacity 한도를 함께 결과", "Judge packet-path evidence and three capacity limits together")}</h3>
-          <p>{t("필수 증거 정렬과 bandwidth·queue·connection scenario 세 개를 모두 통과하세요.", "Complete the required evidence alignment and all three bandwidth, queue, and connection scenarios.")}</p>
+          <p>{t("필수 증거 정렬과 bandwidth, queue, connection scenario 세 개를 모두 통과하세요.", "Complete the required evidence alignment and all three bandwidth, queue, and connection scenarios.")}</p>
         </div>
         <strong>{Number(completed.evidence) + Number(completed.bandwidth) + Number(completed.queue) + Number(completed.connections)} / 4</strong>
       </header>
@@ -280,7 +280,7 @@ export function NetworkObservabilityCapacityLab({
         <header>
           <div>
             <span>01 · EVIDENCE ALIGNMENT</span>
-            <h4 id="network-observability-evidence-title">{t("네 probe의 scope와 claim을 같은 request window에 정렬", "Align four probe scopes and claims to one request window")}</h4>
+            <h4 id="network-observability-evidence-title">{t("네 probe의 scope와 주장을 같은 request window에 정렬", "Align four probe scopes and claims to one request window")}</h4>
           </div>
           <span>{completed.evidence ? "✓" : "○"}</span>
         </header>
@@ -316,7 +316,7 @@ export function NetworkObservabilityCapacityLab({
                     <InfrastructureChoiceRail
                       compact
                       controlId={`evidence-${receipt.probeId}-claim`}
-                      label={t("이 기록이 지지하는 claim은?", "What claim does this record support?")}
+                      label={t("이 기록이 지지하는 주장은?", "What claim does this record support?")}
                       value={receipt.claim}
                       options={claimOptions(receipt.probeId).map((claim) => ({
                         value: claim,
@@ -337,7 +337,7 @@ export function NetworkObservabilityCapacityLab({
               <span>{t("관측 규칙", "OBSERVATION RULE")}</span>
               <strong>flow=request-17</strong>
               <strong>window=12:00–12:01</strong>
-              <p>{t("probe는 object를 소유한 namespace에서 실행하고 claim은 관측 범위 안에 둡니다.", "Run each probe in the namespace that owns the object and keep its claim inside the observed scope.")}</p>
+              <p>{t("probe는 object를 소유한 namespace에서 실행하고 주장은 관측 범위 안에 둡니다.", "Run each probe in the namespace that owns the object and keep its claim inside the observed scope.")}</p>
             </div>
           )}
         />
@@ -379,7 +379,7 @@ export function NetworkObservabilityCapacityLab({
           </div>
           <InfrastructureChoiceRail
             controlId="capacity-bottleneck-prediction"
-            label={t("실행 전 limiting resource를 예측하세요", "Predict the limiting resource before execution")}
+            label={t("실행 전 병목 resource를 예측하세요", "Predict the limiting resource before execution")}
             value={activePrediction}
             options={(["edge-bandwidth", "edge-queue", "app-connections"] as const).map((resource) => ({
               value: resource,
@@ -438,7 +438,7 @@ function claimLabel(claim: ObservationClaim, isKo: boolean): string {
     "route-proves-listener": { ko: "destination listener 존재까지 입증", en: "also establishes that the destination listener exists" },
     "counter-delta-localizes-drops": { ko: "같은 window delta가 이 interface의 drop을 입증", en: "the same-window delta establishes drops on this interface" },
     "absolute-counter-proves-current-incident": { ko: "누적 절대값이 현재 문제의 drop을 입증", en: "the accumulated absolute value proves drops in this incident" },
-    "capture-absence-is-local": { ko: "이 point·flow·window에서 packet을 관측하지 못함", en: "no packet was observed at this point for this flow and window" },
+    "capture-absence-is-local": { ko: "이 point, flow, window에서 packet을 관측하지 못함", en: "no packet was observed at this point for this flow and window" },
     "capture-absence-proves-global-silence": { ko: "전체 topology에 packet이 없음을 입증", en: "establishes that no packet exists anywhere in the topology" },
     "socket-table-is-namespace-local": { ko: "이 namespace의 listener·queue만 입증", en: "establishes only this namespace's listeners and queues" },
     "host-sockets-include-every-namespace": { ko: "host table이 모든 namespace socket을 포함", en: "the host table includes sockets from every namespace" },
@@ -454,8 +454,8 @@ function evidenceReason(reason: ObservationFailureReason): Feedback {
     "wrong-observation-point": message("probe의 path stage 또는 interface가 예상 지점과 다름", "a probe's path stage or interface differs from the expected observation point"),
     "flow-window-mismatch": message("flow 또는 window가 서로 다름", "the flow or window differs"),
     "absolute-counter-only": message("동일 window의 counter delta가 없음", "there is no same-window counter delta"),
-    "measurement-claim-mismatch": message("실측값이 선택한 증거 claim과 모순됨", "a measured value contradicts the selected evidence claim"),
-    "capture-claim-too-broad": message("증거 claim이 관측 범위를 넘어감", "an evidence claim exceeds its observation scope"),
+    "measurement-claim-mismatch": message("실측값이 선택한 증거 주장과 모순됨", "a measured value contradicts the selected evidence claim"),
+    "capture-claim-too-broad": message("증거 주장이 관측 범위를 넘어감", "an evidence claim exceeds its observation scope"),
   } as const)[reason];
 }
 

@@ -78,7 +78,7 @@ test("builds the infrastructure ladder from network namespaces to a platform cap
     {
       number: 2,
       slug: "veth-bridges-and-routing",
-      title: "veth·bridge·routing으로 토폴로지 조립",
+      title: "veth, bridge, routing으로 토폴로지 조립",
       subtitle: "격리된 network view 사이에 의도한 경로만 연결하기",
       runtime: "TypeScript 토폴로지 모델 · 선택 iproute2",
       estimatedMinutes: 80,
@@ -248,7 +248,7 @@ test("builds the infrastructure ladder from network namespaces to a platform cap
   assert.equal(englishObservability.title, "Network Observability and Capacity");
   assert.equal(englishObservability.status, "available");
   assert.equal(englishObservability.developmentStatus, "complete");
-  assert.match(koreanObservability.description, /ip·ss·tcpdump·counter.*포화/);
+  assert.match(koreanObservability.description, /ip, ss, tcpdump, counter.*포화/);
   assert.match(englishObservability.description, /ip, ss, tcpdump, and counter.*saturation/);
   const koreanPlatform = infrastructureChaptersKo[7];
   const englishPlatform = infrastructureChaptersEn[7];
@@ -277,7 +277,7 @@ test("builds the infrastructure ladder from network namespaces to a platform cap
   assert.equal(englishPlatform.title, "Assemble a Namespace Platform");
   assert.equal(englishPlatform.status, "available");
   assert.equal(englishPlatform.developmentStatus, "complete");
-  assert.match(koreanPlatform.description, /client·edge·app·data.*failure 증거/);
+  assert.match(koreanPlatform.description, /client, edge, app, data.*failure 증거/);
   assert.match(englishPlatform.description, /client, edge, app, and data.*failure evidence/);
   const curriculum = getCurriculum("infrastructure-design");
   assert.equal(curriculum?.status, "available");
@@ -553,7 +553,7 @@ test("keeps the bilingual Transformer roadmap structurally aligned", () => {
       subtitle: "Attention만으로는 충분하지 않다",
       runtime: "TypeScript Transformer 블록 모델",
       description:
-        "결정적 absolute 위치 신호를 첫 블록 입력에 한 번 더하고, pre-LayerNorm causal Self-Attention과 position-wise FFN을 residual 경로로 감싸 [T,d_model]을 보존하는 decoder-only block을 실행·디버깅합니다.",
+        "결정적 누적된 위치 신호를 첫 블록 입력에 한 번 더하고, pre-LayerNorm causal Self-Attention과 position-wise FFN을 residual 경로로 감싸 [T,d_model]을 보존하는 decoder-only block을 실행·디버깅합니다.",
       concepts: ["position 위치 · block input 블록 입력", "pre-LayerNorm · residual 잔차", "position-wise FFN · handoff 전달"],
     },
   );
@@ -663,7 +663,7 @@ test("keeps the bilingual Transformer roadmap structurally aligned", () => {
     {
       runtime: "TypeScript 임베딩 모델",
       description:
-        "결정적 subword 토큰화에서 embedding lookup·반복 row gradient·cosine·masked mean까지 직접 계산하고 디버깅합니다.",
+        "결정적 subword 토큰화에서 embedding lookup·반복 row gradient, cosine, masked mean까지 직접 계산하고 디버깅합니다.",
       concepts: ["token ID · lookup", "row gradient · cosine 코사인", "masked mean 마스크 평균"],
     },
   );

@@ -383,7 +383,7 @@ export function TransformerBlockPracticeDeck() {
           ),
         }[stackPrediction],
         explanation: t(
-          "stack은 state update를 누적합니다. 이 예시의 absolute position은 첫 block 입력에서만 더합니다.",
+          "stack은 state update를 누적합니다. 이 예시의 누적된 position은 첫 block 입력에서만 더합니다.",
           "A stack accumulates state updates. This example adds absolute position only at the first block input.",
         ),
       },
@@ -476,7 +476,7 @@ export function TransformerBlockPracticeDeck() {
           "Can you preserve Transformer Block state outside the guided lab?",
         ),
         description: t(
-          "필수 position·norm·residual·FFN 조립 lab과 다른 state·shift·stack 예시로 재현·진단·전이를 증명합니다. 완료 진도와는 분리됩니다.",
+          "필수 position, norm, residual, FFN 조립 lab과 다른 state·shift·stack 예시로 재현·진단·전이를 증명합니다. 완료 진도와는 분리됩니다.",
           "Prove reproduction, diagnosis, and transfer on fresh state, shift, and stack examples outside the required position, norm, residual, and FFN assembly lab. This stays separate from chapter completion.",
         ),
         challengeNavigation: t(

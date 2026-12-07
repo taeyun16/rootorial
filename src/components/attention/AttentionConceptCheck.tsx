@@ -156,7 +156,7 @@ export function AttentionConceptCheck({
         },
         {
           value: "single-query-cross-attention-first",
-          label: t("이 장은 decoder query 하나가 encoder K/V를 읽고, 모든-token query·learned projection·scaling·mask·multi-head는 다음으로 미룬다", "this chapter lets one decoder query read encoder K/V, deferring all-token queries, learned projections, scaling, masks, and multiple heads"),
+          label: t("이 장은 decoder query 하나가 encoder K/V를 읽고, 모든-token query·learned projection, scaling, mask, multi-head는 다음으로 미룬다", "this chapter lets one decoder query read encoder K/V, deferring all-token queries, learned projections, scaling, masks, and multiple heads"),
         },
       ],
       correctAnswer: attentionQuestions["attention-boundary"].correctAnswer,
@@ -185,7 +185,7 @@ export function AttentionConceptCheck({
           "Finish all five questions and the required Attention routing lab to unlock the chapter gate.",
         ),
         correct: t("Attention 규칙을 정확히 추적했습니다", "Attention rule traced correctly"),
-        incorrect: t("score·softmax·value 경계를 다시 추적하세요", "Retrace score, softmax, and value boundaries"),
+        incorrect: t("score, softmax, value 경계를 다시 추적하세요", "Retrace score, softmax, and value boundaries"),
         checkAnswers: t("Attention 규칙 확인하기", "Check the Attention rule"),
         completed: t("이해 확인 완료 — 필수 Attention routing lab의 완료 상태를 확인하세요.", "Concept check complete — now confirm the required Attention routing lab."),
         retry: t("Q/K/V 역할, shape 또는 장 경계가 아직 섞여 있습니다.", "Some Q/K/V roles, shapes, or chapter boundaries are still mixed."),

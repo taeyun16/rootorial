@@ -152,7 +152,7 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
               <span className="callout-mark">↩</span>
               <div>
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
-                <p>{t("벡터의 행별 내적과 bias broadcasting, 이전 장의 loss·gradient·update만 사용합니다. 먼저 forward 표현력을 조립한 뒤 마지막 필수 lab에서 그 update를 hidden layer까지 확장합니다.", "Use row-wise dot products, bias broadcasting, and the previous chapter's loss-gradient-update loop. First assemble forward expressiveness, then extend that update through a hidden layer in the final required lab.")}</p>
+                <p>{t("벡터의 행별 내적과 bias broadcasting, 이전 장의 loss, gradient, update만 사용합니다. 먼저 forward 표현력을 조립한 뒤 마지막 필수 lab에서 그 update를 hidden layer까지 확장합니다.", "Use row-wise dot products, bias broadcasting, and the previous chapter's loss-gradient-update loop. First assemble forward expressiveness, then extend that update through a hidden layer in the final required lab.")}</p>
                 <PreviousChapterLink />
               </div>
             </div>

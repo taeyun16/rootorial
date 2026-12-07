@@ -113,7 +113,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
             <div className="lesson-objectives">
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
               <ul>
-                <li>{t("kernel image·rootfs의 build artifact와 PID·mount·route·listener의 runtime state를 구분할 수 있다.", "Distinguish kernel-image and rootfs build artifacts from runtime state such as PIDs, mounts, routes, and listeners.")}</li>
+                <li>{t("kernel image·rootfs의 build artifact와 PID, mount, route, listener의 runtime state를 구분할 수 있다.", "Distinguish kernel-image and rootfs build artifacts from runtime state such as PIDs, mounts, routes, and listeners.")}</li>
                 <li>{t("firmware → kernel → rootfs → PID 1 → mount·network → service 인계를 의존성 순서로 조립하고 첫 실패 경계를 찾을 수 있다.", "Assemble firmware → kernel → rootfs → PID 1 → mount and network → service in dependency order and locate the first failed boundary.")}</li>
                 <li>{t("non-root reportd가 executable을 map하고 /srv/report.txt를 읽어 listener·accepted fd·send·remote recv까지 가는 경로를 추적할 수 있다.", "Trace a non-root reportd process as it maps its executable, reads /srv/report.txt, and crosses listener, accepted-fd, send, and remote-recv boundaries.")}</li>
                 <li>{t("boot log, ps, mount, credentials, ip, ss와 event trace가 각각 어디까지 readiness를 증명하는지 구분할 수 있다.", "Distinguish how far boot logs, ps, mounts, credentials, ip, ss, and event traces establish readiness.")}</li>
@@ -158,7 +158,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
               <span className="callout-mark">↩</span>
               <div>
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
-                <p>{t("부팅의 마지막 성공 표식, PID 1과 자식 process, credentials와 path search, file-backed mapping, mount·inode·regular-file fd, socket·route·listener·recv 경계를 사용합니다. 각 층의 세부 계산은 다시 풀지 않고 조립 규칙의 입력으로 재사용합니다.", "Use the last good boot marker, PID 1 and child processes, credentials and path search, file-backed mappings, mounts, inodes, regular-file fds, and socket, route, listener, and recv boundaries. Their detailed calculations are reused as assembly inputs rather than retaught.")}</p>
+                <p>{t("부팅의 마지막 성공 표식, PID 1과 자식 process, credentials와 path search, file-backed mapping, mount, inode, regular-file fd, socket, route, listener, recv 경계를 사용합니다. 각 층의 세부 계산은 다시 풀지 않고 조립 규칙의 입력으로 재사용합니다.", "Use the last good boot marker, PID 1 and child processes, credentials and path search, file-backed mappings, mounts, inodes, regular-file fds, and socket, route, listener, and recv boundaries. Their detailed calculations are reused as assembly inputs rather than retaught.")}</p>
                 <PreviousChapterLink />
               </div>
             </div>
@@ -176,7 +176,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
             <ol className="tiny-system-boot-pipeline">
               <li><span>01</span><strong>kernel → rootfs</strong><p>{t("initramfs를 풀고 /init을 찾습니다.", "Unpack the initramfs and locate /init.")}</p></li>
               <li><span>02</span><strong>PID 1 → mounts</strong><p>{t("/proc와 /srv의 namespace를 준비합니다.", "Prepare /proc and the /srv namespace.")}</p></li>
-              <li><span>03</span><strong>PID 1 → network</strong><p>{t("driver가 만든 eth0에 link·address·route 상태를 더합니다.", "Add link, address, and route state to eth0 created by the driver.")}</p></li>
+              <li><span>03</span><strong>PID 1 → network</strong><p>{t("driver가 만든 eth0에 link, address, route 상태를 더합니다.", "Add link, address, and route state to eth0 created by the driver.")}</p></li>
               <li><span>04</span><strong>fork → exec reportd</strong><p>{t("non-root credentials와 stdio를 가진 service process를 만듭니다.", "Create the service process with non-root credentials and stdio.")}</p></li>
               <li><span>05</span><strong>bind → listen</strong><p>{t("0.0.0.0:8080 listener를 만들되 아직 application delivery라고 부르지 않습니다.", "Create the 0.0.0.0:8080 listener without calling it application delivery yet.")}</p></li>
             </ol>
@@ -184,7 +184,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
               <span className="callout-mark">!</span>
               <div>
                 <strong>{t("작다 ≠ 파일 수가 가장 적다", "Tiny does not mean the fewest possible files")}</strong>
-                <p>{t("이 챕터에서 최소 시스템은 목표 규칙을 만족하는 가장 작은 충분한 집합입니다. /init이나 필요한 driver·binary·data를 지워 boot를 짧게 만드는 것은 최적화가 아니라 규칙 위반입니다. 반대로 권한 오류를 root나 0777로 덮는 것도 불필요한 capability를 추가합니다.", "A minimal system here is the smallest sufficient set that satisfies the target rules. Removing /init or a required driver, binary, or data file is a rule violation, not an optimization. Likewise, masking permission failures with root or 0777 adds unnecessary capability.")}</p>
+                <p>{t("이 챕터에서 최소 시스템은 목표 규칙을 만족하는 가장 작은 충분한 집합입니다. /init이나 필요한 driver, binary, data를 지워 boot를 짧게 만드는 것은 최적화가 아니라 규칙 위반입니다. 반대로 권한 오류를 root나 0777로 덮는 것도 불필요한 capability를 추가합니다.", "A minimal system here is the smallest sufficient set that satisfies the target rules. Removing /init or a required driver, binary, or data file is a rule violation, not an optimization. Likewise, masking permission failures with root or 0777 adds unnecessary capability.")}</p>
               </div>
             </div>
           </section>
@@ -211,7 +211,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
             </div>
             <details className="tiny-system-prediction-answer">
               <summary>{t("예측: kernel과 shell이 정상이고 reportd PID도 보이면 remote service까지 준비됐을까요?", "Predict: if the kernel and shell are healthy and a reportd PID is visible, is the remote service ready?")}</summary>
-              <p>{t("아닙니다. exec 성공 뒤에도 data mount·path permission·file read·address·route·listener·accepted connection·send·peer recv가 각각 실패할 수 있습니다. 다음 표식 하나가 아니라 ordered 증거 전체로 확인합니다.", "No. Even after exec succeeds, the data mount, path permission, file read, address, route, listener, accepted connection, send, and peer recv can fail independently. Grade the ordered evidence, not the next single marker.")}</p>
+              <p>{t("아닙니다. exec 성공 뒤에도 data mount·path permission·file read, address, route, listener, accepted connection, send, peer recv가 각각 실패할 수 있습니다. 다음 표식 하나가 아니라 ordered 증거 전체로 확인합니다.", "No. Even after exec succeeds, the data mount, path permission, file read, address, route, listener, accepted connection, send, and peer recv can fail independently. Grade the ordered evidence, not the next single marker.")}</p>
             </details>
           </section>
 
@@ -237,7 +237,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
             <h2>{t("증상보다 먼저 깨진 규칙을 수리합니다", "Repair the first broken rule, not the broadest symptom")}</h2>
             <p>
               {t(
-                "다음 별도 활동은 잘못된 init handoff, PID 1의 zombie supervision, report file의 group-read, 원격 listener와 fd 경계를 독립 예시로 확인합니다. last-good marker, 실패 경계, 최소 repair와 검증 probe가 같은 원인을 가리키고, repair를 적용한 전체 상태가 target을 만족해야 통과합니다. root 실행이나 0777처럼 더 넓은 우회는 성공으로 세지 않습니다.",
+                "다음 별도 활동은 잘못된 init handoff, PID 1의 zombie supervision, report file의 group-read, 원격 listener와 fd 경계를 독립 예시로 확인합니다. last-good marker, 실패 경계, 최소 수리와 검증 probe가 같은 원인을 가리키고, 수리를 적용한 전체 상태가 target을 만족해야 통과합니다. root 실행이나 0777처럼 더 넓은 우회는 성공으로 세지 않습니다.",
                 "The separate activity grades a wrong init handoff, PID 1 zombie supervision, report-file group read, and remote-listener and fd boundaries as independent examples. The last-good marker, failed boundary, minimal repair, and verification probe must identify the same cause, and the repaired state must satisfy the target. Broad bypasses such as running as root or using 0777 do not count.",
               )}
             </p>
@@ -249,7 +249,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
             <h2>{t("v86에서는 실제 kernel 표식만 비교합니다", "Use v86 only to compare real kernel markers")}</h2>
             <p>
               {t(
-                "아래 선택 심화는 외부의 고정 Buildroot boot image와 v86 자산 약 14MB를 내려받아 32-bit x86 guest를 직렬 shell까지 부팅합니다. 브라우저에서 이 챕터의 kernel config나 rootfs를 build하지 않습니다. v86의 emulated NIC는 보일 수 있지만 network relay/backend를 설정하지 않으므로 외부 경로는 없습니다. 따라서 uname·/proc/cmdline·mount·ps의 실제 표식을 비교할 수는 있지만 reportd network 경로나 필수 완료 증거로 사용하지 않습니다. WebAssembly나 network가 실패해도 두 결정론적 활동과 이해 확인은 그대로 완료할 수 있습니다.",
+                "아래 선택 심화는 외부의 고정 Buildroot boot image와 v86 자산 약 14MB를 내려받아 32-bit x86 guest를 직렬 shell까지 부팅합니다. 브라우저에서 이 챕터의 kernel config나 rootfs를 build하지 않습니다. v86의 emulated NIC는 보일 수 있지만 network relay/backend를 설정하지 않으므로 외부 경로는 없습니다. 따라서 uname, /proc/cmdline, mount, ps의 실제 표식을 비교할 수는 있지만 reportd network 경로나 필수 완료 증거로 사용하지 않습니다. WebAssembly나 network가 실패해도 두 결정론적 활동과 이해 확인은 그대로 완료할 수 있습니다.",
                 "This optional extension downloads about 14 MB of external v86 assets and a fixed Buildroot boot image, then boots a 32-bit x86 guest to a serial shell. It does not build this chapter's kernel configuration or rootfs in the browser. An emulated NIC may be visible, but no network relay or backend is configured, so there is no external path. You can compare real markers from uname, /proc/cmdline, mount, and ps, but the run proves neither the reportd network path nor required completion. Both deterministic activities and the concept check remain fully usable if WebAssembly or the network fails.",
               )}
             </p>
@@ -269,7 +269,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
             <h2>{t("같은 사다리를 처음 보는 metricsd에 적용하세요", "Apply the same ladder to an unfamiliar metricsd service")}</h2>
             <div className="tiny-system-transfer-task">
               <strong>{t("전이 과제", "TRANSFER TASK")}</strong>
-              <p>{t("새 요구사항은 non-root metricsd가 /var/lib/metrics/current를 읽어 0.0.0.0:9100에서 제공하는 것입니다. (1) kernel/rootfs artifact에 있어야 할 항목, (2) PID 1의 mount·network·fork/exec 순서, (3) world write 없이 읽게 할 credentials와 mode, (4) boot log·ps·mount·ip·ss·service trace 중 각 readiness 주장을 검증할 probe를 한 줄씩 적으세요. 마지막으로 default route가 빠진 문제에서 이미 통과한 artifact·mount·permission 규칙을 바꾸지 않고 한 가지 최소 repair만 제안하세요.", "A new requirement asks a non-root metricsd process to read /var/lib/metrics/current and serve it on 0.0.0.0:9100. Write one line each for (1) what belongs in the kernel and rootfs artifacts, (2) PID 1's mount, network, and fork/exec order, (3) credentials and modes that grant the read without world write, and (4) which probe among boot logs, ps, mount, ip, ss, and the service trace establishes each readiness claim. Finally, for an incident with a missing default route, propose one minimal repair without changing already-passed artifact, mount, or permission rules.")}</p>
+              <p>{t("새 요구사항은 non-root metricsd가 /var/lib/metrics/current를 읽어 0.0.0.0:9100에서 제공하는 것입니다. (1) kernel/rootfs artifact에 있어야 할 항목, (2) PID 1의 mount, network, fork/exec 순서, (3) world write 없이 읽게 할 credentials와 mode, (4) boot log, ps, mount, ip, ss, service trace 중 각 readiness 주장을 검증할 probe를 한 줄씩 적으세요. 마지막으로 default route가 빠진 문제에서 이미 통과한 artifact, mount, permission 규칙을 바꾸지 않고 한 가지 최소 수리만 제안하세요.", "A new requirement asks a non-root metricsd process to read /var/lib/metrics/current and serve it on 0.0.0.0:9100. Write one line each for (1) what belongs in the kernel and rootfs artifacts, (2) PID 1's mount, network, and fork/exec order, (3) credentials and modes that grant the read without world write, and (4) which probe among boot logs, ps, mount, ip, ss, and the service trace establishes each readiness claim. Finally, for an incident with a missing default route, propose one minimal repair without changing already-passed artifact, mount, or permission rules.")}</p>
             </div>
           </section>
 

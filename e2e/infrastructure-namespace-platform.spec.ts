@@ -130,7 +130,7 @@ async function repairIncidents(page: TestPage, locale: "ko" | "en") {
     const card = cards.nth(index);
     await card.locator(`[data-control-id^="platform-incident-"] [data-choice-value="${repairs[index]}"]`).click();
     await card.getByRole("button", {
-      name: locale === "ko" ? "repair 후 전체 규칙 재실행" : "Re-run the full check after repair",
+      name: locale === "ko" ? "수리 후 전체 규칙 재실행" : "Re-run the full check after repair",
     }).click();
     await expect(card.locator(".namespace-platform-incident-feedback")).toHaveClass(/is-success/);
   }
@@ -139,8 +139,8 @@ async function repairIncidents(page: TestPage, locale: "ko" | "en") {
 async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = false) {
   const questions = page.locator(".concept-question");
   const answers = locale === "ko"
-    ? [/현재 canonical evaluator를 재실행/, /edge public tcp\/443 only/, /edge NAT와 conntrack reverse/, /독립 zone B path/, /모든 resource가 70% 이하/]
-    : [/Re-run the current canonical evaluator/, /edge public tcp\/443 only/, /Use edge NAT and conntrack/, /independent Zone B path/, /Pass because every resource/];
+    ? [/현재 기준 검사기를 재실행/, /edge public tcp\/443 only/, /edge NAT와 conntrack reverse/, /독립 zone B path/, /모든 resource가 70% 이하/]
+    : [/Re-run the current reference checker/, /edge public tcp\/443 only/, /Use edge NAT and conntrack/, /independent Zone B path/, /Pass because every resource/];
   for (let index = 0; index < answers.length; index += 1) {
     await questions.nth(index).getByRole("button", { name: answers[index] }).click();
   }
@@ -154,7 +154,7 @@ async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = 
     await submit.click();
     await expect(questions.nth(0)).toContainText(
       locale === "ko"
-        ? "stale·tampered 결과를 구분하려면"
+        ? "stale·변조된 결과를 구분하려면"
         : "Current adapter revisions and checker results are required",
     );
     await questions.nth(0).getByRole("button", { name: answers[0] }).click();
@@ -182,7 +182,7 @@ test("completes the Korean namespace-platform capstone while the public chapter 
   await expect(page).toHaveTitle("[미리보기] 08. namespace 플랫폼 조립하기 · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    "client·edge·app·data namespace를 요구사항에서 조립하고 route, NAT, policy, discovery와 failure 증거로 설계 결정을 검증합니다.",
+    "client, edge, app, data namespace를 요구사항에서 조립하고 route, NAT, policy, discovery와 failure 증거로 설계 결정을 검증합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
@@ -247,7 +247,7 @@ test("completes the Korean namespace-platform capstone while the public chapter 
 
   await repairIncidents(page, "ko");
   await answerConcepts(page, "ko", true);
-  await expect(page.getByText("개념 확인 완료 — studio와 incident 완료 상태를 확인하세요.", { exact: true })).toBeVisible();
+  await expect(page.getByText("개념 확인 완료 — studio와 문제 완료 상태를 확인하세요.", { exact: true })).toBeVisible();
   await expect(page.locator(".namespace-platform-completion-checklist .is-complete")).toHaveCount(7);
   await expect(completion).toHaveAttribute("data-completion-ready", "true");
   await expect(completion).toBeDisabled();

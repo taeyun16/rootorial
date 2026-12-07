@@ -228,7 +228,7 @@ export function SelfAttentionDebuggerLab({
       kicker={t("별도 활동 · CAUSAL MULTI-HEAD REPAIR CONSOLE", "SEPARATE ACTIVITY · CAUSAL MULTI-HEAD REPAIR CONSOLE")}
       title={t("실행 결과로 네 Self-Attention 규칙을 수리하세요", "Repair four Self-Attention rules from executed results")}
       description={t(
-        "각 repair는 고정된 4-token 예시에 후보 연산을 실제 적용합니다. Q/K/V projection, scale, mask 질량과 output shape가 의미론적으로 맞아야 통과합니다.",
+        "각 수리는 고정된 4-token 예시에 후보 연산을 실제 적용합니다. Q/K/V projection, scale, mask 질량과 output shape가 의미론적으로 맞아야 통과합니다.",
         "Each repair executes a candidate operation against a fixed four-token example. Q/K/V projections, scaling, mask mass, and output shape must be semantically correct to pass.",
       )}
       actions={(
@@ -255,7 +255,7 @@ export function SelfAttentionDebuggerLab({
           <strong>{solved} / {selfAttentionDebuggerScenarioIds.length}</strong>
         </div>
         <span>{complete
-          ? t("네 projection·scaling·mask·handoff 규칙이 모두 결정적 검사를 통과했습니다.", "All projection, scaling, mask, and handoff rules passed deterministic checks.")
+          ? t("네 projection, scaling, mask, handoff 규칙이 모두 결정적 검사를 통과했습니다.", "All projection, scaling, mask, and handoff rules passed deterministic checks.")
           : t("오답은 실제 질량·entropy·shape와 다음 수리 방향을 설명합니다.", "Wrong repairs explain the resulting mass, entropy, shape, and next repair direction.")}</span>
       </div>
 
@@ -298,7 +298,7 @@ export function SelfAttentionDebuggerLab({
               <legend>{copy.title[locale]}</legend>
               <p id={clueId}>{copy.clue[locale]}</p>
               <DirectChoice
-                label={t(`${index + 1}번 Self-Attention 문제 repair`, `Repair for Self-Attention incident ${index + 1}`)}
+                label={t(`${index + 1}번 Self-Attention 문제 수리`, `Repair for Self-Attention incident ${index + 1}`)}
                 value={answer}
                 options={scenario.options.map((option) => ({
                   value: option.id,
@@ -314,10 +314,10 @@ export function SelfAttentionDebuggerLab({
                   type="button"
                   className="button button-secondary"
                   disabled={!answer}
-                  aria-label={t(`${index + 1}번 Self-Attention 문제 repair 적용 및 규칙 실행`, `Apply repair and run rule for Self-Attention incident ${index + 1}`)}
+                  aria-label={t(`${index + 1}번 Self-Attention 문제 수리 적용 및 규칙 실행`, `Apply repair and run rule for Self-Attention incident ${index + 1}`)}
                   onClick={() => runRepair(scenarioId)}
                 >
-                  {t("repair 적용·규칙 확인", "Apply repair and run rule")}
+                  {t("수리 적용·규칙 확인", "Apply repair and run rule")}
                 </button>
                 <button
                   type="button"

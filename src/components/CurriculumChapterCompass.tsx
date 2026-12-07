@@ -37,7 +37,7 @@ function chapterDomainStart(chapterSlug: string) {
     : chapterSlug === "interfaces-addresses-and-loopback"
       ? { ko: ["packet 경로를 먼저 예측하세요", "ip addr·ip route로 상태를 확인하세요", "상태 하나를 고치고 경로를 다시 실행하세요"], en: ["Predict the packet path", "Inspect state with ip addr and ip route", "Repair one state and run the path again"] }
       : chapterSlug === "network-namespaces-and-boundaries"
-        ? { ko: ["process·listener·probe를 namespace에 배치하세요", "namespace별 lo와 socket 상태를 확인하세요", "같은 namespace와 격리된 경로를 비교하세요"], en: ["Place process, listener, and probe in namespaces", "Inspect each namespace's lo and socket state", "Compare local and isolated paths"] }
+        ? { ko: ["process, listener, probe를 namespace에 배치하세요", "namespace별 lo와 socket 상태를 확인하세요", "같은 namespace와 격리된 경로를 비교하세요"], en: ["Place process, listener, and probe in namespaces", "Inspect each namespace's lo and socket state", "Compare local and isolated paths"] }
         : null;
   const firstTarget = chapterSlug === "shell-and-filesystem" ? "#practice" : chapterSlug === "interfaces-addresses-and-loopback" ? "#required-figure" : chapterSlug === "network-namespaces-and-boundaries" ? "#namespace-topology-lab" : null;
   return { domainActions, firstTarget };

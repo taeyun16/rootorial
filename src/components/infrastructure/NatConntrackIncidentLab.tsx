@@ -61,7 +61,7 @@ export function NatConntrackIncidentLab({
     "return-through-original-router": t("reply를 original NAT router로 복귀", "return the reply through the original NAT router"),
     "disable-conntrack": t("conntrack을 비활성화", "disable conntrack"),
     "use-masquerade-for-dynamic-egress": t("동적 egress에는 MASQUERADE 사용", "use masquerade for dynamic egress"),
-    "pin-old-egress-address": t("만료된 old address를 다시 고정", "pin the expired old address again"),
+    "pin-old-egress-address": t("만료된 이전 address를 다시 고정", "pin the expired old address again"),
   } satisfies Record<NatIncidentRepair, string>)[repair];
 
   function choose(incidentId: NatIncidentId, repair: NatIncidentRepair) {
@@ -101,7 +101,7 @@ export function NatConntrackIncidentLab({
         <div>
           <p className="concept-check-kicker">REQUIRED ACTIVITY · NAT / CONNTRACK INCIDENTS</p>
           <h3 id="nat-incidents-title">{t("네 개의 egress 문제를 최초 실패 경계에서 수리", "Repair four egress incidents at the first failed boundary")}</h3>
-          <p>{t("각 repair는 같은 packet-state 검사기로 다시 실행됩니다.", "Every repair is re-executed through the same packet-state checker.")}</p>
+          <p>{t("각 수리는 같은 packet-state 검사기로 다시 실행됩니다.", "Every repair is re-executed through the same packet-state checker.")}</p>
         </div>
         <strong>{completed.length} / {incidentIds.length}</strong>
       </div>
@@ -119,7 +119,7 @@ export function NatConntrackIncidentLab({
               <InfrastructureChoiceRail compact controlId={`nat-incident-${incidentId}-repair`} label={t("packet 경계에 적용할 최소 수리", "Minimal repair for the packet boundary")} value={repairs[incidentId] ?? ""} options={natIncidentFixtures[incidentId].repairOptions.map((repair) => ({ value: repair, label: optionLabel(repair) }))} onChange={(repair) => choose(incidentId, repair)} />
               <button type="button" className="button button-primary" disabled={!repairs[incidentId]} onClick={() => run(incidentId)}>{t("packet state 재실행", "Re-run packet state")}</button>
               <div className={`nat-feedback${result?.passed ? " is-success" : result ? " is-error" : ""}`} role="status" aria-live="polite">
-                {result ? result.passed ? t("통과 — request와 reply가 동일한 translation 규칙을 만족합니다.", "Passed — request and reply satisfy the same translation requirement.") : t(`실패 — ${result.reason} 경계가 남았습니다.`, `Failed — the ${result.reason} boundary remains.`) : t("증거와 repair를 연결한 뒤 상태를 다시 실행하세요.", "Connect the evidence to a repair, then re-run the state.")}
+                {result ? result.passed ? t("통과 — request와 reply가 동일한 translation 규칙을 만족합니다.", "Passed — request and reply satisfy the same translation requirement.") : t(`실패 — ${result.reason} 경계가 남았습니다.`, `Failed — the ${result.reason} boundary remains.`) : t("증거와 수리를 연결한 뒤 상태를 다시 실행하세요.", "Connect the evidence to a repair, then re-run the state.")}
               </div>
             </article>
           );

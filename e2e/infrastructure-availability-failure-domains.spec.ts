@@ -51,7 +51,7 @@ async function repairIncidents(page: TestPage) {
 async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = false) {
   const questions = page.locator(".concept-question");
   const answers = locale === "ko"
-    ? [/replica가 서로 다른 failure domain/, /front door가 하나의 correlated failure/, /recovery 시간과 request loss/, /optional dependency에 degraded mode/, /served \/ total = 99\.6%/]
+    ? [/replica가 서로 다른 failure domain/, /front door가 한꺼번에 실패하는 지점/, /recovery 시간과 request loss/, /선택 dependency에 degraded mode/, /served \/ total = 99\.6%/]
     : [/replicas must span failure domains/, /front door remains one correlated failure/, /explicitly bound recovery time/, /give the optional dependency a degraded mode/, /served \/ total = 99\.6%/];
   for (let index = 0; index < answers.length; index += 1) {
     await questions.nth(index).getByRole("button", { name: answers[index] }).click();

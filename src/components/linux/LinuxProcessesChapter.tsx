@@ -112,8 +112,8 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
               <ul>
                 <li>{t("프로그램 파일과 실행 중인 프로세스를 구분하고 PID·PPID로 부모·자식 관계를 읽을 수 있다.", "Distinguish a program file from a running process and read parent-child relationships from PID and PPID.")}</li>
                 <li>{t("일반적인 셸 모델에서 fork는 자식을 만들고 exec는 같은 PID의 프로그램 이미지를 교체함을 설명할 수 있다.", "Explain that fork creates a child while exec replaces the program image within that same PID in a typical shell model.")}</li>
-                <li>{t("stdin·stdout·stderr 연결의 상속과 stdout 리다이렉션 결과를 예측할 수 있다.", "Predict inherited stdin, stdout, and stderr connections and the result of redirecting stdout.")}</li>
-                <li>{t("R·S·T·Z 상태와 SIGSTOP·SIGCONT·SIGTERM·SIGKILL의 상태 변화를 관찰할 수 있다.", "Observe R, S, T, and Z states and transitions caused by SIGSTOP, SIGCONT, SIGTERM, and SIGKILL.")}</li>
+                <li>{t("stdin, stdout, stderr 연결의 상속과 stdout 리다이렉션 결과를 예측할 수 있다.", "Predict inherited stdin, stdout, and stderr connections and the result of redirecting stdout.")}</li>
+                <li>{t("R·S·T·Z 상태와 SIGSTOP, SIGCONT, SIGTERM, SIGKILL의 상태 변화를 관찰할 수 있다.", "Observe R, S, T, and Z states and transitions caused by SIGSTOP, SIGCONT, SIGTERM, and SIGKILL.")}</li>
                 <li>{t("종료한 자식이 wait 전에는 zombie로 남는 이유를 설명하고 상황에 맞는 복구 동작을 선택할 수 있다.", "Explain why an exited child remains a zombie before wait and choose an appropriate recovery action for each state.")}</li>
               </ul>
             </div>
@@ -170,7 +170,7 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
           <section className="article-section" id="stdio">
             <div className="margin-label">04 — STDIO CONNECTIONS</div>
             <h2>{t("입출력은 프로세스 안의 세 연결에서 시작합니다", "Input and output begin as three process connections")}</h2>
-            <p>{t("프로세스는 보통 열린 file descriptor 0·1·2를 stdin·stdout·stderr로 사용합니다. 셸은 fork 전에 연결을 준비하고 자식은 이를 상속하며, exec 뒤에도 close-on-exec으로 표시되지 않은 fd는 남습니다. 따라서 >는 프로그램을 옮기는 대신 fd 1이 가리키는 곳을 파일로 바꿉니다.", "Processes conventionally use open file descriptors 0, 1, and 2 as stdin, stdout, and stderr. The shell prepares connections that the child inherits; descriptors not marked close-on-exec remain after exec. Thus > changes where fd 1 points instead of moving the program.")}</p>
+            <p>{t("프로세스는 보통 열린 file descriptor 0·1·2를 stdin, stdout, stderr로 사용합니다. 셸은 fork 전에 연결을 준비하고 자식은 이를 상속하며, exec 뒤에도 close-on-exec으로 표시되지 않은 fd는 남습니다. 따라서 >는 프로그램을 옮기는 대신 fd 1이 가리키는 곳을 파일로 바꿉니다.", "Processes conventionally use open file descriptors 0, 1, and 2 as stdin, stdout, and stderr. The shell prepares connections that the child inherits; descriptors not marked close-on-exec remain after exec. Thus > changes where fd 1 points instead of moving the program.")}</p>
             <div className="stdio-connection-grid">
               <article><span>fd 0</span><strong>stdin</strong><p>{t("terminal 또는 pipe에서 읽기", "Read from a terminal or pipe")}</p></article>
               <article><span>fd 1</span><strong>stdout</strong><p>{t("terminal 또는 > out.log에 쓰기", "Write to the terminal or > out.log")}</p></article>
@@ -189,7 +189,7 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
           <section className="article-section" id="signals">
             <div className="margin-label">06 — STATES · SIGNALS</div>
             <h2>{t("kill은 ‘죽이기’보다 signal을 보내는 인터페이스입니다", "kill is an interface for sending signals, not a guarantee of death")}</h2>
-            <p>{t("R·S·T·Z는 서로 다른 상태입니다. R은 실행 가능, S는 입력이나 이벤트 대기, T는 signal로 정지, Z는 이미 종료했지만 부모의 wait를 기다리는 상태입니다. sleeping·stopped·zombie를 모두 ‘죽었다’고 읽으면 복구 동작을 고를 수 없습니다.", "R, S, T, and Z are distinct. R is runnable, S waits for input or an event, T is signal-stopped, and Z has exited but awaits the parent's wait. Calling sleeping, stopped, and zombie all ‘dead’ makes the correct recovery action impossible to choose.")}</p>
+            <p>{t("R·S·T·Z는 서로 다른 상태입니다. R은 실행 가능, S는 입력이나 이벤트 대기, T는 signal로 정지, Z는 이미 종료했지만 부모의 wait를 기다리는 상태입니다. sleeping, stopped, zombie를 모두 ‘죽었다’고 읽으면 복구 동작을 고를 수 없습니다.", "R, S, T, and Z are distinct. R is runnable, S waits for input or an event, T is signal-stopped, and Z has exited but awaits the parent's wait. Calling sleeping, stopped, and zombie all ‘dead’ makes the correct recovery action impossible to choose.")}</p>
             <div className="process-state-legend">
               <article><strong>R</strong><span>{t("실행 가능", "runnable")}</span><p>{t("교육용 queue의 tick 후보", "Eligible for a teaching-queue tick")}</p></article>
               <article><strong>S</strong><span>{t("대기", "sleeping")}</span><p>{t("입력·문제가 오면 R로", "Returns to R when input or an event arrives")}</p></article>
@@ -199,7 +199,7 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
             <div className="signal-behavior-list">
               <article><code>SIGINT</code><p>{t("terminal의 Ctrl+C가 foreground 작업에 보내는 대표 signal입니다. 기본 동작은 종료지만 프로그램이 처리할 수 있습니다.", "A representative signal sent to a foreground job by terminal Ctrl+C. Its default is termination, but a program can handle it.")}</p></article>
               <article><code>SIGTERM</code><p>{t("정리할 기회를 주는 협력적 종료 요청입니다. 처리하거나 무시할 수 있습니다.", "A cooperative termination request that allows cleanup. It can be handled or ignored.")}</p></article>
-              <article><code>SIGKILL</code><p>{t("catch·block·ignore할 수 없는 강제 종료입니다. 먼저 상태를 관찰한 뒤 마지막 수단으로 씁니다.", "A forceful termination that cannot be caught, blocked, or ignored. Use it as a last resort after observing state.")}</p></article>
+              <article><code>SIGKILL</code><p>{t("catch, block, ignore할 수 없는 강제 종료입니다. 먼저 상태를 관찰한 뒤 마지막 수단으로 씁니다.", "A forceful termination that cannot be caught, blocked, or ignored. Use it as a last resort after observing state.")}</p></article>
               <article><code>SIGSTOP · SIGCONT</code><p>{t("실행을 끝내지 않고 정지·재개합니다. 정지 전 S였다면 CONT 뒤에도 입력 대기가 남을 수 있습니다.", "Pause and resume without exiting. If the process was waiting in S before stopping, it may still await input after CONT.")}</p></article>
             </div>
           </section>
@@ -230,7 +230,7 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
           <section className="chapter-finish">
             <p className="eyebrow">CHECKPOINT</p>
             <h2>{t("이제 프로세스 행을 다음 상태로 바꾸는 원인을 설명할 수 있습니다", "You can now explain what moves a process row into its next state")}</h2>
-            <p>{t("두 자식의 PID·stdout·정지·재개·종료·wait를 직접 관찰하고 네 문제를 실제 상태 결과로 해결하며 다섯 개념을 연결하면 이 챕터의 목표에 도달했습니다.", "You have reached the goal after observing two children's PID, stdout, stop, resume, exit, and wait transitions; solving four incidents by actual state results; and connecting all five concepts.")}</p>
+            <p>{t("두 자식의 PID, stdout, 정지, 재개, 종료, wait를 직접 관찰하고 네 문제를 실제 상태 결과로 해결하며 다섯 개념을 연결하면 이 챕터의 목표에 도달했습니다.", "You have reached the goal after observing two children's PID, stdout, stop, resume, exit, and wait transitions; solving four incidents by actual state results; and connecting all five concepts.")}</p>
             <div className="process-completion-checklist" role="status" aria-live="polite">
               <span className={lifecycleLabComplete ? "is-complete" : undefined}>{lifecycleLabComplete ? "✓" : "○"} {t("프로세스 수명주기 실습", "Process lifecycle lab")}</span>
               <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("상태 4문제", "Four state incidents")}</span>

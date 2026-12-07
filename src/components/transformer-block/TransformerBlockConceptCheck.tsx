@@ -23,7 +23,7 @@ export function TransformerBlockConceptCheck({
       id: "position-input",
       index: "01",
       prompt: t(
-        "이 장의 absolute sinusoidal 예시에서 같은 token embedding의 순서를 구분하려면 위치 신호를 어디에 더해야 할까요?",
+        "이 장의 누적된 sinusoidal 예시에서 같은 token embedding의 순서를 구분하려면 위치 신호를 어디에 더해야 할까요?",
         "In this chapter's absolute sinusoidal example, where should the positional signal be added so identical token embeddings can be distinguished by order?",
       ),
       options: [
@@ -137,7 +137,7 @@ export function TransformerBlockConceptCheck({
         },
       ],
       correctAnswer: transformerBlockQuestions["positionwise-ffn"].correctAnswer,
-      answerLabel: t("정답: shared row-wise MLP", "Answer: a shared row-wise MLP"),
+      answerLabel: t("정답: 함께 쓰는 row-wise MLP", "Answer: a shared row-wise MLP"),
       correctFeedback: t(
         "맞았습니다. token 사이 routing은 Attention이 맡고, FFN은 같은 가중치로 각 token의 feature를 비선형 변환합니다.",
         "Right. Attention handles routing between tokens; the FFN uses shared weights to transform each token's features nonlinearly.",
@@ -194,7 +194,7 @@ export function TransformerBlockConceptCheck({
           "Finish all five questions and the three core workbench challenges to unlock the chapter gate.",
         ),
         correct: t("Transformer block 규칙을 정확히 추적했습니다", "Transformer block rule traced correctly"),
-        incorrect: t("position·pre-norm·residual·FFN 경계를 다시 추적하세요", "Retrace the position, pre-norm, residual, and FFN boundaries"),
+        incorrect: t("position, pre-norm, residual, FFN 경계를 다시 추적하세요", "Retrace the position, pre-norm, residual, and FFN boundaries"),
         checkAnswers: t("Transformer block 규칙 확인하기", "Check the Transformer block rule"),
         completed: t("이해 확인 완료 — 핵심 challenge 세 개의 완료 상태를 확인하세요.", "Concept check complete — now confirm all three core challenge states."),
         retry: t("LayerNorm 축, residual 기준 또는 FFN token 경계가 아직 섞여 있습니다.", "The LayerNorm axis, residual base, or FFN token boundary is still mixed."),

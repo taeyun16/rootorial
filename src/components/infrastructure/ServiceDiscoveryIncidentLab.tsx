@@ -70,7 +70,7 @@ export function ServiceDiscoveryIncidentLab({
       number: "01",
       title: t("TTL 만료 뒤에도 retired VIP를 사용", "A retired VIP remains in use after TTL expiry"),
       evidence: "resolver$ now=160 cache=10.40.0.10 cached_at=100 ttl=60\nauthority$ api.internal A 10.40.0.20",
-      prompt: t("process를 재시작하지 말고 cache lifetime 경계를 수리하세요.", "Repair the cache-lifetime boundary without restarting the service."),
+      prompt: t("process를 재시작하지 말고 cache 수명 경계를 수리하세요.", "Repair the cache-lifetime boundary without restarting the service."),
     },
     "health-check-wrong-scope": {
       number: "02",
@@ -82,7 +82,7 @@ export function ServiceDiscoveryIncidentLab({
       number: "03",
       title: t("app-b probe 실패 뒤에도 신규 flow 후보", "app-b remains eligible for new flows after its probe fails"),
       evidence: "health set → app-a UP · app-b DOWN · app-c UP\nnew connection → app-b",
-      prompt: t("registration을 지우는 대신 신규 flow candidate set을 수리하세요.", "Repair the new-flow candidate set rather than confusing it with registration."),
+      prompt: t("registration을 지우는 대신 신규 flow 후보 set을 수리하세요.", "Repair the new-flow candidate set rather than confusing it with registration."),
     },
     "affinity-to-retired-backend": {
       number: "04",
@@ -127,7 +127,7 @@ export function ServiceDiscoveryIncidentLab({
         <div>
           <p className="concept-check-kicker">REQUIRED ACTIVITY · SERVICE-PATH INCIDENTS</p>
           <h3 id="service-incidents-title">{t("stale answer와 unhealthy selection의 네 문제 수리", "Repair four stale-answer and unhealthy-selection incidents")}</h3>
-          <p>{t("각 선택은 같은 DNS·health·affinity 조건으로 다시 확인됩니다.", "Each choice is regraded through the same DNS, health, and affinity conditions.")}</p>
+          <p>{t("각 선택은 같은 DNS, health, affinity 조건으로 다시 확인됩니다.", "Each choice is regraded through the same DNS, health, and affinity conditions.")}</p>
         </div>
         <strong>{completed.length} / {incidentIds.length}</strong>
       </div>

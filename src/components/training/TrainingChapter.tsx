@@ -132,7 +132,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
                 <li>{t("X[B,F]→H[B,D]→logits[B,K] shape를 추적하고 stable softmax와 cross entropy를 각 행에 적용할 수 있다.", "Trace X[B,F]→H[B,D]→logits[B,K] and apply stable softmax and cross entropy to each row.")}</li>
                 <li>{t("N개 표본을 mini-batch로 나누고 epoch와 update를 구분해 ceil(N/B)를 계산할 수 있다.", "Partition N samples into mini-batches, distinguish epochs from updates, and compute ceil(N/B).")}</li>
                 <li>{t("zero gradient→forward→mean loss→backward→Adam step을 실행하며 gradient와 optimizer state를 구분할 수 있다.", "Execute zero gradient→forward→mean loss→backward→Adam step while separating gradients from optimizer state.")}</li>
-                <li>{t("train/validation 곡선과 dropout의 train/eval 동작으로 최적화 실패·underfit·overfit을 구분할 수 있다.", "Use train/validation curves and dropout train/eval behavior to distinguish optimization failure, underfitting, and overfitting.")}</li>
+                <li>{t("train/validation 곡선과 dropout의 train/eval 동작으로 최적화 실패, underfit, overfit을 구분할 수 있다.", "Use train/validation curves and dropout train/eval behavior to distinguish optimization failure, underfitting, and overfitting.")}</li>
                 <li>{t("같은 loop를 embedding lookup에 전이해 data-gradient 기여 경로가 생기는 embedding row를 예측할 수 있다.", "Transfer the same loop to an embedding lookup and predict which embedding rows receive data-gradient contributions.")}</li>
               </ul>
             </div>

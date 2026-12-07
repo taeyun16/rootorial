@@ -52,7 +52,7 @@ export function NetworkObservabilityCapacityIncidentLab({
       number: "03",
       title: t("client capture에 reply가 없어 app을 바로 비난", "Blaming the app because no reply appears in a client-side capture"),
       evidence: "client$ tcpdump flow=request-17 → no reply\nedge/app capture → not collected",
-      prompt: t("같은 flow와 window를 인접 boundary에서 비교하세요.", "Compare the same flow and window at adjacent boundaries."),
+      prompt: t("같은 flow와 window를 인접 경계에서 비교하세요.", "Compare the same flow and window at adjacent boundaries."),
     },
     "queue-hides-overload": {
       number: "04",
@@ -76,7 +76,7 @@ export function NetworkObservabilityCapacityIncidentLab({
   const reasonLabel = (result: ObservabilityIncidentEvaluation) => ({
     "scoped-socket-evidence": t("app socket table에서 listener를 확인했습니다.", "The listener is confirmed in the app socket table."),
     "counter-delta-established": t("같은 window의 counter delta가 현재 drop을 입증합니다.", "The counter delta from the same window establishes current drops."),
-    "capture-boundary-compared": t("인접 capture가 packet의 최초 부재 boundary를 좁혔습니다.", "Adjacent captures narrow the first boundary where the packet disappears."),
+    "capture-boundary-compared": t("인접 capture가 packet의 최초 부재 경계를 좁혔습니다.", "Adjacent captures narrow the first boundary where the packet disappears."),
     "sustained-capacity-repaired": t("지속 drain capacity가 offered load를 처리합니다.", "Sustained drain capacity now handles the offered load."),
     "wrong-observation-scope": t("host socket table은 app listener의 부재를 증명하지 않습니다.", "The host socket table does not prove absence of the app listener."),
     "absolute-counter-only": t("절대 counter만으로 현재 문제의 증가량을 알 수 없습니다.", "An absolute counter alone cannot establish the increase during this incident."),

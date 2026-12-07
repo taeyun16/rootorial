@@ -36,7 +36,7 @@ export function LinuxTinySystemConceptCheck({
         {
           value: "runtime-state-persisted-in-image",
           label: t(
-            "실행 중인 PID·route·listener를 image에 저장하면 다음 boot에서 init 없이 복원된다",
+            "실행 중인 PID, route, listener를 image에 저장하면 다음 boot에서 init 없이 복원된다",
             "Store live PIDs, routes, and listeners in the image so the next boot restores them without init",
           ),
         },
@@ -58,7 +58,7 @@ export function LinuxTinySystemConceptCheck({
         "Right. The kernel executes init from the supplied rootfs; it does not create userspace programs. PIDs, mounts, routes, and listeners are runtime state created after those artifacts boot.",
       ),
       incorrectFeedback: t(
-        "build artifact와 실행 중 상태를 분리하세요. /init과 reportd 같은 파일은 initramfs에 있어야 하며, PID·route·listener는 PID 1의 동작으로 부팅 뒤 다시 만들어집니다.",
+        "build artifact와 실행 중 상태를 분리하세요. /init과 reportd 같은 파일은 initramfs에 있어야 하며, PID, route, listener는 PID 1의 동작으로 부팅 뒤 다시 만들어집니다.",
         "Separate build artifacts from live state. Files such as /init and reportd belong in the initramfs, while PID 1 recreates PIDs, routes, and listeners after boot.",
       ),
     },
@@ -97,11 +97,11 @@ export function LinuxTinySystemConceptCheck({
         "Answer: satisfy storage and network rules before starting the service",
       ),
       correctFeedback: t(
-        "맞았습니다. PID 1은 단지 첫 프로세스가 아니라 userspace 의존성을 순서대로 만드는 주체입니다. prompt는 shell 준비만 증명하며 reportd의 파일·network·listener 준비를 대신하지 않습니다.",
+        "맞았습니다. PID 1은 단지 첫 프로세스가 아니라 userspace 의존성을 순서대로 만드는 주체입니다. prompt는 shell 준비만 증명하며 reportd의 파일, network, listener 준비를 대신하지 않습니다.",
         "Right. PID 1 is not merely the first process; it establishes userspace dependencies in order. A prompt proves only shell readiness, not reportd's file, network, or listener readiness.",
       ),
       incorrectFeedback: t(
-        "service가 소비하는 상태를 먼저 찾으세요. mount와 path, link·address·route가 준비된 뒤 자식 process를 exec하고 listener를 만들어야 실패 경계를 정확히 읽을 수 있습니다.",
+        "service가 소비하는 상태를 먼저 찾으세요. mount와 path, link, address, route가 준비된 뒤 자식 process를 exec하고 listener를 만들어야 실패 경계를 정확히 읽을 수 있습니다.",
         "Identify the state consumed by the service first. Prepare mounts and paths plus the link, address, and route before execing the child process and creating its listener.",
       ),
     },
@@ -158,14 +158,14 @@ export function LinuxTinySystemConceptCheck({
         {
           value: "prompt-proves-all",
           label: t(
-            "prompt는 kernel·filesystem·network·service·remote application 전체가 준비됐다는 단일 증거",
+            "prompt는 kernel, filesystem, network, service, remote application 전체가 준비됐다는 단일 증거",
             "The prompt alone proves that the kernel, filesystem, network, service, and remote application are all ready",
           ),
         },
         {
           value: "probe-each-boundary",
           label: t(
-            "mount·credentials·file read trace, ip address·route, ss listener/connection, send event와 peer recv를 경계별로 확인",
+            "mount, credentials, file read trace, ip address·route, ss listener/connection, send event와 peer recv를 경계별로 확인",
             "Check mounts, credentials, and the file-read trace; IP address and route; listener and connection state; the send event; and peer recv at their own boundaries",
           ),
         },

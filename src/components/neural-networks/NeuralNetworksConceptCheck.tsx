@@ -153,7 +153,7 @@ export function NeuralNetworksConceptCheck({
         incorrect: t("shape와 forward·backward 역할을 다시 추적하세요", "Retrace shapes and forward/backward roles"),
         checkAnswers: t("신경망 왕복 흐름 확인하기", "Check the round-trip network flow"),
         completed: t("이해 확인 완료 — 두 필수 lab의 완료 상태를 확인하세요.", "Concept check complete — now confirm both required lab states."),
-        retry: t("logit·probability·feature·gradient의 역할이 아직 섞여 있습니다.", "Some roles among logits, probabilities, features, and gradients are still mixed."),
+        retry: t("logit, probability, feature, gradient의 역할이 아직 섞여 있습니다.", "Some roles among logits, probabilities, features, and gradients are still mixed."),
         idle: t("다섯 답을 고른 뒤 forward와 backward를 확인하세요.", "Choose all five answers, then check forward and backward."),
       }}
     />

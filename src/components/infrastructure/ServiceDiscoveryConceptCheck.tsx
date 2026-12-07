@@ -61,7 +61,7 @@ export function ServiceDiscoveryConceptCheck({
       correctAnswer: infrastructureServiceDiscoveryQuestions["health-eligibility"].correctAnswer,
       answerLabel: t("정답: registration과 eligibility는 다릅니다", "Answer: registration and eligibility differ"),
       correctFeedback: t("맞았습니다. pool에 존재하는 것과 새 flow를 받을 수 있는 것은 별도 상태입니다.", "Correct. Presence in the pool and eligibility for new flows are separate states."),
-      incorrectFeedback: t("health와 draining state가 신규 connection candidate set을 좁힌다는 점을 확인하세요.", "Remember that health and draining state narrow the candidate set for new connections."),
+      incorrectFeedback: t("health와 draining state가 신규 connection 후보 set을 좁힌다는 점을 확인하세요.", "Remember that health and draining state narrow the candidate set for new connections."),
     },
     {
       id: "l4-selection-unit",
@@ -89,7 +89,7 @@ export function ServiceDiscoveryConceptCheck({
       correctAnswer: infrastructureServiceDiscoveryQuestions["affinity-failure"].correctAnswer,
       answerLabel: t("정답: affinity는 health eligibility를 넘지 않습니다", "Answer: affinity does not override health eligibility"),
       correctFeedback: t("맞았습니다. affinity는 eligible target 안에서만 연속성을 제공합니다.", "Correct. Affinity provides continuity only while its target remains eligible."),
-      incorrectFeedback: t("sticky mapping을 현재 healthy candidate set에 다시 적용해야 합니다.", "Reapply the sticky mapping to the current healthy candidate set."),
+      incorrectFeedback: t("sticky mapping을 현재 healthy 후보 set에 다시 적용해야 합니다.", "Reapply the sticky mapping to the current healthy candidate set."),
     },
   ];
 
@@ -102,7 +102,7 @@ export function ServiceDiscoveryConceptCheck({
         kicker: "NAME → VIP → HEALTHY SET → CONNECTION",
         title: t("service path의 control-plane 경계를 확인하세요", "Judge the service path's control-plane boundaries"),
         description: t("다섯 문제와 두 필수 mode를 모두 완료해야 챕터 완료 조건이 열립니다.", "Finish all five questions and both required modes to unlock chapter completion."),
-        correct: t("DNS·health·affinity 경계를 정확히 분리했습니다", "DNS, health, and affinity boundaries are separated correctly"),
+        correct: t("DNS, health, affinity 경계를 정확히 분리했습니다", "DNS, health, and affinity boundaries are separated correctly"),
         incorrect: t("cache 수명과 backend eligibility를 다시 추적하세요", "Retrace cache lifetime and backend eligibility"),
         checkAnswers: t("service path 결과 확인", "Check service path decisions"),
         completed: t("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", "Concept check complete — now confirm both activity states."),

@@ -57,11 +57,11 @@ export function NetworkPolicyConceptCheck({
       correctAnswer: infrastructureNetworkPolicyQuestions["default-deny-contract"].correctAnswer,
       answerLabel: t("정답: 명시적 allow 외에는 drop", "Answer: drop everything outside explicit allows"),
       correctFeedback: t(
-        "맞았습니다. 표본 deny rule 목록이 아니라 base policy까지 fail-closed여야 새로운 unmatched traffic도 닫힙니다.",
+        "맞았습니다. 표본 deny rule 목록이 아니라 base policy까지 fail-closed여야 새로운 일치하지 않은 traffic도 닫힙니다.",
         "Correct. The base policy—not only a list of sampled deny rules—must fail closed for new unmatched traffic.",
       ),
       incorrectFeedback: t(
-        "known bad traffic을 열거하는 방식은 새로운 port와 protocol을 놓칩니다. 필요한 flow를 기준으로 allow하세요.",
+        "알려진 bad traffic을 열거하는 방식은 새로운 port와 protocol을 놓칩니다. 필요한 flow를 기준으로 allow하세요.",
         "Enumerating known-bad traffic misses new ports and protocols. Build allows from required flows instead.",
       ),
     },
@@ -84,7 +84,7 @@ export function NetworkPolicyConceptCheck({
         "Correct. A counter alone can continue, but a drop verdict is terminal and prevents the later allow from being evaluated.",
       ),
       incorrectFeedback: t(
-        "non-terminal statement와 accept/drop verdict를 나누세요. 이 장의 single base-chain 모델에서는 terminal verdict 순서가 결과를 결정합니다.",
+        "non-terminal statement와 accept/drop verdict를 나누세요. 이 장의 단일 base-chain 모델에서는 terminal verdict 순서가 결과를 결정합니다.",
         "Separate non-terminal statements from accept/drop verdicts. In this chapter's single-base-chain model, terminal-verdict order decides the result.",
       ),
     },
@@ -119,14 +119,14 @@ export function NetworkPolicyConceptCheck({
         "What is repaired by applying policy accept to a topology with no return route and forwarding disabled?",
       ),
       options: [
-        { value: "firewall-does-not-repair-route-or-nat", label: t("아무것도 수리되지 않음 — route·forwarding·NAT는 별도 조건", "nothing—routes, forwarding, and NAT are separate conditions") },
+        { value: "firewall-does-not-repair-route-or-nat", label: t("아무것도 수리되지 않음 — route, forwarding, NAT는 별도 조건", "nothing—routes, forwarding, and NAT are separate conditions") },
         { value: "drop-policy-creates-return-route", label: t("drop policy가 return route 생성", "a drop policy creates the return route") },
         { value: "accept-policy-enables-forwarding", label: t("accept policy가 IP forwarding 활성화", "an accept policy enables IP forwarding") },
       ],
       correctAnswer: infrastructureNetworkPolicyQuestions["firewall-vs-reachability"].correctAnswer,
       answerLabel: t("정답: firewall은 reachability를 만들지 않습니다", "Answer: a firewall does not create reachability"),
       correctFeedback: t(
-        "맞았습니다. 먼저 route·forwarding·NAT로 왕복 path를 검증하고 그 위에 allow/drop 정책을 적용해야 합니다.",
+        "맞았습니다. 먼저 route, forwarding, NAT로 왕복 path를 검증하고 그 위에 allow/drop 정책을 적용해야 합니다.",
         "Correct. First verify the round-trip path through routes, forwarding, and NAT; then apply allow/drop policy on top.",
       ),
       incorrectFeedback: t(
@@ -145,7 +145,7 @@ export function NetworkPolicyConceptCheck({
         kicker: "HOOK → ORDER → STATE → LEAST ALLOW",
         title: t("연결 가능한 path 위의 policy 규칙을 확인하세요", "Judge the policy on top of a reachable path"),
         description: t("다섯 문제와 두 필수 활동을 모두 마쳐야 챕터 완료 조건이 열립니다.", "Finish all five questions and both required activities to unlock chapter completion."),
-        correct: t("hook·order·stateful reply를 정확히 분리했습니다", "Hook, order, and stateful reply are separated correctly"),
+        correct: t("hook, order, stateful reply를 정확히 분리했습니다", "Hook, order, and stateful reply are separated correctly"),
         incorrect: t("INPUT·FORWARD와 첫 terminal verdict를 다시 추적하세요", "Retrace INPUT, FORWARD, and the first terminal verdict"),
         checkAnswers: t("정책 결과 확인", "Check policy decisions"),
         completed: t("이해 확인 완료 — 두 policy mode와 문제 완료 상태를 확인하세요.", "Concept check complete — now confirm both policy modes and the incidents."),

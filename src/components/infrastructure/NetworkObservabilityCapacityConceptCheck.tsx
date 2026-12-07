@@ -63,7 +63,7 @@ export function NetworkObservabilityCapacityConceptCheck({
       options: [
         { value: "absence-proves-no-traffic-anywhere", label: t("전체 topology 어디에도 traffic이 없음", "No traffic exists anywhere in the topology") },
         { value: "capture-needs-no-flow-key", label: t("flow key나 시간 window 없이도 packet 부재가 확정", "Packet absence is certain without a flow key or time window") },
-        { value: "absence-is-scope-and-window-bound", label: t("그 capture point·flow·window에서 관측되지 않음", "It was not observed at that capture point for that flow and window") },
+        { value: "absence-is-scope-and-window-bound", label: t("그 capture point, flow, window에서 관측되지 않음", "It was not observed at that capture point for that flow and window") },
       ],
       correctAnswer: infrastructureNetworkObservabilityQuestions["capture-absence"].correctAnswer,
       answerLabel: t("정답: 부재 증거도 scope와 window에 묶입니다", "Answer: negative evidence remains bound to scope and window"),
@@ -116,10 +116,10 @@ export function NetworkObservabilityCapacityConceptCheck({
         title: t("증거의 범위와 용량 한도를 확인하세요", "Judge evidence scope and capacity limits"),
         description: t("다섯 문제와 두 필수 활동을 모두 마쳐야 완료 조건이 열립니다.", "Finish all five questions and both required activities to unlock completion."),
         correct: t("증거와 용량 규칙을 정확히 분리했습니다", "Evidence and capacity requirements are separated correctly"),
-        incorrect: t("namespace·window·resource ratio를 다시 추적하세요", "Retrace the namespace, window, and resource ratios"),
+        incorrect: t("namespace, window, resource ratio를 다시 추적하세요", "Retrace the namespace, window, and resource ratios"),
         checkAnswers: t("관측·용량 결과 확인", "Check observability and capacity decisions"),
         completed: t("이해 확인 완료 — lab과 문제 완료 상태를 확인하세요.", "Concept check complete — now confirm the lab and incident states."),
-        retry: t("증거 claim 하나가 scope를 벗어나거나 capacity 단위가 섞였습니다.", "One evidence claim exceeds its scope or capacity units remain mixed."),
+        retry: t("증거 주장 하나가 scope를 벗어나거나 capacity 단위가 섞였습니다.", "One evidence claim exceeds its scope or capacity units remain mixed."),
         idle: t("다섯 답을 고른 뒤 증거 규칙을 확인하세요.", "Choose all five answers, then check what each observation proves."),
       }}
     />

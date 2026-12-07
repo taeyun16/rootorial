@@ -140,7 +140,7 @@ export const chaptersKo: Chapter[] = [
     title: "토큰과 임베딩",
     subtitle: "단어를 계산 가능한 공간에 놓기",
     description:
-      "결정적 subword 토큰화에서 embedding lookup·반복 row gradient·cosine·masked mean까지 직접 계산하고 디버깅합니다.",
+      "결정적 subword 토큰화에서 embedding lookup·반복 row gradient, cosine, masked mean까지 직접 계산하고 디버깅합니다.",
     runtime: "TypeScript 임베딩 모델",
     estimatedMinutes: EMBEDDINGS_CHAPTER_ESTIMATED_MINUTES,
     developmentStatus: "complete",
@@ -192,7 +192,7 @@ export const chaptersKo: Chapter[] = [
     title: "Transformer 블록",
     subtitle: "Attention만으로는 충분하지 않다",
     description:
-      "결정적 absolute 위치 신호를 첫 블록 입력에 한 번 더하고, pre-LayerNorm causal Self-Attention과 position-wise FFN을 residual 경로로 감싸 [T,d_model]을 보존하는 decoder-only block을 실행·디버깅합니다.",
+      "결정적 누적된 위치 신호를 첫 블록 입력에 한 번 더하고, pre-LayerNorm causal Self-Attention과 position-wise FFN을 residual 경로로 감싸 [T,d_model]을 보존하는 decoder-only block을 실행·디버깅합니다.",
     runtime: "TypeScript Transformer 블록 모델",
     estimatedMinutes: TRANSFORMER_BLOCK_CHAPTER_ESTIMATED_MINUTES,
     developmentStatus: "complete",
@@ -670,10 +670,10 @@ export const infrastructureChaptersKo: Chapter[] = [
   {
     number: 2,
     slug: "veth-bridges-and-routing",
-    title: "veth·bridge·routing으로 토폴로지 조립",
+    title: "veth, bridge, routing으로 토폴로지 조립",
     subtitle: "격리된 network view 사이에 의도한 경로만 연결하기",
     description:
-      "veth pair와 bridge 또는 router namespace를 선택하고, 겹치지 않는 CIDR·address·default route·return path를 조립합니다.",
+      "veth pair와 bridge 또는 router namespace를 선택하고, 겹치지 않는 CIDR, address, default route·return path를 조립합니다.",
     runtime: "TypeScript 토폴로지 모델 · 선택 iproute2",
     estimatedMinutes: 80,
     developmentStatus: "complete",
@@ -699,7 +699,7 @@ export const infrastructureChaptersKo: Chapter[] = [
     title: "네트워크 정책과 firewall",
     subtitle: "연결 가능성 위에 최소 허용 규칙 세우기",
     description:
-      "namespace 경계마다 default-deny 정책을 세우고 stateful nftables chain의 hook·direction·rule order를 검증합니다.",
+      "namespace 경계마다 default-deny 정책을 세우고 stateful nftables chain의 hook, direction, rule order를 검증합니다.",
     runtime: "TypeScript 정책 모델 · 선택 nftables",
     estimatedMinutes: 75,
     developmentStatus: "complete",
@@ -725,7 +725,7 @@ export const infrastructureChaptersKo: Chapter[] = [
     title: "가용성과 failure domain",
     subtitle: "복제 수가 아니라 독립적인 실패 경계를 설계하기",
     description:
-      "서비스 replica와 gateway를 서로 다른 failure domain에 배치하고 dependency budget·failover·degraded mode의 실제 가용성을 계산합니다.",
+      "서비스 replica와 gateway를 서로 다른 failure domain에 배치하고 dependency budget, failover, degraded mode의 실제 가용성을 계산합니다.",
     runtime: "TypeScript failure 시뮬레이터",
     estimatedMinutes: 75,
     developmentStatus: "complete",
@@ -738,7 +738,7 @@ export const infrastructureChaptersKo: Chapter[] = [
     title: "네트워크 관측과 용량",
     subtitle: "증상에서 namespace 경계와 병목을 찾기",
     description:
-      "ip·ss·tcpdump·counter 증거를 한 packet path에 정렬하고 queue·bandwidth·connection limit의 포화 지점을 추정합니다.",
+      "ip, ss, tcpdump, counter 증거를 한 packet path에 정렬하고 queue, bandwidth, connection limit의 포화 지점을 추정합니다.",
     runtime: "TypeScript 증거·용량 모델 · 선택 Linux 관찰",
     estimatedMinutes: 75,
     developmentStatus: "complete",
@@ -751,7 +751,7 @@ export const infrastructureChaptersKo: Chapter[] = [
     title: "namespace 플랫폼 조립하기",
     subtitle: "격리·연결·정책·가용성을 하나의 검증 가능한 설계로",
     description:
-      "client·edge·app·data namespace를 요구사항에서 조립하고 route, NAT, policy, discovery와 failure 증거로 설계 결정을 검증합니다.",
+      "client, edge, app, data namespace를 요구사항에서 조립하고 route, NAT, policy, discovery와 failure 증거로 설계 결정을 검증합니다.",
     runtime: "TypeScript 인프라 설계 스튜디오",
     estimatedMinutes: 95,
     developmentStatus: "complete",
@@ -874,7 +874,7 @@ export const systemArchitectureChaptersKo: Chapter[] = [
     title: "요구사항과 품질 속성",
     subtitle: "기능보다 먼저 설계가 지켜야 할 숫자와 제약 정하기",
     description:
-      "workload·latency·availability·durability·cost 요구를 측정 가능한 목표로 바꾸고, 서로 충돌하는 quality attribute의 우선순위를 정합니다.",
+      "workload, latency, availability, durability, cost 요구를 측정 가능한 목표로 바꾸고, 서로 충돌하는 quality attribute의 우선순위를 정합니다.",
     runtime: "TypeScript 요구사항·trade-off 모델",
     estimatedMinutes: 55,
     developmentStatus: "planned",
@@ -887,7 +887,7 @@ export const systemArchitectureChaptersKo: Chapter[] = [
     title: "컴포넌트 경계와 요청 흐름",
     subtitle: "한 요청이 지나가는 책임·신뢰·실패 경계 그리기",
     description:
-      "client에서 edge·service·data store까지 request path를 나누고, 각 component의 책임·API contract·trust boundary와 실패 전파를 검증합니다.",
+      "client에서 edge·service·data store까지 request path를 나누고, 각 component의 책임·API contract·trust 경계와 실패 전파를 검증합니다.",
     runtime: "TypeScript request-flow 설계 보드",
     estimatedMinutes: 60,
     developmentStatus: "planned",
@@ -900,7 +900,7 @@ export const systemArchitectureChaptersKo: Chapter[] = [
     title: "데이터 소유권과 source of truth",
     subtitle: "상태를 어디에 두고 누가 바꿀 수 있는지 결정하기",
     description:
-      "entity와 access pattern에서 저장 경계를 만들고, source of truth·derived state·transaction boundary를 구분해 중복 쓰기와 소유권 충돌을 진단합니다.",
+      "entity와 access pattern에서 저장 경계를 만들고, source of truth·derived state·transaction 경계를 구분해 중복 쓰기와 소유권 충돌을 진단합니다.",
     runtime: "TypeScript data-boundary 모델",
     estimatedMinutes: 65,
     developmentStatus: "planned",
@@ -913,7 +913,7 @@ export const systemArchitectureChaptersKo: Chapter[] = [
     title: "동기·비동기 통신과 idempotency",
     subtitle: "응답 경로와 작업 경로를 분리해 실패를 흡수하기",
     description:
-      "동기 호출과 queue 기반 비동기 흐름을 latency·coupling·delivery semantics로 비교하고, retry·deduplication·idempotency key로 중복 효과를 막습니다.",
+      "동기 호출과 queue 기반 비동기 흐름을 latency, coupling, delivery semantics로 비교하고, retry, deduplication, idempotency key로 중복 효과를 막습니다.",
     runtime: "TypeScript message-flow 시뮬레이터",
     estimatedMinutes: 70,
     developmentStatus: "planned",
@@ -926,7 +926,7 @@ export const systemArchitectureChaptersKo: Chapter[] = [
     title: "cache와 consistency",
     subtitle: "빠른 읽기와 최신 상태 사이의 계약 설계하기",
     description:
-      "cache-aside와 write path를 실행하고 TTL·invalidation·stale read를 관찰한 뒤, 사용자 흐름에 필요한 consistency 수준과 복구 전략을 선택합니다.",
+      "cache-aside와 write path를 실행하고 TTL, invalidation, stale read를 관찰한 뒤, 사용자 흐름에 필요한 consistency 수준과 복구 전략을 선택합니다.",
     runtime: "TypeScript cache·consistency 모델",
     estimatedMinutes: 65,
     developmentStatus: "planned",
@@ -936,10 +936,10 @@ export const systemArchitectureChaptersKo: Chapter[] = [
   {
     number: 6,
     slug: "capacity-scaling-and-partitioning",
-    title: "용량·확장·partitioning",
+    title: "용량, 확장, partitioning",
     subtitle: "평균이 아니라 peak와 병목에서 scale 계획 세우기",
     description:
-      "traffic·storage·bandwidth budget을 계산하고 horizontal scaling과 partition key를 선택해 hot key·skew·rebalancing이 만드는 병목을 진단합니다.",
+      "traffic, storage, bandwidth budget을 계산하고 horizontal scaling과 partition key를 선택해 hot key, skew, rebalancing이 만드는 병목을 진단합니다.",
     runtime: "TypeScript capacity·partition 시뮬레이터",
     estimatedMinutes: 75,
     developmentStatus: "planned",
@@ -952,7 +952,7 @@ export const systemArchitectureChaptersKo: Chapter[] = [
     title: "신뢰성·관측성·SLO",
     subtitle: "실패를 숨기지 않고 제한하고 측정하는 시스템 만들기",
     description:
-      "timeout·retry·circuit breaker·degraded mode를 dependency graph에 적용하고, metric·log·trace와 error budget으로 실제 사용자 신뢰성을 확인합니다.",
+      "timeout, retry, circuit breaker·degraded mode를 dependency graph에 적용하고, metric·log·trace와 error budget으로 실제 사용자 신뢰성을 확인합니다.",
     runtime: "TypeScript failure·SLO 시뮬레이터",
     estimatedMinutes: 75,
     developmentStatus: "planned",
@@ -963,9 +963,9 @@ export const systemArchitectureChaptersKo: Chapter[] = [
     number: 8,
     slug: "design-and-review-a-system",
     title: "시스템을 설계하고 리뷰하기",
-    subtitle: "요구사항에서 검증 가능한 architecture decision까지",
+    subtitle: "요구사항에서 검증 가능한 architecture 결정까지",
     description:
-      "실제 서비스 요구에서 component·data·communication·scale·reliability 설계를 조립하고, failure scenario·cost·운영 증거로 architecture decision을 방어합니다.",
+      "실제 서비스 요구에서 component, data, communication, scale, reliability 설계를 조립하고, failure scenario·cost·운영 증거로 architecture 결정을 방어합니다.",
     runtime: "TypeScript 시스템 아키텍처 스튜디오",
     estimatedMinutes: 95,
     developmentStatus: "planned",
@@ -1178,7 +1178,7 @@ export const curricula: Curriculum[] = [
       en: "Linux Network Infrastructure Design from the Ground Up",
     },
     summary: {
-      ko: "Linux network namespace에서 격리·routing·정책·가용성을 직접 조립하고 증거로 설계를 검증합니다.",
+      ko: "Linux network namespace에서 격리, routing, 정책, 가용성을 직접 조립하고 증거로 설계를 검증합니다.",
       en: "Assemble isolation, routing, policy, and availability in Linux network namespaces, then verify the design with evidence.",
     },
     eyebrow: { ko: "완성된 초안 · 공개 검수 중", en: "COMPLETE DRAFT · PUBLICATION REVIEW" },
@@ -1192,7 +1192,7 @@ export const curricula: Curriculum[] = [
     recommendedPrerequisite: {
       curriculumSlug: LINUX_NETWORKING_CURRICULUM_SLUG,
       reason: {
-        ko: "interface·주소·route·socket의 기본 packet path를 먼저 익히면 namespace 격리와 연결 경계를 더 쉽게 설계할 수 있습니다.",
+        ko: "interface, 주소, route, socket의 기본 packet path를 먼저 익히면 namespace 격리와 연결 경계를 더 쉽게 설계할 수 있습니다.",
         en: "Learn interfaces, addresses, routes, sockets, and the basic packet path first so namespace isolation and connectivity boundaries have a clear foundation.",
       },
     },
@@ -1210,7 +1210,7 @@ export const curricula: Curriculum[] = [
     category: { ko: "시스템 설계", en: "SYSTEM DESIGN" },
     title: { ko: "시스템 아키텍처를 바닥부터", en: "System Architecture from the Ground Up" },
     summary: {
-      ko: "요구사항에서 시작해 component·data·통신·확장·신뢰성의 경계를 조립하고 trade-off를 증거로 검증합니다.",
+      ko: "요구사항에서 시작해 component, data, 통신, 확장, 신뢰성의 경계를 조립하고 trade-off를 증거로 검증합니다.",
       en: "Start from requirements, assemble component, data, communication, scale, and reliability boundaries, and verify trade-offs with evidence.",
     },
     eyebrow: { ko: "준비 중", en: "PLANNED" },

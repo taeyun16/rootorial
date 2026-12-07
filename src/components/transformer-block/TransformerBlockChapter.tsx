@@ -109,7 +109,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
             <div className="lesson-objectives">
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
               <ul>
-                <li>{t("token embedding에 absolute sinusoidal position을 한 번 더해 같은 token의 순서를 구분할 수 있다.", "Add an absolute sinusoidal position once to token embeddings so identical tokens can be distinguished by order.")}</li>
+                <li>{t("token embedding에 누적된 sinusoidal position을 한 번 더해 같은 token의 순서를 구분할 수 있다.", "Add an absolute sinusoidal position once to token embeddings so identical tokens can be distinguished by order.")}</li>
                 <li>{t("x₁=x₀+MHA(LN(x₀))와 y=x₁+FFN(LN(x₁))의 pre-norm branch와 residual 기준을 추적할 수 있다.", "Trace the normalized branch and residual base in x1=x0+MHA(LN(x0)) and y=x1+FFN(LN(x1)).")}</li>
                 <li>{t("LayerNorm이 각 token의 feature축에서 mean·variance를 계산함을 수치로 검증할 수 있다.", "Verify numerically that LayerNorm computes mean and variance over each token's feature axis.")}</li>
                 <li>{t("공유된 d_model→d_ff→d_model ReLU FFN을 token row마다 독립 실행하고 token mixing과 구분할 수 있다.", "Run a shared d_model-to-d_ff-to-d_model ReLU FFN independently per token row and distinguish it from token mixing.")}</li>
@@ -155,7 +155,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
 
           <section className="article-section" id="position">
             <div className="margin-label">02 — POSITION ONCE AT INPUT</div>
-            <h2>{t("이 예시에서는 첫 블록 전에 absolute sinusoidal position을 더합니다", "This example adds absolute sinusoidal position before the first block")}</h2>
+            <h2>{t("이 예시에서는 첫 블록 전에 누적된 sinusoidal position을 더합니다", "This example adds absolute sinusoidal position before the first block")}</h2>
             <p>{t(
               "causal mask는 미래를 볼 수 없게 하지만 token의 절대 위치 vector를 만들지는 않습니다. 이 장은 계산이 투명한 sinusoidal P를 embedding E와 같은 shape로 한 번 더해 x₀를 만듭니다. 실제 모델은 learned position, RoPE 또는 relative bias 같은 다른 방식을 사용할 수 있습니다.",
               "A causal mask hides the future but does not create an absolute position vector. This chapter adds a transparent sinusoidal P once to same-shaped embeddings E to form x0. Real models may instead use learned positions, RoPE, or relative bias.",
@@ -262,7 +262,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
           <OptionalLearningSection title={t("선택 심화: 원인 찾기", "Optional depth: diagnose a failure")}>
           <section className="article-section" id="debug">
             <div className="margin-label">09 — OPTIONAL REMEDIATION · REPAIR CONSOLE</div>
-            <h2>{t("position·axis·skip source·FFN 경계를 실행 결과로 수리합니다", "Repair position, axis, skip-source, and FFN boundaries from executed results")}</h2>
+            <h2>{t("position, axis, skip source·FFN 경계를 실행 결과로 수리합니다", "Repair position, axis, skip-source, and FFN boundaries from executed results")}</h2>
             <p>{t(
               "각 문제는 후보 조립을 같은 예시에 적용하고 위치 차이, row 통계, residual identity, token 독립성, 최종 shape를 다시 계산합니다. option 이름이 아니라 결과 조건이 맞아야 통과합니다.",
               "Each incident applies a candidate assembly to the same example and recomputes positional differences, row statistics, residual identity, token independence, and final shape. The resulting conditions—not an option label—must pass.",

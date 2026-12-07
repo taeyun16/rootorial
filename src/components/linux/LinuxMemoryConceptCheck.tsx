@@ -83,7 +83,7 @@ export function LinuxMemoryConceptCheck({
       ],
       correctAnswer: linuxMemoryQuestions["region-lifetime"].correctAnswer,
       answerLabel: t("정답: maps는 VMA이지 residency 표가 아님", "Answer: maps lists VMAs, not residency"),
-      correctFeedback: t("맞았습니다. maps는 범위·권한·private/shared·file 정보 같은 VMA 규칙을 보여 주지만 PTE, frame과 현재 residency는 직접 보여 주지 않습니다.", "Right. maps shows VMA rules such as ranges, permissions, private/shared state, and file information; it does not directly expose PTEs, frames, or current residency."),
+      correctFeedback: t("맞았습니다. maps는 범위, 권한, private/shared, file 정보 같은 VMA 규칙을 보여 주지만 PTE, frame과 현재 residency는 직접 보여 주지 않습니다.", "Right. maps shows VMA rules such as ranges, permissions, private/shared state, and file information; it does not directly expose PTEs, frames, or current residency."),
       incorrectFeedback: t("maps 행의 범위와 rwxp 표기는 가상 mapping의 규칙입니다. mapped virtual size를 resident physical memory와 같다고 두지 마세요.", "The range and rwxp fields in a maps row describe a virtual-mapping rule. Do not equate mapped virtual size with resident physical memory."),
     },
     {

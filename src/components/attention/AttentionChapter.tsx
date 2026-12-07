@@ -232,7 +232,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
 
           <section className="article-section" id="causal-ledger">
             <div className="margin-label">05 — Q · K · V CAUSAL LEDGER</div>
-            <h2>{t("한 역할만 바꾸고 score·weight·context의 이동을 추적합니다", "Change one role at a time and trace scores, weights, and context")}</h2>
+            <h2>{t("한 역할만 바꾸고 score, weight, context의 이동을 추적합니다", "Change one role at a time and trace scores, weights, and context")}</h2>
             <p>{t(
               "Attention을 디버깅할 때는 마지막 context만 비교하면 원인을 놓치기 쉽습니다. scores=QKᵀ, weights=softmax(scores), context=weights·V를 세 개의 연속된 장부로 두고, 어느 입력을 바꿨는지에 따라 처음 달라져야 하는 장부를 찾으세요.",
               "When debugging Attention, comparing only the final context can hide the cause. Treat scores=QK transpose, weights=softmax(scores), and context=weights times V as three consecutive ledgers, then identify which ledger should change first for the input you edited.",
@@ -284,7 +284,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
             <div className="margin-label">06 — NUMPY BRIDGE · OPTIONAL</div>
             <h2>{t("세 query의 routing과 value read를 실제 NumPy로 연결합니다", "Connect three-query routing to value reads in real NumPy")}</h2>
             <p>{t(
-              "첫 셀은 subject·place·action query를 한 Q[3,2]에 쌓아 QKᵀ, query별 key축 stable softmax, weights·V를 순서대로 실행합니다. 둘째 셀은 weight로 key 주소를 다시 읽는 버그를 한 줄 수리하고, V-only 반사실의 shape와 인과관계를 assertion으로 확인합니다.",
+              "첫 셀은 subject, place, action query를 한 Q[3,2]에 쌓아 QKᵀ, query별 key축 stable softmax, weights·V를 순서대로 실행합니다. 둘째 셀은 weight로 key 주소를 다시 읽는 버그를 한 줄 수리하고, V-only 반사실의 shape와 인과관계를 assertion으로 확인합니다.",
               "The first cell stacks subject, place, and action queries into Q[3,2], then executes QK transpose, stable key-axis softmax per query, and weights times V. The second repairs a one-line bug that reads key addresses with the weights, then asserts the shape and causality of a V-only counterfactual.",
             )}</p>
             <div className="concept-callout">
@@ -301,7 +301,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
               title={t("세 query의 Attention routing trace", "Trace Attention routing for three queries")}
               initialCode={attentionThreeQueryCode}
               description={<p>{t(
-                "scores·weights·contexts가 모두 [3,3]인지, 세 weight row의 합이 1인지, top slot이 subject·place·action 순서인지 확인하세요. 출력 context는 hard lookup이 아니라 세 value의 soft mixture입니다.",
+                "scores, weights, contexts가 모두 [3,3]인지, 세 weight row의 합이 1인지, top slot이 subject, place, action 순서인지 확인하세요. 출력 context는 hard lookup이 아니라 세 value의 soft mixture입니다.",
                 "Verify that scores, weights, and contexts are all [3,3], every weight row sums to one, and top slots are subject, place, then action. Each output context is a soft mixture of three values, not a hard lookup.",
               )}</p>}
               hint={<p>{t(
@@ -352,7 +352,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
             <div className="attention-transfer-task">
               <strong>{t("전이 과제", "TRANSFER TASK")}</strong>
               <p>{t(
-                "같은 K[3,dₖ]와 V[3,dᵥ]에 color query와 object query 두 개를 쌓는다고 가정하세요. score 표와 context 표의 shape를 각각 예측하고, 두 query가 같은 key-axis softmax를 공유하는 것이 아니라 각자 합 1의 row를 가져야 하는 이유를 설명하세요. 아직 scaling·mask·projection·multi-head 수치는 계산하지 마세요.",
+                "같은 K[3,dₖ]와 V[3,dᵥ]에 color query와 object query 두 개를 쌓는다고 가정하세요. score 표와 context 표의 shape를 각각 예측하고, 두 query가 같은 key-axis softmax를 공유하는 것이 아니라 각자 합 1의 row를 가져야 하는 이유를 설명하세요. 아직 scaling, mask, projection, multi-head 수치는 계산하지 마세요.",
                 "Suppose you stack color and object queries against the same K[3,d_k] and V[3,d_v]. Predict the score-table and context-table shapes, then explain why each query needs its own sum-one row rather than sharing one key-axis softmax. Do not calculate scaling, masks, projections, or multiple heads yet.",
               )}</p>
               <div className="attention-transfer-shapes" aria-label={t("두 query의 예상 shape", "Expected shapes for two queries")}>

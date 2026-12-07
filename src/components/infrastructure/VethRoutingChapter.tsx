@@ -112,7 +112,7 @@ export function VethRoutingChapter({ learnerCount = 0 }: { learnerCount?: number
                 <li>{t("veth pair의 두 endpoint를 서로 다른 namespace에 단일 소유권으로 배치하고 양쪽 link state를 확인할 수 있다.", "Place the two endpoints of a veth pair under single namespace ownership and judge both link states.")}</li>
                 <li>{t("bridge port 연결과 같은-subnet address plan을 통해 L2 path를 조립할 수 있다.", "Assemble a Layer 2 path through explicit bridge ports and a same-subnet address plan.")}</li>
                 <li>{t("서로 겹치지 않는 두 CIDR, on-link gateway와 IP forwarding으로 router namespace를 구성할 수 있다.", "Configure a router namespace with two non-overlapping CIDRs, on-link gateways, and IP forwarding.")}</li>
-                <li>{t("forward route와 return route를 분리해 one-way packet 도착을 왕복 연결로 오해하지 않을 수 있다.", "Separate forward and return routes so one-way packet arrival is not mistaken for a round-trip connection.")}</li>
+                <li>{t("forward route와 return route를 분리해 한 방향 packet 도착을 왕복 연결로 오해하지 않을 수 있다.", "Separate forward and return routes so one-way packet arrival is not mistaken for a round-trip connection.")}</li>
                 <li>{t("ip link·bridge link·ip route·ss 증거를 올바른 namespace에서 수집할 수 있다.", "Collect ip link, bridge link, ip route, and ss evidence from the correct namespace.")}</li>
               </ul>
             </div>
@@ -182,7 +182,7 @@ app:    10.30.0.2/24  route 10.20.0.0/24 via 10.30.0.1`}</pre>
             <div className="margin-label">06 — DEBUG FOUR TOPOLOGY INCIDENTS</div>
             <h2>{t("증상을 넓은 우회책이 아니라 최초 실패 조건으로 수리합니다", "Repair the first failed condition instead of applying a broad workaround")}</h2>
             <p>{t(
-              "dangling bridge port, duplicate address, disabled forwarding과 missing return route를 같은 모델로 다시 실행합니다. NAT를 추가하거나 subnet을 하나로 합쳐 요구사항을 지우는 선택은 통과하지 않습니다.",
+              "dangling bridge port, 중복된 address, 꺼진 forwarding과 빠진 return route를 같은 모델로 다시 실행합니다. NAT를 추가하거나 subnet을 하나로 합쳐 요구사항을 지우는 선택은 통과하지 않습니다.",
               "Re-execute a dangling bridge port, duplicate address, disabled forwarding, and a missing return route through the same model. Choices that add NAT or collapse the subnets to erase the requirement do not pass.",
             )}</p>
             <VethRoutingIncidentLab onCompletionChange={setIncidentsComplete} />
@@ -211,7 +211,7 @@ ip netns exec app ss -lnt '( sport = :8080 )'`}</pre>
             <div className="network-transfer-task">
               <strong>{t("전이 과제", "TRANSFER TASK")}</strong>
               <p>{t(
-                "router의 app-side path는 유지한 채 client를 private subnet으로 보고 외부 egress를 하나 더 추가한다고 가정하세요. 어떤 boundary에서 source address를 번역할지, reply를 어느 original flow와 연결할지, route failure와 conntrack failure를 어떤 증거로 구분할지 적으세요. NAT를 missing route의 대체물로 사용해서는 안 됩니다.",
+                "router의 app-side path는 유지한 채 client를 private subnet으로 보고 외부 egress를 하나 더 추가한다고 가정하세요. 어떤 경계에서 source address를 번역할지, reply를 어느 original flow와 연결할지, route failure와 conntrack failure를 어떤 증거로 구분할지 적으세요. NAT를 빠진 route의 대체물로 사용해서는 안 됩니다.",
                 "Keep the router's app-side path and add one external egress while treating the client as a private subnet. Identify where to translate the source address, how a reply maps back to the original flow, and which evidence separates route failure from conntrack failure. NAT cannot stand in for a missing route.",
               )}</p>
             </div>

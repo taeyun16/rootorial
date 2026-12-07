@@ -111,7 +111,7 @@ export function LinuxMemoryDebuggerLab({
       vpn: t("VA 0x2abc를 4 KiB로 나눈 VPN은 0x2입니다.", "Splitting VA 0x2abc by 4 KiB gives VPN 0x2."),
       offset: t("page 안의 offset은 하위 12 bit, 즉 0xabc이며 translation 중 바뀌지 않습니다.", "The in-page offset is the low 12 bits, 0xabc, and translation does not change it."),
       "physical-address": t("PTE의 frame 0x9와 보존한 offset 0xabc를 결합하세요.", "Combine PTE frame 0x9 with the preserved offset 0xabc."),
-      "pte-present": t("incident 기록에 PTE present=1이 있으므로 not-present fault가 아닙니다.", "The incident record says PTE present=1, so this is not a not-present fault."),
+      "pte-present": t("문제 기록에 PTE present=1이 있으므로 not-present fault가 아닙니다.", "The incident record says PTE present=1, so this is not a not-present fault."),
       "tlb-outcome": t("TLB는 translation cache입니다. miss 뒤에는 먼저 page table을 걷고 present PTE를 cache에 채웁니다.", "The TLB is a translation cache. After a miss, first walk the page table and cache the present PTE."),
       "parent-frame": t("COW 쓰기는 부모 PTE를 바꾸지 않으므로 부모는 frame 7을 유지합니다.", "A COW write does not change the parent PTE, so the parent keeps frame 7."),
       "child-frame": t("자식 frame은 유효한 새 frame이어야 하며 부모 frame과 달라야 합니다. 숫자는 특정 값으로 고정되지 않습니다.", "The child needs a valid new frame distinct from the parent frame; its numeric ID is not fixed."),
@@ -130,7 +130,7 @@ export function LinuxMemoryDebuggerLab({
     <InteractiveLab
       kicker={t("별도 활동 · MEMORY INCIDENTS", "SEPARATE ACTIVITY · MEMORY INCIDENTS")}
       title={t("네 개의 메모리 진단 기록을 계산으로 수리하세요", "Repair four memory diagnostics with computed evidence")}
-      description={t("정답 preset 이름이 아니라 VPN·offset·frame·resident 상태의 실제 규칙으로 확인합니다.", "Grading uses the actual VPN, offset, frame, and residency rules—not the name of an answer preset.")}
+      description={t("정답 preset 이름이 아니라 VPN, offset, frame, resident 상태의 실제 규칙으로 확인합니다.", "Grading uses the actual VPN, offset, frame, and residency rules—not the name of an answer preset.")}
       className="memory-debugger-lab"
       actions={<button type="button" className="button button-secondary" onClick={reset}>{t("모든 문제 초기화", "Reset all incidents")}</button>}
     >
@@ -186,7 +186,7 @@ export function LinuxMemoryDebuggerLab({
             {evaluations["maps-residency"] ? <p className="memory-debug-feedback" role="status" aria-live="polite">{feedbackFor("maps-residency", evaluations["maps-residency"])}</p> : null}
           </fieldset>
         </div>
-        {completed === memoryIncidentIds.length ? <p className="memory-debug-mastered" role="status">{t("문제 디버깅 완료 — 네 오진을 실제 translation·frame·residency 규칙으로 수리했습니다.", "Incident debugging complete — all four misdiagnoses now satisfy the actual translation, frame, and residency rules.")}</p> : null}
+        {completed === memoryIncidentIds.length ? <p className="memory-debug-mastered" role="status">{t("문제 디버깅 완료 — 네 오진을 실제 translation, frame, residency 규칙으로 수리했습니다.", "Incident debugging complete — all four misdiagnoses now satisfy the actual translation, frame, and residency rules.")}</p> : null}
       </div>
     </InteractiveLab>
   );

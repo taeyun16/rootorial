@@ -123,10 +123,10 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
             <div className="lesson-objectives">
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
               <ul>
-                <li>{t("ordered embedding [B,T,D]를 shared cell에 순서대로 넣어 hidden trace [B,T,H]와 final state [B,H]를 구분할 수 있다.", "Feed ordered embeddings [B,T,D] through a shared cell and distinguish hidden trace [B,T,H] from final state [B,H].")}</li>
+                <li>{t("ordered embedding [B,T,D]를 함께 쓰는 cell에 순서대로 넣어 hidden trace [B,T,H]와 final state [B,H]를 구분할 수 있다.", "Feed ordered embeddings [B,T,D] through a shared cell and distinguish hidden trace [B,T,H] from final state [B,H].")}</li>
                 <li>{t("hₜ=tanh(Wₓxₜ+Wₕhₜ₋₁)을 펼쳐 같은 token multiset의 순서가 final state를 바꿈을 증명할 수 있다.", "Unroll h_t=tanh(W_x x_t+W_h h_(t-1)) and prove that order changes final state for the same token multiset.")}</li>
                 <li>{t("첫 token으로 가는 gradient를 local Jacobian의 곱으로 계산해 forward 기억과 gradient 보존을 구분할 수 있다.", "Compute the gradient to the first token as a product of local Jacobians and distinguish forward memory from gradient preservation.")}</li>
-                <li>{t("LSTM의 carry·write·reveal gate를 조립하고 cₜ와 hₜ의 역할을 구분할 수 있다.", "Assemble LSTM carry, write, and reveal gates and distinguish c_t from h_t.")}</li>
+                <li>{t("LSTM의 carry, write, reveal gate를 조립하고 cₜ와 hₜ의 역할을 구분할 수 있다.", "Assemble LSTM carry, write, and reveal gates and distinguish c_t from h_t.")}</li>
                 <li>{t("긴 recurrent 경로가 Attention의 직접 정보 접근이 필요해지는 이유를 설명할 수 있다.", "Explain why long recurrent paths motivate Attention's direct access to information.")}</li>
               </ul>
             </div>
@@ -245,7 +245,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
             <NotebookCell
               title={t("batch에서 순서 민감성 증명", "Prove order sensitivity in a batch")}
               initialCode={sequencesBatchedUnrollCode}
-              description={<p>{t("[1,0,−1]과 역순 [−1,0,1]을 [2,3,1] batch로 묶고 r=0.5인 shared cell을 시간축으로 펼칩니다. 두 row의 원소 multiset은 같지만 trace가 각각 [0.761594,0.363399,−0.674144]와 그 부호 반전이 되고 final [2,1]도 달라지는지 확인하세요.", "Batch [1,0,−1] and its reverse [−1,0,1] as [2,3,1], then unroll one shared cell with r=0.5 over time. Confirm that equal element multisets yield traces [0.761594,0.363399,−0.674144] and its sign reversal, plus different final states with shape [2,1].")}</p>}
+              description={<p>{t("[1,0,−1]과 역순 [−1,0,1]을 [2,3,1] batch로 묶고 r=0.5인 함께 쓰는 cell을 시간축으로 펼칩니다. 두 row의 원소 multiset은 같지만 trace가 각각 [0.761594,0.363399,−0.674144]와 그 부호 반전이 되고 final [2,1]도 달라지는지 확인하세요.", "Batch [1,0,−1] and its reverse [−1,0,1] as [2,3,1], then unroll one shared cell with r=0.5 over time. Confirm that equal element multisets yield traces [0.761594,0.363399,−0.674144] and its sign reversal, plus different final states with shape [2,1].")}</p>}
               hint={<p>{t("첫 축은 두 sequence를 함께 계산하는 batch이고 둘째 축만 시간입니다. recurrent update는 batch 축을 섞지 않습니다.", "The first axis batches two independent sequences while only the second axis is time. The recurrent update must not mix examples across the batch axis.")}</p>}
               editorMinHeight={640}
               ariaLabel={t("batch RNN unroll NumPy 코드", "NumPy code for a batched RNN unroll")}
@@ -262,15 +262,15 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
 
           <section className="article-section" id="gates">
             <div className="margin-label">06 — OPTIONAL DEEP DIVE · GATED CARRY</div>
-            <h2>{t("LSTM은 carry·write·reveal 경로를 서로 다른 gate로 엽니다", "An LSTM opens carry, write, and reveal paths with separate gates")}</h2>
+            <h2>{t("LSTM은 carry, write, reveal 경로를 서로 다른 gate로 엽니다", "An LSTM opens carry, write, and reveal paths with separate gates")}</h2>
             <p>{t(
-              "cell state c는 이전 기억을 더 직접적으로 운반합니다. forget gate f는 이전 c를 얼마나 남길지, input gate i는 candidate g를 얼마나 쓸지, output gate o는 현재 c를 hidden h로 얼마나 드러낼지 정합니다.",
+              "cell state c는 이전 기억을 더 직접적으로 운반합니다. forget gate f는 이전 c를 얼마나 남길지, input gate i는 후보 g를 얼마나 쓸지, output gate o는 현재 c를 hidden h로 얼마나 드러낼지 정합니다.",
               "Cell state c carries prior memory more directly. Forget gate f controls how much prior c remains, input gate i controls how much candidate g is written, and output gate o controls how much current c is revealed as hidden h.",
             )}</p>
             <MathFormula latex={String.raw`c_t=f_t c_{t-1}+i_t g_t,\qquad h_t=o_t\tanh(c_t)`} display />
             <div className="sequences-gate-roles">
               <article><span>f · CARRY</span><strong>{t("이전 cell 유지", "retain prior cell")}</strong><p>f=1 → carry</p></article>
-              <article><span>i · WRITE</span><strong>{t("candidate 기록", "write candidate")}</strong><p>i=0 → no write</p></article>
+              <article><span>i · WRITE</span><strong>{t("후보 기록", "write candidate")}</strong><p>i=0 → no write</p></article>
               <article><span>o · REVEAL</span><strong>{t("hidden으로 노출", "reveal as hidden")}</strong><p>{t("o=0 → hidden 닫힘 · cell 유지", "o=0 → hidden closed · cell preserved")}</p></article>
             </div>
             <div className="concept-callout">
@@ -287,9 +287,9 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
 
           <section className="article-section" id="debug">
             <div className="margin-label">07 — OPTIONAL REMEDIATION · DEBUG</div>
-            <h2>{t("순서·prefix·carry·reveal 경계를 숫자로 복구합니다", "Restore order, prefix, carry, and reveal boundaries with numbers")}</h2>
+            <h2>{t("순서, prefix, carry, reveal 경계를 숫자로 복구합니다", "Restore order, prefix, carry, and reveal boundaries with numbers")}</h2>
             <p>{t(
-              "각 문제의 repair는 실제 state transition과 gate probe를 실행해 확인합니다. 이름이 그럴듯한 선택이 아니라 순서 민감성, causal prefix, cell update, hidden reveal 불변식을 모두 지키는지를 확인하세요.",
+              "각 문제의 수리는 실제 state transition과 gate probe를 실행해 확인합니다. 이름이 그럴듯한 선택이 아니라 순서 민감성, causal prefix, cell update, hidden reveal 불변식을 모두 지키는지를 확인하세요.",
               "Each repair is graded by running actual state transitions and gate probes. Judge whether it preserves order sensitivity, causal prefixes, cell updates, and hidden reveal conditions—not whether its name merely sounds plausible.",
             )}</p>
             <SequenceDebuggerLab onCompletionChange={setDebuggerComplete} />
@@ -298,7 +298,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
           <section className="article-section" id="practice">
             <div className="margin-label">08 — OPTIONAL PRACTICE · REPRODUCE / DIAGNOSE / TRANSFER</div>
             <h2>{t(
-              "새 sequence에서 recurrence·gradient·gate 경계를 다시 조립합니다",
+              "새 sequence에서 recurrence, gradient, gate 경계를 다시 조립합니다",
               "Rebuild recurrence, gradient, and gate boundaries on fresh sequences",
             )}</h2>
             <p>{t(

@@ -95,7 +95,7 @@ export function NamespacePlatformLab({
     setRuntimeFailed(false);
     setFeedback({
       tone: "idle",
-      ko: preset === "working" ? "검증 가능한 설계 초안을 불러왔습니다. 네 scenario를 각각 실행하세요." : "불완전한 scaffold를 불러왔습니다. boundary 규칙을 수리하세요.",
+      ko: preset === "working" ? "검증 가능한 설계 초안을 불러왔습니다. 네 scenario를 각각 실행하세요." : "불완전한 scaffold를 불러왔습니다. 경계 규칙을 수리하세요.",
       en: preset === "working" ? "Loaded the verifiable design draft. Run each of the four scenarios." : "Loaded the incomplete scaffold. Repair its boundary requirements.",
     });
   }
@@ -322,7 +322,7 @@ export function NamespacePlatformLab({
       setScenarioResults((current) => ({ ...current, [activeScenario]: result }));
       updateCompletion({ [scenarioCompletionKey[activeScenario]]: result.passed });
       setFeedback(result.passed
-        ? { tone: "success", ko: `${scenarioTitle(activeScenario, true)} scenario가 모든 boundary를 통과했습니다.`, en: `${scenarioTitle(activeScenario, false)} passed every boundary.` }
+        ? { tone: "success", ko: `${scenarioTitle(activeScenario, true)} scenario가 모든 경계를 통과했습니다.`, en: `${scenarioTitle(activeScenario, false)} passed every boundary.` }
         : { tone: "error", ko: `Scenario 차단: ${result.reason}. 최초 blocked stage를 수리하세요.`, en: `Scenario blocked: ${result.reason}. Repair the first blocked stage.` });
     } catch {
       setRuntimeFailed(true);
@@ -363,7 +363,7 @@ export function NamespacePlatformLab({
         <strong>{Object.values(completion).filter(Boolean).length} / 5</strong>
       </header>
 
-      {runtimeFailed ? <div className="namespace-platform-runtime-alert" role="alert">{t("브라우저 platform 모델 실행이 중단됐습니다. 현재 workspace를 초기화하세요.", "The browser platform model stopped. Reset the current workspace.")}</div> : null}
+      {runtimeFailed ? <div className="namespace-platform-runtime-alert" role="alert">{t("브라우저 platform 모델 실행이 중단됐습니다. 현재 작업 공간을 초기화하세요.", "The browser platform model stopped. Reset the current workspace.")}</div> : null}
 
       <section className="namespace-platform-evidence-workspace" aria-labelledby="namespace-platform-evidence-title">
         <header><div><span>01 · VERSIONED EVIDENCE</span><h4 id="namespace-platform-evidence-title">{t("Ch1–7 기준 검사기 직접 재실행", "Directly re-run the Chapter 1–7 reference checkers")}</h4></div><strong>{receipts.length} / 7</strong></header>
@@ -532,7 +532,7 @@ export function NamespacePlatformLab({
                   options={[
                     { value: "edge-nat-conntrack", eyebrow: "STATEFUL", label: "edge NAT + conntrack", detail: t("반환 경로를 edge에서 역변환", "Reverse the return path at edge") },
                     { value: "edge-without-conntrack", eyebrow: "STATE LOST", label: "edge NAT, no conntrack", detail: t("반환 packet의 역변환 상태 없음", "No reverse-translation state") },
-                    { value: "direct-public", eyebrow: "BYPASS", label: "direct public", detail: t("private boundary를 건너뛰", "Bypass the private boundary") },
+                    { value: "direct-public", eyebrow: "BYPASS", label: "direct public", detail: t("private 경계를 건너뛰", "Bypass the private boundary") },
                   ]}
                   onChange={(value) => applyDesignChoice("private-egress", value)}
                 />

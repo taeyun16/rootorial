@@ -32,9 +32,9 @@ const scenarioCopy: Record<EmbeddingDebuggerScenarioId, {
     options: ["sum-occurrences", "dedupe-occurrences", "update-all-rows"],
   },
   "cosine-scale": {
-    title: { ko: "문제 03 · candidate를 7배 했더니 더 비슷해졌습니다", en: "Incident 03 · Scaling a candidate by seven made it more similar" },
+    title: { ko: "문제 03 · 후보를 7배 했더니 더 비슷해졌습니다", en: "Incident 03 · Scaling a candidate by seven made it more similar" },
     clue: {
-      ko: "retrieval score가 방향을 비교한다면 candidate의 양의 scale에 불변이어야 합니다.",
+      ko: "retrieval score가 방향을 비교한다면 후보의 양의 scale에 불변이어야 합니다.",
       en: "If retrieval compares direction, its score must be condition to a positive candidate scale.",
     },
     options: ["cosine-normalized", "raw-dot", "query-only-normalized"],
@@ -91,7 +91,7 @@ function resultFeedback(
     }
     if (scenario === "cosine-scale") {
       return isKo
-        ? `원래 score ${metric(result.metrics.score)}와 7배 candidate score ${metric(result.metrics.scaledScore)}가 같습니다.`
+        ? `원래 score ${metric(result.metrics.score)}와 7배 후보 score ${metric(result.metrics.scaledScore)}가 같습니다.`
         : `Original score ${metric(result.metrics.score)} equals the 7× candidate score ${metric(result.metrics.scaledScore)}.`;
     }
     return isKo
@@ -120,7 +120,7 @@ function resultFeedback(
   }
   if (result.reason === "magnitude-leak") {
     return isKo
-      ? `candidate 7배 전후 score가 ${metric(result.metrics.score)} → ${metric(result.metrics.scaledScore)}로 바뀌었습니다. 두 norm을 모두 나누세요.`
+      ? `후보 7배 전후 score가 ${metric(result.metrics.score)} → ${metric(result.metrics.scaledScore)}로 바뀌었습니다. 두 norm을 모두 나누세요.`
       : `The score changed from ${metric(result.metrics.score)} to ${metric(result.metrics.scaledScore)} after 7× scaling. Divide by both norms.`;
   }
   if (result.reason === "padding-shrunk-mean") {
@@ -203,7 +203,7 @@ export function EmbeddingDebuggerLab({
       kicker={t("별도 활동 · EMBEDDING RULE DEBUGGER", "SEPARATE ACTIVITY · EMBEDDING RULE DEBUGGER")}
       title={t("계산 결과로 네 embedding 규칙을 복구하세요", "Restore four embedding rules from computed results")}
       description={t(
-        "각 repair는 실제 row, gradient delta, similarity, pooled vector를 다시 계산합니다. 이름이 아니라 불변식으로 확인합니다.",
+        "각 수리는 실제 row, gradient delta, similarity, pooled vector를 다시 계산합니다. 이름이 아니라 불변식으로 확인합니다.",
         "Every repair recomputes actual rows, gradient deltas, similarity, and pooled vectors. The condition—not the label—determines success.",
       )}
       actions={(
@@ -240,8 +240,8 @@ export function EmbeddingDebuggerLab({
               <p>{copy.clue[locale]}</p>
               <DirectChoice
                 compact
-                label={t("실행할 repair", "Repair to run")}
-                ariaLabel={t(`${index + 1}번 문제 repair`, `Repair for incident ${index + 1}`)}
+                label={t("실행할 수리", "Repair to run")}
+                ariaLabel={t(`${index + 1}번 문제 수리`, `Repair for incident ${index + 1}`)}
                 value={answer}
                 options={copy.options.map((option) => ({ value: option, label: repairCopy[option][locale] }))}
                 onChange={(repair) => changeAnswer(scenario, repair)}

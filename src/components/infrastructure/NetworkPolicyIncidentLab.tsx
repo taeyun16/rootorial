@@ -92,9 +92,9 @@ export function NetworkPolicyIncidentLab({
     },
     "default-accept-leak": {
       number: "04",
-      title: t("표본 deny 뒤 unmatched UDP가 policy accept로 통과", "Unmatched UDP passes through policy accept after a sampled deny"),
+      title: t("표본 deny 뒤 일치하지 않은 UDP가 policy accept로 통과", "Unmatched UDP passes through policy accept after a sampled deny"),
       evidence: "chain input { type filter hook input priority filter; policy accept; }\nadmin tcp dport 8080 drop\nuntracked udp dport 9999 → policy accept",
-      prompt: t("한 port만 더 막지 말고 unmatched traffic의 base-chain 규칙을 닫으세요.", "Close the base chain for unmatched traffic instead of denying only one more port."),
+      prompt: t("한 port만 더 막지 말고 일치하지 않은 traffic의 base-chain 규칙을 닫으세요.", "Close the base chain for unmatched traffic instead of denying only one more port."),
     },
   };
 
@@ -135,8 +135,8 @@ export function NetworkPolicyIncidentLab({
       <div className="network-policy-lab-header">
         <div>
           <p className="concept-check-kicker">REQUIRED ACTIVITY · FIREWALL INCIDENTS</p>
-          <h3 id="network-policy-incidents-title">{t("hook·order·state·default의 네 문제 수리", "Repair four hook, order, state, and default incidents")}</h3>
-          <p>{t("각 repair는 같은 packet probe 검사기로 다시 실행됩니다.", "Every repair is re-executed through the same packet-probe checker.")}</p>
+          <h3 id="network-policy-incidents-title">{t("hook, order, state, default의 네 문제 수리", "Repair four hook, order, state, and default incidents")}</h3>
+          <p>{t("각 수리는 같은 packet probe 검사기로 다시 실행됩니다.", "Every repair is re-executed through the same packet-probe checker.")}</p>
         </div>
         <strong>{completed.length} / {incidentIds.length}</strong>
       </div>

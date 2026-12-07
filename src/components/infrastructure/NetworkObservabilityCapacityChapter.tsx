@@ -103,17 +103,17 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
             <div className="lesson-number">07</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">{t(
-              "앞의 장들에서 namespace 서비스 경계, 연결, egress, policy, discovery와 failure domain을 설계했습니다. 이제 장애 증상을 한 packet path의 동일한 flow·시간 window에 정렬하고, bandwidth·queue·connection limit 중 어느 resource가 먼저 capacity headroom을 소진하는지 수치로 확인합니다.",
+              "앞의 장들에서 namespace 서비스 경계, 연결, egress, policy, discovery와 failure domain을 설계했습니다. 이제 장애 증상을 한 packet path의 동일한 flow·시간 window에 정렬하고, bandwidth, queue, connection limit 중 어느 resource가 먼저 capacity headroom을 소진하는지 수치로 확인합니다.",
               "The earlier chapters designed namespace service boundaries, connectivity, egress, policy, discovery, and failure domains. Now align symptoms to one packet path, flow, and time window, then calculate which of bandwidth, queue, or connection limits exhausts capacity headroom first.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives">
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
               <ul>
-                <li>{t("ip·ss·tcpdump·counter 증거에 실행 namespace, interface, flow key와 시간 window를 포함할 수 있다.", "Include execution namespace, interface, flow key, and time window in ip, ss, tcpdump, and counter evidence.")}</li>
+                <li>{t("ip, ss, tcpdump, counter 증거에 실행 namespace, interface, flow key와 시간 window를 포함할 수 있다.", "Include execution namespace, interface, flow key, and time window in ip, ss, tcpdump, and counter evidence.")}</li>
                 <li>{t("빈 capture와 누적 counter가 직접 증명하는 범위를 넘겨 해석하지 않을 수 있다.", "Avoid interpreting an empty capture or accumulated counter beyond what it directly establishes.")}</li>
-                <li>{t("rps·byte·duration·burst에서 bandwidth, concurrent connections와 queue growth를 계산할 수 있다.", "Calculate bandwidth, concurrent connections, and queue growth from request rate, bytes, duration, and bursts.")}</li>
-                <li>{t("단위가 다른 resource를 demand/capacity ratio로 비교해 limiting resource를 찾을 수 있다.", "Compare resources with different units through demand-to-capacity ratios to find the limiting resource.")}</li>
+                <li>{t("rps, byte, duration, burst에서 bandwidth, concurrent connections와 queue growth를 계산할 수 있다.", "Calculate bandwidth, concurrent connections, and queue growth from request rate, bytes, duration, and bursts.")}</li>
+                <li>{t("단위가 다른 resource를 demand/capacity ratio로 비교해 병목 resource를 찾을 수 있다.", "Compare resources with different units through demand-to-capacity ratios to find the limiting resource.")}</li>
                 <li>{t("모든 resource에 30% headroom을 남기는 최소 capacity plan을 선택할 수 있다.", "Choose the smallest capacity plan that leaves 30% headroom on every resource.")}</li>
               </ul>
             </div>
@@ -134,10 +134,10 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
             <div className="margin-label">02 — NAMESPACE-SCOPED IP · SS</div>
             <h2>{t("host output은 다른 namespace의 object 부재를 증명하지 않습니다", "Host output does not establish absence of objects in another namespace")}</h2>
             <p>{withInlineCode(t(
-              "`ip route`, `ip -s link`와 `ss`는 실행한 process의 current network namespace view를 읽습니다. host의 `ss -lnt`가 비어 있어도 app namespace의 listener는 정상일 수 있습니다. 모든 기록에 `observer=app`처럼 observation scope를 명시해야 재현 가능한 증거가 됩니다.",
+              "`ip route`, `ip -s link`와 `ss`는 실행한 process의 현재 network namespace view를 읽습니다. host의 `ss -lnt`가 비어 있어도 app namespace의 listener는 정상일 수 있습니다. 모든 기록에 `observer=app`처럼 observation scope를 명시해야 재현 가능한 증거가 됩니다.",
               "`ip route`, `ip -s link`, and `ss` read the current network-namespace view of the executing process. An empty host `ss -lnt` can coexist with a healthy app listener. Every record needs an observation scope such as `observer=app` to become reproducible evidence.",
             ))}</p>
-            <div className="network-invariant-table" role="table" aria-label={t("관측 명령과 직접 claim", "Observation commands and direct claims")}>
+            <div className="network-invariant-table" role="table" aria-label={t("관측 명령과 직접 주장", "Observation commands and direct claims")}>
               <div role="row"><strong role="cell">ip route get</strong><span role="cell">egress · next hop · source address</span></div>
               <div role="row"><strong role="cell">ss -lnt</strong><span role="cell">{t("현재 namespace의 listener·queue", "listeners and queues in the current namespace")}</span></div>
               <div role="row"><strong role="cell">ip/tc counters</strong><span role="cell">{t("현재 interface의 time-window delta", "time-window deltas on the current interface")}</span></div>
@@ -164,7 +164,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
 
           <section className="article-section" id="capacity">
             <div className="margin-label">05 — NORMALIZE THREE CAPACITY UNITS</div>
-            <h2>{t("Mbps·packet·connection을 각각 자신의 capacity로 나눕니다", "Normalize Mbps, packets, and connections by their own capacities")}</h2>
+            <h2>{t("Mbps, packet, connection을 각각 자신의 capacity로 나눕니다", "Normalize Mbps, packets, and connections by their own capacities")}</h2>
             <div className="network-observability-formula-grid">
               <article><span>BANDWIDTH</span><code>rps × bytes/txn × 8 ÷ 1,000,000</code><p>{t("link Mbps와 비교", "compare with link Mbps")}</p></article>
               <article><span>CONNECTIONS</span><code>ceil(rps × duration ms ÷ 1000)</code><p>{t("socket limit와 비교", "compare with the socket limit")}</p></article>
@@ -178,9 +178,9 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
 
           <section className="article-section" id="observability-capacity-lab">
             <div className="margin-label">06 — REQUIRED EVIDENCE · CAPACITY LAB</div>
-            <h2>{t("네 기록을 정렬하고 세 limiting resource를 직접 계산하세요", "Align four records and calculate three limiting resources")}</h2>
+            <h2>{t("네 기록을 정렬하고 세 병목 resource를 직접 계산하세요", "Align four records and calculate three limiting resources")}</h2>
             <p>{t(
-              "먼저 각 probe를 올바른 namespace와 bounded claim에 연결합니다. 그런 다음 bandwidth, burst queue와 connection-limit 예시에서 실행 전 병목을 예측하고, plan 뒤 모든 utilization이 70% 이하인지 확인합니다. 실행 전 시각화는 계산 결과와 limiting resource를 숨깁니다.",
+              "먼저 각 probe를 올바른 namespace와 한도를 둔 주장에 연결합니다. 그런 다음 bandwidth, burst queue와 connection-limit 예시에서 실행 전 병목을 예측하고, plan 뒤 모든 utilization이 70% 이하인지 확인합니다. 실행 전 시각화는 계산 결과와 병목 resource를 숨깁니다.",
               "First connect each probe to the correct namespace and bounded claim. Then predict the bottleneck in bandwidth, burst-queue, and connection-limit examples, and judge whether every utilization falls to 70% or below after the plan. Before execution, the visualization hides calculated ratios and the limiting resource.",
             )}</p>
             <NetworkObservabilityCapacityLab onCompletionChange={setLabCompletion} />
@@ -190,7 +190,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
             <div className="margin-label">07 — REPAIR FOUR OBSERVABILITY INCIDENTS</div>
             <h2>{t("더 많은 data가 아니라 더 좁고 같은 범위의 증거를 수집합니다", "Collect narrower evidence from matching scopes, not merely more data")}</h2>
             <p>{t(
-              "wrong-namespace ss, absolute counter, single-point capture와 oversized queue 문제를 같은 원칙으로 수리합니다. 각 문제는 broad workaround가 아니라 최초로 범위를 벗어난 claim 또는 포화된 resource 하나를 고치도록 확인합니다.",
+              "wrong-namespace ss, 누적된 counter, single-point capture와 지나치게 큰 queue 문제를 같은 원칙으로 수리합니다. 각 문제는 범위가 넓은 우회책이 아니라 최초로 범위를 벗어난 주장 또는 포화된 resource 하나를 고치도록 확인합니다.",
               "Repair wrong-namespace ss, an absolute counter, a single-point capture, and an oversized queue through the same principle. Each incident grades one out-of-scope claim or saturated resource rather than accepting a broad workaround.",
             )}</p>
             <NetworkObservabilityCapacityIncidentLab onCompletionChange={setIncidentsComplete} />
@@ -198,7 +198,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
 
           <section className="article-section" id="real-linux">
             <div className="margin-label">08 — OPTIONAL REAL LINUX OBSERVATION</div>
-            <h2>{t("실제 Linux에서는 timestamp·namespace·interface를 output과 함께 보존합니다", "On real Linux, preserve timestamp, namespace, and interface with every output")}</h2>
+            <h2>{t("실제 Linux에서는 timestamp, namespace, interface를 output과 함께 보존합니다", "On real Linux, preserve timestamp, namespace, and interface with every output")}</h2>
             <p>{t(
               "권한이 있는 disposable Linux 환경에서만 아래 read-only 관찰을 시도하세요. 실제 traffic이나 root shell은 완료 조건이 아니며, 브라우저 예시가 필수 계산의 결정론적 가상 환경입니다.",
               "Try the read-only observations below only in a disposable Linux environment with suitable permission. Real traffic and a root shell are not completion requirements; the browser examples are the deterministic virtual environment for every required calculation.",
@@ -220,7 +220,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
             <div className="network-transfer-task">
               <strong>{t("전이 과제", "TRANSFER TASK")}</strong>
               <p>{withInlineCode(t(
-                "이번 장의 기록에 `chapter=7`, `flow=request-17`, `window=12:00–12:01`, 세 utilization과 `verdict=passed`를 기록한다고 가정하세요. 이 기록은 capacity와 observation coverage를 입증하지만 namespace isolation, NAT 또는 policy를 대신 입증하지는 않습니다. capstone에서 각 claim이 어느 장의 증거를 필요로 하는지 구분하세요.",
+                "이번 장의 기록에 `chapter=7`, `flow=request-17`, `window=12:00–12:01`, 세 utilization과 `verdict=passed`를 기록한다고 가정하세요. 이 기록은 capacity와 observation coverage를 입증하지만 namespace isolation, NAT 또는 policy를 대신 입증하지는 않습니다. capstone에서 각 주장이 어느 장의 증거를 필요로 하는지 구분하세요.",
                 "Assume this chapter's record stores `chapter=7`, `flow=request-17`, `window=12:00–12:01`, all three utilizations, and `verdict=passed`. It establishes capacity and observation coverage, but it does not independently establish namespace isolation, NAT, or policy. In the capstone, keep each claim attached to evidence from the chapter that proves it.",
               ))}</p>
             </div>

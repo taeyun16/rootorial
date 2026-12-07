@@ -101,7 +101,7 @@ test("completes five traces, four repairs, and concepts in the Korean draft prev
   await expect(workedTrace).toContainText("weights = [0.575975, 0.283995, 0.140029, 0]");
   await expect(workedTrace).toContainText("context₁ = [0.716005, 0.424025]");
   await expect(workedTrace).toContainText("concat = [0.744765, 0.503490, 0.716005, 0.424025]");
-  await expect(page.getByRole("heading", { name: "고정 trace와 mask repair를 실제 NumPy로 다시 실행합니다" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "고정 trace와 mask 수리를 실제 NumPy로 다시 실행합니다" })).toBeVisible();
   await expect(page.getByText("Q/K/V 투영부터 two-head concat까지 실행", { exact: true })).toBeVisible();
   await expect(page.getByText("Softmax 뒤 mask 버그 수리", { exact: true })).toBeVisible();
   await expect(page.locator(".self-attention-python-bridge .notebook-cell")).toHaveCount(2);
@@ -190,8 +190,8 @@ test("completes five traces, four repairs, and concepts in the Korean draft prev
   await expect(page.locator('.self-attention-debug-progress[data-interactive-ready="true"]')).toHaveCount(1);
   await expect(incidents).toHaveCount(4);
   const projectionIncident = incidents.nth(0);
-  await choose(projectionIncident, "1번 Self-Attention 문제 repair", "reuse-query-for-kv");
-  await projectionIncident.getByRole("button", { name: "1번 Self-Attention 문제 repair 적용 및 규칙 실행" }).click();
+  await choose(projectionIncident, "1번 Self-Attention 문제 수리", "reuse-query-for-kv");
+  await projectionIncident.getByRole("button", { name: "1번 Self-Attention 문제 수리 적용 및 규칙 실행" }).click();
   await expect(projectionIncident).toHaveAttribute("data-repair-result", "incorrect");
   await expect(projectionIncident.locator(".self-attention-debug-feedback")).toContainText("역할별 값이 붕괴");
 
@@ -203,8 +203,8 @@ test("completes five traces, four repairs, and concepts in the Korean draft prev
   ] as const;
   for (let index = 0; index < repairs.length; index += 1) {
     const incident = incidents.nth(index);
-    await choose(incident, `${index + 1}번 Self-Attention 문제 repair`, repairs[index]);
-    const applyRepair = incident.getByRole("button", { name: `${index + 1}번 Self-Attention 문제 repair 적용 및 규칙 실행` });
+    await choose(incident, `${index + 1}번 Self-Attention 문제 수리`, repairs[index]);
+    const applyRepair = incident.getByRole("button", { name: `${index + 1}번 Self-Attention 문제 수리 적용 및 규칙 실행` });
     await applyRepair.click();
     await expect(applyRepair).toBeFocused();
     await expect(incident).toHaveAttribute("data-repair-result", "correct");

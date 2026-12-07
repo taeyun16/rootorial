@@ -21,7 +21,7 @@ const incidentCopy: Record<MiniTransformerDebuggerScenarioId, {
   },
   "causal-attention": {
     title: { ko: "문제 02 · 미래 target이 prefix Attention으로 샙니다", en: "Incident 02 · Future targets leak into prefix attention" },
-    clue: { ko: "미래 score를 Softmax 전에 차단하고 visible key의 row mass가 다시 1이 되는지 검사하세요.", en: "Block future scores before softmax and verify that visible-key row mass renormalizes to one." },
+    clue: { ko: "미래 score를 Softmax 전에 차단하고 보이는 key의 row mass가 다시 1이 되는지 검사하세요.", en: "Block future scores before softmax and verify that visible-key row mass renormalizes to one." },
   },
   "vocab-probabilities": {
     title: { ko: "문제 03 · vocabulary 확률 또는 head update가 깨졌습니다", en: "Incident 03 · Vocabulary probabilities or the head update broke" },
@@ -47,7 +47,7 @@ function resultFeedback(result: MiniTransformerRepairResult, locale: "ko" | "en"
       ? `BOS present=${metrics.bosPresent}, vocabulary ID valid=${metrics.vocabularyIdsValid}입니다. text→ID→embedding lookup 경계를 복구했습니다.`
       : `BOS present=${metrics.bosPresent} and vocabulary IDs valid=${metrics.vocabularyIdsValid}. The text-to-ID-to-embedding boundary is restored.`;
     if (result.scenarioId === "causal-attention") return isKo
-      ? `미래 mass ${formatNumber(metrics.futureMass)}, visible row 최소 합 ${formatNumber(metrics.minimumRowSum)}입니다. mask-before-Softmax 규칙이 통과했습니다.`
+      ? `미래 mass ${formatNumber(metrics.futureMass)}, 보이는 row 최소 합 ${formatNumber(metrics.minimumRowSum)}입니다. mask-before-Softmax 규칙이 통과했습니다.`
       : `Future mass is ${formatNumber(metrics.futureMass)} and minimum visible-row sum is ${formatNumber(metrics.minimumRowSum)}. The mask-before-softmax rule passed.`;
     if (result.scenarioId === "vocab-probabilities") return isKo
       ? `logits 폭 ${metrics.logitsColumns}, row 확률합 오차 ${formatNumber(metrics.maxProbabilityRowSumError)}, shifted target=${metrics.shiftedTargetsCorrect}, loss ${formatNumber(metrics.lossBefore)}→${formatNumber(metrics.lossAfter)}입니다.`
@@ -66,7 +66,7 @@ function resultFeedback(result: MiniTransformerRepairResult, locale: "ko" | "en"
     ? `미래 Attention mass가 ${formatNumber(metrics.futureMass)}입니다. 미래 logit을 Softmax 전에 차단하세요.`
     : `Future attention mass is ${formatNumber(metrics.futureMass)}. Block future logits before softmax.`;
   if (result.reason === "row-mass-lost") return isKo
-    ? `Softmax 뒤 미래 weight를 0으로 만들어 visible row 합이 ${formatNumber(metrics.minimumRowSum)}로 줄었습니다. mask 후 다시 정규화하세요.`
+    ? `Softmax 뒤 미래 weight를 0으로 만들어 보이는 row 합이 ${formatNumber(metrics.minimumRowSum)}로 줄었습니다. mask 후 다시 정규화하세요.`
     : `Zeroing future weights after softmax reduced visible-row sum to ${formatNumber(metrics.minimumRowSum)}. Mask first, then normalize.`;
   if (result.reason === "wrong-softmax-axis") return isKo
     ? `row 확률합 최대 오차가 ${formatNumber(metrics.maxProbabilityRowSumError)}입니다. 각 prefix row 안의 vocabulary축으로 Softmax하세요.`
@@ -178,7 +178,7 @@ export function MiniTransformerDebuggerLab({
       className="mini-transformer-debugger-lab"
       kicker={t("별도 활동 · COMPLETE MODEL REPAIR CONSOLE", "SEPARATE ACTIVITY · COMPLETE MODEL REPAIR CONSOLE")}
       title={t("실행 결과로 네 Mini Transformer 경계를 수리하세요", "Repair four Mini Transformer boundaries from executed results")}
-      description={t("각 repair는 같은 tiny 예시에 후보 조립을 실제 적용합니다. tokenizer·causality·LM head·decode 조건이 의미론적으로 맞아야 통과합니다.", "Each repair executes a candidate assembly on the same tiny example. Tokenizer, causality, LM-head, and decoding conditions must be semantically correct to pass.")}
+      description={t("각 수리는 같은 tiny 예시에 후보 조립을 실제 적용합니다. tokenizer, causality, LM head·decode 조건이 의미론적으로 맞아야 통과합니다.", "Each repair executes a candidate assembly on the same tiny example. Tokenizer, causality, LM-head, and decoding conditions must be semantically correct to pass.")}
       actions={<button type="button" className="button button-ghost" aria-label={t("Mini Transformer debugger 전체 초기화", "Reset the entire Mini Transformer debugger")} onClick={resetAll}>{t("예시·debugger 초기화", "Reset example and debugger")}</button>}
     >
       <div className="mini-transformer-debug-progress" data-interactive-ready={interactiveReady ? "true" : "false"} role="status" aria-live="polite" aria-atomic="true" aria-label={t(`복구한 Mini Transformer 경계 ${solved} / ${miniTransformerDebuggerScenarioIds.length}`, `${solved} of ${miniTransformerDebuggerScenarioIds.length} Mini Transformer boundaries restored`)}>
@@ -201,16 +201,16 @@ export function MiniTransformerDebuggerLab({
               <legend>{isKo ? copy.title.ko : copy.title.en}</legend>
               <p id={clueId}>{isKo ? copy.clue.ko : copy.clue.en}</p>
               <DirectChoice
-                label={t(`${index + 1}번 Mini Transformer 문제 repair`, `Mini Transformer incident ${index + 1} repair`)}
+                label={t(`${index + 1}번 Mini Transformer 문제 수리`, `Mini Transformer incident ${index + 1} repair`)}
                 value={answer}
                 options={scenario.options.map((option) => ({ value: option.id, label: isKo ? option.labelKo : option.labelEn }))}
                 onChange={(value) => chooseRepair(scenarioId, value as MiniTransformerRepair)}
               />
               <div className="mini-transformer-debug-actions">
-                <button ref={(element) => { runButtonRefs.current[scenarioId] = element; }} type="button" className="button button-primary" disabled={!answer} aria-label={t(`${index + 1}번 Mini Transformer repair 실행`, `Run Mini Transformer repair ${index + 1}`)} onClick={() => runRepair(scenarioId)}>{t("후보 실행 · 조건 검사", "Run candidate · check conditions")}</button>
+                <button ref={(element) => { runButtonRefs.current[scenarioId] = element; }} type="button" className="button button-primary" disabled={!answer} aria-label={t(`${index + 1}번 Mini Transformer 수리 실행`, `Run Mini Transformer repair ${index + 1}`)} onClick={() => runRepair(scenarioId)}>{t("후보 실행 · 조건 검사", "Run candidate · check conditions")}</button>
                 <button type="button" className="button button-secondary" aria-label={t(`${index + 1}번 Mini Transformer 문제 초기화`, `Reset Mini Transformer incident ${index + 1}`)} onClick={() => resetScenario(scenarioId)}>{t("문제 초기화", "Reset incident")}</button>
               </div>
-              <div id={feedbackId} className={`mini-transformer-debug-feedback${result ? result.correct ? " is-correct" : " is-incorrect" : ""}`} role="status" aria-live="polite" aria-atomic="true"><strong>{result ? result.correct ? t("규칙 복구", "Rule restored") : t("규칙 불일치", "Rule mismatch") : t("실행 대기", "Waiting to run")}</strong><p>{result ? resultFeedback(result, locale) : t("repair를 고른 뒤 실제 tiny-model 조건을 계산하세요.", "Choose a repair, then compute the actual tiny-model conditions.")}</p></div>
+              <div id={feedbackId} className={`mini-transformer-debug-feedback${result ? result.correct ? " is-correct" : " is-incorrect" : ""}`} role="status" aria-live="polite" aria-atomic="true"><strong>{result ? result.correct ? t("규칙 복구", "Rule restored") : t("규칙 불일치", "Rule mismatch") : t("실행 대기", "Waiting to run")}</strong><p>{result ? resultFeedback(result, locale) : t("수리를 고른 뒤 실제 tiny-model 조건을 계산하세요.", "Choose a repair, then compute the actual tiny-model conditions.")}</p></div>
             </fieldset>
           );
         })}

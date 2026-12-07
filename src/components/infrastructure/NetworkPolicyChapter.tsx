@@ -103,7 +103,7 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
             <div className="lesson-number">04</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">{t(
-              "앞 장까지 route·forwarding·NAT·conntrack으로 왕복 가능한 flow를 만들었습니다. 이제 그 path를 그대로 둔 채 packet의 최종 목적지에 맞는 INPUT 또는 FORWARD hook을 고르고, 필요한 NEW flow와 ESTABLISHED reply만 허용하는 fail-closed policy를 조립합니다.",
+              "앞 장까지 route, forwarding, NAT, conntrack으로 왕복 가능한 flow를 만들었습니다. 이제 그 path를 그대로 둔 채 packet의 최종 목적지에 맞는 INPUT 또는 FORWARD hook을 고르고, 필요한 NEW flow와 ESTABLISHED reply만 허용하는 fail-closed policy를 조립합니다.",
               "The previous chapters built a round-trip flow through routes, forwarding, NAT, and conntrack. Keep that path intact, select INPUT or FORWARD from the packet's final destination, and assemble a fail-closed policy that allows only the required NEW flow and its ESTABLISHED reply.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
@@ -111,10 +111,10 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
               <ul>
                 <li>{t("router-local packet과 transit packet을 각각 INPUT과 FORWARD hook에 배치할 수 있다.", "Place router-local and transit packets on the INPUT and FORWARD hooks respectively.")}</li>
-                <li>{t("필요한 source·destination·protocol·port만 허용하고 base chain을 default-deny로 닫을 수 있다.", "Allow only the required source, destination, protocol, and port while closing the base chain with default deny.")}</li>
+                <li>{t("필요한 source, destination, protocol, port만 허용하고 base chain을 default-deny로 닫을 수 있다.", "Allow only the required source, destination, protocol, and port while closing the base chain with default deny.")}</li>
                 <li>{t("ordered rule에서 첫 matching terminal verdict가 뒤의 rule 평가를 끝내는 시점을 추적할 수 있다.", "Trace when the first matching terminal verdict ends evaluation of later ordered rules.")}</li>
                 <li>{t("NEW request와 conntrack ESTABLISHED reply를 분리해 넓은 reverse-port allow를 피할 수 있다.", "Separate a NEW request from its conntrack ESTABLISHED reply and avoid broad reverse-port allows.")}</li>
-                <li>{t("nftables counter 증거로 wrong hook·wrong order·stateful gap·fail-open default를 구분할 수 있다.", "Use nftables counter evidence to distinguish a wrong hook, wrong order, stateful gap, and fail-open default.")}</li>
+                <li>{t("nftables counter 증거로 잘못된 hook·잘못된 order·stateful gap·fail-open default를 구분할 수 있다.", "Use nftables counter evidence to distinguish a wrong hook, wrong order, stateful gap, and fail-open default.")}</li>
               </ul>
             </div>
           </header>
@@ -139,7 +139,7 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
             <div className="margin-label">02 — FINAL DESTINATION SELECTS THE HOOK</div>
             <h2>{t("interface에 들어왔다는 사실만으로 INPUT packet이 되지는 않습니다", "Arriving on an interface does not by itself make a packet INPUT traffic")}</h2>
             <p>{withInlineCode(t(
-              "routing decision 뒤 destination이 router 자신의 local address이면 INPUT, 다른 namespace나 host로 전달되면 FORWARD입니다. router process가 만든 packet은 OUTPUT을 통과합니다. chain 이름은 임의 문자열일 수 있으므로 실제 의미는 이름이 아니라 base chain의 `hook` 선언에서 읽어야 합니다.",
+              "routing 결정 뒤 destination이 router 자신의 local address이면 INPUT, 다른 namespace나 host로 전달되면 FORWARD입니다. router process가 만든 packet은 OUTPUT을 통과합니다. chain 이름은 임의 문자열일 수 있으므로 실제 의미는 이름이 아니라 base chain의 `hook` 선언에서 읽어야 합니다.",
               "After routing, traffic destined for the router's own local address uses INPUT; traffic forwarded to another namespace or host uses FORWARD. Packets created by a router process use OUTPUT. Chain names are arbitrary strings, so read behavior from the base chain's `hook` declaration rather than its name.",
             ))}</p>
             <div className="network-policy-hook-grid">
@@ -151,7 +151,7 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
 
           <section className="article-section" id="default-deny">
             <div className="margin-label">03 — EXPLICIT ALLOW · FAIL-CLOSED DEFAULT</div>
-            <h2>{t("default-deny는 known bad 목록이 아니라 unmatched traffic의 규칙입니다", "Default deny is a rule for unmatched traffic, not a known-bad list")}</h2>
+            <h2>{t("default-deny는 알려진 bad 목록이 아니라 일치하지 않은 traffic의 규칙입니다", "Default deny is a rule for unmatched traffic, not a known-bad list")}</h2>
             <p>{withInlineCode(t(
               "필요한 flow를 source, destination, protocol, port와 connection state로 좁혀 allow한 뒤 base chain policy를 drop으로 둡니다. `tcp dport 22 drop`처럼 현재 아는 port만 막고 policy accept를 남기면 새로운 UDP service와 untracked packet이 계속 통과합니다. 표본 probe 통과와 fail-closed 조건을 둘 다 검사해야 합니다.",
               "Narrow required flows by source, destination, protocol, port, and connection state, then set the base-chain policy to drop. Denying only a known port such as `tcp dport 22 drop` while leaving policy accept still permits new UDP services and untracked packets. Validate both sampled probes and the fail-closed condition.",
@@ -182,7 +182,7 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
             <div className="margin-label">05 — NEW REQUEST · ESTABLISHED REPLY</div>
             <h2>{t("reply port 범위를 여는 대신 기존 connection state를 허용합니다", "Allow existing connection state instead of opening a reply-port range")}</h2>
             <p>{t(
-              "client의 NEW SYN이 exact service allow를 통과하면 app의 reply tuple은 conntrack에서 같은 flow의 reply direction으로 분류됩니다. reply destination port가 client의 ephemeral port라는 이유로 넓은 port range를 열지 않습니다. ESTABLISHED rule이 terminal drop보다 앞에 있어야 request와 reply가 함께 완성됩니다.",
+              "client의 NEW SYN이 정확한 service allow를 통과하면 app의 reply tuple은 conntrack에서 같은 flow의 reply direction으로 분류됩니다. reply destination port가 client의 ephemeral port라는 이유로 넓은 port range를 열지 않습니다. ESTABLISHED rule이 terminal drop보다 앞에 있어야 request와 reply가 함께 완성됩니다.",
               "Once the client's NEW SYN passes the exact service allow, conntrack classifies the app's reply tuple as the reply direction of that flow. Do not open a broad port range merely because the reply destination is a client ephemeral port. The ESTABLISHED rule must precede the terminal drop so request and reply both complete.",
             )}</p>
           </section>
@@ -191,7 +191,7 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
             <div className="margin-label">06 — REQUIRED LEAST-ALLOW POLICY LAB</div>
             <h2>{t("FORWARD와 INPUT policy를 각각 최소 허용으로 완성하세요", "Complete FORWARD and INPUT as separate least-allow policies")}</h2>
             <p>{t(
-              "각 mode에서 hook, base policy, stateful rule, allow 범위와 terminal order를 조립합니다. 실행 전에는 다섯 probe의 verdict를 숨기고 제출 뒤에만 matched rule과 ACCEPT·DROP 결과를 공개합니다. 두 mode를 모두 통과해야 활동이 완료됩니다.",
+              "각 mode에서 hook, base policy, stateful rule, allow 범위와 terminal order를 조립합니다. 실행 전에는 다섯 probe의 verdict를 숨기고 제출 뒤에만 일치한 rule과 ACCEPT·DROP 결과를 공개합니다. 두 mode를 모두 통과해야 활동이 완료됩니다.",
               "For each mode, assemble the hook, base policy, stateful rule, allow scope, and terminal order. The five probe verdicts stay hidden before execution; only submission reveals matched rules and ACCEPT or DROP outcomes. Both modes must pass to complete the activity.",
             )}</p>
             <NetworkPolicyLab onCompletionChange={setPolicyCompletion} />
@@ -201,7 +201,7 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
             <div className="margin-label">07 — DEBUG FOUR FIREWALL INCIDENTS</div>
             <h2>{t("rule을 더 넓히기 전에 packet이 본 hook과 첫 terminal verdict를 찾습니다", "Find the observed hook and first terminal verdict before widening a rule")}</h2>
             <p>{t(
-              "wrong hook, deny-before-allow, missing ESTABLISHED rule과 policy accept leak을 같은 검사기로 다시 실행합니다. router INPUT을 불필요하게 열거나 모든 ephemeral port를 허용하는 우회책은 통과하지 않습니다.",
+              "잘못된 hook, deny-before-allow, 빠진 ESTABLISHED rule과 policy accept leak을 같은 검사기로 다시 실행합니다. router INPUT을 불필요하게 열거나 모든 ephemeral port를 허용하는 우회책은 통과하지 않습니다.",
               "Re-execute a wrong hook, deny-before-allow, missing ESTABLISHED rule, and policy-accept leak through the same checker. Workarounds that unnecessarily open router INPUT or every ephemeral port do not pass.",
             )}</p>
             <NetworkPolicyIncidentLab onCompletionChange={setIncidentsComplete} />
@@ -209,7 +209,7 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
 
           <section className="article-section" id="real-linux">
             <div className="margin-label">08 — OPTIONAL REAL NFTABLES OBSERVATION</div>
-            <h2>{t("실제 Linux에서는 hook 선언·handle·counter를 함께 기록합니다", "On real Linux, record hook declarations, handles, and counters together")}</h2>
+            <h2>{t("실제 Linux에서는 hook 선언, handle, counter를 함께 기록합니다", "On real Linux, record hook declarations, handles, and counters together")}</h2>
             <p>{t(
               "권한이 있는 disposable Linux 환경에서만 아래 read-only 관찰을 시도하세요. ruleset 이름과 counter는 환경마다 다르며 root shell은 완료 조건이 아닙니다. 브라우저 policy model이 모든 필수 학습의 결정적 가상 환경입니다.",
               "Try the read-only observations below only in a disposable Linux environment with suitable permission. Ruleset names and counters vary, and a root shell is not a completion requirement. The browser policy model is the deterministic virtual environment for every required objective.",
@@ -262,7 +262,7 @@ conntrack -L -o extended`}</pre>
           />
 
           <noscript>{t(
-            "policy 활동에는 JavaScript가 필요합니다. 위의 hook·default-deny·stateful reply 설명과 nftables 관찰 명령은 계속 읽을 수 있습니다.",
+            "policy 활동에는 JavaScript가 필요합니다. 위의 hook, default-deny, stateful reply 설명과 nftables 관찰 명령은 계속 읽을 수 있습니다.",
             "The policy activities require JavaScript. The hook, default-deny, and stateful-reply explanations plus nftables observation commands remain readable.",
           )}</noscript>
         </article>

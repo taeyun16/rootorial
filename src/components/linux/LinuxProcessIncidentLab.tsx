@@ -179,7 +179,7 @@ export function LinuxProcessIncidentLab({
       kicker={t("별도 활동 · STATE DEBUGGER", "SEPARATE ACTIVITY · STATE DEBUGGER")}
       title={t("상태의 원인을 고쳐 같은 PID의 다음 결과를 만드세요", "Repair the cause of each state and produce the next result")}
       description={t(
-        "signal 이름을 맞히는 퀴즈가 아닙니다. 선택한 동작을 같은 상태 머신에 적용하고, 실제 PID·상태·stdout·wait 결과가 문제의 목표를 만족하는지 확인합니다.",
+        "signal 이름을 맞히는 퀴즈가 아닙니다. 선택한 동작을 같은 상태 머신에 적용하고, 실제 PID, 상태, stdout, wait 결과가 문제의 목표를 만족하는지 확인합니다.",
         "This is not a signal-name quiz. Each chosen action runs through the same state machine and is graded by the resulting PID, state, stdout, and wait evidence.",
       )}
       actions={<button type="button" className="button button-secondary" onClick={resetAll}>{t("문제 전체 초기화", "Reset all incidents")}</button>}

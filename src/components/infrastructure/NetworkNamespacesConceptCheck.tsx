@@ -32,7 +32,7 @@ export function NetworkNamespacesConceptCheck({
         { value: "filesystem-and-users", label: t("전체 filesystem · user database", "the entire filesystem · user database") },
       ],
       correctAnswer: infrastructureNamespaceQuestions["namespace-network-view"].correctAnswer,
-      answerLabel: t("정답: interface·route·neighbor·socket view", "Answer: interfaces, routes, neighbors, and sockets"),
+      answerLabel: t("정답: interface, route, neighbor, socket view", "Answer: interfaces, routes, neighbors, and sockets"),
       correctFeedback: t(
         "맞았습니다. namespace는 kernel을 복제하지 않고 같은 kernel이 보여 주는 network objects의 집합을 분리합니다.",
         "Correct. A namespace does not copy the kernel; it separates the set of network objects exposed by that same kernel.",
@@ -146,7 +146,7 @@ export function NetworkNamespacesConceptCheck({
         title: t("같은 kernel 안의 서로 다른 network view를 구분하세요", "Distinguish network views inside one kernel"),
         description: t("다섯 문제와 두 필수 활동을 모두 마쳐야 챕터 완료 조건이 열립니다.", "Finish all five questions and both required activities to unlock chapter completion."),
         correct: t("namespace 경계를 정확히 추적했습니다", "The namespace boundary is traced correctly"),
-        incorrect: t("process·interface·socket의 소유 namespace를 다시 추적하세요", "Retrace the owning namespace of the process, interface, and socket"),
+        incorrect: t("process, interface, socket의 소유 namespace를 다시 추적하세요", "Retrace the owning namespace of the process, interface, and socket"),
         checkAnswers: t("namespace 경계 결과 확인", "Check namespace-boundary decisions"),
         completed: t("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", "Concept check complete — now confirm both activity states."),
         retry: t("localhost 또는 network object 소유권이 아직 섞여 있습니다.", "Localhost or network-object ownership is still mixed."),

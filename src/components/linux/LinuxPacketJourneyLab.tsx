@@ -292,7 +292,7 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
     <InteractiveLab
       kicker={t("필수 실습 · SOCKET → ROUTE → TCP → RECV", "REQUIRED LAB · SOCKET → ROUTE → TCP → RECV")}
       title={t("한 payload의 경로를 예측하고 유실을 복구하세요", "Predict one payload's path and recover its loss")}
-      description={t("같은 link와 gateway 경로를 먼저 예측한 뒤, socket fd 4 생성부터 handshake·accept·send·세 segment·RTO·remote recv를 인과 순서로 실행해야 완료됩니다.", "First predict both on-link and gateway paths, then execute socket fd 4 creation, the handshake, accept, send, three segments, RTO, and remote recv in causal order.")}
+      description={t("같은 link와 gateway 경로를 먼저 예측한 뒤, socket fd 4 생성부터 handshake, accept, send, 세 segment, RTO, remote recv를 인과 순서로 실행해야 완료됩니다.", "First predict both on-link and gateway paths, then execute socket fd 4 creation, the handshake, accept, send, three segments, RTO, and remote recv in causal order.")}
       className="network-journey-lab"
       actions={<button type="button" className="button button-secondary" onClick={reset}>{t("실습 초기화", "Reset lab")}</button>}
     >
@@ -314,7 +314,7 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
 
       {feedback ? <p className={`network-live-feedback ${feedback.correct ? "is-correct" : "is-incorrect"}`} role="status" aria-live="polite">{feedback.text}</p> : <p className="network-live-feedback" role="status" aria-live="polite">{t("힌트: MTU는 IP packet의 최대 크기입니다. Ethernet header 14바이트는 MSS 계산에서 빼지 않습니다.", "Hint: MTU limits the IP packet. Do not subtract the 14-byte Ethernet header when computing MSS.")}</p>}
 
-      <p id="network-step-guidance" className="sr-only">{t("현재 순서보다 이른 단계를 실행하면 live feedback이 필요한 선행 상태를 설명합니다.", "Activating a step before its turn makes the live feedback explain the missing prerequisite.")}</p>
+      <p id="network-step-guidance" className="sr-only">{t("현재 순서보다 이른 단계를 실행하면 현재 feedback이 필요한 선행 상태를 설명합니다.", "Activating a step before its turn makes the live feedback explain the missing prerequisite.")}</p>
       <div className="network-action-grid" role="group" aria-label={t("네트워크 상태 전이", "Network state transitions")}>
         <button type="button" className="button button-secondary" aria-disabled={!canResolve} aria-describedby="network-step-guidance" onClick={() => runWhen(canResolve, "두 route와 TCP 예측을 먼저 맞히세요.", "Correct both route and TCP predictions first.", resolveHost)}>1 · {t("고정 hostname mapping 읽기", "Read fixed hostname mapping")}</button>
         <button type="button" className="button button-secondary" aria-disabled={!canCreateSocket} aria-describedby="network-step-guidance" onClick={() => runWhen(canCreateSocket, "고정 hostname mapping을 먼저 읽으세요.", "Read the fixed hostname mapping first.", createSocket)}>2 · socket() → fd 4</button>

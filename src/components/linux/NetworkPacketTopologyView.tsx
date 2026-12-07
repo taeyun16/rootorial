@@ -104,7 +104,7 @@ export function NetworkPacketTopologyView({ machine, locale }: Props) {
       case "gap":
         return duplicateAck
           ? t(
-              `두 번째 구간이 비어 세 번째 구간은 순서 밖 buffer에 있습니다. duplicate ACK ${latestAck ?? 2461}가 gap을 가리킵니다.`,
+              `두 번째 구간이 비어 세 번째 구간은 순서 밖 buffer에 있습니다. 중복된 ACK ${latestAck ?? 2461}가 gap을 가리킵니다.`,
               `The second range is missing, so the third is buffered out of order. Duplicate ACK ${latestAck ?? 2461} points to the gap.`,
             )
           : t(
@@ -142,7 +142,7 @@ export function NetworkPacketTopologyView({ machine, locale }: Props) {
         return t("wire 전송", "Sent on wire");
       case "buffered":
         return t(
-          `순서 밖 buffer · duplicate ACK ${latestAck ?? 2461}`,
+          `순서 밖 buffer · 중복된 ACK ${latestAck ?? 2461}`,
           `Out-of-order buffer · duplicate ACK ${latestAck ?? 2461}`,
         );
       case "dropped":
@@ -184,7 +184,7 @@ export function NetworkPacketTopologyView({ machine, locale }: Props) {
           <em data-phase={visual.phase}>{t(...phaseNames[visual.phase])}</em>
         </div>
         <p>{t(
-          "아래 그림은 별도 animation 상태가 아니라 이 실습의 socket·route·frame·ACK 상태를 그대로 투영합니다.",
+          "아래 그림은 별도 animation 상태가 아니라 이 실습의 socket, route, frame, ACK 상태를 그대로 투영합니다.",
           "The view below projects this lab's socket, route, frame, and ACK state without separate animation state.",
         )}</p>
       </figcaption>

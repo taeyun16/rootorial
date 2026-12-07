@@ -102,7 +102,7 @@ export function NatConntrackLab({
     "snat-address-unowned": message("SNAT target이 egress 소유 주소가 아님", "the SNAT target is not owned by the egress"),
     "stale-snat-address": message("동적 egress에 hard-coded SNAT 주소를 사용", "a hard-coded SNAT address is used on dynamic egress"),
     "egress-address-missing": message("egress에 번역할 주소가 없음", "the egress has no translation address"),
-    "listener-missing": message("external listener가 닫힘", "the external listener is closed"),
+    "listener-missing": message("외부 listener가 닫힘", "the external listener is closed"),
     "external-return-route-missing": message("translated source로 돌아오는 upstream route가 없음", "the upstream route back to the translated source is missing"),
     "conntrack-disabled": message("reverse translation용 conntrack state가 없음", "conntrack state for reverse translation is missing"),
     "asymmetric-return": message("reply가 original NAT router를 지나지 않음", "the reply bypasses the original NAT router"),
@@ -127,7 +127,7 @@ export function NatConntrackLab({
       } else {
         const reason = reasonLabel(result.reason);
         setFeedback(message(
-          `실행 결과: ${reason.ko}. live packet state의 첫 blocked stage를 수리하세요.`,
+          `실행 결과: ${reason.ko}. 현재 packet state의 첫 blocked stage를 수리하세요.`,
           `Execution result: ${reason.en}. Repair the first blocked stage in the live packet state.`,
         ));
       }
@@ -303,7 +303,7 @@ export function NatConntrackLab({
           options={[
             { value: "round-trip", label: t("tuple 왕복 복원", "Round trip restores tuples"), detail: t("request·reply 모두 연결", "Request and reply connect") },
             { value: "forward-only", label: t("forward만 도착", "Forward only"), detail: t("reply 복원 실패", "Reply restoration fails") },
-            { value: "blocked-before-external", label: t("external 전 차단", "Blocked before external"), detail: t("request가 service에 도달하지 못함", "Request does not reach the service") },
+            { value: "blocked-before-external", label: t("외부 전 차단", "Blocked before external"), detail: t("request가 service에 도달하지 못함", "Request does not reach the service") },
           ]}
           onChange={changePrediction}
         />

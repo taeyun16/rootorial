@@ -1315,7 +1315,7 @@ test("derives localized metadata from the catalog without route-specific copies"
     {
       title: "05. 토큰과 임베딩 · Rootorial",
       description:
-        "결정적 subword 토큰화에서 embedding lookup·반복 row gradient·cosine·masked mean까지 직접 계산하고 디버깅합니다.",
+        "결정적 subword 토큰화에서 embedding lookup·반복 row gradient, cosine, masked mean까지 직접 계산하고 디버깅합니다.",
     },
   );
   assert.deepEqual(
@@ -1391,7 +1391,7 @@ test("derives localized metadata from the catalog without route-specific copies"
     {
       title: "09. Transformer 블록 · Rootorial",
       description:
-        "결정적 absolute 위치 신호를 첫 블록 입력에 한 번 더하고, pre-LayerNorm causal Self-Attention과 position-wise FFN을 residual 경로로 감싸 [T,d_model]을 보존하는 decoder-only block을 실행·디버깅합니다.",
+        "결정적 누적된 위치 신호를 첫 블록 입력에 한 번 더하고, pre-LayerNorm causal Self-Attention과 position-wise FFN을 residual 경로로 감싸 [T,d_model]을 보존하는 decoder-only block을 실행·디버깅합니다.",
     },
   );
   assert.deepEqual(

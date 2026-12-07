@@ -105,11 +105,11 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
             <div className="lesson-objectives">
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
               <ul>
-                <li>{t("/proc/<pid>/maps 행의 범위·rwx·p/s·pathname으로 stack, heap, anonymous와 file-backed mapping을 분류하고 mapping과 residency를 구분할 수 있다.", "Classify stack, heap, anonymous, and file-backed mappings from ranges, rwx, p/s, and pathnames in /proc/<pid>/maps while distinguishing mapping from residency.")}</li>
+                <li>{t("/proc/<pid>/maps 행의 범위, rwx, p/s, pathname으로 stack, heap, anonymous와 file-backed mapping을 분류하고 mapping과 residency를 구분할 수 있다.", "Classify stack, heap, anonymous, and file-backed mappings from ranges, rwx, p/s, and pathnames in /proc/<pid>/maps while distinguishing mapping from residency.")}</li>
                 <li>{t("4 KiB 교육 모델에서 VA를 VPN과 offset으로 나누고 프로세스별 PTE의 frame에 같은 offset을 결합할 수 있다.", "Split a VA into VPN and offset in the 4 KiB teaching model and combine the same offset with the frame in a process-specific PTE.")}</li>
                 <li>{t("TLB hit·miss, page-table walk, present·permission 검사를 순서대로 추적하고 TLB miss 자체는 page fault가 아님을 설명할 수 있다.", "Trace TLB hits and misses, page-table walks, and present and permission checks, explaining why a TLB miss alone is not a page fault.")}</li>
                 <li>{t("demand allocation과 COW처럼 복구 가능한 fault를 unmapped·protection fault와 구분하고, fork 뒤 첫 쓰기의 frame 변화를 예측할 수 있다.", "Distinguish resolvable demand-allocation and COW faults from unmapped and protection faults, and predict frame changes on the first write after fork.")}</li>
-                <li>{t("stack·heap·mmap의 lifetime을 읽되 주소 성장 방향이나 allocator 구현을 보편 규칙으로 오해하지 않고 file-backed mapping을 다음 저장장치 계층으로 연결할 수 있다.", "Read stack, heap, and mmap lifetimes without treating address-growth direction or allocator internals as universal rules, then connect file-backed mappings to the next storage layer.")}</li>
+                <li>{t("stack·heap·mmap의 수명을 읽되 주소 성장 방향이나 allocator 구현을 보편 규칙으로 오해하지 않고 file-backed mapping을 다음 저장장치 계층으로 연결할 수 있다.", "Read stack, heap, and mmap lifetimes without treating address-growth direction or allocator internals as universal rules, then connect file-backed mappings to the next storage layer.")}</li>
               </ul>
             </div>
           </header>
@@ -118,7 +118,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
           <section className="article-section" id="address-space">
             <div className="margin-label">01 — PER-PROCESS ADDRESS SPACE</div>
             <h2>{t("주소 숫자는 PID의 주소 공간 안에서 해석됩니다", "An address number is interpreted inside a PID's address space")}</h2>
-            <p>{t("프로그램의 load·store 명령은 가상 주소를 냅니다. CPU와 커널은 현재 프로세스의 page table을 써서 그 주소를 물리 frame으로 번역합니다. 그래서 부모와 자식이 모두 0x4018을 출력해도 같은 물리 저장소라고 단정할 수 없습니다. 서로 다른 frame일 수도 있고, shared mapping이나 COW 첫 쓰기 전처럼 같은 frame을 의도적으로 가리킬 수도 있습니다.", "A program's load and store instructions produce virtual addresses. The CPU and kernel use the current process's page table to translate each address into a physical frame. Therefore, a parent and child both printing 0x4018 does not prove identical physical storage. Their PTEs may point to different frames, or intentionally share one through a shared mapping or before the first COW write.")}</p>
+            <p>{t("프로그램의 load·store 명령은 가상 주소를 냅니다. CPU와 커널은 현재 프로세스의 page table을 써서 그 주소를 물리 frame으로 번역합니다. 그래서 부모와 자식이 모두 0x4018을 출력해도 같은 물리 저장소라고 단정할 수 없습니다. 서로 다른 frame일 수도 있고, 함께 쓰는 mapping이나 COW 첫 쓰기 전처럼 같은 frame을 의도적으로 가리킬 수도 있습니다.", "A program's load and store instructions produce virtual addresses. The CPU and kernel use the current process's page table to translate each address into a physical frame. Therefore, a parent and child both printing 0x4018 does not prove identical physical storage. Their PTEs may point to different frames, or intentionally share one through a shared mapping or before the first COW write.")}</p>
             <div className="memory-address-space-figure" role="group" aria-label={t("같은 가상 주소의 프로세스별 번역", "Process-specific translation of the same virtual address")}>
               <article><span>PID 420</span><strong>VA 0x4018</strong><p>PTE[0x4] → F7</p></article>
               <span aria-hidden="true">≠ / =</span>
@@ -143,20 +143,20 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
           <section className="article-section" id="regions">
             <div className="margin-label">02 — VIRTUAL MEMORY AREAS</div>
             <h2>{t("maps는 가상 영역의 규칙을 보여 줍니다", "maps shows the rules of each virtual region")}</h2>
-            <p>{t("/proc/<pid>/maps의 각 행은 [start, end) 가상 범위와 read·write·execute, private/shared 구분, file offset과 pathname을 기록합니다. 아래 주소·page 크기·frame ID는 계산을 위한 교육 예시이며 ASLR과 다양한 실제 page 크기를 생략합니다. 특히 maps에는 물리 frame 번호나 각 page의 현재 RAM residency가 없습니다.", "Each /proc/<pid>/maps row records a [start, end) virtual range, read/write/execute permissions, private/shared flag, file offset, and pathname. The addresses, page size, and frame IDs below are teaching examples for calculation; they omit ASLR and the range of real page sizes. Crucially, maps contains neither physical frame numbers nor each page's current RAM residency.")}</p>
+            <p>{t("/proc/<pid>/maps의 각 행은 [start, end) 가상 범위와 read, write, execute, private/shared 구분, file offset과 pathname을 기록합니다. 아래 주소·page 크기·frame ID는 계산을 위한 교육 예시이며 ASLR과 다양한 실제 page 크기를 생략합니다. 특히 maps에는 물리 frame 번호나 각 page의 현재 RAM residency가 없습니다.", "Each /proc/<pid>/maps row records a [start, end) virtual range, read/write/execute permissions, private/shared flag, file offset, and pathname. The addresses, page size, and frame IDs below are teaching examples for calculation; they omit ASLR and the range of real page sizes. Crucially, maps contains neither physical frame numbers nor each page's current RAM residency.")}</p>
             <div className="memory-maps-card">
               <pre aria-label={t("교육용 proc maps 예시", "Teaching proc maps example")}>{`00001000-00003000 r-xp 00000000 08:01 120 /opt/demo
 00004000-00006000 rw-p 00000000 00:00   0 [heap]
 00007000-00008000 rw-p 00000000 00:00   0 [stack]`}</pre>
               <dl>
                 <div><dt>rwx</dt><dd>{t("VMA가 허용하는 접근 종류", "Access kinds permitted by the VMA")}</dd></div>
-                <div><dt>p / s</dt><dd>{t("private COW / shared 구분", "Private-COW / shared flag")}</dd></div>
+                <div><dt>p / s</dt><dd>{t("private COW / 함께 쓰는 구분", "Private-COW / shared flag")}</dd></div>
                 <div><dt>offset · path</dt><dd>{t("file-backed byte 범위의 출발점", "Start of a file-backed byte range")}</dd></div>
                 <div><dt>{t("표에 없음", "NOT SHOWN")}</dt><dd>{t("PTE·PFN·현재 residency", "PTE, PFN, or current residency")}</dd></div>
               </dl>
             </div>
             <div className="memory-region-grid">
-              <article><span>stack</span><strong>{t("호출 lifetime", "Call lifetime")}</strong><p>{t("return 뒤 frame이 논리적으로 끝납니다. local이 항상 RAM의 stack에 놓인다고 가정하지 마세요.", "A frame logically ends after return. Do not assume every local necessarily resides on a RAM stack.")}</p></article>
+              <article><span>stack</span><strong>{t("호출 수명", "Call lifetime")}</strong><p>{t("return 뒤 frame이 논리적으로 끝납니다. local이 항상 RAM의 stack에 놓인다고 가정하지 마세요.", "A frame logically ends after return. Do not assume every local necessarily resides on a RAM stack.")}</p></article>
               <article><span>heap</span><strong>{t("allocator lifetime", "Allocator lifetime")}</strong><p>{t("malloc/free가 관리하지만 brk와 anonymous mmap 사용은 allocator에 달려 있습니다. free가 즉시 VMA를 지운다는 보장도 없습니다.", "malloc/free manages it, but use of brk versus anonymous mmap depends on the allocator. free need not immediately remove a VMA.")}</p></article>
               <article><span>mmap</span><strong>{t("mapping lifetime", "Mapping lifetime")}</strong><p>{t("munmap 또는 프로세스 종료까지 유지되며 anonymous/file-backed, private/shared 구분을 명시합니다.", "It lasts until munmap or process exit and declares anonymous/file-backed and private/shared flags.")}</p></article>
             </div>
@@ -207,7 +207,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
             <pre className="memory-observation-command" aria-label={t("선택 Linux 관찰 명령", "Optional Linux observation commands")}>{`$ sed -n '1,12p' /proc/self/maps
 $ grep -E 'Vm(Size|RSS)' /proc/self/status
 $ getconf PAGESIZE`}</pre>
-            <p>{t("출력 주소, 크기와 순서는 kernel·architecture·ASLR·allocator에 따라 달라집니다. stack은 흔히 낮은 주소 쪽으로, 전통적 brk heap은 높은 주소 쪽으로 자라지만 이를 모든 platform과 allocation의 보편 법칙으로 사용하지 마세요.", "Output addresses, sizes, and ordering vary with the kernel, architecture, ASLR, and allocator. Stacks commonly grow toward lower addresses and traditional brk heaps toward higher ones, but do not treat that as a universal rule for every platform and allocation.")}</p>
+            <p>{t("출력 주소, 크기와 순서는 kernel, architecture, ASLR, allocator에 따라 달라집니다. stack은 흔히 낮은 주소 쪽으로, 전통적 brk heap은 높은 주소 쪽으로 자라지만 이를 모든 platform과 allocation의 보편 법칙으로 사용하지 마세요.", "Output addresses, sizes, and ordering vary with the kernel, architecture, ASLR, and allocator. Stacks commonly grow toward lower addresses and traditional brk heaps toward higher ones, but do not treat that as a universal rule for every platform and allocation.")}</p>
           </section>
 
           <section className="article-section" id="transfer">

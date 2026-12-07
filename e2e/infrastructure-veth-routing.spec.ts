@@ -205,14 +205,14 @@ test("completes bridge, router, incidents, and concepts in the Korean draft prev
   await page.evaluate(() => localStorage.removeItem("rootorial-progress"));
   const response = await page.goto(previewPath);
   expect(response?.status()).toBe(200);
-  await expect(page).toHaveTitle("[미리보기] 02. veth·bridge·routing으로 토폴로지 조립 · Rootorial");
+  await expect(page).toHaveTitle("[미리보기] 02. veth, bridge, routing으로 토폴로지 조립 · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    "veth pair와 bridge 또는 router namespace를 선택하고, 겹치지 않는 CIDR·address·default route·return path를 조립합니다.",
+    "veth pair와 bridge 또는 router namespace를 선택하고, 겹치지 않는 CIDR, address, default route·return path를 조립합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
-  await expect(page.locator(".lesson-article").getByRole("heading", { name: "veth·bridge·routing으로 토폴로지 조립", exact: true })).toBeVisible();
+  await expect(page.locator(".lesson-article").getByRole("heading", { name: "veth, bridge, routing으로 토폴로지 조립", exact: true })).toBeVisible();
   await expect(page.getByText("REQUIRED LAB · BUILD BOTH PATHS", { exact: true })).toBeVisible();
   await expect(page.getByText("REQUIRED ACTIVITY · TOPOLOGY INCIDENTS", { exact: true })).toBeVisible();
 

@@ -183,7 +183,7 @@ export function LinuxPermissionsChapter({ learnerCount = 0 }: { learnerCount?: n
           <section className="article-section" id="mode">
             <div className="margin-label">03 — RWX · OCTAL</div>
             <h2>{t("4·2·1을 더하면 각 클래스의 한 자리 숫자가 됩니다", "Add 4, 2, and 1 to form one digit per class")}</h2>
-            <p>{t("read=4, write=2, execute=1입니다. owner·group·other의 합을 왼쪽부터 적으므로 rw-r-----는 6·4·0, 즉 0640입니다. chmod g+r처럼 현재 mode에 비트를 더하거나 chmod 640처럼 세 클래스를 한 번에 설정할 수 있습니다. 숫자는 보안 수준이 아니라 각 클래스에 켜진 동작의 정확한 합입니다.", "Read=4, write=2, and execute=1. Write the owner, group, and other sums from left to right: rw-r----- becomes 6·4·0, or 0640. You can add a bit to the current mode with chmod g+r or set all three classes with chmod 640. The number is not a security score; it is the exact sum of enabled operations in each class.")}</p>
+            <p>{t("read=4, write=2, execute=1입니다. owner, group, other의 합을 왼쪽부터 적으므로 rw-r-----는 6·4·0, 즉 0640입니다. chmod g+r처럼 현재 mode에 비트를 더하거나 chmod 640처럼 세 클래스를 한 번에 설정할 수 있습니다. 숫자는 보안 수준이 아니라 각 클래스에 켜진 동작의 정확한 합입니다.", "Read=4, write=2, and execute=1. Write the owner, group, and other sums from left to right: rw-r----- becomes 6·4·0, or 0640. You can add a bit to the current mode with chmod g+r or set all three classes with chmod 640. The number is not a security score; it is the exact sum of enabled operations in each class.")}</p>
             <div className="permission-mode-grid">
               <article><strong>r--</strong><span>4</span><p>{t("읽기", "read")}</p></article>
               <article><strong>-w-</strong><span>2</span><p>{t("쓰기", "write")}</p></article>
@@ -244,7 +244,7 @@ octal       6       4       0`}</pre>
             <p>{t("필수 활동은 네트워크나 가상 머신 없이 결정론적으로 owner·group·other, 파일·디렉터리 mode와 경로 search를 계산합니다. 실제 Linux에서는 id로 프로세스에 전달될 identity와 group을, stat으로 객체의 owner·group·mode를 관찰한 뒤 같은 질문을 시작할 수 있습니다. 이 교육 모델은 filesystem UID·GID가 effective UID·GID와 같다고 두며, 별도의 fsuid·fsgid 변경은 모델링하지 않습니다.", "The required activities deterministically compute owner, group, other, file and directory modes, and path search without a network or virtual machine. On real Linux, id can show identity and groups supplied to a process while stat shows an object's owner, group, and mode; those observations begin the same line of questioning. This teaching model treats the filesystem UID and GID as equal to the effective UID and GID and does not model separate fsuid or fsgid changes.")}</p>
             <div className="permission-observation-commands">
               <article><code>id</code><p>{t("현재 프로세스가 사용할 UID·GID와 group 집합", "UID, GID, and group set available to the current process")}</p></article>
-              <article><code>stat -c &apos;%U %G %A %a&apos; PATH</code><p>{t("객체의 owner·group·symbolic·octal mode", "The object's owner, group, symbolic mode, and octal mode")}</p></article>
+              <article><code>stat -c &apos;%U %G %A %a&apos; PATH</code><p>{t("객체의 owner, group, symbolic, octal mode", "The object's owner, group, symbolic mode, and octal mode")}</p></article>
               <article><code>namei -l PATH</code><p>{t("지원되는 환경에서 경로 구성요소별 metadata 관찰", "Inspect metadata for each path component where available")}</p></article>
             </div>
             <div className="concept-callout permission-scope-callout">

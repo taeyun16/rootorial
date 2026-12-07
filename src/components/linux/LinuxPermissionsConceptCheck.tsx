@@ -228,7 +228,7 @@ export function LinuxPermissionsConceptCheck({
         "Answer: the smallest grant that permits only the required actions",
       ),
       correctFeedback: t(
-        "맞았습니다. 정책은 성공해야 하는 동작뿐 아니라 실패해야 하는 동작도 함께 명시해야 합니다. reviewers의 read·list·traverse는 통과시키고 write·create·delete는 계속 거부되는지 검증하세요.",
+        "맞았습니다. 정책은 성공해야 하는 동작뿐 아니라 실패해야 하는 동작도 함께 명시해야 합니다. reviewers의 read, list, traverse는 통과시키고 write, create, delete는 계속 거부되는지 검증하세요.",
         "Right. A policy must state both what should succeed and what must still fail. Verify reviewer read, list, and traverse access while write, create, and delete remain denied.",
       ),
       incorrectFeedback: t(
