@@ -45,7 +45,7 @@ export function AdvancedLinuxNetworkingChapter({ slug, learnerCount = 0, continu
       incident: text("조립된 socket 경계에서 어긋난 상태만 교체하세요", "Replace only the mismatched state in the assembled socket path"),
     },
     "dns-and-service-reachability": {
-      figure: text("cold cache와 warm cache의 증거 범위를 비교하세요", "Compare the evidence boundaries of cold and warm caches"),
+      figure: text("cache가 비었을 때와 차 있을 때 각 명령이 무엇을 보여 주는지 비교하세요", "Compare what each command shows with a cold cache and with a warm one"),
       incident: text("이름 해석과 서비스 도달 실패를 같은 기준으로 비교하세요", "Compare name-resolution and service-reachability failures on one basis"),
     },
     "diagnose-a-linux-network": {

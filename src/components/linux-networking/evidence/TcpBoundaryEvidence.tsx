@@ -15,7 +15,7 @@ export function TcpBoundaryEvidence({ config, locale, phaseId, visited }: Advanc
         detail: visited.has(phase.id) ? phase.facts.map((fact) => fact.value).join(" · ") : text("아직 실행하지 않음", "Not executed yet"),
         state: phase.id === phaseId ? "current" : visited.has(phase.id) ? "visited" : "pending",
       }))}
-      title={text("ACK와 application read의 증거 경계를 분리합니다", "Separate ACK evidence from application-read evidence")}
+      title={text("ACK가 보여 주는 것과 application의 read가 보여 주는 것을 나눕니다", "Separate what an ACK shows from what an application read shows")}
       visualizationKey="tcp-boundary-sequence"
     />
   );

@@ -369,3 +369,20 @@ test("Infrastructure Design lessons keep the fourth-pass wording", () => {
   }
   assert.deepEqual(failures, []);
 });
+
+test("Linux Networking lessons keep the fourth-pass wording", () => {
+  const files = [...sources("src/components/linux-networking"), ...sources("src/features/linux-networking")];
+  const forbidden = [
+    [/flag 부재는|증거 경계를 분리합니다|증거 범위를 비교하세요/, "say what each observation shows"],
+    [/정상의 증거로 확장하지|application dependency와 health 상태 복구/, "write these in plain Korean"],
+  ];
+  const failures = [];
+  for (const file of files) {
+    const text = read(file);
+    for (const [pattern, why] of forbidden) {
+      const found = text.match(pattern);
+      if (found) failures.push(`${file}: "${found[0]}" (${why})`);
+    }
+  }
+  assert.deepEqual(failures, []);
+});

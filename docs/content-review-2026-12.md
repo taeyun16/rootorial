@@ -308,3 +308,34 @@ Not changed on purpose: control ids and option values that the browser specs sel
 hook, chain and target names; the nav label "… 으로 전이" and "전이 과제", which name the transfer step in every chapter of
 this curriculum; "evidence" in English where it names the observability idea the curriculum teaches (evidence scoped to a
 namespace and a time window).
+
+### Linux Networking (chapters 1–6)
+
+| | In scope (on `origin/main`) | Rewritten |
+|---|---|---|
+| Korean literals | 672 (110 stacked by the rule above) | 8 (8 of the stacked ones) |
+| English literals, multi-word, ≤ 220 chars | 733 | 4 |
+
+Counted over `src/components/linux-networking` and `src/features/linux-networking`. This curriculum was written most
+recently and already reads well; most of the 110 "stacked" strings are command lines, column names and output
+(`ip -br link`, `operstate`, `NO-CARRIER`) that must stay as the learner sees them. The eight rewrites:
+
+- "행은 존재, DOWN은 operstate, UP flag 부재는 admin down" → "행이 있으니 존재, DOWN 열은 operstate, flag 목록에 UP이 없으니
+  admin down" ("The row proves existence, … the absent UP flag means admin down" → "The row shows it exists, … the missing UP
+  flag means admin down")
+- "ping 성공을 DNS, TCP listener 또는 application 정상의 증거로 확장하지 마세요." → "ping이 성공했다고 DNS, TCP listener,
+  application까지 정상이라고 보지 마세요."
+- "cold cache와 warm cache의 증거 범위를 비교하세요" / "Compare the evidence boundaries of cold and warm caches" → "cache가
+  비었을 때와 차 있을 때 각 명령이 무엇을 보여 주는지 비교하세요" / "Compare what each command shows with a cold cache and with
+  a warm one"
+
+"boundary" stays in English where it is the networking term (a prefix defines a network boundary).
+`tests/content-review.test.mjs` gains "Linux Networking lessons keep the fourth-pass wording".
+
+### What remains after the fourth pass
+
+- English short strings were read and rewritten where they used harness words or calques; the remaining ones in
+  Transformer (about 2,800 unchanged), Linux Systems (about 1,300) and Infrastructure Design (about 1,500) were scanned for
+  those words but not each read aloud.
+- Infrastructure Design labs: strings that are mostly hook, chain and command names were left as they are.
+- The browser specs outside CI were updated statically for every pinned string this pass changed but were not run locally.
