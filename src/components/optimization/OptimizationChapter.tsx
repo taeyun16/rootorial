@@ -143,7 +143,7 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
               <span className="callout-mark">↩</span>
               <div>
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
-                <p>{t("벡터의 방향, 행·열 shape, stack과 내적만 사용합니다. 미적분 과목을 먼저 들을 필요는 없습니다. 미분은 파라미터를 조금 흔들었을 때 loss가 얼마나 변하는지로 시작합니다.", "Use only vector direction, row/column shape, stacking, and dot products. No prior calculus course is required; differentiation begins as how much loss changes after a tiny parameter perturbation.")}</p>
+                <p>{t("벡터의 방향, 행·열 shape, stack과 내적만 사용합니다. 미적분 과목을 먼저 들을 필요는 없습니다. 미분은 파라미터를 조금 흔들었을 때 loss가 얼마나 변하는지로 시작합니다.", "Use only vector direction, row/column shape, stacking, and dot products. You do not need to have studied calculus. Differentiation is introduced as a question: how much does the loss change when a parameter changes by a tiny amount?")}</p>
                 <PreviousChapterLink />
               </div>
             </div>
@@ -191,7 +191,7 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
               <span className="callout-mark">!</span>
               <div>
                 <strong>{t("Loss는 accuracy가 아닙니다", "Loss is not accuracy")}</strong>
-                <p>{t("MSE는 연속적인 오차 크기입니다. 원본 강의 노트의 SSE와 이번 MSE는 같은 최솟값을 갖지만, 평균을 내면 gradient 크기와 읽기 좋은 학습률 범위가 달라집니다. 이 챕터에서는 항상 MSE를 사용합니다.", "MSE is a continuous error magnitude. The source notebook's SSE and this chapter's MSE share the same minimum, but averaging changes gradient scale and the readable learning-rate range. This chapter consistently uses MSE.")}</p>
+                <p>{t("MSE는 연속적인 오차 크기입니다. 원본 강의 노트의 SSE와 이번 MSE는 같은 최솟값을 갖지만, 평균을 내면 gradient 크기와 읽기 좋은 학습률 범위가 달라집니다. 이 챕터에서는 항상 MSE를 사용합니다.", "MSE is a continuous error magnitude. The source notebook's SSE and this chapter's MSE share the same minimum, but averaging changes the scale of the gradient and therefore which learning rates work. This chapter consistently uses MSE.")}</p>
               </div>
             </div>
           </section>

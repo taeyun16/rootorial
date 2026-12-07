@@ -145,7 +145,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
             <h2>{t("지난 장의 output 하나를 K개 class logit으로 넓힙니다", "Expand last chapter's single output into K class logits")}</h2>
             <p>{t(
               "신경망의 affine→activation→affine 뼈대는 그대로입니다. 달라지는 것은 한 행이 K개의 제한 없는 점수를 낸다는 점입니다. batch 축 B는 표본을 모으고, class 축 K는 한 표본이 고를 후보를 모읍니다.",
-              "The affine→activation→affine skeleton stays unchanged. The difference is that each row emits K unbounded scores. The batch axis B collects samples; the class axis K collects candidates for one sample.",
+              "The structure affine → activation → affine does not change. The difference is that each row emits K unbounded scores. The batch axis B collects samples; the class axis K collects candidates for one sample.",
             )}</p>
             <div className="concept-callout training-prerequisite">
               <span className="callout-mark">↩</span>
@@ -309,7 +309,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
             <h2>{t("train loss가 계속 내려가도 unseen data는 나빠질 수 있습니다", "Unseen data can worsen while training loss keeps falling")}</h2>
             <p>{t(
               "낮은 train loss 자체는 overfitting의 증거가 아닙니다. train은 좋아지지만 validation이 다시 올라 generalization gap이 벌어질 때 training data의 우연한 패턴까지 맞추고 있다고 판단합니다. test set은 checkpoint를 고르는 데 쓰지 않고 마지막 평가에 남겨 둡니다.",
-              "Low training loss alone is not proof of overfitting. Diagnose it when training improves while validation rises and the generalization gap widens—the model is fitting training-specific accidents. Keep the test set for final evaluation, not checkpoint selection.",
+              "Low training loss alone is not proof of overfitting. The sign of overfitting is that training loss keeps improving while validation loss rises and the gap between them widens: the model is fitting accidents of the training set. Keep the test set for final evaluation, not checkpoint selection.",
             )}</p>
             <div className="training-curve-cases">
               <article><span>{t("최적화 실패", "OPTIMIZATION FAILURE")}</span><strong>train ↔ · val ↔</strong><p>{t("둘 다 높고 거의 움직이지 않음", "Both stay high and nearly flat")}</p></article>
@@ -353,7 +353,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
             <h2>{t("훈련 loop의 경계는 실행 결과로 수리합니다", "Repair training-loop boundaries by executing their rules")}</h2>
             <p>{t(
               "softmax 축, fused CE 입력, gradient와 Adam state의 수명, dropout train/eval 모드를 각각 고쳐 보세요. 모든 patch는 실제 수치를 다시 계산하고 구체적인 실패 원인을 돌려줍니다.",
-              "Repair the softmax axis, fused-CE input, gradient versus Adam-state lifetime, and dropout train/eval mode. Every patch reruns real numbers and reports the specific failure cause.",
+              "Repair the softmax axis, fused-CE input, gradient versus Adam-state lifetime, and dropout train/eval mode. Every patch is run on real numbers, and you are told exactly what failed.",
             )}</p>
             <TrainingLoopDebugger onCompletionChange={setDebuggerComplete} />
           </section>

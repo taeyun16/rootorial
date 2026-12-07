@@ -192,7 +192,7 @@ export function NeuralNetworkXorLab({
       actions={<button type="button" className="button button-secondary" onClick={resetLab}>{t("전체 초기화", "Reset lab")}</button>}
       className="neural-xor-lab"
     >
-      <p className="lab-term-help">{t("affine은 가중합+편향입니다. 예: 2x₁+x₂−1. sigmoid는 이 점수를 확률로 바꾸며, half-plane은 경계 직선의 한쪽 영역입니다. 먼저 최대 개수 하나만 판단하세요.", "An affine map is a weighted sum plus bias, e.g. 2x₁+x₂−1. Sigmoid maps its score to probability; a half-plane is one side of a boundary line. Judge only the maximum count first.")}</p>
+      <p className="lab-term-help">{t("affine은 가중합+편향입니다. 예: 2x₁+x₂−1. sigmoid는 이 점수를 확률로 바꾸며, half-plane은 경계 직선의 한쪽 영역입니다. 먼저 최대 개수 하나만 판단하세요.", "An affine map is a weighted sum plus bias, e.g. 2x₁+x₂−1. Sigmoid maps its score to probability; a half-plane is one side of a boundary line. For now, decide only the largest number of points it can classify correctly.")}</p>
       <fieldset className="neural-prediction-step">
         <legend>{t("1 · 단일 직선 경계 예측", "1 · Predict one linear boundary")}</legend>
         <DirectChoice

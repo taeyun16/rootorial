@@ -13,8 +13,7 @@ and in the widened vocabulary test in `tests/public-exposure.test.mjs`.
 - **Arithmetic** (subnets, sequence numbers, MSS, page tables, block offsets, availability, capacity): recomputed by hand.
 - **Python cells**: all 21 notebook cells in `src/data/*Notebook.ts` run with python3 + NumPy 2.5.
   13 exit cleanly (runnable cells and their support code); the 8 "repair" cells stop at their intended assertion until repaired.
-- **Not checked against a real system**: DNS resolver behaviour (no resolver in the sandbox), `traceroute`, `tcpdump` line format
-  (written from the tool's documented format), and anything in the browser Linux runtime (v86), which another branch is rewriting.
+- DNS, `traceroute` and `tcpdump` were checked against real tools in the follow-up (see below). Not checked: anything in the browser Linux runtime (v86), which another branch is rewriting.
 
 ## Technical errors found
 
@@ -58,14 +57,12 @@ MSE gradient [-6, -4]; the RNN trace 0.761594, 0.363399, −0.674144.
   with Korean particles adjusted (기록은/을/이/과/으로). Code samples and identifiers keep their names.
   The Transformer chapters still had 53 such strings in lab states that are not in the first server render (feedback and aria labels); those are converted too.
   The test now covers every curriculum and also forbids `receipt` and `canonical`. The shared glossary no longer defines the removed words.
-- **Kept on purpose:** `evidence`, `invariant`, `verdict`; Korean 사건 and 판정. They are used consistently in all four curricula, including the two public chapters,
-  and read as ordinary words. "receipt" in the sense of receiving bytes was reworded ("the kernel received the bytes") rather than turned into "record".
+- First pass kept `evidence`, `invariant`, `verdict`, 사건 and 판정; the follow-up below replaced them. "receipt" in the sense of receiving bytes was reworded ("the kernel received the bytes") rather than turned into "record".
   `API contract` in the planned system-architecture curriculum is a real term and stays.
 - **English.** Roughly 140 existing English strings reworded (mostly networking chapters 1–6 and the chapter compass, whose English was jargon
   while the Korean was plain: "Build the boundary / Execute the state / Verify the resulting evidence" → "Connect the components / Apply the settings and run / Check the result in the output").
   Korean incident explanations in networking 3–6 were brought in line with the new English.
-- **Not done:** a sentence-by-sentence English edit of Linux Systems, Infrastructure Design and Transformer body text. Those chapters were read in full for
-  correctness; their English is dense but accurate, and only clear problems were changed.
+- The body text of Linux Systems, Infrastructure Design and Transformer was edited in the follow-up below.
 
 ## Pedagogy
 
@@ -116,9 +113,9 @@ All ten: Korean prose mixes many English words that are not technical terms; see
 |---|---|---|---|
 | 1 Interfaces, addresses, loopback | #1–#4 fixed | — | ready |
 | 2 Subnets, neighbors, gateways | #5 fixed | No exercise where the learner computes a network address; only /24 is practised | ready with caveats |
-| 3 Routes and packet paths | #5–#8 fixed | The figure is a fixed six-step sequence; the learner never edits a route table. Source-address selection is named but not shown | ready with caveats |
+| 3 Routes and packet paths | #5–#8, #22 fixed | The figure is a fixed six-step sequence; the learner never edits a route table. Source-address selection is named but not shown | ready with caveats |
 | 4 Sockets, ports, TCP | #9 fixed | No connection teardown (FIN/RST/TIME_WAIT), no backlog or SYN queue, UDP absent | ready with caveats |
-| 5 DNS and service reachability | #5 fixed | Record types beyond A, search domains, negative caching and `/etc/hosts` precedence are only mentioned; DNS behaviour not verified on a real resolver | ready with caveats |
+| 5 DNS and service reachability | #5, #22 fixed | Record types beyond A, search domains, negative caching and `/etc/hosts` precedence are only mentioned | ready with caveats |
 | 6 Diagnose a Linux network | #8, #9 fixed | Diagnosis is multiple choice; the learner never chooses which command to run next. MTU and firewall faults absent | ready with caveats |
 
 Chapters 2–6 are now explained end to end, but their practice is still a click-through figure plus multiple choice. The in-browser kernel
@@ -133,16 +130,39 @@ planned on another branch is what these chapters need most; publish them with th
 | 3 Egress, NAT, conntrack | #11–#13 fixed | The lab still lets the learner place source NAT on prerouting (explained as impossible on a real kernel) | ready |
 | 4 Network policy | #14 fixed | Chain priority and `related` state are out of scope by design | ready |
 | 5 Service discovery | #15 fixed | — | ready |
-| 6 Availability | #20 fixed | Short (about 1,350 English words); one worked number | ready with caveats |
+| 6 Availability | #20 fixed | Explanation added (failure domains, serial and redundant availability, retry budget, request arithmetic); practice is still one lab with two modes | ready |
 | 7 Observability and capacity | none | — | ready |
-| 8 Namespace platform (capstone) | #16 fixed | A "route" is modelled with a TCP port (`route tcp/8080`), which contradicts Networking 3 where routes match on destination address only. Section 02 teaches this site's own checking machinery (records, fingerprints) rather than infrastructure | ready with caveats |
+| 8 Namespace platform (capstone) | #16, #21 fixed | Section 02 now teaches claim-by-claim verification. The studio still shows the fingerprints of the re-run chapter checks (with the caveat that they are checksums, not signatures) | ready |
+
+## Follow-up (same review, second pass)
+
+The owner asked for everything the first pass left open. What changed:
+
+**Verified against real tools** (three namespaces with veth pairs, dnsmasq as resolver, tcpdump, traceroute, getent, dig, nc, curl on Linux 6.18):
+
+| # | Was | Real output | Status |
+|---|---|---|---|
+| 21 | Capstone `route tcp/8080` with a "wrong port" variant | A route matches on destination address only. Labels are `route 10.30.0.10`; the wrong variant points at `10.30.9.10`; the model no longer compares a port on a route | fixed |
+| 22 | tcpdump `-e -v` drawn with ttl on the second line; `-nn` lines without `IP` and `Flags`; traceroute with one time per hop and no header; `getent ahostsv4` with one line; `nc` printing `[tcp/*]`; `curl: Could not resolve host` | ttl is on the Ethernet line (`…, ethertype IPv4 (0x0800), length 74: (tos 0x0, ttl 64, …)`), TCP line follows indented; `IP a.p > b.p: Flags [S], …`; traceroute prints a header and three probe times; getent prints STREAM, DGRAM and RAW rows; `port [tcp/http-alt]` for 8080; `curl: (6) Could not resolve host: <name>` | fixed |
+
+Confirmed unchanged: `dig +noall +answer` line shape, NXDOMAIN status, `Connection refused` from nc on a closed port, timeout when `ip_forward` is 0, `ip neigh` line shape. dnsmasq serving its own record does not count the TTL down, so the "18 s remain" note in Networking 5 stays a note, not output.
+
+**Wording, all curricula including the two public chapters**
+
+- 사건 → 문제, 판정 → 확인 (verb) or 결과 (noun), invariant → condition / 조건, verdict → result / 결과, English `evidence` inside Korean sentences → 증거: about 600 strings. `verdict` stays in the network-policy chapter, where it is the nftables term; English `evidence` and `incident` stay as ordinary English words. The vocabulary test now forbids 사건, 판정, invariant and (outside the policy chapter) verdict on every page. The shared glossary keeps one entry.
+- Korean prose: non-technical English adjectives and nouns inside Korean sentences are now Korean (missing → 빠진, disabled → 꺼진, wrong → 잘못된, shared → 함께 쓰는, repair → 수리, prediction → 예측, candidate → 후보, boundary → 경계, placement → 배치 and about 35 more; roughly 220 strings), with particles adjusted. Technical terms (namespace, route, conntrack, listener, …) stay in English.
+- Lists of three or more items joined with a middle dot (`route·forwarding·NAT·conntrack으로`) now use commas so they can wrap on a phone (about 160 strings, including four Korean chapter titles).
+- Backticks that were shown literally in infrastructure prose are drawn as code in paragraphs and headings and removed from labels (test added).
+- English body text of Linux Systems, Infrastructure Design and Transformer: read paragraph by paragraph from a fresh dump of all 64 pages; about 170 sentences rewritten.
+
+**Teaching**
+
+- Infrastructure 6 gained four explanatory paragraphs; Infrastructure 8 section 02 was rewritten from "versioned evidence records" (the site's own record format) to "one claim, one observation" (which command, in which namespace, proves which requirement).
 
 ## Open items
 
-1. **Korean prose in Infrastructure Design and parts of Transformer** carries English words that are not terms of art
-   ("missing route나 disabled forwarding을 수리하지 않습니다", "unrelated translation", "one-way external 도착"). It is understandable to the intended reader
-   but reads as half-translated. A Korean rewrite of those eight chapters is the largest remaining wording job.
-2. **Capstone route model** (port on a route) should become a "service path" or be split into route + policy.
-3. **Local Playwright specs outside CI** were already out of step with the app before this review (for example they expected "run rule" where the app said
-   "run contract"). Strings touched here were updated in the specs, but only the specs CI runs are known to pass.
-4. Sections that mention the browser Linux runtime were not edited.
+1. **English, short strings.** The second pass rewrote body paragraphs. Labels, button text, option text and feedback strings of Linux Systems, Infrastructure Design and Transformer were read in the first pass for correctness but were not all edited for style. Six chapter lead sentences that contain inline markup were also left.
+2. **Korean, sentence level.** Word-level English was replaced; sentences that are built around several English technical nouns ("upstream이 reply할 수 있는 egress-owned identity") still read densely. A native rewrite of such sentences in Infrastructure Design remains.
+3. **Playwright specs outside CI.** CI runs 19 of 49 spec files. The other 30 were updated for every string this review changed (checked statically: each literal that matched the app on main still matches), but they were not run, and 235 literals in them matched no source string before or after (dynamic text, typed input, or earlier drift). Not run by CI: attention, embeddings, infrastructure-* (8), linux-assembly, linux-boot, linux-experiment, linux-memory, linux-networking, linux-networking-chapter-routes, linux-networking-interfaces, linux-permissions, linux-processes, linux-storage, local-auth-discussion, mini-transformer, moderation, neural-networks, optimization, self-attention, sequences, social-discussion, training, transformer-block.
+4. `src/components/VectorBasicsLab.tsx` was skipped by the Korean word pass (the tool could not parse it safely); its Korean was not changed.
+5. Sections that mention the browser Linux runtime were not edited.

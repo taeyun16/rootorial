@@ -146,13 +146,13 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
             <div className="margin-label">01 — LOGIT</div>
             <h2>{t("지난 장의 선형 예측이 뉴런의 logit이 됩니다", "The previous chapter's linear prediction becomes a neuron's logit")}</h2>
             <p>
-              {isKo ? <><PythonCode>z = x @ w + b</PythonCode>는 아직 확률이 아닌 제한 없는 점수입니다. sigmoid는 큰 양수를 1 가까이, 큰 음수를 0 가까이 보내고 z=0을 p=0.5로 보냅니다. threshold는 그 다음에 probability를 class로 읽습니다.</> : <><PythonCode>z = x @ w + b</PythonCode> is an unbounded score, not yet a probability. Sigmoid sends large positive values near 1, large negative values near 0, and z=0 to p=0.5. A threshold only then reads the probability as a class.</>}
+              {isKo ? <><PythonCode>z = x @ w + b</PythonCode>는 아직 확률이 아닌 제한 없는 점수입니다. sigmoid는 큰 양수를 1 가까이, 큰 음수를 0 가까이 보내고 z=0을 p=0.5로 보냅니다. threshold는 그 다음에 probability를 class로 읽습니다.</> : <><PythonCode>z = x @ w + b</PythonCode> is an unbounded score, not yet a probability. Sigmoid sends large positive values near 1, large negative values near 0, and z=0 to p=0.5. Only then does a threshold turn the probability into a class.</>}
             </p>
             <div className="concept-callout neural-prerequisite">
               <span className="callout-mark">↩</span>
               <div>
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
-                <p>{t("벡터의 행별 내적과 bias broadcasting, 이전 장의 loss, gradient, update만 사용합니다. 먼저 forward 표현력을 조립한 뒤 마지막 필수 lab에서 그 update를 hidden layer까지 확장합니다.", "Use row-wise dot products, bias broadcasting, and the previous chapter's loss-gradient-update loop. First assemble forward expressiveness, then extend that update through a hidden layer in the final required lab.")}</p>
+                <p>{t("벡터의 행별 내적과 bias broadcasting, 이전 장의 loss, gradient, update만 사용합니다. 먼저 forward 표현력을 조립한 뒤 마지막 필수 lab에서 그 update를 hidden layer까지 확장합니다.", "Use row-wise dot products, bias broadcasting, and the previous chapter's loss-gradient-update loop. First build a network that can express XOR in the forward direction; then, in the last required lab, carry the update back through a hidden layer.")}</p>
                 <PreviousChapterLink />
               </div>
             </div>
@@ -175,7 +175,7 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
           <section className="article-section" id="bce">
             <div className="margin-label">02 — BCE</div>
             <h2>{t("BCE는 class뿐 아니라 확신의 질을 읽습니다", "BCE reads confidence, not just the class")}</h2>
-            <p>{t("accuracy는 p=0.49와 p=0.01을 같은 오답으로 셉니다. BCE는 정답이 1일 때 -log(p)를 사용하므로 0에 가까운 확신한 오답을 훨씬 비싸게 만듭니다. 이 연속적인 차이가 다음 update의 방향을 만듭니다.", "Accuracy counts p=0.49 and p=0.01 as the same wrong class. For label 1, BCE uses -log(p), making a confident probability near zero much more expensive. That continuous difference supplies the next update signal.")}</p>
+            <p>{t("accuracy는 p=0.49와 p=0.01을 같은 오답으로 셉니다. BCE는 정답이 1일 때 -log(p)를 사용하므로 0에 가까운 확신한 오답을 훨씬 비싸게 만듭니다. 이 연속적인 차이가 다음 update의 방향을 만듭니다.", "Accuracy counts p=0.49 and p=0.01 as the same wrong class. For label 1, BCE uses -log(p), making a confident probability near zero much more expensive. That continuous difference is the signal the next update uses.")}</p>
             <div className="neural-bce-grid">
               <article className="is-good"><span>y=1 · p=0.90</span><strong>BCE ≈ 0.105</strong><p>{t("정답에 높은 확률", "High probability on the true class")}</p></article>
               <article><span>y=1 · p=0.49</span><strong>BCE ≈ 0.713</strong><p>{t("조금 틀림", "Barely wrong")}</p></article>
@@ -188,7 +188,7 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
           <section className="article-section" id="linear-limit">
             <div className="margin-label">03 — REPRESENTATION</div>
             <h2>{t("XOR의 대각선은 하나의 half-plane(직선 한쪽 영역)에 들어가지 않습니다", "XOR's diagonal positives do not fit one half-plane")}</h2>
-            <p>{t("half-plane은 직선으로 나눈 한쪽 평면입니다. 예: x₁=0의 오른쪽 x₁>0 영역. XOR은 두 입력이 다를 때만 1입니다. 양성 [0,1]과 [1,0]을 한 직선의 같은 쪽에 넣으려 하면 음성 [0,0] 또는 [1,1]도 따라 들어옵니다. 그래서 대표 직선은 3/4까지 가도 4/4가 되지 않습니다. 이것은 학습률이나 epoch가 아니라 모델의 표현력 문제입니다.", "XOR is 1 only when the inputs differ. Any half-plane containing both positive points [0,1] and [1,0] also captures a negative point [0,0] or [1,1]. A representative line can reach 3/4 but not 4/4. This is model expressiveness, not learning rate or epoch count.")}</p>
+            <p>{t("half-plane은 직선으로 나눈 한쪽 평면입니다. 예: x₁=0의 오른쪽 x₁>0 영역. XOR은 두 입력이 다를 때만 1입니다. 양성 [0,1]과 [1,0]을 한 직선의 같은 쪽에 넣으려 하면 음성 [0,0] 또는 [1,1]도 따라 들어옵니다. 그래서 대표 직선은 3/4까지 가도 4/4가 되지 않습니다. 이것은 학습률이나 epoch가 아니라 모델의 표현력 문제입니다.", "XOR is 1 only when the inputs differ. Any half-plane containing both positive points [0,1] and [1,0] also captures a negative point [0,0] or [1,1]. A representative line can reach 3/4 but not 4/4. The limit is what the model can express; no learning rate or number of epochs changes it.")}</p>
             <div className="neural-xor-data">
               <ArrayDiagram
                 values={[[0, 0], [0, 1], [1, 0], [1, 1]]}
@@ -264,7 +264,7 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
               <span className="callout-mark">↪</span>
               <div>
                 <strong>{t("계산 그래프의 edge마다 local derivative를 하나씩 곱합니다", "Multiply one local derivative at each computation-graph edge")}</strong>
-                <p>{t("output weight나 sigmoid derivative를 건너뛰면 W¹이 loss에 미치는 영향을 계산한 것이 아닙니다. 다음 장에서는 같은 reverse path를 mini-batch마다 만들고 Adam이 그 gradient를 소비합니다.", "Skipping either the output weight or sigmoid derivative no longer measures W¹'s effect on loss. The next chapter builds the same reverse path per mini-batch, then lets Adam consume those gradients.")}</p>
+                <p>{t("output weight나 sigmoid derivative를 건너뛰면 W¹이 loss에 미치는 영향을 계산한 것이 아닙니다. 다음 장에서는 같은 reverse path를 mini-batch마다 만들고 Adam이 그 gradient를 소비합니다.", "If you leave out either the output weight or the sigmoid derivative, the result no longer measures how W¹ affects the loss. The next chapter builds the same reverse path per mini-batch, then lets Adam consume those gradients.")}</p>
               </div>
             </div>
             <NeuralNetworkBackpropLab onCompletionChange={setBackpropLabComplete} />
@@ -353,7 +353,7 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
           <section className="article-section" id="transfer">
             <div className="margin-label">10 — TRANSFER</div>
             <h2>{t("다음 장에서는 행을 mini-batch로, output을 class logits로 넓힙니다", "Next, rows become mini-batches and outputs expand to class logits")}</h2>
-            <p>{t("전이 과제: X[8,2]와 hidden width 3으로 3-class classifier를 조립해 보세요. W¹[2,3] 뒤 H[8,3], W²[3,3] 뒤 logits[8,3]이 됩니다. forward 뼈대와 δ²→δ¹→parameter gradient의 reverse path는 유지되고, 다음 장에서 full batch를 mini-batch로 나누고 sigmoid/BCE를 Softmax·Cross Entropy와 Adam으로 확장합니다.", "Transfer task: assemble a three-class classifier from X[8,2] with hidden width 3. W¹[2,3] yields H[8,3], and W²[3,3] yields logits[8,3]. The forward skeleton and reverse path δ²→δ¹→parameter gradients remain; the next chapter splits full data into mini-batches and extends sigmoid/BCE to Softmax, cross entropy, and Adam.")}</p>
+            <p>{t("전이 과제: X[8,2]와 hidden width 3으로 3-class classifier를 조립해 보세요. W¹[2,3] 뒤 H[8,3], W²[3,3] 뒤 logits[8,3]이 됩니다. forward 뼈대와 δ²→δ¹→parameter gradient의 reverse path는 유지되고, 다음 장에서 full batch를 mini-batch로 나누고 sigmoid/BCE를 Softmax·Cross Entropy와 Adam으로 확장합니다.", "Transfer task: assemble a three-class classifier from X[8,2] with hidden width 3. W¹[2,3] yields H[8,3], and W²[3,3] yields logits[8,3]. The forward structure and the reverse path δ² → δ¹ → parameter gradients stay the same; the next chapter splits full data into mini-batches and extends sigmoid/BCE to Softmax, cross entropy, and Adam.")}</p>
             <div className="neural-transfer-map">
               <article><span>{t("이번 장", "THIS CHAPTER")}</span><strong>X[4,2] → H[4,2] → p[4,1]</strong><p>{t("full XOR · binary probability", "full XOR · binary probability")}</p></article>
               <span aria-hidden="true">→</span>

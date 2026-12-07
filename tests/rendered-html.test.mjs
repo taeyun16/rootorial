@@ -623,7 +623,7 @@ test("SSR-renders the bilingual Self-Attention chapter with an explicit test-onl
   assert.match(englishHtml, /<html[^>]+lang="en"/);
   assert.match(
     englishHtml,
-    /Extend Attention from one query reading external memory into every row of one token sequence reading that sequence/,
+    /Now every row of a token sequence reads that same sequence/,
   );
   assert.match(englishHtml, /raw = \[2, 1, 0, 1\]/);
   assert.match(englishHtml, /Re-execute the fixed trace and mask repair in real NumPy/);
@@ -674,7 +674,7 @@ test("SSR-renders the bilingual Transformer Block chapter with an explicit test-
   assert.match(englishHtml, /<html[^>]+lang="en"/);
   assert.match(
     englishHtml,
-    /Assemble the prior chapter(?:'|&#x27;)s causal multi-head routing into a complete decoder block/,
+    /Build a complete decoder block around the previous chapter(?:'|&#x27;)s causal multi-head attention/,
   );
   assert.match(englishHtml, /08 — NUMPY BLOCK LEDGER · OPTIONAL/);
   assert.match(englishHtml, /09 — OPTIONAL REMEDIATION · REPAIR CONSOLE/);
@@ -832,7 +832,7 @@ test("SSR-renders the bilingual network namespace chapter with test-only publica
   assert.equal(englishResponse.status, 200);
   const englishHtml = await englishResponse.text();
   assert.match(englishHtml, /<html[^>]+lang="en"/);
-  assert.match(englishHtml, /create several network views inside the same kernel/);
+  assert.match(englishHtml, /create several network views inside one kernel/);
   assert.match(englishHtml, /Design namespace-local health and the isolation matrix/);
   assert.match(englishHtml, /Repair four incidents through observation scope and object ownership/);
   assert.match(englishHtml, /data-testid="network-namespace-visualization"/);
@@ -1110,7 +1110,7 @@ test("SSR-renders the bilingual availability chapter with test-only publication 
   assert.equal(englishResponse.status, 200);
   const englishHtml = await englishResponse.text();
   assert.match(englishHtml, /<html[^>]+lang="en"/);
-  assert.match(englishHtml, /Go beyond replica counts/);
+  assert.match(englishHtml, /Counting replicas is not enough/);
   assert.match(englishHtml, /Pass both placement and dependency-recovery modes/);
   assert.match(englishHtml, /Separate correlated boundaries instead of scaling up/);
   assert.match(englishHtml, /data-testid="availability-failure-domain-visualization"/);
@@ -1172,7 +1172,7 @@ test("SSR-renders the bilingual network observability and capacity chapter with 
   assert.equal(englishResponse.status, 200);
   const englishHtml = await englishResponse.text();
   assert.match(englishHtml, /<html[^>]+lang="en"/);
-  assert.match(englishHtml, /align symptoms to one packet path, flow, and time window/);
+  assert.match(englishHtml, /tie each symptom to one packet path, one flow, and one time window/);
   assert.match(englishHtml, /Align four records and calculate three limiting resources/);
   assert.match(englishHtml, /Repair four evidence and capacity incidents at the first failed condition/);
   assert.match(englishHtml, /data-testid="network-observability-visualization"/);

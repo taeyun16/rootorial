@@ -116,7 +116,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
               {isKo ? (
                 <>같은 embedding row라도 <em>언제</em> 읽었는지가 결과를 바꿉니다. 공유 cell을 시간축으로 펼쳐 hidden state가 prefix를 압축하는 방법, 먼 신호의 gradient가 약해지는 이유, gated carry가 기억 경로를 바꾸는 방법을 직접 실행합니다.</>
               ) : (
-                <>The same embedding row can mean something different depending on <em>when</em> it is read. Unroll a shared cell through time, inspect how hidden state compresses a prefix, see why distant gradients fade, and change the memory path with gated carry.</>
+                <>The same embedding row can mean something different depending on <em>when</em> it is read. Unroll one shared cell through time, see how the hidden state compresses the prefix it has read, see why gradients from distant tokens fade, and change the memory path with gates.</>
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
@@ -170,7 +170,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
                 <strong>{t("hidden state는 전체 과거의 무손실 저장소가 아닙니다", "Hidden state is not a lossless store of the entire past")}</strong>
                 <p>{t(
                   "고정된 H개 숫자에 prefix를 압축하므로 어떤 정보는 유지되고 어떤 정보는 섞이거나 사라질 수 있습니다. state가 존재한다는 사실만으로 장기 기억을 보장하지 않습니다.",
-                  "A prefix is compressed into H numbers, so some information may remain while other information mixes or disappears. The existence of state alone does not guarantee long-term memory.",
+                  "A prefix is compressed into H numbers, so some information may remain while other information mixes or disappears. Having a state does not by itself give long-term memory.",
                 )}</p>
               </div>
             </div>
@@ -193,7 +193,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
             </div>
             <p className="sequences-precision-note">{t(
               "이 장의 scalar state와 미리 정한 gate 값은 원리를 드러내는 결정적 sandbox입니다. 실제 RNN/LSTM은 vector state와 학습된 matrix를 쓰고, gate는 sigmoid가 만든 0과 1 사이의 값입니다.",
-              "This chapter's scalar state and preset gate values form a deterministic sandbox that exposes the mechanism. Real RNNs and LSTMs use vector states and learned matrices, with sigmoid-produced gates between zero and one.",
+              "This chapter uses a single number as state and preset gate values, so that the mechanism is easy to see. Real RNNs and LSTMs use vector states and learned matrices, with sigmoid-produced gates between zero and one.",
             )}</p>
           </section>
 
@@ -206,7 +206,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
             <h2>{t("먼 신호에 대한 final-state 민감도는 시간축 미분을 연속으로 곱합니다", "Final-state sensitivity to a distant signal multiplies derivatives through time")}</h2>
             <p>{t(
               "마지막 state h_T가 첫 입력 x₀에 얼마나 민감한지는 중간 state들을 건너뛰지 않습니다. tanh의 local derivative와 recurrent gain이 recurrent edge마다 하나씩 곱해집니다. loss gradient는 여기에 upstream ∂L/∂h_T를 한 번 더 곱하며, 이 lab은 state 경로 자체를 보기 위해 그 upstream factor를 1로 둡니다.",
-              "Sensitivity of final state h_T to first input x_0 cannot skip intermediate states. Every recurrent edge contributes a tanh local derivative and the recurrent gain. A loss gradient additionally multiplies the upstream factor ∂L/∂h_T; this lab sets that factor to one to isolate the state path.",
+              "How much the final state h_T depends on the first input x_0 is decided by every state in between; none can be skipped. Every recurrent edge contributes a tanh local derivative and the recurrent gain. A loss gradient additionally multiplies the upstream factor ∂L/∂h_T; this lab sets that factor to one to isolate the state path.",
             )}</p>
             <div className="sequences-gradient-formulas">
               <MathFormula latex={String.raw`S_{T\leftarrow0}:=\frac{\partial h_T}{\partial x_0}`} display />
@@ -230,7 +230,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
             <h2>{t("시간축 recurrence와 gradient 경로를 실제 NumPy로 다시 펼칩니다", "Re-unroll temporal recurrence and its gradient path in real NumPy")}</h2>
             <p>{t(
               "브라우저 lab의 scalar recurrence를 batch [B,T,D] 계산으로 옮기면, 같은 token multiset도 읽는 순서에 따라 서로 다른 hidden trace와 final state를 만듭니다. backward에서는 첫 입력이 h₁로 들어가는 local derivative와 그 뒤 T−1개 recurrent edge를 구분해야 합니다. 첫 셀은 정방향과 역방향을 한 batch에서 펼치고, 둘째 셀은 빠진 recurrent gain 때문에 과대평가된 긴 경로 gradient를 finite difference로 수리합니다.",
-              "Moving the browser lab's scalar recurrence into a batched [B,T,D] calculation shows that the same token multiset can produce different hidden traces and final states when read in a different order. Backward reasoning must distinguish the first input's local path into h_1 from the following T−1 recurrent edges. The first cell unrolls forward and reverse sequences in one batch; the second uses finite differences to repair a long-path gradient inflated by missing recurrent gains.",
+              "Moving the browser lab's scalar recurrence into a batched [B,T,D] calculation shows that the same token multiset can produce different hidden traces and final states when read in a different order. When you reason backward, keep the first input's direct step into h_1 apart from the T−1 recurrent steps that follow. The first cell unrolls forward and reverse sequences in one batch; the second uses finite differences to repair a long-path gradient inflated by missing recurrent gains.",
             )}</p>
             <div className="concept-callout">
               <span className="callout-mark">Py</span>
@@ -279,7 +279,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
                 <strong>{t("output gate는 cell state를 지우지 않습니다", "The output gate does not erase cell state")}</strong>
                 <p>{t(
                   "o=0이면 h는 닫히지만 c는 그대로 carry할 수 있습니다. 반대로 이미 c에서 사라진 정보를 output gate가 복원할 수는 없습니다. LSTM은 소실을 완화할 경로를 제공하지만 완전히 없앤다고 보장하지 않습니다.",
-                  "With o=0, h closes while c may continue carrying memory. Conversely, an output gate cannot restore information already lost from c. An LSTM offers a path that can mitigate vanishing, not a guarantee that it disappears.",
+                  "With o=0, h closes while c may continue carrying memory. Conversely, an output gate cannot restore information already lost from c. An LSTM offers a path that can reduce vanishing gradients; it does not guarantee that they disappear.",
                 )}</p>
               </div>
             </div>
@@ -290,7 +290,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
             <h2>{t("순서, prefix, carry, reveal 경계를 숫자로 복구합니다", "Restore order, prefix, carry, and reveal boundaries with numbers")}</h2>
             <p>{t(
               "각 문제의 수리는 실제 state transition과 gate probe를 실행해 확인합니다. 이름이 그럴듯한 선택이 아니라 순서 민감성, causal prefix, cell update, hidden reveal 불변식을 모두 지키는지를 확인하세요.",
-              "Each repair is graded by running actual state transitions and gate probes. Judge whether it preserves order sensitivity, causal prefixes, cell updates, and hidden reveal conditions—not whether its name merely sounds plausible.",
+              "Each repair is graded by running actual state transitions and gate probes. Judge it by whether order still matters, each state depends only on its prefix, the cell is updated correctly, and the output gate controls what is revealed, not by whether its name sounds right.",
             )}</p>
             <SequenceDebuggerLab onCompletionChange={setDebuggerComplete} />
           </section>

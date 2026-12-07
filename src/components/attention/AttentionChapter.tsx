@@ -123,7 +123,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
               {isKo ? (
                 <>RNN이 source 전체를 마지막 state 하나에 눌러 담는 대신, decoder의 <em>현재 질문</em>이 필요한 source row를 직접 비교합니다. Query·Key·Value를 분리하고 score에서 context까지 숫자로 라우팅하세요.</>
               ) : (
-                <>Instead of compressing the entire source into one final RNN state, the decoder's <em>current question</em> compares source rows directly. Separate query, key, and value roles, then route numbers from scores to context.</>
+                <>Instead of compressing the entire source into one final RNN state, the decoder's <em>current question</em> compares source rows directly. Learn what the query, the key, and the value each do, then follow the numbers from scores to context.</>
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
@@ -146,7 +146,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
             <h2>{t("decoder가 매 순간 같은 압축 하나만 읽지 않게 합니다", "Let the decoder read more than the same single compression at every step")}</h2>
             <p>{t(
               "직전 장의 RNN final state는 source prefix를 고정된 H개 숫자로 압축했습니다. 짧은 sequence에서는 충분할 수 있지만 긴 source의 첫 증거는 많은 recurrent edge를 지나며 섞이거나 약해질 수 있습니다. Attention은 encoder가 남긴 source row들을 보존하고, 현재 decoder state가 만든 query로 그중 필요한 row를 직접 읽는 경로를 추가합니다.",
-              "The previous chapter's final RNN state compressed a source prefix into H fixed numbers. That may suffice for a short sequence, but early evidence in a long source can mix or fade across many recurrent edges. Attention retains the encoder's source rows and adds a direct read path selected by a query from the current decoder state.",
+              "The previous chapter's final RNN state compressed a source prefix into H fixed numbers. That may be enough for a short sequence, but in a long one, information from early tokens can blur or fade as it passes through many recurrent steps. Attention keeps the encoder's source rows and lets a query from the current decoder state read them directly.",
             )}</p>
             <div className="attention-path-comparison" role="group" aria-label={t("RNN 병목과 Attention 경로 비교", "Comparison of the RNN bottleneck and Attention path")}>
               <article><span>RNN</span><strong>source rows → h<sub>final</sub> → decoder</strong><p>{t("모든 생성 시점이 같은 압축에서 시작", "every generation step starts from the same compression")}</p></article>
@@ -158,7 +158,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
                 <p>{t(
                   "벡터 장의 내적·matrix shape, 훈련 장의 안정적 softmax, 임베딩 장의 ordered rows, 시퀀스 장의 hidden trace·final-state 병목을 그대로 사용합니다. Q/K/V는 이 장에서 이미 만들어진 vector 역할로 주어지며 learned projection은 다음 장으로 남깁니다.",
-                  "Reuse dot products and matrix shapes from vectors, stable softmax from training, ordered rows from embeddings, and hidden traces plus the final-state bottleneck from sequences. This chapter receives Q/K/V as already-produced vector roles; learned projections remain for the next chapter.",
+                  "Reuse dot products and matrix shapes from vectors, stable softmax from training, ordered rows from embeddings, and hidden traces plus the final-state bottleneck from sequences. In this chapter Q, K, and V are given to you as vectors; the next chapter shows how learned projections produce them.",
                 )}</p>
                 <PreviousChapterLink />
               </div>
@@ -169,7 +169,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
                 <strong>{t("Attention이 source를 완벽히 기억하거나 한 위치를 선택한다고 보장하지 않습니다", "Attention does not guarantee perfect memory or a single selected location")}</strong>
                 <p>{t(
                   "더 짧은 정보 경로와 query별 context를 제공하지만 정렬이 항상 옳다는 보장은 없습니다. softmax weight는 여러 source value를 섞으며, 언어적 진실이나 설명 확률 그 자체도 아닙니다.",
-                  "It provides shorter information paths and query-specific context, but does not guarantee correct alignment. Softmax weights mix multiple source values and are not themselves probabilities of linguistic truth or faithful explanations.",
+                  "It provides shorter information paths and query-specific context, but does not guarantee correct alignment. Softmax weights mix several source values. They are not probabilities that something is linguistically true, and they are not a faithful explanation of the model's behaviour.",
                 )}</p>
               </div>
             </div>
@@ -180,7 +180,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
             <h2>{t("찾을 기준과 가져올 내용을 같은 row 안에서 분리합니다", "Separate how a row is found from the content it contributes")}</h2>
             <p>{t(
               "query q는 decoder가 지금 필요한 정보를 나타냅니다. 각 source row의 key는 q와 비교될 주소이고, 같은 row의 value는 그 row가 선택될 때 context에 보낼 내용입니다. K와 V는 row 수 S가 같아야 하며 둘 중 하나만 재정렬하면 주소와 내용의 대응이 깨집니다.",
-              "Query q represents what the decoder currently needs. Each source key is the address compared with q, while the value in the same row is the content sent into context when that row receives weight. K and V must share row count S; reordering only one breaks the address-content pairing.",
+              "Query q represents what the decoder currently needs. Each source key is the address compared with q, while the value in the same row is the content sent into context when that row receives weight. K and V must have the same number of rows S, and reordering only one of them breaks the pairing between address and content.",
             )}</p>
             <div className="attention-role-grid">
               <article><span>QUERY · q[dₖ]</span><strong>{t("현재 decoder의 정보 요청", "current decoder information request")}</strong><p>{t("이 예제에서는 색상 단어를 생성하려는 query", "in this example, a query seeking a color word")}</p></article>
@@ -199,7 +199,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
             <h2>{t("한 query의 비교 점수를 source routing 분포로 바꿉니다", "Turn one query's comparison scores into a source-routing distribution")}</h2>
             <p>{t(
               "먼저 q와 K의 각 row를 내적합니다. 이 장은 역할과 축에 집중하므로 score를 크기 조정하지 않습니다. 결과 [S]에 source key 축 softmax를 적용하고, 그 weight로 같은 row의 V를 가중합합니다.",
-              "First dot q with every row of K. This chapter leaves scores unscaled so it can focus on roles and axes. Apply softmax across the source-key axis of the resulting [S], then use those weights to mix values from matching rows.",
+              "First take the dot product of q with every row of K. This chapter leaves the scores unscaled so that it can concentrate on roles and axes. Apply softmax across the source-key axis of the resulting [S], then use those weights to mix values from matching rows.",
             )}</p>
             <div className="attention-routing-formulas">
               <MathFormula latex={String.raw`s_j=q\cdot k_j,\qquad s=qK^{\mathsf T}\in\mathbb{R}^{S}`} display />
@@ -222,7 +222,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
             </div>
             <p className="attention-precision-note">{t(
               "softmax 전에 row의 최댓값 m을 빼면 overflow를 피하면서 같은 분포를 얻습니다. score 합으로 나누는 방식은 음수 weight를 만들 수 있습니다. 또한 0.736은 red가 73.6% 확률로 정답이라는 뜻이 아니라 이 계산에서 red row의 value에 주어진 routing 계수입니다.",
-              "Subtracting row maximum m before softmax avoids overflow without changing the distribution. Dividing by the score sum can create negative weights. Also, 0.736 is not a 73.6% probability that red is the true answer; it is the routing coefficient assigned to that row's value in this computation.",
+              "Subtracting row maximum m before softmax avoids overflow without changing the distribution. Dividing by the score sum can create negative weights. Also, 0.736 is not a 73.6% probability that red is the true answer; it is the weight given to that row's value in this computation.",
             )}</p>
           </section>
 
@@ -235,7 +235,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
             <h2>{t("한 역할만 바꾸고 score, weight, context의 이동을 추적합니다", "Change one role at a time and trace scores, weights, and context")}</h2>
             <p>{t(
               "Attention을 디버깅할 때는 마지막 context만 비교하면 원인을 놓치기 쉽습니다. scores=QKᵀ, weights=softmax(scores), context=weights·V를 세 개의 연속된 장부로 두고, 어느 입력을 바꿨는지에 따라 처음 달라져야 하는 장부를 찾으세요.",
-              "When debugging Attention, comparing only the final context can hide the cause. Treat scores=QK transpose, weights=softmax(scores), and context=weights times V as three consecutive ledgers, then identify which ledger should change first for the input you edited.",
+              "When you debug Attention, looking only at the final context can hide the cause. Treat scores = QK transpose, weights = softmax(scores), and context = weights times V as three stages, and work out which stage should change first for the input you edited.",
             )}</p>
             <div className="attention-causal-ledger" role="list" aria-label={t("Q K V 변화에 따른 Attention 인과관계", "Attention causality under Q, K, and V edits")}>
               <article role="listitem">
@@ -332,7 +332,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
             <h2>{t("Softmax 축·QK 방향·context 재료·query 독립성을 실행 결과로 수리합니다", "Repair the softmax axis, QK direction, context source, and query independence from executed results")}</h2>
             <p>{t(
               "그럴듯한 이름을 고르는 활동이 아닙니다. 고정된 Q·K·V로 각 후보 연산을 실제 실행하고, 네 문제에 걸쳐 score shape, query별 weight 행 합, top source row와 context 폭을 검사해 key축 Softmax·QKᵀ·αV·독립 query row 규칙을 확인합니다.",
-              "This is not an exercise in choosing plausible labels. It executes every candidate operation against fixed Q, K, and V, then uses score shape, per-query weight sums, top source rows, and context width across four incidents to judge key-axis softmax, QK transpose, alpha V, and independent query-row rules.",
+              "You are not choosing labels that sound right. Every operation you pick is run against fixed Q, K, and V. Across four incidents, the score shape, each query's weight sum, the top source row, and the context width decide whether you restored softmax over the key axis, QK transpose, alpha V, and the independence of query rows.",
             )}</p>
             <AttentionDebuggerLab onCompletionChange={setDebuggerComplete} />
           </section>
@@ -347,7 +347,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
             <h2>{t("query 하나를 이해한 뒤에만 모든 token query를 쌓습니다", "Stack all-token queries only after understanding one query")}</h2>
             <p>{t(
               "이번 장은 decoder query 하나가 encoder source K/V를 읽는 cross-attention으로 경계를 고정했습니다. 다음 장에서는 같은 sequence의 모든 token이 query를 만들고, 그 sequence에서 learned Q/K/V projection을 구성합니다. 차원에 따른 score scaling, autoregressive decoder의 causal mask, 여러 head를 나누고 합치는 규칙도 다음 장에서 실행합니다. 이 장의 완료 경로에는 어느 것도 필요하지 않습니다.",
-              "This chapter fixes the boundary at cross-attention: one decoder query reads encoder-source K/V. The next chapter lets every token in one sequence form a query and builds learned Q/K/V projections from that sequence. It will also execute dimension-dependent score scaling, causal masking for an autoregressive decoder, and the split-and-merge rule for multiple heads. None belongs to this chapter's completion path.",
+              "This chapter stops at cross-attention: one decoder query reads K and V that come from the encoder. The next chapter lets every token in one sequence form a query and builds learned Q/K/V projections from that sequence. It will also execute dimension-dependent score scaling, causal masking for an autoregressive decoder, and the split-and-merge rule for multiple heads. None of that is needed to complete this chapter.",
             )}</p>
             <div className="attention-transfer-task">
               <strong>{t("전이 과제", "TRANSFER TASK")}</strong>
