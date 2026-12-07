@@ -34,7 +34,7 @@ async function completeBootContract(page: Parameters<typeof signInTestUser>[0]) 
   await expect(lab.locator('[data-stage-state="failed"]')).toContainText("펌웨어");
   await expect(lab.getByText("마지막 실패 표식을 읽고 원인이 된 설정 하나를 바꾼 뒤 다시 실행하세요.")).toBeVisible();
   await lab.getByRole("group", { name: "펌웨어 다음 대상" })
-    .getByRole("button", { name: "buildroot-bzimage68.bin" }).click();
+    .getByRole("button", { name: "제공된 커널 이미지" }).click();
   await expect(runButton).toBeDisabled();
   await prediction.getByRole("button", { name: "정상 프롬프트 도달" }).click();
   await runButton.click();
@@ -47,7 +47,7 @@ test("completes both boot activities in the admin draft preview without saving p
   const bootAssetRequests: string[] = [];
   const consoleErrors = collectConsoleErrors(page);
   page.on("request", (request) => {
-    if (request.url().includes("/api/experiments/linux-assets/")) {
+    if (request.url().includes("unkernel")) {
       bootAssetRequests.push(request.url());
     }
   });
@@ -122,7 +122,7 @@ test("keeps the English draft keyboard-usable at 390px and the public URL closed
   const bootAssetRequests: string[] = [];
   const consoleErrors = collectConsoleErrors(page);
   page.on("request", (request) => {
-    if (request.url().includes("/api/experiments/linux-assets/")) {
+    if (request.url().includes("unkernel")) {
       bootAssetRequests.push(request.url());
     }
   });
@@ -175,7 +175,7 @@ test("keeps the English draft keyboard-usable at 390px and the public URL closed
   const missingRootPreset = page.getByRole("button", { name: "Missing rootfs" });
   await missingRootPreset.focus();
   await missingRootPreset.press("Enter");
-  await expect(kernelTarget.getByRole("button", { name: "buildroot-bzimage68.bin" }))
+  await expect(kernelTarget.getByRole("button", { name: "Supplied kernel image" }))
     .toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("group", { name: "Root mounted by the kernel" })
     .getByRole("button", { name: "Unavailable rootfs" }))
@@ -207,7 +207,7 @@ test("keeps the English draft keyboard-usable at 390px and the public URL closed
 test("offers the deterministic activity when WebAssembly is unavailable", async ({ page }) => {
   const bootAssetRequests: string[] = [];
   page.on("request", (request) => {
-    if (request.url().includes("/api/experiments/linux-assets/")) {
+    if (request.url().includes("unkernel")) {
       bootAssetRequests.push(request.url());
     }
   });

@@ -27,8 +27,8 @@ export function LinuxBootConceptCheck({
       id: "firmware-handoff",
       index: "01",
       prompt: t(
-        "현재 v86 실험처럼 펌웨어 뒤에 커널을 직접 넘기는 모델에서, 다음 단계가 시작되려면 무엇이 있어야 할까요?",
-        "In a model that hands directly from firmware to the kernel, like the current v86 experiment, what must be available next?",
+        "펌웨어 뒤에 커널을 직접 넘기는 이 챕터의 모델에서, 다음 단계가 시작되려면 무엇이 있어야 할까요?",
+        "In this chapter's model, which hands directly from firmware to the kernel, what must be available next?",
       ),
       options: [
         { value: "kernel-image", label: t("실행할 커널 이미지", "A kernel image to execute") },
@@ -83,8 +83,8 @@ export function LinuxBootConceptCheck({
       correctAnswer: "init-starts-shell",
       answerLabel: t("정답: init의 직렬 콘솔 셸 설정", "Answer: init's serial console shell setting"),
       correctFeedback: t(
-        "맞았습니다. 이 고정 v86 게스트의 정상 프롬프트는 커널 자체가 아니라 BusyBox init이 시작한 직렬 /bin/sh에서 나옵니다.",
-        "Right. In this fixed v86 guest, the expected prompt comes from the serial /bin/sh started by BusyBox init, not from the kernel itself.",
+        "맞았습니다. 정상 프롬프트는 커널 자체가 아니라 init이 콘솔에 시작한 /bin/sh에서 나옵니다.",
+        "Right. The expected prompt comes from the /bin/sh that init starts on the console, not from the kernel itself.",
       ),
       incorrectFeedback: t(
         "init이 이미 실행 중이라는 표식을 사용하세요. 남은 경계는 init에서 콘솔 셸로 넘어가는 과정입니다.",

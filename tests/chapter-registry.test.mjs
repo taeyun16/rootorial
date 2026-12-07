@@ -1426,7 +1426,7 @@ test("derives localized metadata from the catalog without route-specific copies"
     {
       title: "02. From Power-On to a Shell · Rootorial",
       description:
-        "Repair failed boundaries in a deterministic boot model, compare them with an optional v86 run, and trace firmware through the kernel, init, and the serial console shell.",
+        "Repair failed boundaries in a deterministic boot model, compare them with an optional real-kernel run, and trace firmware through the kernel, init, and the console shell.",
     },
   );
   assert.deepEqual(

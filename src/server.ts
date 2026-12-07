@@ -1,6 +1,5 @@
 import { createStartHandler, defaultStreamHandler } from "@tanstack/react-start/server";
 import { handleClerkWebhook } from "./features/system-events/clerk-webhook";
-import { handleLinuxExperimentAsset } from "./features/linux-runtime/linux-assets";
 import {
   consumeSystemEventBatch,
   dispatchPendingSystemEvents,
@@ -47,8 +46,6 @@ async function handleLlmsText(
 
 export default {
   async fetch(request: Request, env: SystemEventBindings) {
-    const linuxAssetResponse = await handleLinuxExperimentAsset(request);
-    if (linuxAssetResponse) return linuxAssetResponse;
     const llmsResponse = await handleLlmsText(request, env);
     if (llmsResponse) return llmsResponse;
     const webhookResponse = await handleClerkWebhook(request, env);

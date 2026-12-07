@@ -232,3 +232,29 @@ test("Transformer lessons explain in lesson words, not in the words of their tes
   }
   assert.deepEqual(failures, []);
 });
+
+test("lessons describe the Linux runtime that actually runs", async () => {
+  // The real-kernel experiment moved from v86 (an emulated 32-bit PC booting Buildroot from external
+  // servers) to unkernel (the kernel itself as WebAssembly, served by this site).
+  const forbidden = /v86|buildroot|seabios|32비트 x86|32-bit x86|copy\.sh/i;
+  const failures = [];
+  for (const entry of pages) {
+    const markup = visibleMarkup((await page(entry)).html).replace(/<[^>]+>/g, " ");
+    const found = markup.match(forbidden);
+    if (found) {
+      const at = markup.indexOf(found[0]);
+      failures.push(`${entry.path}: "${markup.slice(Math.max(0, at - 40), at + 40).replace(/\s+/g, " ").trim()}"`);
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("the Worker does not fetch Linux boot assets from other servers", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const server = await readFile("src/server.ts", "utf8");
+  assert.doesNotMatch(server, /linux-assets|unpkg\.com|copy\.sh/);
+  const pkg = JSON.parse(await readFile("package.json", "utf8"));
+  assert.equal(pkg.dependencies.v86, undefined);
+  // An early-stage dependency: pin it exactly so a new upstream build never arrives unreviewed.
+  assert.match(pkg.dependencies.unkernel, /^\d+\.\d+\.\d+(-[\w.-]+)?$/);
+});
