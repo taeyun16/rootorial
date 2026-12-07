@@ -71,10 +71,10 @@ export function OptimizationPracticeDeck() {
       "reproduce-step": {
         skillId: t("재현", "reproduce"),
         label: "step(w, lr)",
-        title: t("학습자가 소유한 두 update 줄을 완성하세요", "Complete both learner-owned update lines"),
+        title: t("두 update 줄을 직접 완성하세요", "Complete both update lines"),
         summary: t(
-          "fixture·gradient·support code는 고정됩니다. 각 파라미터 update의 연산자만 직접 결정합니다.",
-          "The fixture, gradient, and support code stay fixed. You own only the operator on each parameter update.",
+          "예시 값·gradient·고정 코드는 바뀌지 않습니다. 각 파라미터 update의 연산자만 직접 결정합니다.",
+          "The example values, gradient, and fixed code do not change. You choose only the operator on each parameter update.",
         ),
       },
       "diagnose-overshoot": {
@@ -82,8 +82,8 @@ export function OptimizationPracticeDeck() {
         label: t("Overshoot 진단", "Diagnose overshoot"),
         title: t("올바른 방향과 불안정한 step 크기를 분리하세요", "Separate a correct direction from an unstable step size"),
         summary: t(
-          "gradient를 빼고 있지만 다음 loss가 커집니다. 첫 실패 계약을 진단하고 세 후보 중 가장 안정적으로 loss를 줄이는 값을 고르세요.",
-          "The update subtracts the gradient, yet the next loss rises. Diagnose the first failed contract and choose the candidate that reduces loss most stably.",
+          "gradient를 빼고 있지만 다음 loss가 커집니다. 첫 실패 규칙을 진단하고 세 후보 중 가장 안정적으로 loss를 줄이는 값을 고르세요.",
+          "The update subtracts the gradient, yet the next loss rises. Diagnose the first failed rule and choose the candidate that reduces loss most stably.",
         ),
       },
       "transfer-curvature": {
@@ -91,8 +91,8 @@ export function OptimizationPracticeDeck() {
         label: t("새 곡률", "New curvature"),
         title: t("더 가파른 이차함수에 update 규칙을 전이하세요", "Transfer the update rule to a steeper quadratic"),
         summary: t(
-          "시작값과 target이 다른 두 fixture 모두에서 정확히 target에 도착하는 하나의 학습률을 찾습니다.",
-          "Find one learning rate that lands exactly on target for two fixtures with different starts and targets.",
+          "시작값과 target이 다른 두 예시 모두에서 정확히 target에 도착하는 하나의 학습률을 찾습니다.",
+          "Find one learning rate that lands exactly on target for two examples with different starts and targets.",
         ),
       },
     }[challenge.id];
@@ -104,12 +104,12 @@ export function OptimizationPracticeDeck() {
   );
 
   const resultLabels = {
-    idle: t("예측과 learner 영역을 채운 뒤 실행하세요.", "Complete the prediction and learner-owned controls, then run."),
+    idle: t("예측과 선택 영역을 채운 뒤 실행하세요.", "Make your prediction and fill in your controls, then run."),
     passed: t("이 문제의 증거가 완성되었습니다.", "Evidence for this challenge is complete."),
-    failed: t("첫 실패 계약을 확인하고 같은 문제를 다시 실행하세요.", "Inspect the first failed contract, then run the same challenge again."),
-    expected: t("기대 계약", "EXPECTED"),
+    failed: t("첫 실패 규칙을 확인하고 같은 문제를 다시 실행하세요.", "Inspect the first failed rule, then run the same challenge again."),
+    expected: t("기대 규칙", "EXPECTED"),
     actual: t("실제 결과", "ACTUAL"),
-    firstFailed: t("먼저 고칠 계약", "FIX THIS CONTRACT FIRST"),
+    firstFailed: t("먼저 고칠 규칙", "FIX THIS RULE FIRST"),
   };
 
   const updateAttempt = (
@@ -165,7 +165,7 @@ export function OptimizationPracticeDeck() {
       },
       {
         id: "visible-fixture",
-        label: t("공개 fixture", "Visible fixture"),
+        label: t("공개 예시", "Visible example"),
         passed: closeEnough(visible[0], expectedVisible[0])
           && closeEnough(visible[1], expectedVisible[1]),
         expected: vectorText(expectedVisible),
@@ -177,14 +177,14 @@ export function OptimizationPracticeDeck() {
       },
       {
         id: "transfer-fixture",
-        label: t("두 번째 fixture", "Second fixture"),
+        label: t("두 번째 예시", "Second example"),
         passed: closeEnough(transfer[0], expectedTransfer[0])
           && closeEnough(transfer[1], expectedTransfer[1]),
         expected: vectorText(expectedTransfer),
         actual: vectorText(transfer),
         explanation: t(
           "같은 두 learner 줄을 새 weight·gradient·학습률에 그대로 적용했습니다.",
-          "The same two learner-owned lines were applied to new weights, gradients, and learning rate.",
+          "The same two lines you completed were applied to new weights, gradients, and learning rate.",
         ),
       },
     ]);
@@ -213,7 +213,7 @@ export function OptimizationPracticeDeck() {
       },
       {
         id: "first-failed-contract",
-        label: t("첫 실패 계약", "First failed contract"),
+        label: t("첫 실패 규칙", "First failed rule"),
         passed: diagnosis === "overshoot",
         expected: "overshoot",
         actual: diagnosis,
@@ -249,7 +249,7 @@ export function OptimizationPracticeDeck() {
     updateAttempt("transfer-curvature", [
       {
         id: "transfer-prediction",
-        label: t("공개 fixture 결과 예측", "Visible-fixture prediction"),
+        label: t("공개 예시 결과 예측", "Visible-example prediction"),
         passed: transferPrediction === "lands-on-target",
         expected: t("target에 정확히 도착", "lands exactly on target"),
         actual: {
@@ -264,24 +264,24 @@ export function OptimizationPracticeDeck() {
       },
       {
         id: "visible-transfer",
-        label: t("공개 fixture · w=2, target=0", "Visible fixture · w=2, target=0"),
+        label: t("공개 예시 · w=2, target=0", "Visible example · w=2, target=0"),
         passed: transferRate === 0.1 && closeEnough(visible.nextWeight, 0),
         expected: "w′=0 · loss=0",
         actual: `w′=${formatNumber(visible.nextWeight)} · loss=${formatNumber(visible.nextLoss)}`,
         explanation: t(
-          "선택한 η를 support code의 같은 update 식에 적용했습니다.",
-          "The chosen η was applied to the same update expression in the support code.",
+          "선택한 η를 고정 코드의 같은 update 식에 적용했습니다.",
+          "The chosen η was applied to the same update expression in the fixed code.",
         ),
       },
       {
         id: "second-transfer",
-        label: t("두 번째 fixture · w=-3, target=1.5", "Second fixture · w=-3, target=1.5"),
+        label: t("두 번째 예시 · w=-3, target=1.5", "Second example · w=-3, target=1.5"),
         passed: transferRate === 0.1 && closeEnough(second.nextWeight, 1.5),
         expected: "w′=1.5 · loss=0",
         actual: `w′=${formatNumber(second.nextWeight)} · loss=${formatNumber(second.nextLoss)}`,
         explanation: t(
-          "시작값과 target은 달라도 같은 곡률 계약에서는 같은 η가 전이됩니다.",
-          "The start and target changed, but the same η transfers under the same curvature contract.",
+          "시작값과 target은 달라도 같은 곡률 규칙에서는 같은 η가 전이됩니다.",
+          "The start and target changed, but the same η transfers under the same curvature rule.",
         ),
       },
     ]);
@@ -332,7 +332,7 @@ export function OptimizationPracticeDeck() {
         title: t("같은 원리를 새 숫자에서 다시 만들 수 있나요?", "Can you rebuild the same rule with new numbers?"),
         description: t(
           "장 내부 실습의 값을 외우지 않고 재현·진단·전이를 각각 한 문제로 증명합니다. 완료 진도와는 분리됩니다.",
-          "Prove reproduction, diagnosis, and transfer without memorizing the in-chapter fixtures. This stays separate from chapter completion.",
+          "Prove reproduction, diagnosis, and transfer without memorizing the in-chapter examples. This stays separate from chapter completion.",
         ),
         challengeNavigation: t("최적화 연습 문제", "Optimization practice challenges"),
         levelLabels: {
@@ -359,19 +359,17 @@ export function OptimizationPracticeDeck() {
     >
       {activeId === "reproduce-step" ? (
         <div className="practice-workspace">
-          <div className="practice-support-code" aria-label={t("고정 support code", "Fixed support code")}>
-            <span>{t("고정 support code", "FIXED SUPPORT CODE")}</span>
-            <pre><code>{`function step(weights, gradient, learningRate) {
-  return {
-    // learner-owned lines
-    bias: weights.bias ? learningRate * gradient.bias,
-    slope: weights.slope ? learningRate * gradient.slope,
-  };
-}`}</code></pre>
+          <div className="practice-support-code" aria-label={t("고정 코드", "Fixed code")}>
+            <span>{t("고정 코드", "FIXED CODE")}</span>
+            <pre><code>{`def step(weights, gradient, learning_rate):
+    # choose the operator (?) on each line
+    bias = weights.bias ? learning_rate * gradient.bias
+    slope = weights.slope ? learning_rate * gradient.slope
+    return bias, slope`}</code></pre>
             <p>weights=[-1.5, 0.5] · gradient=[2, -4] · η=0.25</p>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
-            <strong>{t("학습자 편집 영역", "LEARNER-OWNED REGION")}</strong>
+            <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
             <DirectChoice
               label={t("실행 전 update 방향 예측", "Predict the update direction before running")}
               value={stepPrediction}
@@ -409,7 +407,7 @@ export function OptimizationPracticeDeck() {
               disabled={!stepPrediction || !biasOperator || !slopeOperator}
               onClick={runReproduce}
             >
-              {t("공개·전이 fixture 실행", "Run visible and transfer fixtures")}
+              {t("공개·전이 예시 실행", "Run visible and transfer examples")}
             </button>
             <button type="button" className="button button-secondary" onClick={resetCurrent}>
               {t("현재 문제 초기화", "Reset current challenge")}
@@ -441,7 +439,7 @@ next_w = w - 0.6 × gradient`}</code></pre>
               onChange={(value) => { setDiagnosePrediction(value); invalidate(activeId); }}
             />
             <DirectChoice
-              label={t("첫 실패 계약", "First failed contract")}
+              label={t("첫 실패 규칙", "First failed rule")}
               value={diagnosis}
               options={[
                 { value: "wrong-sign", label: t("gradient 부호", "Gradient sign") },
@@ -477,20 +475,20 @@ next_w = w - 0.6 × gradient`}</code></pre>
 
       {activeId === "transfer-curvature" ? (
         <div className="practice-workspace">
-          <div className="practice-support-code" aria-label={t("새로운 transfer fixture", "New transfer fixtures")}>
-            <span>{t("새로운 transfer fixture", "NEW TRANSFER FIXTURES")}</span>
+          <div className="practice-support-code" aria-label={t("새로운 transfer 예시", "New transfer examples")}>
+            <span>{t("새로운 transfer 예시", "NEW TRANSFER EXAMPLES")}</span>
             <pre><code>{`loss = 5 × (w - target)²
 gradient = 2 × 5 × (w - target)
 next_w = w - η × gradient
 
 visible: w=2, target=0
 second:  w=-3, target=1.5`}</code></pre>
-            <p>{t("두 fixture의 시작값과 target은 다르지만 curvature는 같습니다.", "The fixtures use different starts and targets but share the same curvature.")}</p>
+            <p>{t("두 예시의 시작값과 target은 다르지만 curvature는 같습니다.", "The examples use different starts and targets but share the same curvature.")}</p>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("전이 영역", "TRANSFER REGION")}</strong>
             <DirectChoice
-              label={t("공개 fixture 결과 예측", "Predict the visible-fixture outcome")}
+              label={t("공개 예시 결과 예측", "Predict the visible-example outcome")}
               value={transferPrediction}
               options={[
                 { value: "lands-on-target", label: t("target에 정확히 도착", "Lands exactly on target") },
@@ -500,7 +498,7 @@ second:  w=-3, target=1.5`}</code></pre>
               onChange={(value) => { setTransferPrediction(value); invalidate(activeId); }}
             />
             <DirectChoice
-              label={t("두 fixture를 한 번에 푸는 η", "One η for both fixtures")}
+              label={t("두 예시를 한 번에 푸는 η", "One η for both examples")}
               value={transferRate}
               options={transferLearningRates.map((value) => ({ value, label: String(value) }))}
               onChange={(value) => { setTransferRate(value); invalidate(activeId); }}
@@ -514,7 +512,7 @@ second:  w=-3, target=1.5`}</code></pre>
               disabled={!transferPrediction || transferRate === ""}
               onClick={runTransfer}
             >
-              {t("두 fixture 실행", "Run both fixtures")}
+              {t("두 예시 실행", "Run both examples")}
             </button>
             <button type="button" className="button button-secondary" onClick={resetCurrent}>
               {t("현재 문제 초기화", "Reset current challenge")}

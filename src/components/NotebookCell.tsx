@@ -398,8 +398,8 @@ export function NotebookCell({
               <strong>{isKo ? `${supportLineCount}줄 · 실행 시 자동 포함` : `${supportLineCount} lines · included automatically`}</strong>
             </summary>
             <p>{isKo
-              ? "fixture와 재사용 함수입니다. 아래 핵심 코드와 함께 실행되지만 직접 수정할 필요는 없습니다."
-              : "This fixture and its reusable helpers run with the learner code below; you do not need to edit them."}</p>
+              ? "고정 예시와 재사용 함수입니다. 아래 핵심 코드와 함께 실행되지만 직접 수정할 필요는 없습니다."
+              : "This fixed example and its reusable helpers run with your code below; you do not need to edit them."}</p>
             <pre><code>{supportCode}</code></pre>
           </details>
         ) : null}

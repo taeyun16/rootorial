@@ -116,20 +116,20 @@ export function MiniTransformerPracticeDeck() {
 
   const resultLabels = {
     idle: t(
-      "예측과 learner 영역을 채운 뒤 실행하세요.",
-      "Complete the prediction and learner-owned controls, then run.",
+      "예측과 선택 영역을 채운 뒤 실행하세요.",
+      "Make your prediction and fill in your controls, then run.",
     ),
     passed: t(
       "이 문제의 증거가 완성되었습니다.",
       "Evidence for this challenge is complete.",
     ),
     failed: t(
-      "첫 실패 계약을 확인하고 같은 문제를 다시 실행하세요.",
-      "Inspect the first failed contract, then run the same challenge again.",
+      "첫 실패 규칙을 확인하고 같은 문제를 다시 실행하세요.",
+      "Inspect the first failed rule, then run the same challenge again.",
     ),
-    expected: t("기대 계약", "EXPECTED"),
+    expected: t("기대 규칙", "EXPECTED"),
     actual: t("실제 결과", "ACTUAL"),
-    firstFailed: t("먼저 고칠 계약", "FIX THIS CONTRACT FIRST"),
+    firstFailed: t("먼저 고칠 규칙", "FIX THIS RULE FIRST"),
   };
 
   const updateAttempt = (
@@ -235,8 +235,8 @@ export function MiniTransformerPracticeDeck() {
         actual:
           `max prefix-logit error=${format(secondError)} · last prefix row=${rowText(second.actual.at(-1) ?? [])}`,
         explanation: t(
-          "token 값이 달라도 동일 위치의 causal-prefix 계약은 유지되어야 합니다.",
-          "Changing token values must preserve the same-position causal-prefix contract.",
+          "token 값이 달라도 동일 위치의 causal-prefix 규칙은 유지되어야 합니다.",
+          "Changing token values must preserve the same-position causal-prefix rule.",
         ),
       },
     ]);
@@ -470,8 +470,8 @@ export function MiniTransformerPracticeDeck() {
           "Can you preserve Mini Transformer state flow outside the guided lab?",
         ),
         description: t(
-          "필수 one-block·loss·generation lab과 다른 prefix·row·cache fixture로 재현·진단·전이를 증명합니다. 완료 진도와는 분리됩니다.",
-          "Prove reproduction, diagnosis, and transfer on fresh prefix, row, and cache fixtures outside the required one-block, loss, and generation lab. This stays separate from chapter completion.",
+          "필수 one-block·loss·generation lab과 다른 prefix·row·cache 예시로 재현·진단·전이를 증명합니다. 완료 진도와는 분리됩니다.",
+          "Prove reproduction, diagnosis, and transfer on fresh prefix, row, and cache examples outside the required one-block, loss, and generation lab. This stays separate from chapter completion.",
         ),
         challengeNavigation: t(
           "Mini Transformer 독립 연습 문제",
@@ -504,8 +504,8 @@ export function MiniTransformerPracticeDeck() {
     >
       {activeId === "reproduce-causal-prefix" ? (
         <div className="practice-workspace">
-          <div className="practice-support-code" aria-label={t("고정 causal-prefix fixture", "Fixed causal-prefix fixtures")}>
-            <span>{t("고정 causal-prefix fixture", "FIXED CAUSAL-PREFIX FIXTURES")}</span>
+          <div className="practice-support-code" aria-label={t("고정 causal-prefix 예시", "Fixed causal-prefix examples")}>
+            <span>{t("고정 causal-prefix 예시", "FIXED CAUSAL-PREFIX EXAMPLES")}</span>
             <pre><code>{`short = forward(prefix).logits
 long  = forward(prefix + suffix).logits
 
@@ -513,11 +513,11 @@ learnerPrefixRead(short, long)
 visible and second: fresh token IDs`}</code></pre>
             <p>{t(
               "token IDs, position, block, final LN, LM head는 고정되고 비교할 row 경계만 선택합니다.",
-              "Token IDs, position, block, final LN, and LM head stay fixed; only the row-read boundary is learner-owned.",
+              "Token IDs, position, block, final LN, and LM head stay fixed; only the row-read boundary is yours to choose.",
             )}</p>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
-            <strong>{t("학습자 편집 영역", "LEARNER-OWNED REGION")}</strong>
+            <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
             <DirectChoice
               label={t("causal suffix 결과 예측", "Predict the causal suffix result")}
               value={prefixPrediction}
@@ -546,7 +546,7 @@ visible and second: fresh token IDs`}</code></pre>
             />
             <div className="practice-run-actions">
               <button type="button" className="button button-primary" disabled={!prefixPrediction || !prefixPolicy} onClick={runPrefix}>
-                {t("두 causal prefix fixture 실행", "Run both causal-prefix fixtures")}
+                {t("두 causal prefix 예시 실행", "Run both causal-prefix examples")}
               </button>
               <button type="button" className="button button-secondary" onClick={resetCurrent}>
                 {t("현재 문제 초기화", "Reset current challenge")}
@@ -557,8 +557,8 @@ visible and second: fresh token IDs`}</code></pre>
         </div>
       ) : activeId === "diagnose-train-generate-rows" ? (
         <div className="practice-workspace">
-          <div className="practice-support-code" aria-label={t("고정 row-read fixture", "Fixed row-read fixtures")}>
-            <span>{t("고정 row-read fixture", "FIXED ROW-READ FIXTURES")}</span>
+          <div className="practice-support-code" aria-label={t("고정 row-read 예시", "Fixed row-read examples")}>
+            <span>{t("고정 row-read 예시", "FIXED ROW-READ EXAMPLES")}</span>
             <pre><code>{`logits: [T, V]
 loss = CE(logits[t], shifted_target[t])
 next = argmax(logits[last])
@@ -566,11 +566,11 @@ next = argmax(logits[last])
 learnerRowBoundary(logits, targets)`}</code></pre>
             <p>{t(
               "logits와 shifted target은 고정되고 training/generation이 읽는 row만 선택합니다.",
-              "Logits and shifted targets stay fixed; only training and generation row reads are learner-owned.",
+              "Logits and shifted targets stay fixed; only the rows that training and generation read are yours to choose.",
             )}</p>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
-            <strong>{t("학습자 편집 영역", "LEARNER-OWNED REGION")}</strong>
+            <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
             <DirectChoice
               label={t("training·generation row 경계 예측", "Predict the training and generation row boundary")}
               value={rowPrediction}
@@ -599,7 +599,7 @@ learnerRowBoundary(logits, targets)`}</code></pre>
             />
             <div className="practice-run-actions">
               <button type="button" className="button button-primary" disabled={!rowPrediction || !rowPolicy} onClick={runRows}>
-                {t("두 row-read fixture 실행", "Run both row-read fixtures")}
+                {t("두 row-read 예시 실행", "Run both row-read examples")}
               </button>
               <button type="button" className="button button-secondary" onClick={resetCurrent}>
                 {t("현재 문제 초기화", "Reset current challenge")}
@@ -610,8 +610,8 @@ learnerRowBoundary(logits, targets)`}</code></pre>
         </div>
       ) : (
         <div className="practice-workspace">
-          <div className="practice-support-code" aria-label={t("고정 KV-cache fixture", "Fixed KV-cache fixtures")}>
-            <span>{t("고정 KV-cache fixture", "FIXED KV-CACHE FIXTURES")}</span>
+          <div className="practice-support-code" aria-label={t("고정 KV-cache 예시", "Fixed KV-cache examples")}>
+            <span>{t("고정 KV-cache 예시", "FIXED KV-CACHE EXAMPLES")}</span>
             <pre><code>{`for each new token t:
   q_t, k_t, v_t = fixed projections
   learnerKvCache.append(k_t, v_t)
@@ -620,11 +620,11 @@ learnerRowBoundary(logits, targets)`}</code></pre>
 compare with full causal recompute`}</code></pre>
             <p>{t(
               "Q/K/V와 scaled attention은 고정되고 cache 보존 정책만 선택합니다.",
-              "Q/K/V and scaled attention stay fixed; only the cache-retention policy is learner-owned.",
+              "Q/K/V and scaled attention stay fixed; only the cache-retention policy is yours to choose.",
             )}</p>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
-            <strong>{t("학습자 편집 영역", "LEARNER-OWNED REGION")}</strong>
+            <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
             <DirectChoice
               label={t("KV cache 의미 예측", "Predict KV-cache semantics")}
               value={cachePrediction}
@@ -653,7 +653,7 @@ compare with full causal recompute`}</code></pre>
             />
             <div className="practice-run-actions">
               <button type="button" className="button button-primary" disabled={!cachePrediction || !cachePolicy} onClick={runCache}>
-                {t("두 KV-cache fixture 실행", "Run both KV-cache fixtures")}
+                {t("두 KV-cache 예시 실행", "Run both KV-cache examples")}
               </button>
               <button type="button" className="button button-secondary" onClick={resetCurrent}>
                 {t("현재 문제 초기화", "Reset current challenge")}

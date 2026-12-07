@@ -243,7 +243,7 @@ export function AttentionDebuggerLab({
     <InteractiveLab
       className="attention-debugger-lab"
       kicker={t("별도 활동 · ATTENTION ROUTING DEBUGGER", "SEPARATE ACTIVITY · ATTENTION ROUTING DEBUGGER")}
-      title={t("숫자로 실행해 네 routing 계약을 복구하세요", "Execute the numbers and restore four routing contracts")}
+      title={t("숫자로 실행해 네 routing 규칙을 복구하세요", "Execute the numbers and restore four routing rules")}
       description={t(
         "각 repair는 같은 Q·K·V로 score, weight, context를 다시 계산합니다. 이름이 아니라 shape·행 합·top slot·context 폭으로 판정합니다.",
         "Every repair recomputes scores, weights, or context from the same Q, K, and V. Shape, row sums, top slots, and context width—not the label—decide the result.",
@@ -265,7 +265,7 @@ export function AttentionDebuggerLab({
         aria-label={t(`복구한 routing 계약 ${solved} / ${attentionDebuggerScenarioIds.length}`, `${solved} of ${attentionDebuggerScenarioIds.length} routing contracts restored`)}
       >
         <div>
-          <span>{t("복구한 계약", "CONTRACTS RESTORED")}</span>
+          <span>{t("복구한 규칙", "RULES RESTORED")}</span>
           <strong>{solved} / {attentionDebuggerScenarioIds.length}</strong>
         </div>
         <span>{complete
@@ -330,7 +330,7 @@ export function AttentionDebuggerLab({
                   aria-label={t(`${index + 1}번 Attention 사건 repair 적용 및 계약 실행`, `Apply repair and run contract for Attention incident ${index + 1}`)}
                   onClick={() => runRepair(scenarioId)}
                 >
-                  {t("repair 적용·계약 실행", "Apply repair and run contract")}
+                  {t("repair 적용·규칙 확인", "Apply repair and run rule")}
                 </button>
                 <button
                   type="button"
@@ -349,7 +349,7 @@ export function AttentionDebuggerLab({
                   aria-live="polite"
                   aria-atomic="true"
                 >
-                  <strong>{result.correct ? t("계약 복구", "Contract restored") : t("결함이 남아 있습니다", "Failure remains")}</strong>
+                  <strong>{result.correct ? t("규칙 복구", "Rule restored") : t("결함이 남아 있습니다", "Failure remains")}</strong>
                   <p>{resultFeedback(result, locale)}</p>
                 </div>
               ) : null}

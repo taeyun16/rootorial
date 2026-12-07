@@ -147,12 +147,12 @@ test("keeps the shared progression contract across all Transformer practice deck
     );
     assert.match(
       source,
-      /firstFailed: t\("먼저 고칠 계약", "FIX THIS CONTRACT FIRST"\)/,
+      /firstFailed: t\("먼저 고칠 규칙", "FIX THIS RULE FIRST"\)/,
       wrapper,
     );
     assert.match(
       source,
-      /"첫 실패 계약을 확인하고 같은 문제를 다시 실행하세요\.",\s*"Inspect the first failed contract, then run the same challenge again\."/,
+      /"첫 실패 규칙을 확인하고 같은 문제를 다시 실행하세요\.",\s*"Inspect the first failed rule, then run the same challenge again\."/,
       wrapper,
     );
     const explanations = [...source.matchAll(

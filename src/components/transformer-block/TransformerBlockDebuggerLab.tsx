@@ -21,8 +21,8 @@ const incidentCopy: Record<TransformerBlockDebuggerScenarioId, {
       en: "Incident 01 · Identical tokens cannot be ordered",
     },
     clue: {
-      ko: "이 fixture의 absolute sinusoidal P는 embedding과 같은 [T,d_model] shape로 첫 norm 전에 한 번 더해져야 합니다.",
-      en: "In this fixture, absolute sinusoidal P must be added once to the same-shaped embeddings before the first normalization.",
+      ko: "이 예시의 absolute sinusoidal P는 embedding과 같은 [T,d_model] shape로 첫 norm 전에 한 번 더해져야 합니다.",
+      en: "In this example, absolute sinusoidal P must be added once to the same-shaped embeddings before the first normalization.",
     },
   },
   "layernorm-contract": {
@@ -76,7 +76,7 @@ function resultFeedback(result: TransformerBlockRepairResult, locale: "ko" | "en
     if (result.scenarioId === "layernorm-contract") {
       return isKo
         ? `row mean 최대 절댓값 ${formatNumber(metrics.maxRowMean)}, variance 계약 오차 ${formatNumber(metrics.maxVarianceContractError)}, epsilon ${formatNumber(metrics.epsilon)}, tiny-variance probe 비유한값 ${metrics.nonFiniteStabilityValues}개입니다.`
-        : `Maximum absolute row mean is ${formatNumber(metrics.maxRowMean)}, variance-contract error is ${formatNumber(metrics.maxVarianceContractError)}, epsilon is ${formatNumber(metrics.epsilon)}, and the tiny-variance probe has ${metrics.nonFiniteStabilityValues} non-finite values.`;
+        : `Maximum absolute row mean is ${formatNumber(metrics.maxRowMean)}, variance-rule error is ${formatNumber(metrics.maxVarianceContractError)}, epsilon is ${formatNumber(metrics.epsilon)}, and the tiny-variance probe has ${metrics.nonFiniteStabilityValues} non-finite values.`;
     }
     if (result.scenarioId === "attention-residual") {
       return isKo
@@ -222,12 +222,12 @@ export function TransformerBlockDebuggerLab({
     <InteractiveLab
       className="transformer-block-debugger-lab"
       kicker={t("별도 활동 · PRE-NORM BLOCK REPAIR CONSOLE", "SEPARATE ACTIVITY · PRE-NORM BLOCK REPAIR CONSOLE")}
-      title={t("실행 결과로 네 Transformer block 계약을 수리하세요", "Repair four Transformer block contracts from executed results")}
+      title={t("실행 결과로 네 Transformer block 규칙을 수리하세요", "Repair four Transformer block rules from executed results")}
       description={t(
-        "각 repair는 같은 4-token fixture에 후보 조립을 실제 적용합니다. position·LayerNorm·residual·row-wise FFN invariant가 의미론적으로 맞아야 통과합니다.",
-        "Each repair executes a candidate assembly on the same four-token fixture. Position, LayerNorm, residual, and row-wise FFN invariants must be semantically correct to pass.",
+        "각 repair는 같은 4-token 예시에 후보 조립을 실제 적용합니다. position·LayerNorm·residual·row-wise FFN invariant가 의미론적으로 맞아야 통과합니다.",
+        "Each repair executes a candidate assembly on the same four-token example. Position, LayerNorm, residual, and row-wise FFN invariants must be semantically correct to pass.",
       )}
-      actions={<button type="button" className="button button-ghost" aria-label={t("Transformer block debugger 전체 초기화", "Reset the entire Transformer block debugger")} onClick={resetAll}>{t("fixture·debugger 초기화", "Reset fixture and debugger")}</button>}
+      actions={<button type="button" className="button button-ghost" aria-label={t("Transformer block debugger 전체 초기화", "Reset the entire Transformer block debugger")} onClick={resetAll}>{t("예시·debugger 초기화", "Reset example and debugger")}</button>}
     >
       <div
         className="transformer-block-debug-progress"
@@ -237,16 +237,16 @@ export function TransformerBlockDebuggerLab({
         aria-atomic="true"
         aria-label={t(`복구한 Transformer block 계약 ${solved} / ${transformerBlockDebuggerScenarioIds.length}`, `${solved} of ${transformerBlockDebuggerScenarioIds.length} Transformer block contracts restored`)}
       >
-        <div><span>{t("복구한 계약", "CONTRACTS RESTORED")}</span><strong>{solved} / {transformerBlockDebuggerScenarioIds.length}</strong></div>
+        <div><span>{t("복구한 규칙", "RULES RESTORED")}</span><strong>{solved} / {transformerBlockDebuggerScenarioIds.length}</strong></div>
         <span>{complete
-          ? t("position·normalization·두 residual·FFN 계약이 모두 결정적 검사를 통과했습니다.", "Position, normalization, both residuals, and FFN contracts passed deterministic checks.")
+          ? t("position·normalization·두 residual·FFN 규칙이 모두 결정적 검사를 통과했습니다.", "Position, normalization, both residuals, and FFN rules passed deterministic checks.")
           : t("오답은 계산된 오차와 다음 수리 방향을 설명합니다.", "Wrong repairs explain the computed error and next repair direction.")}</span>
       </div>
 
       {runtimeFailure ? <div className="transformer-block-runtime-fallback" role="alert">
         <strong>{t("로컬 Transformer block debugger runtime 실패", "Local Transformer block debugger runtime failure")}</strong>
         <p>{t("해당 후보를 결정적으로 계산하지 못했습니다. 다른 사건의 결과를 보존한 채 이 사건의 실행 버튼으로 돌아갑니다.", "This candidate could not be computed deterministically. Results from other incidents are preserved while you return to this incident's run button.")}</p>
-        <button ref={recoveryButtonRef} type="button" className="button button-secondary" onClick={recoverRuntime}>{t("기본 fixture로 안전하게 복귀", "Return safely to the default fixture")}</button>
+        <button ref={recoveryButtonRef} type="button" className="button button-secondary" onClick={recoverRuntime}>{t("기본 예시로 안전하게 복귀", "Return safely to the default example")}</button>
       </div> : null}
 
       <div className="transformer-block-debug-grid">
@@ -281,11 +281,11 @@ export function TransformerBlockDebuggerLab({
                   disabled={!answer}
                   aria-label={t(`${index + 1}번 Transformer block 사건 repair 적용 및 계약 실행`, `Apply repair and run contract for Transformer block incident ${index + 1}`)}
                   onClick={() => runRepair(scenarioId)}
-                >{t("repair 적용·계약 실행", "Apply repair and run contract")}</button>
+                >{t("repair 적용·규칙 확인", "Apply repair and run rule")}</button>
                 <button type="button" className="button button-ghost" aria-label={t(`${index + 1}번 Transformer block 사건 초기화`, `Reset Transformer block incident ${index + 1}`)} onClick={() => resetScenario(scenarioId)}>{t("사건 초기화", "Reset incident")}</button>
               </div>
               {result ? <div id={feedbackId} className={`transformer-block-debug-feedback ${result.correct ? "is-correct" : "is-incorrect"}`} role="status" aria-live="polite" aria-atomic="true">
-                <strong>{result.correct ? t("계약 복구", "Contract restored") : t("결함이 남아 있습니다", "Failure remains")}</strong>
+                <strong>{result.correct ? t("규칙 복구", "Rule restored") : t("결함이 남아 있습니다", "Failure remains")}</strong>
                 <p>{resultFeedback(result, locale)}</p>
               </div> : null}
             </fieldset>

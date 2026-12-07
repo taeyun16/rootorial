@@ -37,7 +37,7 @@ const tocItems = {
     { id: "gradient", label: "선택 · 시간축 gradient" },
     { id: "numpy-bridge", label: "NumPy로 다시 증명" },
     { id: "gates", label: "선택 · LSTM gates" },
-    { id: "debug", label: "선택 · 계약 디버깅" },
+    { id: "debug", label: "선택 · 규칙 디버깅" },
     { id: "practice", label: "선택 · 독립 연습" },
     { id: "transfer", label: "Attention으로 전이" },
     { id: "check", label: "이해 확인" },
@@ -49,7 +49,7 @@ const tocItems = {
     { id: "gradient", label: "Optional · Temporal gradients" },
     { id: "numpy-bridge", label: "Recheck in NumPy" },
     { id: "gates", label: "Optional · LSTM gates" },
-    { id: "debug", label: "Optional · Contract debugging" },
+    { id: "debug", label: "Optional · Rule debugging" },
     { id: "practice", label: "Optional · Independent practice" },
     { id: "transfer", label: "Transfer to Attention" },
     { id: "check", label: "Concept check" },
@@ -333,7 +333,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
             <SequencesConceptCheck onMasteryChange={setConceptsMastered} />
             <div className="sequences-completion-checklist" aria-label={t("챕터 완료 조건", "Chapter completion requirements")}>
               <span className={memoryLabComplete ? "is-complete" : undefined}>{memoryLabComplete ? "✓" : "○"} {t("필수 sequence memory lab", "Required sequence memory lab")}</span>
-              <span className={`is-optional${debuggerComplete ? " is-complete" : ""}`}>{debuggerComplete ? "✓" : t("선택", "Optional")} {t("시퀀스 계약 복구 4개", "Four sequence-contract repairs")}</span>
+              <span className={`is-optional${debuggerComplete ? " is-complete" : ""}`}>{debuggerComplete ? "✓" : t("선택", "Optional")} {t("시퀀스 규칙 복구 4개", "Four sequence-rule repairs")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
             <CompleteChapter
@@ -341,8 +341,8 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
               slug="sequences"
               canComplete={canComplete}
               lockedMessage={t(
-                "필수 memory lab과 이해 확인 다섯 문제를 마치면 완료할 수 있습니다. 시퀀스 계약 복구는 선택 보강입니다.",
-                "Finish the required memory lab and all five concept questions. Sequence-contract repairs are optional remediation.",
+                "필수 memory lab과 이해 확인 다섯 문제를 마치면 완료할 수 있습니다. 시퀀스 규칙 복구는 선택 보강입니다.",
+                "Finish the required memory lab and all five concept questions. Sequence-rule repairs are optional remediation.",
               )}
             />
           </section>

@@ -199,7 +199,7 @@ test("completes XOR, hidden backprop, network surgery, and concepts in the Korea
     await choose(incident, "적용할 patch", repairs[index]);
     await incident.getByRole("button", { name: "patch 적용·실행" }).click();
     await expect(incident).toHaveClass(/is-correct/);
-    await expect(incident.locator(".neural-debug-feedback")).toContainText("계약 복구");
+    await expect(incident.locator(".neural-debug-feedback")).toContainText("규칙 복구");
   }
   await expect(page.locator(".neural-debug-progress strong")).toHaveText("4 / 4");
 
@@ -356,7 +356,7 @@ test("retries and completes the independent neural-network practice without hidd
 
   await openOptionalDepth(page, "practice");
   const practice = page.getByRole("region", {
-    name: "Can you rebuild the forward and backward contracts on fresh inputs?",
+    name: "Can you rebuild the forward and backward rules on fresh inputs?",
   });
   await expect(practice).toBeVisible();
 
@@ -366,9 +366,9 @@ test("retries and completes the independent neural-network practice without hidd
     "both-increase",
   );
   await choose(practice, "learnerSignal", "y-minus-p");
-  await practice.getByRole("button", { name: "Run both scalar fixtures" }).click();
+  await practice.getByRole("button", { name: "Run both scalar examples" }).click();
   await expect(practice.getByText(
-    "Inspect the first failed contract, then run the same challenge again.",
+    "Inspect the first failed rule, then run the same challenge again.",
   )).toBeVisible();
 
   await choose(
@@ -377,7 +377,7 @@ test("retries and completes the independent neural-network practice without hidd
     "both-decrease",
   );
   await choose(practice, "learnerSignal", "p-minus-y");
-  await practice.getByRole("button", { name: "Run both scalar fixtures" }).click();
+  await practice.getByRole("button", { name: "Run both scalar examples" }).click();
   await expect(practice.getByText("✓ δ² = ?", { exact: true })).toBeVisible();
 
   const gradientChallenge = practice.getByRole("button", {
@@ -405,7 +405,7 @@ test("retries and completes the independent neural-network practice without hidd
   await expect(transferChallenge).toHaveAttribute("aria-pressed", "true");
   await choose(practice, "Predict the XNOR truth table", "invert-labels");
   await choose(practice, "learnerTransform", "negate-logit");
-  await practice.getByRole("button", { name: "Run both XNOR fixtures" }).click();
+  await practice.getByRole("button", { name: "Run both XNOR examples" }).click();
   await expect(practice.getByText("✓ XOR → XNOR", { exact: true })).toBeVisible();
   await expect(practice.getByText("3 / 3", { exact: true })).toBeVisible();
 

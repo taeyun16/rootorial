@@ -70,7 +70,7 @@ readonly PracticeChallengeDefinition<TrainingPracticeChallengeId>[] = [
     label: "∂CE/∂logits",
     title: "Reproduce one Softmax-plus-CE output gradient",
     summary:
-      "Choose the learner-owned gradient that lowers loss on two unseen class rows.",
+      "Choose the gradient that lowers loss on two unseen class rows.",
   },
   {
     id: "diagnose-mean-reduction",

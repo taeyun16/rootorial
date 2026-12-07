@@ -125,20 +125,20 @@ export function SequencesPracticeDeck() {
 
   const resultLabels = {
     idle: t(
-      "예측과 learner 영역을 채운 뒤 실행하세요.",
-      "Complete the prediction and learner-owned controls, then run.",
+      "예측과 선택 영역을 채운 뒤 실행하세요.",
+      "Make your prediction and fill in your controls, then run.",
     ),
     passed: t(
       "이 문제의 증거가 완성되었습니다.",
       "Evidence for this challenge is complete.",
     ),
     failed: t(
-      "첫 실패 계약을 확인하고 같은 문제를 다시 실행하세요.",
-      "Inspect the first failed contract, then run the same challenge again.",
+      "첫 실패 규칙을 확인하고 같은 문제를 다시 실행하세요.",
+      "Inspect the first failed rule, then run the same challenge again.",
     ),
-    expected: t("기대 계약", "EXPECTED"),
+    expected: t("기대 규칙", "EXPECTED"),
     actual: t("실제 결과", "ACTUAL"),
-    firstFailed: t("먼저 고칠 계약", "FIX THIS CONTRACT FIRST"),
+    firstFailed: t("먼저 고칠 규칙", "FIX THIS RULE FIRST"),
   };
 
   const updateAttempt = (
@@ -220,8 +220,8 @@ export function SequencesPracticeDeck() {
         expected: `[4, 1] · ${stateText(expectedSecond.states)}`,
         actual: `[${second.outputShape.join(", ")}] · ${stateText(second.states)}`,
         explanation: t(
-          "길이와 입력 부호가 바뀌어도 같은 recurrence 계약을 timestep별로 적용합니다.",
-          "The same recurrence contract applies per timestep when both length and input signs change.",
+          "길이와 입력 부호가 바뀌어도 같은 recurrence 규칙을 timestep별로 적용합니다.",
+          "The same recurrence rule applies per timestep when both length and input signs change.",
         ),
       },
     ]);
@@ -275,8 +275,8 @@ export function SequencesPracticeDeck() {
         expected: `analytic ≈ numeric ${format(second.numerical)}`,
         actual: `${format(second.analytic)} vs ${format(second.numerical)}`,
         explanation: t(
-          "한 edge가 더 긴 fixture가 우연히 짧은 경로에만 맞는 식을 배제합니다.",
-          "The longer fixture rules out a formula that only happens to fit the shorter path.",
+          "한 edge가 더 긴 예시가 우연히 짧은 경로에만 맞는 식을 배제합니다.",
+          "The longer example rules out a formula that only happens to fit the shorter path.",
         ),
       },
     ]);
@@ -416,8 +416,8 @@ export function SequencesPracticeDeck() {
     >
       {activeId === "reproduce-shared-recurrence" ? (
         <div className="practice-workspace">
-          <div className="practice-support-code" aria-label={t("고정 recurrence fixture", "Fixed recurrence fixtures")}>
-            <span>{t("고정 recurrence fixture", "FIXED RECURRENCE FIXTURES")}</span>
+          <div className="practice-support-code" aria-label={t("고정 recurrence 예시", "Fixed recurrence examples")}>
+            <span>{t("고정 recurrence 예시", "FIXED RECURRENCE EXAMPLES")}</span>
             <pre><code>{`h = 0
 for x[t] in sequence:
   h = learnerRecurrence(x[t], h, r)
@@ -428,7 +428,7 @@ second:  x=[-0.3,0.7,0,-0.1], r=0.4`}</code></pre>
             <p>{t("입력 순서와 recurrent gain은 고정됩니다.", "Input order and recurrent gains stay fixed.")}</p>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
-            <strong>{t("학습자 편집 영역", "LEARNER-OWNED REGION")}</strong>
+            <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
             <DirectChoice
               label={t("두 sequence의 state trace 예측", "Predict the state trace for both sequences")}
               value={recurrencePrediction}
@@ -452,7 +452,7 @@ second:  x=[-0.3,0.7,0,-0.1], r=0.4`}</code></pre>
           </div>
           <div className="practice-actions">
             <button type="button" className="button button-primary" disabled={!recurrencePrediction || !recurrencePolicy} onClick={runReproduce}>
-              {t("두 recurrence fixture 실행", "Run both recurrence fixtures")}
+              {t("두 recurrence 예시 실행", "Run both recurrence examples")}
             </button>
             <button type="button" className="button button-secondary" onClick={resetCurrent}>
               {t("현재 문제 초기화", "Reset current challenge")}
@@ -464,8 +464,8 @@ second:  x=[-0.3,0.7,0,-0.1], r=0.4`}</code></pre>
 
       {activeId === "diagnose-temporal-gradient" ? (
         <div className="practice-workspace">
-          <div className="practice-support-code" aria-label={t("고정 시간축 gradient fixture", "Fixed temporal-gradient fixtures")}>
-            <span>{t("고정 시간축 gradient fixture", "FIXED TEMPORAL-GRADIENT FIXTURES")}</span>
+          <div className="practice-support-code" aria-label={t("고정 시간축 gradient 예시", "Fixed temporal-gradient examples")}>
+            <span>{t("고정 시간축 gradient 예시", "FIXED TEMPORAL-GRADIENT EXAMPLES")}</span>
             <pre><code>{`analytic = learnerTemporalPath(trace, r)
 numeric = (hT(x0+eps) - hT(x0-eps)) / (2*eps)
 
@@ -498,7 +498,7 @@ second:  T=5, r=0.7`}</code></pre>
           </div>
           <div className="practice-actions">
             <button type="button" className="button button-primary" disabled={!gradientPrediction || !gradientPolicy} onClick={runDiagnose}>
-              {t("두 시간축 gradient 계약 실행", "Run both temporal-gradient contracts")}
+              {t("두 시간축 gradient 규칙 확인", "Run both temporal-gradient rules")}
             </button>
             <button type="button" className="button button-secondary" onClick={resetCurrent}>
               {t("현재 문제 초기화", "Reset current challenge")}
@@ -510,8 +510,8 @@ second:  T=5, r=0.7`}</code></pre>
 
       {activeId === "transfer-gated-carry" ? (
         <div className="practice-workspace">
-          <div className="practice-support-code" aria-label={t("고정 gated-carry fixture", "Fixed gated-carry fixtures")}>
-            <span>{t("고정 gated-carry fixture", "FIXED GATED-CARRY FIXTURES")}</span>
+          <div className="practice-support-code" aria-label={t("고정 gated-carry 예시", "Fixed gated-carry examples")}>
+            <span>{t("고정 gated-carry 예시", "FIXED GATED-CARRY EXAMPLES")}</span>
             <pre><code>{`c = learnerCell(f, oldCell, i, candidate)
 h = learnerReveal(o, c)
 

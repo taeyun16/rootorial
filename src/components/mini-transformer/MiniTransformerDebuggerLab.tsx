@@ -178,15 +178,15 @@ export function MiniTransformerDebuggerLab({
       className="mini-transformer-debugger-lab"
       kicker={t("별도 활동 · COMPLETE MODEL REPAIR CONSOLE", "SEPARATE ACTIVITY · COMPLETE MODEL REPAIR CONSOLE")}
       title={t("실행 결과로 네 Mini Transformer 경계를 수리하세요", "Repair four Mini Transformer boundaries from executed results")}
-      description={t("각 repair는 같은 tiny fixture에 후보 조립을 실제 적용합니다. tokenizer·causality·LM head·decode invariant가 의미론적으로 맞아야 통과합니다.", "Each repair executes a candidate assembly on the same tiny fixture. Tokenizer, causality, LM-head, and decoding invariants must be semantically correct to pass.")}
-      actions={<button type="button" className="button button-ghost" aria-label={t("Mini Transformer debugger 전체 초기화", "Reset the entire Mini Transformer debugger")} onClick={resetAll}>{t("fixture·debugger 초기화", "Reset fixture and debugger")}</button>}
+      description={t("각 repair는 같은 tiny 예시에 후보 조립을 실제 적용합니다. tokenizer·causality·LM head·decode invariant가 의미론적으로 맞아야 통과합니다.", "Each repair executes a candidate assembly on the same tiny example. Tokenizer, causality, LM-head, and decoding invariants must be semantically correct to pass.")}
+      actions={<button type="button" className="button button-ghost" aria-label={t("Mini Transformer debugger 전체 초기화", "Reset the entire Mini Transformer debugger")} onClick={resetAll}>{t("예시·debugger 초기화", "Reset example and debugger")}</button>}
     >
       <div className="mini-transformer-debug-progress" data-interactive-ready={interactiveReady ? "true" : "false"} role="status" aria-live="polite" aria-atomic="true" aria-label={t(`복구한 Mini Transformer 경계 ${solved} / ${miniTransformerDebuggerScenarioIds.length}`, `${solved} of ${miniTransformerDebuggerScenarioIds.length} Mini Transformer boundaries restored`)}>
         <div><span>{t("복구한 경계", "BOUNDARIES RESTORED")}</span><strong>{solved} / {miniTransformerDebuggerScenarioIds.length}</strong></div>
         <span>{complete ? t("tokenizer·causal block·LM head·decode loop가 모두 결정적 검사를 통과했습니다.", "Tokenizer, causal block, LM head, and decoding loop all passed deterministic checks.") : t("오답은 계산된 invariant와 다음 수리 방향을 설명합니다.", "Wrong repairs explain the computed invariant and next repair direction.")}</span>
       </div>
 
-      {runtimeFailure ? <div className="mini-transformer-runtime-fallback" role="alert"><strong>{t("로컬 Mini Transformer debugger runtime 실패", "Local Mini Transformer debugger runtime failure")}</strong><p>{t("해당 후보를 결정적으로 계산하지 못했습니다. 다른 사건의 결과를 보존한 채 이 사건의 실행 버튼으로 돌아갑니다.", "This candidate could not be computed deterministically. Results from other incidents are preserved while you return to this incident's run button.")}</p><button ref={recoveryButtonRef} type="button" className="button button-secondary" onClick={recoverRuntime}>{t("기본 fixture로 안전하게 복귀", "Return safely to the default fixture")}</button></div> : null}
+      {runtimeFailure ? <div className="mini-transformer-runtime-fallback" role="alert"><strong>{t("로컬 Mini Transformer debugger runtime 실패", "Local Mini Transformer debugger runtime failure")}</strong><p>{t("해당 후보를 결정적으로 계산하지 못했습니다. 다른 사건의 결과를 보존한 채 이 사건의 실행 버튼으로 돌아갑니다.", "This candidate could not be computed deterministically. Results from other incidents are preserved while you return to this incident's run button.")}</p><button ref={recoveryButtonRef} type="button" className="button button-secondary" onClick={recoverRuntime}>{t("기본 예시로 안전하게 복귀", "Return safely to the default example")}</button></div> : null}
 
       <div className="mini-transformer-debug-grid">
         {miniTransformerDebuggerScenarioIds.map((scenarioId, index) => {
@@ -210,7 +210,7 @@ export function MiniTransformerDebuggerLab({
                 <button ref={(element) => { runButtonRefs.current[scenarioId] = element; }} type="button" className="button button-primary" disabled={!answer} aria-label={t(`${index + 1}번 Mini Transformer repair 실행`, `Run Mini Transformer repair ${index + 1}`)} onClick={() => runRepair(scenarioId)}>{t("후보 실행 · invariant 검사", "Run candidate · check invariants")}</button>
                 <button type="button" className="button button-secondary" aria-label={t(`${index + 1}번 Mini Transformer 사건 초기화`, `Reset Mini Transformer incident ${index + 1}`)} onClick={() => resetScenario(scenarioId)}>{t("사건 초기화", "Reset incident")}</button>
               </div>
-              <div id={feedbackId} className={`mini-transformer-debug-feedback${result ? result.correct ? " is-correct" : " is-incorrect" : ""}`} role="status" aria-live="polite" aria-atomic="true"><strong>{result ? result.correct ? t("계약 복구", "Contract restored") : t("계약 불일치", "Contract mismatch") : t("실행 대기", "Waiting to run")}</strong><p>{result ? resultFeedback(result, locale) : t("repair를 고른 뒤 실제 tiny-model invariant를 계산하세요.", "Choose a repair, then compute the actual tiny-model invariants.")}</p></div>
+              <div id={feedbackId} className={`mini-transformer-debug-feedback${result ? result.correct ? " is-correct" : " is-incorrect" : ""}`} role="status" aria-live="polite" aria-atomic="true"><strong>{result ? result.correct ? t("규칙 복구", "Rule restored") : t("규칙 불일치", "Rule mismatch") : t("실행 대기", "Waiting to run")}</strong><p>{result ? resultFeedback(result, locale) : t("repair를 고른 뒤 실제 tiny-model invariant를 계산하세요.", "Choose a repair, then compute the actual tiny-model invariants.")}</p></div>
             </fieldset>
           );
         })}

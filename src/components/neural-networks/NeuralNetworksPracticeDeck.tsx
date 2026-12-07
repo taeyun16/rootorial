@@ -98,8 +98,8 @@ export function NeuralNetworksPracticeDeck() {
             "Transfer one learned boundary to the complementary rule",
           ),
           summary: t(
-            "hidden 표현은 유지하고 output logit 계약만 바꿔 XNOR을 만듭니다.",
-            "Keep the hidden representation and change only the output-logit contract.",
+            "hidden 표현은 유지하고 output logit 규칙만 바꿔 XNOR을 만듭니다.",
+            "Keep the hidden representation and change only the output-logit rule.",
           ),
         },
       }[challenge.id];
@@ -115,20 +115,20 @@ export function NeuralNetworksPracticeDeck() {
 
   const resultLabels = {
     idle: t(
-      "예측과 learner 영역을 채운 뒤 실행하세요.",
-      "Complete the prediction and learner-owned controls, then run.",
+      "예측과 선택 영역을 채운 뒤 실행하세요.",
+      "Make your prediction and fill in your controls, then run.",
     ),
     passed: t(
       "이 문제의 증거가 완성되었습니다.",
       "Evidence for this challenge is complete.",
     ),
     failed: t(
-      "첫 실패 계약을 확인하고 같은 문제를 다시 실행하세요.",
-      "Inspect the first failed contract, then run the same challenge again.",
+      "첫 실패 규칙을 확인하고 같은 문제를 다시 실행하세요.",
+      "Inspect the first failed rule, then run the same challenge again.",
     ),
-    expected: t("기대 계약", "EXPECTED"),
+    expected: t("기대 규칙", "EXPECTED"),
     actual: t("실제 결과", "ACTUAL"),
-    firstFailed: t("먼저 고칠 계약", "FIX THIS CONTRACT FIRST"),
+    firstFailed: t("먼저 고칠 규칙", "FIX THIS RULE FIRST"),
   };
 
   const updateAttempt = (
@@ -161,12 +161,12 @@ export function NeuralNetworksPracticeDeck() {
     updateAttempt("reproduce-output-signal", [
       {
         id: "loss-prediction",
-        label: t("두 fixture loss 방향 예측", "Predict both loss directions"),
+        label: t("두 예시 loss 방향 예측", "Predict both loss directions"),
         passed: lossPrediction === "both-decrease",
         expected: t("둘 다 감소", "both decrease"),
         actual: {
           "both-decrease": t("둘 다 감소", "both decrease"),
-          "visible-only": t("공개 fixture만 감소", "visible only decreases"),
+          "visible-only": t("공개 예시만 감소", "visible only decreases"),
           "both-increase": t("둘 다 증가", "both increase"),
         }[lossPrediction],
         explanation: t(
@@ -176,7 +176,7 @@ export function NeuralNetworksPracticeDeck() {
       },
       {
         id: "visible-fixture",
-        label: t("공개 fixture · y=1", "Visible fixture · y=1"),
+        label: t("공개 예시 · y=1", "Visible example · y=1"),
         passed:
           outputFormula === "p-minus-y"
           && visible.after.loss < visible.before.loss,
@@ -191,7 +191,7 @@ export function NeuralNetworksPracticeDeck() {
       },
       {
         id: "second-fixture",
-        label: t("두 번째 fixture · y=0", "Second fixture · y=0"),
+        label: t("두 번째 예시 · y=0", "Second example · y=0"),
         passed:
           outputFormula === "p-minus-y"
           && second.after.loss < second.before.loss,
@@ -216,10 +216,10 @@ export function NeuralNetworksPracticeDeck() {
         id: "check-prediction",
         label: t("analytic·numeric 일치 예측", "Predict analytic-to-numeric agreement"),
         passed: gradientPrediction === "both-match",
-        expected: t("두 fixture 모두 일치", "both fixtures match"),
+        expected: t("두 예시 모두 일치", "both examples match"),
         actual: {
           "both-match": t("둘 다 일치", "both match"),
-          "visible-only": t("공개 fixture만 일치", "visible only matches"),
+          "visible-only": t("공개 예시만 일치", "visible only matches"),
           "neither-match": t("둘 다 불일치", "neither matches"),
         }[gradientPrediction],
         explanation: t(
@@ -229,7 +229,7 @@ export function NeuralNetworksPracticeDeck() {
       },
       {
         id: "visible-gradient",
-        label: t("공개 fixture gradient", "Visible-fixture gradient"),
+        label: t("공개 예시 gradient", "Visible-example gradient"),
         passed: hiddenPath === "complete-chain" && visible.matches,
         expected: `analytic ≈ numeric ${formatNumber(visible.numerical)}`,
         actual:
@@ -242,15 +242,15 @@ export function NeuralNetworksPracticeDeck() {
       },
       {
         id: "second-gradient",
-        label: t("두 번째 fixture gradient", "Second-fixture gradient"),
+        label: t("두 번째 예시 gradient", "Second-example gradient"),
         passed: hiddenPath === "complete-chain" && second.matches,
         expected: `analytic ≈ numeric ${formatNumber(second.numerical)}`,
         actual:
           `${formatNumber(second.analytic)} vs `
           + `${formatNumber(second.numerical)}`,
         explanation: t(
-          "두 fixture에서 모두 일치해야 우연히 맞은 상수 대신 chain rule을 재현한 것입니다.",
-          "Agreement on both fixtures distinguishes the chain rule from an accidentally correct constant.",
+          "두 예시에서 모두 일치해야 우연히 맞은 상수 대신 chain rule을 재현한 것입니다.",
+          "Agreement on both examples distinguishes the chain rule from an accidentally correct constant.",
         ),
       },
     ]);
@@ -277,7 +277,7 @@ export function NeuralNetworksPracticeDeck() {
       },
       {
         id: "visible-transfer",
-        label: t("공개 logit fixture", "Visible logit fixture"),
+        label: t("공개 logit 예시", "Visible logit example"),
         passed:
           xnorTransform === "negate-logit"
           && labelsText(visible) === labelsText(xnorLabels),
@@ -290,15 +290,15 @@ export function NeuralNetworksPracticeDeck() {
       },
       {
         id: "second-transfer",
-        label: t("낮은 margin fixture", "Lower-margin fixture"),
+        label: t("낮은 margin 예시", "Lower-margin example"),
         passed:
           xnorTransform === "negate-logit"
           && labelsText(second) === labelsText(xnorLabels),
         expected: labelsText(xnorLabels),
         actual: labelsText(second),
         explanation: t(
-          "confidence margin이 달라도 logit 부호를 뒤집는 같은 계약이 네 label을 전이합니다.",
-          "The same sign-negation contract transfers all four labels even when confidence margins change.",
+          "confidence margin이 달라도 logit 부호를 뒤집는 같은 규칙이 네 label을 전이합니다.",
+          "The same sign-negation rule transfers all four labels even when confidence margins change.",
         ),
       },
     ]);
@@ -350,12 +350,12 @@ export function NeuralNetworksPracticeDeck() {
           "OPTIONAL PRACTICE · INDEPENDENT PERFORMANCE",
         ),
         title: t(
-          "새 입력에서도 forward와 backward 계약을 다시 만들 수 있나요?",
-          "Can you rebuild the forward and backward contracts on fresh inputs?",
+          "새 입력에서도 forward와 backward 규칙을 다시 만들 수 있나요?",
+          "Can you rebuild the forward and backward rules on fresh inputs?",
         ),
         description: t(
-          "필수 XOR·backprop lab과 다른 scalar·logit fixture로 재현·진단·전이를 증명합니다. 완료 진도와는 분리됩니다.",
-          "Prove reproduction, diagnosis, and transfer with scalar and logit fixtures that differ from the required labs. This stays separate from chapter completion.",
+          "필수 XOR·backprop lab과 다른 scalar·logit 예시로 재현·진단·전이를 증명합니다. 완료 진도와는 분리됩니다.",
+          "Prove reproduction, diagnosis, and transfer with scalar and logit examples that differ from the required labs. This stays separate from chapter completion.",
         ),
         challengeNavigation: t(
           "신경망 독립 연습 문제",
@@ -399,12 +399,12 @@ theta  = theta - learningRate * grad
 visible: x=0.75, y=1
 second:  x=-1.25, y=0`}</code></pre>
             <p>{t(
-              "parameter와 learning rate는 fixture마다 고정됩니다.",
-              "Parameters and learning rates are fixed per fixture.",
+              "parameter와 learning rate는 예시마다 고정됩니다.",
+              "Parameters and learning rates are fixed per example.",
             )}</p>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
-            <strong>{t("학습자 편집 영역", "LEARNER-OWNED REGION")}</strong>
+            <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
             <DirectChoice
               label={t(
                 "one-step update 뒤 loss 방향 예측",
@@ -413,7 +413,7 @@ second:  x=-1.25, y=0`}</code></pre>
               value={lossPrediction}
               options={[
                 { value: "both-decrease", label: t("둘 다 감소", "Both decrease") },
-                { value: "visible-only", label: t("공개 fixture만 감소", "Visible only") },
+                { value: "visible-only", label: t("공개 예시만 감소", "Visible only") },
                 { value: "both-increase", label: t("둘 다 증가", "Both increase") },
               ]}
               onChange={(value) => {
@@ -443,7 +443,7 @@ second:  x=-1.25, y=0`}</code></pre>
               disabled={!lossPrediction || !outputFormula}
               onClick={runReproduce}
             >
-              {t("두 scalar fixture 실행", "Run both scalar fixtures")}
+              {t("두 scalar 예시 실행", "Run both scalar examples")}
             </button>
             <button
               type="button"
@@ -473,8 +473,8 @@ second:  x=-1.25, y=0`}</code></pre>
 
 analytic = x * (p - y) * learnerHiddenPath`}</code></pre>
             <p>{t(
-              "epsilon=1e-5 · 같은 두 scalar fixture를 사용합니다.",
-              "epsilon=1e-5 · the same two scalar fixtures are used.",
+              "epsilon=1e-5 · 같은 두 scalar 예시를 사용합니다.",
+              "epsilon=1e-5 · the same two scalar examples are used.",
             )}</p>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
@@ -487,7 +487,7 @@ analytic = x * (p - y) * learnerHiddenPath`}</code></pre>
               value={gradientPrediction}
               options={[
                 { value: "both-match", label: t("둘 다 일치", "Both match") },
-                { value: "visible-only", label: t("공개 fixture만 일치", "Visible only") },
+                { value: "visible-only", label: t("공개 예시만 일치", "Visible only") },
                 { value: "neither-match", label: t("둘 다 불일치", "Neither matches") },
               ]}
               onChange={(value) => {
@@ -546,9 +546,9 @@ analytic = x * (p - y) * learnerHiddenPath`}</code></pre>
         <div className="practice-workspace">
           <div
             className="practice-support-code"
-            aria-label={t("새로운 logit fixture", "New logit fixtures")}
+            aria-label={t("새로운 logit 예시", "New logit examples")}
           >
-            <span>{t("새로운 logit fixture", "NEW LOGIT FIXTURES")}</span>
+            <span>{t("새로운 logit 예시", "NEW LOGIT EXAMPLES")}</span>
             <pre><code>{`inputs:       00, 01, 10, 11
 XOR logits:  [-4,  4,  5, -5]
 second:    [-1.5,2.2,1.8,-2.5]
@@ -600,7 +600,7 @@ XNOR logits = learnerTransform(XOR logits)`}</code></pre>
               disabled={!xnorPrediction || !xnorTransform}
               onClick={runTransfer}
             >
-              {t("두 XNOR fixture 실행", "Run both XNOR fixtures")}
+              {t("두 XNOR 예시 실행", "Run both XNOR examples")}
             </button>
             <button
               type="button"

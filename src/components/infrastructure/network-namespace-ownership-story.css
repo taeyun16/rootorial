@@ -143,7 +143,7 @@
   place-items: center;
   border: 1px solid currentColor;
   border-radius: 50%;
-  font: 800 0.62rem/1 var(--mono);
+  font: 800 0.6875rem/1 var(--mono);
 }
 
 .namespace-ownership-command-column button > strong {
@@ -157,7 +157,7 @@
 .namespace-ownership-command-column button > code {
   min-width: 0;
   color: color-mix(in srgb, currentColor 78%, var(--ink));
-  font: 650 0.61rem/1.35 var(--mono);
+  font: 650 0.6875rem/1.35 var(--mono);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -165,7 +165,7 @@
 .namespace-ownership-command-column > p {
   margin: 1rem 0 0;
   color: var(--story-blue);
-  font: 750 0.68rem/1.45 var(--mono);
+  font: 750 0.6875rem/1.45 var(--mono);
 }
 
 .namespace-ownership-comparison {
@@ -476,7 +476,7 @@
 .namespace-ownership-delta-header > span {
   display: grid;
   place-items: center;
-  font: 850 0.65rem/1.1 var(--mono);
+  font: 850 0.6875rem/1.1 var(--mono);
   letter-spacing: 0.09em;
 }
 
@@ -527,14 +527,14 @@
 }
 
 .namespace-ownership-delta-row strong {
-  font: 850 0.64rem/1.35 var(--mono);
+  font: 850 0.6875rem/1.35 var(--mono);
   overflow-wrap: anywhere;
 }
 
 .namespace-ownership-delta-row > code,
 .namespace-ownership-delta-row > div:nth-child(3) > code {
   color: var(--ink);
-  font: 700 0.68rem/1.25 var(--mono);
+  font: 700 0.6875rem/1.25 var(--mono);
   white-space: nowrap;
 }
 
@@ -550,7 +550,7 @@
   border-radius: 999px;
   background: var(--paper-subtle);
   color: var(--muted);
-  font: 800 0.58rem/1 var(--mono);
+  font: 800 0.6875rem/1 var(--mono);
 }
 
 .namespace-ownership-delta-row[data-delta-kind="changed"] > div:nth-child(3) > span {
@@ -567,7 +567,7 @@
 
 .namespace-ownership-delta-row > p {
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
   line-height: 1.45;
 }
 
@@ -607,7 +607,7 @@
 .namespace-ownership-story > figcaption > span {
   flex: 0 0 auto;
   color: var(--ink);
-  font: 850 0.66rem/1.25 var(--mono);
+  font: 850 0.6875rem/1.25 var(--mono);
 }
 
 .namespace-ownership-story > figcaption > p {
@@ -618,7 +618,7 @@
 
 .namespace-ownership-story > figcaption code {
   color: var(--story-blue);
-  font: 750 0.68rem/1.4 var(--mono);
+  font: 750 0.6875rem/1.4 var(--mono);
 }
 
 @container (max-width: 960px) {
@@ -786,7 +786,7 @@
     left: 0.68rem;
     color: var(--story-blue);
     content: attr(data-column);
-    font: 850 0.52rem/1 var(--mono);
+    font: 850 0.6875rem/1 var(--mono);
     letter-spacing: 0.08em;
   }
 
@@ -811,4 +811,64 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+/* Review: the scene's labels were 5–7px because two scenes shared one row. Each scene now gets its own
+   row, sizes its text from its own width, and scrolls sideways on a phone instead of shrinking. */
+.namespace-ownership-comparison {
+  grid-template-columns: 1fr;
+  gap: 0.55rem;
+  padding-left: 0;
+}
+
+.namespace-ownership-comparison-arrow {
+  justify-self: center;
+  transform: rotate(90deg);
+}
+
+.namespace-ownership-comparison-panel {
+  width: 100%;
+  max-width: 46rem;
+  justify-self: center;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.namespace-ownership-comparison-label {
+  position: sticky;
+  left: 0;
+  text-align: left;
+}
+
+.namespace-ownership-scene-canvas {
+  min-width: 42.5rem;
+  container-type: inline-size;
+}
+
+.namespace-story-kernel-label,
+.namespace-story-boundary-label,
+.namespace-story-table-label {
+  font-size: 2.1cqi;
+}
+
+.namespace-story-thread > span,
+.namespace-story-interface > span {
+  font-size: 2.16cqi;
+}
+
+.namespace-story-thread > small,
+.namespace-story-interface > small {
+  font-size: 1.8cqi;
+}
+
+.namespace-story-listener > small {
+  font-size: 1.7cqi;
+}
+
+.namespace-story-listener > span {
+  font-size: 1.75cqi;
+}
+
+.namespace-story-pinned-note {
+  font-size: 1.65cqi;
 }

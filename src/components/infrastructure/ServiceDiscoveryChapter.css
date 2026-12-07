@@ -25,7 +25,7 @@
   display: block;
   margin-bottom: 8px;
   color: var(--accent);
-  font: 800 10px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .08em;
   text-transform: uppercase;
 }
@@ -49,7 +49,7 @@
   border-bottom: 1px solid var(--line);
 }
 
-.service-invariant-table strong { color: var(--accent); font: 800 10px var(--mono); letter-spacing: .06em; }
+.service-invariant-table strong { color: var(--accent); font: 800 11px var(--mono); letter-spacing: .06em; }
 .service-invariant-table span { overflow-wrap: anywhere; }
 
 .service-transfer-task {
@@ -114,7 +114,7 @@
 .service-control-grid legend {
   padding: 0 5px;
   color: var(--accent);
-  font: 800 10px var(--mono);
+  font: 800 11px var(--mono);
   letter-spacing: .06em;
   text-transform: uppercase;
 }
@@ -132,7 +132,7 @@
 .service-run-row label > span,
 .service-incident-card label > span {
   color: var(--muted);
-  font: 750 10px var(--mono);
+  font: 750 11px var(--mono);
   letter-spacing: .04em;
   text-transform: uppercase;
 }
@@ -201,9 +201,9 @@
   margin-bottom: 16px;
 }
 
-.service-visual-heading div > span { display: block; color: var(--muted); font: 800 9px var(--mono); letter-spacing: .1em; }
+.service-visual-heading div > span { display: block; color: var(--muted); font: 800 11px var(--mono); letter-spacing: .1em; }
 .service-visual-heading strong { font: 850 15px var(--mono); }
-.service-state-badge { padding: 6px 9px; border: 1px solid var(--line-strong); color: var(--muted); font: 800 9px var(--mono); letter-spacing: .05em; }
+.service-state-badge { padding: 6px 9px; border: 1px solid var(--line-strong); color: var(--muted); font: 800 11px var(--mono); letter-spacing: .05em; }
 .service-state-badge.is-reachable { border-color: var(--success-border); background: var(--success-bg); color: var(--success-fg); }
 .service-state-badge.is-blocked { border-color: var(--danger-border); background: var(--danger-bg); color: var(--danger-fg); }
 
@@ -243,15 +243,15 @@
 }
 
 .service-boundary-card > span,
-.service-backend-pool > span { display: block; margin-bottom: 8px; color: var(--accent); font: 800 8px var(--mono); letter-spacing: .08em; }
+.service-backend-pool > span { display: block; margin-bottom: 8px; color: var(--accent); font: 800 11px var(--mono); letter-spacing: .08em; }
 .service-boundary-card strong { display: block; margin-bottom: 8px; font-size: 14px; }
 .service-boundary-card code { display: block; overflow-wrap: anywhere; }
 .service-boundary-card small { display: block; margin-top: 7px; color: var(--muted); }
 
 .service-backend-pool { display: grid; gap: 6px; }
 .service-backend-node { display: grid; grid-template-columns: .7fr 1.4fr auto; align-items: center; gap: 7px; min-width: 0; padding: 8px; border-left: 3px solid var(--line-strong); background: var(--paper-subtle); }
-.service-backend-node code { overflow-wrap: anywhere; font-size: 10px; }
-.service-backend-node small { color: var(--muted); font: 800 8px var(--mono); }
+.service-backend-node code { overflow-wrap: anywhere; font-size: 11px; }
+.service-backend-node small { color: var(--muted); font: 800 11px var(--mono); }
 .service-backend-node[data-health-state="healthy"] { border-left-color: var(--success-border); }
 .service-backend-node[data-health-state="unhealthy"] { border-left-color: var(--danger-border); background: var(--danger-bg); }
 .service-backend-node.is-selected { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -288,8 +288,8 @@
 .service-ttl-timeline span,
 .service-ttl-timeline strong,
 .service-ttl-timeline code { display: block; }
-.service-ttl-timeline span { color: var(--muted); font: 800 9px var(--mono); }
-.service-ttl-timeline strong { margin: 3px 0; font: 800 10px var(--mono); }
+.service-ttl-timeline span { color: var(--muted); font: 800 11px var(--mono); }
+.service-ttl-timeline strong { margin: 3px 0; font: 800 11px var(--mono); }
 .service-affinity-trace > span { overflow-wrap: anywhere; font: 700 11px var(--mono); }
 
 .service-path-stages {
@@ -304,19 +304,19 @@
 .service-path-stages li { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; min-width: 0; padding: 9px; border: 1px solid var(--line); background: var(--paper-raised); }
 .service-path-stages li > span { grid-row: 1 / 3; color: var(--muted); font-weight: 900; }
 .service-path-stages code { overflow-wrap: anywhere; }
-.service-path-stages small { color: var(--muted); font: 800 8px var(--mono); }
+.service-path-stages small { color: var(--muted); font: 800 11px var(--mono); }
 .service-path-stages [data-hop-status="passed"] { border-color: var(--success-border); }
 .service-path-stages [data-hop-status="passed"] > span { color: var(--success-fg); }
 .service-path-stages [data-hop-status="blocked"] { border-color: var(--danger-border); background: var(--danger-bg); }
 .service-path-stages [data-hop-status="blocked"] > span { color: var(--danger-fg); }
 
-.service-edge-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; color: var(--muted); font: 800 8px var(--mono); }
+.service-edge-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; color: var(--muted); font: 800 11px var(--mono); }
 .service-edge-legend span { display: flex; align-items: center; gap: 6px; }
 .service-edge-legend i { display: inline-block; width: 25px; border-top: 2px solid var(--service-flow); }
 .service-edge-legend i.is-control { border-color: var(--service-control); border-top-style: dashed; }
 
 .service-command-evidence { margin: 16px 0; }
-.service-command-evidence > span { display: block; margin-bottom: 7px; color: var(--muted); font: 800 9px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.service-command-evidence > span { display: block; margin-bottom: 7px; color: var(--muted); font: 800 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
 .service-command-evidence pre,
 .service-incident-card pre { max-width: 100%; margin: 0; padding: 13px; overflow-wrap: anywhere; white-space: pre-wrap; }
 
@@ -330,7 +330,7 @@
 
 .service-incident-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .service-incident-card { min-width: 0; padding: 18px; border: 1px solid var(--line); background: var(--paper-subtle); }
-.service-incident-card > span { color: var(--accent); font: 800 9px var(--mono); letter-spacing: .05em; }
+.service-incident-card > span { color: var(--accent); font: 800 11px var(--mono); letter-spacing: .05em; }
 .service-incident-card h4 { margin: 8px 0 12px; font-size: 18px; }
 .service-incident-card p { font-size: 14px; }
 .service-incident-actions { display: flex; justify-content: flex-end; }

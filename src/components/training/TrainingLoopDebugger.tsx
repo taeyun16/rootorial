@@ -173,8 +173,8 @@ export function TrainingLoopDebugger({
       setRuntimeError("");
     } catch {
       setRuntimeError(t(
-        "결정적 계약 실행에 실패했습니다. debugger를 초기화한 뒤 다시 시도하세요.",
-        "The deterministic contract run failed. Reset the debugger and try again.",
+        "결정적 규칙 확인에 실패했습니다. debugger를 초기화한 뒤 다시 시도하세요.",
+        "The deterministic rule run failed. Reset the debugger and try again.",
       ));
     }
   }
@@ -202,7 +202,7 @@ export function TrainingLoopDebugger({
     <InteractiveLab
       className="training-debugger-lab"
       kicker={t("별도 활동 · TRAINING LOOP DEBUGGER", "SEPARATE ACTIVITY · TRAINING LOOP DEBUGGER")}
-      title={t("숫자로 실행해 네 훈련 계약을 복구하세요", "Run the numbers and restore four training contracts")}
+      title={t("숫자로 실행해 네 훈련 규칙을 복구하세요", "Run the numbers and restore four training rules")}
       description={t(
         "각 patch는 실제 row sum, loss, gradient buffer·Adam state, dropout 출력을 계산합니다. 이름이 그럴듯한지가 아니라 불변식이 복구됐는지 판정합니다.",
         "Each patch computes real row sums, loss, gradient-buffer and Adam state, or dropout outputs. The invariant—not the patch name—determines the result.",
@@ -215,7 +215,7 @@ export function TrainingLoopDebugger({
     >
       <div className="training-debug-progress" role="status" aria-live="polite">
         <div>
-          <span>{t("복구한 계약", "CONTRACTS RESTORED")}</span>
+          <span>{t("복구한 규칙", "RULES RESTORED")}</span>
           <strong>{solved} / {trainingDebuggerScenarioIds.length}</strong>
         </div>
         <span>{complete
@@ -254,7 +254,7 @@ export function TrainingLoopDebugger({
                   disabled={!answer}
                   onClick={() => runRepair(scenario)}
                 >
-                  {t("patch 적용·계약 실행", "Apply patch and run contract")}
+                  {t("patch 적용·규칙 확인", "Apply patch and run rule")}
                 </button>
                 <button
                   type="button"
@@ -267,7 +267,7 @@ export function TrainingLoopDebugger({
               </div>
               {result ? (
                 <div className="training-debug-feedback" id={feedbackId} role="status" aria-live="polite">
-                  <strong>{result.correct ? t("계약 복구", "Contract restored") : t("결함이 남아 있습니다", "Failure remains")}</strong>
+                  <strong>{result.correct ? t("규칙 복구", "Rule restored") : t("결함이 남아 있습니다", "Failure remains")}</strong>
                   <p>{feedback(result, locale)}</p>
                 </div>
               ) : null}

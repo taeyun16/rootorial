@@ -68,7 +68,7 @@ test("completes lookup evidence, four repairs, and concepts in the Korean admin 
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
   await expect(page.locator(".lesson-article").getByRole("heading", { name: "토큰과 임베딩" })).toBeVisible();
   await expect(page.getByText("필수 LAB · TOKEN → ROW → GRADIENT", { exact: true })).toBeVisible();
-  await expect(page.getByText("별도 활동 · EMBEDDING CONTRACT DEBUGGER", { exact: true })).toBeVisible();
+  await expect(page.getByText("별도 활동 · EMBEDDING RULE DEBUGGER", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "forward gather와 backward scatter-add를 실제 NumPy로 연결합니다" })).toBeVisible();
   await expect(page.getByText("lookup·one-hot·masked mean 동치 증명", { exact: true })).toBeVisible();
   await expect(page.getByText("반복 token의 scatter-add 수리", { exact: true })).toBeVisible();
@@ -150,7 +150,7 @@ test("completes lookup evidence, four repairs, and concepts in the Korean admin 
   await expect(incidents).toHaveCount(4);
   const lookupIncident = incidents.nth(0);
   await choose(lookupIncident, "1번 사건 repair", "softmax-row");
-  await lookupIncident.getByRole("button", { name: "계약 실행" }).click();
+  await lookupIncident.getByRole("button", { name: "규칙 확인" }).click();
   await expect(lookupIncident).toHaveClass(/is-incorrect/);
   await expect(lookupIncident.locator(".embeddings-debug-feedback")).toContainText("좌표는 음수여도 됩니다");
 
@@ -163,7 +163,7 @@ test("completes lookup evidence, four repairs, and concepts in the Korean admin 
   for (let index = 0; index < repairs.length; index += 1) {
     const incident = incidents.nth(index);
     await choose(incident, `${index + 1}번 사건 repair`, repairs[index]);
-    const run = incident.getByRole("button", { name: "계약 실행" });
+    const run = incident.getByRole("button", { name: "규칙 확인" });
     await run.click();
     await expect(run).toBeFocused();
     await expect(incident).toHaveClass(/is-correct/);
@@ -176,7 +176,7 @@ test("completes lookup evidence, four repairs, and concepts in the Korean admin 
   await page.locator('input[name="repeated-gradient"][value="referenced-rows-sum-contributions"]').check();
   await page.locator('input[name="cosine-contract"][value="angle-not-id-or-magnitude"]').check();
   await page.locator('input[name="pooling-order"][value="masked-mean-drops-pad-and-order"]').check();
-  await page.getByRole("button", { name: "임베딩 계약 확인하기" }).click();
+  await page.getByRole("button", { name: "임베딩 규칙 확인하기" }).click();
   await expect(page.getByText("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.")).toBeVisible();
 
   await expect(page.locator(".embeddings-completion-checklist .is-complete")).toHaveCount(3);
@@ -283,7 +283,7 @@ test("keeps the English draft keyboard-usable at 390px with fallback and no heav
   await openOptionalDepth(page, "debug");
   const firstIncident = page.locator(".embeddings-debug-card").first();
   await choose(firstIncident, "Repair for incident 1", "softmax-row");
-  const runRepair = firstIncident.getByRole("button", { name: "Run contract" });
+  const runRepair = firstIncident.getByRole("button", { name: "Run check" });
   await runRepair.focus();
   await runRepair.press("Enter");
   await expect(runRepair).toBeFocused();
@@ -335,10 +335,10 @@ test("retries and completes the independent Embeddings practice on fresh tokens"
   );
   await choose(practice, "learnerLookup", "first-row-for-all");
   await practice.getByRole("button", {
-    name: "Run both lookup fixtures",
+    name: "Run both lookup examples",
   }).click();
   await expect(practice.getByText(
-    "Inspect the first failed contract, then run the same challenge again.",
+    "Inspect the first failed rule, then run the same challenge again.",
   )).toBeVisible();
 
   await choose(
@@ -348,7 +348,7 @@ test("retries and completes the independent Embeddings practice on fresh tokens"
   );
   await choose(practice, "learnerLookup", "direct-row");
   await practice.getByRole("button", {
-    name: "Run both lookup fixtures",
+    name: "Run both lookup examples",
   }).click();
   await expect(practice.getByText("✓ E[ids]", { exact: true })).toBeVisible();
 
@@ -365,7 +365,7 @@ test("retries and completes the independent Embeddings practice on fresh tokens"
   );
   await choose(practice, "learnerScatterAdd", "sum-occurrences");
   await practice.getByRole("button", {
-    name: "Run both scatter-add contracts",
+    name: "Run both scatter-add rules",
   }).click();
   await expect(practice.getByText("✓ scatter-add", { exact: true })).toBeVisible();
 

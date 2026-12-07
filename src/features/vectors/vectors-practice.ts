@@ -22,7 +22,7 @@ export const vectorPracticeChallenges: readonly PracticeChallengeDefinition<Vect
     level: "single-boundary",
     skillId: "reproduce",
     label: "reshape(3, ?)",
-    title: "Keep the row contract across two fixtures",
+    title: "Keep the row rule across two examples",
     summary: "Choose one column expression that works for both element counts.",
   },
   {

@@ -71,7 +71,7 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
   await expect(page).toHaveTitle("[미리보기] 07. Attention · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    "단일 query와 분리된 Key·Value로 점수를 계산하고, key축 Softmax와 value 가중합 문맥을 실행하며 잘못된 Attention 계약을 디버깅합니다.",
+    "단일 query와 분리된 Key·Value로 점수를 계산하고, key축 Softmax와 value 가중합 문맥을 실행하며 잘못된 Attention 규칙을 디버깅합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
   await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
@@ -164,7 +164,7 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
   await expect(incidents).toHaveCount(4);
   const softmaxIncident = incidents.nth(0);
   await choose(softmaxIncident, "1번 Attention 사건 repair", "normalize-values-by-feature");
-  await softmaxIncident.getByRole("button", { name: "1번 Attention 사건 repair 적용 및 계약 실행" }).click();
+  await softmaxIncident.getByRole("button", { name: "1번 Attention 사건 repair 적용 및 규칙 확인" }).click();
   await expect(softmaxIncident).toHaveClass(/is-incorrect/);
   await expect(softmaxIncident.locator(".attention-debug-feedback")).toContainText("value feature를 정규화");
 
@@ -181,7 +181,7 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
     await applyRepair.click();
     await expect(applyRepair).toBeFocused();
     await expect(incident).toHaveClass(/is-correct/);
-    await expect(incident.getByText("계약 복구", { exact: true })).toBeVisible();
+    await expect(incident.getByText("규칙 복구", { exact: true })).toBeVisible();
   }
   await expect(page.locator(".attention-debug-progress strong")).toHaveText("4 / 4");
 
@@ -190,7 +190,7 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
   await page.locator('input[name="softmax-axis"][value="keys-within-each-query"]').check();
   await page.locator('input[name="value-context"][value="weights-mix-values"]').check();
   await page.locator('input[name="attention-boundary"][value="single-query-cross-attention-first"]').check();
-  await page.getByRole("button", { name: "Attention 계약 확인하기" }).click();
+  await page.getByRole("button", { name: "Attention 규칙 확인하기" }).click();
   await expect(page.getByText("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.")).toBeVisible();
 
   await expect(page.locator(".attention-completion-checklist .is-complete")).toHaveCount(3);
@@ -308,7 +308,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   const firstIncident = page.locator(".attention-debug-card").first();
   const repairSelect = choiceGroup(firstIncident, "Repair for Attention incident 1");
   await choose(firstIncident, "Repair for Attention incident 1", "normalize-values-by-feature");
-  const applyRepair = firstIncident.getByRole("button", { name: "Apply repair and run contract for Attention incident 1" });
+  const applyRepair = firstIncident.getByRole("button", { name: "Apply repair and run rule for Attention incident 1" });
   await applyRepair.focus();
   await applyRepair.press("Enter");
   await expect(applyRepair).toBeFocused();
@@ -338,7 +338,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   expect(consoleErrors).toEqual([]);
 });
 
-test("retries and completes the independent Attention practice on fresh fixtures", async ({ page }) => {
+test("retries and completes the independent Attention practice on fresh examples", async ({ page }) => {
   test.setTimeout(120_000);
   const consoleErrors = watchConsoleErrors(page);
   await signInAsAdmin(page);
@@ -360,10 +360,10 @@ test("retries and completes the independent Attention practice on fresh fixtures
     "stable-softmax-keys",
   );
   await practice.getByRole("button", {
-    name: "Run both Attention routing fixtures",
+    name: "Run both Attention routing examples",
   }).click();
   await expect(practice.getByText(
-    "Inspect the first failed contract, then run the same challenge again.",
+    "Inspect the first failed rule, then run the same challenge again.",
   )).toBeVisible();
 
   await choose(
@@ -377,7 +377,7 @@ test("retries and completes the independent Attention practice on fresh fixtures
     "stable-softmax-values",
   );
   await practice.getByRole("button", {
-    name: "Run both Attention routing fixtures",
+    name: "Run both Attention routing examples",
   }).click();
   await expect(practice.getByText("1 / 3", { exact: true })).toBeVisible();
 
@@ -397,7 +397,7 @@ test("retries and completes the independent Attention practice on fresh fixtures
     "reorder-paired-rows",
   );
   await practice.getByRole("button", {
-    name: "Run both row-pairing contracts",
+    name: "Run both row-pairing rules",
   }).click();
 
   const shiftChallenge = practice.getByRole("button", {

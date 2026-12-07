@@ -139,7 +139,7 @@
   place-items: center;
   border: 1px solid currentColor;
   border-radius: 50%;
-  font: 850 0.62rem/1 var(--mono);
+  font: 850 0.6875rem/1 var(--mono);
 }
 
 .linux-network-command-column button[data-command-trigger] > strong {
@@ -153,7 +153,7 @@
 .linux-network-command-column button[data-command-trigger] > code {
   min-width: 0;
   color: color-mix(in srgb, currentColor 76%, var(--ink));
-  font: 650 0.58rem/1.35 var(--mono);
+  font: 650 0.6875rem/1.35 var(--mono);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
@@ -161,7 +161,7 @@
 .linux-network-command-column > p {
   margin: 0.85rem 0 0;
   color: var(--network-view-blue);
-  font: 700 0.65rem/1.45 var(--mono);
+  font: 700 0.6875rem/1.45 var(--mono);
 }
 
 .linux-network-command-meta {
@@ -174,7 +174,7 @@
 
 .linux-network-command-meta > span {
   color: var(--muted);
-  font: 800 0.63rem/1.4 var(--mono);
+  font: 800 0.6875rem/1.4 var(--mono);
   letter-spacing: 0.04em;
 }
 
@@ -189,7 +189,7 @@
   border-radius: 0.25rem;
   background: var(--paper-raised);
   color: var(--ink);
-  font: 800 0.68rem/1.3 var(--mono);
+  font: 800 0.6875rem/1.3 var(--mono);
   cursor: pointer;
 }
 
@@ -222,14 +222,14 @@
 
 .linux-network-view-canvas > header span {
   color: #91ccb6;
-  font: 850 0.64rem/1.4 var(--mono);
+  font: 850 0.6875rem/1.4 var(--mono);
   letter-spacing: 0.08em;
 }
 
 .linux-network-view-canvas > header strong {
   min-width: 0;
   color: #d6e9df;
-  font: 700 0.68rem/1.5 var(--mono);
+  font: 700 0.6875rem/1.5 var(--mono);
   overflow-wrap: anywhere;
   text-align: right;
 }
@@ -268,7 +268,7 @@
 .linux-network-kernel-plane > span,
 .linux-network-interface-node header > span {
   color: #91ccb6;
-  font: 850 0.62rem/1.3 var(--mono);
+  font: 850 0.6875rem/1.3 var(--mono);
   letter-spacing: 0.08em;
 }
 
@@ -357,7 +357,7 @@
 
 .linux-network-interface-node dt {
   color: #91a99e;
-  font: 800 0.55rem/1.3 var(--mono);
+  font: 800 0.6875rem/1.3 var(--mono);
   letter-spacing: 0.06em;
 }
 
@@ -376,7 +376,7 @@
 .linux-network-interface-node > p {
   margin: auto 0 0;
   color: #b8d1c5;
-  font: 650 0.62rem/1.45 var(--mono);
+  font: 650 0.6875rem/1.45 var(--mono);
   overflow-wrap: anywhere;
 }
 
@@ -399,7 +399,7 @@
 
 .linux-network-path > b {
   color: currentColor;
-  font: 850 0.52rem/1.3 var(--mono);
+  font: 850 0.6875rem/1.3 var(--mono);
   letter-spacing: 0.06em;
   text-align: center;
 }
@@ -448,7 +448,7 @@
   border-collapse: collapse;
   table-layout: fixed;
   color: var(--ink);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
 }
 
 .linux-network-interface-ledger caption {
@@ -456,7 +456,7 @@
   border-bottom: 1px solid var(--line-strong);
   background: #e5ece8;
   color: var(--network-view-coral);
-  font: 850 0.64rem/1.35 var(--mono);
+  font: 850 0.6875rem/1.35 var(--mono);
   letter-spacing: 0.07em;
   text-align: left;
 }
@@ -482,7 +482,7 @@
 
 .linux-network-interface-ledger thead th {
   color: var(--muted);
-  font: 800 0.53rem/1.35 var(--mono);
+  font: 800 0.6875rem/1.35 var(--mono);
   letter-spacing: 0.04em;
 }
 
@@ -494,7 +494,7 @@
 .linux-network-interface-ledger td strong,
 .linux-network-interface-ledger td code {
   color: var(--ink);
-  font: 800 0.62rem/1.45 var(--mono);
+  font: 800 0.6875rem/1.45 var(--mono);
 }
 
 .linux-network-interface-ledger tr[data-admin-state="down"] td strong {
@@ -518,7 +518,7 @@
   overflow: hidden;
   background: #161d19;
   color: #d8eadf;
-  font: 650 0.65rem/1.7 var(--mono);
+  font: 650 0.6875rem/1.7 var(--mono);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
@@ -528,7 +528,7 @@
   margin-bottom: 0.75rem;
   color: #91ccb6;
   content: "COMMAND OUTPUT";
-  font: 850 0.58rem/1.3 var(--mono);
+  font: 850 0.6875rem/1.3 var(--mono);
   letter-spacing: 0.08em;
 }
 
@@ -564,7 +564,7 @@
 
 .linux-network-view-invariant dt {
   color: #cbb6e5;
-  font: 850 0.55rem/1.35 var(--mono);
+  font: 850 0.6875rem/1.35 var(--mono);
   letter-spacing: 0.08em;
 }
 
@@ -572,14 +572,14 @@
   min-width: 0;
   margin: 0.42rem 0 0;
   color: #f7f1ff;
-  font: 650 0.66rem/1.55 var(--mono);
+  font: 650 0.6875rem/1.55 var(--mono);
   overflow-wrap: anywhere;
 }
 
 .linux-network-view-invariant code,
 .linux-network-view-invariant strong {
   color: #fff;
-  font: 800 0.64rem/1.55 var(--mono);
+  font: 800 0.6875rem/1.55 var(--mono);
   white-space: pre-wrap;
 }
 
@@ -712,7 +712,7 @@
     margin-bottom: 0.25rem;
     color: var(--muted);
     content: attr(data-column);
-    font: 800 0.5rem/1.35 var(--mono);
+    font: 800 0.6875rem/1.35 var(--mono);
     letter-spacing: 0.04em;
   }
 

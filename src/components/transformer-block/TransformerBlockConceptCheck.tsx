@@ -23,8 +23,8 @@ export function TransformerBlockConceptCheck({
       id: "position-input",
       index: "01",
       prompt: t(
-        "이 장의 absolute sinusoidal fixture에서 같은 token embedding의 순서를 구분하려면 위치 신호를 어디에 더해야 할까요?",
-        "In this chapter's absolute sinusoidal fixture, where should the positional signal be added so identical token embeddings can be distinguished by order?",
+        "이 장의 absolute sinusoidal 예시에서 같은 token embedding의 순서를 구분하려면 위치 신호를 어디에 더해야 할까요?",
+        "In this chapter's absolute sinusoidal example, where should the positional signal be added so identical token embeddings can be distinguished by order?",
       ),
       options: [
         {
@@ -107,8 +107,8 @@ export function TransformerBlockConceptCheck({
       correctAnswer: transformerBlockQuestions["layernorm-axis"].correctAnswer,
       answerLabel: t("정답: token별 feature축", "Answer: the feature axis within each token"),
       correctFeedback: t(
-        "맞았습니다. 이 fixture의 γ=1, β=0에서는 token row마다 mean≈0, variance≈1이며 다른 token row의 값은 통계에 섞지 않습니다.",
-        "Right. With this fixture's gamma=1 and beta=0, each token row gets mean near zero and variance near one without mixing statistics from other token rows.",
+        "맞았습니다. 이 예시의 γ=1, β=0에서는 token row마다 mean≈0, variance≈1이며 다른 token row의 값은 통계에 섞지 않습니다.",
+        "Right. With this example's gamma=1 and beta=0, each token row gets mean near zero and variance near one without mixing statistics from other token rows.",
       ),
       incorrectFeedback: t(
         "LayerNorm은 BatchNorm이나 token pooling이 아닙니다. 한 token이 가진 feature vector 하나를 정규화합니다.",
@@ -151,8 +151,8 @@ export function TransformerBlockConceptCheck({
       id: "block-handoff",
       index: "05",
       prompt: t(
-        "한 Transformer block이 mini-transformer의 다음 단계로 넘기는 출력 계약은?",
-        "What output contract does one Transformer block hand to the next stage of the mini-transformer?",
+        "한 Transformer block이 mini-transformer의 다음 단계로 넘기는 출력 규칙은?",
+        "What output rule does one Transformer block hand to the next stage of the mini-transformer?",
       ),
       options: [
         {
@@ -171,8 +171,8 @@ export function TransformerBlockConceptCheck({
       correctAnswer: transformerBlockQuestions["block-handoff"].correctAnswer,
       answerLabel: t("정답: [T,d_model] hidden state", "Answer: a [T,d_model] hidden state"),
       correctFeedback: t(
-        "맞았습니다. residual 덧셈은 shape를 보존합니다. 다음 장은 한 block을 final norm, vocabulary projection과 loss에 연결하고, 더 깊은 stack은 같은 shape 계약을 반복하는 전이 과제로 다룹니다.",
-        "Right. Residual additions preserve shape. The next chapter connects one block to final normalization, vocabulary projection, and loss, then treats a deeper stack as a transfer exercise that repeats the same shape contract.",
+        "맞았습니다. residual 덧셈은 shape를 보존합니다. 다음 장은 한 block을 final norm, vocabulary projection과 loss에 연결하고, 더 깊은 stack은 같은 shape 규칙을 반복하는 전이 과제로 다룹니다.",
+        "Right. Residual additions preserve shape. The next chapter connects one block to final normalization, vocabulary projection, and loss, then treats a deeper stack as a transfer exercise that repeats the same shape rule.",
       ),
       incorrectFeedback: t(
         "block과 language-model head의 경계를 구분하세요. 이 장은 [T,d_model] state를 만들 뿐 tokenizer나 vocabulary 확률을 실행하지 않습니다.",
@@ -193,12 +193,12 @@ export function TransformerBlockConceptCheck({
           "다섯 문제와 workbench의 핵심 challenge 세 개를 모두 마쳐야 챕터 완료 조건이 열립니다.",
           "Finish all five questions and the three core workbench challenges to unlock the chapter gate.",
         ),
-        correct: t("Transformer block 계약을 정확히 추적했습니다", "Transformer block contract traced correctly"),
+        correct: t("Transformer block 규칙을 정확히 추적했습니다", "Transformer block rule traced correctly"),
         incorrect: t("position·pre-norm·residual·FFN 경계를 다시 추적하세요", "Retrace the position, pre-norm, residual, and FFN boundaries"),
-        checkAnswers: t("Transformer block 계약 확인하기", "Check the Transformer block contract"),
+        checkAnswers: t("Transformer block 규칙 확인하기", "Check the Transformer block rule"),
         completed: t("이해 확인 완료 — 핵심 challenge 세 개의 완료 상태를 확인하세요.", "Concept check complete — now confirm all three core challenge states."),
         retry: t("LayerNorm 축, residual 기준 또는 FFN token 경계가 아직 섞여 있습니다.", "The LayerNorm axis, residual base, or FFN token boundary is still mixed."),
-        idle: t("다섯 답을 고른 뒤 Transformer block 계약을 확인하세요.", "Choose all five answers, then check the Transformer block contract."),
+        idle: t("다섯 답을 고른 뒤 Transformer block 규칙을 확인하세요.", "Choose all five answers, then check the Transformer block rule."),
       }}
     />
   );

@@ -227,7 +227,7 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
           <OptionalLearningSection title={t("선택 심화: NumPy로 재현하기", "Optional depth: reproduce with NumPy")}>
           <section className="article-section optimization-notebook-section" id="numpy-check">
             <div className="margin-label">05 — NUMPY · OPTIONAL</div>
-            <h2>{t("실제 NumPy에서 trace와 gradient 계약을 함께 확인하세요", "Check both the trace and gradient contract in real NumPy")}</h2>
+            <h2>{t("실제 NumPy에서 trace와 gradient 규칙을 함께 확인하세요", "Check both the trace and gradient rule in real NumPy")}</h2>
             <p>{t("첫 셀은 필수 실습과 같은 경사하강 trace를 재현합니다. 두 번째 셀은 analytic gradient를 중앙차분 수치 gradient와 대조하고, SSE 식을 MSE에 그대로 쓴 한 줄을 직접 수리하게 합니다. 두 셀은 독립적이며 실행 순서가 결과를 바꾸지 않습니다.", "The first cell reproduces the required gradient-descent trace. The second compares an analytic gradient with a central finite-difference probe and asks you to repair one line that incorrectly carries an SSE expression into MSE. The cells are independent, so execution order does not change their results.")}</p>
             <div className="concept-callout">
               <span className="callout-mark">ε</span>
@@ -284,7 +284,7 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
           <section className="article-section" id="practice">
             <div className="margin-label">07 — OPTIONAL PRACTICE · REPRODUCE / DIAGNOSE / TRANSFER</div>
             <h2>{t("안내 없이 같은 update 원리를 다시 만드세요", "Rebuild the same update rule without the walkthrough")}</h2>
-            <p>{t("앞 실습과 다른 숫자를 사용합니다. support code는 고정하고 학습자가 소유한 작은 영역만 조작한 뒤, 공개 fixture와 두 번째 fixture의 결과를 같은 자리에서 확인합니다.", "These challenges use different numbers from the walkthrough. Support code stays fixed; you change only a small learner-owned region, then inspect visible and second-fixture results in the same place.")}</p>
+            <p>{t("앞 실습과 다른 숫자를 사용합니다. 고정 코드는 그대로 두고 직접 채우는 작은 영역만 조작한 뒤, 첫 번째 예시와 두 번째 예시의 결과를 같은 자리에서 확인합니다.", "These challenges use different numbers from the walkthrough. The fixed code does not change; you fill in only a small region, then inspect the results for the first and second examples in the same place.")}</p>
             <OptimizationPracticeDeck />
           </section>
           </OptionalLearningSection>

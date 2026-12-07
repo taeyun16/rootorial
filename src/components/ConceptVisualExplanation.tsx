@@ -105,7 +105,7 @@ export function ConceptVisualExplanation({ kind }: ConceptVisualExplanationProps
 
   return (
     <figure className="answer-visual" role="img" aria-label={t("3행 3열 Attention 가중치와 3행 4열 값 벡터를 곱해 3행 4열 컨텍스트 벡터가 되는 그림", "Diagram multiplying 3 by 3 Attention weights by 3 by 4 value vectors to produce 3 by 4 context vectors")}>
-      <figcaption><span>{t("그림으로 확인", "SEE IT VISUALLY")}</span> {t("맞닿는 3은 사라지고 바깥의 3과 4가 남습니다.", "The matching inner 3 contracts, leaving the outer 3 and 4.")}</figcaption>
+      <figcaption><span>{t("그림으로 확인", "SEE IT VISUALLY")}</span> {t("맞닿는 3은 사라지고 바깥의 3과 4가 남습니다.", "The matching inner 3 rules, leaving the outer 3 and 4.")}</figcaption>
       <div className="answer-visual-equation attention-shape-visual" aria-hidden="true">
         <MatrixGlyph rows={3} columns={3} label="weights [3, 3]" />
         <strong>@</strong>

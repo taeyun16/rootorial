@@ -201,11 +201,11 @@ test("retries and completes the independent vector practice without hidden choic
   await practice.getByRole("button", { name: "(3, 4) · ShapeError", exact: true }).click();
   await practice.getByRole("button", { name: "4", exact: true }).click();
   await practice.getByRole("button", { name: "Run both reshape tests" }).click();
-  await expect(practice.getByText("Inspect the first failed contract, then run the same challenge again."))
+  await expect(practice.getByText("Inspect the first failed rule, then run the same challenge again."))
     .toBeVisible();
   await expect(practice.locator(".practice-check-list article").first()).toHaveClass(/is-failed/);
   await expect(practice.locator(".practice-first-failure"))
-    .toHaveText("FIX THIS CONTRACT FIRST");
+    .toHaveText("FIX THIS RULE FIRST");
   await expect(practice.getByText("ShapeError", { exact: true })).toBeVisible();
 
   await practice.getByRole("button", { name: "(3, 4) · (3, 6)", exact: true }).click();

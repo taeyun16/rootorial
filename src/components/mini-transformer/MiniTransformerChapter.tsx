@@ -98,8 +98,8 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
             <div className="lesson-number">10</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">{t(
-              "앞의 아홉 장을 작은 decoder-only next-token 모델 하나로 닫습니다. 브라우저 안의 결정적 TypeScript fixture를 사용해 token ID부터 loss와 생성 loop까지 실제 숫자로 실행하며, 학습된 대형 모델이나 WebGPU backend가 있다고 가장하지 않습니다.",
-              "Close the previous nine chapters by assembling one tiny decoder-only next-token model. A deterministic in-browser TypeScript fixture executes real numbers from token IDs through loss and the generation loop, without pretending that a trained large model or WebGPU backend exists.",
+              "앞의 아홉 장을 작은 decoder-only next-token 모델 하나로 닫습니다. 브라우저 안의 결정적 TypeScript 예시를 사용해 token ID부터 loss와 생성 loop까지 실제 숫자로 실행하며, 학습된 대형 모델이나 WebGPU backend가 있다고 가장하지 않습니다.",
+              "Close the previous nine chapters by assembling one tiny decoder-only next-token model. A deterministic in-browser TypeScript example executes real numbers from token IDs through loss and the generation loop, without pretending that a trained large model or WebGPU backend exists.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives">
@@ -140,8 +140,8 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
             <div className="margin-label">02 — TOKENIZE AND SHIFT</div>
             <h2>{t("각 causal prefix row는 바로 다음 token 하나를 배웁니다", "Each causal prefix row learns one immediately following token")}</h2>
             <p>{t(
-              "fixture는 입력을 소문자 영단어와 마침표로 나눈 뒤 고정 vocabulary ID에 대응시키고, 없는 항목은 UNK로 보내는 작은 word-level tokenizer를 사용합니다. teacher forcing에서는 완성된 문장을 한 번에 block에 넣되 causal mask로 미래 입력을 숨기고, 입력 IDs와 target IDs를 한 칸 어긋나게 만듭니다. padding row가 있다면 loss에서 제외해야 하지만 이 작은 batch에는 padding이 없습니다.",
-              "The fixture uses a tiny word-level tokenizer: lowercase the input, split alphabetic words and periods, map them to fixed-vocabulary IDs, and send missing entries to UNK. Teacher forcing feeds a complete sentence to the block while the causal mask hides future inputs, then shifts input and target IDs by one. Padding rows would be excluded from loss, though this tiny batch has none.",
+              "예시는 입력을 소문자 영단어와 마침표로 나눈 뒤 고정 vocabulary ID에 대응시키고, 없는 항목은 UNK로 보내는 작은 word-level tokenizer를 사용합니다. teacher forcing에서는 완성된 문장을 한 번에 block에 넣되 causal mask로 미래 입력을 숨기고, 입력 IDs와 target IDs를 한 칸 어긋나게 만듭니다. padding row가 있다면 loss에서 제외해야 하지만 이 작은 batch에는 padding이 없습니다.",
+              "The example uses a tiny word-level tokenizer: lowercase the input, split alphabetic words and periods, map them to fixed-vocabulary IDs, and send missing entries to UNK. Teacher forcing feeds a complete sentence to the block while the causal mask hides future inputs, then shifts input and target IDs by one. Padding rows would be excluded from loss, though this tiny batch has none.",
             )}</p>
             <div className="mini-transformer-shift-example" role="group" aria-label={t("입력과 target shift 예시", "Input and target shift example")}>
               <span><strong>INPUT</strong> [BOS, the, cat, sat, .]</span>
@@ -196,8 +196,8 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
             <div className="margin-label">05 — AUTOREGRESSIVE CONTROLLER</div>
             <h2>{t("학습의 모든 row와 생성의 마지막 row를 구분합니다", "Separate all training rows from the final generation row")}</h2>
             <p>{t(
-              "teacher forcing은 여러 shifted target의 loss를 병렬로 계산하지만, 생성 시점에는 현재 prefix의 마지막 row만 다음 token 분포로 사용합니다. 이 fixture는 KV cache를 구현하지 않으므로 token 하나를 append할 때마다 전체 prefix를 다시 실행합니다. EOS를 만나거나 maxNewTokens에 도달하면 반드시 멈춥니다.",
-              "Teacher forcing computes loss for several shifted targets in parallel, but generation uses only the current prefix's last row as the next-token distribution. This fixture implements no KV cache, so it reruns the full prefix after appending each token. It must stop on EOS or at maxNewTokens.",
+              "teacher forcing은 여러 shifted target의 loss를 병렬로 계산하지만, 생성 시점에는 현재 prefix의 마지막 row만 다음 token 분포로 사용합니다. 이 예시는 KV cache를 구현하지 않으므로 token 하나를 append할 때마다 전체 prefix를 다시 실행합니다. EOS를 만나거나 maxNewTokens에 도달하면 반드시 멈춥니다.",
+              "Teacher forcing computes loss for several shifted targets in parallel, but generation uses only the current prefix's last row as the next-token distribution. This example implements no KV cache, so it reruns the full prefix after appending each token. It must stop on EOS or at maxNewTokens.",
             )}</p>
             <ol className="mini-transformer-decode-steps">
               <li>{t("현재 prefix를 tokenize하고 forward한다.", "Tokenize and run the current prefix.")}</li>
@@ -212,8 +212,8 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
             <div className="margin-label">07 — NUMPY BRIDGE · OPTIONAL</div>
             <h2>{t("shifted loss와 generation controller를 실제 NumPy로 분리해 검증합니다", "Verify shifted loss and the generation controller separately in real NumPy")}</h2>
             <p>{t(
-              "첫 셀은 고정 tokenizer가 만든 [BOS,the,cat,sat,.] ID와 챕터 fixture에서 손으로 옮긴 final-LayerNorm hidden state를 사용합니다. [5,8] LM-head logits에서 row별 stable Softmax와 shifted cross entropy를 계산한 뒤, hidden state는 고정하고 vocabulary projection과 bias만 gradient descent로 한 번 갱신합니다. 둘째 셀은 \"the cat\" prefix에서 greedy token을 append하고 전체 prefix를 매번 다시 계산하며 EOS 또는 max-length에서 멈추는 controller를 수리합니다.",
-              "The first cell uses IDs from the fixed tokenizer—[BOS, the, cat, sat, .]—and final-LayerNorm hidden states copied by hand from the chapter fixture. It computes row-wise stable softmax and shifted cross entropy over [5,8] LM-head logits, freezes the hidden states, and applies one gradient-descent update only to the vocabulary projection and bias. The second cell repairs a controller that must append each greedy token to the \"the cat\" prefix, recompute the full prefix, and stop on EOS or at max length.",
+              "첫 셀은 고정 tokenizer가 만든 [BOS,the,cat,sat,.] ID와 챕터 예시에서 손으로 옮긴 final-LayerNorm hidden state를 사용합니다. [5,8] LM-head logits에서 row별 stable Softmax와 shifted cross entropy를 계산한 뒤, hidden state는 고정하고 vocabulary projection과 bias만 gradient descent로 한 번 갱신합니다. 둘째 셀은 \"the cat\" prefix에서 greedy token을 append하고 전체 prefix를 매번 다시 계산하며 EOS 또는 max-length에서 멈추는 controller를 수리합니다.",
+              "The first cell uses IDs from the fixed tokenizer—[BOS, the, cat, sat, .]—and final-LayerNorm hidden states copied by hand from the chapter example. It computes row-wise stable softmax and shifted cross entropy over [5,8] LM-head logits, freezes the hidden states, and applies one gradient-descent update only to the vocabulary projection and bias. The second cell repairs a controller that must append each greedy token to the \"the cat\" prefix, recompute the full prefix, and stop on EOS or at max length.",
             )}</p>
             <div className="concept-callout">
               <span className="callout-mark">Py</span>
@@ -238,7 +238,7 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
               title={t("append·recompute·stop generation controller 수리", "Repair the append, recompute, and stop generation controller")}
               initialCode={miniTransformerGenerationRepairCode}
               description={<p>{t("기본 코드는 새 token으로 prefix 마지막 항목을 덮어써 길이를 계속 3으로 유지합니다. REPAIR 아래 한 줄을 prefix.append(next_token_id)로 바꾸면 sat → . → cat → cat → cat을 생성하고 prefix 길이가 3→4→5→6→7로 자라며 max-length에서 멈춥니다.", "The default code overwrites the final prefix item, so its length remains three. Change the line below REPAIR to prefix.append(next_token_id): generation becomes sat → . → cat → cat → cat, prefix lengths grow 3→4→5→6→7, and the controller stops at max length.")}</p>}
-              hint={<p>{t("greedy argmax는 현재 전체 prefix의 마지막 logits row에서 고릅니다. 이 fixture에는 KV cache가 없으므로 token을 append한 뒤 다음 loop에서 전체 prefix를 다시 전달해야 합니다.", "Greedy argmax selects from the last logits row of the current full prefix. This fixture has no KV cache, so append the token and pass the whole enlarged prefix again on the next loop.")}</p>}
+              hint={<p>{t("greedy argmax는 현재 전체 prefix의 마지막 logits row에서 고릅니다. 이 예시에는 KV cache가 없으므로 token을 append한 뒤 다음 loop에서 전체 prefix를 다시 전달해야 합니다.", "Greedy argmax selects from the last logits row of the current full prefix. This example has no KV cache, so append the token and pass the whole enlarged prefix again on the next loop.")}</p>}
               editorMinHeight={780}
               ariaLabel={t("generation controller 수리 NumPy 코드", "NumPy code for repairing the generation controller")}
             />
@@ -247,8 +247,8 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
               <div>
                 <strong>{t("이 두 probe가 증명하는 것과 증명하지 않는 것을 구분하세요", "Separate what these probes prove from what they do not prove")}</strong>
                 <p>{t(
-                  "이 실행은 shifted pair, vocabulary-axis CE, 한 LM-head update의 방향, greedy append/recompute/stop 불변식을 증명합니다. tokenizer 품질, 전체 block의 end-to-end 학습, 일반적인 문장 생성 품질, 학습된 언어 모델, KV cache의 정확성은 증명하지 않습니다. generation token은 학습 결과가 아니라 손으로 정한 fixture입니다.",
-                  "These executions prove shifted pairs, vocabulary-axis cross entropy, the direction of one LM-head update, and greedy append/recompute/stop invariants. They do not prove tokenizer quality, end-to-end block training, general generation quality, a learned language model, or KV-cache correctness. Generation tokens come from a hand-authored fixture, not training.",
+                  "이 실행은 shifted pair, vocabulary-axis CE, 한 LM-head update의 방향, greedy append/recompute/stop 불변식을 증명합니다. tokenizer 품질, 전체 block의 end-to-end 학습, 일반적인 문장 생성 품질, 학습된 언어 모델, KV cache의 정확성은 증명하지 않습니다. generation token은 학습 결과가 아니라 손으로 정한 예시입니다.",
+                  "These executions prove shifted pairs, vocabulary-axis cross entropy, the direction of one LM-head update, and greedy append/recompute/stop invariants. They do not prove tokenizer quality, end-to-end block training, general generation quality, a learned language model, or KV-cache correctness. Generation tokens come from a hand-authored example, not training.",
                 )}</p>
               </div>
             </div>
@@ -258,8 +258,8 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
             <div className="margin-label">08 — OPTIONAL REMEDIATION · REPAIR CONSOLE</div>
             <h2>{t("tokenizer·causality·LM head·decode loop를 실행 결과로 수리합니다", "Repair tokenizer, causality, the LM head, and the decoding loop from executed results")}</h2>
             <p>{t(
-              "각 사건은 후보 조립을 같은 tiny fixture에 실제 적용하고 shifted IDs, future leakage, row probability sum, loss 변화, prefix replay와 stop reason을 다시 계산합니다. 설명처럼 들리는 option이 아니라 수치 invariant가 맞아야 통과합니다.",
-              "Each incident executes a candidate assembly on the same tiny fixture and recomputes shifted IDs, future leakage, row probability sums, loss movement, prefix replay, and stop reason. Numeric invariants—not an option that merely sounds plausible—must pass.",
+              "각 사건은 후보 조립을 같은 tiny 예시에 실제 적용하고 shifted IDs, future leakage, row probability sum, loss 변화, prefix replay와 stop reason을 다시 계산합니다. 설명처럼 들리는 option이 아니라 수치 invariant가 맞아야 통과합니다.",
+              "Each incident executes a candidate assembly on the same tiny example and recomputes shifted IDs, future leakage, row probability sums, loss movement, prefix replay, and stop reason. Numeric invariants—not an option that merely sounds plausible—must pass.",
             )}</p>
             <MiniTransformerDebuggerLab onCompletionChange={setDebuggerComplete} />
           </section>
@@ -270,7 +270,7 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
           </section>
 
           <section className="article-section" id="transfer">
-            <div className="margin-label">10 — TRANSFER BEYOND THE FIXTURE</div>
+            <div className="margin-label">10 — TRANSFER BEYOND THE EXAMPLE</div>
             <h2>{t("크기가 커져도 경계는 유지되고 구현 전략이 추가됩니다", "The boundaries remain as scale grows; implementation strategies are added")}</h2>
             <div className="mini-transformer-transfer-task"><strong>{t("전이 과제", "TRANSFER TASK")}</strong><p>{t(
               "block을 12개로 늘리고 tied embedding, subword vocabulary, KV cache, temperature sampling을 추가한다고 가정하세요. [T,d_model]을 유지하는 부분, [T,V]가 처음 생기는 부분, training에서만 필요한 shifted loss, generation에서만 필요한 append/stop controller를 네 범주로 분류하세요. cache는 결과 의미를 바꾸지 않고 중복 계산만 줄여야 합니다.",

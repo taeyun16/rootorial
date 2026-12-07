@@ -239,7 +239,7 @@ export function EmbeddingLookupLab({
           `${selectedPiece.token}의 one-hot에서 1인 row ${selectedPiece.id}만 남아 ${formatVector(product)}가 direct lookup과 같습니다.`,
           `Only row ${selectedPiece.id}, where ${selectedPiece.token}'s one-hot is 1, survives. ${formatVector(product)} equals direct lookup.`,
         )
-        : t("row 선택 계약이 깨졌습니다. lab을 초기화하세요.", "The row-selection contract failed. Reset the lab."));
+        : t("row 선택 규칙이 깨졌습니다. lab을 초기화하세요.", "The row-selection rule failed. Reset the lab."));
     } catch {
       setRuntimeError(t(
         "one-hot × E 계산에 실패했습니다. lab을 초기화한 뒤 다시 시도하세요.",
@@ -346,8 +346,8 @@ export function EmbeddingLookupLab({
       kicker={t("필수 LAB · TOKEN → ROW → GRADIENT", "REQUIRED LAB · TOKEN → ROW → GRADIENT")}
       title={t("token ID가 고른 row와 반복 gradient를 직접 추적하세요", "Trace the row selected by a token ID and its repeated gradient")}
       description={t(
-        "작은 고정 vocab은 원리를 드러내기 위한 교육 모델입니다. 실제 tokenizer와 table은 모델마다 다르지만 shape·lookup·gradient 계약은 같습니다.",
-        "This small fixed vocabulary is a didactic model that exposes the mechanism. Real tokenizers and tables vary by model, but the shape, lookup, and gradient contracts stay.",
+        "작은 고정 vocab은 원리를 드러내기 위한 교육 모델입니다. 실제 tokenizer와 table은 모델마다 다르지만 shape·lookup·gradient 규칙은 같습니다.",
+        "This small fixed vocabulary is a didactic model that exposes the mechanism. Real tokenizers and tables vary by model, but the shape, lookup, and gradient rules stay.",
       )}
       actions={(
         <button type="button" className="button button-ghost" onClick={resetLab}>

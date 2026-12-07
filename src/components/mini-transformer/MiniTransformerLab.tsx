@@ -139,7 +139,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
     "block-outputs-vocab-directly": t("block output 폭은 d_model입니다. distinct final norm과 d_model×V projection 뒤에 vocabulary 폭이 생깁니다.", "The block output width is d_model. Vocabulary width appears only after a distinct final norm and d_model-by-V projection."),
     "softmax-over-sequence": t("서로 다른 prefix row를 경쟁시키지 마세요. 각 row 안에서 V개 next-token 후보의 합이 1이어야 합니다.", "Do not compete different prefix rows. The V next-token candidates within each row must sum to one."),
     "argmax-before-projection": t("hidden feature index는 token ID가 아닙니다. LM head로 V개 logits를 만든 뒤 선택하세요.", "A hidden-feature index is not a token ID. Produce V logits with the LM head before selecting."),
-    "reuse-first-prefix-state": t("이 fixture에는 KV cache가 없습니다. append한 token까지 포함한 전체 prefix를 매 step 다시 실행하세요.", "This fixture has no KV cache. Rerun the full prefix including the appended token at every step."),
+    "reuse-first-prefix-state": t("이 예시에는 KV cache가 없습니다. append한 token까지 포함한 전체 prefix를 매 step 다시 실행하세요.", "This example has no KV cache. Rerun the full prefix including the appended token at every step."),
     "replace-last-prefix-token": t("생성은 prefix를 보존하고 길이를 1 늘립니다. 마지막 token을 교체하면 조건 문맥이 사라집니다.", "Generation preserves the prefix and grows it by one. Replacing the last token discards conditioning context."),
   };
 
@@ -211,7 +211,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
         setSuccessfulAttempt({ attemptId, challengeId, config: Object.freeze({ ...config }) });
         setFeedback({
           correct: true,
-          title: t("예측과 실행 계약이 맞았습니다", "Prediction and execution contracts match"),
+          title: t("예측과 실행 규칙이 맞았습니다", "Prediction and execution rules match"),
           message: t("이제 안내된 수치 cell을 직접 선택해 이 challenge의 evidence를 기록하세요.", "Now select the required numeric cell to record evidence for this challenge."),
         });
         return;
@@ -352,7 +352,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
           <span>{feedback?.message ?? challengeCopy[challengeId].prompt}</span>
         </div>
 
-        {runtimeFailure ? <div className="mini-transformer-runtime-fallback" role="alert"><strong>{t("로컬 Mini Transformer runtime 실패", "Local Mini Transformer runtime failure")}</strong><p>{t("position scale 또는 context 설정이 결정적 fixture 범위를 벗어났습니다. 기존 숙달 증거는 유지한 채 이 challenge의 시작 preset으로 복구할 수 있습니다.", "The position scale or context settings left the deterministic fixture range. Existing mastery evidence is preserved while you recover to this challenge's starting preset.")}</p><button ref={recoveryButtonRef} type="button" className="button button-secondary" onClick={recoverRuntime}>{t("challenge 시작 preset으로 안전하게 복구", "Recover safely to the challenge starting preset")}</button></div> : null}
+        {runtimeFailure ? <div className="mini-transformer-runtime-fallback" role="alert"><strong>{t("로컬 Mini Transformer runtime 실패", "Local Mini Transformer runtime failure")}</strong><p>{t("position scale 또는 context 설정이 결정적 예시 범위를 벗어났습니다. 기존 숙달 증거는 유지한 채 이 challenge의 시작 preset으로 복구할 수 있습니다.", "The position scale or context settings left the deterministic example range. Existing mastery evidence is preserved while you recover to this challenge's starting preset.")}</p><button ref={recoveryButtonRef} type="button" className="button button-secondary" onClick={recoverRuntime}>{t("challenge 시작 preset으로 안전하게 복구", "Recover safely to the challenge starting preset")}</button></div> : null}
 
         <StepExplorer stages={stages} activeStage={activeStage} onStageChange={(stage) => { setActiveStage(stage); setSelectedCell(null); }} ariaLabel={t("Mini Transformer 계산 단계", "Mini Transformer computation stages")} panelId="mini-transformer-stage-panel" />
 

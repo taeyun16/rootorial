@@ -148,7 +148,7 @@ export function TrainingConceptCheck({
           "다섯 문제와 필수 mini-batch lab을 마치면 챕터 완료 조건이 열립니다.",
           "Finish all five questions and the required mini-batch lab to unlock the chapter gate.",
         ),
-        correct: t("훈련 계약을 정확히 읽었습니다", "Training contract read correctly"),
+        correct: t("훈련 규칙을 정확히 읽었습니다", "Training rule read correctly"),
         incorrect: t("shape·state·평가 경계를 다시 추적하세요", "Retrace shape, state, and evaluation boundaries"),
         checkAnswers: t("훈련 루프 확인하기", "Check the training loop"),
         completed: t("이해 확인 완료 — 필수 mini-batch lab 상태를 확인하세요.", "Concept check complete — now confirm the required mini-batch lab."),
