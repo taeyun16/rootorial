@@ -111,7 +111,7 @@ export function NetworkNamespaceIncidentLab({
       number: "04",
       title: t("app의 0.0.0.0 bind를 host 전체 공개로 오해", "Treating app's 0.0.0.0 bind as host-wide exposure"),
       evidence: "app$ ss -lnt → 0.0.0.0:8080\nhost$ curl 127.0.0.1:8080 → refused",
-      prompt: t("wildcard도 namespace-local임을 어느 probe로 입증할까요?", "Which probe proves that wildcard binding is still namespace-local?"),
+      prompt: t("wildcard로 bind해도 그 namespace 안에서만 보인다는 것을 어느 probe로 보일까요?", "Which probe shows that a wildcard bind is still local to its namespace?"),
     },
   };
 
@@ -135,7 +135,7 @@ export function NetworkNamespaceIncidentLab({
     };
     if (result.passed) return successMessages[result.reason] ?? t("사례를 수리했습니다.", "Incident repaired.");
     const failureMessages: Partial<Record<NamespaceIncidentEvaluation["reason"], string>> = {
-      "wrong-observation-scope": t("host output은 app socket table의 부재를 증명하지 않습니다. observer를 app 안에서 실행하세요.", "Host output cannot prove absence from the app socket table. Execute the observer inside app."),
+      "wrong-observation-scope": t("host에서 본 결과로는 app의 socket table에 없다고 말할 수 없습니다. 관측 도구를 app 안에서 실행하세요.", "Output from the host cannot show that something is missing from the app socket table. Run the observer inside app."),
       "loopback-still-down": t("probe 위치를 바꾸면 요구사항을 지웁니다. app lo의 admin state를 직접 수리하세요.", "Moving the probe erases the requirement. Repair the app lo admin state directly."),
       "listener-still-in-host": t("host 쪽 설정을 바꿔도 socket이 속한 namespace는 바뀌지 않습니다. app 안에서 listener를 다시 만드세요.", "Expanding host state does not change socket affinity. Recreate the listener inside app."),
       "wildcard-does-not-cross-namespaces": t("0.0.0.0은 현재 namespace의 local addresses 전체이지 다른 namespace 전체가 아닙니다.", "0.0.0.0 covers local addresses in the current namespace, not every other namespace."),
@@ -195,7 +195,7 @@ export function NetworkNamespaceIncidentLab({
                 <button type="button" className="button button-ghost" onClick={() => resetIncident(incidentId)}>{t("카드 초기화", "Reset card")}</button>
               </div>
               <div className={`namespace-feedback${result?.passed ? " is-success" : result ? " is-error" : ""}`} role="status" aria-live="polite">
-                {result ? resultMessage(result) : t("증거와 최초 실패 경계를 연결하세요.", "Connect the evidence to the first failed boundary.")}
+                {result ? resultMessage(result) : t("증거와, 처음 실패한 곳을 연결하세요.", "Connect the evidence to the first thing that failed.")}
               </div>
             </article>
           );

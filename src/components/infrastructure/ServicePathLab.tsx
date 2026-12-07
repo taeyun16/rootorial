@@ -20,7 +20,7 @@ type Completion = { dns: boolean; affinity: boolean };
 
 const initialMessage: LocalizedMessage = {
   ko: "resolver 설정에서 TTL을 따르는 방식과 기존 VIP를 유지하는 기간을 고친 뒤, t=159와 t=160의 결과를 예측하세요.",
-  en: "Repair the resolver scaffold's TTL policy and VIP drain window, then predict both boundary results.",
+  en: "Fix how the resolver follows the TTL and how long the old VIP stays up, then predict the results at t=159 and t=160.",
 };
 
 function message(ko: string, en: string): LocalizedMessage {
@@ -119,7 +119,7 @@ export function ServicePathLab({
       setModeCompletion(draft.mode, passed);
       if (passed) {
         setFeedback(draft.mode === "dns-lifecycle"
-          ? message("DNS 통과 — t=159에는 fresh cache, t=160에는 새 authority answer를 사용하고 기존 VIP는 TTL 동안 유지됩니다.", "DNS passed — t=159 uses fresh cache, t=160 uses the new authority answer, and the old VIP remains through the TTL window.")
+          ? message("DNS 통과 — t=159에는 아직 유효한 cache를, t=160에는 authority의 새 답을 쓰고, 기존 VIP는 TTL 동안 유지됩니다.", "DNS passed — t=159 still uses the valid cache, t=160 uses the new answer from the authority, and the old VIP stays up through the TTL.")
           : message("health·affinity 통과 — 새 flow는 healthy한 backend로만 가고, 고정돼 있던 backend가 실패하면 다른 backend로 다시 연결됩니다.", "Health and affinity passed — new flows use only the healthy set and remap after the sticky target fails."));
       } else if (result.passed) {
         setFeedback(message("state는 통과했습니다. TTL 경계 또는 failure remap 예측을 다시 확인하세요.", "The state passed. Recheck the TTL-boundary or failure-remap prediction."));

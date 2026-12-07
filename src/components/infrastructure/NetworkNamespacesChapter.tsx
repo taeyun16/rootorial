@@ -216,7 +216,7 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
               "Evidence needs both what was observed and where it was observed",
             )}</h2>
             <p>{t(
-              "ip와 ss도 network namespace에 속한 process입니다. host에서 실행한 ss -lnt는 host listener의 증거일 뿐 app listener의 부재를 증명하지 않습니다. app을 확인하려면 명령을 app namespace 안에서 실행하고, namespace, 명령, 핵심 출력, 무엇을 확인하려 했는지를 한 묶음으로 기록합니다.",
+              "ip와 ss도 network namespace에 속한 process입니다. host에서 실행한 ss -lnt는 host의 listener만 보여 줄 뿐, 거기에 없다고 app에도 listener가 없는 것은 아닙니다. app을 확인하려면 명령을 app namespace 안에서 실행하고, namespace, 명령, 핵심 출력, 무엇을 확인하려 했는지를 한 묶음으로 기록합니다.",
               "ip and ss are processes that also belong to a network namespace. Running ss -lnt on the host proves only host listeners; it does not prove the absence of an app listener. To check app, run the command inside app, and record together the namespace, the command, the relevant output, and what you were checking.",
             )}</p>
             <ol className="namespace-evidence-pipeline">

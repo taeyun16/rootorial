@@ -347,3 +347,25 @@ test("Linux Systems lessons keep the fourth-pass wording", () => {
   }
   assert.deepEqual(failures, []);
 });
+
+const infrastructureSources = sources("src/components/infrastructure");
+const infrastructureForbidden = [
+  [/완료 조건이 열립니다|unlock (?:chapter )?completion/, "completion is not a gate the learner unlocks"],
+  [/[가-힣] scaffold|scaffold를|scaffold's|[Ii]ncomplete scaffold|evidence scaffold|scaffold\."/, "a starting setup is 기본 설정 / 미완성 설정"],
+  [/결정론적|[Dd]eterministic/, "the learner does not need 'deterministic' to use a lab"],
+  [/설계 preset|[Dd]esign presets/, "examples are 예시 / examples"],
+  [/상관 배치|바로 비난|증거 bundle|번역하지만|egress-owned identity/, "write these in plain Korean and English"],
+  [/부재를 증명하지 않습니다\.|입증합니다\.|establishes current drops/, "say what the observation shows"],
+];
+
+test("Infrastructure Design lessons keep the fourth-pass wording", () => {
+  const failures = [];
+  for (const file of infrastructureSources) {
+    const text = read(file);
+    for (const [pattern, why] of infrastructureForbidden) {
+      const found = text.match(pattern);
+      if (found) failures.push(`${file}: "${found[0]}" (${why})`);
+    }
+  }
+  assert.deepEqual(failures, []);
+});

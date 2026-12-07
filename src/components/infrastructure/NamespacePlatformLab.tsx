@@ -65,7 +65,7 @@ export function NamespacePlatformLab({
   const [completion, setCompletion] = useState<NamespacePlatformLabCompletion>(emptyCompletion);
   const [feedback, setFeedback] = useState({
     tone: "idle" as "idle" | "success" | "error",
-    ko: "먼저 Ch1–7 검사기를 재실행해 증거 bundle을 조립하세요.",
+    ko: "먼저 1–7장의 검사기를 다시 실행해 증거를 모으세요.",
     en: "Start by re-running the Chapter 1–7 checkers to assemble the evidence bundle.",
   });
   const [interactiveReady, setInteractiveReady] = useState(false);
@@ -95,8 +95,8 @@ export function NamespacePlatformLab({
     setRuntimeFailed(false);
     setFeedback({
       tone: "idle",
-      ko: preset === "working" ? "검증 가능한 설계 초안을 불러왔습니다. 네 scenario를 각각 실행하세요." : "불완전한 scaffold를 불러왔습니다. 경계 규칙을 수리하세요.",
-      en: preset === "working" ? "Loaded the verifiable design draft. Run each of the four scenarios." : "Loaded the incomplete scaffold. Repair its boundary requirements.",
+      ko: preset === "working" ? "검증 가능한 설계 초안을 불러왔습니다. 네 scenario를 각각 실행하세요." : "미완성 설계를 불러왔습니다. 경계 규칙을 고치세요.",
+      en: preset === "working" ? "Loaded the verifiable design draft. Run each of the four scenarios." : "Loaded the unfinished design. Fix its boundary rules.",
     });
   }
 
@@ -297,7 +297,7 @@ export function NamespacePlatformLab({
       updateCompletion({ evidence: result.passed });
       setFeedback(result.passed
         ? { tone: "success", ko: "Ch1–7 기준 검사기가 모두 통과해 versioned 기록 7개를 만들었습니다.", en: "All Chapter 1–7 reference checkers passed and produced seven versioned records." }
-        : { tone: "error", ko: `증거 bundle 거부: ${result.reason}`, en: `Evidence bundle rejected: ${result.reason}` });
+        : { tone: "error", ko: `증거를 받아들이지 않았습니다: ${result.reason}`, en: `Evidence not accepted: ${result.reason}` });
     } catch {
       setRuntimeFailed(true);
       setReceipts([]);
@@ -322,13 +322,13 @@ export function NamespacePlatformLab({
       setScenarioResults((current) => ({ ...current, [activeScenario]: result }));
       updateCompletion({ [scenarioCompletionKey[activeScenario]]: result.passed });
       setFeedback(result.passed
-        ? { tone: "success", ko: `${scenarioTitle(activeScenario, true)} scenario가 모든 경계를 통과했습니다.`, en: `${scenarioTitle(activeScenario, false)} passed every boundary.` }
+        ? { tone: "success", ko: `${scenarioTitle(activeScenario, true)} scenario가 모든 경계를 통과했습니다.`, en: `${scenarioTitle(activeScenario, false)} passed every check.` }
         : { tone: "error", ko: `Scenario 차단: ${result.reason}. 최초 blocked stage를 수리하세요.`, en: `Scenario blocked: ${result.reason}. Repair the first blocked stage.` });
     } catch {
       setRuntimeFailed(true);
       setScenarioResults((current) => ({ ...current, [activeScenario]: undefined }));
       updateCompletion({ [scenarioCompletionKey[activeScenario]]: false });
-      setFeedback({ tone: "error", ko: "결정론적 platform scenario를 실행하지 못했습니다. working blueprint를 다시 불러오세요.", en: "The deterministic platform scenario could not run. Reload the working blueprint." });
+      setFeedback({ tone: "error", ko: "platform 예시를 실행하지 못했습니다. 동작하는 설계를 다시 불러오세요.", en: "The platform scenario could not run. Reload the working blueprint." });
     }
   }
 
@@ -375,9 +375,9 @@ export function NamespacePlatformLab({
       </section>
 
       <section className="namespace-platform-design-workspace" aria-labelledby="namespace-platform-design-title">
-        <header><div><span>02 · PLATFORM REQUIREMENTS</span><h4 id="namespace-platform-design-title">{t("public edge와 private app·data 경계를 조립", "Assemble a public edge and private app/data boundaries")}</h4></div><span>client → edge → app → data</span></header>
-        <div className="namespace-platform-preset-row" role="group" aria-label={t("platform 설계 preset", "Platform design presets") }>
-          <button type="button" className="button button-ghost" onClick={() => loadPreset("scaffold")}>{t("불완전한 scaffold", "Incomplete scaffold")}</button>
+        <header><div><span>02 · PLATFORM REQUIREMENTS</span><h4 id="namespace-platform-design-title">{t("public edge와 private app·data를 나눠 조립", "Assemble a public edge with private app and data")}</h4></div><span>client → edge → app → data</span></header>
+        <div className="namespace-platform-preset-row" role="group" aria-label={t("platform 설계 예시", "Platform design examples") }>
+          <button type="button" className="button button-ghost" onClick={() => loadPreset("scaffold")}>{t("미완성 설계", "Unfinished design")}</button>
           <button type="button" className="button button-secondary" onClick={() => loadPreset("working")}>{t("검증 가능한 blueprint", "Verifiable blueprint")}</button>
         </div>
         <InfrastructureWorkspace

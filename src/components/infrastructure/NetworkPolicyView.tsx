@@ -35,8 +35,8 @@ export function NetworkPolicyView({
   const reasonLabel = (reason: NetworkPolicyFailureReason | "not-run") => ({
     "not-run": t("실행 전 — probe verdict 숨김", "Not run — probe verdicts are hidden"),
     "least-allow": t("최소 허용 policy 통과", "Least-allow policy passed"),
-    "wrong-hook": t("packet path와 base-chain hook 불일치", "Base-chain hook does not match the packet path"),
-    "default-accept": t("base chain이 fail-open policy accept", "The base chain fails open with policy accept"),
+    "wrong-hook": t("packet이 지나는 hook과 base chain의 hook이 다름", "The base chain is on a hook the packet does not pass"),
+    "default-accept": t("base chain의 기본 처리가 accept라 열려 있음", "The base chain accepts by default"),
     "deny-before-allow": t("terminal deny가 필요한 allow보다 먼저 실행", "A terminal deny runs before the required allow"),
     "missing-established-rule": t("established reply rule 누락", "The established-reply rule is missing"),
     "overbroad-allow": t("필요한 source 또는 port보다 넓은 allow", "The allow is broader than the required source or port"),

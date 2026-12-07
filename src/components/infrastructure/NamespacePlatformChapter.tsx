@@ -124,7 +124,7 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
             )}</p>
             <div className="namespace-platform-requirement-grid">
               <article><span>EXPOSURE</span><strong>edge:443 public</strong><p>app:8080 · data:5432 private</p></article>
-              <article><span>EGRESS</span><strong>edge NAT + conntrack</strong><p>{t("private app의 reply state 보존", "preserve reply state for the private app")}</p></article>
+              <article><span>EGRESS</span><strong>edge NAT + conntrack</strong><p>{t("private app으로 돌아갈 reply state 유지", "keep reply state for the private app")}</p></article>
               <article><span>FAILURE</span><strong>zone A → removed</strong><p>zone B request path survives</p></article>
               <article><span>CAPACITY</span><strong>900 rps</strong><p>each utilization ≤ 70%</p></article>
             </div>
@@ -162,7 +162,7 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
 
           <section className="article-section" id="boundaries">
             <div className="margin-label">03 — FOUR NETWORK VIEWS</div>
-            <h2>{t("namespace를 box가 아니라 ownership과 exposure의 경계로 읽습니다", "Read namespaces as ownership and exposure boundaries, not merely boxes")}</h2>
+            <h2>{t("namespace를 상자가 아니라, 누가 무엇을 갖고 어디까지 드러내는지의 경계로 읽습니다", "Read a namespace as a boundary of ownership and exposure, not just a box")}</h2>
             <p>{withInlineCode(t(
               "client는 플랫폼 밖에서 요청을 보내는 쪽입니다. public 주소와 TCP 443 listener는 edge에만 있습니다. app의 8080과 data의 5432에는 private route와, 그 흐름만 정확히 허용하는 rule을 통해서만 닿을 수 있습니다. `0.0.0.0`에 bind한 listener도 자기 namespace의 모든 주소에서 받을 뿐, 다른 namespace에서 public으로 드러나지는 않습니다.",
               "Client is the requester outside the platform. Only edge owns a public address and TCP 443 listener. App 8080 and data 5432 remain inside private routes and exact allow rules. Even a `0.0.0.0` listener binds all addresses in its own namespace; it does not create public exposure in another namespace.",
@@ -257,7 +257,7 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
               <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("네 사례", "Four incidents")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("다섯 개념", "Five concepts")}</span>
             </div>
-            <CompleteChapter curriculumSlug={INFRASTRUCTURE_CURRICULUM_SLUG} slug="assemble-a-namespace-platform" canComplete={canComplete} lockedMessage={t("증거 bundle, 네 scenario, 네 사례와 다섯 개념 확인을 모두 완료하세요.", "Complete the evidence bundle, four scenarios, four incidents, and five concept checks.")} />
+            <CompleteChapter curriculumSlug={INFRASTRUCTURE_CURRICULUM_SLUG} slug="assemble-a-namespace-platform" canComplete={canComplete} lockedMessage={t("1–7장 증거 모으기, scenario 네 개, 사례 네 개, 개념 확인 다섯 문제를 모두 마치세요.", "Finish collecting the chapter 1–7 evidence, the four scenarios, the four incidents, and the five concept checks.")} />
           </section>
 
           <CitationSection

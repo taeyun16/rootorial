@@ -61,7 +61,7 @@ async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = 
   });
   if (retryFirst) {
     await questions.nth(0).getByRole("button", {
-      name: locale === "ko" ? /replica 수만큼 독립성이 증가/ : /independence grows with replica count/,
+      name: locale === "ko" ? /replica 수만큼 서로 독립적이 된다/ : /independence grows with the replica count/,
     }).click();
     await submit.click();
     await expect(questions.nth(0)).toContainText(

@@ -22,7 +22,7 @@ export function AvailabilityFailureDomainLab({ onCompletionChange }: { onComplet
   const [prediction, setPrediction] = useState<Prediction>("");
   const [evaluation, setEvaluation] = useState<ReturnType<typeof evaluateAvailability> | null>(null);
   const [completion, setCompletion] = useState<Completion>({ placement: false, recovery: false });
-  const [feedback, setFeedback] = useState(t("zone A failure를 견디도록 배치를 조립하세요.", "Assemble placement that survives a zone A failure."));
+  const [feedback, setFeedback] = useState(t("zone A가 장애 나도 견디도록 배치하세요.", "Place components so the system survives a zone A failure."));
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
 
@@ -39,7 +39,7 @@ export function AvailabilityFailureDomainLab({ onCompletionChange }: { onComplet
 
   function invalidate() { setEvaluation(null); setPrediction(""); setModeCompletion(draft.mode, false); setFeedback(t("설계 revision이 바뀌었습니다. 결과를 다시 예측하고 실행하세요.", "The design revision changed. Predict and run again.")); }
   function setField<K extends keyof AvailabilityDraft>(field: K, value: AvailabilityDraft[K]) { setDraft((current) => ({ ...current, [field]: value })); invalidate(); }
-  function switchMode(mode: AvailabilityMode) { setDraft(scaffold(mode)); setEvaluation(null); setPrediction(""); setModeCompletion(mode, false); setFeedback(mode === "domain-placement" ? t("gateway, replica, standby를 서로 다른 zone에 배치하세요.", "Place gateways, replicas, and standby across distinct zones.") : t("dependency와 failover recovery budget을 조립하세요.", "Assemble dependency and failover recovery budgets.")); }
+  function switchMode(mode: AvailabilityMode) { setDraft(scaffold(mode)); setEvaluation(null); setPrediction(""); setModeCompletion(mode, false); setFeedback(mode === "domain-placement" ? t("gateway, replica, standby를 서로 다른 zone에 두세요.", "Put the gateways, replicas, and standby in different zones.") : t("의존 관계와 failover 복구 시간 예산을 맞추세요.", "Set the dependencies and the failover recovery budget.")); }
   function changePrediction(value: Exclude<Prediction, "">) { setPrediction(value); setEvaluation(null); setModeCompletion(draft.mode, false); setFeedback(t("예측이 바뀌었습니다. 현재 failure trace를 다시 실행하세요.", "Prediction changed. Re-run the current failure trace.")); }
   function run() {
     if (!prediction) { setFeedback(t("먼저 zone failure 결과를 예측하세요.", "Predict the zone-failure result first.")); return; }

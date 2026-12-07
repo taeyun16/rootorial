@@ -40,7 +40,7 @@ export function NamespacePlatformConceptCheck({
       ],
       correctAnswer: infrastructureNamespacePlatformQuestions["public-ingress-boundary"].correctAnswer,
       answerLabel: t("정답: edge tcp/443 하나", "Answer: edge TCP 443 only"),
-      correctFeedback: t("맞았습니다. app:8080과 data:5432는 private service path에 남습니다.", "Correct. App 8080 and data 5432 remain on private service paths."),
+      correctFeedback: t("맞았습니다. app:8080과 data:5432는 안쪽 service 경로에만 남습니다.", "Correct. App 8080 and data 5432 stay on private service paths."),
       incorrectFeedback: t("route가 있다는 것과 public으로 드러난다는 것은 다릅니다. 내부에서 닿을 수 있다고 해서 public listener여야 하는 것은 아닙니다.", "Separate reachability from public exposure. Internal reachability does not require a public listener."),
     },
     {
@@ -54,7 +54,7 @@ export function NamespacePlatformConceptCheck({
       ],
       correctAnswer: infrastructureNamespacePlatformQuestions["private-egress-state"].correctAnswer,
       answerLabel: t("정답: edge NAT + conntrack", "Answer: edge NAT plus conntrack"),
-      correctFeedback: t("맞았습니다. app private 경계와 stateful reply path를 동시에 보존합니다.", "Correct. This preserves both the private app boundary and the stateful reply path."),
+      correctFeedback: t("맞았습니다. app은 private로 남고, conntrack으로 reply가 돌아오는 길도 유지됩니다.", "Correct. App stays private, and the reply still returns through conntrack."),
       incorrectFeedback: t("나갈 때 주소를 바꾸는 것만으로는 reply가 private app으로 돌아오지 않습니다.", "Forward translation alone does not restore the reply tuple to the private app."),
     },
     {
@@ -63,7 +63,7 @@ export function NamespacePlatformConceptCheck({
       prompt: t("zone A가 사라져도 service path가 살아 있으려면 어떤 배치가 필요한가요?", "Which placement is required for the service path to survive loss of Zone A?"),
       options: [
         { value: "more-zone-a-replicas", label: t("zone A에 replica 수만 증가", "Only add replicas in Zone A") },
-        { value: "independent-zone-b-path", label: t("edge·app·data의 독립 zone B path 확보", "Provide an independent Zone B path for edge, app, and data") },
+        { value: "independent-zone-b-path", label: t("edge·app·data가 zone B에도 따로 하나씩 있게 함", "Give edge, app, and data an independent path in Zone B") },
         { value: "larger-zone-a-edge", label: t("zone A edge 크기만 확대", "Only enlarge the Zone A edge") },
       ],
       correctAnswer: infrastructureNamespacePlatformQuestions["zone-failure-survival"].correctAnswer,
@@ -96,8 +96,8 @@ export function NamespacePlatformConceptCheck({
         kicker: "EVIDENCE → BOUNDARY → PATH → FAILURE → HEADROOM",
         title: t("platform architecture 규칙을 최종 확인하세요", "Make the final platform architecture judgments"),
         description: t("다섯 문제와 증거, scenario, 문제 활동을 모두 마쳐야 완료할 수 있습니다.", "Complete all five questions plus the evidence, scenario, and incident activities."),
-        correct: t("architecture 경계와 proof 규칙을 정확히 연결했습니다", "Architecture boundaries and proof requirements are connected correctly"),
-        incorrect: t("최초로 위반된 경계와 그것을 입증하는 증거를 다시 추적하세요", "Retrace the first violated boundary and the evidence that proves it"),
+        correct: t("구조의 경계와 그것을 확인하는 규칙을 정확히 연결했습니다", "You connected each architectural boundary to the evidence it needs"),
+        incorrect: t("처음 어긴 규칙과, 그것을 보여 주는 증거를 다시 찾아보세요", "Find the first rule that was broken and the evidence that shows it"),
         checkAnswers: t("platform 설계 판단 확인", "Check platform design decisions"),
         completed: t("개념 확인 완료 — studio와 사례 완료 상태를 확인하세요.", "Concept check complete — confirm the studio and incident states."),
         retry: t("한 설계 결정이 요구사항보다 넓거나 증거 범위를 벗어났습니다.", "One design decision is broader than the requirement or exceeds its evidence scope."),

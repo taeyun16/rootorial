@@ -110,9 +110,9 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
             <div className="lesson-objectives">
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
               <ul>
-                <li>{t("ip, ss, tcpdump, counter 증거에 실행 namespace, interface, flow key와 시간 window를 포함할 수 있다.", "Include execution namespace, interface, flow key, and time window in ip, ss, tcpdump, and counter evidence.")}</li>
+                <li>{t("ip, ss, tcpdump, counter로 얻은 증거에 어느 namespace에서 실행했는지, interface, flow key, 시간 구간을 함께 적을 수 있다.", "Record the namespace a command ran in, the interface, flow key, and time window alongside ip, ss, tcpdump, and counter evidence.")}</li>
                 <li>{t("빈 capture와 누적 counter가 직접 증명하는 범위를 넘겨 해석하지 않을 수 있다.", "Avoid interpreting an empty capture or accumulated counter beyond what it directly establishes.")}</li>
-                <li>{t("rps, byte, duration, burst에서 bandwidth, concurrent connections와 queue growth를 계산할 수 있다.", "Calculate bandwidth, concurrent connections, and queue growth from request rate, bytes, duration, and bursts.")}</li>
+                <li>{t("초당 요청 수, 바이트, 처리 시간, burst에서 bandwidth, 동시 연결 수, queue가 늘어나는 속도를 계산할 수 있다.", "Calculate bandwidth, concurrent connections, and queue growth from request rate, bytes, duration, and bursts.")}</li>
                 <li>{t("단위가 다른 resource를 demand/capacity ratio로 비교해 병목이 되는 resource를 찾을 수 있다.", "Compare resources with different units through demand-to-capacity ratios to find the limiting resource.")}</li>
                 <li>{t("모든 resource에 30% headroom을 남기는 최소 capacity plan을 선택할 수 있다.", "Choose the smallest capacity plan that leaves 30% headroom on every resource.")}</li>
               </ul>
@@ -164,7 +164,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
 
           <section className="article-section" id="capacity">
             <div className="margin-label">05 — NORMALIZE THREE CAPACITY UNITS</div>
-            <h2>{t("Mbps, packet, connection을 각각 자신의 capacity로 나눕니다", "Normalize Mbps, packets, and connections by their own capacities")}</h2>
+            <h2>{t("Mbps, packet, connection은 저마다의 용량으로 나눕니다", "Divide Mbps, packets, and connections each by its own capacity")}</h2>
             <div className="network-observability-formula-grid">
               <article><span>BANDWIDTH</span><code>rps × bytes/txn × 8 ÷ 1,000,000</code><p>{t("link Mbps와 비교", "compare with link Mbps")}</p></article>
               <article><span>CONNECTIONS</span><code>ceil(rps × duration ms ÷ 1000)</code><p>{t("socket limit와 비교", "compare with the socket limit")}</p></article>
@@ -198,7 +198,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
 
           <section className="article-section" id="real-linux">
             <div className="margin-label">08 — OPTIONAL REAL LINUX OBSERVATION</div>
-            <h2>{t("실제 Linux에서는 timestamp, namespace, interface를 output과 함께 보존합니다", "On real Linux, preserve timestamp, namespace, and interface with every output")}</h2>
+            <h2>{t("실제 Linux에서는 출력마다 시각, namespace, interface를 함께 남깁니다", "On real Linux, record the time, namespace, and interface with every output")}</h2>
             <p>{t(
               "아래의 읽기 전용 명령은 마음대로 써도 되는 일회용 Linux 환경에서, 권한이 있을 때만 실행해 보세요. 실제 traffic이나 root shell은 완료 조건이 아닙니다. 필요한 계산은 모두 브라우저의 예시로 할 수 있습니다.",
               "Try the read-only observations below only in a disposable Linux environment with suitable permission. Real traffic and a root shell are not completion requirements; every required calculation can be done with the examples in the browser.",

@@ -30,38 +30,38 @@ export function NamespacePlatformIncidentLab({
   const copy: Record<NamespacePlatformIncidentId, { number: string; title: string; evidence: string; prompt: string }> = {
     "app-publicly-exposed": {
       number: "01",
-      title: t("app namespace가 public 443을 직접 listen", "The app namespace directly listens on public 443"),
+      title: t("app namespace가 public 443에서 직접 listen함", "The app namespace listens on public 443 itself"),
       evidence: "public listeners = edge:443, app:443\napp address = public",
-      prompt: t("edge 하나만 public ingress를 소유하도록 최소 경계를 수리하세요.", "Repair the smallest boundary so only edge owns public ingress."),
+      prompt: t("바깥에서 들어오는 길은 edge 하나만 갖도록 가장 작게 고치세요.", "Make the smallest fix so that only edge accepts public traffic."),
     },
     "missing-data-route": {
       number: "02",
-      title: t("app에서 private data:5432로 가는 route가 없음", "The app lacks a route to private data:5432"),
+      title: t("app에서 private한 data:5432로 가는 route가 없음", "App has no route to the private data:5432"),
       evidence: "edge → app:8080 = pass\napp → data:5432 = missing",
-      prompt: t("data를 공개하지 않고 내부 service path만 복구하세요.", "Restore only the internal service path without publishing data."),
+      prompt: t("data는 공개하지 말고 안쪽 service 경로만 되살리세요.", "Restore only the internal service path; do not expose data."),
     },
     "stateless-private-egress": {
       number: "03",
-      title: t("edge가 source를 번역하지만 reply state를 보존하지 않음", "Edge translates the source but does not retain reply state"),
+      title: t("edge가 source 주소를 바꾸지만 reply를 되돌릴 state를 남기지 않음", "Edge rewrites the source but keeps no state for the reply"),
       evidence: "app private → edge SNAT → external\nconntrack lookup = missing",
-      prompt: t("app에 public 주소를 주지 말고 stateful return path를 복구하세요.", "Restore the stateful return path without giving app a public address."),
+      prompt: t("app에 public 주소를 주지 말고, conntrack으로 돌아오는 길을 되살리세요.", "Restore the conntrack return path without giving app a public address."),
     },
     "zone-a-correlated-platform": {
       number: "04",
-      title: t("edge·app·data가 모두 zone A에 상관 배치", "Edge, app, and data are all correlated in Zone A"),
+      title: t("edge·app·data가 모두 zone A에 몰려 있음", "Edge, app, and data all sit in Zone A"),
       evidence: "zone A = edge + app + data primary/standby\nzone B = empty",
-      prompt: t("replica 수가 아니라 독립 failure domain을 추가하세요.", "Add an independent failure domain rather than only another replica."),
+      prompt: t("replica를 늘리지 말고 따로 떨어진 failure domain을 더하세요.", "Add an independent failure domain, not just another replica."),
     },
   };
 
   const repairLabel = (repair: NamespacePlatformIncidentRepair) => ({
-    "make-app-private": t("app public listener를 제거하고 private로 유지", "remove the app public listener and keep it private"),
+    "make-app-private": t("app의 public listener를 없애고 private로 둔다", "remove app's public listener and keep it private"),
     "add-edge-access-log": t("edge access log만 추가", "only add an edge access log"),
-    "restore-app-data-5432": t("app→data tcp/5432 route와 allow 복구", "restore the app-to-data TCP 5432 route and allow"),
+    "restore-app-data-5432": t("app→data tcp/5432의 route와 허용 규칙을 되살린다", "restore the app-to-data TCP 5432 route and allow rule"),
     "publish-data-5432": t("data:5432를 public으로 공개", "publish data:5432 publicly"),
-    "restore-edge-nat-conntrack": t("edge NAT와 conntrack return path 복구", "restore edge NAT and the conntrack return path"),
+    "restore-edge-nat-conntrack": t("edge의 NAT와 conntrack으로 돌아오는 길을 되살린다", "restore edge NAT and the conntrack return path"),
     "assign-app-public-ip": t("app에 public IP 직접 할당", "assign a public IP directly to app"),
-    "spread-platform-across-zones": t("edge·app·data를 zone A/B에 분산", "spread edge, app, and data across Zones A and B"),
+    "spread-platform-across-zones": t("edge·app·data를 zone A와 B에 나눠 둔다", "spread edge, app, and data across Zones A and B"),
     "add-zone-a-replica": t("zone A에 replica 하나 더 추가", "add another replica in Zone A"),
   }[repair]);
 

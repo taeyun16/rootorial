@@ -76,7 +76,7 @@ export function VethRoutingIncidentLab({
       number: "01",
       title: t("veth는 UP이지만 app peer가 br0 port가 아님", "The veth is UP, but the app peer is not a br0 port"),
       evidence: "host$ ip -br link → veth-app-host UP\nhost$ bridge link → veth-client-host master br0; no veth-app-host",
-      prompt: t("address plan을 바꾸지 않고 L2 path의 끊긴 edge를 수리하세요.", "Repair the missing Layer 2 edge without changing the address plan."),
+      prompt: t("주소 계획은 그대로 두고 L2 경로에서 끊긴 곳을 이으세요.", "Reconnect the broken Layer 2 link without changing the address plan."),
     },
     "duplicate-bridge-address": {
       number: "02",
@@ -158,7 +158,7 @@ export function VethRoutingIncidentLab({
               <InfrastructureChoiceRail
                 compact
                 controlId={`veth-incident-${incidentId}-repair`}
-                label={t("끊긴 경계에 적용할 최소 수리", "Minimal repair for the broken boundary")}
+                label={t("끊긴 곳에 적용할 최소 수리", "Smallest fix for the break")}
                 value={repairs[incidentId] ?? ""}
                 options={fixture.repairOptions.map((repair) => ({ value: repair, label: optionLabel(repair) }))}
                 onChange={(repair) => chooseRepair(incidentId, repair)}

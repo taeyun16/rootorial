@@ -127,7 +127,7 @@ export function NamespacePlatformView({
       <p className="sr-only namespace-platform-screen-reader-summary" role="status" aria-live="polite">
         {t("플랫폼 노드: ", "Platform nodes: ")}
         {state.nodes.map((node) => `${node.id} ${node.exposure}, ${node.placement}`).join("; ")}.
-        {" "}{t("경계 상태: ", "Boundary states: ")}
+        {" "}{t("경계 상태: ", "Boundaries: ")}
         {state.edges.map((edge) => `${edge.id} ${edge.state === "not-run"
           ? t("미실행", "not run")
           : edge.state === "configured" ? t("구성됨", "configured") : t("차단됨", "broken")}`).join("; ")}.

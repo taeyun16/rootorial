@@ -275,3 +275,36 @@ Not changed on purpose: stop codes and option values; labels that are command ou
 `Ethernet dst`, `touch outcome`, `ACK after gap`); the word 경계 / boundary where it names a real kernel boundary
 (kernel/userspace, mount point). Pinned browser-spec strings were updated where the source changed (`linux-*.spec.ts`,
 `linux-result-provenance.spec.ts`); `linux-assembly.spec.ts` had a stale regex (`/mount·credentials/`) that now matches.
+
+### Infrastructure Design (chapters 1–8)
+
+| | In scope (on `origin/main`) | Rewritten |
+|---|---|---|
+| Korean literals | 1,492 (815 stacked by the rule above) | 155 (120 of the stacked ones) |
+| English literals, multi-word, ≤ 220 chars | 1,640 | 140 |
+
+Counted over `src/components/infrastructure` (42 files). The third pass had already rewritten the body text, so this pass
+went to the labs, incident debuggers and concept checks, picking strings where at least half the words were English or
+where the Korean was a calque ("부재를 증명", "입증", "상관 배치", "번역", "scaffold"). Many strings that the loose rule counts as
+stacked are lists of terms a learner types (`ip netns exec`, `nft`, `conntrack`, hook names) and were left alone.
+
+Examples:
+
+- "다섯 문제와 두 필수 활동을 모두 마쳐야 챕터 완료 조건이 열립니다." / "… to unlock chapter completion." →
+  "다섯 문제와 필수 활동 두 개를 모두 마치면 챕터를 완료할 수 있습니다." / "… to complete the chapter." (six concept checks)
+- "host socket table은 app listener의 부재를 증명하지 않습니다." / "The host socket table does not prove absence of the app
+  listener." → "host의 socket table에 없다고 app listener가 없는 것은 아닙니다." / "An empty host socket table does not mean the
+  app listener is missing."
+- "edge·app·data가 모두 zone A에 상관 배치" / "Edge, app, and data are all correlated in Zone A" → "edge·app·data가 모두 zone A에
+  몰려 있음" / "Edge, app, and data all sit in Zone A"
+- "reply tuple이 conntrack의 original flow에 매핑" → "reply의 tuple이 conntrack에 기록된 원래 flow와 짝지어진다"
+- "Repair the resolver scaffold's TTL policy and VIP drain window, then predict both boundary results." → "Fix how the resolver
+  follows the TTL and how long the old VIP stays up, then predict the results at t=159 and t=160."
+
+`tests/content-review.test.mjs` gains "Infrastructure Design lessons keep the fourth-pass wording" (six patterns; each
+matches `origin/main` and none matches the branch).
+
+Not changed on purpose: control ids and option values that the browser specs select by (`nat-hook`, `postrouting`, …);
+hook, chain and target names; the nav label "… 으로 전이" and "전이 과제", which name the transfer step in every chapter of
+this curriculum; "evidence" in English where it names the observability idea the curriculum teaches (evidence scoped to a
+namespace and a time window).

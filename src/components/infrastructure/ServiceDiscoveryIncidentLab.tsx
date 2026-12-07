@@ -88,7 +88,7 @@ export function ServiceDiscoveryIncidentLab({
       number: "04",
       title: t("sticky mapping이 unhealthy target을 계속 보존", "A sticky mapping keeps an unhealthy target"),
       evidence: "affinity client-a → app-c\napp-c health → DOWN\nnext client-a connection → app-c",
-      prompt: t("affinity continuity를 현재 healthy set 안으로 제한하세요.", "Constrain affinity continuity to the current healthy set."),
+      prompt: t("affinity로 이어 붙이는 것은 지금 healthy한 backend 안에서만 하세요.", "Keep affinity within the backends that are healthy right now."),
     },
   };
 
@@ -115,10 +115,10 @@ export function ServiceDiscoveryIncidentLab({
         "affinity-to-retired-backend": t("통과 — affinity가 현재 healthy set으로 재매핑됩니다.", "Passed — affinity remaps against the current healthy set."),
       } satisfies Record<ServiceDiscoveryIncidentId, string>)[result.incidentId]
     : ({
-        "expired-dns-cache": t("app state가 아니라 resolver cache expiry를 수리하세요.", "Repair resolver-cache expiry, not app state."),
+        "expired-dns-cache": t("app 상태가 아니라 resolver cache의 만료를 고치세요.", "Fix the resolver cache expiry, not the app state."),
         "health-check-wrong-scope": t("DNS answer나 host의 localhost 확인은 backend가 요청을 받을 준비가 됐다는 증거가 아닙니다.", "DNS and host localhost do not prove backend readiness."),
         "unhealthy-backend-still-eligible": t("retry나 affinity보다 health eligibility가 먼저입니다.", "Health eligibility comes before retries or affinity."),
-        "affinity-to-retired-backend": t("sticky mapping은 unhealthy target을 보존할 권한이 없습니다.", "A sticky mapping cannot preserve an unhealthy target."),
+        "affinity-to-retired-backend": t("sticky mapping이라도 unhealthy한 target을 계속 쓸 수는 없습니다.", "A sticky mapping cannot keep sending traffic to an unhealthy target."),
       } satisfies Record<ServiceDiscoveryIncidentId, string>)[result.incidentId];
 
   return (
@@ -126,7 +126,7 @@ export function ServiceDiscoveryIncidentLab({
       <div className="service-lab-header">
         <div>
           <p className="concept-check-kicker">REQUIRED ACTIVITY · SERVICE-PATH INCIDENTS</p>
-          <h3 id="service-incidents-title">{t("stale answer와 unhealthy selection의 네 사례 수리", "Repair four stale-answer and unhealthy-selection incidents")}</h3>
+          <h3 id="service-incidents-title">{t("오래된 DNS 답과 unhealthy backend 선택, 네 사례 바로잡기", "Fix four incidents with stale answers and unhealthy backends")}</h3>
           <p>{t("각 선택은 같은 DNS, health, affinity 조건으로 다시 확인됩니다.", "Each choice is regraded through the same DNS, health, and affinity conditions.")}</p>
         </div>
         <strong>{completed.length} / {incidentIds.length}</strong>

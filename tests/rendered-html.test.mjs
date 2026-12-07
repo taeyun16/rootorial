@@ -1163,7 +1163,7 @@ test("SSR-renders the bilingual network observability and capacity chapter with 
   assert.match(html, /data-capacity-scenario="bandwidth-saturation"/);
   assert.match(html, /data-bottleneck="not-run"/);
   assert.match(html, /data-grade-state="not-run"/);
-  assert.match(html, /path 밖 host view에 잘못 놓인 probe/);
+  assert.match(html, /경로 밖의 host view에 잘못 놓인 probe/);
 
   const englishResponse = await renderWithPublicationRows(
     "/curricula/infrastructure-design/chapters/network-observability-and-capacity?lang=en",
@@ -1178,7 +1178,7 @@ test("SSR-renders the bilingual network observability and capacity chapter with 
   assert.match(englishHtml, /data-testid="network-observability-visualization"/);
   assert.match(englishHtml, /data-evidence-state="unaligned"/);
   assert.match(englishHtml, /data-bottleneck="not-run"/);
-  assert.doesNotMatch(englishHtml, /path 밖 host view에 잘못 놓인 probe/);
+  assert.doesNotMatch(englishHtml, /경로 밖의 host view에 잘못 놓인 probe/);
 });
 
 test("SSR-renders the bilingual namespace platform capstone with test-only publication overrides", async () => {

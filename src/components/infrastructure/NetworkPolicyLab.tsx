@@ -24,7 +24,7 @@ type Completion = { forward: boolean; input: boolean };
 
 const initialMessage: LocalizedMessage = {
   ko: "FORWARD 설정의 hook, 기본 policy, rule 순서, connection state를 고친 뒤 probe 결과를 예측하세요.",
-  en: "Repair the FORWARD scaffold's hook, default, order, and state, then predict the packet-suite result.",
+  en: "Fix the hook, default policy, rule order, and connection state in the FORWARD setup, then predict the probe results.",
 };
 
 function message(ko: string, en: string): LocalizedMessage {

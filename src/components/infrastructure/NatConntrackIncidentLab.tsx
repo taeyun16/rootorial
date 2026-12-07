@@ -31,34 +31,34 @@ export function NatConntrackIncidentLab({
 
   const copy: Record<NatIncidentId, { title: string; evidence: string; prompt: string }> = {
     "wrong-nat-hook": {
-      title: t("source NAT rule을 prerouting에 넣으려 함", "The source-NAT rule was written for prerouting"),
+      title: t("source NAT 규칙을 prerouting에 넣으려 함", "The source-NAT rule was written for prerouting"),
       // Verified on Linux 6.18 with nftables: the kernel refuses snat in a prerouting chain.
       evidence: "router$ nft add rule ip nat prerouting ip saddr 10.20.0.0/24 snat to 203.0.113.10\nError: Could not process rule: Operation not supported\nrouter$ nft list chain ip nat postrouting\n  (no rule)",
-      prompt: t("route가 선택한 egress에서 source를 바꾸도록 hook을 수리하세요.", "Repair the hook so the source changes on the routed egress."),
+      prompt: t("route가 고른 출구에서 source가 바뀌도록 hook을 고치세요.", "Fix the hook so the source is rewritten on the egress the route chose."),
     },
     "unowned-snat-address": {
       title: t("SNAT target을 egress가 소유하지 않음", "The egress does not own the SNAT target"),
       evidence: "router$ ip -br addr show wan0 → 203.0.113.10/24\nrule → snat to 203.0.113.99",
-      prompt: t("upstream이 reply할 수 있는 egress-owned identity를 선택하세요.", "Choose an egress-owned identity that the upstream can reply to."),
+      prompt: t("upstream이 reply를 보낼 수 있는, egress에 실제로 있는 주소를 고르세요.", "Choose an address the egress actually owns, so the upstream can reply to it."),
     },
     "asymmetric-return": {
-      title: t("reply가 original stateful router를 우회", "The reply bypasses the original stateful router"),
+      title: t("reply가 처음 NAT한 router를 거치지 않음", "The reply skips the router that did the NAT"),
       evidence: "request → nat-gw-a · conntrack SYN_SENT [UNREPLIED]\nreply → nat-gw-b · no matching state",
-      prompt: t("reverse translation이 같은 flow state를 조회하게 하세요.", "Make reverse translation consult the same flow state."),
+      prompt: t("주소를 되돌릴 때 같은 flow의 state를 찾을 수 있게 하세요.", "Make sure the reverse translation finds the same flow's state."),
     },
     "dynamic-egress-stale-snat": {
       title: t("동적 egress lease가 바뀌었지만 SNAT 주소는 고정", "The dynamic egress lease changed but SNAT stayed fixed"),
       evidence: "wan0 lease → 203.0.113.77\nSNAT rule → 203.0.113.10",
-      prompt: t("변하는 interface 주소 수명과 translation rule을 맞추세요.", "Align the translation rule with the changing interface-address lifetime."),
+      prompt: t("바뀌는 interface 주소에 NAT 규칙이 따라가게 하세요.", "Make the NAT rule follow the changing interface address."),
     },
   };
 
   const optionLabel = (repair: NatIncidentRepair) => ({
-    "move-rule-to-postrouting": t("source NAT rule을 postrouting으로 이동", "move the source-NAT rule to postrouting"),
+    "move-rule-to-postrouting": t("source NAT 규칙을 postrouting으로 옮긴다", "move the source-NAT rule to postrouting"),
     "add-dnat-in-prerouting": t("prerouting에 DNAT도 추가", "also add DNAT in prerouting"),
-    "use-egress-owned-address": t("SNAT target을 egress-owned address로 변경", "change SNAT target to the egress-owned address"),
+    "use-egress-owned-address": t("SNAT 대상을 egress에 있는 주소로 바꾼다", "change the SNAT target to the address the egress owns"),
     "advertise-private-address-upstream": t("private address를 upstream에 광고", "advertise the private address upstream"),
-    "return-through-original-router": t("reply를 original NAT router로 복귀", "return the reply through the original NAT router"),
+    "return-through-original-router": t("reply가 처음 NAT한 router를 지나게 함", "route the reply back through the original NAT router"),
     "disable-conntrack": t("conntrack을 비활성화", "disable conntrack"),
     "use-masquerade-for-dynamic-egress": t("동적 egress에는 MASQUERADE 사용", "use masquerade for dynamic egress"),
     "pin-old-egress-address": t("만료된 이전 address를 다시 고정", "pin the expired old address again"),
@@ -116,7 +116,7 @@ export function NatConntrackIncidentLab({
               <h4>{item.title}</h4>
               <pre>{item.evidence}</pre>
               <p>{item.prompt}</p>
-              <InfrastructureChoiceRail compact controlId={`nat-incident-${incidentId}-repair`} label={t("packet 경계에 적용할 최소 수리", "Minimal repair for the packet boundary")} value={repairs[incidentId] ?? ""} options={natIncidentFixtures[incidentId].repairOptions.map((repair) => ({ value: repair, label: optionLabel(repair) }))} onChange={(repair) => choose(incidentId, repair)} />
+              <InfrastructureChoiceRail compact controlId={`nat-incident-${incidentId}-repair`} label={t("packet 경로에 적용할 최소 수리", "Smallest fix for the packet path")} value={repairs[incidentId] ?? ""} options={natIncidentFixtures[incidentId].repairOptions.map((repair) => ({ value: repair, label: optionLabel(repair) }))} onChange={(repair) => choose(incidentId, repair)} />
               <button type="button" className="button button-primary" disabled={!repairs[incidentId]} onClick={() => run(incidentId)}>{t("packet state 재실행", "Re-run packet state")}</button>
               <div className={`nat-feedback${result?.passed ? " is-success" : result ? " is-error" : ""}`} role="status" aria-live="polite">
                 {result ? result.passed ? t("통과 — request와 reply가 동일한 translation 규칙을 만족합니다.", "Passed — request and reply satisfy the same translation requirement.") : t(`실패 — ${result.reason} 경계가 남았습니다.`, `Failed — the ${result.reason} boundary remains.`) : t("증거와 수리를 연결한 뒤 상태를 다시 실행하세요.", "Connect the evidence to a repair, then re-run the state.")}

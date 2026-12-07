@@ -96,8 +96,8 @@ async function repairIncidents(page: TestPage) {
 async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = false) {
   const questions = page.locator(".concept-question");
   const answers = locale === "ko"
-    ? [/route lookup이 먼저 egress를 선택/, /고정 주소는 SNAT, 동적 주소는 MASQUERADE/, /reply tuple이 conntrack의 original flow에 매핑/, /route와 IP forwarding은 별도 규칙/, /reply가 original stateful router를 통과/]
-    : [/route lookup first selects the egress/, /SNAT for fixed addresses; masquerade for dynamic ones/, /reply tuple maps to conntrack's original flow/, /routes and IP forwarding remain separate requirements/, /reply crosses the original stateful router/];
+    ? [/route lookup이 먼저 egress를 선택/, /고정 주소는 SNAT, 동적 주소는 MASQUERADE/, /reply의 tuple이 conntrack에 기록된 원래 flow와 짝지어진다/, /route와 IP forwarding은 별도 규칙/, /reply가 처음 NAT한 router를 지나간다/]
+    : [/route lookup first selects the egress/, /SNAT for fixed addresses; masquerade for dynamic ones/, /reply tuple matches the original flow recorded in conntrack/, /routes and IP forwarding remain separate requirements/, /reply passes through the router that did the NAT/];
   for (let index = 0; index < answers.length; index += 1) {
     await questions.nth(index).getByRole("button", { name: answers[index] }).click();
   }
@@ -138,7 +138,7 @@ test("completes both NAT modes, incidents, and concepts in the Korean draft prev
   const lab = page.locator(".nat-conntrack-lab");
   await expect(lab.locator('select, input[type="checkbox"]')).toHaveCount(0);
   const visual = lab.getByTestId("nat-conntrack-visualization");
-  await expect(visual.getByRole("group", { name: /private client와 NAT router, 외부 service topology 지도/ })).toBeVisible();
+  await expect(visual.getByRole("group", { name: /private client, NAT router, 바깥 service의 연결 지도/ })).toBeVisible();
   await expect(visual).toHaveAttribute("data-grade-state", "not-run");
   await expect(visual.locator('[data-stage-status="not-run"]')).toHaveCount(10);
   await completeMode(lab, "ko", "snat");

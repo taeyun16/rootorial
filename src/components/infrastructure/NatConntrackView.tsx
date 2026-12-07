@@ -31,7 +31,7 @@ export function NatConntrackView({
   const statusLabel = evaluation
     ? evaluation.passed
       ? t("왕복 translation 연결", "Round-trip translation connected")
-      : t("최초 실패 경계 표시", "First failed boundary shown")
+      : t("처음 실패한 곳 표시", "First failure shown")
     : t("실행 전 — 결과 숨김", "Before execution — result hidden");
 
   return (
@@ -63,11 +63,11 @@ export function NatConntrackView({
         aria-describedby={topologyDescriptionId}
       >
         <span className="sr-only" id={topologyTitleId}>{t(
-          "private client와 NAT router, 외부 service topology 지도",
+          "private client, NAT router, 바깥 service의 연결 지도",
           "Private client, NAT router, and external service topology map",
         )}</span>
         <span className="sr-only" id={topologyDescriptionId}>{t(
-          `${draft.mode === "snat" ? "SNAT" : "MASQUERADE"}를 거쳐 private client request와 외부 service reply가 같은 router conntrack state로 왕복하는 지도`,
+          `${draft.mode === "snat" ? "SNAT" : "MASQUERADE"}를 거쳐 private client의 요청이 나가고, 바깥 service의 reply가 같은 router의 conntrack state로 돌아오는 지도`,
           `Map of a private-client request and external-service reply traversing ${draft.mode === "snat" ? "SNAT" : "masquerade"} through the same router conntrack state`,
         )}</span>
         <NatNode
@@ -99,7 +99,7 @@ export function NatConntrackView({
           ]}
           controls={nodeControls?.router}
         />
-        <NatConnector label={t("번역된 source", "translated source")} />
+        <NatConnector label={t("바뀐 source 주소", "translated source")} />
         <NatNode
           id="external-service"
           eyebrow="UPSTREAM"
@@ -180,7 +180,7 @@ const stageLabels: Record<NatFlowStage["id"], { ko: string; en: string }> = {
   "router-forwarding": { ko: "router IP forwarding", en: "router IP forwarding" },
   "source-translation": { ko: "postrouting source translation", en: "postrouting source translation" },
   "external-listener": { ko: "external 198.51.100.20:443", en: "external 198.51.100.20:443" },
-  "reply-to-translated-source": { ko: "reply가 translated source로 route", en: "reply routes to translated source" },
+  "reply-to-translated-source": { ko: "reply가 바뀐 source 주소로 돌아옴", en: "reply routed to the translated source" },
   "conntrack-lookup": { ko: "같은 router conntrack lookup", en: "same-router conntrack lookup" },
   "reverse-translation": { ko: "reverse source translation", en: "reverse source translation" },
   "private-return-route": { ko: "private subnet return route", en: "private-subnet return route" },

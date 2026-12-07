@@ -126,8 +126,8 @@ export function NetworkObservabilityCapacityLab({
       setEvidenceResult(null);
       publishCompletion({ evidence: false });
       setFeedback(message(
-        "브라우저 증거 모델을 실행하지 못했습니다. 증거 scaffold를 초기화하세요.",
-        "The browser evidence model could not run. Reset the evidence scaffold.",
+        "브라우저의 증거 모델을 실행하지 못했습니다. 증거 기록을 처음 상태로 되돌리세요.",
+        "The in-browser evidence model could not run. Reset the evidence records.",
         "error",
       ));
     }
@@ -343,7 +343,7 @@ export function NetworkObservabilityCapacityLab({
         />
         <div className="network-observability-action-row">
           <button type="button" className="button button-primary" onClick={runEvidence}>{t("네 증거 기록 확인", "Grade four evidence records")}</button>
-          <button type="button" className="button button-ghost" onClick={resetEvidence}>{t("증거 scaffold 초기화", "Reset evidence scaffold")}</button>
+          <button type="button" className="button button-ghost" onClick={resetEvidence}>{t("증거 기록 초기화", "Reset evidence records")}</button>
         </div>
       </section>
 
@@ -351,7 +351,7 @@ export function NetworkObservabilityCapacityLab({
         <header>
           <div>
             <span>02 · CAPACITY SCENARIOS</span>
-            <h4 id="network-observability-capacity-title">{t("resource별 demand/capacity ratio와 30% headroom", "Per-resource demand/capacity ratios and 30% headroom")}</h4>
+            <h4 id="network-observability-capacity-title">{t("자원별 수요/용량 비율과 30% 여유", "Demand-to-capacity ratio per resource, with 30% headroom")}</h4>
           </div>
           <span>{Number(completed.bandwidth) + Number(completed.queue) + Number(completed.connections)} / 3</span>
         </header>
@@ -434,14 +434,14 @@ function claimOptions(probeId: ObservationProbeId): readonly ObservationClaim[] 
 
 function claimLabel(claim: ObservationClaim, isKo: boolean): string {
   const copy: Record<ObservationClaim, { ko: string; en: string }> = {
-    "route-identifies-egress-only": { ko: "선택 route·egress·next hop만 입증", en: "establishes only the selected route, egress, and next hop" },
-    "route-proves-listener": { ko: "destination listener 존재까지 입증", en: "also establishes that the destination listener exists" },
-    "counter-delta-localizes-drops": { ko: "같은 window delta가 이 interface의 drop을 입증", en: "the same-window delta establishes drops on this interface" },
-    "absolute-counter-proves-current-incident": { ko: "누적 절대값이 현재 장애의 drop을 입증", en: "the accumulated absolute value proves drops in this incident" },
+    "route-identifies-egress-only": { ko: "고른 route, 나가는 interface, next hop만 알 수 있음", en: "shows only the selected route, egress interface, and next hop" },
+    "route-proves-listener": { ko: "목적지에 listener가 있다는 것까지 알 수 있음", en: "also shows that the destination listener exists" },
+    "counter-delta-localizes-drops": { ko: "같은 시간 구간의 증가량으로 이 interface의 drop을 알 수 있음", en: "the increase within the same window shows drops on this interface" },
+    "absolute-counter-proves-current-incident": { ko: "누적값만으로 이번 장애의 drop을 알 수 있음", en: "the running total alone shows drops in this incident" },
     "capture-absence-is-local": { ko: "이 point, flow, window에서 packet을 관측하지 못함", en: "no packet was observed at this point for this flow and window" },
-    "capture-absence-proves-global-silence": { ko: "전체 topology에 packet이 없음을 입증", en: "establishes that no packet exists anywhere in the topology" },
-    "socket-table-is-namespace-local": { ko: "이 namespace의 listener·queue만 입증", en: "establishes only this namespace's listeners and queues" },
-    "host-sockets-include-every-namespace": { ko: "host table이 모든 namespace socket을 포함", en: "the host table includes sockets from every namespace" },
+    "capture-absence-proves-global-silence": { ko: "topology 어디에도 packet이 없다는 뜻", en: "shows that the packet is nowhere in the topology" },
+    "socket-table-is-namespace-local": { ko: "이 namespace의 listener와 queue만 알 수 있음", en: "shows only this namespace's listeners and queues" },
+    "host-sockets-include-every-namespace": { ko: "host의 table에 모든 namespace의 socket이 들어 있음", en: "the host table includes sockets from every namespace" },
   };
   return isKo ? copy[claim].ko : copy[claim].en;
 }
@@ -482,7 +482,7 @@ function planLabel(plan: CapacityPlanId, isKo: boolean): string {
     "increase-edge-queue": { ko: "edge queue만 256 packet으로 확대", en: "only enlarge the edge queue to 256 packets" },
     "increase-drain-capacity": { ko: "drain capacity를 800 pps로 확장", en: "increase drain capacity to 800 pps" },
     "increase-connection-limit-only": { ko: "app connection limit만 600으로 확장", en: "only increase the app connection limit to 600" },
-    "add-app-replica": { ko: "app replica로 aggregate limit 512 확보", en: "add an app replica for an aggregate limit of 512" },
+    "add-app-replica": { ko: "app replica를 늘려 합계 한도 512 만들기", en: "add an app replica for a combined limit of 512" },
   };
   return isKo ? copy[plan].ko : copy[plan].en;
 }

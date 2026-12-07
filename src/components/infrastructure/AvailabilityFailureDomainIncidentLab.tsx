@@ -19,7 +19,7 @@ export function AvailabilityFailureDomainIncidentLab({ onCompletionChange }: { o
   const copy: Record<AvailabilityIncidentId, { title: string; evidence: string }> = {
     "replicas-share-zone": { title: t("replica 셋이 하나의 zone을 공유", "All replicas share one zone"), evidence: "app-a · zone-a\napp-b · zone-a\napp-c · zone-a" },
     "gateways-share-domain": { title: t("gateway 둘이 같은 failure domain을 공유", "Both gateways share one failure domain"), evidence: "gateway-a · rack-a · zone-a\ngateway-b · rack-a · zone-a" },
-    "standby-shares-zone": { title: t("DB standby가 primary와 같은 zone", "The DB standby shares the primary zone"), evidence: "db-primary · zone-a\ndb-standby · zone-a" },
+    "standby-shares-zone": { title: t("DB standby가 primary와 같은 zone에 있음", "The DB standby is in the same zone as the primary"), evidence: "db-primary · zone-a\ndb-standby · zone-a" },
     "optional-dependency-cascade": { title: t("추천 dependency 장애가 전체 request를 실패", "A recommendations outage fails the whole request"), evidence: "recommendations timeout → app 500\nrequired dependency budget consumed" },
   };
   const optionLabel = (repair: AvailabilityRepair) => ({
