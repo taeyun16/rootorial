@@ -272,6 +272,23 @@ canonical URL, creator contact, attribution policy, or the output structure
 changes, update the corresponding source and commit the regenerated
 `public/llms.txt` in the same change.
 
+## Fact ledger
+
+Many chapters state the same facts: what a command prints, a computed value, a
+constant, the addresses of a scene. `npm run check:facts` (part of `npm test`)
+compares them with real observations instead of trusting each copy:
+
+- `facts/observations/`: real output from the lab image's kernel, Linux network
+  namespaces and Python, written by `npm run facts:observe`. Never edited.
+- `facts/claims/`: claims proposed by agents or people, each with a reason, the
+  observations that back it and a pattern that finds where the text states it.
+- `src/features/facts/ledger.generated.json`: what the checker extracted from
+  the source and the findings (`npm run generate:facts`).
+- D1 `fact_decisions`: the owner's verdicts, made one at a time at
+  `/admin/facts`.
+
+See `docs/fact-ledger.md` for the layers, the checks and how to add a claim.
+
 ## Source layout
 
 - `src/routes/`: TanStack file-based routes

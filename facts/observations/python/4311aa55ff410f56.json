@@ -1,0 +1,8 @@
+{
+  "id": "4311aa55ff410f56",
+  "environment": "python · Python 3.13.18 · NumPy 2.5.3",
+  "command": "import math\nh = 0.0\nfor x in [1, 0, -1]:\n    h = math.tanh(x + 0.5 * h)\n    print(f'{h:.6f}')\n    break",
+  "output": "0.761594",
+  "capturedBy": "scripts/facts/observe.mjs",
+  "capturedAt": "2026-12-07T14:51:32.026Z"
+}

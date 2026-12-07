@@ -1,0 +1,52 @@
+{
+  "note": "에이전트·사람이 제안한 주장. 확정은 owner 가 /admin/facts 에서 한다(D1). docs/fact-ledger.md",
+  "claims": [
+    {
+      "id": "networking/mss-ethernet-no-options",
+      "subject": "tcp-mss-for-mtu-1500-without-options",
+      "predicate": "computes",
+      "value": "1460",
+      "scope": "linux-systems",
+      "statement": { "ko": "IPv4·TCP option 이 없으면 MTU 1500 의 MSS 는 1500−20−20=1460 이다", "en": "Without IPv4 or TCP options, an MTU of 1500 gives an MSS of 1500−20−20=1460" },
+      "reason": "패킷 실습의 sequence 범위가 모두 이 값에서 나온다. 실제 SYN 의 option 에도 mss 1460 이 찍힌다(관찰).",
+      "proposedBy": "agent:claude-opus-5.5",
+      "check": { "kind": "python", "code": "print(1500 - 20 - 20)" },
+      "mentions": { "pattern": "MSS(?:는| is)? (\\d{3,4})(?:입니다|\\.|,|\\s*$)", "files": "LinuxNetworkingChapter|networking-from-a-packet" }
+    },
+    {
+      "id": "memory/page-size-x86-64",
+      "subject": "base-page-size",
+      "predicate": "has-value",
+      "value": "4096",
+      "scope": "linux-systems/memory-and-virtual-addresses",
+      "statement": { "ko": "이 장이 쓰는 page 크기는 4 KiB(4096바이트)다. x86_64 Linux 의 기본 page 와 같다", "en": "This chapter uses 4 KiB (4096-byte) pages, the base page size of x86_64 Linux" },
+      "reason": "VPN·offset 나눗셈이 모두 0x1000 을 쓴다. getconf 로 실제 값을 관찰했다.",
+      "proposedBy": "agent:claude-opus-5.5",
+      "check": { "kind": "observation", "observation": "b947e3e3fb305b7a", "pattern": "^(\\d+)$" }
+    },
+    {
+      "id": "memory/physical-address-frame-7",
+      "subject": "physical-address-of-frame-7-offset-0x018",
+      "predicate": "computes",
+      "value": "0x7018",
+      "scope": "linux-systems/memory-and-virtual-addresses",
+      "statement": { "ko": "frame 7, offset 0x018 의 물리 주소는 7×0x1000+0x018=0x7018 이다", "en": "Frame 7 with offset 0x018 is physical address 7×0x1000+0x018=0x7018" },
+      "reason": "본문의 계산 예시다.",
+      "proposedBy": "agent:claude-opus-5.5",
+      "check": { "kind": "python", "code": "print(hex(7 * 0x1000 + 0x018))" },
+      "mentions": { "pattern": "7×0x1000\\+0x018=(0x[0-9a-f]+)", "files": "linux" }
+    },
+    {
+      "id": "memory/vpn-of-0x2abc",
+      "subject": "vpn-of-va-0x2abc-with-4kib-pages",
+      "predicate": "computes",
+      "value": "0x2",
+      "scope": "linux-systems/memory-and-virtual-addresses",
+      "statement": { "ko": "VA 0x2abc 를 4 KiB page 로 나누면 VPN 은 0x2, offset 은 0xabc 다", "en": "Splitting VA 0x2abc into 4 KiB pages gives VPN 0x2 and offset 0xabc" },
+      "reason": "디버거 실습의 첫 단계 풀이다.",
+      "proposedBy": "agent:claude-opus-5.5",
+      "check": { "kind": "python", "code": "print(hex(0x2abc >> 12))" },
+      "mentions": { "pattern": "0x2abc[^.]{0,40}?VPN(?:은)? (0x[0-9a-f]+)", "files": "linux" }
+    }
+  ]
+}

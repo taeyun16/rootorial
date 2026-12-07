@@ -72,6 +72,9 @@ CI(`.github/workflows/ci.yml`)에서는 타입·빌드·테스트·커리큘럼 
   더하기만 한다(열·표·색인을 더한다). 지우거나 이름을 바꾸는 것은 그것을 쓰지 않는 코드가 배포된 뒤의 다른 변경에서 한다.
 - 스키마가 바뀌는 배포는 운영 D1 에 마이그레이션을 먼저 적용하고, 끝난 것을 보고, 그 다음에 합친다(게이트 7).
 - `public/llms.txt` 는 손으로 고치지 않는다. `npm run generate:llms` 가 만들고 `check:llms` 가 본다.
+- 콘텐츠의 사실(명령 출력, 계산한 값, 상수, 장면의 주소)은 주장 장부와 맞아야 한다(`docs/fact-ledger.md`, `npm run check:facts`).
+  관찰(`facts/observations/`)은 고치지 않는다. 에이전트는 주장을 제안까지만 하고(`facts/claims/`), 확정은 owner 가 `/admin/facts` 에서 한다.
+  새 발견을 `facts/known-findings.json` 에 적어 넘기는 것은 까닭이 있을 때만 한다. 고칠 수 있으면 고친다.
 - 조용히 버리지 않는다. 시스템 이벤트는 상태(`pending → queued → delivered | dead`)와 시도 횟수, 오류 코드로 남는다.
   학습 진도의 저장 실패는 화면의 상태(`error`)로 드러난다.
 - 익명 학습이 기본이다. 읽기와 실습은 로그인 없이 되고, 그때 진도는 브라우저에만 있다. 서버에 사람을 가리키는 기록을

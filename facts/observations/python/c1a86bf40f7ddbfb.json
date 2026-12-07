@@ -1,0 +1,8 @@
+{
+  "id": "c1a86bf40f7ddbfb",
+  "environment": "python · Python 3.13.18 · NumPy 2.5.3",
+  "command": "import numpy as np\nx = np.array([1, 1, 2, 1], dtype=float)\nprint(round(float(x.var()), 6))",
+  "output": "0.1875",
+  "capturedBy": "scripts/facts/observe.mjs",
+  "capturedAt": "2026-12-07T14:51:32.026Z"
+}

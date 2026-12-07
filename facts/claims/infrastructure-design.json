@@ -1,0 +1,29 @@
+{
+  "note": "에이전트·사람이 제안한 주장. 확정은 owner 가 /admin/facts 에서 한다(D1). docs/fact-ledger.md",
+  "claims": [
+    {
+      "id": "availability/zone-a-outage",
+      "subject": "measured-availability-zone-a-trace",
+      "predicate": "computes",
+      "value": "99.6",
+      "scope": "infrastructure-design/availability-and-failure-domains",
+      "statement": { "ko": "10,000개 가운데 9,960개를 처리하면 측정 가용성은 99.6% 다", "en": "Serving 9,960 of 10,000 requests is a measured availability of 99.6%" },
+      "reason": "본문·이해 확인·실습이 같은 trace 를 쓴다.",
+      "proposedBy": "agent:claude-opus-5.5",
+      "check": { "kind": "python", "code": "print(round(9960 / 10000 * 100, 3))" },
+      "mentions": { "pattern": "(?:9,960개를 처리해|served / total =) (\\d+(?:\\.\\d+)?)%", "files": "infrastructure" }
+    },
+    {
+      "id": "service-discovery/cache-expiry",
+      "subject": "resolver-cache-expiry-cached-at-100-ttl-60",
+      "predicate": "computes",
+      "value": "160",
+      "scope": "infrastructure-design/service-discovery-and-load-balancing",
+      "statement": { "ko": "cached_at=100, TTL=60 인 record 는 now < 160 동안 fresh 다", "en": "A record with cached_at=100 and TTL=60 is fresh while now < 160" },
+      "reason": "t=159 와 t=160 의 결과를 가르는 경계가 이 값이다. 내용 검수 #15 에서 TTL 과 만료 시각이 섞인 적이 있다.",
+      "proposedBy": "agent:claude-opus-5.5",
+      "check": { "kind": "python", "code": "print(100 + 60)" },
+      "mentions": { "pattern": "now < (\\d+)", "files": "infrastructure" }
+    }
+  ]
+}

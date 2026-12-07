@@ -1,0 +1,29 @@
+{
+  "note": "에이전트·사람이 제안한 주장. 확정은 owner 가 /admin/facts 에서 한다(D1). docs/fact-ledger.md",
+  "claims": [
+    {
+      "id": "linux/interface-name-length",
+      "subject": "linux-interface-name",
+      "predicate": "at-most",
+      "value": "15",
+      "scope": "global",
+      "statement": { "ko": "Linux 인터페이스 이름은 15바이트를 넘을 수 없다(IFNAMSIZ 16, 끝의 NUL 포함)", "en": "A Linux interface name is at most 15 bytes (IFNAMSIZ is 16 including the trailing NUL)" },
+      "reason": "16자 이름 veth-client-host 로 veth 를 만들면 커널이 거부했다(관찰 bb05410a0450dbd6). 13자 veth-app-host 는 만들어졌다(관찰 60b7598e7aefcd08).",
+      "proposedBy": "agent:claude-opus-5.5",
+      "evidence": ["bb05410a0450dbd6", "60b7598e7aefcd08"],
+      "mentions": { "pattern": "\\b(veth-[a-z0-9]+-(?:host|peer|ns|br|ctr))\\b", "measure": "length" }
+    },
+    {
+      "id": "linux/default-ttl",
+      "subject": "ipv4-default-ttl",
+      "predicate": "has-value",
+      "value": "64",
+      "scope": "global",
+      "statement": { "ko": "Linux 가 보내는 IPv4 패킷의 기본 TTL 은 64 다", "en": "Linux sends IPv4 packets with a default TTL of 64" },
+      "reason": "라우터를 하나 지나면 63 이 된다는 설명이 이 값에서 출발한다.",
+      "proposedBy": "agent:claude-opus-5.5",
+      "check": { "kind": "observation", "observation": "5a783e7936e07c99", "pattern": "= (\\d+)$" },
+      "mentions": { "pattern": "TTL(?:은|이)? ?(\\d+) ?→", "files": "linux-networking" }
+    }
+  ]
+}
