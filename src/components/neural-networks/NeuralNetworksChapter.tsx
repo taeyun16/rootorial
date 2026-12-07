@@ -124,7 +124,7 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
               {isKo ? (
                 <>직선 하나가 표현하지 못하는 규칙은 더 오래 학습한다고 생기지 않습니다. 뉴런은 affine(가중합+편향, 예: 2x+1) 점수를 <em>활성화</em>해 중간 feature를 만들고, loss 신호는 같은 경로를 거꾸로 돌아 두 층의 weight를 바꿉니다.</>
               ) : (
-                <>Training longer cannot create a rule that one line cannot represent. A neuron <em>activates</em> an affine score into an intermediate feature, then the loss signal travels back through the same path to change both layers of weights.</>
+                <>Training for longer cannot produce a rule that a single line is unable to represent. A neuron applies an <em>activation</em> to an affine score and produces an intermediate feature. The loss signal then travels back along the same path and changes the weights of both layers.</>
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />

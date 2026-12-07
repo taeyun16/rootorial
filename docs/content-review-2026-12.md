@@ -159,10 +159,38 @@ Confirmed unchanged: `dig +noall +answer` line shape, NXDOMAIN status, `Connecti
 
 - Infrastructure 6 gained four explanatory paragraphs; Infrastructure 8 section 02 was rewritten from "versioned evidence records" (the site's own record format) to "one claim, one observation" (which command, in which namespace, proves which requirement).
 
+## Third pass: reading the scripted changes, Korean rewrite by hand
+
+**Reading coverage.** Against main, 2,040 string literals are changed or new (1,070 Korean, 934 English; 542 of them newly written).
+
+| What | Total | Read by eye |
+|---|---|---|
+| Korean strings changed by the scripted passes | 891 strings, 1,065 change windows | 1,065 windows (all), each as the changed word with about 30 characters of context, not the whole string |
+| Middle dot to comma edits | 387 | checked as one class, not one by one |
+| English windows where verdict/invariant were replaced | 137 | 137 (all) |
+| English windows from the first vocabulary pass (contract, fixture, evaluator, receipt, canonical) | about 220 | read once in the first pass; not read again |
+| Labs driven in the browser (wrong answers, right answers, repairs) | 32 chapters | 8 chapters, two per curriculum, Korean locale, 0 page errors |
+
+**Found by reading and fixed**
+
+- 사건 → 문제 collided with 문제 as "question" ("메모리 문제 네 개와 이해 확인 다섯 문제"). Incident labs are now 사례 (271 strings); in the observability chapter an incident window is 장애 구간. 문제 remains for questions and ordinary problems.
+- 판정 → 결과 was wrong where 판정 meant a judgement or a check ("healthy로 결과", "접근 결과 순서"). Those are 판단 or 확인 now (44 + 17 strings); 결과 stays where it means the outcome of a run.
+- "absolute sinusoidal position" had become 누적된 (accumulated) in 8 strings, including the Transformer block description in the catalog. Restored.
+- "shared mapping" and weight-shared cells had become 함께 쓰는; "duplicate ACK" had become 중복된 ACK. Restored as terms.
+- An event ("입력이나 사건 대기") had become an incident in the process chapter. Fixed (이벤트).
+- English: `invariant` used as an adjective had become the noun `condition` in five sentences ("its score must be condition to a positive candidate scale"). Rewritten. `verdict` in the policy chapter's summary line restored.
+- 불변식 → 조건 (20 strings); "선택 dependency", "병목 resource", "한도를 둔 …", "판정기 → 결과기" and similar stiff results rewritten.
+- No particle error was found among the replaced nouns (now a test).
+
+**Korean rewritten by hand (Infrastructure Design).** All 86 body paragraphs of the eight chapters were read; 69 passages were rewritten as sentences (not word swaps), plus 43 short lab strings (feedback, objectives, hints). Example: "SNAT target은 gateway가 실제 소유하고 upstream이 reply할 수 있는 고정 address여야 합니다" → "SNAT rule에 적는 주소는 gateway가 실제로 가지고 있고, upstream이 그 주소로 reply를 보낼 수 있는 고정 주소여야 합니다."
+
+**Titles.** Every title and subtitle in the catalog that joined three or more items with a middle dot uses commas (12 in all, for example "인터페이스, 주소, 루프백", "egress, NAT, conntrack"). No old form remains in source, tests, e2e or `llms.txt` (test added).
+
+**Tests added** (`tests/content-review.test.mjs`): particle agreement after the replaced nouns; a list of the stiff or wrong hybrids found above; incident labs not sharing a word with questions; titles without three-item dot chains.
+
 ## Open items
 
-1. **English, short strings.** The second pass rewrote body paragraphs. Labels, button text, option text and feedback strings of Linux Systems, Infrastructure Design and Transformer were read in the first pass for correctness but were not all edited for style. Six chapter lead sentences that contain inline markup were also left.
-2. **Korean, sentence level.** Word-level English was replaced; sentences that are built around several English technical nouns ("upstream이 reply할 수 있는 egress-owned identity") still read densely. A native rewrite of such sentences in Infrastructure Design remains.
-3. **Playwright specs outside CI.** CI runs 19 of 49 spec files. The other 30 were updated for every string this review changed (checked statically: each literal that matched the app on main still matches), but they were not run, and 235 literals in them matched no source string before or after (dynamic text, typed input, or earlier drift). Not run by CI: attention, embeddings, infrastructure-* (8), linux-assembly, linux-boot, linux-experiment, linux-memory, linux-networking, linux-networking-chapter-routes, linux-networking-interfaces, linux-permissions, linux-processes, linux-storage, local-auth-discussion, mini-transformer, moderation, neural-networks, optimization, self-attention, sequences, social-discussion, training, transformer-block.
-4. `src/components/VectorBasicsLab.tsx` was skipped by the Korean word pass (the tool could not parse it safely); its Korean was not changed.
-5. Sections that mention the browser Linux runtime were not edited.
+1. **English short strings (not done).** Labels, button text, option text, feedback and aria labels in Linux Systems (about 1,400 distinct strings), Infrastructure Design (about 1,200) and Transformer (about 2,500) were not edited sentence by sentence. Only the strings the scripted passes had changed were read, plus the two lead sentences with inline markup, which were rewritten.
+2. **Korean sentence-level rewrite outside Infrastructure Design body text (not done).** About 870 Korean strings are still dominated by English words: Infrastructure Design labs and checks (about 150 left of 263), Linux Systems (about 200), Transformer chapters 4–10 (about 360), Linux Networking data (about 20). Many of those words are terms (token, gradient, namespace), but the sentences have not been read aloud and reworked the way the infrastructure body text was.
+3. **Playwright specs outside CI.** CI runs 19 of 49 spec files. The other 30 were updated for every string this review changed (static check), but were not run. Not run by CI: attention, embeddings, infrastructure-* (8), linux-assembly, linux-boot, linux-experiment, linux-memory, linux-networking, linux-networking-chapter-routes, linux-networking-interfaces, linux-permissions, linux-processes, linux-storage, local-auth-discussion, mini-transformer, moderation, neural-networks, optimization, self-attention, sequences, social-discussion, training, transformer-block.
+4. Sections that mention the browser Linux runtime were not edited.

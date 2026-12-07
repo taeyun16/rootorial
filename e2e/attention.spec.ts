@@ -163,8 +163,8 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
   const incidents = page.locator(".attention-debug-card");
   await expect(incidents).toHaveCount(4);
   const softmaxIncident = incidents.nth(0);
-  await choose(softmaxIncident, "1번 Attention 문제 수리", "normalize-values-by-feature");
-  await softmaxIncident.getByRole("button", { name: "1번 Attention 문제 수리 적용 및 규칙 실행" }).click();
+  await choose(softmaxIncident, "1번 Attention 사례 수리", "normalize-values-by-feature");
+  await softmaxIncident.getByRole("button", { name: "1번 Attention 사례 수리 적용 및 규칙 실행" }).click();
   await expect(softmaxIncident).toHaveClass(/is-incorrect/);
   await expect(softmaxIncident.locator(".attention-debug-feedback")).toContainText("value feature를 정규화");
 

@@ -89,7 +89,7 @@ export function TrainingPracticeDeck() {
           label: t("Mean reduction", "Mean reduction"),
           title: t(
             "batch를 복제해도 parameter gradient를 보존하세요",
-            "Keep a parameter gradient condition when a batch is duplicated",
+            "Keep a parameter gradient unchanged when a batch is duplicated",
           ),
           summary: t(
             "새 batch 두 개에서 Hᵀ @ grad_logits 뒤의 reduction 경계를 진단합니다.",

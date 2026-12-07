@@ -143,7 +143,7 @@ test("completes the executable host view, four repairs, and concepts in the Kore
   await page.evaluate(() => localStorage.removeItem("rootorial-progress"));
   const response = await page.goto(previewPath);
   expect(response?.status()).toBe(200);
-  await expect(page).toHaveTitle("[미리보기] 01. 인터페이스·주소·루프백 · Rootorial");
+  await expect(page).toHaveTitle("[미리보기] 01. 인터페이스, 주소, 루프백 · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
     "인터페이스의 존재와 링크 상태를 구분하고, MAC 주소·IPv4 주소·프리픽스와 루프백을 배치한 뒤 localhost 통신이 호스트 안에서 어떻게 끝나는지 관찰합니다.",
@@ -152,7 +152,7 @@ test("completes the executable host view, four repairs, and concepts in the Kore
   await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
   await expect(page.locator(".lesson-article").getByRole("heading", {
-    name: "인터페이스·주소·루프백",
+    name: "인터페이스, 주소, 루프백",
     exact: true,
   })).toBeVisible();
   await expect(page.locator("select")).toHaveCount(0);
@@ -160,7 +160,7 @@ test("completes the executable host view, four repairs, and concepts in the Kore
   const figure = page.getByTestId("linux-network-view-figure");
   await expect(page.locator('figure[data-testid="linux-network-view-figure"]')).toHaveCount(1);
   await expect(figure).toHaveClass(/\bexecutable-figure\b/);
-  await expect(figure).toHaveAccessibleName("인터페이스·주소·루프백을 한 화면에서 분리해 보세요");
+  await expect(figure).toHaveAccessibleName("인터페이스, 주소, 루프백을 한 화면에서 분리해 보세요");
   await expect(figure).toHaveAccessibleDescription(
     "명령을 실행할 때마다 한 호스트에서 바뀐 상태가 그림과 상태표에 함께 표시됩니다. 무엇이 생겼고, 바뀌었으며, 그대로인지 비교하세요.",
   );

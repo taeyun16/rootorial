@@ -495,7 +495,7 @@ export const linuxNetworkingChaptersKo: Chapter[] = [
   {
     number: 1,
     slug: "interfaces-addresses-and-loopback",
-    title: "인터페이스·주소·루프백",
+    title: "인터페이스, 주소, 루프백",
     subtitle: "한 호스트의 네트워크를 이루는 가장 작은 상태",
     description:
       "인터페이스의 존재와 링크 상태를 구분하고, MAC 주소·IPv4 주소·프리픽스와 루프백을 배치한 뒤 localhost 통신이 호스트 안에서 어떻게 끝나는지 관찰합니다.",
@@ -508,7 +508,7 @@ export const linuxNetworkingChaptersKo: Chapter[] = [
   {
     number: 2,
     slug: "subnets-neighbors-and-gateways",
-    title: "서브넷·이웃·게이트웨이",
+    title: "서브넷, 이웃, 게이트웨이",
     subtitle: "목적지가 같은 링크에 있는지 먼저 확인하기",
     description:
       "IPv4 주소와 프리픽스로 같은 링크인지 계산하고, ARP 이웃과 기본 게이트웨이가 로컬·원격 목적지로 향하는 프레임을 어떻게 결정하는지 실행합니다.",
@@ -534,7 +534,7 @@ export const linuxNetworkingChaptersKo: Chapter[] = [
   {
     number: 4,
     slug: "sockets-ports-and-tcp",
-    title: "소켓·포트·TCP",
+    title: "소켓, 포트, TCP",
     subtitle: "프로세스의 바이트가 원격 애플리케이션에 도착하는 경계",
     description:
       "파일 번호(fd)가 가리키는 소켓을 확인하고, 서버가 주소와 포트를 열어 연결을 받아들이는 과정을 추적합니다. 이어 TCP가 바이트를 확인하고 프로그램에 넘기는 경계를 관찰합니다.",
@@ -561,7 +561,7 @@ export const linuxNetworkingChaptersKo: Chapter[] = [
     number: 6,
     slug: "diagnose-a-linux-network",
     title: "Linux 네트워크 진단",
-    subtitle: "증상에서 인터페이스·경로·소켓 경계를 순서대로 찾기",
+    subtitle: "증상에서 인터페이스, 경로, 소켓 경계를 순서대로 찾기",
     description:
       "네트워크 출입구, 주소, 경로, 이웃, 소켓, 이름 해석과 패킷 캡처 순서로 증거를 모읍니다. 여러 결함이 섞여 있어도 가장 먼저 끊긴 경계를 찾습니다.",
     runtime: "브라우저 진단 실습 · 실제 Linux 명령으로 확인",
@@ -683,7 +683,7 @@ export const infrastructureChaptersKo: Chapter[] = [
   {
     number: 3,
     slug: "egress-nat-and-conntrack",
-    title: "egress·NAT·conntrack",
+    title: "egress, NAT, conntrack",
     subtitle: "사설 주소의 흐름을 경계에서 상태 있게 번역하기",
     description:
       "router namespace의 forwarding, SNAT·MASQUERADE와 conntrack reply 경로를 연결하고 asymmetric path와 stale state를 진단합니다.",
@@ -749,7 +749,7 @@ export const infrastructureChaptersKo: Chapter[] = [
     number: 8,
     slug: "assemble-a-namespace-platform",
     title: "namespace 플랫폼 조립하기",
-    subtitle: "격리·연결·정책·가용성을 하나의 검증 가능한 설계로",
+    subtitle: "격리, 연결, 정책, 가용성을 하나의 검증 가능한 설계로",
     description:
       "client, edge, app, data namespace를 요구사항에서 조립하고 route, NAT, policy, discovery와 failure 증거로 설계 결정을 검증합니다.",
     runtime: "TypeScript 인프라 설계 스튜디오",
@@ -885,7 +885,7 @@ export const systemArchitectureChaptersKo: Chapter[] = [
     number: 2,
     slug: "components-and-request-flows",
     title: "컴포넌트 경계와 요청 흐름",
-    subtitle: "한 요청이 지나가는 책임·신뢰·실패 경계 그리기",
+    subtitle: "한 요청이 지나가는 책임, 신뢰, 실패 경계 그리기",
     description:
       "client에서 edge·service·data store까지 request path를 나누고, 각 component의 책임·API contract·trust 경계와 실패 전파를 검증합니다.",
     runtime: "TypeScript request-flow 설계 보드",
@@ -949,7 +949,7 @@ export const systemArchitectureChaptersKo: Chapter[] = [
   {
     number: 7,
     slug: "reliability-observability-and-slos",
-    title: "신뢰성·관측성·SLO",
+    title: "신뢰성, 관측성, SLO",
     subtitle: "실패를 숨기지 않고 제한하고 측정하는 시스템 만들기",
     description:
       "timeout, retry, circuit breaker·degraded mode를 dependency graph에 적용하고, metric·log·trace와 error budget으로 실제 사용자 신뢰성을 확인합니다.",

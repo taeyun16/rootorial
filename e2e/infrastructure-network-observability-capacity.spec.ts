@@ -153,7 +153,7 @@ async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = 
     }).click();
     await submit.click();
     await expect(questions.nth(0)).toContainText(
-      locale === "ko" ? "host socket table은 app socket table이 아닙니다" : "The host socket table is not the app socket table",
+      locale === "ko" ? "host의 socket table은 app의 socket table이 아닙니다" : "The host socket table is not the app socket table",
     );
     await questions.nth(0).getByRole("button", { name: answers[0] }).click();
   }

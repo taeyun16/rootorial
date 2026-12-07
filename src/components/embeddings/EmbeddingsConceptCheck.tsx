@@ -124,7 +124,7 @@ export function EmbeddingsConceptCheck({
         { value: "mean-preserves-order", label: t("평균만으로 모든 token 순서를 보존한다", "A mean alone preserves every token order") },
       ],
       correctAnswer: embeddingQuestions["pooling-order"].correctAnswer,
-      answerLabel: t("정답: padding 조건, order blind", "Answer: padding condition, order blind"),
+      answerLabel: t("정답: padding에 영향받지 않고, 순서는 구분하지 못함", "Answer: unaffected by padding, blind to order"),
       correctFeedback: t(
         "맞았습니다. lookup row 배열에는 순서가 남지만 교환법칙이 있는 평균에서 사라져 다음 장의 order-aware state가 필요합니다.",
         "Right. Lookup rows retain order, but a commutative mean erases it, motivating order-aware state in the next chapter.",

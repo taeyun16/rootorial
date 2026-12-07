@@ -122,7 +122,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
               {isKo ? (
                 <>forward pass logits를 <em>학습 가능한 loop</em>로 바꿉니다. 한 batch의 gradient와 Adam 기억을 분리하고, train loss가 아니라 validation으로 멈출 지점을 고릅니다.</>
               ) : (
-                <>Turn one block of forward-pass logits into a <em>trainable loop</em>. Separate a batch gradient from Adam's memory, then choose where to stop by validation rather than training loss.</>
+                <>Turn a forward pass that produces logits into a <em>loop that trains</em>. Keep the gradient of one batch apart from the state Adam carries between batches, and decide when to stop from validation loss, not training loss.</>
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />

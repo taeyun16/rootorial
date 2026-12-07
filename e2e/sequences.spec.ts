@@ -162,7 +162,7 @@ test("completes memory evidence, four repairs, and concepts in the Korean draft 
   const incidents = page.locator(".sequences-debug-card");
   await expect(incidents).toHaveCount(4);
   const orderIncident = incidents.nth(0);
-  await choose(orderIncident, "1번 sequence 문제 수리", "mean-pooling");
+  await choose(orderIncident, "1번 sequence 사례 수리", "mean-pooling");
   await orderIncident.getByRole("button", { name: "수리 적용·규칙 확인" }).click();
   await expect(orderIncident).toHaveClass(/is-incorrect/);
   await expect(orderIncident.locator(".sequences-debug-feedback")).toContainText("평균은 교환법칙");

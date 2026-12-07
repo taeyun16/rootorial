@@ -814,7 +814,7 @@ test("SSR-renders the bilingual network namespace chapter with test-only publica
   );
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.match(html, /같은 kernel 안에 여러 network view를 만들고/);
+  assert.match(html, /kernel 하나 안에 network view를 여러 개 만들고/);
   assert.match(html, /REQUIRED LAB · DESIGN THE BOUNDARY/);
   assert.match(html, /REQUIRED ACTIVITY · INCIDENT CONSOLE/);
   assert.match(html, /veth, bridge, routing으로 토폴로지 조립/);
@@ -878,7 +878,7 @@ test("SSR-renders the bilingual veth and routing chapter with test-only publicat
   );
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.match(html, /두 endpoint로 이루어진 veth를 배치하고/);
+  assert.match(html, /endpoint 두 개로 이루어진 veth를 namespace에 배치합니다/);
   assert.match(html, /05 — REQUIRED TOPOLOGY BUILDER/);
   assert.match(html, /같은 두 service를 bridge와 router 두 방식으로 연결하세요/);
   assert.match(html, /06 — DEBUG FOUR TOPOLOGY INCIDENTS/);
@@ -941,7 +941,7 @@ test("SSR-renders the bilingual egress NAT chapter with test-only publication ov
   );
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.match(html, /앞 장에서 완성한 왕복 route 위에 source translation/);
+  assert.match(html, /앞 장에서 만든 왕복 route 위에 source 주소 변환을 한 겹 얹습니다/);
   assert.match(html, /05 — REQUIRED EGRESS FLOW LAB/);
   assert.match(html, /고정 SNAT와 동적 MASQUERADE flow를 모두 조립하세요/);
   assert.match(html, /06 — DEBUG FOUR NAT AND CONNTRACK INCIDENTS/);
@@ -1001,7 +1001,7 @@ test("SSR-renders the bilingual service discovery chapter with test-only publica
   );
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.match(html, /움직이는 app endpoint를 직접 외우지 않고/);
+  assert.match(html, /주소가 바뀌는 app endpoint를 바뀌지 않는 이름과 VIP 뒤에 둡니다/);
   assert.match(html, /06 — REQUIRED SERVICE-PATH LAB/);
   assert.match(html, /TTL handoff와 health-aware affinity를 둘 다 실행하세요/);
   assert.match(html, /07 — DEBUG FOUR SERVICE-PATH INCIDENTS/);
@@ -1154,7 +1154,7 @@ test("SSR-renders the bilingual network observability and capacity chapter with 
   );
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.match(html, /장애 증상을 한 packet path의 동일한 flow·시간 window에 정렬하고/);
+  assert.match(html, /장애 증상 하나하나를 packet path 하나, flow 하나, 시간 구간 하나에 맞춰 봅니다/);
   assert.match(html, /06 — REQUIRED EVIDENCE · CAPACITY LAB/);
   assert.match(html, /REQUIRED LAB · ALIGN → CALCULATE → PLAN/);
   assert.match(html, /07 — REPAIR FOUR OBSERVABILITY INCIDENTS/);

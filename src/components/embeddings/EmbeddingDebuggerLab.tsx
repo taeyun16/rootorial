@@ -35,7 +35,7 @@ const scenarioCopy: Record<EmbeddingDebuggerScenarioId, {
     title: { ko: "사례 03 · 후보를 7배 했더니 더 비슷해졌습니다", en: "Incident 03 · Scaling a candidate by seven made it more similar" },
     clue: {
       ko: "retrieval score가 방향을 비교한다면 후보의 양의 scale에 불변이어야 합니다.",
-      en: "If retrieval compares direction, its score must be condition to a positive candidate scale.",
+      en: "If retrieval compares direction, its score must not change when the candidate is scaled by a positive factor.",
     },
     options: ["cosine-normalized", "raw-dot", "query-only-normalized"],
   },

@@ -190,8 +190,8 @@ test("completes five traces, four repairs, and concepts in the Korean draft prev
   await expect(page.locator('.self-attention-debug-progress[data-interactive-ready="true"]')).toHaveCount(1);
   await expect(incidents).toHaveCount(4);
   const projectionIncident = incidents.nth(0);
-  await choose(projectionIncident, "1번 Self-Attention 문제 수리", "reuse-query-for-kv");
-  await projectionIncident.getByRole("button", { name: "1번 Self-Attention 문제 수리 적용 및 규칙 실행" }).click();
+  await choose(projectionIncident, "1번 Self-Attention 사례 수리", "reuse-query-for-kv");
+  await projectionIncident.getByRole("button", { name: "1번 Self-Attention 사례 수리 적용 및 규칙 실행" }).click();
   await expect(projectionIncident).toHaveAttribute("data-repair-result", "incorrect");
   await expect(projectionIncident.locator(".self-attention-debug-feedback")).toContainText("역할별 값이 붕괴");
 

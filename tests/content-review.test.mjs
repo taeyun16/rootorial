@@ -222,3 +222,70 @@ test("a capstone route matches on destination address, as in Linux Networking ch
   assert.doesNotMatch(lab, /label: "route tcp\//);
   assert.match(lab, /label: "route 10\.30\.0\.10"/);
 });
+
+// Third pass: every string changed by the scripted wording passes was read; these checks keep what the reading found from coming back.
+const allLessonSources = sources("src/components").filter((file) => !/V86LinuxTerminal|RealLinuxTerminal|LinuxBrowserLab|Admin|Discussion/.test(file))
+  .concat(sources("src/features/linux-networking"), sources("src/features/linux-runtime"), sources("src/features/infrastructure"), ["src/data/curriculum.ts"]);
+
+test("particles agree with the Korean nouns that replaced harness words", () => {
+  // 은/는, 을/를, 이/가, 과/와, 으로/로 follow from the final consonant of the noun before them.
+  const nouns = ["사례", "문제", "결과", "판단", "확인", "조건", "증거", "규칙", "예시", "검사기", "기록", "기준", "수리", "예측", "후보", "경계", "배치", "주장", "결정", "수명", "불일치", "우회책", "요구사항"];
+  const failures = [];
+  for (const file of allLessonSources) {
+    const text = read(file);
+    for (const noun of nouns) {
+      const code = (noun.charCodeAt(noun.length - 1) - 0xac00) % 28;
+      const closed = code !== 0;
+      const rieul = code === 8;
+      const pattern = new RegExp(`${noun}(은|는|을|를|과|와|으로|로|이|가)(?=[\\s,.·)"'\`!?])`, "g");
+      for (const match of text.matchAll(pattern)) {
+        const particle = match[1];
+        const ok = { 은: closed, 는: !closed, 을: closed, 를: !closed, 과: closed, 와: !closed, 으로: closed && !rieul, 로: !closed || rieul, 이: closed, 가: !closed }[particle];
+        if (!ok) failures.push(`${file}: ${text.slice(Math.max(0, match.index - 15), match.index + noun.length + 4)}`);
+      }
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("stiff or wrong results of the scripted wording passes stay out", () => {
+  const forbidden = [
+    [/누적된 (?:sinusoidal|position|위치 신호)/, "absolute position was turned into 'accumulated'"],
+    [/함께 쓰는 (?:mapping|cell|recurrence|row-wise|ReLU)/, "shared mapping / shared weights are terms, not 'used together'"],
+    [/중복된 ACK/, "duplicate ACK is the TCP term"],
+    [/선택 (?:dependency|추천|degraded|cascade)/, "'optional' rendered as the bare noun 선택"],
+    [/병목 resource/, "stiff hybrid"],
+    [/한도를 둔/, "stiff rendering of 'bounded'"],
+    [/(?:입력|이벤트)[·, ]*(?:문제|사례)가 오면/, "an event is not an incident"],
+    [/결과기|판단기/, "판정기 is 검사기"],
+    [/불변식/, "invariant is 조건 in lesson prose"],
+    [/문제 \d개/, "question counts keep the form N문제"],
+  ];
+  const failures = [];
+  for (const file of allLessonSources) {
+    const text = read(file);
+    for (const [pattern, why] of forbidden) {
+      const found = text.match(pattern);
+      if (found) failures.push(`${file}: "${found[0]}" (${why})`);
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("incident labs and concept questions do not share one Korean word", () => {
+  // 사건 first became 문제, which is also the word for a concept question ("이해 확인 다섯 문제").
+  // Incident labs are 사례; 문제 is left for questions and for ordinary problems.
+  const failures = [];
+  for (const file of allLessonSources) {
+    for (const match of read(file).matchAll(/"[^"\n]*(?:문제 [1-4] ·|네 문제를? 수리|문제 진단)[^"\n]*"/g)) failures.push(`${file}: ${match[0].slice(0, 60)}`);
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("chapter titles do not join three or more items with a middle dot", () => {
+  const catalog = read("src/data/curriculum.ts");
+  const failures = [...catalog.matchAll(/(?:title|subtitle): "([^"]*)"/g)]
+    .map((match) => match[1])
+    .filter((title) => /[^\s·]+·[^\s·]+·[^\s·]+/.test(title));
+  assert.deepEqual(failures, []);
+});

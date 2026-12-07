@@ -115,7 +115,7 @@ function probeResult(snapshot: NetworkViewPhaseSnapshot): ProbeResult {
 const copy = {
   ko: {
     kicker: "INTERACTIVE LAB · ONE HOST NETWORK STATE",
-    title: "인터페이스·주소·루프백을 한 화면에서 분리해 보세요",
+    title: "인터페이스, 주소, 루프백을 한 화면에서 분리해 보세요",
     description: "명령을 실행할 때마다 한 호스트에서 바뀐 상태가 그림과 상태표에 함께 표시됩니다. 무엇이 생겼고, 바뀌었으며, 그대로인지 비교하세요.",
     commandList: "실행할 Linux 네트워크 명령",
     commandHelp: "명령을 선택하거나 방향키로 이동하세요. Home과 End는 처음과 마지막 명령으로 이동합니다.",
