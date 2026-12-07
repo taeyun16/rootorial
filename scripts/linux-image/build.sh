@@ -17,7 +17,8 @@ base_url="https://github.com/pithings/unkernel/releases/download/v${version}"
 
 mkdir -p "$out"
 work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
+cleanup() { sudo umount "$work/stock" 2>/dev/null || true; sudo rm -rf "$work"; }
+trap cleanup EXIT
 
 echo "unkernel ${version}: fetching the stock Alpine image"
 curl -fsSL "${base_url}/distros.json" -o "$work/distros.json"
@@ -32,14 +33,19 @@ fi
 packages="$(grep -v '^\s*#' "$here/packages.txt" | grep -v '^\s*$' | tr '\n' ' ')"
 echo "adding: $packages"
 
+# Unpack with the kernel's own erofs driver: the stock image uses zstd fragments that the packaged
+# erofs-utils cannot always read back. Ownership and modes are kept with cp -a.
+mkdir -p "$work/stock" "$work/root"
+sudo mount -t erofs -o loop,ro "$work/alpine.erofs" "$work/stock"
+sudo cp -a "$work/stock/." "$work/root/"
+sudo umount "$work/stock"
+sudo test -x "$work/root/bin/sh"
+
 docker run --rm -i \
   -v "$work:/work" \
   -e PACKAGES="$packages" \
   "alpine:${alpine_tag}" sh -euxc '
     apk add --no-cache erofs-utils >/dev/null
-    dump.erofs -s /work/alpine.erofs | tee /work/stock-superblock.txt
-    fsck.erofs --extract=/work/root /work/alpine.erofs >/dev/null
-    test -x /work/root/bin/sh
     # The guest is aarch64; this container is not. Install without running package scripts.
     mkdir -p /work/root/etc/apk/keys
     cp -n /usr/share/apk/keys/aarch64/* /work/root/etc/apk/keys/ 2>/dev/null || true
