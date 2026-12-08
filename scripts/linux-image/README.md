@@ -1,7 +1,7 @@
 # 네트워킹 실습용 게스트 이미지
 
 unkernel 의 기본 Alpine 이미지에는 BusyBox `ip`(netns 없음)만 있고 `nft` 가 없다. 이 폴더는 그 이미지에
-`packages.txt` 의 패키지(iproute2, nftables, tcpdump, conntrack-tools)를 더한 이미지를 만든다.
+`packages.txt` 의 패키지(iproute2, nftables, tcpdump, conntrack-tools, dnsmasq, drill)를 더한 이미지를 만든다.
 
 - `build.sh <출력 폴더>`: 기본 이미지를 받아 체크섬을 확인하고, 커널의 erofs 드라이버로 풀어(`sudo mount`)
   Alpine 컨테이너에서 aarch64 패키지를 설치한 뒤 `kwroot` 라벨의 erofs 로 다시 만든다. docker 와 sudo 가 필요하다.
