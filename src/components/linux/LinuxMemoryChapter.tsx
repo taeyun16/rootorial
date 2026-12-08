@@ -146,12 +146,14 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
             <p>{t("/proc/<pid>/maps의 행마다 [start, end) 가상 주소 범위, read·write·execute 권한, private/shared 구분, file offset, pathname이 적혀 있습니다. 아래의 주소, page 크기, frame 번호는 계산을 위한 학습용 예시이고 ASLR이나 실제의 여러 page 크기는 생략했습니다. 특히 maps에는 물리 frame 번호도, 각 page가 지금 RAM에 있는지도 나오지 않습니다.", "Each /proc/<pid>/maps row records a [start, end) virtual range, read/write/execute permissions, private/shared flag, file offset, and pathname. The addresses, page size, and frame IDs below are teaching examples for calculation; they omit ASLR and the range of real page sizes. Note that maps shows neither physical frame numbers nor whether each page is currently in RAM.")}</p>
             <div className="memory-maps-card">
               <pre aria-label={t("교육용 proc maps 예시", "Teaching proc maps example")}>{`00001000-00003000 r-xp 00000000 08:01 120 /opt/demo
-00004000-00006000 rw-p 00000000 00:00   0 [heap]
+00004000-00005000 rw-p 00000000 00:00   0 [heap]
+00005000-00006000 rw-p 00000000 00:00   0
 00007000-00008000 rw-p 00000000 00:00   0 [stack]`}</pre>
               <dl>
                 <div><dt>rwx</dt><dd>{t("VMA가 허용하는 접근 종류", "Access kinds permitted by the VMA")}</dd></div>
                 <div><dt>p / s</dt><dd>{t("private(COW)인지 shared인지", "Private (COW) or shared")}</dd></div>
                 <div><dt>offset · path</dt><dd>{t("file-backed byte 범위의 출발점", "Start of a file-backed byte range")}</dd></div>
+                <div><dt>{t("빈 pathname", "NO PATH")}</dt><dd>{t("파일에 기대지 않는 anonymous mapping. 아래 실습의 page 0x5가 여기에 있습니다", "An anonymous mapping, backed by no file. Page 0x5 in the lab below lives here")}</dd></div>
                 <div><dt>{t("표에 없음", "NOT SHOWN")}</dt><dd>{t("PTE, PFN, 지금 RAM에 있는지", "PTE, PFN, or whether the page is in RAM")}</dd></div>
               </dl>
             </div>

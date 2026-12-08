@@ -68,6 +68,14 @@ export const advancedChapterNotes: Record<AdvancedLinuxNetworkingSlug, AdvancedC
         "TCP는 패킷이 아니라 바이트에 번호를 붙입니다. 그림에서 클라이언트는 sequence 1001부터 5바이트를 보내고 서버 커널은 ack 1006으로 답합니다. 1006 앞의 바이트를 모두 받았다는 뜻입니다. 커널은 바이트가 socket의 receive queue에 들어오면 application과 상관없이 ACK를 보냅니다. application이 recv를 부르지 않으면 ACK는 계속 나가면서 queue(ss의 Recv-Q)만 커지고, receive window가 다 차면 보내는 쪽이 멈춥니다.",
         "TCP numbers bytes, not packets. In the figure the client sends 5 bytes starting at sequence 1001, and the server's kernel answers ack 1006: every byte before 1006 has arrived. The kernel sends that ACK on its own as soon as the bytes are in the socket's receive queue. If the application never calls recv, ACKs keep going out while the queue (Recv-Q in ss) grows, until the receive window is full and the sender has to stop.",
       ),
+      t(
+        "연결은 양쪽이 FIN을 보내고 서로 ACK해야 닫힙니다. 먼저 닫은 쪽(active close)은 마지막 ACK를 보낸 뒤 TIME-WAIT 상태로 남습니다. Linux에서는 60초입니다. 그동안 같은 4-tuple은 새 연결에 쓰이지 않으므로, 늦게 도착한 옛 연결의 패킷이 새 연결에 섞이지 않습니다. 짧은 연결을 아주 많이 여는 쪽에 TIME-WAIT가 쌓이는 이유입니다. listener가 없는 포트에 SYN이 오면 커널은 RST로 답하고, 보내는 쪽은 이것을 connection refused로 봅니다.",
+        "A connection closes when each side has sent a FIN and the other has acknowledged it. The side that closes first (the active close) stays in TIME-WAIT after sending the last ACK: 60 seconds on Linux. During that time the same four-tuple is not reused, so late packets from the old connection cannot slip into a new one. This is why TIME-WAIT piles up on whichever side opens and closes many short connections. When a SYN arrives for a port with no listener, the kernel answers with RST, and the sender reports connection refused.",
+      ),
+      t(
+        "UDP에는 연결도 handshake도 없습니다. socket은 데이터그램을 받을 준비만 하고, ss는 그 상태를 UNCONN으로 적습니다. 받는 socket이 없는 포트로 보내면 상대 커널이 ICMP port unreachable을 돌려줄 수 있지만, 한 번 보내고 마는 프로그램은 그것을 오류로 알리지 않습니다. 그래서 UDP 서비스가 살아 있는지는 응답이 돌아오는지로만 확인할 수 있습니다.",
+        "UDP has no connection and no handshake. A socket is only ready to receive datagrams, and ss shows that state as UNCONN. Sending to a port with no socket may make the peer's kernel return ICMP port unreachable, but a program that sends once and moves on does not report it as an error. Whether a UDP service is alive can only be checked by whether an answer comes back.",
+      ),
     ],
   },
   "dns-and-service-reachability": {
@@ -83,6 +91,14 @@ export const advancedChapterNotes: Record<AdvancedLinuxNetworkingSlug, AdvancedC
       t(
         "record마다 초 단위 TTL이 붙습니다. resolver는 TTL이 남아 있는 동안 cache의 답을 다시 쓸 수 있고, 다 지나면 다시 물어야 합니다. 따라서 record를 바꾼 뒤에도 클라이언트는 최대 TTL만큼 이전 주소를 계속 쓸 수 있으며, 아래 두 번째 장애가 이 경우입니다. TTL을 짧게 잡으면 이 구간이 줄어드는 대신 질의가 늘어납니다. 이 TTL은 3장에서 본 IP header의 TTL(라우터 hop 수)과 이름만 같은 다른 값입니다.",
         "Every record carries a TTL in seconds. A resolver may reuse a cached answer while TTL remains and must ask again once it has run out. After a record changes, clients can therefore keep using the old address for up to one TTL, which is the second incident below. A shorter TTL narrows that window at the cost of more queries. This TTL is unrelated to the IP header's TTL from chapter 3, which counts router hops; the two only share a name.",
+      ),
+      t(
+        "이름 하나에 주소가 여럿일 수 있습니다(A record 여러 개, 또는 /etc/hosts의 여러 줄). getaddrinfo는 주소를 모두 돌려주고, 대부분의 클라이언트는 앞의 주소부터 연결을 시도합니다. 그래서 요청 하나가 성공해도 나머지 주소가 살아 있다는 뜻은 아닙니다. 주소마다 따로 확인해야 합니다.",
+        "One name can have several addresses (several A records, or several lines in /etc/hosts). getaddrinfo returns them all, and most clients try them from the first. One successful request therefore says nothing about the other addresses; each has to be checked on its own.",
+      ),
+      t(
+        "DNS의 답은 record의 모음이고, record마다 type이 있습니다. A는 IPv4 주소, CNAME은 다른 이름, TXT는 글입니다. 답의 머리에는 결과 코드(rcode)가 있습니다. NOERROR는 답이 있다는 뜻이고, NXDOMAIN은 서버가 그런 이름이 없다고 답한 것입니다. 서버에 닿지 못해 답이 아예 없는 것은 이 둘과 다른 실패라서, 이름이 아니라 DNS 서버까지의 경로와 서버 자체를 봐야 합니다. 그리고 dig·drill 같은 도구는 DNS 서버에만 묻지만, 애플리케이션은 /etc/hosts를 먼저 봅니다. 둘의 답이 다르면 hosts 파일이 원인일 수 있습니다.",
+        "A DNS answer is a set of records, and every record has a type: A is an IPv4 address, CNAME is another name, TXT is text. The header carries a result code (rcode). NOERROR means there is an answer; NXDOMAIN means the server replied that the name does not exist. Getting no reply at all because the server cannot be reached is a different failure from both, and the thing to check is the path to the DNS server and the server itself, not the name. Tools such as dig and drill ask only the DNS server, while applications read /etc/hosts first; when the two disagree, the hosts file may be why.",
       ),
     ],
     boundary: [
@@ -109,6 +125,10 @@ export const advancedChapterNotes: Record<AdvancedLinuxNetworkingSlug, AdvancedC
       t(
         "오류 문구는 경계의 이름입니다. Network is unreachable은 일치하는 경로가 없다는 뜻이고, No route to host는 다음 홉의 ARP가 실패했다는 뜻입니다. Connection refused는 호스트에 닿았지만 listener가 없다는 뜻이고, Connection timed out은 답이 돌아오지 않았다는 뜻이며, Could not resolve host는 이름 해석이 실패했다는 뜻입니다.",
         "An error message names a boundary. Network is unreachable means no route matched. No route to host means ARP for the next hop failed. Connection refused means the host was reached but nothing listens. Connection timed out means no answer came back, and Could not resolve host means name resolution failed.",
+      ),
+      t(
+        "두 가지 장애는 앞의 순서로 걸러지지 않습니다. 첫째는 특정 포트만 버리는 방화벽입니다. ping은 되고 다른 포트는 바로 거절(RST)되는데 그 포트만 timeout이면, 경로가 아니라 그 포트의 패킷을 버리는 규칙을 찾습니다. 둘째는 MTU입니다. 연결과 작은 응답은 되는데 큰 응답만 멈추면, 경로 중간의 MTU가 작고 그것을 알리는 ICMP(fragmentation needed)가 어딘가에서 버려지는 경우입니다. 보내는 쪽이 path MTU를 배웠는지는 ip route get의 cache 줄에 mtu가 있는지로 확인합니다.",
+        "Two faults slip past the order above. The first is a firewall that drops one port. If ping works and other ports are refused at once (RST) while that one port times out, look for a rule dropping that port, not for a route problem. The second is MTU. If connections and small responses work but large responses stall, a link in the middle has a smaller MTU and the ICMP message that reports it (fragmentation needed) is being dropped somewhere. Whether the sender has learned the path MTU shows as mtu on the cache line of ip route get.",
       ),
     ],
     boundary: [

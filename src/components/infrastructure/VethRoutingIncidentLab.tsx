@@ -75,7 +75,7 @@ export function VethRoutingIncidentLab({
     "dangling-bridge-peer": {
       number: "01",
       title: t("veth는 UP이지만 app peer가 br0 port가 아님", "The veth is UP, but the app peer is not a br0 port"),
-      evidence: "host$ ip -br link → veth-app-host UP\nhost$ bridge link → veth-client-host master br0; no veth-app-host",
+      evidence: "host$ ip -br link → veth-app-host UP\nhost$ bridge link\n5: veth-cli-host@if4: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 master br0 state forwarding priority 32 cost 2\n# veth-app-host is not listed: it has no master",
       prompt: t("주소 계획은 그대로 두고 L2 경로에서 끊긴 곳을 이으세요.", "Reconnect the broken Layer 2 link without changing the address plan."),
     },
     "duplicate-bridge-address": {

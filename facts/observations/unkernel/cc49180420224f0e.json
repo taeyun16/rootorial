@@ -1,0 +1,9 @@
+{
+  "id": "cc49180420224f0e",
+  "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+  "setup": "# lab interfaces-addresses-and-loopback\nip link set lo up\nip netns add peer\nip -n peer link set lo up\nip link add eth0 type veth peer name eth0 netns peer\nip addr add 10.0.0.2/24 dev eth0\nip link set eth0 up\nip -n peer addr add 10.0.0.1/24 dev eth0\nip -n peer link set eth0 up\nsleep 0.3\nip -br link\ncat /sys/class/net/eth0/operstate /sys/class/net/eth0/carrier\nip link set eth0 down\nip link show dev eth0\nip link set eth0 up\nip -n peer link set eth0 down",
+  "command": "ip link show dev eth0; cat /sys/class/net/eth0/carrier",
+  "output": "2: eth0@if2: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc noqueue state DOWN mode DEFAULT group default qlen 1000\n    link/ether ee:32:05:5a:0a:23 brd ff:ff:ff:ff:ff:ff link-netns peer\n0",
+  "capturedBy": "scripts/facts/observe.mjs",
+  "capturedAt": "2026-12-08T10:35:50.513Z"
+}

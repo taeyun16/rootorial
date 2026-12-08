@@ -14,6 +14,11 @@ export type KernelLabStep = {
   command: string;
   note: KernelLabText;
   expect?: RegExp;
+  /**
+   * The learner picks this step's command before seeing it. The other options are plausible but
+   * less informative at this point; each says why. They are never run.
+   */
+  choose?: { prompt: KernelLabText; others: { command: string; why: KernelLabText }[] };
 };
 
 export type KernelLab = {
@@ -259,6 +264,44 @@ ip route add default via 10.20.0.1
         command: "ip route add default via 10.20.0.1",
         note: t("기본 경로를 되돌립니다.", "Put the default route back."),
       },
+      {
+        command: "ip addr del 10.20.0.2/24 dev eth0",
+        note: t("이제 prefix를 /26으로 줄여 봅니다. 먼저 /24 주소를 지웁니다.", "Now shrink the prefix to /26. First remove the /24 address."),
+      },
+      {
+        command: "ip addr add 10.20.0.2/26 dev eth0",
+        note: t(
+          "/26은 마지막 옥텟을 64개씩 나눕니다. 10.20.0.2가 든 블록은 10.20.0.0–10.20.0.63입니다. 아래를 실행하기 전에 10.20.0.44, .63, .64가 각각 어떻게 될지 먼저 적어 보세요.",
+          "A /26 splits the last octet into blocks of 64. The block holding 10.20.0.2 is 10.20.0.0–10.20.0.63. Before running the next steps, write down what you expect for 10.20.0.44, .63 and .64.",
+        ),
+      },
+      {
+        command: "ip route show",
+        note: t(
+          "커널이 계산한 네트워크 주소 10.20.0.0/26이 연결 경로로 들어왔습니다. 기본 경로는 없습니다: 주소를 지울 때 그 위에 서 있던 경로도 함께 사라졌습니다.",
+          "The kernel computed the network address 10.20.0.0/26 and installed it as the connected route. The default route is gone: it was removed together with the address it relied on.",
+        ),
+        expect: /^10\.20\.0\.0\/26 dev eth0 proto kernel scope link src 10\.20\.0\.2/m,
+      },
+      {
+        command: "ip route add default via 10.20.0.1",
+        note: t("10.20.0.1은 새 /26 안에 있으니 기본 경로를 다시 넣을 수 있습니다.", "10.20.0.1 is inside the new /26, so the default route can go back."),
+      },
+      {
+        command: "ip route get 10.20.0.44",
+        note: t("44는 0–63 안이라 여전히 직접 보냅니다.", "44 is within 0–63, so it is still sent directly."),
+        expect: /^10\.20\.0\.44 dev eth0 src 10\.20\.0\.2/m,
+      },
+      {
+        command: "ip route get 10.20.0.63",
+        note: t("블록의 마지막 주소는 호스트가 아니라 broadcast 주소입니다. 쓸 수 있는 호스트 주소는 .1부터 .62까지입니다.", "The last address of the block is the broadcast address, not a host. Usable host addresses run from .1 to .62."),
+        expect: /^broadcast 10\.20\.0\.63 dev eth0/m,
+      },
+      {
+        command: "ip route get 10.20.0.64",
+        note: t("64부터는 다음 블록이라, 같은 스위치에 있더라도 이 호스트에게는 원격이고 게이트웨이로 갑니다.", "From 64 on it is the next block: even on the same switch, this host treats it as remote and uses the gateway."),
+        expect: /^10\.20\.0\.64 via 10\.20\.0\.1 dev eth0/m,
+      },
     ],
   },
 
@@ -266,8 +309,8 @@ ip route add default via 10.20.0.1
     id: "routes-and-packet-paths",
     title: t("실제 커널에서 경로 선택을 확인하기", "Check route selection on a real kernel"),
     intro: t(
-      "이 셸(10.20.0.2)에는 두 라우터가 있습니다. 10.20.0.254가 기본 경로이고, 203.0.113.0/24만 10.20.0.1로 갑니다.",
-      "This shell (10.20.0.2) has two routers: 10.20.0.254 is the default, and only 203.0.113.0/24 goes via 10.20.0.1.",
+      "이 셸(10.20.0.2)의 경로 표는 그림과 같게 시작합니다. 10.20.0.254가 기본 경로(metric 100)이고, 203.0.113.0/24만 10.20.0.1로 갑니다(metric 20). 198.51.100.0/24 경로 두 개는 직접 넣어 metric이 고르는 것을 봅니다.",
+      "This shell (10.20.0.2) starts with the same table as the figure: 10.20.0.254 is the default (metric 100), and only 203.0.113.0/24 goes via 10.20.0.1 (metric 20). You add the two 198.51.100.0/24 routes yourself and watch the metric choose.",
     ),
     setup: `
 ${lanSwitch}
@@ -280,38 +323,52 @@ ip -n remote route add default via 203.0.113.1
 ip -n other route add default via 198.51.100.1
 ip netns exec wan sysctl -q -w net.ipv4.ip_forward=1
 ip netns exec edge sysctl -q -w net.ipv4.ip_forward=1
-ip route add default via 10.20.0.254
-ip route add 203.0.113.0/24 via 10.20.0.1
+ip route add default via 10.20.0.254 metric 100
+ip route add 203.0.113.0/24 via 10.20.0.1 metric 20
 `,
     steps: [
       {
         command: "ip -4 route show",
         note: t("경로 표 전체입니다. 203.0.113.20은 기본 경로와 /24 둘 다에 맞습니다.", "The whole table. 203.0.113.20 matches both the default and the /24."),
-        expect: /203\.0\.113\.0\/24 via 10\.20\.0\.1 dev eth0/,
+        expect: /203\.0\.113\.0\/24 via 10\.20\.0\.1 dev eth0 metric 20/,
       },
       {
         command: "ip route get 203.0.113.20",
-        note: t("더 구체적인 /24가 이깁니다.", "The more specific /24 wins."),
+        note: t("더 구체적인 /24가 이깁니다. `ip route get`은 metric을 출력하지 않습니다.", "The more specific /24 wins. `ip route get` never prints a metric."),
         expect: /203\.0\.113\.20 via 10\.20\.0\.1 dev eth0/,
       },
       {
         command: "ip route get fibmatch 203.0.113.20",
-        note: t("fibmatch는 선택된 경로 항목 자체를 보여 줍니다.", "fibmatch prints the route entry that was selected."),
-        expect: /^203\.0\.113\.0\/24 via 10\.20\.0\.1 dev eth0/m,
+        note: t("fibmatch는 선택된 경로 항목 자체를 metric과 함께 보여 줍니다.", "fibmatch prints the route entry that was selected, metric included."),
+        expect: /^203\.0\.113\.0\/24 via 10\.20\.0\.1 dev eth0 metric 20/m,
       },
       {
         command: "ip route get 198.51.100.8",
-        note: t("구체적인 경로가 없는 주소는 기본 경로로 갑니다.", "An address with no specific route takes the default."),
+        note: t("구체적인 경로가 아직 없으니 기본 경로로 갑니다.", "There is no specific route yet, so it takes the default."),
         expect: /198\.51\.100\.8 via 10\.20\.0\.254 dev eth0/,
       },
       {
-        command: "ip route add 203.0.113.0/24 via 10.20.0.254 metric 50",
-        note: t("prefix가 같은 경로를 하나 더 넣되 metric을 50으로 둡니다.", "Add a second route with the same prefix, metric 50."),
+        command: "ip route add 198.51.100.0/24 via 10.20.0.254 metric 80",
+        note: t("198.51.100.0/24 경로를 하나 넣습니다. 출력은 없습니다.", "Add a route for 198.51.100.0/24. It prints nothing."),
       },
       {
-        command: "ip route get 203.0.113.20",
-        note: t("prefix가 같으면 metric이 낮은 쪽(기본 0)이 선택됩니다.", "With equal prefixes, the lower metric (0 by default) wins."),
-        expect: /203\.0\.113\.20 via 10\.20\.0\.1 dev eth0/,
+        command: "ip route add 198.51.100.0/24 via 10.20.0.1 metric 20",
+        note: t("prefix가 같은 경로를 하나 더, metric 20으로 넣습니다.", "Add a second route with the same prefix, metric 20."),
+      },
+      {
+        command: "ip -4 route show",
+        note: t("같은 /24가 두 줄입니다. 그림의 경로 표와 같아졌습니다.", "The same /24 appears twice. The table now matches the figure."),
+        expect: /198\.51\.100\.0\/24 via 10\.20\.0\.1 dev eth0 metric 20[\s\S]*198\.51\.100\.0\/24 via 10\.20\.0\.254 dev eth0 metric 80/,
+      },
+      {
+        command: "ip route get 198.51.100.8",
+        note: t("두 /24 모두 기본 경로보다 구체적이고, 그 둘 사이에서는 metric이 낮은 20이 이깁니다.", "Both /24 routes beat the default; between them, the lower metric, 20, wins."),
+        expect: /198\.51\.100\.8 via 10\.20\.0\.1 dev eth0/,
+      },
+      {
+        command: "ip route get fibmatch 198.51.100.8",
+        note: t("이긴 항목입니다.", "The entry that won."),
+        expect: /^198\.51\.100\.0\/24 via 10\.20\.0\.1 dev eth0 metric 20/m,
       },
       {
         command: "traceroute -n -m 3 -w 1 203.0.113.20",
@@ -341,6 +398,29 @@ ip route add 203.0.113.0/24 via 10.20.0.1
         note: t("다시 도착합니다.", "Packets arrive again."),
         expect: /1 packets transmitted, 1 packets received/,
       },
+      {
+        command: "ip addr add 10.20.0.9/24 dev eth0",
+        note: t("경로 조회는 다음 홉과 함께 출발지 주소(src)도 정합니다. eth0에 주소를 하나 더 붙여 봅니다.", "A route lookup also picks the source address (src), not only the next hop. Give eth0 a second address."),
+      },
+      {
+        command: "ip route get 203.0.113.20",
+        note: t("주소가 둘이어도 src는 먼저 있던 10.20.0.2입니다. 경로가 src를 정해 두지 않으면 커널은 그 인터페이스의 첫 주소를 씁니다.", "With two addresses, src is still the earlier 10.20.0.2: when the route names no src, the kernel uses the interface's primary address."),
+        expect: /203\.0\.113\.20 via 10\.20\.0\.1 dev eth0 src 10\.20\.0\.2/,
+      },
+      {
+        command: "ip route change 203.0.113.0/24 via 10.20.0.1 metric 20 src 10.20.0.9",
+        note: t("이 경로에만 src를 정해 줍니다.", "Set a src on this route only."),
+      },
+      {
+        command: "ip route get 203.0.113.20",
+        note: t("이제 이 목적지로는 10.20.0.9에서 나갑니다. 상대가 보는 주소와 답이 돌아올 주소가 바뀐 것입니다.", "Packets to this destination now leave from 10.20.0.9: the address the peer sees, and the one replies return to, has changed."),
+        expect: /203\.0\.113\.20 via 10\.20\.0\.1 dev eth0 src 10\.20\.0\.9/,
+      },
+      {
+        command: "ip route get 198.51.100.8",
+        note: t("다른 경로는 그대로 10.20.0.2를 씁니다.", "Other routes still use 10.20.0.2."),
+        expect: /198\.51\.100\.8 via 10\.20\.0\.1 dev eth0 src 10\.20\.0\.2/,
+      },
     ],
   },
 
@@ -348,13 +428,14 @@ ip route add 203.0.113.0/24 via 10.20.0.1
     id: "sockets-ports-and-tcp",
     title: t("실제 커널에서 socket을 확인하기", "Check sockets on a real kernel"),
     intro: t(
-      "이 셸(10.20.0.2)에서 게이트웨이 10.20.0.1 너머의 서버 10.30.0.8로 연결합니다. 서버에는 모든 주소의 8080과 127.0.0.1의 9090 listener가 있습니다.",
-      "From this shell (10.20.0.2), connect to the server 10.30.0.8 behind the gateway 10.20.0.1. The server listens on 8080 on every address and on 127.0.0.1:9090.",
+      "이 셸(10.20.0.2)에서 게이트웨이 10.20.0.1 너머의 서버 10.30.0.8로 연결합니다. 서버에는 모든 주소의 TCP 8080과 127.0.0.1의 TCP 9090 listener, 그리고 UDP 5353 socket이 있습니다.",
+      "From this shell (10.20.0.2), connect to the server 10.30.0.8 behind the gateway 10.20.0.1. The server listens on TCP 8080 on every address and TCP 127.0.0.1:9090, and has a UDP socket on 5353.",
     ),
     setup: `
 ${serviceNetwork}
 ip netns exec api setsid nc -lk -p 8080 -e cat </dev/null >/dev/null 2>&1 &
 ip netns exec api setsid nc -lk -s 127.0.0.1 -p 9090 -e cat </dev/null >/dev/null 2>&1 &
+ip netns exec api setsid nc -lu -p 5353 -e cat </dev/null >/dev/null 2>&1 &
 sleep 0.3
 `,
     steps: [
@@ -402,6 +483,37 @@ sleep 0.3
         note: t("서버 프로그램이 읽고 되돌려 보낸 것까지 봐야 애플리케이션이 받았다고 말할 수 있습니다.", "Only a reply from the server program shows that the application actually read the data."),
         expect: /^hello$/m,
       },
+      {
+        command: "ss -tano",
+        note: t(
+          "방금 연결은 클라이언트가 먼저 닫았습니다(FIN). 먼저 닫은 쪽이 TIME-WAIT로 남고, timer가 그 시간(Linux는 60초)을 셉니다. 30초짜리 연결은 아직 ESTAB입니다.",
+          "The client closed that connection first (FIN). The side that closes first stays in TIME-WAIT, and the timer counts down its time (60 seconds on Linux). The 30-second connection is still ESTAB.",
+        ),
+        expect: /TIME-WAIT\s+0\s+0\s+10\.20\.0\.2:\d+\s+10\.30\.0\.8:8080\s+timer:\(timewait,/,
+      },
+      {
+        command: "ip netns exec api ss -tan",
+        note: t("서버에는 TIME-WAIT가 없습니다. 먼저 닫지 않은 쪽은 마지막 ACK를 받으면 바로 끝납니다.", "The server has no TIME-WAIT: the side that did not close first is done as soon as the last ACK arrives."),
+        expect: /^(?![\s\S]*TIME-WAIT)[\s\S]*LISTEN/,
+      },
+      {
+        command: "ip netns exec api ss -lun",
+        note: t("UDP socket은 연결이 없어 상태가 LISTEN이 아니라 UNCONN입니다.", "A UDP socket has no connection, so its state is UNCONN, not LISTEN."),
+        expect: /UNCONN\s+0\s+0\s+0\.0\.0\.0:5353/,
+      },
+      {
+        command: "echo ping | nc -u -w 1 10.30.0.8 5353",
+        note: t("handshake 없이 데이터그램 하나가 가고, 서버 프로그램이 되돌려 보냅니다.", "One datagram goes out with no handshake, and the server program sends it back."),
+        expect: /^ping$/m,
+      },
+      {
+        command: "echo ping | nc -u -w 1 10.30.0.8 5354; echo exit=$?",
+        note: t(
+          "아무도 없는 포트인데도 오류가 없습니다. UDP에는 connection refused가 없어서, 답이 오지 않는 것만이 실패의 모습입니다.",
+          "Nobody listens on this port, yet there is no error. UDP has no connection refused; the only sign of failure is that no answer comes back.",
+        ),
+        expect: /^exit=0$/m,
+      },
     ],
   },
 
@@ -409,13 +521,16 @@ sleep 0.3
     id: "dns-and-service-reachability",
     title: t("실제 커널에서 이름에서 서비스까지 가기", "Go from a name to a service on a real kernel"),
     intro: t(
-      "이 게스트에는 DNS 서버가 없어서 이름은 /etc/hosts가 정합니다. api.lab.test는 동작하는 서버 10.30.0.8을, old.lab.test는 이미 없어진 10.30.0.7을 가리킵니다.",
-      "This guest has no DNS server, so /etc/hosts answers names. api.lab.test points at the working server 10.30.0.8, and old.lab.test at 10.30.0.7, which no longer exists.",
+      "이 셸은 이름을 /etc/hosts에서 먼저 찾고, 없으면 게이트웨이 10.20.0.1의 DNS 서버에 묻습니다. hosts에는 api.lab.test(동작하는 서버 10.30.0.8)와 old.lab.test(이미 없어진 10.30.0.7)가 있고, DNS 서버는 db.lab.test와 www.lab.test를 압니다.",
+      "This shell looks names up in /etc/hosts first and, if they are not there, asks the DNS server on the gateway, 10.20.0.1. The hosts file has api.lab.test (the working server 10.30.0.8) and old.lab.test (10.30.0.7, which no longer exists); the DNS server knows db.lab.test and www.lab.test.",
     ),
     setup: `
 ${serviceNetwork}
 grep -q api.lab.test /etc/hosts || printf '10.30.0.8 api.lab.test\\n10.30.0.7 old.lab.test\\n' >> /etc/hosts
 ip netns exec api setsid nc -lk -p 8080 -e /usr/local/bin/health </dev/null >/dev/null 2>&1 &
+ip netns exec gw dnsmasq --no-resolv --no-hosts --user=root --listen-address=10.20.0.1 --bind-interfaces \\
+  --local=/lab.test/ --host-record=db.lab.test,10.30.0.8,30 --cname=www.lab.test,db.lab.test --txt-record=db.lab.test,owner=platform
+printf 'nameserver 10.20.0.1\\n' > /etc/resolv.conf
 sleep 0.3
 `,
     steps: [
@@ -454,6 +569,86 @@ sleep 0.3
         note: t("이름은 맞지만 그 주소에 아무도 없어 연결되지 않습니다.", "The name is fine, but nobody is at that address, so the connection fails."),
         expect: /^unreachable$/m,
       },
+      {
+        command: "printf '10.30.0.9 api.lab.test\\n' >> /etc/hosts",
+        note: t("같은 이름에 주소를 하나 더 적습니다. DNS에서 A record가 둘인 것과 같습니다.", "Give the same name a second address, as a DNS name with two A records would have."),
+      },
+      {
+        command: "getent ahostsv4 api.lab.test",
+        note: t("주소가 적힌 순서대로 둘 다 나옵니다. 클라이언트는 보통 앞의 것부터 시도합니다.", "Both addresses come back, in the order they were written. A client usually tries them from the first."),
+        expect: /10\.30\.0\.8\s+STREAM api\.lab\.test[\s\S]*10\.30\.0\.9\s+STREAM api\.lab\.test/,
+      },
+      {
+        command: "getent hosts api.lab.test",
+        note: t("주소 하나만 원하는 조회는 첫 주소를 줍니다.", "A lookup that wants one address gets the first."),
+        expect: /^10\.30\.0\.8\s+api\.lab\.test/m,
+      },
+      {
+        command: "wget -qO- http://api.lab.test:8080/health",
+        note: t("10.30.0.9에는 아무도 없지만, 첫 주소에서 답이 왔으니 요청은 성공합니다. 두 번째 주소가 죽어 있다는 것은 이 결과로 알 수 없습니다.", "Nobody is at 10.30.0.9, but the first address answered, so the request succeeds. This result cannot tell you that the second address is dead."),
+        expect: /^ok$/m,
+      },
+      {
+        command: "cat /etc/resolv.conf",
+        note: t("여기서부터는 DNS입니다. hosts에 없는 이름은 이 파일에 적힌 서버에 묻습니다.", "From here on, DNS. A name that is not in the hosts file is sent to the server listed here."),
+        expect: /^nameserver 10\.20\.0\.1$/m,
+      },
+      {
+        command: "drill db.lab.test",
+        note: t(
+          "DNS 서버의 답을 그대로 봅니다. 머리의 rcode가 NOERROR이고, ANSWER의 한 줄이 record입니다: 이름, TTL(30초 동안 다시 묻지 않고 써도 된다), IN, type A, 주소.",
+          "The DNS server's answer, as sent. The header's rcode is NOERROR, and the line under ANSWER is the record: name, TTL (it may be reused for 30 seconds without asking again), IN, type A, address.",
+        ),
+        expect: /rcode: NOERROR[\s\S]*db\.lab\.test\.\s+30\s+IN\s+A\s+10\.30\.0\.8/,
+      },
+      {
+        command: "drill www.lab.test",
+        note: t("CNAME은 주소가 아니라 다른 이름을 가리킵니다. 서버가 그 이름의 A record까지 함께 줍니다.", "A CNAME points at another name, not an address. The server adds that name's A record to the answer."),
+        expect: /www\.lab\.test\.\s+\d+\s+IN\s+CNAME\s+db\.lab\.test\.[\s\S]*db\.lab\.test\.\s+30\s+IN\s+A\s+10\.30\.0\.8/,
+      },
+      {
+        command: "drill db.lab.test TXT",
+        note: t("같은 이름이라도 type마다 record가 따로 있습니다. TXT는 사람이 적어 둔 글입니다.", "One name holds separate records per type. TXT is free text someone published."),
+        expect: /db\.lab\.test\.\s+\d+\s+IN\s+TXT\s+"owner=platform"/,
+      },
+      {
+        command: "drill nope.lab.test",
+        note: t(
+          "rcode가 NXDOMAIN입니다. 서버가 \"그런 이름은 없다\"고 답한 것입니다. 답이 왔으니 DNS 서버와 거기까지의 경로는 정상입니다.",
+          "The rcode is NXDOMAIN: the server answered that no such name exists. An answer arrived, so the DNS server and the path to it are fine.",
+        ),
+        expect: /rcode: NXDOMAIN/,
+      },
+      {
+        command: "nslookup db.lab.test 10.30.0.8; echo exit=$?",
+        note: t(
+          "이번에는 DNS 서버가 없는 주소(10.30.0.8)에 물었습니다. NXDOMAIN이 아니라 \"no servers could be reached\"입니다. 이름이 없다는 답과, 답 자체가 오지 않은 것은 다른 실패입니다.",
+          "This time the question went to an address with no DNS server (10.30.0.8). The result is \"no servers could be reached\", not NXDOMAIN: \"no such name\" and \"no answer at all\" are different failures.",
+        ),
+        expect: /no servers could be reached[\s\S]*exit=1/,
+      },
+      {
+        command: "getent hosts db.lab.test",
+        note: t("애플리케이션이 쓰는 조회도 같은 답을 얻습니다. hosts에 없으니 DNS로 갔습니다.", "The lookup applications use gets the same answer: the name is not in the hosts file, so it went to DNS."),
+        expect: /^10\.30\.0\.8\s+db\.lab\.test/m,
+      },
+      {
+        command: "printf '10.30.0.99 db.lab.test\\n' >> /etc/hosts",
+        note: t("이제 같은 이름을 hosts에 다른 주소로 적습니다.", "Now write the same name into the hosts file with a different address."),
+      },
+      {
+        command: "getent hosts db.lab.test",
+        note: t("애플리케이션은 hosts를 먼저 보므로 10.30.0.99를 얻습니다. DNS에는 묻지도 않습니다.", "Applications read the hosts file first, so they get 10.30.0.99 and never ask DNS."),
+        expect: /^10\.30\.0\.99\s+db\.lab\.test/m,
+      },
+      {
+        command: "drill db.lab.test",
+        note: t(
+          "drill은 DNS 서버에만 묻기 때문에 여전히 10.30.0.8입니다. \"DNS 조회 도구로는 맞는데 애플리케이션은 다른 곳으로 간다\"면 hosts 파일부터 봅니다.",
+          "drill asks only the DNS server, so it still says 10.30.0.8. When a DNS tool is right but the application goes elsewhere, look at the hosts file first.",
+        ),
+        expect: /db\.lab\.test\.\s+30\s+IN\s+A\s+10\.30\.0\.8/,
+      },
     ],
   },
 
@@ -461,13 +656,35 @@ sleep 0.3
     id: "diagnose-a-linux-network",
     title: t("실제 커널에서 장애를 진단하기", "Diagnose a fault on a real kernel"),
     intro: t(
-      "api.lab.test:8080의 health 응답이 오지 않습니다. 아래 순서대로 한 층씩 확인해 처음 실패하는 곳을 찾고 고치세요.",
-      "The health check at api.lab.test:8080 gets no answer. Check one layer at a time in the order below, find the first failing boundary, and fix it.",
+      "api.lab.test:8080의 health 응답이 오지 않습니다. 아래 순서대로 한 층씩 확인해 처음 실패하는 곳을 찾고 고치세요. 고친 뒤에는 원인이 다른 장애가 두 번 더 이어집니다.",
+      "The health check at api.lab.test:8080 gets no answer. Check one layer at a time in the order below, find the first failing boundary, and fix it. Two more faults with different causes follow the fix.",
     ),
     setup: `
 ${serviceNetwork}
 grep -q api.lab.test /etc/hosts || printf '10.30.0.8 api.lab.test\\n' >> /etc/hosts
 ip netns exec api setsid nc -lk -p 8080 -e /usr/local/bin/health </dev/null >/dev/null 2>&1 &
+cat > /usr/local/bin/report <<'EOS'
+#!/bin/sh
+head -c 20000 /dev/zero
+EOS
+chmod +x /usr/local/bin/report
+ip netns exec api setsid nc -lk -p 8081 -e /usr/local/bin/report </dev/null >/dev/null 2>&1 &
+ip netns exec gw nft add table ip filter
+ip netns exec gw nft 'add chain ip filter forward { type filter hook forward priority 0; policy accept; }'
+ip netns exec api nft add table ip filter
+ip netns exec api nft 'add chain ip filter input { type filter hook input priority 0; policy accept; }'
+cat > /usr/local/bin/incident <<'EOS'
+#!/bin/sh
+case "$1" in
+  2) ip netns exec gw nft add rule ip filter forward tcp dport 8080 drop ;;
+  3) ip netns exec gw ip link set lan0 mtu 1000
+     ip netns exec api ip route flush cache
+     ip netns exec api nft add rule ip filter input icmp type destination-unreachable drop ;;
+  *) echo "usage: incident 2|3"; exit 1 ;;
+esac
+echo "incident $1 started"
+EOS
+chmod +x /usr/local/bin/incident
 sleep 0.3
 ip netns exec gw sysctl -q -w net.ipv4.ip_forward=0
 `,
@@ -521,6 +738,145 @@ ip netns exec gw sysctl -q -w net.ipv4.ip_forward=0
         command: "wget -qO- -T 2 http://api.lab.test:8080/health",
         note: t("처음 증상이 사라졌는지 같은 명령으로 확인합니다.", "Confirm with the same command that the original symptom is gone."),
         expect: /^ok$/m,
+      },
+      {
+        command: "incident 2",
+        note: t(
+          "두 번째 장애를 시작합니다. 무엇이 바뀌었는지는 보여 주지 않습니다. 다음 단계의 설명을 읽기 전에, 어떤 명령부터 돌릴지 먼저 정해 보세요.",
+          "Start a second fault. It does not say what changed. Before reading each next note, decide which command you would run first.",
+        ),
+        expect: /incident 2 started/,
+      },
+      {
+        command: "wget -qO- -T 2 http://api.lab.test:8080/health || echo failed",
+        note: t("같은 증상처럼 보입니다: 응답이 없습니다.", "It looks like the same symptom: no answer."),
+        expect: /^failed$/m,
+      },
+      {
+        command: "ping -c 1 -W 1 10.30.0.8",
+        choose: {
+          prompt: t("증상은 처음과 같습니다. 무엇부터 확인할까요?", "The symptom matches the first fault. What do you check first?"),
+          others: [
+            {
+              command: "ip netns exec gw sysctl -w net.ipv4.ip_forward=1",
+              why: t("지난번 원인을 다시 고치는 것은 확인이 아닙니다. 증상이 같아도 원인은 다를 수 있으니 먼저 어디까지 닿는지 봅니다.", "Re-applying the last fix is not a check. The same symptom can have a different cause, so first see how far packets get."),
+            },
+            {
+              command: "ip netns exec api ss -lnt",
+              why: t("서버 안을 보기 전에 서버까지 닿는지부터 봅니다. 닿지 않는다면 listener는 아직 의미가 없습니다.", "Before looking inside the server, see whether you can reach it. If you cannot, the listener does not matter yet."),
+            },
+          ],
+        },
+        note: t("이번에는 서버까지 갑니다. 링크, 주소, 경로, forwarding은 모두 정상이라는 뜻입니다.", "This time the server is reachable: link, address, route, and forwarding are all fine."),
+        expect: /1 packets transmitted, 1 packets received/,
+      },
+      {
+        command: "nc -w 2 -z 10.30.0.8 9; echo exit=$?",
+        note: t(
+          "listener가 없는 포트 9는 바로 실패합니다. 서버 커널이 RST로 거절한 것이고, 거절도 답이므로 TCP가 서버까지 오간다는 증거입니다.",
+          "Port 9, where nothing listens, fails at once: the server's kernel refused with RST. A refusal is an answer, so TCP does reach the server.",
+        ),
+        expect: /^exit=1$/m,
+      },
+      {
+        command: "time nc -w 2 -z 10.30.0.8 8080; echo exit=$?",
+        note: t(
+          "8080은 2초를 다 기다린 뒤 실패합니다. 거절이 아니라 무응답입니다. listener가 없다면 RST가 왔을 테니, 누군가 이 포트의 패킷만 버리고 있습니다.",
+          "Port 8080 fails only after the full 2 seconds: silence, not a refusal. With no listener an RST would have come, so something is dropping packets for this port only.",
+        ),
+        expect: /real\s+0m ?2\.[\s\S]*exit=1/,
+      },
+      {
+        command: "ip netns exec api ss -lnt",
+        note: t("서버의 listener는 그대로 있습니다. 서버 잘못이 아닙니다.", "The server's listener is still there. The server is not at fault."),
+        expect: /LISTEN\s+\d+\s+\d+\s+0\.0\.0\.0:8080/,
+      },
+      {
+        command: "ip netns exec gw nft list chain ip filter forward",
+        choose: {
+          prompt: t("ping과 포트 9는 서버까지 가고, listener도 있는데 8080만 무응답입니다. 어디를 볼까요?", "Ping and port 9 reach the server, the listener exists, and only 8080 is silent. Where do you look?"),
+          others: [
+            {
+              command: "ip route get 10.30.0.8",
+              why: t("경로는 이미 증명됐습니다. ping과 포트 9의 패킷이 같은 경로로 서버까지 갔습니다.", "The route is already proven: ping and the port-9 packets took the same route to the server."),
+            },
+            {
+              command: "ip netns exec gw sysctl net.ipv4.ip_forward",
+              why: t("forwarding이 꺼져 있다면 ping도 지나가지 못했을 것입니다. 포트 하나만 가리는 것은 forwarding이 아닙니다.", "With forwarding off, ping would not get through either. Forwarding cannot single out one port."),
+            },
+          ],
+        },
+        note: t("원인: 게이트웨이의 forward chain이 8080으로 가는 TCP를 버립니다.", "The cause: the gateway's forward chain drops TCP to port 8080."),
+        expect: /tcp dport 8080 drop/,
+      },
+      {
+        command: "ip netns exec gw nft flush chain ip filter forward",
+        note: t("그 규칙을 지웁니다.", "Remove that rule."),
+      },
+      {
+        command: "wget -qO- -T 2 http://api.lab.test:8080/health",
+        note: t("같은 명령으로 다시 확인합니다.", "Confirm with the same command."),
+        expect: /^ok$/m,
+      },
+      {
+        command: "incident 3",
+        note: t("세 번째 장애입니다. 이번 신고는 다릅니다: health는 되는데 8081의 큰 보고서(20,000바이트)가 받아지지 않는다고 합니다.", "A third fault. The report is different this time: health works, but the large report on 8081 (20,000 bytes) never downloads."),
+        expect: /incident 3 started/,
+      },
+      {
+        command: "wget -qO- -T 2 http://api.lab.test:8080/health",
+        note: t("작은 응답은 정상입니다. 이름, 경로, TCP, application이 모두 된다는 뜻입니다.", "The small response is fine: name, route, TCP, and application all work."),
+        expect: /^ok$/m,
+      },
+      {
+        command: "nc -w 3 10.30.0.8 8081 | wc -c",
+        note: t("큰 응답은 한 바이트도 오지 않습니다. 연결은 되는데 큰 패킷만 사라지면 MTU를 의심합니다.", "Not one byte of the large response arrives. When connections open but only large packets vanish, suspect the MTU."),
+        expect: /^0$/m,
+      },
+      {
+        command: "ip netns exec gw ip link show lan0",
+        choose: {
+          prompt: t("작은 응답은 오고 큰 응답만 0바이트입니다. 무엇을 볼까요?", "Small responses arrive and only the large one returns 0 bytes. What do you look at?"),
+          others: [
+            {
+              command: "ip netns exec api ss -lnt",
+              why: t("8081에 연결은 됐습니다. listener가 없었다면 0바이트가 아니라 connection refused가 났을 것입니다.", "The connection to 8081 opened. With no listener you would get connection refused, not 0 bytes."),
+            },
+            {
+              command: "getent ahostsv4 api.lab.test",
+              why: t("이름은 방금 health 요청에서 풀렸습니다. 게다가 실패한 명령은 이름이 아니라 IP 주소를 썼습니다.", "The name just resolved for the health request, and the failing command used an IP address, not the name."),
+            },
+          ],
+        },
+        note: t(
+          "게이트웨이의 LAN 쪽 MTU가 1000입니다. 서버가 보낸 1500바이트 패킷은 여기를 지나지 못하고, 게이트웨이는 서버에게 ICMP \"fragmentation needed\"로 알립니다.",
+          "The gateway's LAN side has an MTU of 1000. The server's 1500-byte packets cannot pass, and the gateway tells the server so with ICMP \"fragmentation needed\".",
+        ),
+        expect: /mtu 1000/,
+      },
+      {
+        command: "ip netns exec api ip route get 10.20.0.2",
+        note: t("그런데 서버는 그 알림을 배운 흔적이 없습니다. 배웠다면 cache 줄에 mtu 1000이 있어야 합니다.", "Yet the server shows no sign of having learned it: the cache line would say mtu 1000."),
+        expect: /^(?![\s\S]*mtu 1000)[\s\S]*10\.20\.0\.2 via 10\.30\.0\.1/,
+      },
+      {
+        command: "ip netns exec api nft list chain ip filter input",
+        note: t("원인: 서버의 방화벽이 ICMP destination-unreachable을 버립니다. \"fragmentation needed\"도 그 안에 들어 있어서, 서버는 큰 패킷을 같은 크기로 계속 다시 보냅니다.", "The cause: the server's firewall drops ICMP destination-unreachable. \"Fragmentation needed\" is one of those, so the server keeps resending the large packets at the same size."),
+        expect: /icmp type destination-unreachable drop/,
+      },
+      {
+        command: "ip netns exec api nft flush chain ip filter input",
+        note: t("MTU를 올리는 대신, 알림이 서버에 닿게 합니다. 경로 중간의 MTU는 내가 고칠 수 없는 경우가 많습니다.", "Rather than raising the MTU, let the message reach the server. The MTU in the middle of a path is often not yours to change."),
+      },
+      {
+        command: "nc -w 3 10.30.0.8 8081 | wc -c",
+        note: t("이제 전부 옵니다.", "Now all of it arrives."),
+        expect: /^20000$/m,
+      },
+      {
+        command: "ip netns exec api ip route get 10.20.0.2",
+        note: t("서버가 이 목적지의 path MTU를 배웠습니다.", "The server has learned the path MTU for this destination."),
+        expect: /mtu 1000/,
       },
     ],
   },
@@ -609,6 +965,18 @@ sleep 0.3
         command: "ip netns exec upstream ss -tn",
         note: t("서버가 보는 상대 주소는 client가 아니라 라우터의 203.0.113.10입니다.", "The server sees the router's 203.0.113.10 as its peer, not the client."),
         expect: /198\.51\.100\.20:443\s+203\.0\.113\.10:\d+/,
+      },
+      {
+        command: "nft 'add chain ip nat prerouting { type nat hook prerouting priority dstnat; }'",
+        note: t("마지막으로, SNAT 규칙을 prerouting에 넣으면 어떻게 되는지 봅니다. 먼저 prerouting chain을 만듭니다.", "Last, see what happens when a source NAT rule goes into prerouting. First create the prerouting chain."),
+      },
+      {
+        command: "nft add rule ip nat prerouting ip saddr 10.20.0.0/24 snat to 203.0.113.10",
+        note: t(
+          "커널이 거절합니다. prerouting은 경로를 정하기 전이라 어느 인터페이스로 나갈지 아직 모릅니다. 출발지 주소는 나가는 길이 정해진 뒤(postrouting)에만 바꿀 수 있습니다.",
+          "The kernel refuses. Prerouting runs before the routing decision, when the outgoing interface is still unknown. The source address can only be rewritten once the way out is decided (postrouting).",
+        ),
+        expect: /Error: Could not process rule: (Operation n|N)ot supported/,
       },
     ],
   },

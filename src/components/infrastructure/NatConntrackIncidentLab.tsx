@@ -33,7 +33,7 @@ export function NatConntrackIncidentLab({
     "wrong-nat-hook": {
       title: t("source NAT 규칙을 prerouting에 넣으려 함", "The source-NAT rule was written for prerouting"),
       // Verified on Linux 6.18 with nftables: the kernel refuses snat in a prerouting chain.
-      evidence: "router$ nft add rule ip nat prerouting ip saddr 10.20.0.0/24 snat to 203.0.113.10\nError: Could not process rule: Operation not supported\nrouter$ nft list chain ip nat postrouting\n  (no rule)",
+      evidence: "router$ nft add rule ip nat prerouting ip saddr 10.20.0.0/24 snat to 203.0.113.10\nError: Could not process rule: Operation not supported\nrouter$ nft list chain ip nat postrouting\ntable ip nat {\n\tchain postrouting {\n\t\ttype nat hook postrouting priority srcnat; policy accept;\n\t}\n}\n# the chain has no rule: nothing rewrites the source",
       prompt: t("route가 고른 출구에서 source가 바뀌도록 hook을 고치세요.", "Fix the hook so the source is rewritten on the egress the route chose."),
     },
     "unowned-snat-address": {

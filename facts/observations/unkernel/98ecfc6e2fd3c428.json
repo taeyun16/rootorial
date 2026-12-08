@@ -1,0 +1,9 @@
+{
+  "id": "98ecfc6e2fd3c428",
+  "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+  "setup": "# lab interfaces-addresses-and-loopback\nip link set lo up\nip netns add peer\nip -n peer link set lo up\nip link add eth0 type veth peer name eth0 netns peer\nip addr add 10.0.0.2/24 dev eth0\nip link set eth0 up\nip -n peer addr add 10.0.0.1/24 dev eth0\nip -n peer link set eth0 up\nsleep 0.3\nip -br link\ncat /sys/class/net/eth0/operstate /sys/class/net/eth0/carrier\nip link set eth0 down\nip link show dev eth0\nip link set eth0 up\nip -n peer link set eth0 down\nip link show dev eth0; cat /sys/class/net/eth0/carrier\nip -n peer link set eth0 up\nip -br -4 addr\nip route get 10.0.0.2\nip route get 127.0.0.1\ngetent ahostsv4 localhost\nip link set lo down\nping -c 1 -W 1 127.0.0.1\nip link set lo up",
+  "command": "ping -c 1 -W 1 127.0.0.1",
+  "output": "PING 127.0.0.1 (127.0.0.1): 56 data bytes\n64 bytes from 127.0.0.1: seq=0 ttl=64 time=1.096 ms\n\n--- 127.0.0.1 ping statistics ---\n1 packets transmitted, 1 packets received, 0% packet loss\nround-trip min/avg/max = 1.096/1.096/1.096 ms",
+  "capturedBy": "scripts/facts/observe.mjs",
+  "capturedAt": "2026-12-08T00:31:13.066Z"
+}

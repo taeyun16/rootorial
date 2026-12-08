@@ -141,7 +141,7 @@ export function VethRoutingChapter({ learnerCount = 0 }: { learnerCount?: number
               "In bridge mode, attach both host-side veth peers to br0 by setting br0 as their master. Both endpoints and br0 must be UP, while client and app addresses must be distinct members of the same subnet so connected routes and ARP operate in one Layer 2 domain. A bridge does not automatically route between different CIDRs or create a gateway.",
             )}</p>
             <div className="network-invariant-table" role="table" aria-label={t("bridge topology invariant", "Bridge topology conditions")}>
-              <div role="row"><strong role="cell">PORTS</strong><span role="cell">veth-client-host · veth-app-host → master br0</span></div>
+              <div role="row"><strong role="cell">PORTS</strong><span role="cell">veth-cli-host · veth-app-host → master br0</span></div>
               <div role="row"><strong role="cell">ADDRESS</strong><span role="cell">10.20.0.2/24 ↔ 10.20.0.3/24</span></div>
               <div role="row"><strong role="cell">ROUTE</strong><span role="cell">10.20.0.0/24 dev eth0 · connected</span></div>
             </div>

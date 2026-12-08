@@ -124,6 +124,15 @@
 
 확인하지 못한 것: 운영의 `/admin/facts`(마이그레이션 적용 전), 실제 Clerk 관리자 로그인으로 들어가는 길, CI 에서 다시 관찰하기(5절).
 
+## 2026-12-08 · 장부 위의 보강 (content/strengthen-on-ledger, 기준 feat/fact-ledger `5621a09`)
+
+- `npm run check:facts`: 발견 10 → 0(알려진 것 10 → 0). 주장 12 → 14, 관찰 152 → 204(새로 바뀐 실습 단계의 출력. 옛 관찰은 지우지 않았다).
+- `scripts/linux-image/verify-labs.mjs`(실습 이미지, Node 24): 8개 실습 모두 통과, 88 → 107 단계.
+- `npx tsc --noEmit` 종료 0. 린트 경고 807 → 807. `node --test tests/*.test.mjs` 667 통과, 실패 0.
+- 같은 날 이어서(`ff4a33a` 뒤): 실습 107 → 132 단계, `verify-labs.mjs` 8개 실습 통과. 관찰 204 → 254, 발견 0.
+  진단 실습에 "다음 명령 고르기" 세 곳. 로컬 Chrome 으로 `e2e/kernel-labs.spec.ts` 의 routes·NAT·diagnose 3개 통과(1.3분).
+  린트 경고 807 → 807, `tsc --noEmit`·`check:e2e` 종료 0. GitHub Actions 가 한 시간 넘게 queued 라 CI 결과는 아직 없다.
+
 ## 2026-12-08 · workers.dev 주소와 미리보기 URL 닫기 (chore/close-workers-dev, 기준 main `9e16f97`)
 
 Cloudflare 커넥터로 배포된 설정을 읽어 찾은 것: `rootorial.teilen.workers.dev` 가 운영 Worker 를 그대로 내보낸다(`/` 200, `/admin` 200).
@@ -143,6 +152,15 @@ Cloudflare 커넥터로 배포된 설정을 읽어 찾은 것: `rootorial.teilen
 - `scripts/linux-image/verify-labs.mjs`(새 이미지, Node 24): 8개 실습 모두 통과. 로컬 Chrome 으로 routes 실습 통과(42.4s, 조각 18개).
 - 새 이미지에서 직접 본 것(실습 커널): dnsmasq 가 gw 에서 뜨고, drill 이 A(TTL 30)·CNAME·TXT 를 받고, 없는 이름은 NXDOMAIN, `/etc/hosts` 에 적으면 getent 는 그것을 따르고 drill 은 DNS 의 답을 그대로 준다.
 - `node tools/gates.mjs --base origin/main`: 종료 0, GREEN. 1·2·4·5·6 PASS. `npm test` 650 통과. 린트 807 → 807. Worker gzip 2249.19 → 2248.99 KiB.
+
+## 2026-12-08 · DNS 실습 (content/strengthen-on-ledger, main `b533881` 을 합친 뒤)
+
+- `feat/fact-ledger` 와 이 브랜치에 main 을 합쳤다(충돌은 이 파일뿐, 양쪽 기록을 모두 남김).
+- DNS 실습 11 → 21 단계(전체 132 → 142). `verify-labs.mjs`(새 이미지 `linux-image-8d262a6bb85e`): 8개 실습 모두 통과.
+  서버가 없는 주소에 묻는 단계는 처음에 `drill @10.30.0.8` 로 썼다가 15초가 걸려 `nslookup`(즉시 "no servers could be reached")으로 바꿨다.
+- 관찰 254 → 396(새 이미지의 환경 이름으로 142 단계를 다시 관찰. 옛 관찰은 남긴다). `check:facts` 발견 0.
+- 로컬 Chrome: `e2e/kernel-labs.spec.ts` 의 DNS lab 통과(39.0s). `tsc`·`check:e2e` 종료 0, 린트 807 → 807.
+- `node tools/gates.mjs --base origin/main`(#67 포함): 종료 1. 1–6 PASS(`npm test` 669 통과, 실패 0. Worker gzip 2249.31 → 2293.61 KiB, +1.97%), 7 BLOCKED(`0011_fact_ledger.sql` 을 owner 가 적용해야 함).
 
 ## 2026-12-08 · 운영 D1 에 `0011_fact_ledger.sql` 적용
 
