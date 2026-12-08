@@ -25556,6 +25556,15 @@ html:lang(ko) {
   max-width: var(--measure-support, 34rem);
 }
 
+.kernel-lab-steps .kernel-lab-choice p:first-child {
+  color: #22302a;
+  font-weight: 650;
+}
+
+.kernel-lab-steps .kernel-lab-choice p[role="status"]:empty {
+  display: none;
+}
+
 .network-kernel-lab {
   margin-top: 28px;
 }

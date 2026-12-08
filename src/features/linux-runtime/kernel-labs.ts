@@ -14,6 +14,11 @@ export type KernelLabStep = {
   command: string;
   note: KernelLabText;
   expect?: RegExp;
+  /**
+   * The learner picks this step's command before seeing it. The other options are plausible but
+   * less informative at this point; each says why. They are never run.
+   */
+  choose?: { prompt: KernelLabText; others: { command: string; why: KernelLabText }[] };
 };
 
 export type KernelLab = {
@@ -685,6 +690,19 @@ ip netns exec gw sysctl -q -w net.ipv4.ip_forward=0
       },
       {
         command: "ping -c 1 -W 1 10.30.0.8",
+        choose: {
+          prompt: t("증상은 처음과 같습니다. 무엇부터 확인할까요?", "The symptom matches the first fault. What do you check first?"),
+          others: [
+            {
+              command: "ip netns exec gw sysctl -w net.ipv4.ip_forward=1",
+              why: t("지난번 원인을 다시 고치는 것은 확인이 아닙니다. 증상이 같아도 원인은 다를 수 있으니 먼저 어디까지 닿는지 봅니다.", "Re-applying the last fix is not a check. The same symptom can have a different cause, so first see how far packets get."),
+            },
+            {
+              command: "ip netns exec api ss -lnt",
+              why: t("서버 안을 보기 전에 서버까지 닿는지부터 봅니다. 닿지 않는다면 listener는 아직 의미가 없습니다.", "Before looking inside the server, see whether you can reach it. If you cannot, the listener does not matter yet."),
+            },
+          ],
+        },
         note: t("이번에는 서버까지 갑니다. 링크, 주소, 경로, forwarding은 모두 정상이라는 뜻입니다.", "This time the server is reachable: link, address, route, and forwarding are all fine."),
         expect: /1 packets transmitted, 1 packets received/,
       },
@@ -711,6 +729,19 @@ ip netns exec gw sysctl -q -w net.ipv4.ip_forward=0
       },
       {
         command: "ip netns exec gw nft list chain ip filter forward",
+        choose: {
+          prompt: t("ping과 포트 9는 서버까지 가고, listener도 있는데 8080만 무응답입니다. 어디를 볼까요?", "Ping and port 9 reach the server, the listener exists, and only 8080 is silent. Where do you look?"),
+          others: [
+            {
+              command: "ip route get 10.30.0.8",
+              why: t("경로는 이미 증명됐습니다. ping과 포트 9의 패킷이 같은 경로로 서버까지 갔습니다.", "The route is already proven: ping and the port-9 packets took the same route to the server."),
+            },
+            {
+              command: "ip netns exec gw sysctl net.ipv4.ip_forward",
+              why: t("forwarding이 꺼져 있다면 ping도 지나가지 못했을 것입니다. 포트 하나만 가리는 것은 forwarding이 아닙니다.", "With forwarding off, ping would not get through either. Forwarding cannot single out one port."),
+            },
+          ],
+        },
         note: t("원인: 게이트웨이의 forward chain이 8080으로 가는 TCP를 버립니다.", "The cause: the gateway's forward chain drops TCP to port 8080."),
         expect: /tcp dport 8080 drop/,
       },
@@ -740,6 +771,19 @@ ip netns exec gw sysctl -q -w net.ipv4.ip_forward=0
       },
       {
         command: "ip netns exec gw ip link show lan0",
+        choose: {
+          prompt: t("작은 응답은 오고 큰 응답만 0바이트입니다. 무엇을 볼까요?", "Small responses arrive and only the large one returns 0 bytes. What do you look at?"),
+          others: [
+            {
+              command: "ip netns exec api ss -lnt",
+              why: t("8081에 연결은 됐습니다. listener가 없었다면 0바이트가 아니라 connection refused가 났을 것입니다.", "The connection to 8081 opened. With no listener you would get connection refused, not 0 bytes."),
+            },
+            {
+              command: "getent ahostsv4 api.lab.test",
+              why: t("이름은 방금 health 요청에서 풀렸습니다. 게다가 실패한 명령은 이름이 아니라 IP 주소를 썼습니다.", "The name just resolved for the health request, and the failing command used an IP address, not the name."),
+            },
+          ],
+        },
         note: t(
           "게이트웨이의 LAN 쪽 MTU가 1000입니다. 서버가 보낸 1500바이트 패킷은 여기를 지나지 못하고, 게이트웨이는 서버에게 ICMP \"fragmentation needed\"로 알립니다.",
           "The gateway's LAN side has an MTU of 1000. The server's 1500-byte packets cannot pass, and the gateway tells the server so with ICMP \"fragmentation needed\".",

@@ -71,6 +71,8 @@ const copy = {
     labSetupFailed: "실습 환경을 준비하지 못했습니다.",
     labSteps: "실습 단계",
     labRun: "실행",
+    labChoose: "고르기",
+    labChosen: "맞습니다. 실행했습니다.",
     labNetworkHint: "이 게스트는 바깥 인터넷에 연결되지 않습니다. 실습의 다른 컴퓨터는 모두 이 커널 안의 network namespace입니다. 다시 부팅하면 처음 상태로 돌아갑니다.",
     networkHint: "이 게스트에는 바깥으로 나가는 네트워크를 연결하지 않았습니다. 대신 커널 안에서는 network namespace, veth, bridge를 실제로 만들고 서로 통신시킬 수 있습니다.",
     errorHint: "커널을 내려받거나 시작하지 못했습니다. 네트워크 상태를 확인한 뒤 다시 시도하세요.",
@@ -109,6 +111,8 @@ const copy = {
     labSetupFailed: "The lab could not be set up.",
     labSteps: "Lab steps",
     labRun: "Run",
+    labChoose: "Choose",
+    labChosen: "Right. It has been run.",
     labNetworkHint: "This guest is not connected to the internet. Every other machine in the lab is a network namespace inside this kernel. Rebooting returns to the starting state.",
     networkHint: "No outside network is attached to this guest. Inside the kernel you can still create real network namespaces, veth pairs and bridges and make them talk to each other.",
     errorHint: "The kernel could not be downloaded or started. Check the network and try again.",
@@ -215,6 +219,9 @@ export function RealLinuxTerminal({
   const readyDetectedRef = useRef(false);
   const terminalRef = useRef<HTMLPreElement>(null);
   const [status, setStatus] = useState<EmulatorStatus>("idle");
+  // Steps with `choose`: which ones the learner has answered, and the reason shown for the last wrong pick.
+  const [chosenSteps, setChosenSteps] = useState<ReadonlySet<string>>(new Set());
+  const [choiceFeedback, setChoiceFeedback] = useState<Readonly<Record<string, string>>>({});
   const [output, setOutput] = useState("");
   const [command, setCommand] = useState("");
   const [download, setDownload] = useState<DownloadProgress | null>(null);
@@ -519,15 +526,43 @@ export function RealLinuxTerminal({
 
       {lab ? (
         <ol className="kernel-lab-steps" aria-label={c.labSteps}>
-          {labStepKeys.map(({ key, step, number }) => (
-            <li key={key}>
-              <button type="button" onClick={() => sendCommand(step.command)} disabled={status !== "ready"} aria-label={`${c.labRun} ${number}: ${step.command}`}>
-                <span aria-hidden="true">{String(number).padStart(2, "0")}</span>
-                <code>{step.command}</code>
-              </button>
-              <p>{withInlineCode(step.note[locale])}</p>
-            </li>
-          ))}
+          {labStepKeys.map(({ key, step, number }) =>
+            step.choose && !chosenSteps.has(key) ? (
+              <li key={key} className="kernel-lab-choice">
+                <p><strong>{String(number).padStart(2, "0")}</strong> {step.choose.prompt[locale]}</p>
+                {[{ command: step.command, why: null }, ...step.choose.others]
+                  .sort((left, right) => left.command.localeCompare(right.command))
+                  .map((option) => (
+                    <button
+                      type="button"
+                      key={option.command}
+                      disabled={status !== "ready"}
+                      aria-label={`${c.labChoose} ${number}: ${option.command}`}
+                      onClick={() => {
+                        if (option.why) {
+                          setChoiceFeedback((previous) => ({ ...previous, [key]: option.why[locale] }));
+                          return;
+                        }
+                        setChosenSteps((previous) => new Set(previous).add(key));
+                        setChoiceFeedback((previous) => ({ ...previous, [key]: c.labChosen }));
+                        sendCommand(step.command);
+                      }}
+                    >
+                      <code>{option.command}</code>
+                    </button>
+                  ))}
+                <p role="status">{choiceFeedback[key] ?? ""}</p>
+              </li>
+            ) : (
+              <li key={key}>
+                <button type="button" onClick={() => sendCommand(step.command)} disabled={status !== "ready"} aria-label={`${c.labRun} ${number}: ${step.command}`}>
+                  <span aria-hidden="true">{String(number).padStart(2, "0")}</span>
+                  <code>{step.command}</code>
+                </button>
+                <p>{withInlineCode(step.note[locale])}</p>
+              </li>
+            ),
+          )}
         </ol>
       ) : (
         <div className="kernel-suggestions">

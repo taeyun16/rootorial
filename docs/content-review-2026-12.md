@@ -382,4 +382,8 @@ Added later the same day (132 lab steps, all verified on the real image):
 - **Infrastructure 3**: the learner tries `snat` in prerouting and the kernel refuses (`Could not process rule: Not supported`).
 
 Still open: Networking 5 record types and negative caching (needs a DNS server in the lab image: PR #69 adds dnsmasq and drill),
-and a UI in which the learner picks the next command in Networking 6 instead of reading it.
+nothing else from the per-chapter tables.
+
+Networking 6 now asks instead of telling at three points (`choose` on a lab step): the learner picks the next command from
+three; a weaker pick shows why it tells less at this point and runs nothing; the right pick runs. Checked in Chrome
+(`e2e/kernel-labs.spec.ts`, diagnose lab).

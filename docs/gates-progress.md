@@ -129,3 +129,6 @@
 - `npm run check:facts`: 발견 10 → 0(알려진 것 10 → 0). 주장 12 → 14, 관찰 152 → 204(새로 바뀐 실습 단계의 출력. 옛 관찰은 지우지 않았다).
 - `scripts/linux-image/verify-labs.mjs`(실습 이미지, Node 24): 8개 실습 모두 통과, 88 → 107 단계.
 - `npx tsc --noEmit` 종료 0. 린트 경고 807 → 807. `node --test tests/*.test.mjs` 667 통과, 실패 0.
+- 같은 날 이어서(`ff4a33a` 뒤): 실습 107 → 132 단계, `verify-labs.mjs` 8개 실습 통과. 관찰 204 → 254, 발견 0.
+  진단 실습에 "다음 명령 고르기" 세 곳. 로컬 Chrome 으로 `e2e/kernel-labs.spec.ts` 의 routes·NAT·diagnose 3개 통과(1.3분).
+  린트 경고 807 → 807, `tsc --noEmit`·`check:e2e` 종료 0. GitHub Actions 가 한 시간 넘게 queued 라 CI 결과는 아직 없다.

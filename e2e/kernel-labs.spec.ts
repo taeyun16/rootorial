@@ -58,3 +58,33 @@ test("firewall lab: default drop, one allowed flow with its replies, and the inp
   const lab = await bootLab(page, "/admin/preview/curricula/infrastructure-design/chapters/network-policy-and-firewalls", id);
   for (let index = 0; index < kernelLabs[id].steps.length; index += 1) await runStep(lab, id, index);
 });
+
+test("diagnose lab: the learner picks the next command; a weaker pick explains itself and runs nothing", async ({ page }) => {
+  test.setTimeout(180_000);
+  const id = "diagnose-a-linux-network";
+  const lab = await bootLab(page, "/admin/preview/curricula/linux-networking/chapters/diagnose-a-linux-network", id);
+  const steps = kernelLabs[id].steps;
+  const choiceIndex = steps.findIndex((step) => step.choose);
+  expect(choiceIndex).toBeGreaterThan(0);
+  for (let index = 0; index < choiceIndex; index += 1) await runStep(lab, id, index);
+
+  const step = steps[choiceIndex];
+  const choose = step.choose;
+  const expected = step.expect;
+  if (!choose || !expected) throw new Error("the first chosen step needs options and an expected output");
+  const number = choiceIndex + 1;
+  const output = lab.locator(".kernel-terminal-output");
+  // Until the learner answers, the step shows neither its command button nor its note.
+  await expect(lab.getByRole("button", { name: `Run ${number}: ${step.command}`, exact: true })).toHaveCount(0);
+  await expect(lab.getByText(step.note.en.slice(0, 30))).toHaveCount(0);
+
+  const before = await output.textContent();
+  const other = choose.others[0];
+  await lab.getByRole("button", { name: `Choose ${number}: ${other.command}`, exact: true }).click();
+  await expect(lab.getByText(other.why.en)).toBeVisible();
+  expect(await output.textContent(), "a weaker pick must not run").toBe(before);
+
+  await lab.getByRole("button", { name: `Choose ${number}: ${step.command}`, exact: true }).click();
+  await expect.poll(async () => (await output.textContent() ?? "").slice((before ?? "").length), { timeout: 15_000 }).toMatch(expected);
+  await expect(lab.getByRole("button", { name: `Run ${number}: ${step.command}`, exact: true })).toBeVisible();
+});

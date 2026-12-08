@@ -63,3 +63,15 @@ test("each lab checks the outcome it teaches, not only that commands ran", () =>
     assert.ok(checked >= Math.ceil(lab.steps.length / 2), `${lab.id}: only ${checked} of ${lab.steps.length} steps check their output`);
   }
 });
+
+test("a step the learner chooses offers different commands, each with a reason in both languages", () => {
+  const chosen = Object.values(kernelLabs).flatMap((lab) => lab.steps.filter((step) => step.choose).map((step) => [lab.id, step]));
+  assert.ok(chosen.length >= 3, "the diagnose lab asks the learner to choose at least three times");
+  for (const [id, step] of chosen) {
+    assert.ok(step.choose.prompt.ko && step.choose.prompt.en, `${id}: ${step.command} needs a prompt`);
+    assert.ok(step.choose.others.length >= 2, `${id}: ${step.command} needs at least two other options`);
+    const commands = new Set([step.command, ...step.choose.others.map((other) => other.command)]);
+    assert.equal(commands.size, step.choose.others.length + 1, `${id}: ${step.command} repeats an option`);
+    for (const other of step.choose.others) assert.ok(other.why.ko && other.why.en, `${id}: ${other.command} needs a reason`);
+  }
+});
