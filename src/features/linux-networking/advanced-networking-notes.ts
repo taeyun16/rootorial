@@ -96,6 +96,10 @@ export const advancedChapterNotes: Record<AdvancedLinuxNetworkingSlug, AdvancedC
         "이름 하나에 주소가 여럿일 수 있습니다(A record 여러 개, 또는 /etc/hosts의 여러 줄). getaddrinfo는 주소를 모두 돌려주고, 대부분의 클라이언트는 앞의 주소부터 연결을 시도합니다. 그래서 요청 하나가 성공해도 나머지 주소가 살아 있다는 뜻은 아닙니다. 주소마다 따로 확인해야 합니다.",
         "One name can have several addresses (several A records, or several lines in /etc/hosts). getaddrinfo returns them all, and most clients try them from the first. One successful request therefore says nothing about the other addresses; each has to be checked on its own.",
       ),
+      t(
+        "DNS의 답은 record의 모음이고, record마다 type이 있습니다. A는 IPv4 주소, CNAME은 다른 이름, TXT는 글입니다. 답의 머리에는 결과 코드(rcode)가 있습니다. NOERROR는 답이 있다는 뜻이고, NXDOMAIN은 서버가 그런 이름이 없다고 답한 것입니다. 서버에 닿지 못해 답이 아예 없는 것은 이 둘과 다른 실패라서, 이름이 아니라 DNS 서버까지의 경로와 서버 자체를 봐야 합니다. 그리고 dig·drill 같은 도구는 DNS 서버에만 묻지만, 애플리케이션은 /etc/hosts를 먼저 봅니다. 둘의 답이 다르면 hosts 파일이 원인일 수 있습니다.",
+        "A DNS answer is a set of records, and every record has a type: A is an IPv4 address, CNAME is another name, TXT is text. The header carries a result code (rcode). NOERROR means there is an answer; NXDOMAIN means the server replied that the name does not exist. Getting no reply at all because the server cannot be reached is a different failure from both, and the thing to check is the path to the DNS server and the server itself, not the name. Tools such as dig and drill ask only the DNS server, while applications read /etc/hosts first; when the two disagree, the hosts file may be why.",
+      ),
     ],
     boundary: [
       t(

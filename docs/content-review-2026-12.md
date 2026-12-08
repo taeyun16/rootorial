@@ -381,8 +381,12 @@ Added later the same day (132 lab steps, all verified on the real image):
 - **Networking 3**: source-address selection. A second address on eth0, `src` unchanged until the route names one.
 - **Infrastructure 3**: the learner tries `snat` in prerouting and the kernel refuses (`Could not process rule: Not supported`).
 
-Still open: Networking 5 record types and negative caching (needs a DNS server in the lab image: PR #69 adds dnsmasq and drill),
-nothing else from the per-chapter tables.
+**Networking 5** now has a real DNS server (the image gained dnsmasq and drill in #69, pinned in #71). Ten more steps: the
+record line and its TTL, CNAME, TXT, NXDOMAIN, a query to an address with no server ("no servers could be reached", which is not
+NXDOMAIN), and the hosts file winning for applications while drill still shows the DNS answer. One paragraph added. 142 steps in all.
+
+Still open: negative caching and a TTL counting down (dnsmasq answers its own records with the configured TTL every time, so
+there is nothing to watch expire without an upstream resolver).
 
 Networking 6 now asks instead of telling at three points (`choose` on a lab step): the learner picks the next command from
 three; a weaker pick shows why it tells less at this point and runs nothing; the right pick runs. Checked in Chrome

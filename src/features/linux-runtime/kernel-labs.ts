@@ -521,13 +521,16 @@ sleep 0.3
     id: "dns-and-service-reachability",
     title: t("실제 커널에서 이름에서 서비스까지 가기", "Go from a name to a service on a real kernel"),
     intro: t(
-      "이 게스트에는 DNS 서버가 없어서 이름은 /etc/hosts가 정합니다. api.lab.test는 동작하는 서버 10.30.0.8을, old.lab.test는 이미 없어진 10.30.0.7을 가리킵니다.",
-      "This guest has no DNS server, so /etc/hosts answers names. api.lab.test points at the working server 10.30.0.8, and old.lab.test at 10.30.0.7, which no longer exists.",
+      "이 셸은 이름을 /etc/hosts에서 먼저 찾고, 없으면 게이트웨이 10.20.0.1의 DNS 서버에 묻습니다. hosts에는 api.lab.test(동작하는 서버 10.30.0.8)와 old.lab.test(이미 없어진 10.30.0.7)가 있고, DNS 서버는 db.lab.test와 www.lab.test를 압니다.",
+      "This shell looks names up in /etc/hosts first and, if they are not there, asks the DNS server on the gateway, 10.20.0.1. The hosts file has api.lab.test (the working server 10.30.0.8) and old.lab.test (10.30.0.7, which no longer exists); the DNS server knows db.lab.test and www.lab.test.",
     ),
     setup: `
 ${serviceNetwork}
 grep -q api.lab.test /etc/hosts || printf '10.30.0.8 api.lab.test\\n10.30.0.7 old.lab.test\\n' >> /etc/hosts
 ip netns exec api setsid nc -lk -p 8080 -e /usr/local/bin/health </dev/null >/dev/null 2>&1 &
+ip netns exec gw dnsmasq --no-resolv --no-hosts --user=root --listen-address=10.20.0.1 --bind-interfaces \\
+  --local=/lab.test/ --host-record=db.lab.test,10.30.0.8,30 --cname=www.lab.test,db.lab.test --txt-record=db.lab.test,owner=platform
+printf 'nameserver 10.20.0.1\\n' > /etc/resolv.conf
 sleep 0.3
 `,
     steps: [
@@ -584,6 +587,67 @@ sleep 0.3
         command: "wget -qO- http://api.lab.test:8080/health",
         note: t("10.30.0.9에는 아무도 없지만, 첫 주소에서 답이 왔으니 요청은 성공합니다. 두 번째 주소가 죽어 있다는 것은 이 결과로 알 수 없습니다.", "Nobody is at 10.30.0.9, but the first address answered, so the request succeeds. This result cannot tell you that the second address is dead."),
         expect: /^ok$/m,
+      },
+      {
+        command: "cat /etc/resolv.conf",
+        note: t("여기서부터는 DNS입니다. hosts에 없는 이름은 이 파일에 적힌 서버에 묻습니다.", "From here on, DNS. A name that is not in the hosts file is sent to the server listed here."),
+        expect: /^nameserver 10\.20\.0\.1$/m,
+      },
+      {
+        command: "drill db.lab.test",
+        note: t(
+          "DNS 서버의 답을 그대로 봅니다. 머리의 rcode가 NOERROR이고, ANSWER의 한 줄이 record입니다: 이름, TTL(30초 동안 다시 묻지 않고 써도 된다), IN, type A, 주소.",
+          "The DNS server's answer, as sent. The header's rcode is NOERROR, and the line under ANSWER is the record: name, TTL (it may be reused for 30 seconds without asking again), IN, type A, address.",
+        ),
+        expect: /rcode: NOERROR[\s\S]*db\.lab\.test\.\s+30\s+IN\s+A\s+10\.30\.0\.8/,
+      },
+      {
+        command: "drill www.lab.test",
+        note: t("CNAME은 주소가 아니라 다른 이름을 가리킵니다. 서버가 그 이름의 A record까지 함께 줍니다.", "A CNAME points at another name, not an address. The server adds that name's A record to the answer."),
+        expect: /www\.lab\.test\.\s+\d+\s+IN\s+CNAME\s+db\.lab\.test\.[\s\S]*db\.lab\.test\.\s+30\s+IN\s+A\s+10\.30\.0\.8/,
+      },
+      {
+        command: "drill db.lab.test TXT",
+        note: t("같은 이름이라도 type마다 record가 따로 있습니다. TXT는 사람이 적어 둔 글입니다.", "One name holds separate records per type. TXT is free text someone published."),
+        expect: /db\.lab\.test\.\s+\d+\s+IN\s+TXT\s+"owner=platform"/,
+      },
+      {
+        command: "drill nope.lab.test",
+        note: t(
+          "rcode가 NXDOMAIN입니다. 서버가 \"그런 이름은 없다\"고 답한 것입니다. 답이 왔으니 DNS 서버와 거기까지의 경로는 정상입니다.",
+          "The rcode is NXDOMAIN: the server answered that no such name exists. An answer arrived, so the DNS server and the path to it are fine.",
+        ),
+        expect: /rcode: NXDOMAIN/,
+      },
+      {
+        command: "nslookup db.lab.test 10.30.0.8; echo exit=$?",
+        note: t(
+          "이번에는 DNS 서버가 없는 주소(10.30.0.8)에 물었습니다. NXDOMAIN이 아니라 \"no servers could be reached\"입니다. 이름이 없다는 답과, 답 자체가 오지 않은 것은 다른 실패입니다.",
+          "This time the question went to an address with no DNS server (10.30.0.8). The result is \"no servers could be reached\", not NXDOMAIN: \"no such name\" and \"no answer at all\" are different failures.",
+        ),
+        expect: /no servers could be reached[\s\S]*exit=1/,
+      },
+      {
+        command: "getent hosts db.lab.test",
+        note: t("애플리케이션이 쓰는 조회도 같은 답을 얻습니다. hosts에 없으니 DNS로 갔습니다.", "The lookup applications use gets the same answer: the name is not in the hosts file, so it went to DNS."),
+        expect: /^10\.30\.0\.8\s+db\.lab\.test/m,
+      },
+      {
+        command: "printf '10.30.0.99 db.lab.test\\n' >> /etc/hosts",
+        note: t("이제 같은 이름을 hosts에 다른 주소로 적습니다.", "Now write the same name into the hosts file with a different address."),
+      },
+      {
+        command: "getent hosts db.lab.test",
+        note: t("애플리케이션은 hosts를 먼저 보므로 10.30.0.99를 얻습니다. DNS에는 묻지도 않습니다.", "Applications read the hosts file first, so they get 10.30.0.99 and never ask DNS."),
+        expect: /^10\.30\.0\.99\s+db\.lab\.test/m,
+      },
+      {
+        command: "drill db.lab.test",
+        note: t(
+          "drill은 DNS 서버에만 묻기 때문에 여전히 10.30.0.8입니다. \"DNS 조회 도구로는 맞는데 애플리케이션은 다른 곳으로 간다\"면 hosts 파일부터 봅니다.",
+          "drill asks only the DNS server, so it still says 10.30.0.8. When a DNS tool is right but the application goes elsewhere, look at the hosts file first.",
+        ),
+        expect: /db\.lab\.test\.\s+30\s+IN\s+A\s+10\.30\.0\.8/,
       },
     ],
   },

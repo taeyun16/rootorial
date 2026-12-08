@@ -1,38 +1,38 @@
 {
  "note": "만든 것: scripts/facts/build-ledger.mjs. 손으로 고치지 않는다. docs/fact-ledger.md",
  "counts": {
-  "observations": 254,
+  "observations": 396,
   "assertions": 62,
   "covered": 62,
   "claims": 14,
   "findings": 0,
-  "literals": 50817
+  "literals": 50849
  },
  "coverage": [
   {
    "commandClass": "ip route get",
    "assertions": 9,
-   "observations": 30
+   "observations": 48
   },
   {
    "commandClass": "ip -br addr show",
    "assertions": 7,
-   "observations": 7
+   "observations": 9
   },
   {
    "commandClass": "ip route show",
    "assertions": 7,
-   "observations": 13
+   "observations": 22
   },
   {
    "commandClass": "ip -br link show",
    "assertions": 5,
-   "observations": 11
+   "observations": 13
   },
   {
    "commandClass": "ss -lnt",
    "assertions": 5,
-   "observations": 9
+   "observations": 13
   },
   {
    "commandClass": "curl",
@@ -42,12 +42,12 @@
   {
    "commandClass": "getent ahostsv4",
    "assertions": 3,
-   "observations": 7
+   "observations": 12
   },
   {
    "commandClass": "ip neigh show",
    "assertions": 3,
-   "observations": 4
+   "observations": 5
   },
   {
    "commandClass": "bridge link",
@@ -57,12 +57,12 @@
   {
    "commandClass": "ip route get fibmatch",
    "assertions": 2,
-   "observations": 4
+   "observations": 6
   },
   {
    "commandClass": "nft list chain",
    "assertions": 2,
-   "observations": 5
+   "observations": 8
   },
   {
    "commandClass": "ss -lnpt",
@@ -72,7 +72,7 @@
   {
    "commandClass": "sysctl",
    "assertions": 2,
-   "observations": 5
+   "observations": 6
   },
   {
    "commandClass": "tcpdump -env",
@@ -92,7 +92,7 @@
   {
    "commandClass": "conntrack -L",
    "assertions": 1,
-   "observations": 3
+   "observations": 4
   },
   {
    "commandClass": "dig +noall +answer",
@@ -102,12 +102,12 @@
   {
    "commandClass": "getent hosts",
    "assertions": 1,
-   "observations": 2
+   "observations": 5
   },
   {
    "commandClass": "ip addr show",
    "assertions": 1,
-   "observations": 5
+   "observations": 9
   },
   {
    "commandClass": "nc -vz",
@@ -117,7 +117,7 @@
   {
    "commandClass": "nft add rule",
    "assertions": 1,
-   "observations": 7
+   "observations": 13
   },
   {
    "commandClass": "tcpdump",
@@ -127,7 +127,7 @@
   {
    "commandClass": "traceroute -n",
    "assertions": 1,
-   "observations": 4
+   "observations": 5
   }
  ],
  "observations": [
@@ -2217,6 +2217,1142 @@
    "output": "ok",
    "commandClass": "wget -qO-",
    "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "2a16c09d8ef929e5",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "cat /etc/resolv.conf",
+   "output": "nameserver 10.20.0.1",
+   "commandClass": "cat /etc/resolv.conf",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "7deab61f98fce518",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "cat /sys/class/net/eth0/operstate /sys/class/net/eth0/carrier",
+   "output": "up\n1",
+   "commandClass": "cat /sys/class/net/*/operstate /sys/class/net/*/carrier",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "04ae753bbb57b456",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "conntrack -L",
+   "output": "icmp     1 29 src=10.20.0.2 dst=198.51.100.20 type=8 code=0 id=129 src=198.51.100.20 dst=203.0.113.10 type=0 code=0 id=129 use=1\nconntrack v1.4.9 (conntrack-tools): 1 flow entries have been shown.",
+   "commandClass": "conntrack -L",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "74740fe5798baad7",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "drill db.lab.test",
+   "output": ";; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: 63574\n;; flags: qr aa rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 \n;; QUESTION SECTION:\n;; db.lab.test.\tIN\tA\n\n;; ANSWER SECTION:\ndb.lab.test.\t30\tIN\tA\t10.30.0.8\n\n;; AUTHORITY SECTION:\n\n;; ADDITIONAL SECTION:\n\n;; Query time: 0 msec\n;; SERVER: 10.20.0.1\n;; WHEN: Tue Dec  8 10:36:02 2026\n;; MSG SIZE  rcvd: 45",
+   "commandClass": "",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "facd9166da2d7152",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "drill db.lab.test",
+   "output": ";; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: 1650\n;; flags: qr aa rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 \n;; QUESTION SECTION:\n;; db.lab.test.\tIN\tA\n\n;; ANSWER SECTION:\ndb.lab.test.\t30\tIN\tA\t10.30.0.8\n\n;; AUTHORITY SECTION:\n\n;; ADDITIONAL SECTION:\n\n;; Query time: 0 msec\n;; SERVER: 10.20.0.1\n;; WHEN: Tue Dec  8 10:36:02 2026\n;; MSG SIZE  rcvd: 45",
+   "commandClass": "",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "c0bee9c8bacd0c4c",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "drill db.lab.test TXT",
+   "output": ";; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: 39674\n;; flags: qr aa rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 \n;; QUESTION SECTION:\n;; db.lab.test.\tIN\tTXT\n\n;; ANSWER SECTION:\ndb.lab.test.\t0\tIN\tTXT\t\"owner=platform\"\n\n;; AUTHORITY SECTION:\n\n;; ADDITIONAL SECTION:\n\n;; Query time: 0 msec\n;; SERVER: 10.20.0.1\n;; WHEN: Tue Dec  8 10:36:02 2026\n;; MSG SIZE  rcvd: 56",
+   "commandClass": "",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "eed612e4f9118fdf",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "drill nope.lab.test",
+   "output": ";; ->>HEADER<<- opcode: QUERY, rcode: NXDOMAIN, id: 50216\n;; flags: qr rd ra ; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0 \n;; QUESTION SECTION:\n;; nope.lab.test.\tIN\tA\n\n;; ANSWER SECTION:\n\n;; AUTHORITY SECTION:\n\n;; ADDITIONAL SECTION:\n\n;; Query time: 0 msec\n;; SERVER: 10.20.0.1\n;; WHEN: Tue Dec  8 10:36:02 2026\n;; MSG SIZE  rcvd: 31",
+   "commandClass": "",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "ad1a03bb281ce937",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "drill www.lab.test",
+   "output": ";; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: 61631\n;; flags: qr aa rd ra ; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 0 \n;; QUESTION SECTION:\n;; www.lab.test.\tIN\tA\n\n;; ANSWER SECTION:\nwww.lab.test.\t0\tIN\tCNAME\tdb.lab.test.\ndb.lab.test.\t30\tIN\tA\t10.30.0.8\n\n;; AUTHORITY SECTION:\n\n;; ADDITIONAL SECTION:\n\n;; Query time: 0 msec\n;; SERVER: 10.20.0.1\n;; WHEN: Tue Dec  8 10:36:02 2026\n;; MSG SIZE  rcvd: 71",
+   "commandClass": "",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "d6c485a9119200bc",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "echo hello | nc -w 1 10.30.0.8 8080",
+   "output": "hello",
+   "commandClass": "",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "f06e587b5a7cbf08",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "echo ping | nc -u -w 1 10.30.0.8 5353",
+   "output": "ping",
+   "commandClass": "",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "a463251c4be6ec0a",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "echo ping | nc -u -w 1 10.30.0.8 5354; echo exit=$?",
+   "output": "exit=0",
+   "commandClass": "",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "4d9a0fc9990c25fe",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "getent ahostsv4 api.lab.test",
+   "output": "10.30.0.8       STREAM api.lab.test\n10.30.0.8       DGRAM  api.lab.test",
+   "commandClass": "getent ahostsv4",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "a1c44da5b22b1fbe",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "getent ahostsv4 api.lab.test",
+   "output": "10.30.0.8       STREAM api.lab.test\n10.30.0.8       DGRAM  api.lab.test",
+   "commandClass": "getent ahostsv4",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "ccda5210fd01c5c1",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "getent ahostsv4 api.lab.test",
+   "output": "10.30.0.8       STREAM api.lab.test\n10.30.0.8       DGRAM  api.lab.test\n10.30.0.9       STREAM api.lab.test\n10.30.0.9       DGRAM  api.lab.test",
+   "commandClass": "getent ahostsv4",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "197eb2031ba84b02",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "getent ahostsv4 localhost",
+   "output": "127.0.0.1       STREAM localhost\n127.0.0.1       DGRAM  localhost",
+   "commandClass": "getent ahostsv4",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "c2542921e13449b3",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "getent ahostsv4 missing.lab.test; echo exit=$?",
+   "output": "exit=2",
+   "commandClass": "getent ahostsv4",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "ecfdeab6c6f20d9f",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "getent ahostsv4 old.lab.test",
+   "output": "10.30.0.7       STREAM old.lab.test\n10.30.0.7       DGRAM  old.lab.test",
+   "commandClass": "getent ahostsv4",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "b3299f893118cf2d",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "getent hosts api.lab.test",
+   "output": "10.30.0.8         api.lab.test  api.lab.test",
+   "commandClass": "getent hosts",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "2f8231e1b9409bf6",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "getent hosts db.lab.test",
+   "output": "10.30.0.8         db.lab.test  db.lab.test",
+   "commandClass": "getent hosts",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "41d119530634ffd5",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "getent hosts db.lab.test",
+   "output": "10.30.0.99        db.lab.test  db.lab.test",
+   "commandClass": "getent hosts",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "505e8831f005f86b",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "incident 2",
+   "output": "incident 2 started",
+   "commandClass": "",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "7ab8f8de07955e91",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "incident 3",
+   "output": "incident 3 started",
+   "commandClass": "",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "b5131bdb7c5af8f1",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip -4 addr show dev eth0",
+   "output": "2: eth0@if3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000 link-netns lan\n    inet 10.20.0.2/24 scope global eth0\n       valid_lft forever preferred_lft forever",
+   "commandClass": "ip addr show",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "830c060652bfc01e",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip -4 route show",
+   "output": "default via 10.20.0.254 dev eth0 metric 100 \n10.20.0.0/24 dev eth0 proto kernel scope link src 10.20.0.2 \n203.0.113.0/24 via 10.20.0.1 dev eth0 metric 20",
+   "commandClass": "ip route show",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "c07416af6812cc7c",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip -4 route show",
+   "output": "default via 10.20.0.254 dev eth0 metric 100 \n10.20.0.0/24 dev eth0 proto kernel scope link src 10.20.0.2 \n198.51.100.0/24 via 10.20.0.1 dev eth0 metric 20 \n198.51.100.0/24 via 10.20.0.254 dev eth0 metric 80 \n203.0.113.0/24 via 10.20.0.1 dev eth0 metric 20",
+   "commandClass": "ip route show",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "285edc659d856dda",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip -br -4 addr",
+   "output": "lo               UNKNOWN        127.0.0.1/8 \neth0@if3         UP             10.20.0.2/24",
+   "commandClass": "ip -br addr show",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "6ea6f8e4ef59b521",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip -br -4 addr",
+   "output": "lo               UNKNOWN        127.0.0.1/8 \neth0@if2         UP             10.0.0.2/24",
+   "commandClass": "ip -br addr show",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "50d152d44f8a4285",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip -br link",
+   "output": "lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> \neth0@if2         UP             ee:32:05:5a:0a:23 <BROADCAST,MULTICAST,UP,LOWER_UP>",
+   "commandClass": "ip -br link show",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "669c98b0c6fb90dd",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip -br link",
+   "output": "lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> \neth0@if3         UP             0e:8e:2f:ec:e3:47 <BROADCAST,MULTICAST,UP,LOWER_UP>",
+   "commandClass": "ip -br link show",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "9c53fa91e281451b",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip -n peer link set eth0 down",
+   "output": "",
+   "commandClass": "ip link show",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "ef3ce784f7d859d5",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip -n peer link set eth0 up",
+   "output": "",
+   "commandClass": "ip link show",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "d18bd3504c72b859",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip addr add 10.20.0.2/26 dev eth0",
+   "output": "",
+   "commandClass": "ip addr show",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "acef60b8422faf9c",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip addr add 10.20.0.9/24 dev eth0",
+   "output": "",
+   "commandClass": "ip addr show",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "10f1a9cf582195b7",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip addr del 10.20.0.2/24 dev eth0",
+   "output": "",
+   "commandClass": "ip addr show",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "271f3b19ef6d7cfc",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip link set eth0 down",
+   "output": "",
+   "commandClass": "ip link show",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "620e2ea4367c8777",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip link set eth0 up",
+   "output": "",
+   "commandClass": "ip link show",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "8ca47508d001817d",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip link set lo down",
+   "output": "",
+   "commandClass": "ip link show",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "d385ed925a13ed6a",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip link set lo up",
+   "output": "",
+   "commandClass": "ip link show",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "eba055c4b2fcaf5e",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip link show dev eth0",
+   "output": "2: eth0@if2: <BROADCAST,MULTICAST> mtu 1500 qdisc noqueue state DOWN mode DEFAULT group default qlen 1000\n    link/ether ee:32:05:5a:0a:23 brd ff:ff:ff:ff:ff:ff link-netns peer",
+   "commandClass": "ip link show",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "cc49180420224f0e",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip link show dev eth0; cat /sys/class/net/eth0/carrier",
+   "output": "2: eth0@if2: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc noqueue state DOWN mode DEFAULT group default qlen 1000\n    link/ether ee:32:05:5a:0a:23 brd ff:ff:ff:ff:ff:ff link-netns peer\n0",
+   "commandClass": "ip link show",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "327375b0a15021d0",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip neigh show dev eth0",
+   "output": "10.20.0.1 lladdr 22:ad:80:b1:1f:cf REACHABLE \n10.20.0.44 lladdr 86:a7:5d:73:8b:e3 REACHABLE",
+   "commandClass": "ip neigh show",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "0b985dac1fb1fa28",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec api ip route get 10.20.0.2",
+   "output": "10.20.0.2 via 10.30.0.1 dev eth0 src 10.30.0.8 uid 0 \n    cache expires 593sec mtu 1000",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "2c88ffe573124bf7",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec api ip route get 10.20.0.2",
+   "output": "10.20.0.2 via 10.30.0.1 dev eth0 src 10.30.0.8 uid 0 \n    cache",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "94d6878192ae55c2",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec api nft flush chain ip filter input",
+   "output": "",
+   "commandClass": "nft flush chain",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "b0de90a1660da3d5",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec api nft list chain ip filter input",
+   "output": "table ip filter {\n\tchain input {\n\t\ttype filter hook input priority filter; policy accept;\n\t\ticmp type destination-unreachable drop\n\t}\n}",
+   "commandClass": "nft list chain",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "152f4bc7ff29b11c",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec api ss -lnt",
+   "output": "State  Recv-Q Send-Q Local Address:Port Peer Address:Port\nLISTEN 0      1          127.0.0.1:9090      0.0.0.0:*\nLISTEN 0      1            0.0.0.0:8080      0.0.0.0:*",
+   "commandClass": "ss -lnt",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "1e44e847b2bc1d11",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec api ss -lnt",
+   "output": "State  Recv-Q Send-Q Local Address:Port Peer Address:Port\nLISTEN 0      1          127.0.0.1:9090      0.0.0.0:*\nLISTEN 0      1            0.0.0.0:8080      0.0.0.0:*",
+   "commandClass": "ss -lnt",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "87cf3f74fad93def",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec api ss -lnt",
+   "output": "State  Recv-Q Send-Q Local Address:Port Peer Address:Port\nLISTEN 0      1            0.0.0.0:8080      0.0.0.0:*\nLISTEN 0      1            0.0.0.0:8081      0.0.0.0:*",
+   "commandClass": "ss -lnt",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "00c302f71ccae5fa",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec api ss -lun",
+   "output": "State  Recv-Q Send-Q Local Address:Port Peer Address:Port\nUNCONN 0      0            0.0.0.0:5353      0.0.0.0:*",
+   "commandClass": "ss -lnu",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "a20f0fc59c84381e",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec api ss -tan",
+   "output": "State  Recv-Q Send-Q Local Address:Port Peer Address:Port\nLISTEN 0      1          127.0.0.1:9090      0.0.0.0:*\nLISTEN 0      1            0.0.0.0:8080      0.0.0.0:*\nESTAB  0      0          10.30.0.8:8080    10.20.0.2:39273",
+   "commandClass": "ss -ant",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "1e5d63c112263af9",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec api ss -tn",
+   "output": "State Recv-Q Send-Q Local Address:Port Peer Address:Port\nESTAB 0      0          10.30.0.8:8080    10.20.0.2:39273",
+   "commandClass": "ss -nt",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "391e93f8c7f606cf",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec client nc -w 1 -z 10.30.0.2 22 || echo blocked",
+   "output": "blocked",
+   "commandClass": "nc -z",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "654e049b00410bbf",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec client nc -w 1 -z 10.30.0.2 8080 && echo open",
+   "output": "open",
+   "commandClass": "nc -z",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "585a049c281378e2",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec client nc -w 1 -z 10.30.0.2 8080 || echo blocked",
+   "output": "blocked",
+   "commandClass": "nc -z",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "7bb4abb2266a6b04",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec client nc -w 1 -z 10.30.0.2 8080 || echo blocked",
+   "output": "blocked",
+   "commandClass": "nc -z",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "15953fad530ac831",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec client ping -c 1 -W 1 198.51.100.20",
+   "output": "PING 198.51.100.20 (198.51.100.20): 56 data bytes\n64 bytes from 198.51.100.20: seq=0 ttl=62 time=1.393 ms\n\n--- 198.51.100.20 ping statistics ---\n1 packets transmitted, 1 packets received, 0% packet loss\nround-trip min/avg/max = 1.393/1.393/1.393 ms",
+   "commandClass": "ping",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "34a547e6afc5e339",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec client ping -c 1 -W 1 198.51.100.20",
+   "output": "PING 198.51.100.20 (198.51.100.20): 56 data bytes\n\n--- 198.51.100.20 ping statistics ---\n1 packets transmitted, 0 packets received, 100% packet loss",
+   "commandClass": "ping",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "dd01b4e2fa8a4685",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec client sh -c 'sleep 20 | nc 198.51.100.20 443 &'",
+   "output": "",
+   "commandClass": "",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "146888a83f727149",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec gw ip link show lan0",
+   "output": "2: lan0@if4: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1000 qdisc noqueue state UP mode DEFAULT group default qlen 1000\n    link/ether 72:ca:84:b4:7f:c7 brd ff:ff:ff:ff:ff:ff link-netns lan",
+   "commandClass": "ip link show",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "180b9d15ef684834",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec gw nft flush chain ip filter forward",
+   "output": "",
+   "commandClass": "nft flush chain",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "8e16b776db0317e4",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec gw nft list chain ip filter forward",
+   "output": "table ip filter {\n\tchain forward {\n\t\ttype filter hook forward priority filter; policy accept;\n\t\ttcp dport 8080 drop\n\t}\n}",
+   "commandClass": "nft list chain",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "469991a77f39920e",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec gw sysctl -w net.ipv4.ip_forward=1",
+   "output": "net.ipv4.ip_forward = 1",
+   "commandClass": "sysctl -w",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "d2365ced0aec3bdd",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec gw sysctl net.ipv4.ip_forward",
+   "output": "net.ipv4.ip_forward = 0",
+   "commandClass": "sysctl",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "69f21ad46efa49ef",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec outside nc -w 1 -z 10.30.0.2 8080 && echo open",
+   "output": "open",
+   "commandClass": "nc -z",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "486200cb314a13f9",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec outside nc -w 1 -z 10.30.0.2 8080 || echo blocked",
+   "output": "blocked",
+   "commandClass": "nc -z",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "d175c8898e5f0e11",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec outside nc -w 1 -z 198.51.100.10 22 && echo open",
+   "output": "open",
+   "commandClass": "nc -z",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "ae47d84879b82d33",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec outside nc -w 1 -z 198.51.100.10 22 || echo blocked",
+   "output": "blocked",
+   "commandClass": "nc -z",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "910f95821cd763ed",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec upstream ss -tn",
+   "output": "State Recv-Q Send-Q Local Address:Port Peer Address:Port\nESTAB 0      0      198.51.100.20:443  203.0.113.10:41485",
+   "commandClass": "ss -nt",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "288cfe5396333a9e",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec wan sysctl -w net.ipv4.ip_forward=0",
+   "output": "net.ipv4.ip_forward = 0",
+   "commandClass": "sysctl -w",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "ea530d07be9697b6",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip netns exec wan sysctl -w net.ipv4.ip_forward=1",
+   "output": "net.ipv4.ip_forward = 1",
+   "commandClass": "sysctl -w",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "3a97dd56dcba991d",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip route add 198.51.100.0/24 via 10.20.0.1 metric 20",
+   "output": "",
+   "commandClass": "ip route show",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "844030e7d5a3ffb6",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip route add 198.51.100.0/24 via 10.20.0.254 metric 80",
+   "output": "",
+   "commandClass": "ip route show",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "6d10663187fd2ced",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip route add default via 10.20.0.1",
+   "output": "",
+   "commandClass": "ip route show",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "c43749f0f10aa62b",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip route add default via 10.20.0.1",
+   "output": "",
+   "commandClass": "ip route show",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "0de557fdde7ae2f7",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip route change 203.0.113.0/24 via 10.20.0.1 metric 20 src 10.20.0.9",
+   "output": "",
+   "commandClass": "ip route show",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "545fb1ce867b1ffc",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip route del default",
+   "output": "",
+   "commandClass": "ip route show",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "9e97061915a2791d",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip route get 10.0.0.2",
+   "output": "local 10.0.0.2 dev lo src 10.0.0.2 uid 0 \n    cache <local>",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "6cb03fb4369606bc",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip route get 10.20.0.44",
+   "output": "10.20.0.44 dev eth0 src 10.20.0.2 uid 0 \n    cache",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "ccc9f494f51262f8",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip route get 10.20.0.44",
+   "output": "10.20.0.44 dev eth0 src 10.20.0.2 uid 0 \n    cache",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "893833b3018ea05f",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip route get 10.20.0.63",
+   "output": "broadcast 10.20.0.63 dev eth0 src 10.20.0.2 uid 0 \n    cache <local,brd>",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "9442c663387a0547",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip route get 10.20.0.64",
+   "output": "10.20.0.64 via 10.20.0.1 dev eth0 src 10.20.0.2 uid 0 \n    cache",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "380fb90355f0225e",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip route get 10.30.0.8",
+   "output": "10.30.0.8 via 10.20.0.1 dev eth0 src 10.20.0.2 uid 0 \n    cache",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "8129bf5524a61229",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip route get 10.30.0.8",
+   "output": "10.30.0.8 via 10.20.0.1 dev eth0 src 10.20.0.2 uid 0 \n    cache",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "d389e738864c8241",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip route get 127.0.0.1",
+   "output": "local 127.0.0.1 dev lo src 127.0.0.1 uid 0 \n    cache <local>",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "59e6667267a944ec",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip route get 198.51.100.8",
+   "output": "198.51.100.8 via 10.20.0.1 dev eth0 src 10.20.0.2 uid 0 \n    cache",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "65bfdbd0214202fd",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip route get 198.51.100.8",
+   "output": "198.51.100.8 via 10.20.0.254 dev eth0 src 10.20.0.2 uid 0 \n    cache",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "bbf6a0f1f243f456",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip route get 198.51.100.8",
+   "output": "198.51.100.8 via 10.20.0.1 dev eth0 src 10.20.0.2 uid 0 \n    cache",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "51e6e0cb0a1a3b5a",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip route get 203.0.113.20",
+   "output": "203.0.113.20 via 10.20.0.1 dev eth0 src 10.20.0.9 uid 0 \n    cache",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "7fbe6085f403c15d",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip route get 203.0.113.20",
+   "output": "203.0.113.20 via 10.20.0.1 dev eth0 src 10.20.0.2 uid 0 \n    cache",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "d43232b87ffa60ec",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip route get 203.0.113.20",
+   "output": "RTNETLINK answers: Network unreachable",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "e14c2e4bb28e333f",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip route get 203.0.113.20",
+   "output": "203.0.113.20 via 10.20.0.1 dev eth0 src 10.20.0.2 uid 0 \n    cache",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "e6bd9ca233698d2e",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip route get 203.0.113.20",
+   "output": "203.0.113.20 via 10.20.0.1 dev eth0 src 10.20.0.2 uid 0 \n    cache",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "95a268f68fff9b54",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip route get fibmatch 198.51.100.8",
+   "output": "198.51.100.0/24 via 10.20.0.1 dev eth0 metric 20",
+   "commandClass": "ip route get fibmatch",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "8b8aa4f8bc70d271",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip route get fibmatch 203.0.113.20",
+   "output": "203.0.113.0/24 via 10.20.0.1 dev eth0 metric 20",
+   "commandClass": "ip route get fibmatch",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "38141b4b4abd4bfd",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ip route show",
+   "output": "10.20.0.0/26 dev eth0 proto kernel scope link src 10.20.0.2",
+   "commandClass": "ip route show",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "6b36777c207aa06e",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "nc -w 1 -z 10.30.0.8 8080 && echo open",
+   "output": "open",
+   "commandClass": "nc -z",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "1db9957621a71c2e",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "nc -w 1 -z 10.30.0.8 9090 || echo refused",
+   "output": "refused",
+   "commandClass": "nc -z",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "6c80352b16ab59f8",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "nc -w 1 -z api.lab.test 8080 && echo open",
+   "output": "open",
+   "commandClass": "nc -z",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "1321497d13aab980",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "nc -w 2 -z 10.30.0.8 9; echo exit=$?",
+   "output": "exit=1",
+   "commandClass": "nc -z",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "f31a2d7eff5490c3",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "nc -w 2 -z old.lab.test 8080 || echo unreachable",
+   "output": "unreachable",
+   "commandClass": "nc -z",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "4bc93de46b8ecc14",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "nc -w 3 10.30.0.8 8081 | wc -c",
+   "output": "20000",
+   "commandClass": "nc",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "a0112797c16b3f76",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "nc -w 3 10.30.0.8 8081 | wc -c",
+   "output": "0",
+   "commandClass": "nc",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "d1649de5d4bbd219",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "nft 'add chain ip filter forward { type filter hook forward priority filter; policy drop; }'",
+   "output": " policy drop; }'",
+   "commandClass": "nft",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "f28f84f5e49d3ce1",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "nft 'add chain ip filter input { type filter hook input priority filter; policy drop; }'",
+   "output": "icy drop; }'",
+   "commandClass": "nft",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "443576498ec39d42",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "nft 'add chain ip nat postrouting { type nat hook postrouting priority srcnat; }'",
+   "output": "t; }'",
+   "commandClass": "nft",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "c910e5c1dfefa654",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "nft 'add chain ip nat prerouting { type nat hook prerouting priority dstnat; }'",
+   "output": " }'",
+   "commandClass": "nft",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "8f6bd3b44ab92c1b",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "nft add rule ip filter forward counter drop",
+   "output": "",
+   "commandClass": "nft add rule",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "931f4fed0e009092",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "nft add rule ip filter forward ip saddr 10.20.0.2 ip daddr 10.30.0.2 tcp dport 8080 accept",
+   "output": "rt 8080 accept",
+   "commandClass": "nft add rule",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "88656b54f161b102",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "nft add rule ip filter forward ip saddr 10.30.0.2 ip daddr 10.20.0.2 tcp sport 8080 accept",
+   "output": "rt 8080 accept",
+   "commandClass": "nft add rule",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "dd8749870c21ee69",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "nft add rule ip filter input iif lo accept",
+   "output": "",
+   "commandClass": "nft add rule",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "9acf34b63698afc8",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "nft add rule ip nat postrouting oifname wan0 counter snat to 203.0.113.10",
+   "output": "",
+   "commandClass": "nft add rule",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "5f2230138b4f0452",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "nft add rule ip nat prerouting ip saddr 10.20.0.0/24 snat to 203.0.113.10",
+   "output": "Error: Could not process rule: Not supported\nadd rule ip nat prerouting ip saddr 10.20.0.0/24 snat to 203.0.113.10\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+   "commandClass": "nft add rule",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "19ed967819f9c2fb",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "nft add table ip filter",
+   "output": "",
+   "commandClass": "nft add table",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "17246f62c2c01e62",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "nft add table ip nat",
+   "output": "",
+   "commandClass": "nft add table",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "0c989c15f3e123af",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "nft list chain ip filter forward",
+   "output": "table ip filter {\n\tchain forward {\n\t\ttype filter hook forward priority filter; policy drop;\n\t\tip saddr 10.20.0.2 ip daddr 10.30.0.2 tcp dport 8080 accept\n\t\tip saddr 10.30.0.2 ip daddr 10.20.0.2 tcp sport 8080 accept\n\t\tcounter packets 2 bytes 120 drop\n\t}\n}",
+   "commandClass": "nft list chain",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "051e1b791ad21741",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "nft list ruleset",
+   "output": "",
+   "commandClass": "nft list ruleset",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "ac1db8d0ac554dba",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "nft list ruleset",
+   "output": "table ip nat {\n\tchain postrouting {\n\t\ttype nat hook postrouting priority srcnat; policy accept;\n\t\toifname \"wan0\" counter packets 1 bytes 84 snat to 203.0.113.10\n\t}\n}",
+   "commandClass": "nft list ruleset",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "602c6c24bfdc522e",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "nslookup db.lab.test 10.30.0.8; echo exit=$?",
+   "output": "nslookup: write to '10.30.0.8': Connection refused\n;; connection timed out; no servers could be reached\n\nexit=1",
+   "commandClass": "",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "a6966a6b61882bba",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ping -c 1 -W 1 10.20.0.1",
+   "output": "PING 10.20.0.1 (10.20.0.1): 56 data bytes\n64 bytes from 10.20.0.1: seq=0 ttl=64 time=0.144 ms\n\n--- 10.20.0.1 ping statistics ---\n1 packets transmitted, 1 packets received, 0% packet loss\nround-trip min/avg/max = 0.144/0.144/0.144 ms",
+   "commandClass": "ping",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "1fb452666fb523df",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ping -c 1 -W 1 10.20.0.44",
+   "output": "PING 10.20.0.44 (10.20.0.44): 56 data bytes\n64 bytes from 10.20.0.44: seq=0 ttl=64 time=1.127 ms\n\n--- 10.20.0.44 ping statistics ---\n1 packets transmitted, 1 packets received, 0% packet loss\nround-trip min/avg/max = 1.127/1.127/1.127 ms",
+   "commandClass": "ping",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "169ea3829c0d3621",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ping -c 1 -W 1 10.30.0.8",
+   "output": "PING 10.30.0.8 (10.30.0.8): 56 data bytes\n\n--- 10.30.0.8 ping statistics ---\n1 packets transmitted, 0 packets received, 100% packet loss",
+   "commandClass": "ping",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "af16306858cb8493",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ping -c 1 -W 1 10.30.0.8",
+   "output": "PING 10.30.0.8 (10.30.0.8): 56 data bytes\n64 bytes from 10.30.0.8: seq=0 ttl=63 time=0.110 ms\n\n--- 10.30.0.8 ping statistics ---\n1 packets transmitted, 1 packets received, 0% packet loss\nround-trip min/avg/max = 0.110/0.110/0.110 ms",
+   "commandClass": "ping",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "84a0935062de9483",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ping -c 1 -W 1 127.0.0.1",
+   "output": "PING 127.0.0.1 (127.0.0.1): 56 data bytes\n64 bytes from 127.0.0.1: seq=0 ttl=64 time=1.258 ms\n\n--- 127.0.0.1 ping statistics ---\n1 packets transmitted, 1 packets received, 0% packet loss\nround-trip min/avg/max = 1.258/1.258/1.258 ms",
+   "commandClass": "ping",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "865252d065453da9",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ping -c 1 -W 1 127.0.0.1",
+   "output": "PING 127.0.0.1 (127.0.0.1): 56 data bytes\n\n--- 127.0.0.1 ping statistics ---\n1 packets transmitted, 0 packets received, 100% packet loss",
+   "commandClass": "ping",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "3a66e2919a9eac0b",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ping -c 1 -W 1 203.0.113.20",
+   "output": "PING 203.0.113.20 (203.0.113.20): 56 data bytes\n\n--- 203.0.113.20 ping statistics ---\n1 packets transmitted, 0 packets received, 100% packet loss",
+   "commandClass": "ping",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "b47c63a127848818",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ping -c 1 -W 1 203.0.113.20",
+   "output": "PING 203.0.113.20 (203.0.113.20): 56 data bytes\n64 bytes from 203.0.113.20: seq=0 ttl=63 time=0.351 ms\n\n--- 203.0.113.20 ping statistics ---\n1 packets transmitted, 1 packets received, 0% packet loss\nround-trip min/avg/max = 0.351/0.351/0.351 ms",
+   "commandClass": "ping",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "c47ac364a3c482b9",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ping -c 1 -W 1 203.0.113.20",
+   "output": "PING 203.0.113.20 (203.0.113.20): 56 data bytes\n64 bytes from 203.0.113.20: seq=0 ttl=63 time=0.122 ms\n\n--- 203.0.113.20 ping statistics ---\n1 packets transmitted, 1 packets received, 0% packet loss\nround-trip min/avg/max = 0.122/0.122/0.122 ms",
+   "commandClass": "ping",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "0f5d6ee0c68d516c",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "printf '10.30.0.9 api.lab.test\\n' >> /etc/hosts",
+   "output": "",
+   "commandClass": "",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "a2cd5176a1b081cb",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "printf '10.30.0.99 db.lab.test\\n' >> /etc/hosts",
+   "output": "",
+   "commandClass": "",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "d50c8697632999b8",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "sleep 30 | nc 10.30.0.8 8080 &",
+   "output": "",
+   "commandClass": "",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "906a71e70e125f22",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ss -lnt",
+   "output": "State Recv-Q Send-Q Local Address:Port Peer Address:Port",
+   "commandClass": "ss -lnt",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "88e93f02288efdaa",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ss -tano",
+   "output": "State     Recv-Q Send-Q Local Address:Port  Peer Address:Port                         \nESTAB     0      0          10.20.0.2:39273    10.30.0.8:8080                         \nTIME-WAIT 0      0          10.20.0.2:42149    10.30.0.8:8080 timer:(timewait,59sec,0)\nTIME-WAIT 0      0          10.20.0.2:34205    10.30.0.8:8080 timer:(timewait,59sec,0)",
+   "commandClass": "ss -anot",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "796b6c7cc5862241",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "ss -tn",
+   "output": "State Recv-Q Send-Q Local Address:Port  Peer Address:Port\nESTAB 0      0          10.20.0.2:39273    10.30.0.8:8080",
+   "commandClass": "ss -nt",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "095c1980036a957a",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "time nc -w 2 -z 10.30.0.8 8080; echo exit=$?",
+   "output": "Command exited with non-zero status 1\nreal\t0m 2.00s\nuser\t0m 0.00s\nsys\t0m 0.00s\nexit=1",
+   "commandClass": "",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "55aee70ab27f6db9",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "traceroute -n -m 3 -w 1 203.0.113.20",
+   "output": "traceroute to 203.0.113.20 (203.0.113.20), 3 hops max, 46 byte packets\n 1  10.20.0.1  0.104 ms  0.007 ms  0.004 ms\n 2  203.0.113.20  0.012 ms  0.005 ms  0.004 ms",
+   "commandClass": "traceroute -n",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "0018a5c6e574976b",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "wget -qO- -T 2 http://api.lab.test:8080/health",
+   "output": "ok",
+   "commandClass": "wget -qO- -T",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "0cd22986b51ace76",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "wget -qO- -T 2 http://api.lab.test:8080/health",
+   "output": "ok",
+   "commandClass": "wget -qO- -T",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "49dcd1b9b7e89da2",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "wget -qO- -T 2 http://api.lab.test:8080/health",
+   "output": "ok",
+   "commandClass": "wget -qO- -T",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "4e3b86534ed4d8d8",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "wget -qO- -T 2 http://api.lab.test:8080/health || echo failed",
+   "output": "wget: download timed out\nfailed",
+   "commandClass": "wget -qO- -T",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "d0fd976b6f6378cd",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "wget -qO- -T 2 http://api.lab.test:8080/health || echo failed",
+   "output": "wget: download timed out\nfailed",
+   "commandClass": "wget -qO- -T",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "baac21e47ca8a5d6",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "wget -qO- http://api.lab.test:8080/health",
+   "output": "ok",
+   "commandClass": "wget -qO-",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
+  },
+  {
+   "id": "c98d39b870fcce46",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+   "command": "wget -qO- http://api.lab.test:8080/health",
+   "output": "ok",
+   "commandClass": "wget -qO-",
+   "capturedAt": "2026-12-08T10:35:50.513Z"
   }
  ],
  "assertions": [

@@ -1,0 +1,9 @@
+{
+  "id": "50d152d44f8a4285",
+  "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-8d262a6bb85e",
+  "setup": "# lab interfaces-addresses-and-loopback\nip link set lo up\nip netns add peer\nip -n peer link set lo up\nip link add eth0 type veth peer name eth0 netns peer\nip addr add 10.0.0.2/24 dev eth0\nip link set eth0 up\nip -n peer addr add 10.0.0.1/24 dev eth0\nip -n peer link set eth0 up\nsleep 0.3",
+  "command": "ip -br link",
+  "output": "lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> \neth0@if2         UP             ee:32:05:5a:0a:23 <BROADCAST,MULTICAST,UP,LOWER_UP>",
+  "capturedBy": "scripts/facts/observe.mjs",
+  "capturedAt": "2026-12-08T10:35:50.513Z"
+}

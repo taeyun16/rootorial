@@ -88,3 +88,10 @@ test("diagnose lab: the learner picks the next command; a weaker pick explains i
   await expect.poll(async () => (await output.textContent() ?? "").slice((before ?? "").length), { timeout: 15_000 }).toMatch(expected);
   await expect(lab.getByRole("button", { name: `Run ${number}: ${step.command}`, exact: true })).toBeVisible();
 });
+
+test("DNS lab: the DNS server answers with records, and the hosts file wins for applications", async ({ page }) => {
+  test.setTimeout(180_000);
+  const id = "dns-and-service-reachability";
+  const lab = await bootLab(page, "/admin/preview/curricula/linux-networking/chapters/dns-and-service-reachability", id);
+  for (let index = 0; index < kernelLabs[id].steps.length; index += 1) await runStep(lab, id, index);
+});
