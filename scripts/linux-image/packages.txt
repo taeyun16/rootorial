@@ -4,3 +4,5 @@ iproute2
 nftables
 tcpdump
 conntrack-tools
+dnsmasq
+drill
