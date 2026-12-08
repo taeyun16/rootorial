@@ -393,6 +393,29 @@ ip route add 203.0.113.0/24 via 10.20.0.1 metric 20
         note: t("다시 도착합니다.", "Packets arrive again."),
         expect: /1 packets transmitted, 1 packets received/,
       },
+      {
+        command: "ip addr add 10.20.0.9/24 dev eth0",
+        note: t("경로 조회는 다음 홉과 함께 출발지 주소(src)도 정합니다. eth0에 주소를 하나 더 붙여 봅니다.", "A route lookup also picks the source address (src), not only the next hop. Give eth0 a second address."),
+      },
+      {
+        command: "ip route get 203.0.113.20",
+        note: t("주소가 둘이어도 src는 먼저 있던 10.20.0.2입니다. 경로가 src를 정해 두지 않으면 커널은 그 인터페이스의 첫 주소를 씁니다.", "With two addresses, src is still the earlier 10.20.0.2: when the route names no src, the kernel uses the interface's primary address."),
+        expect: /203\.0\.113\.20 via 10\.20\.0\.1 dev eth0 src 10\.20\.0\.2/,
+      },
+      {
+        command: "ip route change 203.0.113.0/24 via 10.20.0.1 metric 20 src 10.20.0.9",
+        note: t("이 경로에만 src를 정해 줍니다.", "Set a src on this route only."),
+      },
+      {
+        command: "ip route get 203.0.113.20",
+        note: t("이제 이 목적지로는 10.20.0.9에서 나갑니다. 상대가 보는 주소와 답이 돌아올 주소가 바뀐 것입니다.", "Packets to this destination now leave from 10.20.0.9: the address the peer sees, and the one replies return to, has changed."),
+        expect: /203\.0\.113\.20 via 10\.20\.0\.1 dev eth0 src 10\.20\.0\.9/,
+      },
+      {
+        command: "ip route get 198.51.100.8",
+        note: t("다른 경로는 그대로 10.20.0.2를 씁니다.", "Other routes still use 10.20.0.2."),
+        expect: /198\.51\.100\.8 via 10\.20\.0\.1 dev eth0 src 10\.20\.0\.2/,
+      },
     ],
   },
 
@@ -564,13 +587,35 @@ sleep 0.3
     id: "diagnose-a-linux-network",
     title: t("실제 커널에서 장애를 진단하기", "Diagnose a fault on a real kernel"),
     intro: t(
-      "api.lab.test:8080의 health 응답이 오지 않습니다. 아래 순서대로 한 층씩 확인해 처음 실패하는 곳을 찾고 고치세요.",
-      "The health check at api.lab.test:8080 gets no answer. Check one layer at a time in the order below, find the first failing boundary, and fix it.",
+      "api.lab.test:8080의 health 응답이 오지 않습니다. 아래 순서대로 한 층씩 확인해 처음 실패하는 곳을 찾고 고치세요. 고친 뒤에는 원인이 다른 장애가 두 번 더 이어집니다.",
+      "The health check at api.lab.test:8080 gets no answer. Check one layer at a time in the order below, find the first failing boundary, and fix it. Two more faults with different causes follow the fix.",
     ),
     setup: `
 ${serviceNetwork}
 grep -q api.lab.test /etc/hosts || printf '10.30.0.8 api.lab.test\\n' >> /etc/hosts
 ip netns exec api setsid nc -lk -p 8080 -e /usr/local/bin/health </dev/null >/dev/null 2>&1 &
+cat > /usr/local/bin/report <<'EOS'
+#!/bin/sh
+head -c 20000 /dev/zero
+EOS
+chmod +x /usr/local/bin/report
+ip netns exec api setsid nc -lk -p 8081 -e /usr/local/bin/report </dev/null >/dev/null 2>&1 &
+ip netns exec gw nft add table ip filter
+ip netns exec gw nft 'add chain ip filter forward { type filter hook forward priority 0; policy accept; }'
+ip netns exec api nft add table ip filter
+ip netns exec api nft 'add chain ip filter input { type filter hook input priority 0; policy accept; }'
+cat > /usr/local/bin/incident <<'EOS'
+#!/bin/sh
+case "$1" in
+  2) ip netns exec gw nft add rule ip filter forward tcp dport 8080 drop ;;
+  3) ip netns exec gw ip link set lan0 mtu 1000
+     ip netns exec api ip route flush cache
+     ip netns exec api nft add rule ip filter input icmp type destination-unreachable drop ;;
+  *) echo "usage: incident 2|3"; exit 1 ;;
+esac
+echo "incident $1 started"
+EOS
+chmod +x /usr/local/bin/incident
 sleep 0.3
 ip netns exec gw sysctl -q -w net.ipv4.ip_forward=0
 `,
@@ -624,6 +669,106 @@ ip netns exec gw sysctl -q -w net.ipv4.ip_forward=0
         command: "wget -qO- -T 2 http://api.lab.test:8080/health",
         note: t("처음 증상이 사라졌는지 같은 명령으로 확인합니다.", "Confirm with the same command that the original symptom is gone."),
         expect: /^ok$/m,
+      },
+      {
+        command: "incident 2",
+        note: t(
+          "두 번째 장애를 시작합니다. 무엇이 바뀌었는지는 보여 주지 않습니다. 다음 단계의 설명을 읽기 전에, 어떤 명령부터 돌릴지 먼저 정해 보세요.",
+          "Start a second fault. It does not say what changed. Before reading each next note, decide which command you would run first.",
+        ),
+        expect: /incident 2 started/,
+      },
+      {
+        command: "wget -qO- -T 2 http://api.lab.test:8080/health || echo failed",
+        note: t("같은 증상처럼 보입니다: 응답이 없습니다.", "It looks like the same symptom: no answer."),
+        expect: /^failed$/m,
+      },
+      {
+        command: "ping -c 1 -W 1 10.30.0.8",
+        note: t("이번에는 서버까지 갑니다. 링크, 주소, 경로, forwarding은 모두 정상이라는 뜻입니다.", "This time the server is reachable: link, address, route, and forwarding are all fine."),
+        expect: /1 packets transmitted, 1 packets received/,
+      },
+      {
+        command: "nc -w 2 -z 10.30.0.8 9; echo exit=$?",
+        note: t(
+          "listener가 없는 포트 9는 바로 실패합니다. 서버 커널이 RST로 거절한 것이고, 거절도 답이므로 TCP가 서버까지 오간다는 증거입니다.",
+          "Port 9, where nothing listens, fails at once: the server's kernel refused with RST. A refusal is an answer, so TCP does reach the server.",
+        ),
+        expect: /^exit=1$/m,
+      },
+      {
+        command: "time nc -w 2 -z 10.30.0.8 8080; echo exit=$?",
+        note: t(
+          "8080은 2초를 다 기다린 뒤 실패합니다. 거절이 아니라 무응답입니다. listener가 없다면 RST가 왔을 테니, 누군가 이 포트의 패킷만 버리고 있습니다.",
+          "Port 8080 fails only after the full 2 seconds: silence, not a refusal. With no listener an RST would have come, so something is dropping packets for this port only.",
+        ),
+        expect: /real\s+0m ?2\.[\s\S]*exit=1/,
+      },
+      {
+        command: "ip netns exec api ss -lnt",
+        note: t("서버의 listener는 그대로 있습니다. 서버 잘못이 아닙니다.", "The server's listener is still there. The server is not at fault."),
+        expect: /LISTEN\s+\d+\s+\d+\s+0\.0\.0\.0:8080/,
+      },
+      {
+        command: "ip netns exec gw nft list chain ip filter forward",
+        note: t("원인: 게이트웨이의 forward chain이 8080으로 가는 TCP를 버립니다.", "The cause: the gateway's forward chain drops TCP to port 8080."),
+        expect: /tcp dport 8080 drop/,
+      },
+      {
+        command: "ip netns exec gw nft flush chain ip filter forward",
+        note: t("그 규칙을 지웁니다.", "Remove that rule."),
+      },
+      {
+        command: "wget -qO- -T 2 http://api.lab.test:8080/health",
+        note: t("같은 명령으로 다시 확인합니다.", "Confirm with the same command."),
+        expect: /^ok$/m,
+      },
+      {
+        command: "incident 3",
+        note: t("세 번째 장애입니다. 이번 신고는 다릅니다: health는 되는데 8081의 큰 보고서(20,000바이트)가 받아지지 않는다고 합니다.", "A third fault. The report is different this time: health works, but the large report on 8081 (20,000 bytes) never downloads."),
+        expect: /incident 3 started/,
+      },
+      {
+        command: "wget -qO- -T 2 http://api.lab.test:8080/health",
+        note: t("작은 응답은 정상입니다. 이름, 경로, TCP, application이 모두 된다는 뜻입니다.", "The small response is fine: name, route, TCP, and application all work."),
+        expect: /^ok$/m,
+      },
+      {
+        command: "nc -w 3 10.30.0.8 8081 | wc -c",
+        note: t("큰 응답은 한 바이트도 오지 않습니다. 연결은 되는데 큰 패킷만 사라지면 MTU를 의심합니다.", "Not one byte of the large response arrives. When connections open but only large packets vanish, suspect the MTU."),
+        expect: /^0$/m,
+      },
+      {
+        command: "ip netns exec gw ip link show lan0",
+        note: t(
+          "게이트웨이의 LAN 쪽 MTU가 1000입니다. 서버가 보낸 1500바이트 패킷은 여기를 지나지 못하고, 게이트웨이는 서버에게 ICMP \"fragmentation needed\"로 알립니다.",
+          "The gateway's LAN side has an MTU of 1000. The server's 1500-byte packets cannot pass, and the gateway tells the server so with ICMP \"fragmentation needed\".",
+        ),
+        expect: /mtu 1000/,
+      },
+      {
+        command: "ip netns exec api ip route get 10.20.0.2",
+        note: t("그런데 서버는 그 알림을 배운 흔적이 없습니다. 배웠다면 cache 줄에 mtu 1000이 있어야 합니다.", "Yet the server shows no sign of having learned it: the cache line would say mtu 1000."),
+        expect: /^(?![\s\S]*mtu 1000)[\s\S]*10\.20\.0\.2 via 10\.30\.0\.1/,
+      },
+      {
+        command: "ip netns exec api nft list chain ip filter input",
+        note: t("원인: 서버의 방화벽이 ICMP destination-unreachable을 버립니다. \"fragmentation needed\"도 그 안에 들어 있어서, 서버는 큰 패킷을 같은 크기로 계속 다시 보냅니다.", "The cause: the server's firewall drops ICMP destination-unreachable. \"Fragmentation needed\" is one of those, so the server keeps resending the large packets at the same size."),
+        expect: /icmp type destination-unreachable drop/,
+      },
+      {
+        command: "ip netns exec api nft flush chain ip filter input",
+        note: t("MTU를 올리는 대신, 알림이 서버에 닿게 합니다. 경로 중간의 MTU는 내가 고칠 수 없는 경우가 많습니다.", "Rather than raising the MTU, let the message reach the server. The MTU in the middle of a path is often not yours to change."),
+      },
+      {
+        command: "nc -w 3 10.30.0.8 8081 | wc -c",
+        note: t("이제 전부 옵니다.", "Now all of it arrives."),
+        expect: /^20000$/m,
+      },
+      {
+        command: "ip netns exec api ip route get 10.20.0.2",
+        note: t("서버가 이 목적지의 path MTU를 배웠습니다.", "The server has learned the path MTU for this destination."),
+        expect: /mtu 1000/,
       },
     ],
   },
@@ -712,6 +857,18 @@ sleep 0.3
         command: "ip netns exec upstream ss -tn",
         note: t("서버가 보는 상대 주소는 client가 아니라 라우터의 203.0.113.10입니다.", "The server sees the router's 203.0.113.10 as its peer, not the client."),
         expect: /198\.51\.100\.20:443\s+203\.0\.113\.10:\d+/,
+      },
+      {
+        command: "nft 'add chain ip nat prerouting { type nat hook prerouting priority dstnat; }'",
+        note: t("마지막으로, SNAT 규칙을 prerouting에 넣으면 어떻게 되는지 봅니다. 먼저 prerouting chain을 만듭니다.", "Last, see what happens when a source NAT rule goes into prerouting. First create the prerouting chain."),
+      },
+      {
+        command: "nft add rule ip nat prerouting ip saddr 10.20.0.0/24 snat to 203.0.113.10",
+        note: t(
+          "커널이 거절합니다. prerouting은 경로를 정하기 전이라 어느 인터페이스로 나갈지 아직 모릅니다. 출발지 주소는 나가는 길이 정해진 뒤(postrouting)에만 바꿀 수 있습니다.",
+          "The kernel refuses. Prerouting runs before the routing decision, when the outgoing interface is still unknown. The source address can only be rewritten once the way out is decided (postrouting).",
+        ),
+        expect: /Error: Could not process rule: (Operation n|N)ot supported/,
       },
     ],
   },

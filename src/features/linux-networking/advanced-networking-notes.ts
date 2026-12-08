@@ -122,6 +122,10 @@ export const advancedChapterNotes: Record<AdvancedLinuxNetworkingSlug, AdvancedC
         "오류 문구는 경계의 이름입니다. Network is unreachable은 일치하는 경로가 없다는 뜻이고, No route to host는 다음 홉의 ARP가 실패했다는 뜻입니다. Connection refused는 호스트에 닿았지만 listener가 없다는 뜻이고, Connection timed out은 답이 돌아오지 않았다는 뜻이며, Could not resolve host는 이름 해석이 실패했다는 뜻입니다.",
         "An error message names a boundary. Network is unreachable means no route matched. No route to host means ARP for the next hop failed. Connection refused means the host was reached but nothing listens. Connection timed out means no answer came back, and Could not resolve host means name resolution failed.",
       ),
+      t(
+        "두 가지 장애는 앞의 순서로 걸러지지 않습니다. 첫째는 특정 포트만 버리는 방화벽입니다. ping은 되고 다른 포트는 바로 거절(RST)되는데 그 포트만 timeout이면, 경로가 아니라 그 포트의 패킷을 버리는 규칙을 찾습니다. 둘째는 MTU입니다. 연결과 작은 응답은 되는데 큰 응답만 멈추면, 경로 중간의 MTU가 작고 그것을 알리는 ICMP(fragmentation needed)가 어딘가에서 버려지는 경우입니다. 보내는 쪽이 path MTU를 배웠는지는 ip route get의 cache 줄에 mtu가 있는지로 확인합니다.",
+        "Two faults slip past the order above. The first is a firewall that drops one port. If ping works and other ports are refused at once (RST) while that one port times out, look for a rule dropping that port, not for a route problem. The second is MTU. If connections and small responses work but large responses stall, a link in the middle has a smaller MTU and the ICMP message that reports it (fragmentation needed) is being dropped somewhere. Whether the sender has learned the path MTU shows as mtu on the cache line of ip route get.",
+      ),
     ],
     boundary: [
       t(

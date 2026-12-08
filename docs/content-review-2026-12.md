@@ -371,5 +371,15 @@ Remaining weaknesses from the per-chapter tables that this pass addressed:
 
 All eight labs pass on the real image (`scripts/linux-image/verify-labs.mjs`): 107 steps (was 88).
 
-Still open: Networking 6 (choosing the next command; MTU and firewall faults), Networking 5 record types and negative caching
-(the lab image has no DNS server), Networking 3 source-address selection, Infrastructure 3 letting the learner try snat on prerouting.
+Added later the same day (132 lab steps, all verified on the real image):
+
+- **Networking 6**: two more faults after the forwarding one, started by `incident 2` and `incident 3` without saying what changed.
+  A firewall that drops one port (ping works, port 9 is refused at once, port 8080 times out after the full 2 seconds), and an MTU
+  black hole (health works, the 20,000-byte report returns 0 bytes, the gateway's LAN MTU is 1000 and the server drops ICMP
+  destination-unreachable; after the fix `ip route get` on the server shows `mtu 1000`). The notes ask the learner to choose the
+  command before reading on; one paragraph on both signatures added.
+- **Networking 3**: source-address selection. A second address on eth0, `src` unchanged until the route names one.
+- **Infrastructure 3**: the learner tries `snat` in prerouting and the kernel refuses (`Could not process rule: Not supported`).
+
+Still open: Networking 5 record types and negative caching (needs a DNS server in the lab image: PR #69 adds dnsmasq and drill),
+and a UI in which the learner picks the next command in Networking 6 instead of reading it.
