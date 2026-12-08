@@ -276,3 +276,14 @@ test("prose does not show Markdown backticks as literal characters", async () =>
   }
   assert.deepEqual(failures, []);
 });
+
+// The production Worker answers only on rootorial.com. The zone's security headers (HSTS, X-Frame-Options,
+// nosniff) are attached by a rule for that host, so a workers.dev address serves the site without them, and a
+// preview URL runs an unmerged branch against the production D1 and secrets on a public address.
+test("the production Worker has no workers.dev address and no public preview URLs", async () => {
+  const { readFileSync } = await import("node:fs");
+  const config = JSON.parse(readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8"));
+  assert.equal(config.workers_dev, false);
+  assert.equal(config.preview_urls, false);
+  assert.deepEqual(config.routes, [{ pattern: "rootorial.com", custom_domain: true }]);
+});

@@ -59,6 +59,36 @@ const checks = [
   ["NAT rule counted packets", /counter packets [1-9]\d* bytes \d+ (masquerade|snat to 203\.0\.113\.1)/.test(out)],
   ["script finished", /LAB_DONE/.test(out) && result.exitCode === 0],
 ];
+// DNS for the name-resolution lesson: dnsmasq answers on the router, drill asks from the client.
+// The namespaces of the lab above are still there.
+const dnsScript = `
+ip netns exec router dnsmasq --no-resolv --no-hosts --user=root --listen-address=10.0.1.1 --bind-interfaces \\
+  --local=/lab.test/ --host-record=api.lab.test,10.30.0.8,60 --txt-record=api.lab.test,owner=platform --pid-file=/tmp/dnsmasq.pid
+echo dnsmasq_exit=$?
+sleep 0.5
+echo "--- A"; ip netns exec client drill @10.0.1.1 api.lab.test A
+echo "--- TXT"; ip netns exec client drill @10.0.1.1 api.lab.test TXT
+echo "--- missing name"; ip netns exec client drill @10.0.1.1 nope.lab.test A
+echo "--- nslookup"; ip netns exec client nslookup api.lab.test 10.0.1.1
+echo DNS_DONE
+`;
+const dns = await vm.exec("sh", ["-c", dnsScript], { user: "root" });
+console.log(dns.stdout);
+if (dns.stderr) console.error(dns.stderr);
+checks.push(
+  ["dnsmasq starts", /dnsmasq_exit=0/.test(dns.stdout)],
+  ["drill gets the A record with its TTL", /api\.lab\.test\.\s+\d+\s+IN\s+A\s+10\.30\.0\.8/.test(dns.stdout)],
+  ["drill gets the TXT record", /api\.lab\.test\.\s+\d+\s+IN\s+TXT\s+"owner=platform"/.test(dns.stdout)],
+  ["a missing name is NXDOMAIN", /rcode: NXDOMAIN/.test(dns.stdout)],
+  ["DNS script finished", /DNS_DONE/.test(dns.stdout)],
+);
+// In GitHub Actions, keep what the tools printed where it can be read without the log (annotations).
+if (process.env.GITHUB_ACTIONS) {
+  const { statSync } = await import("node:fs");
+  const note = (title, text) => console.log(`::notice title=${title}::${text.trim().slice(0, 3500).replaceAll("%", "%25").replaceAll("\r", "").replaceAll("\n", "%0A")}`);
+  note("image size", `${statSync(process.argv[2]).size} bytes`);
+  note("dns", dns.stdout + (dns.stderr ? `\nSTDERR\n${dns.stderr}` : ""));
+}
 let failed = 0;
 for (const [name, ok] of checks) {
   console.log(`${ok ? "PASS" : "FAIL"} ${name}`);
