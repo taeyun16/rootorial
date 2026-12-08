@@ -1,0 +1,8 @@
+{
+  "id": "1dbf44a32ee7e5eb",
+  "environment": "python · Python 3.13.18 · NumPy 2.5.3",
+  "command": "print(hex(0x2abc >> 12))",
+  "output": "0x2",
+  "capturedBy": "scripts/facts/observe.mjs",
+  "capturedAt": "2026-12-07T14:51:32.026Z"
+}

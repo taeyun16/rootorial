@@ -1,0 +1,8 @@
+{
+  "id": "9c8786e3cc572f05",
+  "environment": "python · Python 3.13.18 · NumPy 2.5.3",
+  "command": "print(1500 - 20 - 20)",
+  "output": "1460",
+  "capturedBy": "scripts/facts/observe.mjs",
+  "capturedAt": "2026-12-07T14:51:32.026Z"
+}

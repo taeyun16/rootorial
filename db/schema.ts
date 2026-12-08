@@ -513,3 +513,38 @@ export const learningProgressImports = sqliteTable("learning_progress_imports", 
   userId: text("user_id").primaryKey(),
   importedAt: integer("imported_at").notNull(),
 });
+
+// 주장 장부의 확정(docs/fact-ledger.md). 주장과 발견 자체는 Git(facts/, ledger.generated.json)에 있고,
+// 여기에는 owner 가 정한 것만 둔다: 확정의 사다리 맨 위 칸이다. digest 는 정할 때의 주장 내용이라,
+// 주장이 바뀌면 확정이 낡았다는 것을 알 수 있다(다시 본다).
+export const factDecisions = sqliteTable("fact_decisions", {
+  itemKind: text("item_kind", { enum: ["claim", "finding"] }).notNull(),
+  itemId: text("item_id").notNull(),
+  digest: text("digest").notNull(),
+  verdict: text("verdict", { enum: ["confirmed", "rejected"] }).notNull(),
+  note: text("note"),
+  version: integer("version").notNull().default(1),
+  decidedByUserId: text("decided_by_user_id").notNull(),
+  decidedAt: integer("decided_at").notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.itemKind, table.itemId] }),
+  check("fact_decisions_item_kind_check", sql`${table.itemKind} in ('claim', 'finding')`),
+  check("fact_decisions_verdict_check", sql`${table.verdict} in ('confirmed', 'rejected')`),
+  check("fact_decisions_version_check", sql`${table.version} > 0`),
+]);
+
+// 확정을 바꾼 기록. 지우지 않고 쌓는다: 되돌리기(U)와 "누가 언제 무엇을 정했나"를 여기서 읽는다.
+export const factDecisionEvents = sqliteTable("fact_decision_events", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  itemKind: text("item_kind", { enum: ["claim", "finding"] }).notNull(),
+  itemId: text("item_id").notNull(),
+  digest: text("digest").notNull(),
+  verdict: text("verdict", { enum: ["confirmed", "rejected", "cleared"] }).notNull(),
+  note: text("note"),
+  decidedByUserId: text("decided_by_user_id").notNull(),
+  decidedAt: integer("decided_at").notNull(),
+}, (table) => [
+  index("fact_decision_events_item_idx").on(table.itemKind, table.itemId, table.id),
+  check("fact_decision_events_item_kind_check", sql`${table.itemKind} in ('claim', 'finding')`),
+  check("fact_decision_events_verdict_check", sql`${table.verdict} in ('confirmed', 'rejected', 'cleared')`),
+]);

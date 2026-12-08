@@ -88,6 +88,42 @@
   기준값이 2306 KiB 에서 2230 KiB 로 내려갔다(v86 프록시와 SDK 가 서버 번들에서 빠졌다).
 - `npx tsc --noEmit` 종료 0. `npm test`: 635개 통과, 실패 0.
 
+## 2026-12-08 · #61–#66 의 빠진 기록
+
+#61–#66 은 게이트를 돌리고 PR 에 결과를 적었지만 이 파일에는 남기지 않았다(4절을 어겼다). 지금 확인할 수 있는 것만 적는다.
+
+- main 의 CI(`CI` workflow)는 여섯 커밋 모두 success: `2e02149`(#61, Linux lab image workflow 도 success), `b13ce65`(#62), `801b625`(#63),
+  `33c70ae`(#64), `e4998e6`(#65), `9e16f97`(#66). 운영 배포는 #66 뒤 `3577e968`.
+- 각 PR 의 게이트별 숫자(번들 크기, 린트 건수)는 PR 본문에만 있다. 여기에 옮겨 적지 않았다.
+- 린트 허용 목록은 #65 에서 809 → 807 로 좁혔다(`useAriaPropsSupportedByRole` 128 → 126).
+
+## 2026-12-08 · 주장 장부 (feat/fact-ledger, 기준 main `9e16f97`)
+
+`node tools/gates.mjs --base origin/main` (종료 1: 7 이 BLOCKED. 나머지는 PASS)
+
+| 게이트 | 판정 | 기준 → 후보 |
+|---|---|---|
+| 1 타입 | PASS | `tsc --noEmit`, e2e, runtime 모두 종료 0 |
+| 2 테스트 | PASS | `npm test` 649 → 667 통과, 실패 0(기준은 `outputs/base/9e16f977c43d` 에서 같은 명령). `check:curriculum-interactions` PASS. `node tools/test_gates.mjs` 28 passed |
+| 3 마이그레이션 | PASS | 11 → 12 파일, 빈 DB 에 22 표, 스키마 일치. 새 파일 `0011_fact_ledger.sql`(표 2개를 더하기만 한다) |
+| 4 층 구조 | PASS | 새 진단 0(D1 에 닿는 것은 `facts-repository.server.ts`, `facts.functions.ts` 뿐) |
+| 5 린트 | PASS | 경고 807 → 807. 새 파일에서 난 4건(`useOptionalChain`, `noUnusedImports`, `noTemplateCurlyInString`, `useSemanticElements`)은 고쳤다 |
+| 6 번들 | PASS | Worker 업로드 gzip 2249.19 → 2275.93 KiB(+1.19%), 압축 전 9829.14 → 9977.77 KiB. 늘어난 것의 대부분은 서버 번들의 장부 JSON(119 KB, gzip 16 KB). 클라이언트 번들에는 들어가지 않는다(`dist/client` 에 장부 문자열 없음) |
+| 7 D1 먼저 | BLOCKED | `0011_fact_ledger.sql` 을 owner 가 운영 D1 에 적용하고 `D1-Applied:` 를 적어야 한다 |
+
+장부 자체(`npm run check:facts`): 관찰 152(실습 이미지 커널 88, host namespace 55, Python 9), 출력 주장 62(모두 관찰로 덮임),
+주장 12, 발견 10(모두 `facts/known-findings.json` 에 까닭과 함께).
+
+검사가 자기 결함을 잡는가:
+- 내용 검수에서 사람이 찾은 출력 오류 다섯 꼴(#1, #2, #4, #6, #9)을 실제 관찰과 견주면 모두 잡고, 고친 꼴은 통과한다(`tests/facts.test.mjs`).
+- 소스에 결함을 심어 `npm run check:facts` 를 돌렸다. `ip route get` 출력에 `metric 7` 을 넣으면 종료 1(새 발견 `output-word-not-observed`).
+  `veth-app-host` 를 `veth-application-host` 로 바꾸면 새 발견 `mention-vs-claim`(21 > 15). 되돌리면 종료 0.
+
+관리자 화면: 로컬에서 관리자 확인을 임시로 우회해(커밋하지 않음) Chrome 으로 `/admin/facts` 를 눌러 봤다. 볼 것 21 → 정하면 20,
+되돌리기(U)로 제안으로 돌아감, 1280px·390px 에서 가로 넘침 0, 콘솔 오류 0(처음 돌렸을 때 같은 자리의 같은 값에서 React key 가 겹쳐 고쳤다).
+
+확인하지 못한 것: 운영의 `/admin/facts`(마이그레이션 적용 전), 실제 Clerk 관리자 로그인으로 들어가는 길, CI 에서 다시 관찰하기(5절).
+
 ## 2026-12-08 · workers.dev 주소와 미리보기 URL 닫기 (chore/close-workers-dev, 기준 main `9e16f97`)
 
 Cloudflare 커넥터로 배포된 설정을 읽어 찾은 것: `rootorial.teilen.workers.dev` 가 운영 Worker 를 그대로 내보낸다(`/` 200, `/admin` 200).
@@ -107,3 +143,13 @@ Cloudflare 커넥터로 배포된 설정을 읽어 찾은 것: `rootorial.teilen
 - `scripts/linux-image/verify-labs.mjs`(새 이미지, Node 24): 8개 실습 모두 통과. 로컬 Chrome 으로 routes 실습 통과(42.4s, 조각 18개).
 - 새 이미지에서 직접 본 것(실습 커널): dnsmasq 가 gw 에서 뜨고, drill 이 A(TTL 30)·CNAME·TXT 를 받고, 없는 이름은 NXDOMAIN, `/etc/hosts` 에 적으면 getent 는 그것을 따르고 drill 은 DNS 의 답을 그대로 준다.
 - `node tools/gates.mjs --base origin/main`: 종료 0, GREEN. 1·2·4·5·6 PASS. `npm test` 650 통과. 린트 807 → 807. Worker gzip 2249.19 → 2248.99 KiB.
+
+## 2026-12-08 · 운영 D1 에 `0011_fact_ledger.sql` 적용
+
+owner 가 Cloudflare MCP 로 진행하라고 해서 에이전트가 적용했다(2026-12-08 14:27 UTC). 이 저장소의 규칙(1절 7)은 owner 가 적용하는 것이고,
+이번은 owner 의 지시에 따른 예외다.
+
+- 적용 전: `d1_migrations` 는 `0010_learning_progress.sql` 까지 11줄, `fact_%` 표 없음. 남은 것은 이 파일 하나.
+- 적용: 파일의 세 문장(표 2개, 색인 1개)과 `d1_migrations` 기록 한 줄을 D1 query API 한 번에 보냈다. 네 문장 모두 success.
+- 적용 뒤: `d1_migrations` 12번째 줄 `0011_fact_ledger.sql`, `fact_decisions`·`fact_decision_events`·`fact_decision_events_item_idx` 가 있고 두 표는 0줄. 표 20 → 22.
+- `wrangler d1 migrations list --remote` 로는 보지 않았다(같은 표를 직접 읽었다).

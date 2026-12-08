@@ -1,0 +1,8 @@
+{
+  "id": "e8523bb1ef206b46",
+  "environment": "python · Python 3.13.18 · NumPy 2.5.3",
+  "command": "print(round(9960 / 10000 * 100, 3))",
+  "output": "99.6",
+  "capturedBy": "scripts/facts/observe.mjs",
+  "capturedAt": "2026-12-07T14:51:32.026Z"
+}

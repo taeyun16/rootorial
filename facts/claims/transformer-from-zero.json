@@ -1,0 +1,53 @@
+{
+  "note": "에이전트·사람이 제안한 주장. 확정은 owner 가 /admin/facts 에서 한다(D1). docs/fact-ledger.md",
+  "claims": [
+    {
+      "id": "transformer-block/layernorm-mean-x0",
+      "subject": "layernorm-feature-mean-of-x0",
+      "predicate": "computes",
+      "value": "1.25",
+      "scope": "transformer-from-zero/transformer-block",
+      "statement": { "ko": "x₀=[1,1,2,1]의 feature 평균은 1.25다", "en": "The feature mean of x0=[1,1,2,1] is 1.25" },
+      "reason": "LayerNorm 은 feature 축의 평균을 뺀다. 첫 셀이 손으로 계산하게 하는 값이라 본문과 코드가 같아야 한다.",
+      "proposedBy": "agent:claude-opus-5.5",
+      "check": { "kind": "python", "code": "import numpy as np\nx = np.array([1, 1, 2, 1], dtype=float)\nprint(round(float(x.mean()), 6))" },
+      "mentions": { "pattern": "feature (?:평균|mean) (-?\\d+(?:\\.\\d+)?)", "files": "transformer-block" }
+    },
+    {
+      "id": "transformer-block/layernorm-variance-x0",
+      "subject": "layernorm-feature-variance-of-x0",
+      "predicate": "computes",
+      "value": "0.1875",
+      "scope": "transformer-from-zero/transformer-block",
+      "statement": { "ko": "x₀=[1,1,2,1]의 feature 분산(모분산)은 0.1875다", "en": "The feature variance (population) of x0=[1,1,2,1] is 0.1875" },
+      "reason": "LayerNorm 은 표본분산이 아니라 모분산(N 으로 나눔)을 쓴다. 0.25(N−1)와 헷갈리기 쉬운 값이다.",
+      "proposedBy": "agent:claude-opus-5.5",
+      "check": { "kind": "python", "code": "import numpy as np\nx = np.array([1, 1, 2, 1], dtype=float)\nprint(round(float(x.var()), 6))" },
+      "mentions": { "pattern": "(?:분산|variance) (-?\\d+(?:\\.\\d+)?)", "files": "transformer-block" }
+    },
+    {
+      "id": "sequences/rnn-trace-first",
+      "subject": "rnn-trace-h1-for-1-0-minus1",
+      "predicate": "computes",
+      "value": "0.761594",
+      "scope": "transformer-from-zero/sequences",
+      "statement": { "ko": "입력 [1,0,−1], r=0.5 인 tanh cell 의 첫 hidden 은 tanh(1)=0.761594 다", "en": "For inputs [1,0,−1] and r=0.5, the tanh cell's first hidden state is tanh(1)=0.761594" },
+      "reason": "본문·노트북·실습이 같은 trace 를 세 곳에 적는다. 하나만 고치면 서로 어긋난다.",
+      "proposedBy": "agent:claude-opus-5.5",
+      "check": { "kind": "python", "code": "import math\nh = 0.0\nfor x in [1, 0, -1]:\n    h = math.tanh(x + 0.5 * h)\n    print(f'{h:.6f}')\n    break" },
+      "mentions": { "pattern": "\\[(0\\.\\d{4,6}),\\s*0\\.36", "files": "sequences|sequencesNotebook" }
+    },
+    {
+      "id": "sequences/rnn-trace-last",
+      "subject": "rnn-trace-h3-for-1-0-minus1",
+      "predicate": "computes",
+      "value": "-0.674144",
+      "scope": "transformer-from-zero/sequences",
+      "statement": { "ko": "같은 cell 의 마지막 hidden 은 −0.674144 이고, 역순 입력은 부호만 뒤집힌다", "en": "The same cell ends at −0.674144; the reversed input only flips the signs" },
+      "reason": "같은 원소라도 순서가 결과를 바꾼다는 이 실습의 요점이 이 값에 달려 있다.",
+      "proposedBy": "agent:claude-opus-5.5",
+      "check": { "kind": "python", "code": "import math\nh = 0.0\nfor x in [1, 0, -1]:\n    h = math.tanh(x + 0.5 * h)\nprint(f'{h:.6f}')" },
+      "mentions": { "pattern": "0\\.36\\d*,\\s*([−-]0\\.\\d{4,6})", "files": "sequences|sequencesNotebook" }
+    }
+  ]
+}

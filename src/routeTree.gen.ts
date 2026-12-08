@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AdminFactsRouteImport } from './routes/admin_.facts'
 import { Route as ChaptersVectorsRouteImport } from './routes/chapters.vectors'
 import { Route as CurriculaCurriculumSlugRouteImport } from './routes/curricula.$curriculumSlug'
 import { Route as ExperimentsLinuxRouteImport } from './routes/experiments.linux'
@@ -27,6 +28,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminFactsRoute = AdminFactsRouteImport.update({
+  id: '/admin_/facts',
+  path: '/admin/facts',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChaptersVectorsRoute = ChaptersVectorsRouteImport.update({
@@ -72,6 +78,7 @@ const AdminPreviewCurriculaCurriculumSlugChaptersChapterSlugRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/admin/facts': typeof AdminFactsRoute
   '/chapters/vectors': typeof ChaptersVectorsRoute
   '/curricula/$curriculumSlug': typeof CurriculaCurriculumSlugRoute
   '/experiments/linux': typeof ExperimentsLinuxRoute
@@ -83,6 +90,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/admin/facts': typeof AdminFactsRoute
   '/chapters/vectors': typeof ChaptersVectorsRoute
   '/curricula/$curriculumSlug': typeof CurriculaCurriculumSlugRoute
   '/experiments/linux': typeof ExperimentsLinuxRoute
@@ -95,6 +103,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/admin_/facts': typeof AdminFactsRoute
   '/chapters/vectors': typeof ChaptersVectorsRoute
   '/curricula/$curriculumSlug': typeof CurriculaCurriculumSlugRoute
   '/experiments/linux': typeof ExperimentsLinuxRoute
@@ -108,6 +117,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/admin/facts'
     | '/chapters/vectors'
     | '/curricula/$curriculumSlug'
     | '/experiments/linux'
@@ -119,6 +129,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
+    | '/admin/facts'
     | '/chapters/vectors'
     | '/curricula/$curriculumSlug'
     | '/experiments/linux'
@@ -130,6 +141,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/admin_/facts'
     | '/chapters/vectors'
     | '/curricula/$curriculumSlug'
     | '/experiments/linux'
@@ -142,6 +154,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  AdminFactsRoute: typeof AdminFactsRoute
   ChaptersVectorsRoute: typeof ChaptersVectorsRoute
   CurriculaCurriculumSlugRoute: typeof CurriculaCurriculumSlugRoute
   ExperimentsLinuxRoute: typeof ExperimentsLinuxRoute
@@ -165,6 +178,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin_/facts': {
+      id: '/admin_/facts'
+      path: '/admin/facts'
+      fullPath: '/admin/facts'
+      preLoaderRoute: typeof AdminFactsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/chapters/vectors': {
@@ -222,6 +242,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  AdminFactsRoute: AdminFactsRoute,
   ChaptersVectorsRoute: ChaptersVectorsRoute,
   CurriculaCurriculumSlugRoute: CurriculaCurriculumSlugRoute,
   ExperimentsLinuxRoute: ExperimentsLinuxRoute,

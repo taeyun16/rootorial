@@ -7,7 +7,7 @@ rootorial 의 데이터가 어디에 있고, 누가 주인이고, 얼마나 남�
 
 ### 1.1 D1 (`DB`, 운영 데이터베이스 이름 `rootorial`)
 
-스키마의 원본은 `db/schema.ts`, 적용되는 것은 `drizzle/0000…0010` 의 11개 파일이다. 표는 19개다.
+스키마의 원본은 `db/schema.ts`, 적용되는 것은 `drizzle/0000…0011` 의 12개 파일이다. 표는 21개다.
 
 | 표 | 담는 것 | 쓰는 곳 | 사람을 가리키는가 | 지워지는 때 |
 |---|---|---|---|---|
@@ -27,6 +27,8 @@ rootorial 의 데이터가 어디에 있고, 누가 주인이고, 얼마나 남�
 | `content_feedback` | 내용 오류·혼란·제안 신고(본문 2,000자까지), 처리 상태, 관리자 메모 | `feedback.functions.ts` | 예(작성자) | 없다 |
 | `system_events` | 알림으로 내보낼 사건(신고, 새 질문, 가입)과 전달 상태 | `system-events.ts`, `clerk-webhook.ts` | 행위자 ID | 없다 |
 | `notification_deliveries` | 사건마다 Discord 로 보낸 시도와 결과 | `system-events.ts` | 아니오 | 사건을 따라 지워지게 돼 있지만 사건을 지우는 코드가 없다 |
+| `fact_decisions` | 주장 장부에서 owner 가 정한 것(주장이 맞다·아니다, 발견이 실제 문제다·아니다), 정할 때의 digest, 메모, `version`(낙관적 잠금) | `facts-repository.server.ts`(`/admin/facts`) | 관리자 ID 만 | 되돌리기(U)로 처음 상태가 되면 그 줄만 |
+| `fact_decision_events` | 위를 바꾼 기록(정함·되돌림). 감사 기록이자 되돌리기의 근거 | 같음 | 관리자 ID 만 | 없다 |
 
 공개 상태의 기본값은 D1 이 아니라 코드에 있다(`src/data/curriculum.ts`, 챕터 등록부). D1 에는 관리자가 바꾼 것만
 덮어쓰기로 있다. 그래서 `content_publication_overrides` 가 비어도 기본 공개 상태로 돌아갈 뿐 내용이 사라지지 않는다.
@@ -76,6 +78,9 @@ R2, KV, Vectorize 는 쓰지 않는다.
 
 - 커리큘럼의 내용과 공개 기본값: `src/data/`, `src/features/*`, `src/components/*`. 내용의 원본은 Git 이다.
 - `public/llms.txt`: 코드에서 만든 견본. 손으로 고치지 않는다.
+- `facts/`: 주장 장부의 원문과 제안(`docs/fact-ledger.md`). `facts/observations/` 는 실제 도구의 출력이라 고치지도 지우지도 않는다.
+  `facts/claims/` 는 에이전트·사람이 쓰는 주장이고, `facts/known-findings.json` 은 사람이 본 발견이다.
+  `src/features/facts/ledger.generated.json` 은 이것들과 소스에서 만든 것이라 손으로 고치지 않는다(`npm run check:facts`).
 - `drizzle/`: 마이그레이션과 drizzle 의 장부·스냅샷. 운영 스키마의 이력이다.
 - `scripts/seed.local.sql`: 로컬 확인용 데모 자료. 운영에 넣지 않는다.
 - Git 밖: `public/python-runtime/`(고정 버전 Pyodide 자산, 받아서 만든다), `.wrangler/`(로컬 D1 상태. 브라우저 시험은

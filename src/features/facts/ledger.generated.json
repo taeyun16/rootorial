@@ -1,0 +1,3447 @@
+{
+ "note": "만든 것: scripts/facts/build-ledger.mjs. 손으로 고치지 않는다. docs/fact-ledger.md",
+ "counts": {
+  "observations": 152,
+  "assertions": 62,
+  "covered": 62,
+  "claims": 12,
+  "findings": 10,
+  "literals": 50639
+ },
+ "coverage": [
+  {
+   "commandClass": "ip route get",
+   "assertions": 9,
+   "observations": 18
+  },
+  {
+   "commandClass": "ip -br addr show",
+   "assertions": 7,
+   "observations": 6
+  },
+  {
+   "commandClass": "ip route show",
+   "assertions": 7,
+   "observations": 6
+  },
+  {
+   "commandClass": "ip -br link show",
+   "assertions": 5,
+   "observations": 7
+  },
+  {
+   "commandClass": "ss -lnt",
+   "assertions": 5,
+   "observations": 5
+  },
+  {
+   "commandClass": "curl",
+   "assertions": 4,
+   "observations": 4
+  },
+  {
+   "commandClass": "getent ahostsv4",
+   "assertions": 3,
+   "observations": 5
+  },
+  {
+   "commandClass": "ip neigh show",
+   "assertions": 3,
+   "observations": 2
+  },
+  {
+   "commandClass": "bridge link",
+   "assertions": 2,
+   "observations": 1
+  },
+  {
+   "commandClass": "ip route get fibmatch",
+   "assertions": 2,
+   "observations": 2
+  },
+  {
+   "commandClass": "nft list chain",
+   "assertions": 2,
+   "observations": 3
+  },
+  {
+   "commandClass": "ss -lnpt",
+   "assertions": 2,
+   "observations": 1
+  },
+  {
+   "commandClass": "sysctl",
+   "assertions": 2,
+   "observations": 4
+  },
+  {
+   "commandClass": "tcpdump -env",
+   "assertions": 2,
+   "observations": 2
+  },
+  {
+   "commandClass": "tcpdump -nn",
+   "assertions": 2,
+   "observations": 1
+  },
+  {
+   "commandClass": "cat /sys/class/net/*/carrier",
+   "assertions": 1,
+   "observations": 1
+  },
+  {
+   "commandClass": "conntrack -L",
+   "assertions": 1,
+   "observations": 2
+  },
+  {
+   "commandClass": "dig +noall +answer",
+   "assertions": 1,
+   "observations": 1
+  },
+  {
+   "commandClass": "getent hosts",
+   "assertions": 1,
+   "observations": 1
+  },
+  {
+   "commandClass": "ip addr show",
+   "assertions": 1,
+   "observations": 2
+  },
+  {
+   "commandClass": "nc -vz",
+   "assertions": 1,
+   "observations": 2
+  },
+  {
+   "commandClass": "nft add rule",
+   "assertions": 1,
+   "observations": 6
+  },
+  {
+   "commandClass": "tcpdump",
+   "assertions": 1,
+   "observations": 1
+  },
+  {
+   "commandClass": "traceroute -n",
+   "assertions": 1,
+   "observations": 2
+  }
+ ],
+ "observations": [
+  {
+   "id": "4e4587fcebd79f8d",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "bridge link",
+   "output": "6: veth-cli-host@veth-cli: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 master br0 state forwarding priority 32 cost 2",
+   "exitCode": 0,
+   "commandClass": "bridge link",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "8cbcdc0be2ffe6c7",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "cat /sys/class/net/eth0/carrier",
+   "output": "1",
+   "exitCode": 0,
+   "commandClass": "cat /sys/class/net/*/carrier",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "e14efd97dfef171a",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "cat /sys/class/net/tap0/carrier",
+   "output": "0",
+   "exitCode": 0,
+   "commandClass": "cat /sys/class/net/tap0/carrier",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "0bfd0688fcbd37cd",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "conntrack -L",
+   "output": "\nconntrack v1.4.8 (conntrack-tools): 0 flow entries have been shown.\ntcp      6 0 TIME_WAIT src=10.20.0.2 dst=203.0.113.20 sport=0 dport=8080 src=203.0.113.20 dst=203.0.113.1 sport=0 dport=0 [ASSURED] mark=0 use=1\ntcp      6 0 TIME_WAIT src=10.20.0.2 dst=203.0.113.20 sport=0 dport=8080 src=203.0.113.20 dst=203.0.113.1 sport=0 dport=0 [ASSURED] mark=0 use=1\ntcp      6 0 TIME_WAIT src=10.20.0.2 dst=203.0.113.20 sport=0 dport=8080 src=203.0.113.20 dst=203.0.113.1 sport=0 dport=0 [ASSURED] mark=0 use=1\ntcp      6 0 TIME_WAIT src=10.20.0.2 dst=203.0.113.20 sport=0 dport=8080 src=203.0.113.20 dst=203.0.113.1 sport=0 dport=0 [ASSURED] mark=0 use=1\nudp      17 29 src=10.20.0.2 dst=10.20.0.1 sport=0 dport=53 src=10.20.0.1 dst=10.20.0.2 sport=0 dport=0 mark=0 use=1\nudp      17 29 src=10.20.0.2 dst=10.20.0.1 sport=0 dport=53 src=10.20.0.1 dst=10.20.0.2 sport=0 dport=0 mark=0 use=1\nudp      17 29 src=10.20.0.2 dst=10.20.0.1 sport=0 dport=53 src=10.20.0.1 dst=10.20.0.2 sport=0 dport=0 mark=0 use=1\nudp      17 29 src=10.20.0.2 dst=10.20.0.1 sport=0 dport=53 src=10.20.0.1 dst=10.20.0.2 sport=0 dport=0 mark=0 use=1\nudp      17 29 src=10.20.0.2 dst=10.20.0.1 sport=0 dport=53 src=10.20.0.1 dst=10.20.0.2 sport=0 dport=0 mark=0 use=1\nudp      17 29 src=10.20.0.2 dst=10.20.0.1 sport=0 dport=53 src=10.20.0.1 dst=10.20.0.2 sport=0 dport=0 mark=0 use=1\nudp      17 29 src=10.20.0.2 dst=10.20.0.1 sport=0 dport=53 src=10.20.0.1 dst=10.20.0.2 sport=0 dport=0 mark=0 use=1\nudp      17 29 src=10.20.0.2 dst=10.20.0.1 sport=0 dport=53 src=10.20.0.1 dst=10.20.0.2 sport=0 dport=0 mark=0 use=1\nudp      17 29 src=10.20.0.2 dst=10.20.0.1 sport=0 dport=53 src=10.20.0.1 dst=10.20.0.2 sport=0 dport=0 mark=0 use=1\nudp      17 29 src=10.20.0.2 dst=10.20.0.1 sport=0 dport=53 src=10.20.0.1 dst=10.20.0.2 sport=0 dport=0 mark=0 use=1\nudp      17 29 src=10.20.0.2 dst=10.20.0.1 sport=0 dport=53 src=10.20.0.1 dst=10.20.0.2 sport=0 dport=0 mark=0 use=1\nunknown  2 587 src=0.0.0.0 dst=224.0.0.22 [UNREPLIED] src=224.0.",
+   "exitCode": 0,
+   "commandClass": "conntrack -L",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "224af7957d6ae874",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "curl -sS -o /dev/null -w '%{http_code}\\n' http://203.0.113.20:8080/",
+   "output": "200",
+   "exitCode": 0,
+   "commandClass": "curl",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "1204d7a3cdc2783b",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "curl -sS -w '\\nHTTP %{http_code}\\n' http://203.0.113.20:8080/health",
+   "output": "\nHTTP 404",
+   "exitCode": 0,
+   "commandClass": "curl",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "558f29111f072244",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "curl -sS http://203.0.113.20:9/",
+   "output": "curl: (7) Failed to connect to 203.0.113.20 port 9 after 0 ms: Couldn't connect to server",
+   "exitCode": 7,
+   "commandClass": "curl",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "6512466121c96ef9",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "curl -sS http://nowhere.internal/",
+   "output": "curl: (6) Could not resolve host: nowhere.internal",
+   "exitCode": 6,
+   "commandClass": "curl",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "c089412fc84e5af8",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "dig +noall +answer api.internal",
+   "output": "api.internal.\t\t60\tIN\tA\t10.30.0.8",
+   "exitCode": 0,
+   "commandClass": "dig +noall +answer",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "7f47b92a78833295",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "dig api.internal",
+   "output": "\n; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> api.internal\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 0\n;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; QUESTION SECTION:\n;api.internal.\t\t\tIN\tA\n\n;; ANSWER SECTION:\napi.internal.\t\t60\tIN\tA\t10.30.0.8\n\n;; Query time: …\n;; SERVER: 10.20.0.1#53(10.20.0.1) (UDP)\n;; WHEN: …\n;; MSG SIZE: …",
+   "exitCode": 0,
+   "commandClass": "dig",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "b947e3e3fb305b7a",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "getconf PAGESIZE",
+   "output": "4096",
+   "exitCode": 0,
+   "commandClass": "",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "2b49e5fe21b81869",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "getent ahostsv4 api.internal",
+   "output": "10.30.0.8       STREAM api.internal\n10.30.0.8       DGRAM  \n10.30.0.8       RAW",
+   "exitCode": 0,
+   "commandClass": "getent ahostsv4",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "44753992bf96dcf3",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "getent hosts api.internal",
+   "output": "10.30.0.8       api.internal",
+   "exitCode": 0,
+   "commandClass": "getent hosts",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "f4f75166ea57c968",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ip -4 addr show dev eth0",
+   "output": "2: eth0@if2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000 link-netns rf-router\n    inet 10.20.0.2/24 scope global eth0\n       valid_lft forever preferred_lft forever",
+   "exitCode": 0,
+   "commandClass": "ip addr show",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "4550b6a7b301b0bc",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ip -4 route show",
+   "output": "default via 10.20.0.254 dev eth0 metric 100 onlink \n10.20.0.0/24 dev eth0 proto kernel scope link src 10.20.0.2 \n198.51.100.0/24 via 10.20.0.1 dev eth0 metric 20 \n198.51.100.0/24 via 10.20.0.1 dev eth0 metric 50 \n203.0.113.0/24 via 10.20.0.1 dev eth0 metric 20",
+   "exitCode": 0,
+   "commandClass": "ip route show",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "2a471c66906ef3d8",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ip -br -4 addr",
+   "output": "lo               UNKNOWN        127.0.0.1/8 \neth0@if2         UP             10.20.0.2/24",
+   "exitCode": 0,
+   "commandClass": "ip -br addr show",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "59c41e114aca7212",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ip -br addr",
+   "output": "lo               UNKNOWN        127.0.0.1/8 \neth0@if2         UP             10.20.0.2/24",
+   "exitCode": 0,
+   "commandClass": "ip -br addr show",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "c5c062c267f02848",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ip -br addr",
+   "output": "lo               DOWN           \ntap0             DOWN           10.0.0.2/24 \neth1p@eth1       DOWN           \neth1@eth1p       DOWN           \nveth0p@veth0     DOWN           \nveth0@veth0p     LOWERLAYERDOWN",
+   "exitCode": 0,
+   "commandClass": "ip -br addr show",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "3131fa51dc4a05c2",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ip -br addr show lo",
+   "output": "lo               DOWN",
+   "exitCode": 0,
+   "commandClass": "ip -br addr show",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "748df89c6c3d5c10",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ip -br link",
+   "output": "lo               DOWN           00:00:00:00:00:00 <LOOPBACK> \ntap0             DOWN           02:00:00:00:00:10 <NO-CARRIER,BROADCAST,MULTICAST,UP> \neth1p@eth1       DOWN           02:00:00:00:00:13 <BROADCAST,MULTICAST,M-DOWN> \neth1@eth1p       DOWN           02:00:00:00:00:11 <BROADCAST,MULTICAST,M-DOWN> \nveth0p@veth0     DOWN           02:00:00:00:00:14 <BROADCAST,MULTICAST> \nveth0@veth0p     LOWERLAYERDOWN 02:00:00:00:00:12 <NO-CARRIER,BROADCAST,MULTICAST,UP,M-DOWN>",
+   "exitCode": 0,
+   "commandClass": "ip -br link show",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "94072462be6c4743",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ip -br link",
+   "output": "lo               DOWN           00:00:00:00:00:00 <LOOPBACK>",
+   "exitCode": 0,
+   "commandClass": "ip -br link show",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "b3cd1fc48409e902",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ip -br link",
+   "output": "lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> \neth0@if2         UP             02:00:00:00:00:02 <BROADCAST,MULTICAST,UP,LOWER_UP>",
+   "exitCode": 0,
+   "commandClass": "ip -br link show",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "5d91a1d89a47f42a",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ip -br link show lo",
+   "output": "lo               DOWN           00:00:00:00:00:00 <LOOPBACK>",
+   "exitCode": 0,
+   "commandClass": "ip -br link show",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "a4421d854ac1912e",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ip -br link show lo",
+   "output": "lo               DOWN           00:00:00:00:00:00 <LOOPBACK>",
+   "exitCode": 0,
+   "commandClass": "ip -br link show",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "60b7598e7aefcd08",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ip link add veth-app-host type veth peer name veth-app",
+   "output": "",
+   "exitCode": 0,
+   "commandClass": "ip link show",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "bb05410a0450dbd6",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ip link add veth-client-host type veth peer name veth-client",
+   "output": "Error: Attribute failed policy validation.",
+   "exitCode": 2,
+   "commandClass": "ip link show",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "49b9ef7e0aeb35f1",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ip link show tap0",
+   "output": "2: tap0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc pfifo_fast state DOWN mode DEFAULT group default qlen 1000\n    link/ether 02:00:00:00:00:10 brd ff:ff:ff:ff:ff:ff",
+   "exitCode": 0,
+   "commandClass": "ip link show",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "0d4102f8cdc49e59",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ip neigh show 10.20.0.1",
+   "output": "10.20.0.1 dev eth0 lladdr 02:00:00:00:00:01 REACHABLE",
+   "exitCode": 0,
+   "commandClass": "ip neigh show",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "cbeb5368c143f67a",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ip route get 10.0.0.9",
+   "output": "10.0.0.9 dev tap0 src 10.0.0.2 uid 0 \n    cache",
+   "exitCode": 0,
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "88ad91c53866fa4e",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ip route get 10.20.0.44",
+   "output": "10.20.0.44 dev eth0 src 10.20.0.2 uid 0 \n    cache",
+   "exitCode": 0,
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "1ef7633915004a6a",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ip route get 127.0.0.1",
+   "output": "RTNETLINK answers: Network is unreachable",
+   "exitCode": 2,
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "7fdfc95092cd9f6f",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ip route get 127.0.0.1",
+   "output": "local 127.0.0.1 dev lo src 127.0.0.1 uid 0 \n    cache <local>",
+   "exitCode": 0,
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "848a529e67fc161c",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ip route get 192.0.2.1",
+   "output": "RTNETLINK answers: Network is unreachable",
+   "exitCode": 2,
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "fd10c1f54f908e23",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ip route get 198.51.100.8",
+   "output": "198.51.100.8 via 10.20.0.1 dev eth0 src 10.20.0.2 uid 0 \n    cache",
+   "exitCode": 0,
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "1ed1524ba35bf7ff",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ip route get 203.0.113.20",
+   "output": "203.0.113.20 via 10.20.0.1 dev eth0 src 10.20.0.2 uid 0 \n    cache",
+   "exitCode": 0,
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "4dbe236dbe00a897",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ip route get 203.0.113.20",
+   "output": "RTNETLINK answers: Network is unreachable",
+   "exitCode": 0,
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "a1a25e33325affed",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ip route get fibmatch 198.51.100.8",
+   "output": "198.51.100.0/24 via 10.20.0.1 dev eth0 metric 20",
+   "exitCode": 0,
+   "commandClass": "ip route get fibmatch",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "a6d97bd0a02e90d2",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ip route show",
+   "output": "default via 10.20.0.254 dev eth0 metric 100 onlink \n10.20.0.0/24 dev eth0 proto kernel scope link src 10.20.0.2 \n198.51.100.0/24 via 10.20.0.1 dev eth0 metric 20 \n198.51.100.0/24 via 10.20.0.1 dev eth0 metric 50 \n203.0.113.0/24 via 10.20.0.1 dev eth0 metric 20",
+   "exitCode": 0,
+   "commandClass": "ip route show",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "325c4e22da328d42",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "nc -vz 203.0.113.20 8080",
+   "output": "Connection to 203.0.113.20 8080 port [tcp/http-alt] succeeded!",
+   "exitCode": 0,
+   "commandClass": "nc -vz",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "2138e41b3dfdc56b",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "nc -vz 203.0.113.20 9",
+   "output": "nc: connect to 203.0.113.20 port 9 (tcp) failed: Connection refused",
+   "exitCode": 1,
+   "commandClass": "nc -vz",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "65701af90aba3a46",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "nft add rule ip nat prerouting ip saddr 10.20.0.0/24 snat to 203.0.113.10",
+   "output": "Error: Could not process rule: Operation not supported\nadd rule ip nat prerouting ip saddr 10.20.0.0/24 snat to 203.0.113.10\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+   "exitCode": 1,
+   "commandClass": "nft add rule",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "c5f9789e76e4d4ff",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "nft list chain ip nat postrouting",
+   "output": "table ip nat {\n\tchain postrouting {\n\t\ttype nat hook postrouting priority srcnat; policy accept;\n\t}\n}",
+   "exitCode": 0,
+   "commandClass": "nft list chain",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "f9adb5208a394d26",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "nft list chain ip nat postrouting",
+   "output": "table ip nat {\n\tchain postrouting {\n\t\ttype nat hook postrouting priority srcnat; policy accept;\n\t\tip saddr 10.20.0.0/24 oifname \"eth1\" snat to 203.0.113.1\n\t}\n}",
+   "exitCode": 0,
+   "commandClass": "nft list chain",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "bb6c7a6930e4900d",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "nft list ruleset",
+   "output": "table ip nat {\n\tchain postrouting {\n\t\ttype nat hook postrouting priority srcnat; policy accept;\n\t\tip saddr 10.20.0.0/24 oifname \"eth1\" snat to 203.0.113.1\n\t}\n}",
+   "exitCode": 0,
+   "commandClass": "nft list ruleset",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "202a4b39041d4b15",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ss -lnt",
+   "output": "State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess",
+   "exitCode": 0,
+   "commandClass": "ss -lnt",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "a766af21f9e98684",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ss -lnt",
+   "output": "State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess\nLISTEN 0      5       203.0.113.20:8080      0.0.0.0:*          \nLISTEN 0      5       203.0.113.20:8081      0.0.0.0:*",
+   "exitCode": 0,
+   "commandClass": "ss -lnt",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "918dd0ea935c87aa",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "ss -lntp",
+   "output": "State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess\nLISTEN 0      5       203.0.113.20:8080      0.0.0.0:*    users:((\"python3\",pid=0,fd=0))",
+   "exitCode": 0,
+   "commandClass": "ss -lnpt",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "5a783e7936e07c99",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "sysctl net.ipv4.ip_default_ttl",
+   "output": "net.ipv4.ip_default_ttl = 64",
+   "exitCode": 0,
+   "commandClass": "sysctl",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "130659590553f815",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "sysctl net.ipv4.ip_forward",
+   "output": "net.ipv4.ip_forward = 1",
+   "exitCode": 0,
+   "commandClass": "sysctl",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "c693e27dbc30759e",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "sysctl net.ipv4.ip_forward",
+   "output": "net.ipv4.ip_forward = 0",
+   "exitCode": 0,
+   "commandClass": "sysctl",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "ab42642984f18b00",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "tcpdump -env -i eth0 'host 203.0.113.20'",
+   "output": "00:00:00.000000 02:00:00:00:00:02 > 02:00:00:00:00:01, ethertype IPv4 (0x0800), length 74: (tos 0x0, ttl 64, id 0, offset 0, flags [DF], proto TCP (6), length 60)\n    10.20.0.2.0 > 203.0.113.20.8080: Flags [S], cksum 0x0 (incorrect -> 0x0), seq 0, win 0, options [mss 1460,sackOK,TS val 0 ecr 0,nop,wscale 10], length 0\n00:00:00.000000 02:00:00:00:00:01 > 02:00:00:00:00:02, ethertype IPv4 (0x0800), length 74: (tos 0x0, ttl 63, id 0, offset 0, flags [DF], proto TCP (6), length 60)\n    203.0.113.20.8080 > 10.20.0.2.0: Flags [S.], cksum 0x0 (incorrect -> 0x0), seq 0, ack 0, win 0, options [mss 1460,sackOK,TS val 0 ecr 0,nop,wscale 10], length 0",
+   "exitCode": 0,
+   "commandClass": "tcpdump -env",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "792823acd56e23c0",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "tcpdump -env -i eth1 'host 203.0.113.20'",
+   "output": "00:00:00.000000 02:00:00:00:01:20 > 02:00:00:00:01:01, ethertype IPv4 (0x0800), length 85: (tos 0x0, ttl 64, id 0, offset 0, flags [DF], proto UDP (17), length 71)\n    203.0.113.20.0 > 8.8.8.8.53: 0+ PTR? 20.113.0.203.in-addr.arpa. (43)\n00:00:00.000000 02:00:00:00:01:01 > 02:00:00:00:01:20, ethertype IPv4 (0x0800), length 113: (tos 0xc0, ttl 64, id 0, offset 0, flags [none], proto ICMP (1), length 99)\n    203.0.113.1 > 203.0.113.20: ICMP net 8.8.8.8 unreachable, length 79\n\t(tos 0x0, ttl 64, id 0, offset 0, flags [DF], proto UDP (17), length 71)\n    203.0.113.20.0 > 8.8.8.8.53: 0+ PTR? 20.113.0.203.in-addr.arpa. (43)",
+   "exitCode": 0,
+   "commandClass": "tcpdump -env",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "1ae7bd9d4729d6e5",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "tcpdump -ni eth0 'tcp port 8080'",
+   "output": "00:00:00.000000 IP 203.0.113.1.0 > 203.0.113.20.8080: Flags [S], seq 0, win 0, options [mss 1460,sackOK,TS val 0 ecr 0,nop,wscale 10], length 0\n00:00:00.000000 IP 203.0.113.20.8080 > 203.0.113.1.0: Flags [S.], seq 0, ack 0, win 0, options [mss 1460,sackOK,TS val 0 ecr 0,nop,wscale 10], length 0\n00:00:00.000000 IP 203.0.113.1.0 > 203.0.113.20.8080: Flags [.], ack 0, win 0, options [nop,nop,TS val 0 ecr 0], length 0",
+   "exitCode": 0,
+   "commandClass": "tcpdump",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "6d7ce67faef12f73",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "tcpdump -nn 'tcp port 8080'",
+   "output": "00:00:00.000000 IP 203.0.113.1.0 > 203.0.113.20.8080: Flags [S], seq 0, win 0, options [mss 1460,sackOK,TS val 0 ecr 0,nop,wscale 10], length 0\n00:00:00.000000 IP 203.0.113.20.8080 > 203.0.113.1.0: Flags [S.], seq 0, ack 0, win 0, options [mss 1460,sackOK,TS val 0 ecr 0,nop,wscale 10], length 0\n00:00:00.000000 IP 203.0.113.1.0 > 203.0.113.20.8080: Flags [.], ack 0, win 0, options [nop,nop,TS val 0 ecr 0], length 0\n00:00:00.000000 IP 203.0.113.1.0 > 203.0.113.20.8080: Flags [P.], seq 0:81, ack 0, win 0, options [nop,nop,TS val 0 ecr 0], length 80: HTTP: GET / HTTP/1.1\n00:00:00.000000 IP 203.0.113.20.8080 > 203.0.113.1.0: Flags [.], ack 0, win 0, options [nop,nop,TS val 0 ecr 0], length 0\n00:00:00.000000 IP 203.0.113.20.8080 > 203.0.113.1.0: Flags [P.], seq 0:158, ack 0, win 0, options [nop,nop,TS val 0 ecr 0], length 157: HTTP: HTTP/1.0 200 OK",
+   "exitCode": 0,
+   "commandClass": "tcpdump -nn",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "dcbfeff37a1e849b",
+   "environment": "host · Linux 6.18.44-fc-v1300 · iproute2-6.1.0",
+   "command": "traceroute -n -m 1 203.0.113.20",
+   "output": "traceroute to 203.0.113.20 (203.0.113.20), 1 hops max, 60 byte packets\n 1  10.20.0.1  0.000 ms  0.000 ms  0.000 ms",
+   "exitCode": 0,
+   "commandClass": "traceroute -n",
+   "capturedAt": "2026-12-07T14:51:50.735Z"
+  },
+  {
+   "id": "4311aa55ff410f56",
+   "environment": "python · Python 3.13.18 · NumPy 2.5.3",
+   "command": "import math\nh = 0.0\nfor x in [1, 0, -1]:\n    h = math.tanh(x + 0.5 * h)\n    print(f'{h:.6f}')\n    break",
+   "output": "0.761594",
+   "commandClass": "",
+   "capturedAt": "2026-12-07T14:51:32.026Z"
+  },
+  {
+   "id": "2dd0b8ebf1fdbcbd",
+   "environment": "python · Python 3.13.18 · NumPy 2.5.3",
+   "command": "import math\nh = 0.0\nfor x in [1, 0, -1]:\n    h = math.tanh(x + 0.5 * h)\nprint(f'{h:.6f}')",
+   "output": "-0.674144",
+   "commandClass": "",
+   "capturedAt": "2026-12-07T14:51:32.026Z"
+  },
+  {
+   "id": "93dfd3834fa7d32a",
+   "environment": "python · Python 3.13.18 · NumPy 2.5.3",
+   "command": "import numpy as np\nx = np.array([1, 1, 2, 1], dtype=float)\nprint(round(float(x.mean()), 6))",
+   "output": "1.25",
+   "commandClass": "",
+   "capturedAt": "2026-12-07T14:51:32.026Z"
+  },
+  {
+   "id": "c1a86bf40f7ddbfb",
+   "environment": "python · Python 3.13.18 · NumPy 2.5.3",
+   "command": "import numpy as np\nx = np.array([1, 1, 2, 1], dtype=float)\nprint(round(float(x.var()), 6))",
+   "output": "0.1875",
+   "commandClass": "",
+   "capturedAt": "2026-12-07T14:51:32.026Z"
+  },
+  {
+   "id": "cb16e3596bf32381",
+   "environment": "python · Python 3.13.18 · NumPy 2.5.3",
+   "command": "print(100 + 60)",
+   "output": "160",
+   "commandClass": "",
+   "capturedAt": "2026-12-07T14:51:32.026Z"
+  },
+  {
+   "id": "9c8786e3cc572f05",
+   "environment": "python · Python 3.13.18 · NumPy 2.5.3",
+   "command": "print(1500 - 20 - 20)",
+   "output": "1460",
+   "commandClass": "",
+   "capturedAt": "2026-12-07T14:51:32.026Z"
+  },
+  {
+   "id": "1dbf44a32ee7e5eb",
+   "environment": "python · Python 3.13.18 · NumPy 2.5.3",
+   "command": "print(hex(0x2abc >> 12))",
+   "output": "0x2",
+   "commandClass": "",
+   "capturedAt": "2026-12-07T14:51:32.026Z"
+  },
+  {
+   "id": "06dd893c26d4808e",
+   "environment": "python · Python 3.13.18 · NumPy 2.5.3",
+   "command": "print(hex(7 * 0x1000 + 0x018))",
+   "output": "0x7018",
+   "commandClass": "",
+   "capturedAt": "2026-12-07T14:51:32.026Z"
+  },
+  {
+   "id": "e8523bb1ef206b46",
+   "environment": "python · Python 3.13.18 · NumPy 2.5.3",
+   "command": "print(round(9960 / 10000 * 100, 3))",
+   "output": "99.6",
+   "commandClass": "",
+   "capturedAt": "2026-12-07T14:51:32.026Z"
+  },
+  {
+   "id": "59344efd4835b452",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "cat /sys/class/net/eth0/operstate /sys/class/net/eth0/carrier",
+   "output": "up\n1",
+   "commandClass": "cat /sys/class/net/*/operstate /sys/class/net/*/carrier",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "efc19b794f1fc750",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "conntrack -L",
+   "output": "icmp     1 29 src=10.20.0.2 dst=198.51.100.20 type=8 code=0 id=130 src=198.51.100.20 dst=203.0.113.10 type=0 code=0 id=130 use=1\nconntrack v1.4.9 (conntrack-tools): 1 flow entries have been shown.",
+   "commandClass": "conntrack -L",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "b2aba3da8a06824f",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "echo hello | nc -w 1 10.30.0.8 8080",
+   "output": "hello",
+   "commandClass": "",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "7db47fba8a6a3dda",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "getent ahostsv4 api.lab.test",
+   "output": "10.30.0.8       STREAM api.lab.test\n10.30.0.8       DGRAM  api.lab.test",
+   "commandClass": "getent ahostsv4",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "9ce8abd4537d7c4c",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "getent ahostsv4 api.lab.test",
+   "output": "10.30.0.8       STREAM api.lab.test\n10.30.0.8       DGRAM  api.lab.test",
+   "commandClass": "getent ahostsv4",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "61331a954baaef96",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "getent ahostsv4 localhost",
+   "output": "127.0.0.1       STREAM localhost\n127.0.0.1       DGRAM  localhost",
+   "commandClass": "getent ahostsv4",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "131c28d67207757c",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "getent ahostsv4 missing.lab.test; echo exit=$?",
+   "output": "exit=2",
+   "commandClass": "getent ahostsv4",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "e2507c6712a0f88e",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "getent ahostsv4 old.lab.test",
+   "output": "10.30.0.7       STREAM old.lab.test\n10.30.0.7       DGRAM  old.lab.test",
+   "commandClass": "getent ahostsv4",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "b598b9a1cdc578cd",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip -4 addr show dev eth0",
+   "output": "2: eth0@if3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000 link-netns lan\n    inet 10.20.0.2/24 scope global eth0\n       valid_lft forever preferred_lft forever",
+   "commandClass": "ip addr show",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "76aa41e4ca9ffc5a",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip -4 route show",
+   "output": "default via 10.20.0.254 dev eth0 \n10.20.0.0/24 dev eth0 proto kernel scope link src 10.20.0.2 \n203.0.113.0/24 via 10.20.0.1 dev eth0",
+   "commandClass": "ip route show",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "177bfb06b3185017",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip -br -4 addr",
+   "output": "lo               UNKNOWN        127.0.0.1/8 \neth0@if3         UP             10.20.0.2/24",
+   "commandClass": "ip -br addr show",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "3742643a181e23c1",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip -br -4 addr",
+   "output": "lo               UNKNOWN        127.0.0.1/8 \neth0@if2         UP             10.0.0.2/24",
+   "commandClass": "ip -br addr show",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "a37c9762c62a383c",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip -br link",
+   "output": "lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> \neth0@if3         UP             2a:75:9f:78:3b:ca <BROADCAST,MULTICAST,UP,LOWER_UP>",
+   "commandClass": "ip -br link show",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "c30311ff17063bb9",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip -br link",
+   "output": "lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> \neth0@if2         UP             46:aa:75:0a:82:ce <BROADCAST,MULTICAST,UP,LOWER_UP>",
+   "commandClass": "ip -br link show",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "f3af46dfcf8f5767",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip -n peer link set eth0 down",
+   "output": "",
+   "commandClass": "ip link show",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "953ada16dc8a9011",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip -n peer link set eth0 up",
+   "output": "",
+   "commandClass": "ip link show",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "1dccc6c7c27c3d11",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip link set eth0 down",
+   "output": "",
+   "commandClass": "ip link show",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "994c994ead9702ac",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip link set eth0 up",
+   "output": "",
+   "commandClass": "ip link show",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "ea03b0a2487a3b2e",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip link set lo down",
+   "output": "",
+   "commandClass": "ip link show",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "e2655574d3746e60",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip link set lo up",
+   "output": "",
+   "commandClass": "ip link show",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "7d148d174faef9bb",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip link show dev eth0",
+   "output": "2: eth0@if2: <BROADCAST,MULTICAST> mtu 1500 qdisc noqueue state DOWN mode DEFAULT group default qlen 1000\n    link/ether 46:aa:75:0a:82:ce brd ff:ff:ff:ff:ff:ff link-netns peer",
+   "commandClass": "ip link show",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "5c94ef8f25e6b2a7",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip link show dev eth0; cat /sys/class/net/eth0/carrier",
+   "output": "2: eth0@if2: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc noqueue state DOWN mode DEFAULT group default qlen 1000\n    link/ether 46:aa:75:0a:82:ce brd ff:ff:ff:ff:ff:ff link-netns peer\n0",
+   "commandClass": "ip link show",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "93d0cea66239413a",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip neigh show dev eth0",
+   "output": "10.20.0.1 lladdr 06:56:eb:f7:c4:e9 REACHABLE \n10.20.0.44 lladdr 52:4c:0f:2c:a8:63 REACHABLE",
+   "commandClass": "ip neigh show",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "4e7a104e21ccd4f1",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip netns exec api ss -lnt",
+   "output": "State  Recv-Q Send-Q Local Address:Port Peer Address:Port\nLISTEN 0      1            0.0.0.0:8080      0.0.0.0:*\nLISTEN 0      1          127.0.0.1:9090      0.0.0.0:*",
+   "commandClass": "ss -lnt",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "aa4f00b276828cec",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip netns exec api ss -lnt",
+   "output": "State  Recv-Q Send-Q Local Address:Port Peer Address:Port\nLISTEN 0      1            0.0.0.0:8080      0.0.0.0:*\nLISTEN 0      1          127.0.0.1:9090      0.0.0.0:*",
+   "commandClass": "ss -lnt",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "cc35d578b236c5ee",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip netns exec api ss -tn",
+   "output": "State Recv-Q Send-Q Local Address:Port Peer Address:Port\nESTAB 0      0          10.30.0.8:8080    10.20.0.2:44707",
+   "commandClass": "ss -nt",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "d776567e0ce76875",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip netns exec client nc -w 1 -z 10.30.0.2 22 || echo blocked",
+   "output": "blocked",
+   "commandClass": "nc -z",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "cdc996319145993f",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip netns exec client nc -w 1 -z 10.30.0.2 8080 && echo open",
+   "output": "open",
+   "commandClass": "nc -z",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "0ccecffec80e9512",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip netns exec client nc -w 1 -z 10.30.0.2 8080 || echo blocked",
+   "output": "blocked",
+   "commandClass": "nc -z",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "1a0d87006b1ef208",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip netns exec client nc -w 1 -z 10.30.0.2 8080 || echo blocked",
+   "output": "blocked",
+   "commandClass": "nc -z",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "5b329755289c7d0e",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip netns exec client ping -c 1 -W 1 198.51.100.20",
+   "output": "PING 198.51.100.20 (198.51.100.20): 56 data bytes\n64 bytes from 198.51.100.20: seq=0 ttl=62 time=1.576 ms\n\n--- 198.51.100.20 ping statistics ---\n1 packets transmitted, 1 packets received, 0% packet loss\nround-trip min/avg/max = 1.576/1.576/1.576 ms",
+   "commandClass": "ping",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "7436d0d8f44ed339",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip netns exec client ping -c 1 -W 1 198.51.100.20",
+   "output": "PING 198.51.100.20 (198.51.100.20): 56 data bytes\n\n--- 198.51.100.20 ping statistics ---\n1 packets transmitted, 0 packets received, 100% packet loss",
+   "commandClass": "ping",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "d308bd2c517e5255",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip netns exec client sh -c 'sleep 20 | nc 198.51.100.20 443 &'",
+   "output": "",
+   "commandClass": "",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "3c50eb7a19b6dcdf",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip netns exec gw sysctl -w net.ipv4.ip_forward=1",
+   "output": "net.ipv4.ip_forward = 1",
+   "commandClass": "sysctl -w",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "db4dd22e7113f483",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip netns exec gw sysctl net.ipv4.ip_forward",
+   "output": "net.ipv4.ip_forward = 0",
+   "commandClass": "sysctl",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "7faf43168ca19571",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip netns exec outside nc -w 1 -z 10.30.0.2 8080 && echo open",
+   "output": "open",
+   "commandClass": "nc -z",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "d0a0dd6983955993",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip netns exec outside nc -w 1 -z 10.30.0.2 8080 || echo blocked",
+   "output": "blocked",
+   "commandClass": "nc -z",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "6a70bc7ffb598bcf",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip netns exec outside nc -w 1 -z 198.51.100.10 22 && echo open",
+   "output": "open",
+   "commandClass": "nc -z",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "cfb85f1eeba42cdc",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip netns exec outside nc -w 1 -z 198.51.100.10 22 || echo blocked",
+   "output": "blocked",
+   "commandClass": "nc -z",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "ab1ed81ce59b14d4",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip netns exec upstream ss -tn",
+   "output": "State Recv-Q Send-Q Local Address:Port Peer Address:Port\nESTAB 0      0      198.51.100.20:443  203.0.113.10:33255",
+   "commandClass": "ss -nt",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "742b8e8f6ec90706",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip netns exec wan sysctl -w net.ipv4.ip_forward=0",
+   "output": "net.ipv4.ip_forward = 0",
+   "commandClass": "sysctl -w",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "c481a40b8791c0f0",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip netns exec wan sysctl -w net.ipv4.ip_forward=1",
+   "output": "net.ipv4.ip_forward = 1",
+   "commandClass": "sysctl -w",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "4b27f19e5c60671c",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip route add 203.0.113.0/24 via 10.20.0.254 metric 50",
+   "output": "",
+   "commandClass": "ip route show",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "6b56135e6a7e1c0a",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip route add default via 10.20.0.1",
+   "output": "",
+   "commandClass": "ip route show",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "d70d9cf0d568f953",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip route del default",
+   "output": "",
+   "commandClass": "ip route show",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "25f8eadf3503628b",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip route get 10.0.0.2",
+   "output": "local 10.0.0.2 dev lo src 10.0.0.2 uid 0 \n    cache <local>",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "b06a56127d125c14",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip route get 10.20.0.44",
+   "output": "10.20.0.44 dev eth0 src 10.20.0.2 uid 0 \n    cache",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "3fbdd58ae5867b84",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip route get 10.30.0.8",
+   "output": "10.30.0.8 via 10.20.0.1 dev eth0 src 10.20.0.2 uid 0 \n    cache",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "e09d226ceef5323b",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip route get 10.30.0.8",
+   "output": "10.30.0.8 via 10.20.0.1 dev eth0 src 10.20.0.2 uid 0 \n    cache",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "b7f16056f09f3c62",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip route get 127.0.0.1",
+   "output": "local 127.0.0.1 dev lo src 127.0.0.1 uid 0 \n    cache <local>",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "1d9ab0b3a2768120",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip route get 198.51.100.8",
+   "output": "198.51.100.8 via 10.20.0.254 dev eth0 src 10.20.0.2 uid 0 \n    cache",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "1a089cf136b485ab",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip route get 203.0.113.20",
+   "output": "203.0.113.20 via 10.20.0.1 dev eth0 src 10.20.0.2 uid 0 \n    cache",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "56acf93f1a21338c",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip route get 203.0.113.20",
+   "output": "203.0.113.20 via 10.20.0.1 dev eth0 src 10.20.0.2 uid 0 \n    cache",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "a6dab5e2b1bad741",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip route get 203.0.113.20",
+   "output": "RTNETLINK answers: Network unreachable",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "ec351c879c820924",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip route get 203.0.113.20",
+   "output": "203.0.113.20 via 10.20.0.1 dev eth0 src 10.20.0.2 uid 0 \n    cache",
+   "commandClass": "ip route get",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "b8aefda7886c6690",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ip route get fibmatch 203.0.113.20",
+   "output": "203.0.113.0/24 via 10.20.0.1 dev eth0",
+   "commandClass": "ip route get fibmatch",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "64eb531b983cebeb",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "nc -w 1 -z 10.30.0.8 8080 && echo open",
+   "output": "open",
+   "commandClass": "nc -z",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "d47dc28bdabb8629",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "nc -w 1 -z 10.30.0.8 9090 || echo refused",
+   "output": "refused",
+   "commandClass": "nc -z",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "133c17423f8a0298",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "nc -w 1 -z api.lab.test 8080 && echo open",
+   "output": "open",
+   "commandClass": "nc -z",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "1bc25badfca2eec0",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "nc -w 2 -z old.lab.test 8080 || echo unreachable",
+   "output": "unreachable",
+   "commandClass": "nc -z",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "2a300d93480fa38f",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "nft 'add chain ip filter forward { type filter hook forward priority filter; policy drop; }'",
+   "output": " policy drop; }'",
+   "commandClass": "nft",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "7d7d692bb799b8f9",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "nft 'add chain ip filter input { type filter hook input priority filter; policy drop; }'",
+   "output": "icy drop; }'",
+   "commandClass": "nft",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "16796ad7c4eb1ec5",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "nft 'add chain ip nat postrouting { type nat hook postrouting priority srcnat; }'",
+   "output": "t; }'",
+   "commandClass": "nft",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "dfc7d22a3973c3fd",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "nft add rule ip filter forward counter drop",
+   "output": "",
+   "commandClass": "nft add rule",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "b2b9e4fb6194d6b5",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "nft add rule ip filter forward ip saddr 10.20.0.2 ip daddr 10.30.0.2 tcp dport 8080 accept",
+   "output": "rt 8080 accept",
+   "commandClass": "nft add rule",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "a4a6c6ca6a5e39b5",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "nft add rule ip filter forward ip saddr 10.30.0.2 ip daddr 10.20.0.2 tcp sport 8080 accept",
+   "output": "rt 8080 accept",
+   "commandClass": "nft add rule",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "c310abf924aca1ad",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "nft add rule ip filter input iif lo accept",
+   "output": "",
+   "commandClass": "nft add rule",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "d7055804da6ae05e",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "nft add rule ip nat postrouting oifname wan0 counter snat to 203.0.113.10",
+   "output": "",
+   "commandClass": "nft add rule",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "7f08177afffdde66",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "nft add table ip filter",
+   "output": "",
+   "commandClass": "nft add table",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "af90b3b0cd46a1e3",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "nft add table ip nat",
+   "output": "",
+   "commandClass": "nft add table",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "4de1e623d1fd7562",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "nft list chain ip filter forward",
+   "output": "table ip filter {\n\tchain forward {\n\t\ttype filter hook forward priority filter; policy drop;\n\t\tip saddr 10.20.0.2 ip daddr 10.30.0.2 tcp dport 8080 accept\n\t\tip saddr 10.30.0.2 ip daddr 10.20.0.2 tcp sport 8080 accept\n\t\tcounter packets 2 bytes 120 drop\n\t}\n}",
+   "commandClass": "nft list chain",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "8f6057da44c500cd",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "nft list ruleset",
+   "output": "table ip nat {\n\tchain postrouting {\n\t\ttype nat hook postrouting priority srcnat; policy accept;\n\t\toifname \"wan0\" counter packets 1 bytes 84 snat to 203.0.113.10\n\t}\n}",
+   "commandClass": "nft list ruleset",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "fa85d4f788132b71",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "nft list ruleset",
+   "output": "",
+   "commandClass": "nft list ruleset",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "db870eb6c8bc97fd",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ping -c 1 -W 1 10.20.0.1",
+   "output": "PING 10.20.0.1 (10.20.0.1): 56 data bytes\n64 bytes from 10.20.0.1: seq=0 ttl=64 time=0.141 ms\n\n--- 10.20.0.1 ping statistics ---\n1 packets transmitted, 1 packets received, 0% packet loss\nround-trip min/avg/max = 0.141/0.141/0.141 ms",
+   "commandClass": "ping",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "0207a06c27417d61",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ping -c 1 -W 1 10.20.0.44",
+   "output": "PING 10.20.0.44 (10.20.0.44): 56 data bytes\n64 bytes from 10.20.0.44: seq=0 ttl=64 time=3.129 ms\n\n--- 10.20.0.44 ping statistics ---\n1 packets transmitted, 1 packets received, 0% packet loss\nround-trip min/avg/max = 3.129/3.129/3.129 ms",
+   "commandClass": "ping",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "e08903e7e037c9da",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ping -c 1 -W 1 10.30.0.8",
+   "output": "PING 10.30.0.8 (10.30.0.8): 56 data bytes\n\n--- 10.30.0.8 ping statistics ---\n1 packets transmitted, 0 packets received, 100% packet loss",
+   "commandClass": "ping",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "81e524a21574b98d",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ping -c 1 -W 1 127.0.0.1",
+   "output": "PING 127.0.0.1 (127.0.0.1): 56 data bytes\n\n--- 127.0.0.1 ping statistics ---\n1 packets transmitted, 0 packets received, 100% packet loss",
+   "commandClass": "ping",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "ba1744ce12d26aaa",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ping -c 1 -W 1 127.0.0.1",
+   "output": "PING 127.0.0.1 (127.0.0.1): 56 data bytes\n64 bytes from 127.0.0.1: seq=0 ttl=64 time=1.209 ms\n\n--- 127.0.0.1 ping statistics ---\n1 packets transmitted, 1 packets received, 0% packet loss\nround-trip min/avg/max = 1.209/1.209/1.209 ms",
+   "commandClass": "ping",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "385809cf0c64a652",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ping -c 1 -W 1 203.0.113.20",
+   "output": "PING 203.0.113.20 (203.0.113.20): 56 data bytes\n64 bytes from 203.0.113.20: seq=0 ttl=63 time=0.272 ms\n\n--- 203.0.113.20 ping statistics ---\n1 packets transmitted, 1 packets received, 0% packet loss\nround-trip min/avg/max = 0.272/0.272/0.272 ms",
+   "commandClass": "ping",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "a7f5562c9a41a252",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ping -c 1 -W 1 203.0.113.20",
+   "output": "PING 203.0.113.20 (203.0.113.20): 56 data bytes\n64 bytes from 203.0.113.20: seq=0 ttl=63 time=0.119 ms\n\n--- 203.0.113.20 ping statistics ---\n1 packets transmitted, 1 packets received, 0% packet loss\nround-trip min/avg/max = 0.119/0.119/0.119 ms",
+   "commandClass": "ping",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "b404f22d4412f69c",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ping -c 1 -W 1 203.0.113.20",
+   "output": "PING 203.0.113.20 (203.0.113.20): 56 data bytes\n\n--- 203.0.113.20 ping statistics ---\n1 packets transmitted, 0 packets received, 100% packet loss",
+   "commandClass": "ping",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "bc8ee756a1eb5058",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "sleep 30 | nc 10.30.0.8 8080 &",
+   "output": "",
+   "commandClass": "",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "c6a22a16754f6aba",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ss -lnt",
+   "output": "State Recv-Q Send-Q Local Address:Port Peer Address:Port",
+   "commandClass": "ss -lnt",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "42835475cc926192",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "ss -tn",
+   "output": "State Recv-Q Send-Q Local Address:Port  Peer Address:Port\nESTAB 0      0          10.20.0.2:44707    10.30.0.8:8080",
+   "commandClass": "ss -nt",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "475ef4322898ee72",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "traceroute -n -m 3 -w 1 203.0.113.20",
+   "output": "traceroute to 203.0.113.20 (203.0.113.20), 3 hops max, 46 byte packets\n 1  10.20.0.1  0.123 ms  0.009 ms  0.008 ms\n 2  203.0.113.20  0.011 ms  0.006 ms  0.005 ms",
+   "commandClass": "traceroute -n",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "acd21b13025b8ace",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "wget -qO- -T 2 http://api.lab.test:8080/health",
+   "output": "ok",
+   "commandClass": "wget -qO- -T",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "2721734e889381e2",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "wget -qO- -T 2 http://api.lab.test:8080/health || echo failed",
+   "output": "wget: download timed out\nfailed",
+   "commandClass": "wget -qO- -T",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  },
+  {
+   "id": "95fa30353570c06b",
+   "environment": "unkernel · Linux 7.3.4+ · iproute2-v7.0.0 · linux-image-81fb14687192",
+   "command": "wget -qO- http://api.lab.test:8080/health",
+   "output": "ok",
+   "commandClass": "wget -qO-",
+   "capturedAt": "2026-12-07T14:51:05.632Z"
+  }
+ ],
+ "assertions": [
+  {
+   "id": "28467c3980314176",
+   "command": "nft add rule ip nat prerouting ip saddr 10.20.0.0/24 snat to 203.0.113.10",
+   "output": [
+    "Error: Could not process rule: Operation not supported"
+   ],
+   "summary": false,
+   "file": "src/components/infrastructure/NatConntrackIncidentLab.tsx",
+   "line": 36,
+   "chapters": [
+    "infrastructure-design/egress-nat-and-conntrack"
+   ],
+   "origin": "literal",
+   "classes": [
+    "nft add rule"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "34992af400984d16",
+   "command": "nft list chain ip nat postrouting",
+   "output": [
+    "  (no rule)"
+   ],
+   "summary": false,
+   "file": "src/components/infrastructure/NatConntrackIncidentLab.tsx",
+   "line": 36,
+   "chapters": [
+    "infrastructure-design/egress-nat-and-conntrack"
+   ],
+   "origin": "literal",
+   "classes": [
+    "nft list chain"
+   ],
+   "covered": true,
+   "problems": 1
+  },
+  {
+   "id": "9b31d6b9f2954dbd",
+   "command": "ip -br addr show wan0",
+   "output": [
+    "203.0.113.10/24"
+   ],
+   "summary": true,
+   "file": "src/components/infrastructure/NatConntrackIncidentLab.tsx",
+   "line": 41,
+   "chapters": [
+    "infrastructure-design/egress-nat-and-conntrack"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ip -br addr show"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "41f4d02df1b0e38f",
+   "command": "ip route",
+   "output": [
+    "${draft.privateRoute ? \"default via 10.20.0.1\" : \"no default route\"}"
+   ],
+   "summary": true,
+   "file": "src/components/infrastructure/NatConntrackLab.tsx",
+   "line": 142,
+   "chapters": [
+    "infrastructure-design/egress-nat-and-conntrack"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ip route show"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "e022a428acb4fab8",
+   "command": "sysctl net.ipv4.ip_forward",
+   "output": [
+    "${draft.forwarding ? \"1\" : \"0\"}"
+   ],
+   "summary": true,
+   "file": "src/components/infrastructure/NatConntrackLab.tsx",
+   "line": 143,
+   "chapters": [
+    "infrastructure-design/egress-nat-and-conntrack",
+    "infrastructure-design/veth-bridges-and-routing"
+   ],
+   "origin": "literal",
+   "classes": [
+    "sysctl"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "4ead29bf1d860214",
+   "command": "nft list chain ip nat ${draft.natHook}",
+   "output": [
+    "${draft.natHook === \"none\" ? \"no source NAT rule\" : `${draft.mode.toUpperCase()} to ${publicAddress}`}"
+   ],
+   "summary": true,
+   "file": "src/components/infrastructure/NatConntrackLab.tsx",
+   "line": 144,
+   "chapters": [
+    "infrastructure-design/egress-nat-and-conntrack"
+   ],
+   "origin": "literal",
+   "classes": [
+    "nft list chain"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "c110704419be10d1",
+   "command": "conntrack -L",
+   "output": [
+    "${evaluation?.conntrack ? `${evaluation.conntrack.state} ${evaluation.conntrack.original}` : t(\"실행 전 숨김\", \"hidden before run\")}"
+   ],
+   "summary": true,
+   "file": "src/components/infrastructure/NatConntrackLab.tsx",
+   "line": 145,
+   "chapters": [
+    "infrastructure-design/egress-nat-and-conntrack"
+   ],
+   "origin": "literal",
+   "classes": [
+    "conntrack -L"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "e02352578856be9f",
+   "command": "ss -lnt",
+   "output": [
+    "no :8080"
+   ],
+   "summary": true,
+   "file": "src/components/infrastructure/NetworkNamespaceIncidentLab.tsx",
+   "line": 95,
+   "chapters": [
+    "infrastructure-design/network-namespaces-and-boundaries",
+    "infrastructure-design/network-observability-and-capacity"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ss -lnt"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "4b9538c3cb8aa5cc",
+   "command": "ip -br link show lo",
+   "output": [
+    "lo DOWN 00:00:00:00:00:00 <LOOPBACK>"
+   ],
+   "summary": true,
+   "file": "src/components/infrastructure/NetworkNamespaceIncidentLab.tsx",
+   "line": 101,
+   "chapters": [
+    "infrastructure-design/network-namespaces-and-boundaries"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ip -br link show"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "bc4fbcbbcfb13d7c",
+   "command": "ss -lnt",
+   "output": [
+    "127.0.0.1:8080"
+   ],
+   "summary": true,
+   "file": "src/components/infrastructure/NetworkNamespaceIncidentLab.tsx",
+   "line": 101,
+   "chapters": [
+    "infrastructure-design/network-namespaces-and-boundaries"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ss -lnt"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "2e64085a9adcee78",
+   "command": "ss -lnt",
+   "output": [
+    "0.0.0.0:8080"
+   ],
+   "summary": true,
+   "file": "src/components/infrastructure/NetworkNamespaceIncidentLab.tsx",
+   "line": 113,
+   "chapters": [
+    "infrastructure-design/network-namespaces-and-boundaries"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ss -lnt"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "530dfd90742cbe98",
+   "command": "curl 127.0.0.1:8080",
+   "output": [
+    "refused"
+   ],
+   "summary": true,
+   "file": "src/components/infrastructure/NetworkNamespaceIncidentLab.tsx",
+   "line": 113,
+   "chapters": [
+    "infrastructure-design/network-namespaces-and-boundaries"
+   ],
+   "origin": "literal",
+   "classes": [
+    "curl"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "7ae3ad60eb646542",
+   "command": "tcpdump flow=request-17",
+   "output": [
+    "no reply"
+   ],
+   "summary": true,
+   "file": "src/components/infrastructure/NetworkObservabilityCapacityIncidentLab.tsx",
+   "line": 54,
+   "chapters": [
+    "infrastructure-design/network-observability-and-capacity"
+   ],
+   "origin": "literal",
+   "classes": [
+    "tcpdump"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "0bbc9eceb52d24c9",
+   "command": "curl 127.0.0.1:8080",
+   "output": [
+    "200"
+   ],
+   "summary": true,
+   "file": "src/components/infrastructure/ServiceDiscoveryIncidentLab.tsx",
+   "line": 78,
+   "chapters": [
+    "infrastructure-design/service-discovery-and-load-balancing"
+   ],
+   "origin": "literal",
+   "classes": [
+    "curl"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "410aadc2809c50de",
+   "command": "ss -lnt sport=:8080",
+   "output": [
+    "no listener"
+   ],
+   "summary": true,
+   "file": "src/components/infrastructure/ServiceDiscoveryIncidentLab.tsx",
+   "line": 78,
+   "chapters": [
+    "infrastructure-design/service-discovery-and-load-balancing"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ss -lnt"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "9d21543833769654",
+   "command": "ss -lnt",
+   "output": [
+    "${draft.vipListenerUp ? `${draft.authorityAddress}:8080 LISTEN` : \"no listener\"}"
+   ],
+   "summary": true,
+   "file": "src/components/infrastructure/ServicePathLab.tsx",
+   "line": 141,
+   "chapters": [
+    "infrastructure-design/service-discovery-and-load-balancing"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ss -lnt"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "28916e5e5fb68a20",
+   "command": "bridge link",
+   "output": [
+    "veth-client-host master br0; no veth-app-host"
+   ],
+   "summary": true,
+   "file": "src/components/infrastructure/VethRoutingIncidentLab.tsx",
+   "line": 78,
+   "chapters": [
+    "infrastructure-design/veth-bridges-and-routing"
+   ],
+   "origin": "literal",
+   "classes": [
+    "bridge link"
+   ],
+   "covered": true,
+   "problems": 1
+  },
+  {
+   "id": "cd27a206c7c9c4f9",
+   "command": "ip -br link",
+   "output": [
+    "veth-app-host UP"
+   ],
+   "summary": true,
+   "file": "src/components/infrastructure/VethRoutingIncidentLab.tsx",
+   "line": 78,
+   "chapters": [
+    "infrastructure-design/veth-bridges-and-routing"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ip -br link show"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "08a91465ff342025",
+   "command": "ip -br addr",
+   "output": [
+    "eth0 10.20.0.2/24"
+   ],
+   "summary": true,
+   "file": "src/components/infrastructure/VethRoutingIncidentLab.tsx",
+   "line": 84,
+   "chapters": [
+    "infrastructure-design/veth-bridges-and-routing"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ip -br addr show"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "3d934415a5090a51",
+   "command": "ip route",
+   "output": [
+    "both connected prefixes"
+   ],
+   "summary": true,
+   "file": "src/components/infrastructure/VethRoutingIncidentLab.tsx",
+   "line": 90,
+   "chapters": [
+    "infrastructure-design/veth-bridges-and-routing"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ip route show"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "4d62150e6cdd12cb",
+   "command": "sysctl net.ipv4.ip_forward",
+   "output": [
+    "0"
+   ],
+   "summary": true,
+   "file": "src/components/infrastructure/VethRoutingIncidentLab.tsx",
+   "line": 90,
+   "chapters": [
+    "infrastructure-design/veth-bridges-and-routing"
+   ],
+   "origin": "literal",
+   "classes": [
+    "sysctl"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "8594fdcb0699731a",
+   "command": "ip -br addr show eth0",
+   "output": [
+    "${draft.clientAddress} ${draft.clientLinkUp ? \"UP\" : \"DOWN\"}"
+   ],
+   "summary": true,
+   "file": "src/components/infrastructure/VethTopologyLab.tsx",
+   "line": 151,
+   "chapters": [
+    "infrastructure-design/veth-bridges-and-routing"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ip -br addr show"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "a34753558ab3d8df",
+   "command": "bridge link",
+   "output": [
+    "client:${draft.clientPeerTarget === \"bridge\" ? \"master br0\" : \"no master\"} · app:${draft.appPeerTarget === \"bridge\" ? \"master br0\" : \"no master\"}"
+   ],
+   "summary": true,
+   "file": "src/components/infrastructure/VethTopologyLab.tsx",
+   "line": 152,
+   "chapters": [
+    "infrastructure-design/veth-bridges-and-routing"
+   ],
+   "origin": "literal",
+   "classes": [
+    "bridge link"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "15d36abfbf2586a2",
+   "command": "ip -br addr show eth0",
+   "output": [
+    "${draft.appAddress} ${draft.appLinkUp ? \"UP\" : \"DOWN\"}"
+   ],
+   "summary": true,
+   "file": "src/components/infrastructure/VethTopologyLab.tsx",
+   "line": 153,
+   "chapters": [
+    "infrastructure-design/veth-bridges-and-routing"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ip -br addr show"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "77dd735f99c462f7",
+   "command": "ip route",
+   "output": [
+    "${routeText(draft.clientForwardRoute, \"forward\")}"
+   ],
+   "summary": true,
+   "file": "src/components/infrastructure/VethTopologyLab.tsx",
+   "line": 154,
+   "chapters": [
+    "infrastructure-design/veth-bridges-and-routing"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ip route show"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "0bcfa8bcef259731",
+   "command": "ip -br addr",
+   "output": [
+    "left ${draft.routerClientAddress} · right ${draft.routerAppAddress}"
+   ],
+   "summary": true,
+   "file": "src/components/infrastructure/VethTopologyLab.tsx",
+   "line": 155,
+   "chapters": [
+    "infrastructure-design/veth-bridges-and-routing"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ip -br addr show"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "2833f3299e02e2ed",
+   "command": "ip route",
+   "output": [
+    "${routeText(draft.appReturnRoute, \"return\")}"
+   ],
+   "summary": true,
+   "file": "src/components/infrastructure/VethTopologyLab.tsx",
+   "line": 157,
+   "chapters": [
+    "infrastructure-design/veth-bridges-and-routing"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ip route show"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "e5b8ce365d009af7",
+   "command": "ip -br link",
+   "output": [
+    "lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>",
+    "# eth0 row absent"
+   ],
+   "summary": false,
+   "file": "src/components/linux-networking/InterfacesAddressesLoopbackIncidentLab.tsx",
+   "line": 28,
+   "chapters": [
+    "linux-networking/interfaces-addresses-and-loopback"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ip -br link show"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "892a14398f60d710",
+   "command": "ip -br link",
+   "output": [
+    "lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>",
+    "eth0             DOWN           02:00:00:00:00:02 <BROADCAST,MULTICAST>"
+   ],
+   "summary": false,
+   "file": "src/components/linux-networking/InterfacesAddressesLoopbackIncidentLab.tsx",
+   "line": 35,
+   "chapters": [
+    "linux-networking/interfaces-addresses-and-loopback"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ip -br link show"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "516bfe9775f8b09f",
+   "command": "cat /sys/class/net/eth0/carrier",
+   "output": [
+    "0"
+   ],
+   "summary": false,
+   "file": "src/components/linux-networking/InterfacesAddressesLoopbackIncidentLab.tsx",
+   "line": 42,
+   "chapters": [
+    "linux-networking/interfaces-addresses-and-loopback"
+   ],
+   "origin": "literal",
+   "classes": [
+    "cat /sys/class/net/*/carrier"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "6b09532a917c2f5f",
+   "command": "ip -br link",
+   "output": [
+    "eth0             DOWN           02:00:00:00:00:02 <NO-CARRIER,BROADCAST,MULTICAST,UP>"
+   ],
+   "summary": false,
+   "file": "src/components/linux-networking/InterfacesAddressesLoopbackIncidentLab.tsx",
+   "line": 42,
+   "chapters": [
+    "linux-networking/interfaces-addresses-and-loopback"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ip -br link show"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "50a0f756e186c96d",
+   "command": "ip -br address show lo",
+   "output": [
+    "lo               UNKNOWN",
+    "# no 127.0.0.1/8 on lo"
+   ],
+   "summary": false,
+   "file": "src/components/linux-networking/InterfacesAddressesLoopbackIncidentLab.tsx",
+   "line": 49,
+   "chapters": [
+    "linux-networking/interfaces-addresses-and-loopback"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ip -br addr show"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "f0e6c6c8edb28b12",
+   "command": "getent ahostsv4 localhost",
+   "output": [
+    "127.0.0.1       STREAM localhost",
+    "127.0.0.1       DGRAM",
+    "127.0.0.1       RAW"
+   ],
+   "summary": false,
+   "file": "src/components/linux-networking/InterfacesAddressesLoopbackIncidentLab.tsx",
+   "line": 49,
+   "chapters": [
+    "linux-networking/interfaces-addresses-and-loopback"
+   ],
+   "origin": "literal",
+   "classes": [
+    "getent ahostsv4"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "1cfb43b1eb6f071c",
+   "command": "ip route get 203.0.113.20 && ip route get fibmatch 203.0.113.20",
+   "output": [
+    "203.0.113.20 via 10.20.0.1 dev eth0 src 10.20.0.2",
+    "203.0.113.0/24 via 10.20.0.1 dev eth0 metric 20"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/advanced-networking.ts",
+   "line": 0,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp"
+   ],
+   "origin": "model",
+   "classes": [
+    "ip route get",
+    "ip route get fibmatch"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "bc23f7b317e294f8",
+   "command": "ip route get 198.51.100.8 && ip route get fibmatch 198.51.100.8",
+   "output": [
+    "198.51.100.8 via 10.20.0.1 dev eth0 src 10.20.0.2",
+    "198.51.100.0/24 via 10.20.0.1 dev eth0 metric 20"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/advanced-networking.ts",
+   "line": 0,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp"
+   ],
+   "origin": "model",
+   "classes": [
+    "ip route get",
+    "ip route get fibmatch"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "dc61f8ee5b420e2e",
+   "command": "ip -4 route show",
+   "output": [
+    "203.0.113.0/24 via 10.20.0.1 dev eth0 metric 20",
+    "198.51.100.0/24 via 10.20.0.1 dev eth0 metric 20",
+    "198.51.100.0/24 via 10.20.0.254 dev eth0 metric 80",
+    "default via 10.20.0.254 dev eth0 metric 100"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/advanced-networking.ts",
+   "line": 0,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp"
+   ],
+   "origin": "model",
+   "classes": [
+    "ip route show"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "b9abb424108622d4",
+   "command": "ip -4 route show",
+   "output": [
+    "203.0.113.0/24 via 10.20.0.1 dev eth0 metric 20",
+    "default via 10.20.0.254 dev eth0 metric 100"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/advanced-networking.ts",
+   "line": 134,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ip route show"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "56ab4dd07720cdf9",
+   "command": "ip route get 203.0.113.20",
+   "output": [
+    "203.0.113.20 via 10.20.0.1 dev eth0 src 10.20.0.2"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/advanced-networking.ts",
+   "line": 135,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ip route get"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "5a7be838aa4b2e37",
+   "command": "ip route get 198.51.100.8",
+   "output": [
+    "198.51.100.8 via 10.20.0.1 dev eth0 src 10.20.0.2 metric 20"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/advanced-networking.ts",
+   "line": 136,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ip route get"
+   ],
+   "covered": true,
+   "problems": 1
+  },
+  {
+   "id": "35f3d87885382f07",
+   "command": "tcpdump -env -i eth0 'host 203.0.113.20'",
+   "output": [
+    "02:00:00:00:00:02 > 02:00:00:00:00:01, ethertype IPv4 (0x0800), length 74: (tos 0x0, ttl 64, id 53080, offset 0, flags [DF], proto TCP (6), length 60)",
+    "    10.20.0.2.49152 > 203.0.113.20.443: Flags [S], seq 1000, win 64240, length 0"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/advanced-networking.ts",
+   "line": 137,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp"
+   ],
+   "origin": "literal",
+   "classes": [
+    "tcpdump -env"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "5da4920f55603b4a",
+   "command": "tcpdump -env -i eth1 'host 203.0.113.20'",
+   "output": [
+    "# captured on the router's second interface (203.0.113.1)",
+    "02:00:00:00:01:01 > 02:00:00:00:01:20, ethertype IPv4 (0x0800), length 74: (tos 0x0, ttl 63, id 53080, offset 0, flags [DF], proto TCP (6), length 60)",
+    "    10.20.0.2.49152 > 203.0.113.20.443: Flags [S], seq 1000, win 64240, length 0"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/advanced-networking.ts",
+   "line": 138,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp"
+   ],
+   "origin": "literal",
+   "classes": [
+    "tcpdump -env"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "77c9e84e17e9314c",
+   "command": "traceroute -n -m 1 203.0.113.20",
+   "output": [
+    "traceroute to 203.0.113.20 (203.0.113.20), 1 hops max, 60 byte packets",
+    " 1  10.20.0.1  0.412 ms  0.398 ms  0.391 ms",
+    "# 10.20.0.1 answered each of the three probes with ICMP time exceeded; none went further"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/advanced-networking.ts",
+   "line": 139,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp"
+   ],
+   "origin": "literal",
+   "classes": [
+    "traceroute -n"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "fb2f72d46eee7c0a",
+   "command": "ss -lntp 'sport = :8080'",
+   "output": [
+    "LISTEN 0 128 10.30.0.8:8080 0.0.0.0:* users:((\"server\",pid=42,fd=3))"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/advanced-networking.ts",
+   "line": 173,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ss -lnpt"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "a47035cd06550af7",
+   "command": "tcpdump -nn 'tcp port 8080'",
+   "output": [
+    "IP 10.30.0.8.8080 > 10.20.0.2.49152: Flags [.], ack 1006, win 509, length 0"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/advanced-networking.ts",
+   "line": 177,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp"
+   ],
+   "origin": "literal",
+   "classes": [
+    "tcpdump -nn"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "a88d7fa62fc4ef14",
+   "command": "getent ahostsv4 api.lab.test",
+   "output": [
+    "10.30.0.8       STREAM api.lab.test",
+    "10.30.0.8       DGRAM",
+    "10.30.0.8       RAW",
+    "# no unexpired cache entry: the resolver at 10.20.0.53 was queried"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/advanced-networking.ts",
+   "line": 211,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp"
+   ],
+   "origin": "literal",
+   "classes": [
+    "getent ahostsv4"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "b9061c31ff9835f7",
+   "command": "dig +noall +answer api.lab.test A",
+   "output": [
+    "api.lab.test. 30 IN A 10.30.0.8"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/advanced-networking.ts",
+   "line": 212,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp"
+   ],
+   "origin": "literal",
+   "classes": [
+    "dig +noall +answer"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "60f4952c8d673d4e",
+   "command": "getent hosts api.lab.test",
+   "output": [
+    "10.30.0.8       api.lab.test",
+    "# answered from cache; 18 s of the 30 s TTL remain (getent does not print TTLs)"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/advanced-networking.ts",
+   "line": 213,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp"
+   ],
+   "origin": "literal",
+   "classes": [
+    "getent hosts"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "39643a18ad9c23fd",
+   "command": "ip route get 10.30.0.8",
+   "output": [
+    "10.30.0.8 via 10.20.0.1 dev eth0 src 10.20.0.2"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/advanced-networking.ts",
+   "line": 214,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ip route get"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "f63527fbfb9438d7",
+   "command": "nc -vz 10.30.0.8 8080",
+   "output": [
+    "Connection to 10.30.0.8 8080 port [tcp/http-alt] succeeded!"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/advanced-networking.ts",
+   "line": 215,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp"
+   ],
+   "origin": "literal",
+   "classes": [
+    "nc -vz"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "9ef25445e49ba92b",
+   "command": "curl -sS -w '\\nHTTP %{http_code}\\n' http://api.lab.test:8080/health",
+   "output": [
+    "{\"status\":\"ok\"}",
+    "HTTP 200"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/advanced-networking.ts",
+   "line": 216,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp"
+   ],
+   "origin": "literal",
+   "classes": [
+    "curl"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "e290094850ebc87d",
+   "command": "ip -br -4 addr",
+   "output": [
+    "lo               UNKNOWN        127.0.0.1/8",
+    "eth0             UP             10.20.0.2/24"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/advanced-networking.ts",
+   "line": 250,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ip -br addr show"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "7e7c6eb9c54640a8",
+   "command": "ip route get 10.30.0.8 && ip neigh show 10.20.0.1",
+   "output": [
+    "10.30.0.8 via 10.20.0.1 dev eth0",
+    "10.20.0.1 dev eth0 lladdr 02:00:00:00:00:01 REACHABLE"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/advanced-networking.ts",
+   "line": 251,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ip route get",
+    "ip neigh show"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "67de9d745d5af9ce",
+   "command": "tcpdump -nn -i eth0 'host 10.30.0.8 and tcp port 8080'",
+   "output": [
+    "IP 10.20.0.2.49152 > 10.30.0.8.8080: Flags [S], seq 1000, win 64240, length 0",
+    "IP 10.30.0.8.8080 > 10.20.0.2.49152: Flags [S.], seq 5000, ack 1001, win 65160, length 0"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/advanced-networking.ts",
+   "line": 252,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp"
+   ],
+   "origin": "literal",
+   "classes": [
+    "tcpdump -nn"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "e0491571af88a8ad",
+   "command": "ss -lntp 'sport = :8080'",
+   "output": [
+    "# run on the server 10.30.0.8: a listener exists only in the socket table of the host that owns it",
+    "LISTEN 0 128 10.30.0.8:8080 0.0.0.0:* users:((\"api\",pid=42,fd=3))"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/advanced-networking.ts",
+   "line": 253,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ss -lnpt"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "2273ff9f5967ad9c",
+   "command": "getent ahostsv4 api.lab.test",
+   "output": [
+    "10.30.0.8       STREAM api.lab.test",
+    "10.30.0.8       DGRAM",
+    "10.30.0.8       RAW"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/advanced-networking.ts",
+   "line": 254,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp"
+   ],
+   "origin": "literal",
+   "classes": [
+    "getent ahostsv4"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "ec0bc92f83d1da86",
+   "command": "curl -fsS -w '\\nHTTP %{http_code}\\n' http://api.lab.test:8080/health",
+   "output": [
+    "{\"status\":\"ok\"}",
+    "HTTP 200"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/advanced-networking.ts",
+   "line": 255,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp"
+   ],
+   "origin": "literal",
+   "classes": [
+    "curl"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "3e0b6699faa07746",
+   "command": "ip -4 addr show dev eth0",
+   "output": [
+    "inet 10.20.0.2/24 scope global eth0",
+    "# derived network: 10.20.0.0/24"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/subnets-neighbors-and-gateways.ts",
+   "line": 168,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp",
+    "linux-networking/subnets-neighbors-and-gateways"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ip addr show"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "cd27fe4f91c8e3f2",
+   "command": "ip route get 10.20.0.44",
+   "output": [
+    "10.20.0.44 dev eth0 src 10.20.0.2",
+    "# ARP request: who has 10.20.0.44?"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/subnets-neighbors-and-gateways.ts",
+   "line": 172,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp",
+    "linux-networking/subnets-neighbors-and-gateways"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ip route get"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "f1880ddf93ab0b49",
+   "command": "ip neigh show 10.20.0.44",
+   "output": [
+    "10.20.0.44 dev eth0 lladdr 02:00:00:00:00:44 REACHABLE",
+    "# frame dst 02:00:00:00:00:44"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/subnets-neighbors-and-gateways.ts",
+   "line": 176,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp",
+    "linux-networking/subnets-neighbors-and-gateways"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ip neigh show"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "946a413062df0c09",
+   "command": "ip route get 203.0.113.20",
+   "output": [
+    "203.0.113.20 via 10.20.0.1 dev eth0 src 10.20.0.2",
+    "# ARP target: 10.20.0.1, not 203.0.113.20"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/subnets-neighbors-and-gateways.ts",
+   "line": 180,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp",
+    "linux-networking/subnets-neighbors-and-gateways"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ip route get"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "3543113657a10ed8",
+   "command": "ip neigh show 10.20.0.1",
+   "output": [
+    "10.20.0.1 dev eth0 lladdr 02:00:00:00:00:01 REACHABLE",
+    "# frame dst 02:00:00:00:00:01 · IP dst 203.0.113.20"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/subnets-neighbors-and-gateways.ts",
+   "line": 184,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp",
+    "linux-networking/subnets-neighbors-and-gateways"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ip neigh show"
+   ],
+   "covered": true,
+   "problems": 0
+  },
+  {
+   "id": "4e9dc4edb057a19a",
+   "command": "ip route del default && ip route get 203.0.113.20",
+   "output": [
+    "RTNETLINK answers: Network is unreachable",
+    "# ip route del prints nothing; the next lookup finds no route"
+   ],
+   "summary": false,
+   "file": "src/features/linux-networking/subnets-neighbors-and-gateways.ts",
+   "line": 187,
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp",
+    "linux-networking/subnets-neighbors-and-gateways"
+   ],
+   "origin": "literal",
+   "classes": [
+    "ip route show",
+    "ip route get"
+   ],
+   "covered": true,
+   "problems": 0
+  }
+ ],
+ "claims": [
+  {
+   "id": "availability/zone-a-outage",
+   "subject": "measured-availability-zone-a-trace",
+   "predicate": "computes",
+   "value": "99.6",
+   "scope": "infrastructure-design/availability-and-failure-domains",
+   "statement": {
+    "ko": "10,000개 가운데 9,960개를 처리하면 측정 가용성은 99.6% 다",
+    "en": "Serving 9,960 of 10,000 requests is a measured availability of 99.6%"
+   },
+   "reason": "본문·이해 확인·실습이 같은 trace 를 쓴다.",
+   "proposedBy": "agent:claude-opus-5.5",
+   "evidence": [],
+   "file": "facts/claims/infrastructure-design.json",
+   "digest": "6d132da92fe756e8",
+   "observed": {
+    "observation": "e8523bb1ef206b46",
+    "value": "99.6"
+   },
+   "mentions": [
+    {
+     "file": "src/components/infrastructure/AvailabilityFailureDomainConceptCheck.tsx",
+     "line": 17,
+     "said": "99.6",
+     "agrees": true,
+     "chapters": [
+      "infrastructure-design/availability-and-failure-domains"
+     ]
+    },
+    {
+     "file": "src/components/infrastructure/AvailabilityFailureDomainConceptCheck.tsx",
+     "line": 17,
+     "said": "99.6",
+     "agrees": true,
+     "chapters": [
+      "infrastructure-design/availability-and-failure-domains"
+     ]
+    },
+    {
+     "file": "src/components/infrastructure/AvailabilityFailureDomainsChapter.tsx",
+     "line": 36,
+     "said": "99.6",
+     "agrees": true,
+     "chapters": [
+      "infrastructure-design/availability-and-failure-domains"
+     ]
+    }
+   ],
+   "mentionCount": 3
+  },
+  {
+   "id": "service-discovery/cache-expiry",
+   "subject": "resolver-cache-expiry-cached-at-100-ttl-60",
+   "predicate": "computes",
+   "value": "160",
+   "scope": "infrastructure-design/service-discovery-and-load-balancing",
+   "statement": {
+    "ko": "cached_at=100, TTL=60 인 record 는 now < 160 동안 fresh 다",
+    "en": "A record with cached_at=100 and TTL=60 is fresh while now < 160"
+   },
+   "reason": "t=159 와 t=160 의 결과를 가르는 경계가 이 값이다. 내용 검수 #15 에서 TTL 과 만료 시각이 섞인 적이 있다.",
+   "proposedBy": "agent:claude-opus-5.5",
+   "evidence": [],
+   "file": "facts/claims/infrastructure-design.json",
+   "digest": "e875b31c0e7091f0",
+   "observed": {
+    "observation": "cb16e3596bf32381",
+    "value": "160"
+   },
+   "mentions": [
+    {
+     "file": "src/components/infrastructure/ServiceDiscoveryChapter.tsx",
+     "line": 117,
+     "said": "160",
+     "agrees": true,
+     "chapters": [
+      "infrastructure-design/service-discovery-and-load-balancing"
+     ]
+    },
+    {
+     "file": "src/components/infrastructure/ServiceDiscoveryChapter.tsx",
+     "line": 118,
+     "said": "160",
+     "agrees": true,
+     "chapters": [
+      "infrastructure-design/service-discovery-and-load-balancing"
+     ]
+    }
+   ],
+   "mentionCount": 2
+  },
+  {
+   "id": "linux/interface-name-length",
+   "subject": "linux-interface-name",
+   "predicate": "at-most",
+   "value": "15",
+   "scope": "global",
+   "statement": {
+    "ko": "Linux 인터페이스 이름은 15바이트를 넘을 수 없다(IFNAMSIZ 16, 끝의 NUL 포함)",
+    "en": "A Linux interface name is at most 15 bytes (IFNAMSIZ is 16 including the trailing NUL)"
+   },
+   "reason": "16자 이름 veth-client-host 로 veth 를 만들면 커널이 거부했다(관찰 bb05410a0450dbd6). 13자 veth-app-host 는 만들어졌다(관찰 60b7598e7aefcd08).",
+   "proposedBy": "agent:claude-opus-5.5",
+   "evidence": [
+    "bb05410a0450dbd6",
+    "60b7598e7aefcd08"
+   ],
+   "file": "facts/claims/linux-networking.json",
+   "digest": "a9fe0f66a8a2e7b2",
+   "observed": null,
+   "mentions": [
+    {
+     "file": "src/components/infrastructure/VethRoutingChapter.tsx",
+     "line": 144,
+     "said": "veth-client-host (16)",
+     "agrees": false,
+     "chapters": [
+      "infrastructure-design/veth-bridges-and-routing"
+     ]
+    },
+    {
+     "file": "src/components/infrastructure/VethRoutingChapter.tsx",
+     "line": 144,
+     "said": "veth-app-host (13)",
+     "agrees": true,
+     "chapters": [
+      "infrastructure-design/veth-bridges-and-routing"
+     ]
+    },
+    {
+     "file": "src/components/infrastructure/VethRoutingIncidentLab.tsx",
+     "line": 78,
+     "said": "veth-app-host (13)",
+     "agrees": true,
+     "chapters": [
+      "infrastructure-design/veth-bridges-and-routing"
+     ]
+    },
+    {
+     "file": "src/components/infrastructure/VethRoutingIncidentLab.tsx",
+     "line": 78,
+     "said": "veth-client-host (16)",
+     "agrees": false,
+     "chapters": [
+      "infrastructure-design/veth-bridges-and-routing"
+     ]
+    },
+    {
+     "file": "src/components/infrastructure/VethRoutingIncidentLab.tsx",
+     "line": 78,
+     "said": "veth-app-host (13)",
+     "agrees": true,
+     "chapters": [
+      "infrastructure-design/veth-bridges-and-routing"
+     ]
+    },
+    {
+     "file": "src/components/infrastructure/VethRoutingIncidentLab.tsx",
+     "line": 102,
+     "said": "veth-app-host (13)",
+     "agrees": true,
+     "chapters": [
+      "infrastructure-design/veth-bridges-and-routing"
+     ]
+    },
+    {
+     "file": "src/components/infrastructure/VethRoutingIncidentLab.tsx",
+     "line": 102,
+     "said": "veth-app-host (13)",
+     "agrees": true,
+     "chapters": [
+      "infrastructure-design/veth-bridges-and-routing"
+     ]
+    },
+    {
+     "file": "src/components/infrastructure/VethTopologyLab.tsx",
+     "line": 193,
+     "said": "veth-client-peer (16)",
+     "agrees": false,
+     "chapters": [
+      "infrastructure-design/veth-bridges-and-routing"
+     ]
+    },
+    {
+     "file": "src/components/infrastructure/VethTopologyLab.tsx",
+     "line": 260,
+     "said": "veth-app-peer (13)",
+     "agrees": true,
+     "chapters": [
+      "infrastructure-design/veth-bridges-and-routing"
+     ]
+    },
+    {
+     "file": "src/features/infrastructure/veth-routing.ts",
+     "line": 255,
+     "said": "veth-client-host (16)",
+     "agrees": false,
+     "chapters": [
+      "infrastructure-design/veth-bridges-and-routing",
+      "infrastructure-design/assemble-a-namespace-platform"
+     ]
+    },
+    {
+     "file": "src/features/infrastructure/veth-routing.ts",
+     "line": 257,
+     "said": "veth-app-host (13)",
+     "agrees": true,
+     "chapters": [
+      "infrastructure-design/veth-bridges-and-routing",
+      "infrastructure-design/assemble-a-namespace-platform"
+     ]
+    }
+   ],
+   "mentionCount": 11
+  },
+  {
+   "id": "linux/default-ttl",
+   "subject": "ipv4-default-ttl",
+   "predicate": "has-value",
+   "value": "64",
+   "scope": "global",
+   "statement": {
+    "ko": "Linux 가 보내는 IPv4 패킷의 기본 TTL 은 64 다",
+    "en": "Linux sends IPv4 packets with a default TTL of 64"
+   },
+   "reason": "라우터를 하나 지나면 63 이 된다는 설명이 이 값에서 출발한다.",
+   "proposedBy": "agent:claude-opus-5.5",
+   "evidence": [],
+   "file": "facts/claims/linux-networking.json",
+   "digest": "9969aba26d5c0791",
+   "observed": {
+    "observation": "5a783e7936e07c99",
+    "value": "64"
+   },
+   "mentions": [],
+   "mentionCount": 0
+  },
+  {
+   "id": "networking/mss-ethernet-no-options",
+   "subject": "tcp-mss-for-mtu-1500-without-options",
+   "predicate": "computes",
+   "value": "1460",
+   "scope": "linux-systems",
+   "statement": {
+    "ko": "IPv4·TCP option 이 없으면 MTU 1500 의 MSS 는 1500−20−20=1460 이다",
+    "en": "Without IPv4 or TCP options, an MTU of 1500 gives an MSS of 1500−20−20=1460"
+   },
+   "reason": "패킷 실습의 sequence 범위가 모두 이 값에서 나온다. 실제 SYN 의 option 에도 mss 1460 이 찍힌다(관찰).",
+   "proposedBy": "agent:claude-opus-5.5",
+   "evidence": [],
+   "file": "facts/claims/linux-systems.json",
+   "digest": "452015a96e64f5cc",
+   "observed": {
+    "observation": "9c8786e3cc572f05",
+    "value": "1460"
+   },
+   "mentions": [
+    {
+     "file": "src/components/linux/LinuxNetworkingChapter.tsx",
+     "line": 108,
+     "said": "1460",
+     "agrees": true,
+     "chapters": [
+      "linux-systems/networking-from-a-packet"
+     ]
+    },
+    {
+     "file": "src/components/linux/LinuxNetworkingChapter.tsx",
+     "line": 108,
+     "said": "1460",
+     "agrees": true,
+     "chapters": [
+      "linux-systems/networking-from-a-packet"
+     ]
+    }
+   ],
+   "mentionCount": 2
+  },
+  {
+   "id": "memory/page-size-x86-64",
+   "subject": "base-page-size",
+   "predicate": "has-value",
+   "value": "4096",
+   "scope": "linux-systems/memory-and-virtual-addresses",
+   "statement": {
+    "ko": "이 장이 쓰는 page 크기는 4 KiB(4096바이트)다. x86_64 Linux 의 기본 page 와 같다",
+    "en": "This chapter uses 4 KiB (4096-byte) pages, the base page size of x86_64 Linux"
+   },
+   "reason": "VPN·offset 나눗셈이 모두 0x1000 을 쓴다. getconf 로 실제 값을 관찰했다.",
+   "proposedBy": "agent:claude-opus-5.5",
+   "evidence": [],
+   "file": "facts/claims/linux-systems.json",
+   "digest": "6fd6570c6ef9354f",
+   "observed": {
+    "observation": "b947e3e3fb305b7a",
+    "value": "4096"
+   },
+   "mentions": [],
+   "mentionCount": 0
+  },
+  {
+   "id": "memory/physical-address-frame-7",
+   "subject": "physical-address-of-frame-7-offset-0x018",
+   "predicate": "computes",
+   "value": "0x7018",
+   "scope": "linux-systems/memory-and-virtual-addresses",
+   "statement": {
+    "ko": "frame 7, offset 0x018 의 물리 주소는 7×0x1000+0x018=0x7018 이다",
+    "en": "Frame 7 with offset 0x018 is physical address 7×0x1000+0x018=0x7018"
+   },
+   "reason": "본문의 계산 예시다.",
+   "proposedBy": "agent:claude-opus-5.5",
+   "evidence": [],
+   "file": "facts/claims/linux-systems.json",
+   "digest": "dd6d189210af5abe",
+   "observed": {
+    "observation": "06dd893c26d4808e",
+    "value": "0x7018"
+   },
+   "mentions": [
+    {
+     "file": "src/components/linux/LinuxMemoryChapter.tsx",
+     "line": 168,
+     "said": "0x7018",
+     "agrees": true,
+     "chapters": [
+      "linux-systems/memory-and-virtual-addresses"
+     ]
+    },
+    {
+     "file": "src/components/linux/LinuxMemoryChapter.tsx",
+     "line": 168,
+     "said": "0x7018",
+     "agrees": true,
+     "chapters": [
+      "linux-systems/memory-and-virtual-addresses"
+     ]
+    }
+   ],
+   "mentionCount": 2
+  },
+  {
+   "id": "memory/vpn-of-0x2abc",
+   "subject": "vpn-of-va-0x2abc-with-4kib-pages",
+   "predicate": "computes",
+   "value": "0x2",
+   "scope": "linux-systems/memory-and-virtual-addresses",
+   "statement": {
+    "ko": "VA 0x2abc 를 4 KiB page 로 나누면 VPN 은 0x2, offset 은 0xabc 다",
+    "en": "Splitting VA 0x2abc into 4 KiB pages gives VPN 0x2 and offset 0xabc"
+   },
+   "reason": "디버거 실습의 첫 단계 풀이다.",
+   "proposedBy": "agent:claude-opus-5.5",
+   "evidence": [],
+   "file": "facts/claims/linux-systems.json",
+   "digest": "3ad04d8592624884",
+   "observed": {
+    "observation": "1dbf44a32ee7e5eb",
+    "value": "0x2"
+   },
+   "mentions": [
+    {
+     "file": "src/components/linux/LinuxMemoryDebuggerLab.tsx",
+     "line": 111,
+     "said": "0x2",
+     "agrees": true,
+     "chapters": [
+      "linux-systems/memory-and-virtual-addresses"
+     ]
+    },
+    {
+     "file": "src/components/linux/LinuxMemoryDebuggerLab.tsx",
+     "line": 111,
+     "said": "0x2",
+     "agrees": true,
+     "chapters": [
+      "linux-systems/memory-and-virtual-addresses"
+     ]
+    }
+   ],
+   "mentionCount": 2
+  },
+  {
+   "id": "transformer-block/layernorm-mean-x0",
+   "subject": "layernorm-feature-mean-of-x0",
+   "predicate": "computes",
+   "value": "1.25",
+   "scope": "transformer-from-zero/transformer-block",
+   "statement": {
+    "ko": "x₀=[1,1,2,1]의 feature 평균은 1.25다",
+    "en": "The feature mean of x0=[1,1,2,1] is 1.25"
+   },
+   "reason": "LayerNorm 은 feature 축의 평균을 뺀다. 첫 셀이 손으로 계산하게 하는 값이라 본문과 코드가 같아야 한다.",
+   "proposedBy": "agent:claude-opus-5.5",
+   "evidence": [],
+   "file": "facts/claims/transformer-from-zero.json",
+   "digest": "596e709759e4a612",
+   "observed": {
+    "observation": "93dfd3834fa7d32a",
+    "value": "1.25"
+   },
+   "mentions": [
+    {
+     "file": "src/components/transformer-block/TransformerBlockChapter.tsx",
+     "line": 224,
+     "said": "1.25",
+     "agrees": true,
+     "chapters": [
+      "transformer-from-zero/transformer-block"
+     ]
+    },
+    {
+     "file": "src/components/transformer-block/TransformerBlockChapter.tsx",
+     "line": 225,
+     "said": "1.25",
+     "agrees": true,
+     "chapters": [
+      "transformer-from-zero/transformer-block"
+     ]
+    }
+   ],
+   "mentionCount": 2
+  },
+  {
+   "id": "transformer-block/layernorm-variance-x0",
+   "subject": "layernorm-feature-variance-of-x0",
+   "predicate": "computes",
+   "value": "0.1875",
+   "scope": "transformer-from-zero/transformer-block",
+   "statement": {
+    "ko": "x₀=[1,1,2,1]의 feature 분산(모분산)은 0.1875다",
+    "en": "The feature variance (population) of x0=[1,1,2,1] is 0.1875"
+   },
+   "reason": "LayerNorm 은 표본분산이 아니라 모분산(N 으로 나눔)을 쓴다. 0.25(N−1)와 헷갈리기 쉬운 값이다.",
+   "proposedBy": "agent:claude-opus-5.5",
+   "evidence": [],
+   "file": "facts/claims/transformer-from-zero.json",
+   "digest": "2b348752eb38e530",
+   "observed": {
+    "observation": "c1a86bf40f7ddbfb",
+    "value": "0.1875"
+   },
+   "mentions": [
+    {
+     "file": "src/components/transformer-block/TransformerBlockChapter.tsx",
+     "line": 224,
+     "said": "0.1875",
+     "agrees": true,
+     "chapters": [
+      "transformer-from-zero/transformer-block"
+     ]
+    },
+    {
+     "file": "src/components/transformer-block/TransformerBlockChapter.tsx",
+     "line": 225,
+     "said": "0.1875",
+     "agrees": true,
+     "chapters": [
+      "transformer-from-zero/transformer-block"
+     ]
+    }
+   ],
+   "mentionCount": 2
+  },
+  {
+   "id": "sequences/rnn-trace-first",
+   "subject": "rnn-trace-h1-for-1-0-minus1",
+   "predicate": "computes",
+   "value": "0.761594",
+   "scope": "transformer-from-zero/sequences",
+   "statement": {
+    "ko": "입력 [1,0,−1], r=0.5 인 tanh cell 의 첫 hidden 은 tanh(1)=0.761594 다",
+    "en": "For inputs [1,0,−1] and r=0.5, the tanh cell's first hidden state is tanh(1)=0.761594"
+   },
+   "reason": "본문·노트북·실습이 같은 trace 를 세 곳에 적는다. 하나만 고치면 서로 어긋난다.",
+   "proposedBy": "agent:claude-opus-5.5",
+   "evidence": [],
+   "file": "facts/claims/transformer-from-zero.json",
+   "digest": "79c826967c162ebc",
+   "observed": {
+    "observation": "4311aa55ff410f56",
+    "value": "0.761594"
+   },
+   "mentions": [
+    {
+     "file": "src/components/sequences/SequencesChapter.tsx",
+     "line": 248,
+     "said": "0.761594",
+     "agrees": true,
+     "chapters": [
+      "transformer-from-zero/sequences"
+     ]
+    },
+    {
+     "file": "src/components/sequences/SequencesChapter.tsx",
+     "line": 248,
+     "said": "0.761594",
+     "agrees": true,
+     "chapters": [
+      "transformer-from-zero/sequences"
+     ]
+    },
+    {
+     "file": "src/data/sequencesNotebook.ts",
+     "line": 1,
+     "said": "0.761594",
+     "agrees": true,
+     "chapters": [
+      "transformer-from-zero/sequences"
+     ]
+    }
+   ],
+   "mentionCount": 3
+  },
+  {
+   "id": "sequences/rnn-trace-last",
+   "subject": "rnn-trace-h3-for-1-0-minus1",
+   "predicate": "computes",
+   "value": "-0.674144",
+   "scope": "transformer-from-zero/sequences",
+   "statement": {
+    "ko": "같은 cell 의 마지막 hidden 은 −0.674144 이고, 역순 입력은 부호만 뒤집힌다",
+    "en": "The same cell ends at −0.674144; the reversed input only flips the signs"
+   },
+   "reason": "같은 원소라도 순서가 결과를 바꾼다는 이 실습의 요점이 이 값에 달려 있다.",
+   "proposedBy": "agent:claude-opus-5.5",
+   "evidence": [],
+   "file": "facts/claims/transformer-from-zero.json",
+   "digest": "8120b4868ecd9145",
+   "observed": {
+    "observation": "2dd0b8ebf1fdbcbd",
+    "value": "-0.674144"
+   },
+   "mentions": [
+    {
+     "file": "src/components/sequences/SequencesChapter.tsx",
+     "line": 248,
+     "said": "−0.674144",
+     "agrees": true,
+     "chapters": [
+      "transformer-from-zero/sequences"
+     ]
+    },
+    {
+     "file": "src/components/sequences/SequencesChapter.tsx",
+     "line": 248,
+     "said": "−0.674144",
+     "agrees": true,
+     "chapters": [
+      "transformer-from-zero/sequences"
+     ]
+    },
+    {
+     "file": "src/data/sequencesNotebook.ts",
+     "line": 1,
+     "said": "-0.674144",
+     "agrees": true,
+     "chapters": [
+      "transformer-from-zero/sequences"
+     ]
+    }
+   ],
+   "mentionCount": 3
+  }
+ ],
+ "findings": [
+  {
+   "id": "4e293fd0ffa215cb",
+   "kind": "lab-vs-content",
+   "detail": "linux-networking/routes-and-packet-paths · ip -4 route show: 198.51.100.0/24",
+   "refs": {
+    "assertion": "dc61f8ee5b420e2e",
+    "observation": "76aa41e4ca9ffc5a",
+    "file": "src/features/linux-networking/advanced-networking.ts",
+    "line": 0,
+    "text": "198.51.100.0/24 via 10.20.0.254 dev eth0 metric 80"
+   },
+   "chapters": [
+    "linux-networking/routes-and-packet-paths"
+   ],
+   "known": "챕터 그림의 경로표에는 198.51.100.0/24(metric 20) 경로가 있고 같은 챕터의 실제 커널 실습에는 없다. 그림의 metric 비교를 실습에서 해 볼 수 없다. 실습에 경로를 더할 후보(에이전트 판단, owner 확인 전)."
+  },
+  {
+   "id": "a6694f1a991baaa7",
+   "kind": "lab-vs-content",
+   "detail": "linux-networking/routes-and-packet-paths · ip -4 route show: 198.51.100.0/24",
+   "refs": {
+    "assertion": "dc61f8ee5b420e2e",
+    "observation": "76aa41e4ca9ffc5a",
+    "file": "src/features/linux-networking/advanced-networking.ts",
+    "line": 0,
+    "text": "198.51.100.0/24 via 10.20.0.1 dev eth0 metric 20"
+   },
+   "chapters": [
+    "linux-networking/routes-and-packet-paths"
+   ],
+   "known": "위와 같은 차이(다른 단계의 같은 경로표)."
+  },
+  {
+   "id": "c7952d63c9ae2b61",
+   "kind": "lab-vs-content",
+   "detail": "linux-networking/routes-and-packet-paths · ip route get 198.51.100.8: 10.20.0.1",
+   "refs": {
+    "assertion": "5a7be838aa4b2e37",
+    "observation": "1d9ab0b3a2768120",
+    "file": "src/features/linux-networking/advanced-networking.ts",
+    "line": 136,
+    "text": "198.51.100.8 via 10.20.0.1 dev eth0 src 10.20.0.2 metric 20"
+   },
+   "chapters": [
+    "linux-networking/routes-and-packet-paths"
+   ],
+   "known": "그림은 198.51.100.8 을 10.20.0.1 로 보내고 실습은 기본 경로로 보낸다. 위의 경로표 차이에서 온다."
+  },
+  {
+   "id": "d73f58ebf888e65e",
+   "kind": "mention-vs-claim",
+   "detail": "linux-interface-name: veth-client-host (16) > 15",
+   "refs": {
+    "claim": "linux/interface-name-length",
+    "file": "src/components/infrastructure/VethRoutingChapter.tsx",
+    "line": 144,
+    "text": "veth-client-host · veth-app-host → master br0"
+   },
+   "chapters": [
+    "infrastructure-design/veth-bridges-and-routing"
+   ],
+   "known": "실제 결함으로 보인다: 16자 이름은 커널이 거부한다(관찰 bb05410a0450dbd6). 15자 이하로 바꿀 것."
+  },
+  {
+   "id": "351b6ba8df3150f4",
+   "kind": "mention-vs-claim",
+   "detail": "linux-interface-name: veth-client-host (16) > 15",
+   "refs": {
+    "claim": "linux/interface-name-length",
+    "file": "src/components/infrastructure/VethRoutingIncidentLab.tsx",
+    "line": 78,
+    "text": "host$ ip -br link → veth-app-host UP\nhost$ bridge link → veth-client-host master br0; no veth-app-host"
+   },
+   "chapters": [
+    "infrastructure-design/veth-bridges-and-routing"
+   ],
+   "known": "위와 같음(사례 실습의 증거 문자열)."
+  },
+  {
+   "id": "aa0e9d2d868a90b4",
+   "kind": "mention-vs-claim",
+   "detail": "linux-interface-name: veth-client-peer (16) > 15",
+   "refs": {
+    "claim": "linux/interface-name-length",
+    "file": "src/components/infrastructure/VethTopologyLab.tsx",
+    "line": 193,
+    "text": "veth-client-peer-target"
+   },
+   "chapters": [
+    "infrastructure-design/veth-bridges-and-routing"
+   ],
+   "known": "veth-client-peer 도 16자다. 위와 같음."
+  },
+  {
+   "id": "13b58793345b1664",
+   "kind": "mention-vs-claim",
+   "detail": "linux-interface-name: veth-client-host (16) > 15",
+   "refs": {
+    "claim": "linux/interface-name-length",
+    "file": "src/features/infrastructure/veth-routing.ts",
+    "line": 255,
+    "text": "veth-client-host"
+   },
+   "chapters": [
+    "infrastructure-design/assemble-a-namespace-platform",
+    "infrastructure-design/veth-bridges-and-routing"
+   ],
+   "known": "위와 같음(모델의 장치 이름)."
+  },
+  {
+   "id": "1f02bf85746505b0",
+   "kind": "output-word-not-observed",
+   "detail": "nft list chain: (no, rule)",
+   "refs": {
+    "assertion": "34992af400984d16",
+    "observation": "c5f9789e76e4d4ff",
+    "file": "src/components/infrastructure/NatConntrackIncidentLab.tsx",
+    "line": 36,
+    "text": "  (no rule)"
+   },
+   "chapters": [
+    "infrastructure-design/egress-nat-and-conntrack"
+   ],
+   "known": "실제 nft 는 빈 chain 을 머리만 출력한다(관찰). '(no rule)' 은 출력이 아니라 풀이라서 `# …` 설명 줄로 적는 편이 맞아 보인다."
+  },
+  {
+   "id": "03ab7bdf553f882d",
+   "kind": "output-word-not-observed",
+   "detail": "bridge link: br0, no",
+   "refs": {
+    "assertion": "28916e5e5fb68a20",
+    "observation": "4e4587fcebd79f8d",
+    "file": "src/components/infrastructure/VethRoutingIncidentLab.tsx",
+    "line": 78,
+    "text": "veth-client-host master br0; no veth-app-host"
+   },
+   "chapters": [
+    "infrastructure-design/veth-bridges-and-routing"
+   ],
+   "known": "화살표로 줄인 풀이에 'no veth-app-host' 가 섞여 있다. 출력의 꼴이 아니라 풀이라서 문제가 아닐 수 있다."
+  },
+  {
+   "id": "082a1149ad80b3e2",
+   "kind": "output-word-not-observed",
+   "detail": "ip route get: metric",
+   "refs": {
+    "assertion": "5a7be838aa4b2e37",
+    "observation": "1ed1524ba35bf7ff",
+    "file": "src/features/linux-networking/advanced-networking.ts",
+    "line": 136,
+    "text": "198.51.100.8 via 10.20.0.1 dev eth0 src 10.20.0.2 metric 20"
+   },
+   "chapters": [
+    "linux-networking/diagnose-a-linux-network",
+    "linux-networking/dns-and-service-reachability",
+    "linux-networking/routes-and-packet-paths",
+    "linux-networking/sockets-ports-and-tcp"
+   ],
+   "known": "routePhase 가 덮어써 화면에는 나오지 않는 리터럴이지만 소스에 틀린 출력(ip route get 의 metric)이 남아 있다. 고칠 것."
+  }
+ ]
+}

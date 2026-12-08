@@ -1,0 +1,8 @@
+{
+  "id": "06dd893c26d4808e",
+  "environment": "python · Python 3.13.18 · NumPy 2.5.3",
+  "command": "print(hex(7 * 0x1000 + 0x018))",
+  "output": "0x7018",
+  "capturedBy": "scripts/facts/observe.mjs",
+  "capturedAt": "2026-12-07T14:51:32.026Z"
+}

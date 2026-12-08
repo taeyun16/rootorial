@@ -752,6 +752,47 @@ summary:focus-visible,
 }
 
 .admin-shell { min-height: 100vh; background: var(--paper-subtle); }
+.admin-title-aside { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+
+/* Fact ledger (/admin/facts) */
+.fact-ledger .admin-title-row p:last-child { max-width: 68ch; }
+.admin-metrics.fact-metrics { grid-template-columns: repeat(5, 1fr); }
+.fact-warning { margin: 0 0 20px; padding: 14px 18px; border: 1px solid var(--warning-border); background: var(--paper-raised); }
+.fact-review { padding: 28px; margin-bottom: 20px; }
+.fact-queue { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.fact-queue .button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.fact-card { margin-top: 20px; max-width: 920px; }
+.fact-card h2 { margin: 4px 0 10px; font: 600 24px/1.3 var(--display); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.fact-kicker, .fact-position { margin: 0; color: var(--muted); font: 700 12px/1.5 var(--mono); letter-spacing: .04em; }
+.fact-status { color: var(--ink); }
+.fact-status[data-status="confirmed"] { color: var(--accent); }
+.fact-muted { color: var(--muted); }
+.fact-fields { display: grid; gap: 6px; margin: 16px 0; }
+.fact-fields div { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 12px; }
+.fact-fields dt { color: var(--muted); font-size: 13px; font-weight: 700; }
+.fact-fields dd { margin: 0; overflow-wrap: anywhere; }
+.fact-mentions { margin: 0 0 16px; padding-left: 1.2em; font-size: 14px; }
+.fact-mentions li[data-agrees="false"] span { color: var(--danger-fg); font-weight: 700; }
+.fact-observation { margin: 12px 0; }
+.fact-observation figcaption { color: var(--muted); font: 12px/1.5 var(--mono); }
+.fact-observation pre, .fact-source { max-height: 280px; overflow: auto; margin: 6px 0 0; padding: 12px 14px; background: var(--paper-pressed); font: 13px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.fact-note { display: grid; gap: 6px; margin: 18px 0 12px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.fact-note textarea { font: inherit; font-weight: 400; color: var(--ink); padding: 10px; border: 1px solid var(--line-strong); background: var(--paper-raised); }
+.fact-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.fact-actions .button { min-height: 44px; }
+.fact-actions kbd { margin-left: 6px; font: 11px var(--mono); opacity: .8; }
+.fact-notice { margin: 12px 0 0; }
+.admin-insights.fact-insights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fact-table-panel { padding: 28px; overflow-x: auto; }
+.fact-table-panel table { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 14px; }
+.fact-table-panel th, .fact-table-panel td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.fact-table-panel tr[data-uncovered="true"] th { color: var(--muted); }
+@media (max-width: 760px) {
+  .admin-metrics.fact-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-insights.fact-insights { grid-template-columns: 1fr; }
+  .fact-fields div { grid-template-columns: 1fr; gap: 2px; }
+  .fact-review, .fact-table-panel { padding: 20px; }
+}
 .admin-header {
   width: min(1320px, calc(100% - 48px));
   height: 76px;
