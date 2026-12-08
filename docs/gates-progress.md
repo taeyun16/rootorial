@@ -143,3 +143,13 @@ Cloudflare 커넥터로 배포된 설정을 읽어 찾은 것: `rootorial.teilen
 - `scripts/linux-image/verify-labs.mjs`(새 이미지, Node 24): 8개 실습 모두 통과. 로컬 Chrome 으로 routes 실습 통과(42.4s, 조각 18개).
 - 새 이미지에서 직접 본 것(실습 커널): dnsmasq 가 gw 에서 뜨고, drill 이 A(TTL 30)·CNAME·TXT 를 받고, 없는 이름은 NXDOMAIN, `/etc/hosts` 에 적으면 getent 는 그것을 따르고 drill 은 DNS 의 답을 그대로 준다.
 - `node tools/gates.mjs --base origin/main`: 종료 0, GREEN. 1·2·4·5·6 PASS. `npm test` 650 통과. 린트 807 → 807. Worker gzip 2249.19 → 2248.99 KiB.
+
+## 2026-12-08 · 운영 D1 에 `0011_fact_ledger.sql` 적용
+
+owner 가 Cloudflare MCP 로 진행하라고 해서 에이전트가 적용했다(2026-12-08 14:27 UTC). 이 저장소의 규칙(1절 7)은 owner 가 적용하는 것이고,
+이번은 owner 의 지시에 따른 예외다.
+
+- 적용 전: `d1_migrations` 는 `0010_learning_progress.sql` 까지 11줄, `fact_%` 표 없음. 남은 것은 이 파일 하나.
+- 적용: 파일의 세 문장(표 2개, 색인 1개)과 `d1_migrations` 기록 한 줄을 D1 query API 한 번에 보냈다. 네 문장 모두 success.
+- 적용 뒤: `d1_migrations` 12번째 줄 `0011_fact_ledger.sql`, `fact_decisions`·`fact_decision_events`·`fact_decision_events_item_idx` 가 있고 두 표는 0줄. 표 20 → 22.
+- `wrangler d1 migrations list --remote` 로는 보지 않았다(같은 표를 직접 읽었다).
