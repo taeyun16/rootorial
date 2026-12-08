@@ -161,3 +161,13 @@ Cloudflare 커넥터로 배포된 설정을 읽어 찾은 것: `rootorial.teilen
 - 관찰 254 → 396(새 이미지의 환경 이름으로 142 단계를 다시 관찰. 옛 관찰은 남긴다). `check:facts` 발견 0.
 - 로컬 Chrome: `e2e/kernel-labs.spec.ts` 의 DNS lab 통과(39.0s). `tsc`·`check:e2e` 종료 0, 린트 807 → 807.
 - `node tools/gates.mjs --base origin/main`(#67 포함): 종료 1. 1–6 PASS(`npm test` 669 통과, 실패 0. Worker gzip 2249.31 → 2293.61 KiB, +1.97%), 7 BLOCKED(`0011_fact_ledger.sql` 을 owner 가 적용해야 함).
+
+## 2026-12-08 · 운영 D1 에 `0011_fact_ledger.sql` 적용
+
+owner 가 Cloudflare MCP 로 진행하라고 해서 에이전트가 적용했다(2026-12-08 14:27 UTC). 이 저장소의 규칙(1절 7)은 owner 가 적용하는 것이고,
+이번은 owner 의 지시에 따른 예외다.
+
+- 적용 전: `d1_migrations` 는 `0010_learning_progress.sql` 까지 11줄, `fact_%` 표 없음. 남은 것은 이 파일 하나.
+- 적용: 파일의 세 문장(표 2개, 색인 1개)과 `d1_migrations` 기록 한 줄을 D1 query API 한 번에 보냈다. 네 문장 모두 success.
+- 적용 뒤: `d1_migrations` 12번째 줄 `0011_fact_ledger.sql`, `fact_decisions`·`fact_decision_events`·`fact_decision_events_item_idx` 가 있고 두 표는 0줄. 표 20 → 22.
+- `wrangler d1 migrations list --remote` 로는 보지 않았다(같은 표를 직접 읽었다).
