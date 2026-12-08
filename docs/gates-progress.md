@@ -87,3 +87,15 @@
 - `node tools/gates.mjs --base origin/main --only 5,6`: 5 PASS, 6 PASS(Worker 업로드 gzip 2229.76 → 2229.73 KiB).
   기준값이 2306 KiB 에서 2230 KiB 로 내려갔다(v86 프록시와 SDK 가 서버 번들에서 빠졌다).
 - `npx tsc --noEmit` 종료 0. `npm test`: 635개 통과, 실패 0.
+
+## 2026-12-08 · workers.dev 주소와 미리보기 URL 닫기 (chore/close-workers-dev, 기준 main `9e16f97`)
+
+Cloudflare 커넥터로 배포된 설정을 읽어 찾은 것: `rootorial.teilen.workers.dev` 가 운영 Worker 를 그대로 내보낸다(`/` 200, `/admin` 200).
+보안 헤더는 `rootorial.com` 호스트에만 거는 zone 규칙이라 그 주소에는 붙지 않는다. 미리보기 URL 은 합치지 않은 브랜치를 운영 D1·시크릿에 이어 공개 주소로 낸다.
+
+- `wrangler.jsonc`: `workers_dev` true → false, `preview_urls` true → false. 시험 하나(`tests/public-exposure.test.mjs`). `workers_dev` 를 true 로 되돌리면 그 시험이 실패한다(12 통과, 1 실패).
+- `node tools/gates.mjs --base origin/main`: 종료 0, GREEN. 1·2·5·6 PASS(3·4·7 은 발동하지 않음). 린트 경고 807 → 807. Worker gzip 2249.19 → 2249.04 KiB.
+- 같은 날 커넥터로 바꾼 것(owner 가 진행하라고 함. Git 밖의 설정이다):
+  zone 최소 TLS 1.0 → 1.2, DNSSEC 켬(상태 pending, 등록기관이 Cloudflare 라 DS 는 자동), R2 버킷 `rootorial-backups`(APAC, 공개 주소 없음)와 `d1/` 35일 삭제 규칙.
+- 확인하지 못한 것: 배포 뒤 workers.dev 주소가 닫히는지(합친 뒤 본다), `rootorial.com` 의 응답 헤더(여기서 접속이 막힘).
+- 하지 않은 것: 루트 도메인의 SPF·DMARC(Clerk 메일에 미칠 영향을 확인하지 못함), rate limiting 규칙(문턱을 정할 자료가 없음).
