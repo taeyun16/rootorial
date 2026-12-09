@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { completionButton, expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured } from "./helpers";
+import { completionButton, expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured, withoutClosedPageNotice } from "./helpers";
 import { findUndersizedVisibleTouchTargets } from "./helpers/touch-targets";
 
 const previewPath = previewAddress("/admin/preview/curricula/linux-systems/chapters/networking-from-a-packet");
@@ -82,24 +82,24 @@ async function completeJourney(page: TestPage) {
   await disposition.getByRole("button", { name: "전달", exact: true }).click();
   await transmit.click();
   await expect(visual).toHaveAttribute("data-network-phase", "transmitting");
-  await expect(timeline.locator('[data-segment-index="1"]')).toContainText("누적 ACK 완료");
+  await expect(timeline.locator('[data-segment-index="1"]')).toContainText("누적 ACK로 확인");
   await expect(visual.locator(".network-packet-current-state")).toContainText("ACK 2461");
   await expect(lab.getByText("receive queue 1460 B")).toBeVisible();
   await disposition.getByRole("button", { name: "유실", exact: true }).click();
   await transmit.click();
   await expect(visual).toHaveAttribute("data-network-phase", "gap");
-  await expect(timeline.locator('[data-segment-index="2"]')).toContainText("첫 전송 유실");
-  await expect(timeline.locator('[data-segment-index="2"]')).toContainText("ACK 2461");
+  await expect(timeline.locator('[data-segment-index="2"]')).toContainText("처음 보낸 것을 잃음");
+  await expect(timeline.locator('[data-segment-index="2"]')).toContainText("ACK는 2461에서 멈춤");
   await disposition.getByRole("button", { name: "전달", exact: true }).click();
   await transmit.click();
-  await expect(timeline.locator('[data-segment-index="3"]')).toContainText("순서 밖 buffer");
-  await expect(timeline.locator('[data-segment-index="3"]')).toContainText("duplicate ACK 2461");
+  await expect(timeline.locator('[data-segment-index="3"]')).toContainText("순서 맞추려 buffer에 둠");
+  await expect(timeline.locator('[data-segment-index="3"]')).toContainText("중복 ACK 2461");
   await expect(lab.getByText("receiver next 2461")).toBeVisible();
 
   await lab.getByRole("button", { name: /9 · RTO · 첫 gap 재전송/ }).click();
   await expect(visual).toHaveAttribute("data-network-phase", "recovered");
   await expect(timeline.locator('[data-segment-index="2"]')).toHaveAttribute("data-segment-state", "recovered");
-  await expect(timeline.locator('[data-segment-index="2"]')).toContainText("RTO 재전송");
+  await expect(timeline.locator('[data-segment-index="2"]')).toContainText("RTO 뒤 재전송");
   await expect(timeline.locator('[data-segment-index="2"]')).toContainText("tx 2");
   await expect(visual.locator(".network-packet-current-state")).toContainText("누적 ACK 4001");
   await expect(lab.getByText("receive queue 3000 B")).toBeVisible();
@@ -294,7 +294,7 @@ test("completes the causal packet journey, incidents, and concepts in the Korean
   const publicResponse = await page.goto(publicAddress(publicPath));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
-  expect(consoleErrors).toEqual([]);
+  expect(withoutClosedPageNotice(consoleErrors)).toEqual([]);
 });
 
 test("keeps the English draft keyboard-usable at 390px without untranslated or heavy runtime surfaces", async ({ page }) => {
@@ -369,5 +369,5 @@ test("keeps the English draft keyboard-usable at 390px without untranslated or h
   const publicResponse = await page.goto(publicAddress(`${publicPath}?lang=en`));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
-  expect(consoleErrors).toEqual([]);
+  expect(withoutClosedPageNotice(consoleErrors)).toEqual([]);
 });

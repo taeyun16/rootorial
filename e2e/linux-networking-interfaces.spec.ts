@@ -65,9 +65,9 @@ async function completeFigure(figure: Locator) {
 async function repairAllIncidents(page: TestPage) {
   const lab = page.locator(".network-view-incident-lab");
   const incidents = [
-    { incident: /사례 1 · eth0 행이 없다/, repair: "device/driver 복구 → eth0 생성" },
+    { incident: /사례 1 · eth0 행이 없다/, repair: "장치/드라이버 복구 → eth0 생성" },
     { incident: /사례 2 · eth0 DOWN/, repair: "ip link set eth0 up" },
-    { incident: /사례 3 · UP, NO-CARRIER/, repair: "cable/virtual peer 복구" },
+    { incident: /사례 3 · UP, NO-CARRIER/, repair: "케이블/가상 peer 복구" },
     { incident: /사례 4 · localhost delivery 실패/, repair: "127.0.0.1/8을 lo에 복구" },
   ] as const;
 
@@ -186,7 +186,9 @@ test("completes the executable host view, four repairs, and concepts in the Kore
   await activate(resetFigure);
   await expect(figure).toHaveAttribute("data-network-view-phase", "observe");
   await expect(figure).toHaveAttribute("data-mastered", "false");
-  await expect(phaseControls.nth(0)).toBeFocused();
+  // Reset clears the prediction too, so focus returns to the first prediction choice, where the figure starts.
+  await expect(figure.locator('[role="group"] button').first()).toBeFocused();
+  await predictDelivery(page, "ko");
 
   const completion = completionButton(page);
   await expectCompletionClosedInPreview(page);

@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured } from "./helpers";
+import { expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured, withoutClosedPageNotice } from "./helpers";
 import { openOptionalDepth } from "./optional-depth";
 
 const previewPath = previewAddress("/admin/preview/curricula/transformer-from-zero/chapters/optimization");
@@ -310,5 +310,5 @@ test("keeps the English draft keyboard-usable at 390px and its public URL closed
   expect(optionalRuntimeRequests).toEqual([]);
   const publicResponse = await page.goto(publicAddress(`${publicPath}?lang=en`));
   expect(publicResponse?.status()).toBe(404);
-  expect(consoleErrors).toEqual([]);
+  expect(withoutClosedPageNotice(consoleErrors)).toEqual([]);
 });

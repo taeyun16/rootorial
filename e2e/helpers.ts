@@ -150,3 +150,12 @@ export async function expectCompletionClosedInPreview(page: Page): Promise<void>
 export function publicAddress(path: string): string {
   return previewMode === "admin" ? path : `${process.env.PUBLIC_SITE_URL ?? "http://localhost:3100"}${path}`;
 }
+
+/**
+ * Chrome logs one console error for a document that answers 404. Checking that a public URL is still closed therefore
+ * leaves exactly that message behind; anything else in the list is still a failure.
+ */
+export function withoutClosedPageNotice(errors: readonly string[]): string[] {
+  const index = errors.findIndex((message) => message === "Failed to load resource: the server responded with a status of 404 (Not Found)");
+  return index < 0 ? [...errors] : [...errors.slice(0, index), ...errors.slice(index + 1)];
+}

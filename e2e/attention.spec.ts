@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { completionButton, expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured } from "./helpers";
+import { completionButton, expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured, withoutClosedPageNotice } from "./helpers";
 
 const previewPath = previewAddress("/admin/preview/curricula/transformer-from-zero/chapters/attention");
 const publicPath = "/curricula/transformer-from-zero/chapters/attention";
@@ -201,7 +201,7 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
   const publicResponse = await page.goto(publicAddress(publicPath));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
-  expect(consoleErrors).toEqual([]);
+  expect(withoutClosedPageNotice(consoleErrors)).toEqual([]);
 });
 
 test("keeps the English draft keyboard-usable at 390px with reduced motion and no overflow", async ({ page }) => {
@@ -334,7 +334,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   const publicResponse = await page.goto(publicAddress(`${publicPath}?lang=en`));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
-  expect(consoleErrors).toEqual([]);
+  expect(withoutClosedPageNotice(consoleErrors)).toEqual([]);
 });
 
 test("retries and completes the independent Attention practice on fresh examples", async ({ page }) => {

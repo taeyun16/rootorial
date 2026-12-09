@@ -222,7 +222,7 @@ test("offers the deterministic activity when WebAssembly is unavailable", async 
 
   const fallback = page.locator(".linux-runtime-fallback");
   await expect(fallback).toHaveAttribute("role", "alert");
-  await expect(fallback).toContainText("This browser does not support WebAssembly");
+  await expect(fallback).toContainText("This browser lacks the WebAssembly feature (JSPI) the real-kernel experiment needs");
   await expect(page.getByRole("button", { name: "Start Linux boot" })).toBeDisabled();
   const fallbackLink = fallback.getByRole("link", {
     name: "Return to the deterministic, network-free fallback activity →",

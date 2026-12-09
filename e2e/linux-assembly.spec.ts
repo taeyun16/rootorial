@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { completionButton, expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured } from "./helpers";
+import { completionButton, expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured, withoutClosedPageNotice } from "./helpers";
 
 const previewPath = previewAddress("/admin/preview/curricula/linux-systems/chapters/assemble-a-tiny-linux");
 const publicPath = "/curricula/linux-systems/chapters/assemble-a-tiny-linux";
@@ -182,7 +182,7 @@ async function completeIncidents(
     ["sendFd", "4"],
   ] as const) {
     await listener.getByRole("spinbutton", {
-      name: `${isKo ? "listener 문제" : "Listener incident"} ${key}`,
+      name: `${isKo ? "listener 사례" : "Listener incident"} ${key}`,
     }).fill(value);
   }
   await listener.getByRole("button", {
@@ -280,7 +280,7 @@ test("completes assembly, incidents, and concepts in the Korean admin draft prev
   const publicResponse = await page.goto(publicAddress(publicPath));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
-  expect(consoleErrors).toEqual([]);
+  expect(withoutClosedPageNotice(consoleErrors)).toEqual([]);
 });
 
 test("keeps the complete English capstone keyboard-usable at 390px before optional runtime starts", async ({ page }) => {
@@ -299,8 +299,8 @@ test("keeps the complete English capstone keyboard-usable at 390px before option
     "Separate kernel-image and rootfs artifacts, assemble PID 1's mounts, least-privilege service, and network order, then diagnose reportd readiness with evidence at each boundary.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
-  await expect(previewBanner(page)).toBeVisible();
-  await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
+  await expect(previewBanner(page, "en")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Check public URL" })).toHaveAttribute("href", publicPath);
   await expect(page.getByRole("heading", { name: "Assemble a Tiny Linux System" })).toBeVisible();
   await expect(page.locator('.tiny-system-assembly-lab [data-interactive-ready="true"]')).toHaveCount(1);
   await expect(page.locator('.tiny-system-incident-lab [data-interactive-ready="true"]')).toHaveCount(1);
@@ -385,5 +385,5 @@ test("keeps the complete English capstone keyboard-usable at 390px before option
   const publicResponse = await page.goto(publicAddress(`${publicPath}?lang=en`));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
-  expect(consoleErrors).toEqual([]);
+  expect(withoutClosedPageNotice(consoleErrors)).toEqual([]);
 });
