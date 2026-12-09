@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { previewAddress, signInAsAdminIfConfigured } from "./helpers";
+import { expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured } from "./helpers";
 
 const previewPath = previewAddress("/admin/preview/curricula/linux-systems/chapters/users-and-permissions");
 const publicPath = "/curricula/linux-systems/chapters/users-and-permissions";
@@ -86,7 +86,7 @@ test("completes permission policy, four incidents, and concepts in the Korean ad
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 04. 사용자와 권한 · Rootorial");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
-  await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
+  await expect(previewBanner(page)).toBeVisible();
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
   await expect(page.locator(".lesson-article").getByRole("heading", { name: "사용자와 권한" })).toBeVisible();
   await expect(page.getByText("필수 실습 · ACCESS DECISION", { exact: true })).toBeVisible();
@@ -156,12 +156,12 @@ test("completes permission policy, four incidents, and concepts in the Korean ad
   await expect(page.getByText("이해 확인 완료 — 두 필수 활동의 완료 상태를 확인하세요.")).toBeVisible();
 
   await expect(page.locator(".chapter-finish .is-complete")).toHaveCount(3);
-  await expect(page.getByRole("button", { name: "미리보기에서는 완료할 수 없습니다" })).toBeDisabled();
+  await expectCompletionClosedInPreview(page);
   expect(await page.evaluate(() => localStorage.getItem("rootorial-progress"))).toBeNull();
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
 
-  const publicResponse = await page.goto(publicPath);
+  const publicResponse = await page.goto(publicAddress(publicPath));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
 });
@@ -253,7 +253,7 @@ test("keeps the English draft keyboard-usable at 390px with no runtime or public
 
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
-  const publicResponse = await page.goto(`${publicPath}?lang=en`);
+  const publicResponse = await page.goto(publicAddress(`${publicPath}?lang=en`));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
 });

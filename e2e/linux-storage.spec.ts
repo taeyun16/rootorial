@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { previewAddress, signInAsAdminIfConfigured } from "./helpers";
+import { expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured } from "./helpers";
 import { findUndersizedVisibleTouchTargets } from "./helpers/touch-targets";
 
 const previewPath = previewAddress("/admin/preview/curricula/linux-systems/chapters/storage-and-filesystems");
@@ -174,7 +174,7 @@ test("completes path, durability, incidents, and concepts in the Korean admin dr
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 06. 저장장치와 파일시스템 · Rootorial");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
-  await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
+  await expect(previewBanner(page)).toBeVisible();
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
   await expect(page.getByRole("heading", { name: "저장장치와 파일시스템" })).toBeVisible();
   await expect(page.getByText("필수 실습 · PATH → BLOCK → DURABILITY", { exact: true })).toBeVisible();
@@ -208,12 +208,12 @@ test("completes path, durability, incidents, and concepts in the Korean admin dr
 
   await expect(page.locator(".storage-completion-checklist .is-complete")).toHaveCount(3);
   await expect(page.locator("select")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "미리보기에서는 완료할 수 없습니다" })).toBeDisabled();
+  await expectCompletionClosedInPreview(page);
   expect(await page.evaluate(() => localStorage.getItem("rootorial-progress"))).toBeNull();
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
 
-  const publicResponse = await page.goto(publicPath);
+  const publicResponse = await page.goto(publicAddress(publicPath));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
@@ -390,7 +390,7 @@ test("keeps the English storage draft keyboard-usable at 390px without heavy run
 
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
-  const publicResponse = await page.goto(`${publicPath}?lang=en`);
+  const publicResponse = await page.goto(publicAddress(`${publicPath}?lang=en`));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);

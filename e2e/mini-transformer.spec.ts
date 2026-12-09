@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { previewAddress, signInAsAdminIfConfigured } from "./helpers";
+import { completionButton, expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured } from "./helpers";
 
 const previewPath = previewAddress("/admin/preview/curricula/transformer-from-zero/chapters/mini-transformer");
 const publicPath = "/curricula/transformer-from-zero/chapters/mini-transformer";
@@ -114,7 +114,7 @@ test("completes five model challenges, four repairs, and concepts in the Korean 
     "tokenizer, embedding+position, pre-LayerNorm decoder block, final norm, vocab logits를 차례로 잇고, 한 칸 민 target의 loss, LM head 한 번 update, EOS나 최대 길이에서 멈추는 생성까지 실행하며 디버깅합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
-  await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
+  await expect(previewBanner(page)).toBeVisible();
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
   await expect(page.locator(".lesson-article").getByRole("heading", { name: "Mini Transformer", exact: true })).toBeVisible();
   expect(await page.locator(".lesson-article select").count()).toBe(0);
@@ -125,9 +125,9 @@ test("completes five model challenges, four repairs, and concepts in the Korean 
   await expect(page.getByText("덧붙이고, 다시 계산하고, 멈추는 생성 loop 고치기", { exact: true })).toBeVisible();
   await expect(page.locator(".mini-transformer-python-bridge .notebook-cell")).toHaveCount(2);
 
-  const completionButton = page.getByRole("button", { name: "미리보기에서는 완료할 수 없습니다" });
-  await expect(completionButton).toHaveAttribute("data-completion-ready", "false");
-  await expect(completionButton).toBeDisabled();
+  const completion = completionButton(page);
+  await expect(completion).toHaveAttribute("data-completion-ready", "false");
+  await expectCompletionClosedInPreview(page);
 
   const lab = page.locator(".mini-transformer-workbench");
   await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1, { timeout: 30_000 });
@@ -243,13 +243,13 @@ test("completes five model challenges, four repairs, and concepts in the Korean 
   await expect(page.getByText("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", { exact: true })).toBeVisible();
 
   await expect(page.locator(".mini-transformer-completion-checklist .is-complete")).toHaveCount(3);
-  await expect(completionButton).toHaveAttribute("data-completion-ready", "true");
-  await expect(completionButton).toBeDisabled();
+  await expect(completion).toHaveAttribute("data-completion-ready", "true");
+  await expectCompletionClosedInPreview(page);
   expect(await page.evaluate(() => localStorage.getItem("rootorial-progress"))).toBeNull();
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
 
-  const publicResponse = await page.goto(publicPath);
+  const publicResponse = await page.goto(publicAddress(publicPath));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
 });
@@ -268,10 +268,8 @@ test("retries and completes independent Mini Transformer practice on fresh examp
     name: "Can you keep the Mini Transformer's state flow straight without the guided lab?",
   })).toBeVisible();
   await expect(practice.locator(".practice-deck-header > strong")).toHaveText("0 / 3");
-  const completionButton = page.getByRole("button", {
-    name: "Completion is disabled in preview",
-  });
-  await expect(completionButton).toHaveAttribute(
+  const completion = completionButton(page);
+  await expect(completion).toHaveAttribute(
     "data-completion-ready",
     "false",
   );
@@ -339,7 +337,7 @@ test("retries and completes independent Mini Transformer practice on fresh examp
   await expect(practice.locator(".practice-deck-evidence")).toContainText(
     "You completed the causal-prefix, row-readout, and KV-cache challenges.",
   );
-  await expect(completionButton).toHaveAttribute(
+  await expect(completion).toHaveAttribute(
     "data-completion-ready",
     "false",
   );
@@ -404,9 +402,9 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   );
   expect(await documentOverflow()).toBeLessThanOrEqual(1);
 
-  const completionButton = page.getByRole("button", { name: "Completion is disabled in preview" });
-  await expect(completionButton).toBeDisabled();
-  await expect(completionButton).toHaveAttribute("data-completion-ready", "false");
+  const completion = completionButton(page);
+  await expectCompletionClosedInPreview(page);
+  await expect(completion).toHaveAttribute("data-completion-ready", "false");
 
   const lab = page.locator(".mini-transformer-workbench");
   await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1, { timeout: 30_000 });
@@ -523,7 +521,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
 
-  const publicResponse = await page.goto(`${publicPath}?lang=en`);
+  const publicResponse = await page.goto(publicAddress(`${publicPath}?lang=en`));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
 });

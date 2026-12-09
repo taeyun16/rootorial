@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { previewAddress, signInAsAdminIfConfigured } from "./helpers";
+import { completionButton, expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured } from "./helpers";
 
 const previewPath = previewAddress("/admin/preview/curricula/linux-systems/chapters/assemble-a-tiny-linux");
 const publicPath = "/curricula/linux-systems/chapters/assemble-a-tiny-linux";
@@ -236,15 +236,15 @@ test("completes assembly, incidents, and concepts in the Korean admin draft prev
     "kernel image와 rootfs artifact를 구분하고 PID 1의 mount·최소 권한 service·network 순서를 조립한 뒤, 경계별 증거로 reportd readiness를 진단합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
-  await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
+  await expect(previewBanner(page)).toBeVisible();
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
   await expect(page.getByRole("heading", { name: "작은 Linux 조립하기" })).toBeVisible();
   await expect(page.getByText("필수 실습 · ASSEMBLE → PREDICT → PROBE", { exact: true })).toBeVisible();
   await expect(page.getByText("별도 활동 · CROSS-LAYER INCIDENTS", { exact: true })).toBeVisible();
   await expect(page.locator('.tiny-system-assembly-lab [data-interactive-ready="true"]')).toHaveCount(1);
   await expect(page.locator('.tiny-system-incident-lab [data-interactive-ready="true"]')).toHaveCount(1);
-  const completionButton = page.getByRole("button", { name: "미리보기에서는 완료할 수 없습니다" });
-  await expect(completionButton).toHaveAttribute("data-completion-ready", "false");
+  const completion = completionButton(page);
+  await expect(completion).toHaveAttribute("data-completion-ready", "false");
   await expect(page.locator("select")).toHaveCount(0);
 
   const firstIncident = page.locator(".tiny-system-incident-card").first();
@@ -270,14 +270,14 @@ test("completes assembly, incidents, and concepts in the Korean admin draft prev
   await expect(page.locator(".tiny-system-completion-checklist .is-complete")).toHaveCount(2);
   await completeConceptChecks(page, "ko");
   await expect(page.locator(".tiny-system-completion-checklist .is-complete")).toHaveCount(3);
-  await expect(completionButton).toHaveAttribute("data-completion-ready", "true");
-  await expect(completionButton).toBeDisabled();
+  await expect(completion).toHaveAttribute("data-completion-ready", "true");
+  await expectCompletionClosedInPreview(page);
   await expect(page.getByRole("button", { name: "Linux 부팅 시작" })).toBeEnabled();
   expect(await page.evaluate(() => localStorage.getItem("rootorial-progress"))).toBeNull();
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
 
-  const publicResponse = await page.goto(publicPath);
+  const publicResponse = await page.goto(publicAddress(publicPath));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
@@ -299,13 +299,13 @@ test("keeps the complete English capstone keyboard-usable at 390px before option
     "Separate kernel-image and rootfs artifacts, assemble PID 1's mounts, least-privilege service, and network order, then diagnose reportd readiness with evidence at each boundary.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
-  await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
+  await expect(previewBanner(page)).toBeVisible();
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
   await expect(page.getByRole("heading", { name: "Assemble a Tiny Linux System" })).toBeVisible();
   await expect(page.locator('.tiny-system-assembly-lab [data-interactive-ready="true"]')).toHaveCount(1);
   await expect(page.locator('.tiny-system-incident-lab [data-interactive-ready="true"]')).toHaveCount(1);
-  const completionButton = page.getByRole("button", { name: "Completion is disabled in preview" });
-  await expect(completionButton).toHaveAttribute("data-completion-ready", "false");
+  const completion = completionButton(page);
+  await expect(completion).toHaveAttribute("data-completion-ready", "false");
   await expect(page.locator("select")).toHaveCount(0);
 
   const untranslated = await page.locator(".lesson-article").evaluate((root) => {
@@ -347,7 +347,7 @@ test("keeps the complete English capstone keyboard-usable at 390px before option
   await completeIncidents(page, "en", true);
   await completeConceptChecks(page, "en", true);
   await expect(page.locator(".tiny-system-completion-checklist .is-complete")).toHaveCount(3);
-  await expect(completionButton).toHaveAttribute("data-completion-ready", "true");
+  await expect(completion).toHaveAttribute("data-completion-ready", "true");
   await expect(page.getByRole("button", { name: "Start Linux boot" })).toBeEnabled();
 
   const undersizedTargets = await page
@@ -382,7 +382,7 @@ test("keeps the complete English capstone keyboard-usable at 390px before option
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
 
-  const publicResponse = await page.goto(`${publicPath}?lang=en`);
+  const publicResponse = await page.goto(publicAddress(`${publicPath}?lang=en`));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);

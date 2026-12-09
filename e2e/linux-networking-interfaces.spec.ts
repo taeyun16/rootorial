@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { previewAddress, signInAsAdminIfConfigured } from "./helpers";
+import { completionButton, expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured } from "./helpers";
 import { findUndersizedVisibleTouchTargets } from "./helpers/touch-targets";
 
 const previewPath = previewAddress("/admin/preview/curricula/linux-networking/chapters/interfaces-addresses-and-loopback");
@@ -148,7 +148,7 @@ test("completes the executable host view, four repairs, and concepts in the Kore
     "인터페이스의 존재와 링크 상태를 구분하고, MAC 주소·IPv4 주소·프리픽스와 루프백을 배치한 뒤 localhost 통신이 호스트 안에서 어떻게 끝나는지 관찰합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
-  await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
+  await expect(previewBanner(page)).toBeVisible();
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
   await expect(page.locator(".lesson-article").getByRole("heading", {
     name: "인터페이스, 주소, 루프백",
@@ -188,9 +188,9 @@ test("completes the executable host view, four repairs, and concepts in the Kore
   await expect(figure).toHaveAttribute("data-mastered", "false");
   await expect(phaseControls.nth(0)).toBeFocused();
 
-  const completionButton = page.getByRole("button", { name: "미리보기에서는 완료할 수 없습니다" });
-  await expect(completionButton).toBeDisabled();
-  await expect(completionButton).toHaveAttribute("data-completion-ready", "false");
+  const completion = completionButton(page);
+  await expectCompletionClosedInPreview(page);
+  await expect(completion).toHaveAttribute("data-completion-ready", "false");
 
   await completeFigure(figure);
   await expect(figure).toHaveAttribute("data-probe-result", "blocked");
@@ -199,13 +199,13 @@ test("completes the executable host view, four repairs, and concepts in the Kore
   await answerAllConcepts(page);
 
   await expect(page.locator(".network-view-completion-checklist .is-complete")).toHaveCount(3);
-  await expect(completionButton).toHaveAttribute("data-completion-ready", "true");
-  await expect(completionButton).toBeDisabled();
+  await expect(completion).toHaveAttribute("data-completion-ready", "true");
+  await expectCompletionClosedInPreview(page);
   expect(await page.evaluate(() => localStorage.getItem("rootorial-progress"))).toBeNull();
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
 
-  const publicResponse = await page.goto(publicPath);
+  const publicResponse = await page.goto(publicAddress(publicPath));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
 });
@@ -307,7 +307,7 @@ test("keeps the English executable figure keyboard-usable at 390px with reduced 
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
 
-  const publicResponse = await page.goto(`${publicPath}?lang=en`);
+  const publicResponse = await page.goto(publicAddress(`${publicPath}?lang=en`));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
 });

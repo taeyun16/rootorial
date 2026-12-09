@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { previewAddress, signInAsAdminIfConfigured } from "./helpers";
+import { completionButton, expectCompletionClosedInPreview, previewAddress, publicAddress, signInAsAdminIfConfigured } from "./helpers";
 
 const previewPath = previewAddress("/admin/preview/curricula/infrastructure-design/chapters/availability-and-failure-domains");
 const publicPath = "/curricula/infrastructure-design/chapters/availability-and-failure-domains";
@@ -93,7 +93,7 @@ test("completes the Korean draft availability lab, incidents, and concepts", asy
   expect((await page.goto(previewPath))?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 06. 가용성과 failure domain · Rootorial");
 
-  const completion = page.getByRole("button", { name: "미리보기에서는 완료할 수 없습니다" });
+  const completion = completionButton(page);
   await expect(completion).toHaveAttribute("data-completion-ready", "false");
   const lab = page.locator(".availability-lab");
   const visual = lab.getByTestId("availability-failure-domain-visualization");
@@ -109,7 +109,7 @@ test("completes the Korean draft availability lab, incidents, and concepts", asy
   await answerConcepts(page, "ko", true);
   await expect(page.locator(".network-completion-checklist .is-complete")).toHaveCount(4);
   await expect(completion).toHaveAttribute("data-completion-ready", "true");
-  await expect(completion).toBeDisabled();
+  await expectCompletionClosedInPreview(page);
 
   await choose(lab, "availability-prediction", "target-missed");
   await expect(visual).toHaveAttribute("data-grade-state", "not-run");
@@ -133,7 +133,7 @@ test("completes the Korean draft availability lab, incidents, and concepts", asy
 
   expect(await page.evaluate(() => localStorage.getItem("rootorial-progress"))).toBeNull();
   expect(consoleErrors).toEqual([]);
-  expect((await page.goto(publicPath))?.status()).toBe(404);
+  expect((await page.goto(publicAddress(publicPath)))?.status()).toBe(404);
 });
 
 test("keeps the English availability draft usable at 390px", async ({ page }) => {
@@ -185,5 +185,5 @@ test("keeps the English availability draft usable at 390px", async ({ page }) =>
       })));
   expect(undersizedTargets).toEqual([]);
   expect(consoleErrors).toEqual([]);
-  expect((await page.goto(`${publicPath}?lang=en`))?.status()).toBe(404);
+  expect((await page.goto(publicAddress(`${publicPath}?lang=en`)))?.status()).toBe(404);
 });

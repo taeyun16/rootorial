@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { previewAddress, signInAsAdminIfConfigured } from "./helpers";
+import { completionButton, expectCompletionClosedInPreview, previewAddress, publicAddress, signInAsAdminIfConfigured } from "./helpers";
 
 const previewPath = previewAddress("/admin/preview/curricula/infrastructure-design/chapters/egress-nat-and-conntrack");
 const publicPath = "/curricula/infrastructure-design/chapters/egress-nat-and-conntrack";
@@ -109,7 +109,7 @@ async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = 
     }).click();
     await submit.click();
     await expect(questions.nth(0)).toContainText(
-      locale === "ko" ? "route, forwarding, translation 순서" : "Recheck route, forwarding, and translation order",
+      locale === "ko" ? "route, 주소가 바뀌는지, reply의 state를 다시 확인하세요" : "Recheck the routes, whether the address changes, and the reply state",
     );
     await questions.nth(0).getByRole("button", { name: answers[0] }).click();
   }
@@ -132,7 +132,7 @@ test("completes both NAT modes, incidents, and concepts in the Korean draft prev
   const response = await page.goto(previewPath);
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 03. egress, NAT, conntrack · Rootorial");
-  const completion = page.getByRole("button", { name: "미리보기에서는 완료할 수 없습니다" });
+  const completion = completionButton(page);
   await expect(completion).toHaveAttribute("data-completion-ready", "false");
   const lab = page.locator(".nat-conntrack-lab");
   await expect(lab.locator('select, input[type="checkbox"]')).toHaveCount(0);
@@ -147,10 +147,10 @@ test("completes both NAT modes, incidents, and concepts in the Korean draft prev
   await answerConcepts(page, "ko", true);
   await expect(page.locator(".network-completion-checklist .is-complete")).toHaveCount(4);
   await expect(completion).toHaveAttribute("data-completion-ready", "true");
-  await expect(completion).toBeDisabled();
+  await expectCompletionClosedInPreview(page);
   expect(await page.evaluate(() => localStorage.getItem("rootorial-progress"))).toBeNull();
   expect(consoleErrors).toEqual([]);
-  expect((await page.goto(publicPath))?.status()).toBe(404);
+  expect((await page.goto(publicAddress(publicPath)))?.status()).toBe(404);
 });
 
 test("keeps the English draft usable at 390px without untranslated text or overflow", async ({ page }) => {
@@ -200,5 +200,5 @@ test("keeps the English draft usable at 390px without untranslated text or overf
       })));
   expect(undersizedTargets).toEqual([]);
   expect(consoleErrors).toEqual([]);
-  expect((await page.goto(`${publicPath}?lang=en`))?.status()).toBe(404);
+  expect((await page.goto(publicAddress(`${publicPath}?lang=en`)))?.status()).toBe(404);
 });

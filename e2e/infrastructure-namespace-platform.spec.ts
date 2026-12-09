@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { previewAddress, signInAsAdminIfConfigured } from "./helpers";
+import { completionButton, expectCompletionClosedInPreview, previewAddress, publicAddress, signInAsAdminIfConfigured } from "./helpers";
 
 const previewPath = previewAddress("/admin/preview/curricula/infrastructure-design/chapters/assemble-a-namespace-platform");
 const publicPath = "/curricula/infrastructure-design/chapters/assemble-a-namespace-platform";
@@ -187,8 +187,8 @@ test("completes the Korean namespace-platform capstone while the public chapter 
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
   await expect(page.locator(".lesson-article").getByRole("heading", { name: "namespace 플랫폼 조립하기", exact: true })).toBeVisible();
 
-  const completion = page.getByRole("button", { name: "미리보기에서는 완료할 수 없습니다" });
-  await expect(completion).toBeDisabled();
+  const completion = completionButton(page);
+  await expectCompletionClosedInPreview(page);
   await expect(completion).toHaveAttribute("data-completion-ready", "false");
 
   const lab = page.locator(".namespace-platform-lab");
@@ -249,12 +249,12 @@ test("completes the Korean namespace-platform capstone while the public chapter 
   await expect(page.getByText("개념 확인 완료 — studio와 사례 완료 상태를 확인하세요.", { exact: true })).toBeVisible();
   await expect(page.locator(".namespace-platform-completion-checklist .is-complete")).toHaveCount(7);
   await expect(completion).toHaveAttribute("data-completion-ready", "true");
-  await expect(completion).toBeDisabled();
+  await expectCompletionClosedInPreview(page);
   expect(await page.evaluate(() => localStorage.getItem("rootorial-progress"))).toBeNull();
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
 
-  const publicResponse = await page.goto(publicPath);
+  const publicResponse = await page.goto(publicAddress(publicPath));
   expect(publicResponse?.status()).toBe(404);
 });
 
@@ -343,7 +343,7 @@ test("keeps the English capstone keyboard-usable at 390px with reduced motion", 
 
   await answerConcepts(page, "en");
   await expect(page.getByText("Concept check complete — now make sure the studio and the incidents are done.", { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Completion is disabled in preview" }))
+  await expect(completionButton(page))
     .toHaveAttribute("data-completion-ready", "false");
   const undersizedTargets = await page
     .locator('.lesson-article button:not([disabled]), .lesson-article a[href], .lesson-article summary, .lesson-article input:not([disabled]), .lesson-article textarea:not([disabled])')
@@ -369,6 +369,6 @@ test("keeps the English capstone keyboard-usable at 390px with reduced motion", 
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
 
-  const publicResponse = await page.goto(`${publicPath}?lang=en`);
+  const publicResponse = await page.goto(publicAddress(`${publicPath}?lang=en`));
   expect(publicResponse?.status()).toBe(404);
 });

@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { previewAddress, signInAsAdminIfConfigured } from "./helpers";
+import { completionButton, expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured } from "./helpers";
 import { openOptionalDepth } from "./optional-depth";
 
 const previewPath = previewAddress("/admin/preview/curricula/transformer-from-zero/chapters/transformer-block");
@@ -100,7 +100,7 @@ test("completes five block challenges, four repairs, and concepts in the Korean 
     "결정적인 절대 위치 신호를 첫 블록 입력에 한 번 더하고, pre-LayerNorm causal Self-Attention과 position-wise FFN을 residual 경로로 감싸 [T,d_model]을 보존하는 decoder-only block을 실행·디버깅합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
-  await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
+  await expect(previewBanner(page)).toBeVisible();
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
   await expect(page.locator(".lesson-article").getByRole("heading", { name: "Transformer 블록", exact: true })).toBeVisible();
   expect(await page.locator(".lesson-article select").count()).toBe(0);
@@ -111,9 +111,9 @@ test("completes five block challenges, four repairs, and concepts in the Korean 
   await expect(page.getByText("두 번째 residual에 더하는 값 고치기", { exact: true })).toBeVisible();
   await expect(page.locator(".transformer-block-python-bridge .notebook-cell")).toHaveCount(2);
 
-  const completionButton = page.getByRole("button", { name: "미리보기에서는 완료할 수 없습니다" });
-  await expect(completionButton).toHaveAttribute("data-completion-ready", "false");
-  await expect(completionButton).toBeDisabled();
+  const completion = completionButton(page);
+  await expect(completion).toHaveAttribute("data-completion-ready", "false");
+  await expectCompletionClosedInPreview(page);
 
   const lab = page.locator(".transformer-block-workbench");
   await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1, { timeout: 30_000 });
@@ -226,13 +226,13 @@ test("completes five block challenges, four repairs, and concepts in the Korean 
   await expect(page.getByText("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", { exact: true })).toBeVisible();
 
   await expect(page.locator(".transformer-block-completion-checklist .is-complete")).toHaveCount(3);
-  await expect(completionButton).toHaveAttribute("data-completion-ready", "true");
-  await expect(completionButton).toBeDisabled();
+  await expect(completion).toHaveAttribute("data-completion-ready", "true");
+  await expectCompletionClosedInPreview(page);
   expect(await page.evaluate(() => localStorage.getItem("rootorial-progress"))).toBeNull();
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
 
-  const publicResponse = await page.goto(publicPath);
+  const publicResponse = await page.goto(publicAddress(publicPath));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
 });
@@ -285,9 +285,9 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   );
   expect(await documentOverflow()).toBeLessThanOrEqual(1);
 
-  const completionButton = page.getByRole("button", { name: "Completion is disabled in preview" });
-  await expect(completionButton).toBeDisabled();
-  await expect(completionButton).toHaveAttribute("data-completion-ready", "false");
+  const completion = completionButton(page);
+  await expectCompletionClosedInPreview(page);
+  await expect(completion).toHaveAttribute("data-completion-ready", "false");
 
   const lab = page.locator(".transformer-block-workbench");
   await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1, { timeout: 30_000 });
@@ -407,7 +407,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
 
-  const publicResponse = await page.goto(`${publicPath}?lang=en`);
+  const publicResponse = await page.goto(publicAddress(`${publicPath}?lang=en`));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
 });
@@ -427,10 +427,8 @@ test("retries and completes independent Transformer Block practice on fresh exam
     name: "Can you keep the Transformer block state intact without the guided lab?",
   })).toBeVisible();
   await expect(practice.locator(".practice-deck-header > strong")).toHaveText("0 / 3");
-  const completionButton = page.getByRole("button", {
-    name: "Completion is disabled in preview",
-  });
-  await expect(completionButton).toHaveAttribute(
+  const completion = completionButton(page);
+  await expect(completion).toHaveAttribute(
     "data-completion-ready",
     "false",
   );
@@ -494,7 +492,7 @@ test("retries and completes independent Transformer Block practice on fresh exam
   await expect(practice.locator(".practice-deck-evidence")).toContainText(
     "You completed the residual-flow, pre-norm-shift, and two-block-handoff challenges.",
   );
-  await expect(completionButton).toHaveAttribute(
+  await expect(completion).toHaveAttribute(
     "data-completion-ready",
     "false",
   );

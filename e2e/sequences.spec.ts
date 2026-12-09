@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { previewAddress, signInAsAdminIfConfigured } from "./helpers";
+import { expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured } from "./helpers";
 
 const previewPath = previewAddress("/admin/preview/curricula/transformer-from-zero/chapters/sequences");
 const publicPath = "/curricula/transformer-from-zero/chapters/sequences";
@@ -62,7 +62,7 @@ test("completes memory evidence, four repairs, and concepts in the Korean draft 
     "RNN을 시간축으로 펼쳐 hidden state와 같은 cell의 recurrence를 직접 다루고, 시간축 gradient와 LSTM cell update를 계산하며, 앞부분이 미래를 보지 않는지 디버깅합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
-  await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
+  await expect(previewBanner(page)).toBeVisible();
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
   await expect(page.locator(".lesson-article").getByRole("heading", { name: "순서가 있는 데이터" })).toBeVisible();
   await expect(page.getByText("필수 LAB · ORDER → STATE → MEMORY", { exact: true })).toBeVisible();
@@ -192,11 +192,11 @@ test("completes memory evidence, four repairs, and concepts in the Korean draft 
   await expect(page.getByText("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.")).toBeVisible();
 
   await expect(page.locator(".sequences-completion-checklist .is-complete")).toHaveCount(3);
-  await expect(page.getByRole("button", { name: "미리보기에서는 완료할 수 없습니다" })).toBeDisabled();
+  await expectCompletionClosedInPreview(page);
   expect(await page.evaluate(() => localStorage.getItem("rootorial-progress"))).toBeNull();
   expect(heavyRuntimeRequests).toEqual([]);
 
-  const publicResponse = await page.goto(publicPath);
+  const publicResponse = await page.goto(publicAddress(publicPath));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
@@ -314,7 +314,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   await expect(choiceGroup(firstIncident, "Repair for sequence incident 1").locator('[aria-pressed="true"]')).toHaveCount(0);
 
   expect(heavyRuntimeRequests).toEqual([]);
-  const publicResponse = await page.goto(`${publicPath}?lang=en`);
+  const publicResponse = await page.goto(publicAddress(`${publicPath}?lang=en`));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
@@ -360,7 +360,7 @@ test("retries and completes the independent Sequences practice on fresh examples
   await practice.getByRole("button", { name: "Run both gated-carry transfers" }).click();
   await expect(practice.getByText("3 / 3", { exact: true })).toBeVisible();
 
-  await expect(page.getByRole("button", { name: "Completion is disabled in preview" })).toBeDisabled();
+  await expectCompletionClosedInPreview(page);
   expect(await practice.locator("select").count()).toBe(0);
   const undersized = await practice.locator("button:not(:disabled)").evaluateAll(
     (buttons) => buttons.filter((button) => {
