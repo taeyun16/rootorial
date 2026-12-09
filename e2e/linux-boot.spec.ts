@@ -1,15 +1,14 @@
 import { expect, test } from "@playwright/test";
-import { signInTestUser } from "./helpers";
+import { previewAddress, signInAsAdminIfConfigured } from "./helpers";
 
-const previewPath = "/admin/preview/curricula/linux-systems/chapters/boot-to-shell";
+const previewPath = previewAddress("/admin/preview/curricula/linux-systems/chapters/boot-to-shell");
 const publicPath = "/curricula/linux-systems/chapters/boot-to-shell";
 
-async function signInAsAdmin(page: Parameters<typeof signInTestUser>[0]) {
-  test.skip(!process.env.E2E_ADMIN_EMAIL, "E2E admin bootstrap is required.");
-  await signInTestUser(page, process.env.E2E_ADMIN_EMAIL!);
+async function signInAsAdmin(page: Parameters<typeof signInAsAdminIfConfigured>[0]) {
+  await signInAsAdminIfConfigured(page);
 }
 
-function collectConsoleErrors(page: Parameters<typeof signInTestUser>[0]) {
+function collectConsoleErrors(page: Parameters<typeof signInAsAdminIfConfigured>[0]) {
   const consoleErrors: string[] = [];
   page.on("console", (message) => {
     if (message.type() === "error") consoleErrors.push(message.text());
@@ -17,7 +16,7 @@ function collectConsoleErrors(page: Parameters<typeof signInTestUser>[0]) {
   return consoleErrors;
 }
 
-async function completeBootContract(page: Parameters<typeof signInTestUser>[0]) {
+async function completeBootContract(page: Parameters<typeof signInAsAdminIfConfigured>[0]) {
   const lab = page.locator(".boot-sequence-lab");
   await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1, {
     timeout: 30_000,

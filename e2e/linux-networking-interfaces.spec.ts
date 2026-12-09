@@ -1,15 +1,14 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { signInTestUser } from "./helpers";
+import { previewAddress, signInAsAdminIfConfigured } from "./helpers";
 import { findUndersizedVisibleTouchTargets } from "./helpers/touch-targets";
 
-const previewPath = "/admin/preview/curricula/linux-networking/chapters/interfaces-addresses-and-loopback";
+const previewPath = previewAddress("/admin/preview/curricula/linux-networking/chapters/interfaces-addresses-and-loopback");
 const publicPath = "/curricula/linux-networking/chapters/interfaces-addresses-and-loopback";
 
-type TestPage = Parameters<typeof signInTestUser>[0];
+type TestPage = Parameters<typeof signInAsAdminIfConfigured>[0];
 
 async function signInAsAdmin(page: TestPage) {
-  test.skip(!process.env.E2E_ADMIN_EMAIL, "E2E admin bootstrap is required.");
-  await signInTestUser(page, process.env.E2E_ADMIN_EMAIL!);
+  await signInAsAdminIfConfigured(page);
 }
 
 function watchHeavyRuntimeRequests(page: TestPage) {

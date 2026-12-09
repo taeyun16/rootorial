@@ -1,10 +1,10 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { signInTestUser } from "./helpers";
+import { previewAddress, signInAsAdminIfConfigured } from "./helpers";
 
-const previewPath = "/admin/preview/curricula/infrastructure-design/chapters/availability-and-failure-domains";
+const previewPath = previewAddress("/admin/preview/curricula/infrastructure-design/chapters/availability-and-failure-domains");
 const publicPath = "/curricula/infrastructure-design/chapters/availability-and-failure-domains";
-type TestPage = Parameters<typeof signInTestUser>[0];
-async function signInAsAdmin(page: TestPage) { test.skip(!process.env.E2E_ADMIN_EMAIL, "E2E admin bootstrap is required."); await signInTestUser(page, process.env.E2E_ADMIN_EMAIL!); }
+type TestPage = Parameters<typeof signInAsAdminIfConfigured>[0];
+async function signInAsAdmin(page: TestPage) { await signInAsAdminIfConfigured(page); }
 
 function watchConsoleErrors(page: TestPage) {
   const errors: string[] = [];

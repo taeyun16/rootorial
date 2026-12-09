@@ -1,11 +1,11 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { signInTestUser } from "./helpers";
+import { previewAddress, signInAsAdminIfConfigured } from "./helpers";
 import { findUndersizedVisibleTouchTargets } from "./helpers/touch-targets";
 
-const previewPath = "/admin/preview/curricula/transformer-from-zero/chapters/self-attention";
+const previewPath = previewAddress("/admin/preview/curricula/transformer-from-zero/chapters/self-attention");
 const publicPath = "/curricula/transformer-from-zero/chapters/self-attention";
 
-type TestPage = Parameters<typeof signInTestUser>[0];
+type TestPage = Parameters<typeof signInAsAdminIfConfigured>[0];
 
 function choiceGroup(scope: Locator, label: string) {
   return scope.getByRole("group", { name: label });
@@ -33,8 +33,7 @@ async function chooseConceptOption(scope: Locator | TestPage, questionId: string
 }
 
 async function signInAsAdmin(page: TestPage) {
-  test.skip(!process.env.E2E_ADMIN_EMAIL, "E2E admin bootstrap is required.");
-  await signInTestUser(page, process.env.E2E_ADMIN_EMAIL!);
+  await signInAsAdminIfConfigured(page);
 }
 
 function watchHeavyRuntimeRequests(page: TestPage) {

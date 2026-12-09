@@ -1,15 +1,14 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { signInTestUser } from "./helpers";
+import { previewAddress, signInAsAdminIfConfigured } from "./helpers";
 
-const previewPath = "/admin/preview/curricula/linux-systems/chapters/assemble-a-tiny-linux";
+const previewPath = previewAddress("/admin/preview/curricula/linux-systems/chapters/assemble-a-tiny-linux");
 const publicPath = "/curricula/linux-systems/chapters/assemble-a-tiny-linux";
 
-type TestPage = Parameters<typeof signInTestUser>[0];
+type TestPage = Parameters<typeof signInAsAdminIfConfigured>[0];
 type Locale = "ko" | "en";
 
 async function signInAsAdmin(page: TestPage) {
-  test.skip(!process.env.E2E_ADMIN_EMAIL, "E2E admin bootstrap is required.");
-  await signInTestUser(page, process.env.E2E_ADMIN_EMAIL!);
+  await signInAsAdminIfConfigured(page);
 }
 
 function watchHeavyRuntimeRequests(page: TestPage) {

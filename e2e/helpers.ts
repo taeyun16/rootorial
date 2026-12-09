@@ -99,3 +99,22 @@ export async function findUserByEmail(email: string) {
   const users = await clerkClient().users.getUserList({ emailAddress: [email] });
   return users.data[0] ?? null;
 }
+
+// Chapter specs read unpublished lessons through /admin/preview. With a Clerk admin (E2E_ADMIN_EMAIL) they sign in on the
+// main server. Without one they use the content-preview server, which serves the same page on localhost with no login
+// (`npm run dev:content`; playwright.anonymous.config.ts starts it on 3101). That lets them run in CI without secrets.
+const contentPreviewOrigin = process.env.E2E_ADMIN_EMAIL ? "" : (process.env.CONTENT_PREVIEW_URL ?? "http://localhost:3101");
+
+export function previewAddress(path: string): string {
+  return `${contentPreviewOrigin}${path}`;
+}
+
+export async function signInAsAdminIfConfigured(page: Page): Promise<void> {
+  const email = process.env.E2E_ADMIN_EMAIL;
+  if (!email) {
+    // Signing in leaves the page on the site. Specs read localStorage right after, so land on the preview origin here too.
+    await page.goto(previewAddress("/admin/preview/curricula/"));
+    return;
+  }
+  await signInTestUser(page, email);
+}

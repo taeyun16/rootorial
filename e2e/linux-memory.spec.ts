@@ -1,14 +1,13 @@
 import { expect, test } from "@playwright/test";
-import { signInTestUser } from "./helpers";
+import { previewAddress, signInAsAdminIfConfigured } from "./helpers";
 
-const previewPath = "/admin/preview/curricula/linux-systems/chapters/memory-and-virtual-addresses";
+const previewPath = previewAddress("/admin/preview/curricula/linux-systems/chapters/memory-and-virtual-addresses");
 const publicPath = "/curricula/linux-systems/chapters/memory-and-virtual-addresses";
 
-type TestPage = Parameters<typeof signInTestUser>[0];
+type TestPage = Parameters<typeof signInAsAdminIfConfigured>[0];
 
 async function signInAsAdmin(page: TestPage) {
-  test.skip(!process.env.E2E_ADMIN_EMAIL, "E2E admin bootstrap is required.");
-  await signInTestUser(page, process.env.E2E_ADMIN_EMAIL!);
+  await signInAsAdminIfConfigured(page);
 }
 
 function watchHeavyRuntimeRequests(page: TestPage) {

@@ -1,10 +1,10 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { signInTestUser } from "./helpers";
+import { previewAddress, signInAsAdminIfConfigured } from "./helpers";
 import { openOptionalDepth } from "./optional-depth";
 
-const previewPath = "/admin/preview/curricula/transformer-from-zero/chapters/optimization";
+const previewPath = previewAddress("/admin/preview/curricula/transformer-from-zero/chapters/optimization");
 const publicPath = "/curricula/transformer-from-zero/chapters/optimization";
-type TestPage = Parameters<typeof signInTestUser>[0];
+type TestPage = Parameters<typeof signInAsAdminIfConfigured>[0];
 
 function watchConsoleErrors(page: TestPage) {
   const consoleErrors: string[] = [];
@@ -26,8 +26,7 @@ async function choose(scope: Locator, label: string, value: string) {
 }
 
 async function signInAsAdmin(page: TestPage) {
-  test.skip(!process.env.E2E_ADMIN_EMAIL, "E2E admin bootstrap is required.");
-  await signInTestUser(page, process.env.E2E_ADMIN_EMAIL!);
+  await signInAsAdminIfConfigured(page);
 }
 
 async function completeLearningRateRepair(
