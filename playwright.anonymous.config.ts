@@ -13,7 +13,8 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   timeout: 120_000,
   expect: { timeout: 15_000 },
-  reporter: [["list"], ["html", { open: "never" }]],
+  // On CI the github reporter turns each failure into an annotation on the check, readable without the log or the artifact.
+  reporter: process.env.CI ? [["list"], ["github"], ["html", { open: "never" }]] : [["list"], ["html", { open: "never" }]],
   use: { baseURL: "http://localhost:3100", actionTimeout: 15_000, trace: "retain-on-failure", screenshot: "only-on-failure" },
   webServer: [
     { command: "node node_modules/vite/bin/vite.js dev --port 3100 --mode e2e-anonymous", url: "http://localhost:3100", timeout: 120_000, reuseExistingServer: false,
