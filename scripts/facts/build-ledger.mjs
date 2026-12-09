@@ -204,7 +204,6 @@ const ledger = {
     covered: assertions.filter((assertion) => assertion.covered).length,
     claims: ledgerClaims.length,
     findings: uniqueFindings.length,
-    literals: extracted.texts.length,
   },
   coverage: [...classCounts.values()].sort((a, b) => b.assertions - a.assertions || a.commandClass.localeCompare(b.commandClass)),
   observations: observations
