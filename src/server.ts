@@ -1,3 +1,4 @@
+import { BACKUP_CRON, type BackupBindings, runScheduledBackup } from "./features/backup/d1-backup.server";
 import { createStartHandler, defaultStreamHandler } from "@tanstack/react-start/server";
 import { handleClerkWebhook } from "./features/system-events/clerk-webhook";
 import {
@@ -55,11 +56,16 @@ export default {
     await consumeSystemEventBatch(batch, env);
   },
   async scheduled(
-    _controller: ScheduledController,
-    env: SystemEventBindings,
+    controller: ScheduledController,
+    env: SystemEventBindings & BackupBindings,
     context: ExecutionContext,
   ) {
+    // 하루 한 번의 cron 은 백업만 한다. 2분마다의 cron 은 아래 두 가지를 한다.
+    if (controller.cron === BACKUP_CRON) {
+      context.waitUntil(runScheduledBackup(env));
+      return;
+    }
     context.waitUntil(dispatchPendingSystemEvents(env));
     context.waitUntil(publishDueContent(env.DB));
   },
-} satisfies ExportedHandler<SystemEventBindings>;
+} satisfies ExportedHandler<SystemEventBindings & BackupBindings>;

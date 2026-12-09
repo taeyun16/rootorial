@@ -171,3 +171,21 @@ owner 가 Cloudflare MCP 로 진행하라고 해서 에이전트가 적용했다
 - 적용: 파일의 세 문장(표 2개, 색인 1개)과 `d1_migrations` 기록 한 줄을 D1 query API 한 번에 보냈다. 네 문장 모두 success.
 - 적용 뒤: `d1_migrations` 12번째 줄 `0011_fact_ledger.sql`, `fact_decisions`·`fact_decision_events`·`fact_decision_events_item_idx` 가 있고 두 표는 0줄. 표 20 → 22.
 - `wrangler d1 migrations list --remote` 로는 보지 않았다(같은 표를 직접 읽었다).
+
+## 2026-12-09 · Worker 가 D1 을 매일 백업 (feat/worker-d1-backup, 기준 main `2f01e25`)
+
+배경: GitHub Actions 의 `d1-backup.yml` 은 시크릿이 없어 한 번도 백업하지 못했다. Cloudflare MCP 로 해 보니 내보내기 요청과 R2 올리기는 되지만
+내보낸 파일을 받는 주소가 그 실행 환경에서 403 이었고(시도하다 58바이트짜리 `d1/rootorial-2026-12-09-mcp-test.sql` 이 버킷에 남았다. 35일 규칙으로 지워진다),
+MCP 는 세션이 있을 때만 돈다. 그래서 Worker 의 binding 으로 한다: 토큰이 없다.
+
+- `src/features/backup/`: 덤프(스키마·줄·AUTOINCREMENT 자리·색인, 표마다의 SELECT 를 batch 하나로) → gzip → R2 `d1/rootorial/<날짜>.sql.gz` + `latest.json`.
+  cron `17 18 * * *`(03:17 KST). `wrangler.jsonc` 에 R2 binding `BACKUPS` 와 cron. `.github/workflows/d1-backup.yml` 삭제(보호 경로).
+- `tests/d1-backup.test.mjs` 5개: 실제 마이그레이션 12개를 올린 DB 를 덤프해 빈 DB 에 올리면 스키마·줄·sqlite_sequence 가 같다, 저장한 gzip 의 sha256 이 맞다 등.
+  결함을 심어 봤다: 따옴표 이스케이프를 빼면 2 통과·3 실패, sqlite_sequence 를 빼면 3 통과·2 실패, 되돌리면 5 통과.
+- 로컬 Workers 런타임(`vite dev`, `/cdn-cgi/handler/scheduled?cron=17+18+*+*+*`): `[backup] stored d1/rootorial/2026-12-09.sql.gz (3432 bytes, … 22 tables, 20 rows)`.
+  그 파일을 `node scripts/verify-d1-backup.mjs` 로 올려 봄: 22 표, integrity ok, 외래 키 위반 0, latest.json 과 일치(종료 0).
+- `node tools/gates.mjs --base origin/main`: 1·2·4·5·6 PASS, 판정은 "게이트는 통과, 보호 경로가 바뀌어 사람이 본다"(종료 1).
+  `npm test` 674 통과·실패 0. 린트 807 → 807. Worker gzip 2293.89 → 2295.48 KiB(+0.07%).
+  처음 돌렸을 때 실패 둘: 4(덤프 모듈이 서버 모듈 이름이 아니었다 → `d1-dump.server.ts`), 2(`check:facts`: 장부가 소스 문자열 개수를 적고 있어 무관한 변경에도 낡았다고 나왔다 → 그 개수를 장부에서 뺐다).
+- `wrangler deploy --dry-run`: `env.BACKUPS (rootorial-backups) R2 Bucket` 이 붙는다.
+- 확인하지 못한 것: 운영에서의 첫 백업(합친 뒤 다음 03:17 KST), 운영 백업으로의 되살리기 확인.

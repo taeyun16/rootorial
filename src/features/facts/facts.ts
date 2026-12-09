@@ -510,7 +510,7 @@ export type LedgerClaim = Omit<Claim, "check" | "mentions"> & {
 export type LedgerFinding = Finding & { known: string | null };
 export type LedgerObservation = Pick<Observation, "id" | "environment" | "command" | "output" | "exitCode" | "capturedAt"> & { commandClass: string };
 export type Ledger = {
-  counts: { observations: number; assertions: number; covered: number; claims: number; findings: number; literals: number };
+  counts: { observations: number; assertions: number; covered: number; claims: number; findings: number };
   coverage: { commandClass: string; assertions: number; observations: number }[];
   observations: LedgerObservation[];
   assertions: (OutputAssertion & { classes: string[]; covered: boolean; problems: number })[];

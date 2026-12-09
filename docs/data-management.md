@@ -134,25 +134,29 @@ main 에 합치면 Cloudflare Workers Builds 가 `npm run build` → `npx wrangl
 
 ## 4. 백업과 되살리기
 
-- **매일 백업**: `.github/workflows/d1-backup.yml` 이 하루 한 번(03:17 KST) 운영 D1 을 `wrangler d1 export --remote` 로
-  떠서 gzip 한 뒤 **비공개 R2 버킷** `rootorial-backups` 의 `d1/rootorial/<UTC 시각>.sql.gz` 에 올린다.
-  저장소가 공개라 Actions 아티팩트에는 절대 올리지 않는다(누구나 내려받을 수 있다). 로그에도 내용은 찍지 않고 크기와
-  sha256 만 남긴다. 1KB 보다 작은 결과는 백업으로 받지 않고 실패로 둔다.
-- **켜려면 사람이 할 일**(이 저장소에서 할 수 없다):
-  1. R2 버킷을 만든다: `npx wrangler r2 bucket create rootorial-backups`
-  2. 보관 기간을 건다: `npx wrangler r2 bucket lifecycle add rootorial-backups expire-d1 d1/ --expire-days 35`
-  3. Cloudflare API 토큰을 만든다(권한: Account › D1 Read, Account › Workers R2 Storage Edit, 이 계정만).
-  4. GitHub 저장소 시크릿에 `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` 를 넣는다.
-  5. Actions 에서 "D1 backup" 을 손으로 한 번 돌려 R2 에 파일이 생기는지 본다.
-  시크릿이 없으면 작업은 경고만 남기고 끝난다(실패로 보이지 않는다).
-- **Time Travel**: D1 의 시점 복구도 있다. `npx wrangler d1 time-travel info rootorial`,
-  `npx wrangler d1 time-travel restore rootorial --timestamp <시각>`. 되돌릴 수 있는 기간은 플랜에 따라 다르다.
-  잘못된 마이그레이션처럼 "몇 분 전으로" 돌아가야 할 때는 이쪽이 빠르고, 매일 백업은 그 기간 밖이나 다른 DB 로 옮길 때 쓴다.
-- **되살리기 연습**(아직 해 본 기록이 없다. 해 보면 날짜와 결과를 여기에 적는다):
-  1. R2 에서 받는다: `npx wrangler r2 object get rootorial-backups/d1/rootorial/<시각>.sql.gz --file b.sql.gz --remote`
-  2. 풀어서 로컬 D1 에 넣는다: `gunzip b.sql.gz && npx wrangler d1 execute DB --local --persist-to /tmp/restore --file b.sql`
-  3. 표의 줄 수를 운영과 견준다: `npx wrangler d1 execute DB --local --persist-to /tmp/restore --command "select count(*) from learning_completions"`
-  운영에 되돌리는 것은 새 D1 을 만들어 넣고 `wrangler.jsonc` 의 `database_id` 를 바꾸는 쪽이 안전하다(덮어쓰지 않는다).
+- **매일 백업**: Worker 의 cron(`17 18 * * *`, 03:17 KST)이 운영 D1 을 덤프해 gzip 한 뒤 **비공개 R2 버킷** `rootorial-backups` 의
+  `d1/rootorial/<UTC 날짜>.sql.gz` 에 둔다(`src/features/backup/`). 같은 날 다시 돌면 덮어쓴다. `d1/rootorial/latest.json` 에는
+  가장 새 백업의 이름·sha256·표마다의 줄 수가 있다. D1 과 R2 모두 Worker 의 binding 으로 닿으므로 API 토큰도 GitHub 시크릿도 없다.
+  - 덤프는 Worker 가 직접 만든다(공식 `wrangler d1 export` 의 형식이 아니다): 표의 스키마와 줄, AUTOINCREMENT 자리, 색인.
+    표마다의 SELECT 를 batch 하나로 읽어 표 사이가 어긋나지 않는다. D1 이 안에서 쓰는 표(`_cf_%`)는 넣지 않는다.
+  - 한 번에 다 읽는 방식이라 DB 가 작을 때만 맞다(2026-12-09 에 0.3 MB). 수십 MB 가 되면 D1 의 export API 를 쓰는 쪽으로 옮긴다.
+  - 실패하면 cron 이 오류로 끝나 Workers 의 로그에 남는다(`[backup]`). 알림은 아직 없다: 가끔 `latest.json` 의 날짜를 본다.
+  - 버킷과 보관 규칙(`d1/` 35일 뒤 삭제)은 2026-12-08 에 만들었다(APAC, 공개 주소 없음).
+  - 전에는 GitHub Actions 의 `d1-backup.yml` 이 이 일을 하게 돼 있었지만 시크릿이 없어 한 번도 백업하지 못했다. 그 workflow 는 지웠다.
+- **Time Travel**: D1 의 시점 복구도 있다(늘 켜져 있다). `npx wrangler d1 time-travel info rootorial`,
+  `npx wrangler d1 time-travel restore rootorial --timestamp <시각>`. 되돌릴 수 있는 기간은 Workers Paid 30일, Free 7일이다
+  (2026-12-09 에 문서에서 읽은 값. 이 계정의 플랜은 확인하지 못했다).
+  잘못된 마이그레이션처럼 "몇 분 전으로" 돌아가야 할 때는 이쪽이 빠르다. 매일 백업은 DB 자체를 잃었을 때와 다른 DB 로 옮길 때 쓴다.
+- **되살리기 확인**: 백업 파일을 메모리 SQLite 에 올려 표·줄 수·무결성을 본다. 운영에 손대지 않는다.
+
+      npx wrangler r2 object get rootorial-backups/d1/rootorial/<날짜>.sql.gz --file backup.sql.gz --remote
+      npx wrangler r2 object get rootorial-backups/d1/rootorial/latest.json --file latest.json --remote
+      node scripts/verify-d1-backup.mjs backup.sql.gz latest.json
+
+  같은 왕복(덤프 → 빈 DB → 내용이 같은가)을 `tests/d1-backup.test.mjs` 가 실제 마이그레이션 위에서 늘 본다.
+  2026-12-09: 로컬 Workers 런타임에서 cron 을 돌려 만든 백업을 이 스크립트로 확인했다(22 표, 무결성 ok). 운영의 백업으로는 아직 해 보지 않았다.
+  운영에 되돌리는 것은 새 D1 을 만들어 넣고(`gunzip` 한 뒤 `npx wrangler d1 execute <새 DB> --remote --file backup.sql`)
+  `wrangler.jsonc` 의 `database_id` 를 바꾸는 쪽이 안전하다(덮어쓰지 않는다).
 - 위험한 마이그레이션(자료를 옮기거나 지우는 것) 앞에서는 손으로도 떠 둔다:
   `npx wrangler d1 export rootorial --remote --output backup-<날짜>.sql`. 파일에는 사용자 자료가 들어 있으므로 Git 에 넣지 않는다.
 - Durable Object 의 저장소와 큐의 메시지는 따로 떠 둘 길이 없다. 둘 다 D1 로 흘러가는 중간 상태다(1.2, 1.3).

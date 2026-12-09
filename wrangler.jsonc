@@ -16,7 +16,7 @@
     }
   ],
   "triggers": {
-    "crons": ["*/2 * * * *"]
+    "crons": ["*/2 * * * *", "17 18 * * *"]
   },
   "vars": {
     "DISCORD_SIGNUP_THREAD_ID": "1525745562568098033",
@@ -37,6 +37,12 @@
       "database_id": "9ab93900-ff83-42ea-b98d-3aba65556672",
       "preview_database_id": "rootorial-local",
       "migrations_dir": "drizzle"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "BACKUPS",
+      "bucket_name": "rootorial-backups"
     }
   ],
   "queues": {
