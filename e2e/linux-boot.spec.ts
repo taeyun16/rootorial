@@ -54,6 +54,7 @@ test("completes both boot activities in the admin draft preview without saving p
   await signInAsAdmin(page);
   await page.evaluate(() => localStorage.removeItem("rootorial-progress"));
   const response = await page.goto(previewPath);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 02. 전원이 켜지고 셸이 뜨기까지 · Rootorial");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
@@ -129,6 +130,7 @@ test("keeps the English draft keyboard-usable at 390px and the public URL closed
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   await expect(page.getByRole("heading", { name: "From Power-On to a Shell" })).toBeVisible();
 
   const untranslated = await page.locator(".lesson-article").evaluate((root) => {
@@ -218,6 +220,7 @@ test("offers the deterministic activity when WebAssembly is unavailable", async 
     });
   });
   await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
 
   const fallback = page.locator(".linux-runtime-fallback");
   await expect(fallback).toHaveAttribute("role", "alert");

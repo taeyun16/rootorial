@@ -169,6 +169,7 @@ test("completes the namespace topology, four incidents, and concepts in the Kore
   await signInAsAdmin(page);
   await page.evaluate(() => localStorage.removeItem("rootorial-progress"));
   const response = await page.goto(previewPath);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 01. 네트워크 namespace와 격리 경계 · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
@@ -330,6 +331,7 @@ test("keeps the English draft keyboard-usable and resettable at 390px without ov
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const response = await page.goto(previewPath);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   expect(response?.status()).toBe(200);
   await expect(page.locator(".namespace-topology-lab")).toHaveAttribute("data-interactive-ready", "true");
   await page.getByRole("button", { name: "EN", exact: true }).click();

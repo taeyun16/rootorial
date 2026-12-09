@@ -234,3 +234,9 @@ MCP 는 세션이 있을 때만 돈다. 그래서 Worker 의 binding 으로 한�
   고친 뒤 목록 전체를 CI 설정(1 worker)으로 다시 돌리지는 않았다: CI 가 돌린다.
 - `node tools/gates.mjs --base origin/main`: 1·2·4·5·6 PASS(`npm test` 674 통과, `test_gates` 28 통과, Worker gzip 2295.74 → 2295.66 KiB −0.00%), 3·7 NOT_TRIGGERED.
   린트 경고 782 → 780(`tools/lint.allow` 좁힘: `noUnusedVariables` 3 → 2 는 `linux-boot.spec.ts` 의 안 쓰는 변수, `useSemanticElements` 195 → 194 는 fieldset 안쪽의 `role="group"`). 판정은 "게이트는 통과, 보호 경로가 바뀌어 사람이 본다".
+- CI 의 첫 실행(`cd51d11` 뒤 `b49fdf5`, Linux Chrome): 179 가운데 177 통과·2 실패. 실패를 check 의 주석으로 읽을 수 있게 CI 에서 Playwright 의 `github` reporter 를 켰다(로그·artifact 없이 읽힌다).
+  - `transformer-block` 영어 390px: `.transformer-block-python-bridge` 가 9px 넘침. CI 의 글꼴(DejaVu Sans)에서만 난다: 문단의 `y=[3.438475,0.113746,1.676509,0.039093],` 이 끊기지 않았다.
+    로컬에서 글꼴을 DejaVu Sans 로 바꿔 9px 를 재현 → `.article-section > p` 에 `overflow-wrap: break-word` → 0px. **제품 결함**(글꼴이 넓은 기기에서 본문이 옆으로 밀린다).
+  - `linux-processes` 영어 390px: `.lesson-article` 안의 누를 것이 0개로 세어졌다. #74 의 CI 실패도 이 자리로 보인다(그때는 주석이 없어 읽지 못했다). hydration 순간의 틀 교체와 겹친 것으로 보고,
+    Infrastructure·Linux 16개 파일의 미리보기 이동 33곳에도 `data-hydrated` 대기를 넣었다. 원인을 따로 확인하지는 못했다: 로컬에서는 재현되지 않는다.
+  - 고친 뒤 로컬: 손댄 18개 파일 41/41. 게이트 다시: 1·2·4·5·6 PASS(`npm test` 674, gzip 2295.74 → 2295.66 KiB).

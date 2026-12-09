@@ -91,6 +91,7 @@ test("completes the Korean draft availability lab, incidents, and concepts", asy
   await signInAsAdmin(page);
   await page.evaluate(() => localStorage.removeItem("rootorial-progress"));
   expect((await page.goto(previewPath))?.status()).toBe(200);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   await expect(page).toHaveTitle("[미리보기] 06. 가용성과 failure domain · Rootorial");
 
   const completion = completionButton(page);
@@ -143,6 +144,7 @@ test("keeps the English availability draft usable at 390px", async ({ page }) =>
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   await expect(page).toHaveTitle("[Preview] 06. Availability and Failure Domains · Rootorial");
   await expect(page.locator(".lesson-article")).not.toContainText(/[가-힣]/);
 

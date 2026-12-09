@@ -168,6 +168,7 @@ test("completes FORWARD, INPUT, incidents, and concepts in the Korean draft prev
   await signInAsAdmin(page);
   await page.evaluate(() => localStorage.removeItem("rootorial-progress"));
   const response = await page.goto(previewPath);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 04. 네트워크 정책과 firewall · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
@@ -232,6 +233,7 @@ test("keeps the English draft keyboard-usable at 390px without overflow or untra
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const response = await page.goto(previewPath);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   expect(response?.status()).toBe(200);
   await expect(page.locator(".network-policy-lab")).toHaveAttribute("data-interactive-ready", "true", { timeout: 20_000 });
   await page.getByRole("button", { name: "EN", exact: true }).click();

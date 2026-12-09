@@ -130,6 +130,7 @@ test("completes both NAT modes, incidents, and concepts in the Korean draft prev
   await signInAsAdmin(page);
   await page.evaluate(() => localStorage.removeItem("rootorial-progress"));
   const response = await page.goto(previewPath);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 03. egress, NAT, conntrack · Rootorial");
   const completion = completionButton(page);
@@ -160,6 +161,7 @@ test("keeps the English draft usable at 390px without untranslated text or overf
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   await expect(page).toHaveTitle("[Preview] 03. Egress, NAT, and Conntrack · Rootorial");
   await expect(page.locator(".lesson-article")).not.toContainText(/[가-힣]/);
   const documentOverflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

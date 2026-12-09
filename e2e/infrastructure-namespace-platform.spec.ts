@@ -177,6 +177,8 @@ test("completes the Korean namespace-platform capstone while the public chapter 
   await page.evaluate(() => localStorage.removeItem("rootorial-progress"));
 
   const response = await page.goto(previewPath);
+
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 08. namespace 플랫폼 조립하기 · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
@@ -268,6 +270,8 @@ test("keeps the English capstone keyboard-usable at 390px with reduced motion", 
   await page.emulateMedia({ reducedMotion: "reduce" });
 
   const response = await page.goto(previewPath);
+
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   expect(response?.status()).toBe(200);
   await expect(page.locator(".namespace-platform-lab")).toHaveAttribute("data-interactive-ready", "true", { timeout: 20_000 });
   await page.getByRole("button", { name: "EN", exact: true }).click();

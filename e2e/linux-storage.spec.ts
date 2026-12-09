@@ -171,6 +171,7 @@ test("completes path, durability, incidents, and concepts in the Korean admin dr
   await signInAsAdmin(page);
   await page.evaluate(() => localStorage.removeItem("rootorial-progress"));
   const response = await page.goto(previewPath);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 06. 저장장치와 파일시스템 · Rootorial");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
@@ -228,6 +229,7 @@ test("keeps the English storage draft keyboard-usable at 390px without heavy run
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const response = await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[Preview] 06. Storage and Filesystems · Rootorial");
   await expect(page.getByRole("heading", { name: "Storage and Filesystems" })).toBeVisible();

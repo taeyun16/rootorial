@@ -2450,6 +2450,8 @@ summary:focus-visible,
   font-size: 17px;
   line-height: 1.85;
   word-break: keep-all;
+  /* A long unbreakable token (a printed vector, a path) must not push a phone-width page sideways. */
+  overflow-wrap: break-word;
 }
 
 .article-section code {
