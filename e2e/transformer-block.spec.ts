@@ -1,6 +1,6 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { completionButton, expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured } from "./helpers";
-import { openOptionalDepth } from "./optional-depth";
+import { openAllOptionalDepth, openOptionalDepth } from "./optional-depth";
 
 const previewPath = previewAddress("/admin/preview/curricula/transformer-from-zero/chapters/transformer-block");
 const publicPath = "/curricula/transformer-from-zero/chapters/transformer-block";
@@ -93,6 +93,8 @@ test("completes five block challenges, four repairs, and concepts in the Korean 
   await signInAsAdmin(page);
   await page.evaluate(() => localStorage.removeItem("rootorial-progress"));
   const response = await page.goto(previewPath);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await openAllOptionalDepth(page);
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 09. Transformer 블록 · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
@@ -104,7 +106,7 @@ test("completes five block challenges, four repairs, and concepts in the Korean 
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
   await expect(page.locator(".lesson-article").getByRole("heading", { name: "Transformer 블록", exact: true })).toBeVisible();
   expect(await page.locator(".lesson-article select").count()).toBe(0);
-  await expect(page.getByText("필수 LAB · PREDICT → CONFIGURE → ASSEMBLE → INSPECT", { exact: true })).toBeVisible();
+  await expect(page.getByText("CORE LAB · 핵심 3 + 선택 2 · PREDICT → CONFIGURE → ASSEMBLE → INSPECT", { exact: true })).toBeVisible();
   await expect(page.getByText("별도 활동 · PRE-NORM BLOCK REPAIR CONSOLE", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "token 하나를 E+P부터 두 번째 residual까지 숫자로 따라갑니다" })).toBeVisible();
   await expect(page.getByText("pre-norm block의 단계별 값 확인", { exact: true })).toBeVisible();
@@ -217,13 +219,13 @@ test("completes five block challenges, four repairs, and concepts in the Korean 
   }
   await expect(page.locator(".transformer-block-debug-progress strong")).toHaveText("4 / 4");
 
-  await page.locator('input[name="position-input"][value="add-sinusoidal-once-before-first-block"]').check();
-  await page.locator('input[name="prenorm-residual"][value="normalize-run-add-original"]').check();
-  await page.locator('input[name="layernorm-axis"][value="features-within-token"]').check();
-  await page.locator('input[name="positionwise-ffn"][value="shared-mlp-each-token-row"]').check();
-  await page.locator('input[name="block-handoff"][value="hidden-state-same-token-model-shape"]').check();
+  await page.locator('[data-question-id="position-input"] [data-option-value="add-sinusoidal-once-before-first-block"]').click();
+  await page.locator('[data-question-id="prenorm-residual"] [data-option-value="normalize-run-add-original"]').click();
+  await page.locator('[data-question-id="layernorm-axis"] [data-option-value="features-within-token"]').click();
+  await page.locator('[data-question-id="positionwise-ffn"] [data-option-value="shared-mlp-each-token-row"]').click();
+  await page.locator('[data-question-id="block-handoff"] [data-option-value="hidden-state-same-token-model-shape"]').click();
   await page.getByRole("button", { name: "Transformer block 규칙 확인하기" }).click();
-  await expect(page.getByText("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", { exact: true })).toBeVisible();
+  await expect(page.getByText("이해 확인 완료 — 핵심 과제 세 개도 끝났는지 확인하세요.", { exact: true })).toBeVisible();
 
   await expect(page.locator(".transformer-block-completion-checklist .is-complete")).toHaveCount(3);
   await expect(completion).toHaveAttribute("data-completion-ready", "true");
@@ -247,6 +249,8 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const response = await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await openAllOptionalDepth(page);
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[Preview] 09. The Transformer Block · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
@@ -348,7 +352,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   expect(await transformerBlockOverflow(page)).toEqual([]);
   expect(await documentOverflow()).toBeLessThanOrEqual(1);
 
-  const resetLab = lab.getByRole("button", { name: "Reset the entire Transformer block lab", exact: true });
+  const resetLab = lab.getByRole("button", { name: "Reset entire lab · Reset the entire Transformer block lab", exact: true });
   await resetLab.focus();
   await resetLab.press("Enter");
   await expect(resetLab).toBeFocused();
@@ -384,17 +388,17 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   await expect(repairSelect.locator('[aria-pressed="true"]')).toHaveCount(0);
 
   const conceptAnswers = [
-    ['input[name="position-input"][value="add-sinusoidal-once-before-first-block"]'],
-    ['input[name="prenorm-residual"][value="normalize-run-add-original"]'],
-    ['input[name="layernorm-axis"][value="features-within-token"]'],
-    ['input[name="positionwise-ffn"][value="shared-mlp-each-token-row"]'],
-    ['input[name="block-handoff"][value="hidden-state-same-token-model-shape"]'],
+    ['[data-question-id="position-input"] [data-option-value="add-sinusoidal-once-before-first-block"]'],
+    ['[data-question-id="prenorm-residual"] [data-option-value="normalize-run-add-original"]'],
+    ['[data-question-id="layernorm-axis"] [data-option-value="features-within-token"]'],
+    ['[data-question-id="positionwise-ffn"] [data-option-value="shared-mlp-each-token-row"]'],
+    ['[data-question-id="block-handoff"] [data-option-value="hidden-state-same-token-model-shape"]'],
   ] as const;
   for (const [selector] of conceptAnswers) {
     const answer = page.locator(selector);
     await answer.focus();
     await answer.press("Space");
-    await expect(answer).toBeChecked();
+    await expect(answer).toHaveAttribute("aria-pressed", "true");
   }
   const checkConcepts = page.getByRole("button", { name: "Check the Transformer block rule" });
   await checkConcepts.focus();
@@ -418,6 +422,8 @@ test("retries and completes independent Transformer Block practice on fresh exam
 
   await signInAsAdmin(page);
   const response = await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await openAllOptionalDepth(page);
   expect(response?.status()).toBe(200);
 
   await openOptionalDepth(page, "practice");

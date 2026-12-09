@@ -1,5 +1,6 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { completionButton, expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured } from "./helpers";
+import { openAllOptionalDepth } from "./optional-depth";
 import { findUndersizedVisibleTouchTargets } from "./helpers/touch-targets";
 
 const previewPath = previewAddress("/admin/preview/curricula/transformer-from-zero/chapters/self-attention");
@@ -81,6 +82,8 @@ test("completes five traces, four repairs, and concepts in the Korean draft prev
   await signInAsAdmin(page);
   await page.evaluate(() => localStorage.removeItem("rootorial-progress"));
   const response = await page.goto(previewPath);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await openAllOptionalDepth(page);
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 08. Self-Attention · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
@@ -92,7 +95,7 @@ test("completes five traces, four repairs, and concepts in the Korean draft prev
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
   await expect(page.locator(".lesson-article").getByRole("heading", { name: "Self-Attention", exact: true })).toBeVisible();
   expect(await page.locator(".lesson-article select").count()).toBe(0);
-  await expect(page.getByText("필수 LAB · PREDICT → CONFIGURE → RUN → INSPECT", { exact: true })).toBeVisible();
+  await expect(page.getByText("CORE LAB · 핵심 3 + 선택 2 · PREDICT → CONFIGURE → RUN → INSPECT", { exact: true })).toBeVisible();
   await expect(page.getByText("별도 활동 · CAUSAL MULTI-HEAD REPAIR CONSOLE", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "sat query 한 행을 score부터 concat까지 끝까지 따라갑니다" })).toBeVisible();
   const workedTrace = page.locator(".self-attention-worked-trace");
@@ -241,6 +244,8 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const response = await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await openAllOptionalDepth(page);
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[Preview] 08. Self-Attention · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
@@ -294,10 +299,16 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   await choose(lab, "Self-Attention challenge prediction", "same-x-separate-qkv");
   const run = lab.getByRole("button", { name: "Run the Self-Attention pipeline" });
   await run.press("Enter");
+  // Head and query pickers sit under "Advanced inspection settings", closed by default.
+  await advancedSettings.click();
   await choose(lab, "Self-Attention head to inspect", "1");
   await choose(lab, "Query token to inspect", "0");
   const inspectProjection = lab.getByRole("button", { name: "Inspect the selected token's Q/K/V rows" });
   await inspectProjection.focus();
+  // This control belongs to the projection challenge only, so measure it while it is on screen.
+  const inspectProjectionBox = await inspectProjection.boundingBox();
+  expect(inspectProjectionBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+  expect(inspectProjectionBox?.width ?? 0).toBeGreaterThanOrEqual(44);
   await inspectProjection.press("Enter");
   await expect(lab.locator(".self-attention-evidence .is-complete")).toHaveCount(1);
 
@@ -314,11 +325,11 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   await expect(scalingPrediction).toBeFocused();
   await expect(lab.locator(".self-attention-live-feedback")).toContainText("Prediction and executed rule match");
 
-  const scoresStage = lab.getByRole("button", { name: /raw · scaled/ });
+  const scoresStage = lab.getByRole("tab", { name: /raw · scaled/ });
   await scoresStage.focus();
   await scoresStage.press("Enter");
   await expect(scoresStage).toBeFocused();
-  await expect(scoresStage).toHaveAttribute("aria-pressed", "true");
+  await expect(scoresStage).toHaveAttribute("aria-selected", "true");
   const inspectScores = lab.getByRole("button", { name: "Compare raw and scaled scores for the selected row" });
   await inspectScores.focus();
   await inspectScores.press("Enter");
@@ -328,7 +339,6 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   const coreControls = [
     advancedSettings,
     projectionPreset,
-    inspectProjection,
     scalingPreset,
     scaling,
     prediction,
@@ -453,6 +463,8 @@ test("retries and completes the independent Self-Attention practice on fresh exa
 
   await signInAsAdmin(page);
   const response = await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await openAllOptionalDepth(page);
   expect(response?.status()).toBe(200);
 
   const practice = page.locator(".self-attention-practice-deck");

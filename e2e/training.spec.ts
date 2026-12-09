@@ -1,5 +1,6 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured, withoutClosedPageNotice } from "./helpers";
+import { openAllOptionalDepth } from "./optional-depth";
 
 const previewPath = previewAddress("/admin/preview/curricula/transformer-from-zero/chapters/training");
 const publicPath = "/curricula/transformer-from-zero/chapters/training";
@@ -65,6 +66,8 @@ test("completes mini-batch training, four repairs, and concepts in the Korean ad
   await signInAsAdmin(page);
   await page.evaluate(() => localStorage.removeItem("rootorial-progress"));
   const response = await page.goto(previewPath);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await openAllOptionalDepth(page);
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 04. 딥러닝 학습 구조 · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
@@ -133,13 +136,13 @@ test("completes mini-batch training, four repairs, and concepts in the Korean ad
   }
   await expect(page.locator(".training-debug-progress strong")).toHaveText("4 / 4");
 
-  await page.locator('input[name="epoch-update-count"][value="ceil-samples-over-batch"]').check();
-  await page.locator('input[name="softmax-axis"][value="classes-within-each-row"]').check();
-  await page.locator('input[name="fused-cross-entropy"][value="raw-logits-true-label-mean"]').check();
-  await page.locator('input[name="checkpoint-choice"][value="minimum-validation-loss"]').check();
-  await page.locator('input[name="dropout-mode"][value="train-random-eval-off"]').check();
+  await page.locator('[data-question-id="epoch-update-count"] [data-option-value="ceil-samples-over-batch"]').click();
+  await page.locator('[data-question-id="softmax-axis"] [data-option-value="classes-within-each-row"]').click();
+  await page.locator('[data-question-id="fused-cross-entropy"] [data-option-value="raw-logits-true-label-mean"]').click();
+  await page.locator('[data-question-id="checkpoint-choice"] [data-option-value="minimum-validation-loss"]').click();
+  await page.locator('[data-question-id="dropout-mode"] [data-option-value="train-random-eval-off"]').click();
   await page.getByRole("button", { name: "훈련 루프 확인하기" }).click();
-  await expect(page.getByText("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.")).toBeVisible();
+  await expect(page.getByText("이해 확인 완료 — 필수 mini-batch 실습도 끝났는지 확인하세요.")).toBeVisible();
 
   await expect(page.locator(".training-completion-checklist .is-complete")).toHaveCount(3);
   await expectCompletionClosedInPreview(page);
@@ -161,6 +164,8 @@ test("keeps the English draft keyboard-usable at 390px with no heavy runtime or 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const response = await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await openAllOptionalDepth(page);
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[Preview] 04. Deep Learning Training · Rootorial");
   await expect(page.getByRole("heading", { name: "Deep Learning Training" })).toBeVisible();
@@ -258,6 +263,8 @@ test("retries and completes the independent Training practice on fresh batches",
   await signInAsAdmin(page);
   await page.setViewportSize({ width: 390, height: 844 });
   const response = await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await openAllOptionalDepth(page);
   expect(response?.status()).toBe(200);
 
   const practice = page.getByRole("region", {
@@ -287,7 +294,7 @@ test("retries and completes the independent Training practice on fresh batches",
     "probability-minus-onehot",
   );
   await practice.getByRole("button", { name: "Run both class rows" }).click();
-  await expect(practice.getByText("✓ ∂CE/∂logits", { exact: true })).toBeVisible();
+  await expect(practice.locator("footer").getByText("✓ ∂CE/∂logits", { exact: true })).toBeVisible();
 
   const reductionChallenge = practice.getByRole("button", {
     name: "02 · Several steps Mean reduction",
@@ -304,7 +311,7 @@ test("retries and completes the independent Training practice on fresh batches",
   await practice.getByRole("button", {
     name: "Run both duplicated-batch rules",
   }).click();
-  await expect(practice.getByText("✓ Mean reduction", { exact: true })).toBeVisible();
+  await expect(practice.locator("footer").getByText("✓ Mean reduction", { exact: true })).toBeVisible();
 
   const adamChallenge = practice.getByRole("button", {
     name: "03 · Transfer Adam memory",
@@ -321,7 +328,7 @@ test("retries and completes the independent Training practice on fresh batches",
   await practice.getByRole("button", {
     name: "Run both Adam-state transfers",
   }).click();
-  await expect(practice.getByText("✓ Adam memory", { exact: true })).toBeVisible();
+  await expect(practice.locator("footer").getByText("✓ Adam memory", { exact: true })).toBeVisible();
   await expect(practice.getByText("3 / 3", { exact: true })).toBeVisible();
 
   expect(await page.locator("select").count()).toBe(0);

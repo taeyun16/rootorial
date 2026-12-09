@@ -1,6 +1,6 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured, withoutClosedPageNotice } from "./helpers";
-import { openOptionalDepth } from "./optional-depth";
+import { openAllOptionalDepth, openOptionalDepth } from "./optional-depth";
 
 const previewPath = previewAddress("/admin/preview/curricula/transformer-from-zero/chapters/embeddings");
 const publicPath = "/curricula/transformer-from-zero/chapters/embeddings";
@@ -56,6 +56,8 @@ test("completes lookup evidence, four repairs, and concepts in the Korean admin 
   await signInAsAdmin(page);
   await page.evaluate(() => localStorage.removeItem("rootorial-progress"));
   const response = await page.goto(previewPath);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await openAllOptionalDepth(page);
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 05. 토큰과 임베딩 · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
@@ -170,13 +172,13 @@ test("completes lookup evidence, four repairs, and concepts in the Korean admin 
   }
   await expect(page.locator(".embeddings-debug-progress strong")).toHaveText("4 / 4");
 
-  await page.locator('input[name="tokenizer-contract"][value="tokens-depend-on-tokenizer"]').check();
-  await page.locator('input[name="lookup-shape"][value="ids-bt-to-vectors-btd"]').check();
-  await page.locator('input[name="repeated-gradient"][value="referenced-rows-sum-contributions"]').check();
-  await page.locator('input[name="cosine-contract"][value="angle-not-id-or-magnitude"]').check();
-  await page.locator('input[name="pooling-order"][value="masked-mean-drops-pad-and-order"]').check();
+  await page.locator('[data-question-id="tokenizer-contract"] [data-option-value="tokens-depend-on-tokenizer"]').click();
+  await page.locator('[data-question-id="lookup-shape"] [data-option-value="ids-bt-to-vectors-btd"]').click();
+  await page.locator('[data-question-id="repeated-gradient"] [data-option-value="referenced-rows-sum-contributions"]').click();
+  await page.locator('[data-question-id="cosine-contract"] [data-option-value="angle-not-id-or-magnitude"]').click();
+  await page.locator('[data-question-id="pooling-order"] [data-option-value="masked-mean-drops-pad-and-order"]').click();
   await page.getByRole("button", { name: "임베딩 규칙 확인하기" }).click();
-  await expect(page.getByText("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.")).toBeVisible();
+  await expect(page.getByText("이해 확인 완료 — 필수 lookup·gradient 실습도 끝났는지 확인하세요.")).toBeVisible();
 
   await expect(page.locator(".embeddings-completion-checklist .is-complete")).toHaveCount(3);
   await expectCompletionClosedInPreview(page);
@@ -198,6 +200,8 @@ test("keeps the English draft keyboard-usable at 390px with fallback and no heav
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const response = await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await openAllOptionalDepth(page);
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[Preview] 05. Tokens and Embeddings · Rootorial");
   await expect(page.getByRole("heading", { name: "Tokens and Embeddings" })).toBeVisible();
@@ -319,6 +323,8 @@ test("retries and completes the independent Embeddings practice on fresh tokens"
   await signInAsAdmin(page);
   await page.setViewportSize({ width: 390, height: 844 });
   const response = await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await openAllOptionalDepth(page);
   expect(response?.status()).toBe(200);
 
   await openOptionalDepth(page, "practice");
@@ -349,7 +355,7 @@ test("retries and completes the independent Embeddings practice on fresh tokens"
   await practice.getByRole("button", {
     name: "Run both lookup examples",
   }).click();
-  await expect(practice.getByText("✓ E[ids]", { exact: true })).toBeVisible();
+  await expect(practice.locator("footer").getByText("✓ E[ids]", { exact: true })).toBeVisible();
 
   const scatterChallenge = practice.getByRole("button", {
     name: "02 · Several steps scatter-add",
@@ -366,7 +372,7 @@ test("retries and completes the independent Embeddings practice on fresh tokens"
   await practice.getByRole("button", {
     name: "Run both scatter-add rules",
   }).click();
-  await expect(practice.getByText("✓ scatter-add", { exact: true })).toBeVisible();
+  await expect(practice.locator("footer").getByText("✓ scatter-add", { exact: true })).toBeVisible();
 
   const unknownChallenge = practice.getByRole("button", {
     name: "03 · Transfer [UNK] collision",
@@ -383,7 +389,7 @@ test("retries and completes the independent Embeddings practice on fresh tokens"
   await practice.getByRole("button", {
     name: "Run both unseen-word transfers",
   }).click();
-  await expect(practice.getByText("✓ [UNK] collision", { exact: true })).toBeVisible();
+  await expect(practice.locator("footer").getByText("✓ [UNK] collision", { exact: true })).toBeVisible();
   await expect(practice.getByText("3 / 3", { exact: true })).toBeVisible();
 
   await expectCompletionClosedInPreview(page);

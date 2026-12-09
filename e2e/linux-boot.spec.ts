@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { completionButton, expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured } from "./helpers";
+import { expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured } from "./helpers";
 
 const previewPath = previewAddress("/admin/preview/curricula/linux-systems/chapters/boot-to-shell");
 const publicPath = "/curricula/linux-systems/chapters/boot-to-shell";
@@ -110,7 +110,6 @@ test("completes both boot activities in the admin draft preview without saving p
   await page.getByRole("button", { name: "부팅 흐름 확인하기" }).click();
   await expect(page.getByText("이해 확인 완료 — 이제 두 활동의 완료 상태를 확인하세요.")).toBeVisible();
 
-  const previewCompleteButton = completionButton(page);
   await expectCompletionClosedInPreview(page);
   expect(await page.evaluate(() => localStorage.getItem("rootorial-progress"))).toBeNull();
   expect(bootAssetRequests).toEqual([]);

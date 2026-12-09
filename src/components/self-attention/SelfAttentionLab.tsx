@@ -20,6 +20,7 @@ import {
 import { useLocale } from "../../features/localization/localization";
 import { InteractiveLab } from "../interactive/InteractiveLab";
 import { DirectChoice } from "../interactive/DirectChoice";
+import { focusChoiceGroup } from "../interactive/DirectChoiceGroup";
 import { MatrixGrid } from "../interactive/MatrixGrid";
 import { StepExplorer } from "../interactive/StepExplorer";
 
@@ -158,7 +159,7 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
     setActiveStage(requiredInspection[next]);
     setPrediction("");
     invalidateRun();
-    requestAnimationFrame(() => predictionRef.current?.querySelector<HTMLButtonElement>("button")?.focus());
+    requestAnimationFrame(() => focusChoiceGroup(predictionRef.current));
   };
 
   const updateConfig = (patch: Partial<SelfAttentionRunConfig>) => {
@@ -202,7 +203,7 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
         title: grade.predictionCorrect ? t("설정 규칙이 아직 깨져 있습니다", "The setup rule is still broken") : t("예측과 실행 결과가 다릅니다", "The prediction differs from the executed result"),
         message: configHint,
       });
-      requestAnimationFrame(() => predictionRef.current?.querySelector<HTMLButtonElement>("button")?.focus());
+      requestAnimationFrame(() => focusChoiceGroup(predictionRef.current));
     } catch {
       setTrace(null);
       setSuccessfulAttempt(null);
@@ -306,7 +307,7 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
     setTrace(null);
     setRuntimeFailure(false);
     setSuccessfulAttempt(null);
-    requestAnimationFrame(() => predictionRef.current?.querySelector<HTMLButtonElement>("button")?.focus());
+    requestAnimationFrame(() => focusChoiceGroup(predictionRef.current));
   };
 
   const head = trace?.heads[selectedHead];

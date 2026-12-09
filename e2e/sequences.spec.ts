@@ -1,5 +1,6 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured, withoutClosedPageNotice } from "./helpers";
+import { openAllOptionalDepth } from "./optional-depth";
 
 const previewPath = previewAddress("/admin/preview/curricula/transformer-from-zero/chapters/sequences");
 const publicPath = "/curricula/transformer-from-zero/chapters/sequences";
@@ -55,6 +56,8 @@ test("completes memory evidence, four repairs, and concepts in the Korean draft 
   await signInAsAdmin(page);
   await page.evaluate(() => localStorage.removeItem("rootorial-progress"));
   const response = await page.goto(previewPath);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await openAllOptionalDepth(page);
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 06. 순서가 있는 데이터 · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
@@ -183,13 +186,13 @@ test("completes memory evidence, four repairs, and concepts in the Korean draft 
   }
   await expect(page.locator(".sequences-debug-progress strong")).toHaveText("4 / 4");
 
-  await page.locator('input[name="hidden-shape"][value="hidden-is-bh-trace-is-bth"]').check();
-  await page.locator('input[name="shared-recurrence"][value="same-cell-updates-ordered-state"]').check();
-  await page.locator('input[name="temporal-gradient"][value="product-of-local-jacobians"]').check();
-  await page.locator('input[name="lstm-cell-update"][value="forget-carry-plus-input-candidate"]').check();
-  await page.locator('input[name="causal-prefix"][value="state-uses-current-and-past-only"]').check();
+  await page.locator('[data-question-id="hidden-shape"] [data-option-value="hidden-is-bh-trace-is-bth"]').click();
+  await page.locator('[data-question-id="shared-recurrence"] [data-option-value="same-cell-updates-ordered-state"]').click();
+  await page.locator('[data-question-id="temporal-gradient"] [data-option-value="product-of-local-jacobians"]').click();
+  await page.locator('[data-question-id="lstm-cell-update"] [data-option-value="forget-carry-plus-input-candidate"]').click();
+  await page.locator('[data-question-id="causal-prefix"] [data-option-value="state-uses-current-and-past-only"]').click();
   await page.getByRole("button", { name: "시퀀스 규칙 확인하기" }).click();
-  await expect(page.getByText("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.")).toBeVisible();
+  await expect(page.getByText("이해 확인 완료 — 필수 기억 실습도 끝났는지 확인하세요.")).toBeVisible();
 
   await expect(page.locator(".sequences-completion-checklist .is-complete")).toHaveCount(3);
   await expectCompletionClosedInPreview(page);
@@ -211,6 +214,8 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const response = await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await openAllOptionalDepth(page);
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[Preview] 06. Sequential Data · Rootorial");
   await expect(page.getByRole("heading", { name: "Sequential Data" })).toBeVisible();
@@ -325,6 +330,8 @@ test("retries and completes the independent Sequences practice on fresh examples
   const consoleErrors = watchConsoleErrors(page);
   await signInAsAdmin(page);
   await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await openAllOptionalDepth(page);
 
   const practice = page.locator(".sequences-practice-deck");
   await expect(practice.getByRole("heading", {

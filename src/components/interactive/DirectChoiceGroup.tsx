@@ -99,13 +99,17 @@ export function DirectChoiceGroup<Value extends ChoiceValue>({
     </button>
   ));
 
+  // A fieldset already is the group its legend names; a second group with the same name
+  // inside it is announced twice. Keep the inner group only when it adds a name of its own.
+  const groupNaming = variant === "fieldset" && !ariaLabel
+    ? {}
+    : { role: "group" as const, "aria-label": ariaLabel, "aria-labelledby": ariaLabel ? undefined : labelId };
+
   const choices = options.length > 0 ? (
     <div
       className={variant === "generic" ? "direct-choice-options" : undefined}
       ref={groupRef}
-      role="group"
-      aria-label={ariaLabel}
-      aria-labelledby={ariaLabel ? undefined : labelId}
+      {...groupNaming}
     >
       {choiceButtons}
     </div>
@@ -141,4 +145,15 @@ export function DirectChoiceGroup<Value extends ChoiceValue>({
       {choices}
     </div>
   );
+}
+
+/**
+ * Moves focus back into a choice group: to the option the learner picked, or to the first
+ * option when nothing is picked yet. A keyboard user resumes where they left off.
+ */
+export function focusChoiceGroup(group: HTMLElement | null) {
+  if (!group) return;
+  const target = group.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')
+    ?? group.querySelector<HTMLButtonElement>("button");
+  target?.focus();
 }
