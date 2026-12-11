@@ -19,7 +19,7 @@ lint/complexity/useOptionalChain 15
 lint/correctness/noComponentHookFactories 1
 lint/correctness/noUnusedFunctionParameters 2
 lint/correctness/noUnusedImports 6
-lint/correctness/noUnusedVariables 3
+lint/correctness/noUnusedVariables 2
 lint/correctness/useExhaustiveDependencies 42
 lint/performance/useDomNodeTextContent 3
 lint/security/noDangerouslySetInnerHtml 2
