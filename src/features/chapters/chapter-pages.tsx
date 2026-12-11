@@ -23,15 +23,39 @@ export type ChapterPageProps = {
 type ChapterComponent = ComponentType<{ learnerCount?: number }>;
 type ChapterModuleLoader = () => Promise<{ default: ChapterComponent }>;
 
-function chapterPage(load: ChapterModuleLoader): ComponentType<ChapterPageProps> {
-  const Chapter = lazy(load);
-  return function LazyChapterPage({
+// Chapter bodies that have already been loaded, by chapter id. A body found here renders
+// without suspending. That matters at hydration: the root re-renders right after it hydrates,
+// and React throws away the server-rendered chapter and shows the fallback when a boundary
+// that is still waiting for its lazy chunk receives an update.
+const loadedChapters = new Map<string, ChapterComponent>();
+const chapterLoaders = new Map<string, ChapterModuleLoader>();
+
+/** Loads a chapter body ahead of rendering. Route loaders and the client entry call this. */
+export async function preloadChapterPage(curriculumSlug: string, chapterSlug: string): Promise<void> {
+  const id = chapterId(curriculumSlug, chapterSlug);
+  const load = chapterLoaders.get(id);
+  if (!load || loadedChapters.has(id)) return;
+  loadedChapters.set(id, (await load()).default);
+}
+
+/** The chapter a path shows (public or admin preview), loaded before the page hydrates. */
+export async function preloadChapterPageForPath(pathname: string): Promise<void> {
+  const match = /\/curricula\/([^/]+)\/chapters\/([^/]+)\/?$/.exec(pathname);
+  if (match) await preloadChapterPage(decodeURIComponent(match[1]), decodeURIComponent(match[2]));
+}
+
+type ChapterPage = ComponentType<ChapterPageProps> & { load: ChapterModuleLoader };
+
+function chapterPage(load: ChapterModuleLoader): ChapterPage {
+  const LazyChapter = lazy(load);
+  function LazyChapterPage({
     curriculumSlug,
     chapterSlug,
     learnerCount,
     navigation,
   }: ChapterPageProps) {
     useInitialChapterFragment(chapterId(curriculumSlug, chapterSlug));
+    const Chapter = loadedChapters.get(chapterId(curriculumSlug, chapterSlug)) ?? LazyChapter;
     const continuousPath = curriculumSlug === "linux-systems"
       || curriculumSlug === "linux-networking"
       || curriculumSlug === "infrastructure-design";
@@ -50,7 +74,9 @@ function chapterPage(load: ChapterModuleLoader): ComponentType<ChapterPageProps>
         </ChapterNavigationProvider>
       </Suspense>
     );
-  };
+  }
+  LazyChapterPage.load = load;
+  return LazyChapterPage;
 }
 
 const chapterPages = {
@@ -86,7 +112,9 @@ const chapterPages = {
   "infrastructure-design/availability-and-failure-domains": chapterPage(() => import("../../components/infrastructure/AvailabilityFailureDomainsChapter").then(({ AvailabilityFailureDomainsChapter }) => ({ default: AvailabilityFailureDomainsChapter }))),
   "infrastructure-design/network-observability-and-capacity": chapterPage(() => import("../../components/infrastructure/NetworkObservabilityCapacityChapter").then(({ NetworkObservabilityCapacityChapter }) => ({ default: NetworkObservabilityCapacityChapter }))),
   "infrastructure-design/assemble-a-namespace-platform": chapterPage(() => import("../../components/infrastructure/NamespacePlatformChapter").then(({ NamespacePlatformChapter }) => ({ default: NamespacePlatformChapter }))),
-} satisfies Record<RegisteredChapterId, ComponentType<ChapterPageProps>>;
+} satisfies Record<RegisteredChapterId, ChapterPage>;
+
+for (const [id, page] of Object.entries(chapterPages)) chapterLoaders.set(id, page.load);
 
 export function getChapterPage(
   curriculumSlug: string,
