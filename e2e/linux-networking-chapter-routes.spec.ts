@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
-import { signInTestUser } from "./helpers";
+import { previewAddress, signInAsAdminIfConfigured } from "./helpers";
 
-const previewBase = "/admin/preview/curricula/linux-networking/chapters";
+const previewBase = previewAddress("/admin/preview/curricula/linux-networking/chapters");
 
 const chapters = [
   {
@@ -62,8 +62,7 @@ const chapters = [
 ] as const;
 
 async function signInAsAdmin(page: Page) {
-  test.skip(!process.env.E2E_ADMIN_EMAIL, "E2E admin bootstrap is required.");
-  await signInTestUser(page, process.env.E2E_ADMIN_EMAIL!);
+  await signInAsAdminIfConfigured(page);
 }
 
 function watchConsoleErrors(page: Page) {

@@ -1,15 +1,14 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { signInTestUser } from "./helpers";
+import { completionButton, expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured, withoutClosedPageNotice } from "./helpers";
 import { findUndersizedVisibleTouchTargets } from "./helpers/touch-targets";
 
-const previewPath = "/admin/preview/curricula/linux-systems/chapters/networking-from-a-packet";
+const previewPath = previewAddress("/admin/preview/curricula/linux-systems/chapters/networking-from-a-packet");
 const publicPath = "/curricula/linux-systems/chapters/networking-from-a-packet";
 
-type TestPage = Parameters<typeof signInTestUser>[0];
+type TestPage = Parameters<typeof signInAsAdminIfConfigured>[0];
 
 async function signInAsAdmin(page: TestPage) {
-  test.skip(!process.env.E2E_ADMIN_EMAIL, "E2E admin bootstrap is required.");
-  await signInTestUser(page, process.env.E2E_ADMIN_EMAIL!);
+  await signInAsAdminIfConfigured(page);
 }
 
 function watchHeavyRuntimeRequests(page: TestPage) {
@@ -83,24 +82,24 @@ async function completeJourney(page: TestPage) {
   await disposition.getByRole("button", { name: "전달", exact: true }).click();
   await transmit.click();
   await expect(visual).toHaveAttribute("data-network-phase", "transmitting");
-  await expect(timeline.locator('[data-segment-index="1"]')).toContainText("누적 ACK 완료");
+  await expect(timeline.locator('[data-segment-index="1"]')).toContainText("누적 ACK로 확인");
   await expect(visual.locator(".network-packet-current-state")).toContainText("ACK 2461");
   await expect(lab.getByText("receive queue 1460 B")).toBeVisible();
   await disposition.getByRole("button", { name: "유실", exact: true }).click();
   await transmit.click();
   await expect(visual).toHaveAttribute("data-network-phase", "gap");
-  await expect(timeline.locator('[data-segment-index="2"]')).toContainText("첫 전송 유실");
-  await expect(timeline.locator('[data-segment-index="2"]')).toContainText("ACK 2461");
+  await expect(timeline.locator('[data-segment-index="2"]')).toContainText("처음 보낸 것을 잃음");
+  await expect(timeline.locator('[data-segment-index="2"]')).toContainText("ACK는 2461에서 멈춤");
   await disposition.getByRole("button", { name: "전달", exact: true }).click();
   await transmit.click();
-  await expect(timeline.locator('[data-segment-index="3"]')).toContainText("순서 밖 buffer");
-  await expect(timeline.locator('[data-segment-index="3"]')).toContainText("duplicate ACK 2461");
+  await expect(timeline.locator('[data-segment-index="3"]')).toContainText("순서 맞추려 buffer에 둠");
+  await expect(timeline.locator('[data-segment-index="3"]')).toContainText("중복 ACK 2461");
   await expect(lab.getByText("receiver next 2461")).toBeVisible();
 
   await lab.getByRole("button", { name: /9 · RTO · 첫 gap 재전송/ }).click();
   await expect(visual).toHaveAttribute("data-network-phase", "recovered");
   await expect(timeline.locator('[data-segment-index="2"]')).toHaveAttribute("data-segment-state", "recovered");
-  await expect(timeline.locator('[data-segment-index="2"]')).toContainText("RTO 재전송");
+  await expect(timeline.locator('[data-segment-index="2"]')).toContainText("RTO 뒤 재전송");
   await expect(timeline.locator('[data-segment-index="2"]')).toContainText("tx 2");
   await expect(visual.locator(".network-packet-current-state")).toContainText("누적 ACK 4001");
   await expect(lab.getByText("receive queue 3000 B")).toBeVisible();
@@ -245,15 +244,15 @@ test("completes the causal packet journey, incidents, and concepts in the Korean
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 07. 패킷에서 소켓까지 · Rootorial");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
-  await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
+  await expect(previewBanner(page)).toBeVisible();
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
   await expect(page.getByRole("heading", { name: "패킷에서 소켓까지" })).toBeVisible();
   await expect(page.getByText("필수 실습 · SOCKET → ROUTE → TCP → RECV", { exact: true })).toBeVisible();
   await expect(page.getByText("별도 활동 · NETWORK INCIDENTS", { exact: true })).toBeVisible();
   await expect(page.locator('.network-journey-lab [data-interactive-ready="true"]')).toHaveCount(1);
   await expect(page.locator('.network-incident-lab [data-interactive-ready="true"]')).toHaveCount(1);
-  const completionButton = page.getByRole("button", { name: "미리보기에서는 완료할 수 없습니다" });
-  await expect(completionButton).toHaveAttribute("data-completion-ready", "false");
+  const completion = completionButton(page);
+  await expect(completion).toHaveAttribute("data-completion-ready", "false");
 
   const lab = page.locator(".network-journey-lab");
   const prematureConnect = lab.getByRole("button", { name: /3 · route · ARP · handshake/ });
@@ -285,17 +284,17 @@ test("completes the causal packet journey, incidents, and concepts in the Korean
   await page.getByRole("button", { name: "네트워크 경로 판단 확인하기" }).click();
   await expect(page.getByText("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.")).toBeVisible();
   await expect(page.locator(".network-completion-checklist .is-complete")).toHaveCount(3);
-  await expect(completionButton).toHaveAttribute("data-completion-ready", "true");
-  await expect(completionButton).toBeDisabled();
+  await expect(completion).toHaveAttribute("data-completion-ready", "true");
+  await expectCompletionClosedInPreview(page);
   await expect(page.locator("select")).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem("rootorial-progress"))).toBeNull();
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
 
-  const publicResponse = await page.goto(publicPath);
+  const publicResponse = await page.goto(publicAddress(publicPath));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
-  expect(consoleErrors).toEqual([]);
+  expect(withoutClosedPageNotice(consoleErrors)).toEqual([]);
 });
 
 test("keeps the English draft keyboard-usable at 390px without untranslated or heavy runtime surfaces", async ({ page }) => {
@@ -312,8 +311,8 @@ test("keeps the English draft keyboard-usable at 390px without untranslated or h
   await expect(page.getByRole("heading", { name: "From Packets to Sockets" })).toBeVisible();
   await expect(page.locator('.network-journey-lab [data-interactive-ready="true"]')).toHaveCount(1);
   await expect(page.locator('.network-incident-lab [data-interactive-ready="true"]')).toHaveCount(1);
-  const completionButton = page.getByRole("button", { name: "Completion is disabled in preview" });
-  await expect(completionButton).toHaveAttribute("data-completion-ready", "false");
+  const completion = completionButton(page);
+  await expect(completion).toHaveAttribute("data-completion-ready", "false");
 
   const untranslated = await page.locator(".lesson-article").evaluate((root) => {
     const rows: string[] = [];
@@ -356,7 +355,7 @@ test("keeps the English draft keyboard-usable at 390px without untranslated or h
   await conceptSubmit.focus();
   await conceptSubmit.press("Enter");
   await expect(page.locator(".network-completion-checklist .is-complete")).toHaveCount(3);
-  await expect(completionButton).toHaveAttribute("data-completion-ready", "true");
+  await expect(completion).toHaveAttribute("data-completion-ready", "true");
 
   // 44px page-visible contract for the completed lesson state.
   expect(await findUndersizedVisibleTouchTargets(page.locator(".lesson-article"), 44)).toEqual([]);
@@ -367,8 +366,8 @@ test("keeps the English draft keyboard-usable at 390px without untranslated or h
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
 
-  const publicResponse = await page.goto(`${publicPath}?lang=en`);
+  const publicResponse = await page.goto(publicAddress(`${publicPath}?lang=en`));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
-  expect(consoleErrors).toEqual([]);
+  expect(withoutClosedPageNotice(consoleErrors)).toEqual([]);
 });

@@ -1,11 +1,11 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { signInTestUser } from "./helpers";
+import { completionButton, expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured } from "./helpers";
 import { findUndersizedVisibleTouchTargets } from "./helpers/touch-targets";
 
-const previewPath = "/admin/preview/curricula/transformer-from-zero/chapters/self-attention";
+const previewPath = previewAddress("/admin/preview/curricula/transformer-from-zero/chapters/self-attention");
 const publicPath = "/curricula/transformer-from-zero/chapters/self-attention";
 
-type TestPage = Parameters<typeof signInTestUser>[0];
+type TestPage = Parameters<typeof signInAsAdminIfConfigured>[0];
 
 function choiceGroup(scope: Locator, label: string) {
   return scope.getByRole("group", { name: label });
@@ -33,8 +33,7 @@ async function chooseConceptOption(scope: Locator | TestPage, questionId: string
 }
 
 async function signInAsAdmin(page: TestPage) {
-  test.skip(!process.env.E2E_ADMIN_EMAIL, "E2E admin bootstrap is required.");
-  await signInTestUser(page, process.env.E2E_ADMIN_EMAIL!);
+  await signInAsAdminIfConfigured(page);
 }
 
 function watchHeavyRuntimeRequests(page: TestPage) {
@@ -89,7 +88,7 @@ test("completes five traces, four repairs, and concepts in the Korean draft prev
     "같은 입력에서 Q·K·V를 따로 투영해 모든 token 행의 scaled dot-product를 계산하고, causal mask와 multi-head를 나누고 합치는 규칙을 실행하며 정보가 새는 곳과 shape 오류를 디버깅합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
-  await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
+  await expect(previewBanner(page)).toBeVisible();
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
   await expect(page.locator(".lesson-article").getByRole("heading", { name: "Self-Attention", exact: true })).toBeVisible();
   expect(await page.locator(".lesson-article select").count()).toBe(0);
@@ -108,9 +107,9 @@ test("completes five traces, four repairs, and concepts in the Korean draft prev
   await expect(page.locator(".self-attention-python-bridge .notebook-cell-support-code")).toHaveCount(2);
   await expect(page.getByRole("button", { name: "핵심 코드 보기" })).toHaveCount(2);
 
-  const completionButton = page.getByRole("button", { name: "미리보기에서는 완료할 수 없습니다" });
-  await expect(completionButton).toHaveAttribute("data-completion-ready", "false");
-  await expect(completionButton).toBeDisabled();
+  const completion = completionButton(page);
+  await expect(completion).toHaveAttribute("data-completion-ready", "false");
+  await expectCompletionClosedInPreview(page);
 
   const lab = page.locator(".self-attention-workbench");
   await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1, { timeout: 30_000 });
@@ -221,13 +220,13 @@ test("completes five traces, four repairs, and concepts in the Korean draft prev
   await expect(page.getByText("이해 확인 완료 — 핵심 과제 세 개도 끝났는지 확인하세요.")).toBeVisible();
 
   await expect(page.locator(".self-attention-completion-checklist .is-complete")).toHaveCount(3);
-  await expect(completionButton).toHaveAttribute("data-completion-ready", "true");
-  await expect(completionButton).toBeDisabled();
+  await expect(completion).toHaveAttribute("data-completion-ready", "true");
+  await expectCompletionClosedInPreview(page);
   expect(await page.evaluate(() => localStorage.getItem("rootorial-progress"))).toBeNull();
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
 
-  const publicResponse = await page.goto(publicPath);
+  const publicResponse = await page.goto(publicAddress(publicPath));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
 });
@@ -443,7 +442,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
 
-  const publicResponse = await page.goto(`${publicPath}?lang=en`);
+  const publicResponse = await page.goto(publicAddress(`${publicPath}?lang=en`));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
 });
@@ -462,10 +461,8 @@ test("retries and completes the independent Self-Attention practice on fresh exa
     name: "Can you keep Self-Attention rows straight without the guided lab?",
   })).toBeVisible();
   await expect(practice.locator(".practice-deck-header > strong")).toHaveText("0 / 3");
-  const completionButton = page.getByRole("button", {
-    name: "Completion is disabled in preview",
-  });
-  await expect(completionButton).toHaveAttribute(
+  const completion = completionButton(page);
+  await expect(completion).toHaveAttribute(
     "data-completion-ready",
     "false",
   );
@@ -533,7 +530,7 @@ test("retries and completes the independent Self-Attention practice on fresh exa
   await expect(practice.locator(".practice-deck-evidence")).toContainText(
     "You completed the row-permutation, position-free-duplicate, and causal-mask challenges.",
   );
-  await expect(completionButton).toHaveAttribute(
+  await expect(completion).toHaveAttribute(
     "data-completion-ready",
     "false",
   );

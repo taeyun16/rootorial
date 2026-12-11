@@ -99,3 +99,63 @@ export async function findUserByEmail(email: string) {
   const users = await clerkClient().users.getUserList({ emailAddress: [email] });
   return users.data[0] ?? null;
 }
+
+// Chapter specs read unpublished lessons through /admin/preview. With a Clerk admin (E2E_ADMIN_EMAIL) they sign in on the
+// main server. Without one they use the content-preview server, which serves the same page on localhost with no login
+// (`npm run dev:content`; playwright.anonymous.config.ts starts it on 3101). That lets them run in CI without secrets.
+const contentPreviewOrigin = process.env.E2E_ADMIN_EMAIL ? "" : (process.env.CONTENT_PREVIEW_URL ?? "http://localhost:3101");
+
+export function previewAddress(path: string): string {
+  return `${contentPreviewOrigin}${path}`;
+}
+
+export async function signInAsAdminIfConfigured(page: Page): Promise<void> {
+  const email = process.env.E2E_ADMIN_EMAIL;
+  if (!email) {
+    // Signing in leaves the page on the site. Specs read localStorage right after, so land on the preview origin here too.
+    await page.goto(previewAddress("/admin/preview/curricula/"));
+    return;
+  }
+  await signInTestUser(page, email);
+}
+
+// What differs between the two ways of reaching a preview. An admin preview is read-only: its banner says so and the
+// completion button stays disabled. The content-preview server is a "local learning rehearsal": progress goes to a
+// practice space, so the completion button unlocks once the lesson's gates are met.
+export const previewMode: "admin" | "local" = process.env.E2E_ADMIN_EMAIL ? "admin" : "local";
+
+export function previewBanner(page: Page, locale: "ko" | "en" = "ko") {
+  const text = previewMode === "admin"
+    ? (locale === "ko" ? "관리자 미리보기" : "Admin preview")
+    : (locale === "ko" ? "로컬 학습 연습" : "Local learning rehearsal");
+  return page.getByText(text, { exact: true });
+}
+
+/** The chapter's completion button in either mode; `data-completion-ready` says whether the gates are met. */
+export function completionButton(page: Page) {
+  return page.locator(".complete-button");
+}
+
+/** In an admin preview nothing can be completed. In the local rehearsal the button follows the gates, so there is nothing to add. */
+export async function expectCompletionClosedInPreview(page: Page): Promise<void> {
+  if (previewMode !== "admin") return;
+  if (await completionButton(page).isDisabled()) return;
+  throw new Error("the completion button is enabled in an admin preview");
+}
+
+/**
+ * Where the public site answers. With a Clerk admin everything is one server. Without one, previews come from the
+ * content-preview server, and "is the public URL still closed?" has to be asked of the public server (3100).
+ */
+export function publicAddress(path: string): string {
+  return previewMode === "admin" ? path : `${process.env.PUBLIC_SITE_URL ?? "http://localhost:3100"}${path}`;
+}
+
+/**
+ * Chrome logs one console error for a document that answers 404. Checking that a public URL is still closed therefore
+ * leaves exactly that message behind; anything else in the list is still a failure.
+ */
+export function withoutClosedPageNotice(errors: readonly string[]): string[] {
+  const index = errors.findIndex((message) => message === "Failed to load resource: the server responded with a status of 404 (Not Found)");
+  return index < 0 ? [...errors] : [...errors.slice(0, index), ...errors.slice(index + 1)];
+}

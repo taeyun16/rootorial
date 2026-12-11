@@ -1,15 +1,14 @@
 import { expect, test } from "@playwright/test";
-import { signInTestUser } from "./helpers";
+import { expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured, withoutClosedPageNotice } from "./helpers";
 import { findUndersizedVisibleTouchTargets } from "./helpers/touch-targets";
 
-const previewPath = "/admin/preview/curricula/linux-systems/chapters/storage-and-filesystems";
+const previewPath = previewAddress("/admin/preview/curricula/linux-systems/chapters/storage-and-filesystems");
 const publicPath = "/curricula/linux-systems/chapters/storage-and-filesystems";
 
-type TestPage = Parameters<typeof signInTestUser>[0];
+type TestPage = Parameters<typeof signInAsAdminIfConfigured>[0];
 
 async function signInAsAdmin(page: TestPage) {
-  test.skip(!process.env.E2E_ADMIN_EMAIL, "E2E admin bootstrap is required.");
-  await signInTestUser(page, process.env.E2E_ADMIN_EMAIL!);
+  await signInAsAdminIfConfigured(page);
 }
 
 function watchHeavyRuntimeRequests(page: TestPage) {
@@ -175,7 +174,7 @@ test("completes path, durability, incidents, and concepts in the Korean admin dr
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 06. 저장장치와 파일시스템 · Rootorial");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
-  await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
+  await expect(previewBanner(page)).toBeVisible();
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
   await expect(page.getByRole("heading", { name: "저장장치와 파일시스템" })).toBeVisible();
   await expect(page.getByText("필수 실습 · PATH → BLOCK → DURABILITY", { exact: true })).toBeVisible();
@@ -209,15 +208,15 @@ test("completes path, durability, incidents, and concepts in the Korean admin dr
 
   await expect(page.locator(".storage-completion-checklist .is-complete")).toHaveCount(3);
   await expect(page.locator("select")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "미리보기에서는 완료할 수 없습니다" })).toBeDisabled();
+  await expectCompletionClosedInPreview(page);
   expect(await page.evaluate(() => localStorage.getItem("rootorial-progress"))).toBeNull();
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
 
-  const publicResponse = await page.goto(publicPath);
+  const publicResponse = await page.goto(publicAddress(publicPath));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
-  expect(consoleErrors).toEqual([]);
+  expect(withoutClosedPageNotice(consoleErrors)).toEqual([]);
 });
 
 test("keeps the English storage draft keyboard-usable at 390px without heavy runtime or public access", async ({ page }) => {
@@ -307,7 +306,7 @@ test("keeps the English storage draft keyboard-usable at 390px without heavy run
   await resetIncidents.press("Enter");
   await expect(incidentLab.locator(".storage-incident-progress strong")).toHaveText("0 / 4");
 
-  const mount = incidentLab.getByRole("group", { name: "01 · Mount appeared merged", exact: true });
+  const mount = incidentLab.getByRole("group", { name: "01 · A mount mistaken for a merge", exact: true });
   await mount
     .getByRole("group", { name: "Mounted filesystem", exact: true })
     .getByRole("button", { name: "datafs", exact: true })
@@ -342,7 +341,7 @@ test("keeps the English storage draft keyboard-usable at 390px without heavy run
   await capacity.getByRole("button", { name: "Compute capacity and diagnose" }).click();
   await expect(capacity).toHaveClass(/is-correct/);
 
-  const lifetime = incidentLab.getByRole("group", { name: "03 · Deleted-open file did not disappear", exact: true });
+  const lifetime = incidentLab.getByRole("group", { name: "03 · A deleted file that is still open", exact: true });
   await lifetime.getByRole("spinbutton", { name: "Deleted-open link count" }).fill("0");
   await lifetime.getByRole("spinbutton", { name: "Deleted-open open refs" }).fill("1");
   await lifetime
@@ -356,7 +355,7 @@ test("keeps the English storage draft keyboard-usable at 390px without heavy run
   await lifetime.getByRole("button", { name: "Compute lifetime and diagnose" }).click();
   await expect(lifetime).toHaveClass(/is-correct/);
 
-  const crash = incidentLab.getByRole("group", { name: "04 · Config replacement trusted rename alone", exact: true });
+  const crash = incidentLab.getByRole("group", { name: "04 · Replacing config with rename alone", exact: true });
   await crash.getByRole("group", { name: "Step 1", exact: true }).getByRole("button", { name: "1. write temp in the same directory", exact: true }).click();
   await crash.getByRole("group", { name: "Step 2", exact: true }).getByRole("button", { name: "2. fsync temp", exact: true }).click();
   await crash.getByRole("group", { name: "Step 3", exact: true }).getByRole("button", { name: "3. rename to final name", exact: true }).click();
@@ -391,8 +390,8 @@ test("keeps the English storage draft keyboard-usable at 390px without heavy run
 
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
-  const publicResponse = await page.goto(`${publicPath}?lang=en`);
+  const publicResponse = await page.goto(publicAddress(`${publicPath}?lang=en`));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
-  expect(consoleErrors).toEqual([]);
+  expect(withoutClosedPageNotice(consoleErrors)).toEqual([]);
 });

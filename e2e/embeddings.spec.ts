@@ -1,11 +1,11 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { signInTestUser } from "./helpers";
+import { expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured, withoutClosedPageNotice } from "./helpers";
 import { openOptionalDepth } from "./optional-depth";
 
-const previewPath = "/admin/preview/curricula/transformer-from-zero/chapters/embeddings";
+const previewPath = previewAddress("/admin/preview/curricula/transformer-from-zero/chapters/embeddings");
 const publicPath = "/curricula/transformer-from-zero/chapters/embeddings";
 
-type TestPage = Parameters<typeof signInTestUser>[0];
+type TestPage = Parameters<typeof signInAsAdminIfConfigured>[0];
 
 function choiceGroup(scope: Locator, label: string) {
   return scope.getByRole("group", { name: label });
@@ -19,8 +19,7 @@ async function choose(scope: Locator, label: string, value: string) {
 }
 
 async function signInAsAdmin(page: TestPage) {
-  test.skip(!process.env.E2E_ADMIN_EMAIL, "E2E admin bootstrap is required.");
-  await signInTestUser(page, process.env.E2E_ADMIN_EMAIL!);
+  await signInAsAdminIfConfigured(page);
 }
 
 function watchHeavyRuntimeRequests(page: TestPage) {
@@ -64,7 +63,7 @@ test("completes lookup evidence, four repairs, and concepts in the Korean admin 
     "늘 같은 결과를 내는 subword 토큰화에서 시작해 embedding lookup, 반복된 행의 gradient, cosine, masked mean까지 직접 계산하고 디버깅합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
-  await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
+  await expect(previewBanner(page)).toBeVisible();
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
   await expect(page.locator(".lesson-article").getByRole("heading", { name: "토큰과 임베딩" })).toBeVisible();
   await expect(page.getByText("필수 LAB · TOKEN → ROW → GRADIENT", { exact: true })).toBeVisible();
@@ -180,14 +179,14 @@ test("completes lookup evidence, four repairs, and concepts in the Korean admin 
   await expect(page.getByText("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.")).toBeVisible();
 
   await expect(page.locator(".embeddings-completion-checklist .is-complete")).toHaveCount(3);
-  await expect(page.getByRole("button", { name: "미리보기에서는 완료할 수 없습니다" })).toBeDisabled();
+  await expectCompletionClosedInPreview(page);
   expect(await page.evaluate(() => localStorage.getItem("rootorial-progress"))).toBeNull();
   expect(heavyRuntimeRequests).toEqual([]);
 
-  const publicResponse = await page.goto(publicPath);
+  const publicResponse = await page.goto(publicAddress(publicPath));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
-  expect(consoleErrors).toEqual([]);
+  expect(withoutClosedPageNotice(consoleErrors)).toEqual([]);
 });
 
 test("keeps the English draft keyboard-usable at 390px with fallback and no heavy runtime", async ({ page }) => {
@@ -309,10 +308,10 @@ test("keeps the English draft keyboard-usable at 390px with fallback and no heav
   expect(await horizontalOverflow()).toBeLessThanOrEqual(1);
 
   expect(heavyRuntimeRequests).toEqual([]);
-  const publicResponse = await page.goto(`${publicPath}?lang=en`);
+  const publicResponse = await page.goto(publicAddress(`${publicPath}?lang=en`));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
-  expect(consoleErrors).toEqual([]);
+  expect(withoutClosedPageNotice(consoleErrors)).toEqual([]);
 });
 
 test("retries and completes the independent Embeddings practice on fresh tokens", async ({ page }) => {
@@ -387,9 +386,7 @@ test("retries and completes the independent Embeddings practice on fresh tokens"
   await expect(practice.getByText("✓ [UNK] collision", { exact: true })).toBeVisible();
   await expect(practice.getByText("3 / 3", { exact: true })).toBeVisible();
 
-  await expect(page.getByRole("button", {
-    name: "Completion is disabled in preview",
-  })).toBeDisabled();
+  await expectCompletionClosedInPreview(page);
   expect(await page.locator("select").count()).toBe(0);
   expect(await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,

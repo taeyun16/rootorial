@@ -1,14 +1,13 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { signInTestUser } from "./helpers";
+import { completionButton, expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured } from "./helpers";
 
-const previewPath = "/admin/preview/curricula/infrastructure-design/chapters/network-namespaces-and-boundaries";
+const previewPath = previewAddress("/admin/preview/curricula/infrastructure-design/chapters/network-namespaces-and-boundaries");
 const publicPath = "/curricula/infrastructure-design/chapters/network-namespaces-and-boundaries";
 
-type TestPage = Parameters<typeof signInTestUser>[0];
+type TestPage = Parameters<typeof signInAsAdminIfConfigured>[0];
 
 async function signInAsAdmin(page: TestPage) {
-  test.skip(!process.env.E2E_ADMIN_EMAIL, "E2E admin bootstrap is required.");
-  await signInTestUser(page, process.env.E2E_ADMIN_EMAIL!);
+  await signInAsAdminIfConfigured(page);
 }
 
 function watchHeavyRuntimeRequests(page: TestPage) {
@@ -177,7 +176,7 @@ test("completes the namespace topology, four incidents, and concepts in the Kore
     "프로세스, 인터페이스, route와 socket을 namespace별 network view에 배치하고, loopback과 listener 경계를 직접 실행하며 격리 실패를 진단합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
-  await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
+  await expect(previewBanner(page)).toBeVisible();
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
   await expect(page.locator(".lesson-article").getByRole("heading", {
     name: "네트워크 namespace와 격리 경계",
@@ -251,9 +250,9 @@ test("completes the namespace topology, four incidents, and concepts in the Kore
     .toHaveAttribute("data-delta-kind", "preserved");
   await expect(ownershipStory.getByRole("status")).not.toHaveText(threadOwnershipStatus ?? "");
 
-  const completionButton = page.getByRole("button", { name: "미리보기에서는 완료할 수 없습니다" });
-  await expect(completionButton).toBeDisabled();
-  await expect(completionButton).toHaveAttribute("data-completion-ready", "false");
+  const completion = completionButton(page);
+  await expectCompletionClosedInPreview(page);
+  await expect(completion).toHaveAttribute("data-completion-ready", "false");
 
   const topology = page.locator(".namespace-topology-lab");
   await expect(topology).toHaveAttribute("data-interactive-ready", "true");
@@ -310,13 +309,13 @@ test("completes the namespace topology, four incidents, and concepts in the Kore
   await expect(page.getByText("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", { exact: true })).toBeVisible();
 
   await expect(page.locator(".network-completion-checklist .is-complete")).toHaveCount(3);
-  await expect(completionButton).toHaveAttribute("data-completion-ready", "true");
-  await expect(completionButton).toBeDisabled();
+  await expect(completion).toHaveAttribute("data-completion-ready", "true");
+  await expectCompletionClosedInPreview(page);
   expect(await page.evaluate(() => localStorage.getItem("rootorial-progress"))).toBeNull();
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
 
-  const publicResponse = await page.goto(publicPath);
+  const publicResponse = await page.goto(publicAddress(publicPath));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
 });
@@ -427,9 +426,9 @@ test("keeps the English draft keyboard-usable and resettable at 390px without ov
   );
   expect(await documentOverflow()).toBeLessThanOrEqual(1);
 
-  const completionButton = page.getByRole("button", { name: "Completion is disabled in preview" });
-  await expect(completionButton).toBeDisabled();
-  await expect(completionButton).toHaveAttribute("data-completion-ready", "false");
+  const completion = completionButton(page);
+  await expectCompletionClosedInPreview(page);
+  await expect(completion).toHaveAttribute("data-completion-ready", "false");
 
   const topology = page.locator(".namespace-topology-lab");
   await expect(topology).toHaveAttribute("data-interactive-ready", "true");
@@ -482,7 +481,7 @@ test("keeps the English draft keyboard-usable and resettable at 390px without ov
 
   await answerConcepts(page, "en");
   await expect(page.getByText("Concept check complete — now make sure both activities are done.", { exact: true })).toBeVisible();
-  await expect(completionButton).toHaveAttribute("data-completion-ready", "false");
+  await expect(completion).toHaveAttribute("data-completion-ready", "false");
 
   const undersizedTargets = await page
     .locator('.lesson-article button:not([disabled]), .lesson-article a[href], .lesson-article summary, .lesson-article input:not([disabled]), .lesson-article textarea:not([disabled])')
@@ -509,7 +508,7 @@ test("keeps the English draft keyboard-usable and resettable at 390px without ov
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
 
-  const publicResponse = await page.goto(`${publicPath}?lang=en`);
+  const publicResponse = await page.goto(publicAddress(`${publicPath}?lang=en`));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
 });

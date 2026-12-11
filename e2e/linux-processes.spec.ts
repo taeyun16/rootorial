@@ -1,14 +1,13 @@
 import { expect, test } from "@playwright/test";
-import { signInTestUser } from "./helpers";
+import { expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured } from "./helpers";
 
-const previewPath = "/admin/preview/curricula/linux-systems/chapters/processes-and-signals";
+const previewPath = previewAddress("/admin/preview/curricula/linux-systems/chapters/processes-and-signals");
 const publicPath = "/curricula/linux-systems/chapters/processes-and-signals";
 
-type TestPage = Parameters<typeof signInTestUser>[0];
+type TestPage = Parameters<typeof signInAsAdminIfConfigured>[0];
 
 async function signInAsAdmin(page: TestPage) {
-  test.skip(!process.env.E2E_ADMIN_EMAIL, "E2E admin bootstrap is required.");
-  await signInTestUser(page, process.env.E2E_ADMIN_EMAIL!);
+  await signInAsAdminIfConfigured(page);
 }
 
 function watchOptionalRuntimeRequests(page: TestPage) {
@@ -104,7 +103,7 @@ test("completes process lifecycle, state incidents, and concepts in the Korean a
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 03. 프로세스와 시그널 · Rootorial");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
-  await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
+  await expect(previewBanner(page)).toBeVisible();
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
   await expect(page.locator(".lesson-article").getByRole("heading", { name: "프로세스와 시그널" })).toBeVisible();
   await expect(page.getByText("필수 실습 · PROCESS LIFECYCLE", { exact: true })).toBeVisible();
@@ -169,7 +168,7 @@ test("completes process lifecycle, state incidents, and concepts in the Korean a
   await expect(page.getByText("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.")).toBeVisible();
 
   await expect(page.locator(".process-completion-checklist .is-complete")).toHaveCount(3);
-  await expect(page.getByRole("button", { name: "미리보기에서는 완료할 수 없습니다" })).toBeDisabled();
+  await expectCompletionClosedInPreview(page);
   expect(await page.evaluate(() => localStorage.getItem("rootorial-progress"))).toBeNull();
   expect(optionalRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
@@ -252,7 +251,7 @@ test("keeps the English draft keyboard-usable at 390px with no runtime or public
 
   expect(optionalRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
-  const publicResponse = await page.goto(`${publicPath}?lang=en`);
+  const publicResponse = await page.goto(publicAddress(`${publicPath}?lang=en`));
   expect(publicResponse?.status()).toBe(404);
   expect(optionalRuntimeRequests).toEqual([]);
 });

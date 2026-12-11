@@ -189,3 +189,23 @@ MCP 는 세션이 있을 때만 돈다. 그래서 Worker 의 binding 으로 한�
   처음 돌렸을 때 실패 둘: 4(덤프 모듈이 서버 모듈 이름이 아니었다 → `d1-dump.server.ts`), 2(`check:facts`: 장부가 소스 문자열 개수를 적고 있어 무관한 변경에도 낡았다고 나왔다 → 그 개수를 장부에서 뺐다).
 - `wrangler deploy --dry-run`: `env.BACKUPS (rootorial-backups) R2 Bucket` 이 붙는다.
 - 확인하지 못한 것: 운영에서의 첫 백업(합친 뒤 다음 03:17 KST), 운영 백업으로의 되살리기 확인.
+
+## 2026-12-09 · 챕터 브라우저 시험을 로그인 없이 (test/chapter-specs-without-login, 기준 main `2ce4002`)
+
+배경: `e2e/` 의 51개 파일 가운데 26개(61 시험)는 Clerk 관리자 로그인이 있어야 돌게 돼 있었고, CI 에는 Clerk 시크릿이 없어 **한 번도 돌지 않았다**
+(조용히 건너뜀). 이 시험들이 보는 것은 관리자 미리보기의 챕터 화면이고, 같은 화면을 content-preview 서버(3101)가 로그인 없이 낸다.
+
+- `e2e/helpers.ts`: `previewAddress`·`publicAddress`·`signInAsAdminIfConfigured`·`previewBanner`·`completionButton`·
+  `expectCompletionClosedInPreview`·`withoutClosedPageNotice`. `E2E_ADMIN_EMAIL` 이 있으면 예전처럼 실제 로그인으로 돈다.
+- 처음 돌렸을 때 61 가운데 57 실패. 나눠 보면: 실행 방식의 차이 35(배너 문구, 완료 단추. helper 로 흡수), 낡은 기대값, 그리고 실제 결함.
+- **시험이 찾은 실제 결함(고침)**:
+  - 실습 터미널 아래 두 링크(unkernel 소스, 라이선스)의 높이가 18px 였다 → 44px(`.linux-runtime-notes a`). 3개 챕터 시험이 잡았다.
+  - Infrastructure 6(영어, 390px): probe 줄이 4–5px 넘쳤다 → 좁은 화면에서 두 줄로.
+  - Infrastructure 8(영어, 390px): `data.internal:3306` 같은 긴 값이 카드보다 넓어 11–14px 넘쳤다 → 카드 안에서 줄바꿈.
+- **낡은 기대값(시험을 고침)**: 내용 검수에서 바뀐 문구(사례 제목, 복구 단추, TCP 타임라인의 상태 이름, JSPI 안내), 초기화 뒤 초점이 가는 곳(예측으로 돌아간다),
+  영어 화면에서 한국어 배너를 기대하던 것, 닫힌 공개 주소를 열 때 Chrome 이 남기는 404 콘솔 오류 한 줄.
+- 지금: Infrastructure 8개 파일 16/16, Linux 9개 파일 19/19 통과. `playwright.anonymous.config.ts` 의 목록에 이 17개를 더했다(19 → 36 파일).
+  **Transformer 9개 파일(26 시험)은 아직 넣지 않았다: 23개가 실패한다**(활동의 구조가 바뀜). 다음에 고친다.
+- 로컬 Chrome, 전체 목록(153 시험): 3 workers 로 게이트와 함께 돌렸을 때 147 통과·6 실패("Target crashed", hydration 대기). 그 6개 파일을 1 worker 로 다시 돌리면 39/39 통과: 부하 때문으로 본다. CI 는 1 worker 다.
+- `node tools/gates.mjs --base origin/main`: 1·2·4·6 PASS(`npm test` 674 통과, Worker gzip −0.01%), 5 는 경고가 807 → 782 로 줄어 허용 목록을 좁히라고 실패
+  → `tools/lint.allow` 를 좁혔다(`noNonNullAssertion` 의 `process.env.E2E_ADMIN_EMAIL!` 25건이 없어짐). `tools/` 는 보호 경로라 Gates job 은 사람이 보라고 빨갛게 나온다.

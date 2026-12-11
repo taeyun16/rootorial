@@ -1,11 +1,11 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { signInTestUser } from "./helpers";
+import { completionButton, expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured, withoutClosedPageNotice } from "./helpers";
 import { openOptionalDepth } from "./optional-depth";
 
-const previewPath = "/admin/preview/curricula/transformer-from-zero/chapters/neural-networks";
+const previewPath = previewAddress("/admin/preview/curricula/transformer-from-zero/chapters/neural-networks");
 const publicPath = "/curricula/transformer-from-zero/chapters/neural-networks";
 
-type TestPage = Parameters<typeof signInTestUser>[0];
+type TestPage = Parameters<typeof signInAsAdminIfConfigured>[0];
 
 function watchConsoleErrors(page: TestPage) {
   const consoleErrors: string[] = [];
@@ -31,8 +31,7 @@ async function choose(scope: Locator, label: string, value: string) {
 }
 
 async function signInAsAdmin(page: TestPage) {
-  test.skip(!process.env.E2E_ADMIN_EMAIL, "E2E admin bootstrap is required.");
-  await signInTestUser(page, process.env.E2E_ADMIN_EMAIL!);
+  await signInAsAdminIfConfigured(page);
 }
 
 function watchHeavyRuntimeRequests(page: TestPage) {
@@ -147,10 +146,10 @@ test("completes XOR, hidden backprop, network surgery, and concepts in the Korea
     "sigmoid와 BCE로 이진 분류를 읽고, hidden feature로 XOR을 조립한 뒤 chain rule로 두 weight 층까지 역전파합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
-  const previewBanner = page.locator(".publication-preview-banner");
-  await expect(previewBanner.getByText("관리자 미리보기", { exact: true })).toBeVisible();
-  await expect(previewBanner.getByText(/03\. 분류와 신경망 · 공개 분석, 토론, 진도 저장이 비활성화/)).toBeVisible();
-  await expect(previewBanner.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute(
+  const banner = page.locator(".publication-preview-banner");
+  await expect(previewBanner(page)).toBeVisible();
+  await expect(banner.getByText(/03\. 분류와 신경망 · 공개 분석, 토론, 진도 저장이 비활성화/)).toBeVisible();
+  await expect(banner.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute(
     "href",
     publicPath,
   );
@@ -166,7 +165,7 @@ test("completes XOR, hidden backprop, network surgery, and concepts in the Korea
   await expect(collapseTrace).toContainText("2/4에 머뭅니다");
   await expect(page.getByText("빠진 hidden activation 넣기", { exact: true })).toBeVisible();
 
-  const completeButton = page.getByRole("button", { name: "미리보기에서는 완료할 수 없습니다" });
+  const completeButton = completionButton(page);
   await expect(completeButton).toHaveAttribute("data-completion-ready", "false");
 
   await completeXorLab(page, { includeWrongPrediction: true });
@@ -213,7 +212,7 @@ test("completes XOR, hidden backprop, network surgery, and concepts in the Korea
 
   await expect(page.locator(".neural-completion-checklist .is-complete")).toHaveCount(4);
   await expect(completeButton).toHaveAttribute("data-completion-ready", "true");
-  await expect(completeButton).toBeDisabled();
+  await expectCompletionClosedInPreview(page);
 
   await backpropLab.getByRole("button", { name: "실습 초기화" }).click();
   await expect(backpropLab.locator(".neural-evidence .is-complete")).toHaveCount(0);
@@ -221,10 +220,10 @@ test("completes XOR, hidden backprop, network surgery, and concepts in the Korea
   expect(await page.evaluate(() => localStorage.getItem("rootorial-progress"))).toBeNull();
   expect(heavyRuntimeRequests).toEqual([]);
 
-  const publicResponse = await page.goto(publicPath);
+  const publicResponse = await page.goto(publicAddress(publicPath));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
-  expect(consoleErrors).toEqual([]);
+  expect(withoutClosedPageNotice(consoleErrors)).toEqual([]);
 });
 
 test("keeps the English draft keyboard-usable at 390px with no heavy runtime or public access", async ({ page }) => {
@@ -341,10 +340,10 @@ test("keeps the English draft keyboard-usable at 390px with no heavy runtime or 
   expect(await horizontalOverflow()).toBeLessThanOrEqual(1);
 
   expect(heavyRuntimeRequests).toEqual([]);
-  const publicResponse = await page.goto(`${publicPath}?lang=en`);
+  const publicResponse = await page.goto(publicAddress(`${publicPath}?lang=en`));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
-  expect(consoleErrors).toEqual([]);
+  expect(withoutClosedPageNotice(consoleErrors)).toEqual([]);
 });
 
 test("retries and completes the independent neural-network practice without hidden choices", async ({ page }) => {

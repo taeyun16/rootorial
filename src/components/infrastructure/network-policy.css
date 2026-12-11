@@ -633,3 +633,14 @@
 
 /* The connected terms in the hero exceeded 312px at a 360px viewport. */
 .network-policy-lesson-hero .lesson-deck { overflow-wrap: anywhere; }
+
+/* At phone width the probe row's two fixed labels ("require DROP", the verdict) no longer fit beside the flow text. */
+@media (max-width: 480px) {
+  .network-policy-probes li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .network-policy-probes li > span {
+    grid-column: 1 / -1;
+  }
+}

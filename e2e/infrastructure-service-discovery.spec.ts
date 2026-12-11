@@ -1,13 +1,12 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { signInTestUser } from "./helpers";
+import { completionButton, expectCompletionClosedInPreview, previewAddress, publicAddress, signInAsAdminIfConfigured } from "./helpers";
 
-const previewPath = "/admin/preview/curricula/infrastructure-design/chapters/service-discovery-and-load-balancing";
+const previewPath = previewAddress("/admin/preview/curricula/infrastructure-design/chapters/service-discovery-and-load-balancing");
 const publicPath = "/curricula/infrastructure-design/chapters/service-discovery-and-load-balancing";
-type TestPage = Parameters<typeof signInTestUser>[0];
+type TestPage = Parameters<typeof signInAsAdminIfConfigured>[0];
 
 async function signInAsAdmin(page: TestPage) {
-  test.skip(!process.env.E2E_ADMIN_EMAIL, "E2E admin bootstrap is required.");
-  await signInTestUser(page, process.env.E2E_ADMIN_EMAIL!);
+  await signInAsAdminIfConfigured(page);
 }
 
 function watchHeavyRuntimeRequests(page: TestPage) {
@@ -152,8 +151,8 @@ test("completes DNS, affinity, incidents, and concepts in the Korean draft previ
   await expect(page.getByText("REQUIRED LAB · RESOLVE AND SELECT", { exact: true })).toBeVisible();
   await expect(page.getByText("REQUIRED ACTIVITY · SERVICE-PATH INCIDENTS", { exact: true })).toBeVisible();
 
-  const completion = page.getByRole("button", { name: "미리보기에서는 완료할 수 없습니다" });
-  await expect(completion).toBeDisabled();
+  const completion = completionButton(page);
+  await expectCompletionClosedInPreview(page);
   await expect(completion).toHaveAttribute("data-completion-ready", "false");
   const lab = page.locator(".service-path-lab");
   await expect(lab).toHaveAttribute("data-interactive-ready", "true");
@@ -181,7 +180,7 @@ test("completes DNS, affinity, incidents, and concepts in the Korean draft previ
   await expect(page.getByText("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", { exact: true })).toBeVisible();
   await expect(page.locator(".network-completion-checklist .is-complete")).toHaveCount(4);
   await expect(completion).toHaveAttribute("data-completion-ready", "true");
-  await expect(completion).toBeDisabled();
+  await expectCompletionClosedInPreview(page);
 
   await choose(lab, "service-path-prediction", "round-robin");
   await expect(visual).toHaveAttribute("data-grade-state", "not-run");
@@ -206,7 +205,7 @@ test("completes DNS, affinity, incidents, and concepts in the Korean draft previ
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
 
-  const publicResponse = await page.goto(publicPath);
+  const publicResponse = await page.goto(publicAddress(publicPath));
   expect(publicResponse?.status()).toBe(404);
 });
 
@@ -287,13 +286,13 @@ test("keeps the English draft keyboard-usable at 390px without overflow or untra
   await expect(firstIncident.locator(".service-feedback")).toHaveClass(/is-success/);
   await answerConcepts(page, "en");
   await expect(page.getByText("Concept check complete — now make sure both activities are done.", { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Completion is disabled in preview" })).toHaveAttribute("data-completion-ready", "false");
+  await expect(completionButton(page)).toHaveAttribute("data-completion-ready", "false");
   expect(await serviceOverflow(page)).toEqual([]);
   expect(await documentOverflow()).toBeLessThanOrEqual(1);
   expect(await page.evaluate(() => localStorage.getItem("rootorial-progress"))).toBeNull();
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
 
-  const publicResponse = await page.goto(`${publicPath}?lang=en`);
+  const publicResponse = await page.goto(publicAddress(`${publicPath}?lang=en`));
   expect(publicResponse?.status()).toBe(404);
 });

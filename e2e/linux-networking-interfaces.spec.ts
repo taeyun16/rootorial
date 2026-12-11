@@ -1,15 +1,14 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { signInTestUser } from "./helpers";
+import { completionButton, expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured } from "./helpers";
 import { findUndersizedVisibleTouchTargets } from "./helpers/touch-targets";
 
-const previewPath = "/admin/preview/curricula/linux-networking/chapters/interfaces-addresses-and-loopback";
+const previewPath = previewAddress("/admin/preview/curricula/linux-networking/chapters/interfaces-addresses-and-loopback");
 const publicPath = "/curricula/linux-networking/chapters/interfaces-addresses-and-loopback";
 
-type TestPage = Parameters<typeof signInTestUser>[0];
+type TestPage = Parameters<typeof signInAsAdminIfConfigured>[0];
 
 async function signInAsAdmin(page: TestPage) {
-  test.skip(!process.env.E2E_ADMIN_EMAIL, "E2E admin bootstrap is required.");
-  await signInTestUser(page, process.env.E2E_ADMIN_EMAIL!);
+  await signInAsAdminIfConfigured(page);
 }
 
 function watchHeavyRuntimeRequests(page: TestPage) {
@@ -66,9 +65,9 @@ async function completeFigure(figure: Locator) {
 async function repairAllIncidents(page: TestPage) {
   const lab = page.locator(".network-view-incident-lab");
   const incidents = [
-    { incident: /사례 1 · eth0 행이 없다/, repair: "device/driver 복구 → eth0 생성" },
+    { incident: /사례 1 · eth0 행이 없다/, repair: "장치/드라이버 복구 → eth0 생성" },
     { incident: /사례 2 · eth0 DOWN/, repair: "ip link set eth0 up" },
-    { incident: /사례 3 · UP, NO-CARRIER/, repair: "cable/virtual peer 복구" },
+    { incident: /사례 3 · UP, NO-CARRIER/, repair: "케이블/가상 peer 복구" },
     { incident: /사례 4 · localhost delivery 실패/, repair: "127.0.0.1/8을 lo에 복구" },
   ] as const;
 
@@ -149,7 +148,7 @@ test("completes the executable host view, four repairs, and concepts in the Kore
     "인터페이스의 존재와 링크 상태를 구분하고, MAC 주소·IPv4 주소·프리픽스와 루프백을 배치한 뒤 localhost 통신이 호스트 안에서 어떻게 끝나는지 관찰합니다.",
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
-  await expect(page.getByText("관리자 미리보기", { exact: true })).toBeVisible();
+  await expect(previewBanner(page)).toBeVisible();
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
   await expect(page.locator(".lesson-article").getByRole("heading", {
     name: "인터페이스, 주소, 루프백",
@@ -187,11 +186,13 @@ test("completes the executable host view, four repairs, and concepts in the Kore
   await activate(resetFigure);
   await expect(figure).toHaveAttribute("data-network-view-phase", "observe");
   await expect(figure).toHaveAttribute("data-mastered", "false");
-  await expect(phaseControls.nth(0)).toBeFocused();
+  // Reset clears the prediction too, so focus returns to the first prediction choice, where the figure starts.
+  await expect(figure.locator('[role="group"] button').first()).toBeFocused();
+  await predictDelivery(page, "ko");
 
-  const completionButton = page.getByRole("button", { name: "미리보기에서는 완료할 수 없습니다" });
-  await expect(completionButton).toBeDisabled();
-  await expect(completionButton).toHaveAttribute("data-completion-ready", "false");
+  const completion = completionButton(page);
+  await expectCompletionClosedInPreview(page);
+  await expect(completion).toHaveAttribute("data-completion-ready", "false");
 
   await completeFigure(figure);
   await expect(figure).toHaveAttribute("data-probe-result", "blocked");
@@ -200,13 +201,13 @@ test("completes the executable host view, four repairs, and concepts in the Kore
   await answerAllConcepts(page);
 
   await expect(page.locator(".network-view-completion-checklist .is-complete")).toHaveCount(3);
-  await expect(completionButton).toHaveAttribute("data-completion-ready", "true");
-  await expect(completionButton).toBeDisabled();
+  await expect(completion).toHaveAttribute("data-completion-ready", "true");
+  await expectCompletionClosedInPreview(page);
   expect(await page.evaluate(() => localStorage.getItem("rootorial-progress"))).toBeNull();
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
 
-  const publicResponse = await page.goto(publicPath);
+  const publicResponse = await page.goto(publicAddress(publicPath));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
 });
@@ -308,7 +309,7 @@ test("keeps the English executable figure keyboard-usable at 390px with reduced 
   expect(heavyRuntimeRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
 
-  const publicResponse = await page.goto(`${publicPath}?lang=en`);
+  const publicResponse = await page.goto(publicAddress(`${publicPath}?lang=en`));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
 });
