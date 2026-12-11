@@ -4,7 +4,7 @@ import {
   PublicationPreviewBanner,
   PublicationPreviewProvider,
 } from "../components/PublicationPreview";
-import { getChapterPage } from "../features/chapters/chapter-pages";
+import { getChapterPage, preloadChapterPage, preloadChapterPageForPath } from "../features/chapters/chapter-pages";
 import { buildChapterNavigationAccess } from "../features/chapters/chapter-navigation";
 import { getAdminPublicationPreview } from "../features/publication/publication.functions";
 import { useLocale } from "../features/localization/localization";
@@ -12,6 +12,8 @@ import { useLocale } from "../features/localization/localization";
 export const Route = createFileRoute(
   "/admin_/preview/curricula/$curriculumSlug_/chapters/$chapterSlug",
 )({
+  // Kept in the route module, like the public chapter route: the preload below is attached to the component.
+  codeSplitGroupings: [],
   loader: async ({ params }) => {
     if (!getChapterPage(params.curriculumSlug, params.chapterSlug)) {
       throw notFound();
@@ -23,6 +25,7 @@ export const Route = createFileRoute(
       },
     });
     if (!preview) throw notFound();
+    await preloadChapterPage(params.curriculumSlug, params.chapterSlug);
     return preview;
   },
   head: ({ loaderData, match }) => {
@@ -87,3 +90,11 @@ function ChapterPreviewRoute() {
     </PublicationPreviewProvider>
   );
 }
+
+// TanStack awaits a route component's preload() before it renders or hydrates the route.
+// The loader has not run in the browser when a server-rendered page hydrates, so this is
+// where the chapter body is fetched first. Without it React discards the server-rendered
+// lesson at hydration and shows "Loading chapter…" until the chunk arrives.
+ChapterPreviewRoute.preload = async () => {
+  if (typeof window !== "undefined") await preloadChapterPageForPath(window.location.pathname);
+};

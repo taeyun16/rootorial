@@ -240,3 +240,21 @@ MCP 는 세션이 있을 때만 돈다. 그래서 Worker 의 binding 으로 한�
   - `linux-processes` 영어 390px: `.lesson-article` 안의 누를 것이 0개로 세어졌다. #74 의 CI 실패도 이 자리로 보인다(그때는 주석이 없어 읽지 못했다). hydration 순간의 틀 교체와 겹친 것으로 보고,
     Infrastructure·Linux 16개 파일의 미리보기 이동 33곳에도 `data-hydrated` 대기를 넣었다. 원인을 따로 확인하지는 못했다: 로컬에서는 재현되지 않는다.
   - 고친 뒤 로컬: 손댄 18개 파일 41/41. 게이트 다시: 1·2·4·5·6 PASS(`npm test` 674, gzip 2295.74 → 2295.66 KiB).
+
+## 2026-12-11 · hydration 때 서버가 그린 챕터를 버리던 것 (fix/chapter-hydration-swap, 기준 main `d400b44` + #74 + #75)
+
+#75 에서 적어 둔 "hydration 순간 챕터 틀이 갈린다"의 원인을 찾아 고쳤다. 미리보기만의 일이 아니라 **운영 번들의 공개 챕터**에서도 난다.
+
+- 잰 방법: 문서가 뜨기 전에 MutationObserver 를 심고 `.lesson-article` 을 품은 노드가 지워지는지, `Loading chapter…`(`.chapter-loading-shell`)가 붙는지 적는다.
+- 고치기 전(`vite build --mode e2e-anonymous` + `vite preview`, 공개 Shell 챕터 2회·Vectors 1회): 세 번 다 hydration 과 같은 틱에 챕터 틀이 지워지고 fallback 이 붙었다가 70–170ms 뒤 다시 그려졌다.
+  개발 서버의 미리보기 8개 챕터 가운데 6개에서 같았다(나머지 2개는 chunk 가 먼저 와서 안 났다). 서버 쪽도 첫 응답에서 fallback 을 먼저 흘려보냈다.
+- 원인: 챕터 본문은 `React.lazy` 다. 브라우저에서 loader 는 hydration 때 다시 돌지 않으므로 chunk 가 아직 없다. 그 사이 root 가 `data-hydrated` 를 켜며 다시 그리면,
+  아직 chunk 를 기다리던 Suspense 경계가 갱신을 받아 React 가 서버 DOM 을 버리고 fallback 부터 다시 그린다. 독자는 스크롤·초점·펴 둔 섹션을 잃는다.
+- 고침(`src/features/chapters/chapter-pages.tsx`, 두 챕터 route): 받아 둔 본문은 lazy 를 거치지 않고 바로 그린다. loader 가 서버와 클라이언트 이동에서 미리 받고,
+  hydration 때는 route component 의 `preload()`(TanStack 이 hydration 전에 기다린다)가 주소의 챕터를 먼저 받는다. 미리보기 route 는 공개 route 처럼 나누지 않는다(`codeSplitGroupings: []`).
+- 고친 뒤: 같은 운영 번들 3회 모두 지워진 노드 0·fallback 0. 개발 서버 미리보기 5개 챕터도 0.
+- 회귀 시험 `e2e/chapter-hydration.spec.ts`(Shell·Transformer block, 익명 목록에 넣음: 46 파일). 고침을 빼면 실패한다(`fallback shown`, `removed div.continuous-chapter-frame` …), 넣으면 2/2.
+- 처음 고친 꼴은 `chapterPage("id", …)` 로 등록부의 모양을 바꿨고 주장 장부가 그 모양을 읽고 있어 `check:facts` 가 실패했다(챕터 연결이 전부 빠짐). 등록부의 모양을 그대로 두는 쪽으로 다시 고쳤다.
+- 로컬 Chrome 으로 익명 목록 46개 파일 전부: 181/181(2 workers, 14.5분).
+- `node tools/gates.mjs --base origin/main`: 1·2·4·5·6 PASS(`npm test` 674, `test_gates` 28, Worker gzip 2295.5 → 2295.87 KiB +0.02%), 3·7 NOT_TRIGGERED. 판정은 "게이트는 통과, 보호 경로가 바뀌어 사람이 본다"(#74·#75 의 `tools/lint.allow`).
+- 못 본 것: 실제 운영(rootorial.com)에서의 전후. 배포 뒤 같은 관찰로 볼 수 있다.

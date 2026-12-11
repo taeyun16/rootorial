@@ -2,7 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { LearningAnalyticsProvider } from "../components/LearningAnalyticsProvider";
 import { CourseAccessTracker } from "../components/CourseAccessTracker";
 import { PageMetadataSync } from "../components/PageMetadataSync";
-import { getChapterPage } from "../features/chapters/chapter-pages";
+import { getChapterPage, preloadChapterPage, preloadChapterPageForPath } from "../features/chapters/chapter-pages";
 import { getCurriculumReach } from "../features/learning-analytics/learning-analytics.functions";
 import { localeFromLanguage } from "../features/localization/page-metadata";
 import { getPublicChapterPublication } from "../features/publication/publication.functions";
@@ -23,6 +23,8 @@ export const Route = createFileRoute("/curricula/$curriculumSlug_/chapters/$chap
       },
     });
     if (!publication) throw notFound();
+    // Load the chapter body before rendering so neither the server stream nor a client navigation shows the fallback.
+    await preloadChapterPage(params.curriculumSlug, params.chapterSlug);
     const reach = await getCurriculumReach({
       data: { curriculumSlug: params.curriculumSlug },
     });
@@ -96,3 +98,11 @@ function ChapterRoute() {
     </>
   );
 }
+
+// TanStack awaits a route component's preload() before it renders or hydrates the route.
+// The loader has not run in the browser when a server-rendered page hydrates, so this is
+// where the chapter body is fetched first. Without it React discards the server-rendered
+// lesson at hydration and shows "Loading chapter…" until the chunk arrives.
+ChapterRoute.preload = async () => {
+  if (typeof window !== "undefined") await preloadChapterPageForPath(window.location.pathname);
+};
