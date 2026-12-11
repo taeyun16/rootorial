@@ -79,7 +79,6 @@
     "@clerk/backend": "3.11.4",
     "@clerk/testing": "2.2.7",
     "@cloudflare/vite-plugin": "^1.72.1",
-    "@cloudflare/workers-types": "5.20261203.1",
     "@playwright/test": "1.65.2",
     "@types/node": "22.19.19",
     "@types/react": "19.3.3",
