@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { completionButton, expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured } from "./helpers";
+import { expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured } from "./helpers";
 
 const previewPath = previewAddress("/admin/preview/curricula/linux-systems/chapters/boot-to-shell");
 const publicPath = "/curricula/linux-systems/chapters/boot-to-shell";
@@ -54,6 +54,7 @@ test("completes both boot activities in the admin draft preview without saving p
   await signInAsAdmin(page);
   await page.evaluate(() => localStorage.removeItem("rootorial-progress"));
   const response = await page.goto(previewPath);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 02. 전원이 켜지고 셸이 뜨기까지 · Rootorial");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
@@ -110,7 +111,6 @@ test("completes both boot activities in the admin draft preview without saving p
   await page.getByRole("button", { name: "부팅 흐름 확인하기" }).click();
   await expect(page.getByText("이해 확인 완료 — 이제 두 활동의 완료 상태를 확인하세요.")).toBeVisible();
 
-  const previewCompleteButton = completionButton(page);
   await expectCompletionClosedInPreview(page);
   expect(await page.evaluate(() => localStorage.getItem("rootorial-progress"))).toBeNull();
   expect(bootAssetRequests).toEqual([]);
@@ -130,6 +130,7 @@ test("keeps the English draft keyboard-usable at 390px and the public URL closed
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   await expect(page.getByRole("heading", { name: "From Power-On to a Shell" })).toBeVisible();
 
   const untranslated = await page.locator(".lesson-article").evaluate((root) => {
@@ -219,6 +220,7 @@ test("offers the deterministic activity when WebAssembly is unavailable", async 
     });
   });
   await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
 
   const fallback = page.locator(".linux-runtime-fallback");
   await expect(fallback).toHaveAttribute("role", "alert");

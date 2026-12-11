@@ -1,6 +1,6 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { completionButton, expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured, withoutClosedPageNotice } from "./helpers";
-import { openOptionalDepth } from "./optional-depth";
+import { completionButton, expectCompletionClosedInPreview, previewAddress, previewBanner, previewMode, publicAddress, signInAsAdminIfConfigured, withoutClosedPageNotice } from "./helpers";
+import { openAllOptionalDepth, openOptionalDepth } from "./optional-depth";
 
 const previewPath = previewAddress("/admin/preview/curricula/transformer-from-zero/chapters/neural-networks");
 const publicPath = "/curricula/transformer-from-zero/chapters/neural-networks";
@@ -118,7 +118,7 @@ async function completeBackpropLab(
   await choose(lab, "hidden sigmoid의 국소 미분", "sigmoid-local-derivative");
   await runStep.click();
 
-  const gradientTrace = lab.getByRole("group", { name: "hidden-layer gradient shape 추적" });
+  const gradientTrace = lab.getByRole("group", { name: "hidden layer gradient의 shape 추적" });
   await expect(gradientTrace).toContainText("δ² = p−y [4, 1]");
   await expect(gradientTrace).toContainText("δ¹ [4, 2]");
   await expect(gradientTrace).toContainText("∇W¹ [2, 2]");
@@ -139,6 +139,8 @@ test("completes XOR, hidden backprop, network surgery, and concepts in the Korea
   await signInAsAdmin(page);
   await page.evaluate(() => localStorage.removeItem("rootorial-progress"));
   const response = await page.goto(previewPath);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await openAllOptionalDepth(page);
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 03. 분류와 신경망 · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
@@ -148,7 +150,7 @@ test("completes XOR, hidden backprop, network surgery, and concepts in the Korea
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
   const banner = page.locator(".publication-preview-banner");
   await expect(previewBanner(page)).toBeVisible();
-  await expect(banner.getByText(/03\. 분류와 신경망 · 공개 분석, 토론, 진도 저장이 비활성화/)).toBeVisible();
+  await expect(banner.getByText(previewMode === "admin" ? /03\. 분류와 신경망 · 공개 분석, 토론, 진도 저장이 비활성화/ : /03\. 분류와 신경망 · 진도는 연습 공간에만 저장됩니다/)).toBeVisible();
   await expect(banner.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute(
     "href",
     publicPath,
@@ -202,11 +204,11 @@ test("completes XOR, hidden backprop, network surgery, and concepts in the Korea
   }
   await expect(page.locator(".neural-debug-progress strong")).toHaveText("4 / 4");
 
-  await page.locator('input[name="logit-to-probability"][value="sigmoid-maps-logit-to-probability"]').check();
-  await page.locator('input[name="bce-penalty"][value="confident-wrong-costs-most"]').check();
-  await page.locator('input[name="activation-purpose"][value="nonlinearity-bends-boundaries"]').check();
-  await page.locator('input[name="xor-hidden-features"][value="combine-hidden-features"]').check();
-  await page.locator('input[name="layer-shapes"][value="gradient-matches-first-weights"]').check();
+  await page.locator('[data-question-id="logit-to-probability"] [data-option-value="sigmoid-maps-logit-to-probability"]').click();
+  await page.locator('[data-question-id="bce-penalty"] [data-option-value="confident-wrong-costs-most"]').click();
+  await page.locator('[data-question-id="activation-purpose"] [data-option-value="nonlinearity-bends-boundaries"]').click();
+  await page.locator('[data-question-id="xor-hidden-features"] [data-option-value="combine-hidden-features"]').click();
+  await page.locator('[data-question-id="layer-shapes"] [data-option-value="gradient-matches-first-weights"]').click();
   await page.getByRole("button", { name: "신경망 왕복 흐름 확인하기" }).click();
   await expect(page.getByText("이해 확인 완료 — 필수 실습 두 개도 끝났는지 확인하세요.")).toBeVisible();
 
@@ -234,6 +236,8 @@ test("keeps the English draft keyboard-usable at 390px with no heavy runtime or 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const response = await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await openAllOptionalDepth(page);
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[Preview] 03. Classification and Neural Networks · Rootorial");
   await expect(page.getByRole("heading", { name: "Classification and Neural Networks" })).toBeVisible();
@@ -351,6 +355,8 @@ test("retries and completes the independent neural-network practice without hidd
   await signInAsAdmin(page);
   await page.setViewportSize({ width: 390, height: 844 });
   const response = await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await openAllOptionalDepth(page);
   expect(response?.status()).toBe(200);
 
   await openOptionalDepth(page, "practice");
@@ -377,7 +383,7 @@ test("retries and completes the independent neural-network practice without hidd
   );
   await choose(practice, "learnerSignal", "p-minus-y");
   await practice.getByRole("button", { name: "Run both scalar examples" }).click();
-  await expect(practice.getByText("✓ δ² = ?", { exact: true })).toBeVisible();
+  await expect(practice.locator("footer").getByText("✓ δ² = ?", { exact: true })).toBeVisible();
 
   const gradientChallenge = practice.getByRole("button", {
     name: "02 · Several steps Gradient check",
@@ -394,7 +400,7 @@ test("retries and completes the independent neural-network practice without hidd
   await practice.getByRole("button", {
     name: "Compare analytic and numeric gradients",
   }).click();
-  await expect(practice.getByText("✓ Gradient check", { exact: true })).toBeVisible();
+  await expect(practice.locator("footer").getByText("✓ Gradient check", { exact: true })).toBeVisible();
 
   const transferChallenge = practice.getByRole("button", {
     name: "03 · Transfer XOR → XNOR",
@@ -405,7 +411,7 @@ test("retries and completes the independent neural-network practice without hidd
   await choose(practice, "Predict the XNOR truth table", "invert-labels");
   await choose(practice, "learnerTransform", "negate-logit");
   await practice.getByRole("button", { name: "Run both XNOR examples" }).click();
-  await expect(practice.getByText("✓ XOR → XNOR", { exact: true })).toBeVisible();
+  await expect(practice.locator("footer").getByText("✓ XOR → XNOR", { exact: true })).toBeVisible();
   await expect(practice.getByText("3 / 3", { exact: true })).toBeVisible();
 
   expect(await page.locator("select").count()).toBe(0);

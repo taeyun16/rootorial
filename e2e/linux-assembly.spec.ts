@@ -229,6 +229,8 @@ test("completes assembly, incidents, and concepts in the Korean admin draft prev
   await page.evaluate(() => localStorage.removeItem("rootorial-progress"));
 
   const response = await page.goto(previewPath);
+
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 08. 작은 Linux 조립하기 · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
@@ -292,6 +294,8 @@ test("keeps the complete English capstone keyboard-usable at 390px before option
   await page.emulateMedia({ reducedMotion: "reduce" });
 
   const response = await page.goto(`${previewPath}?lang=en`);
+
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[Preview] 08. Assemble a Tiny Linux System · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(

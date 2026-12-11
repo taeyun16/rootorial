@@ -76,6 +76,8 @@ function watchConsoleErrors(page: Page) {
 async function openChapter(page: Page, chapter: (typeof chapters)[number]) {
   const response = await page.goto(`${previewBase}/${chapter.slug}?lang=en`);
   expect(response?.status()).toBe(200);
+  // A click that lands before hydration is lost; wait until the page reports it is interactive.
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   await expect(page.getByText("Loading chapter…", { exact: true })).toHaveCount(0);
   await expect(page.locator(".lesson-article").getByRole("heading", {
     name: chapter.title,

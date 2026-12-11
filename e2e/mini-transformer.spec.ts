@@ -1,5 +1,6 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { completionButton, expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured } from "./helpers";
+import { openAllOptionalDepth } from "./optional-depth";
 
 const previewPath = previewAddress("/admin/preview/curricula/transformer-from-zero/chapters/mini-transformer");
 const publicPath = "/curricula/transformer-from-zero/chapters/mini-transformer";
@@ -107,6 +108,8 @@ test("completes five model challenges, four repairs, and concepts in the Korean 
   await signInAsAdmin(page);
   await page.evaluate(() => localStorage.removeItem("rootorial-progress"));
   const response = await page.goto(previewPath);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await openAllOptionalDepth(page);
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 10. Mini Transformer · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
@@ -118,7 +121,7 @@ test("completes five model challenges, four repairs, and concepts in the Korean 
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
   await expect(page.locator(".lesson-article").getByRole("heading", { name: "Mini Transformer", exact: true })).toBeVisible();
   expect(await page.locator(".lesson-article select").count()).toBe(0);
-  await expect(page.getByText("필수 LAB · PREDICT → CONFIGURE → RUN → INSPECT", { exact: true })).toBeVisible();
+  await expect(page.getByText("CORE LAB · 핵심 3 + 선택 2 · PREDICT → CONFIGURE → RUN → INSPECT", { exact: true })).toBeVisible();
   await expect(page.getByText("별도 활동 · COMPLETE MODEL REPAIR CONSOLE", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "한 칸 민 loss와 생성 loop를 실제 NumPy로 따로 확인합니다" })).toBeVisible();
   await expect(page.getByText("한 칸 민 cross entropy와 LM head 한 번 갱신", { exact: true })).toBeVisible();
@@ -234,13 +237,13 @@ test("completes five model challenges, four repairs, and concepts in the Korean 
   }
   await expect(page.locator(".mini-transformer-debug-progress strong")).toHaveText("4 / 4");
 
-  await page.locator('input[name="shifted-target"][value="prefix-row-predicts-following-token"]').check();
-  await page.locator('input[name="lm-head-boundary"][value="final-norm-then-vocabulary-projection"]').check();
-  await page.locator('input[name="softmax-loss-axis"][value="vocabulary-axis-per-token-row"]').check();
-  await page.locator('input[name="head-update"][value="subtract-loss-gradient-from-head"]').check();
-  await page.locator('input[name="autoregressive-loop"][value="append-recompute-stop-on-eos-or-limit"]').check();
+  await page.locator('[data-question-id="shifted-target"] [data-option-value="prefix-row-predicts-following-token"]').click();
+  await page.locator('[data-question-id="lm-head-boundary"] [data-option-value="final-norm-then-vocabulary-projection"]').click();
+  await page.locator('[data-question-id="softmax-loss-axis"] [data-option-value="vocabulary-axis-per-token-row"]').click();
+  await page.locator('[data-question-id="head-update"] [data-option-value="subtract-loss-gradient-from-head"]').click();
+  await page.locator('[data-question-id="autoregressive-loop"] [data-option-value="append-recompute-stop-on-eos-or-limit"]').click();
   await page.getByRole("button", { name: "Mini Transformer 규칙 확인하기" }).click();
-  await expect(page.getByText("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.", { exact: true })).toBeVisible();
+  await expect(page.getByText("이해 확인 완료 — 핵심 과제 세 개도 끝났는지 확인하세요.", { exact: true })).toBeVisible();
 
   await expect(page.locator(".mini-transformer-completion-checklist .is-complete")).toHaveCount(3);
   await expect(completion).toHaveAttribute("data-completion-ready", "true");
@@ -260,6 +263,8 @@ test("retries and completes independent Mini Transformer practice on fresh examp
 
   await signInAsAdmin(page);
   const response = await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await openAllOptionalDepth(page);
   expect(response?.status()).toBe(200);
 
   const practice = page.locator(".mini-transformer-practice-deck");
@@ -364,6 +369,8 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const response = await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await openAllOptionalDepth(page);
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[Preview] 10. Mini Transformer · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
@@ -472,7 +479,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   expect(await miniTransformerOverflow(page)).toEqual([]);
   expect(await documentOverflow()).toBeLessThanOrEqual(1);
 
-  const resetLab = lab.getByRole("button", { name: "Reset the entire Mini Transformer lab", exact: true });
+  const resetLab = lab.getByRole("button", { name: "Reset entire lab · Reset the entire Mini Transformer lab", exact: true });
   await activate(resetLab, true);
   await expect(resetLab).toBeFocused();
   await expect(prediction.locator('[aria-pressed="true"]')).toHaveCount(0);
@@ -499,17 +506,17 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   await expect(repairSelect.locator('[aria-pressed="true"]')).toHaveCount(0);
 
   const conceptAnswers = [
-    'input[name="shifted-target"][value="prefix-row-predicts-following-token"]',
-    'input[name="lm-head-boundary"][value="final-norm-then-vocabulary-projection"]',
-    'input[name="softmax-loss-axis"][value="vocabulary-axis-per-token-row"]',
-    'input[name="head-update"][value="subtract-loss-gradient-from-head"]',
-    'input[name="autoregressive-loop"][value="append-recompute-stop-on-eos-or-limit"]',
+    '[data-question-id="shifted-target"] [data-option-value="prefix-row-predicts-following-token"]',
+    '[data-question-id="lm-head-boundary"] [data-option-value="final-norm-then-vocabulary-projection"]',
+    '[data-question-id="softmax-loss-axis"] [data-option-value="vocabulary-axis-per-token-row"]',
+    '[data-question-id="head-update"] [data-option-value="subtract-loss-gradient-from-head"]',
+    '[data-question-id="autoregressive-loop"] [data-option-value="append-recompute-stop-on-eos-or-limit"]',
   ] as const;
   for (const selector of conceptAnswers) {
     const answer = page.locator(selector);
     await answer.focus();
     await answer.press("Space");
-    await expect(answer).toBeChecked();
+    await expect(answer).toHaveAttribute("aria-pressed", "true");
   }
   const checkConcepts = page.getByRole("button", { name: "Check the Mini Transformer rule" });
   await activate(checkConcepts, true);

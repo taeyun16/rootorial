@@ -1,5 +1,6 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { completionButton, expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured, withoutClosedPageNotice } from "./helpers";
+import { openAllOptionalDepth } from "./optional-depth";
 
 const previewPath = previewAddress("/admin/preview/curricula/transformer-from-zero/chapters/attention");
 const publicPath = "/curricula/transformer-from-zero/chapters/attention";
@@ -66,6 +67,8 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
   await signInAsAdmin(page);
   await page.evaluate(() => localStorage.removeItem("rootorial-progress"));
   const response = await page.goto(previewPath);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await openAllOptionalDepth(page);
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 07. Attention · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
@@ -75,7 +78,7 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
   await expect(previewBanner(page)).toBeVisible();
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
-  await expect(page.locator(".lesson-article").getByRole("heading", { name: "Attention" })).toBeVisible();
+  await expect(page.locator(".lesson-article").getByRole("heading", { name: "Attention", exact: true, level: 1 })).toBeVisible();
   await expect(page.getByText("필수 LAB · PREDICT → ROUTE → INSPECT", { exact: true })).toBeVisible();
   await expect(page.getByText("별도 활동 · ATTENTION ROUTING DEBUGGER", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "역할 하나만 바꾸고 score, weight, context가 어떻게 움직이는지 봅니다" })).toBeVisible();
@@ -95,9 +98,9 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
   const query0 = lab.getByLabel("query 성분 q0");
   const query1 = lab.getByLabel("query 성분 q1");
 
-  const weightsBeforeRun = lab.getByRole("button", { name: /key축 Softmax/ });
+  const weightsBeforeRun = lab.getByRole("tab", { name: /key축 Softmax/ });
   await weightsBeforeRun.click();
-  await expect(weightsBeforeRun).toHaveAttribute("aria-pressed", "false");
+  await expect(weightsBeforeRun).toHaveAttribute("aria-selected", "false");
   await expect(lab.locator(".attention-live-feedback")).toContainText("실행해야 보입니다");
 
   await query0.fill("1.79e308");
@@ -134,7 +137,7 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
   await expect(lab.locator(".attention-live-feedback")).toContainText("예측이 맞았습니다");
   await expect(lab.locator(".attention-evidence .is-complete")).toHaveCount(0);
 
-  await lab.getByRole("button", { name: /αⱼvⱼ 기여/ }).click();
+  await lab.getByRole("tab", { name: /αⱼvⱼ 기여/ }).click();
   const subjectContribution = lab.locator('.attention-slot-inspect[data-slot="subject"]');
   const placeContribution = lab.locator('.attention-slot-inspect[data-slot="place"]');
   await subjectContribution.click();
@@ -184,13 +187,13 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
   }
   await expect(page.locator(".attention-debug-progress strong")).toHaveText("4 / 4");
 
-  await page.locator('input[name="qk-roles"][value="query-compares-keys"]').check();
-  await page.locator('input[name="score-shape"][value="scores-nq-nk"]').check();
-  await page.locator('input[name="softmax-axis"][value="keys-within-each-query"]').check();
-  await page.locator('input[name="value-context"][value="weights-mix-values"]').check();
-  await page.locator('input[name="attention-boundary"][value="single-query-cross-attention-first"]').check();
+  await page.locator('[data-question-id="qk-roles"] [data-option-value="query-compares-keys"]').click();
+  await page.locator('[data-question-id="score-shape"] [data-option-value="scores-nq-nk"]').click();
+  await page.locator('[data-question-id="softmax-axis"] [data-option-value="keys-within-each-query"]').click();
+  await page.locator('[data-question-id="value-context"] [data-option-value="weights-mix-values"]').click();
+  await page.locator('[data-question-id="attention-boundary"] [data-option-value="single-query-cross-attention-first"]').click();
   await page.getByRole("button", { name: "Attention 규칙 확인하기" }).click();
-  await expect(page.getByText("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.")).toBeVisible();
+  await expect(page.getByText("이해 확인 완료 — 필수 Attention 실습도 끝났는지 확인하세요.")).toBeVisible();
 
   await expect(page.locator(".attention-completion-checklist .is-complete")).toHaveCount(3);
   await expect(completion).toHaveAttribute("data-completion-ready", "true");
@@ -214,9 +217,11 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const response = await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await openAllOptionalDepth(page);
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[Preview] 07. Attention · Rootorial");
-  await expect(page.getByRole("heading", { name: "Attention" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Attention", exact: true, level: 1 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Change one role at a time and trace scores, weights, and context" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Connect three-query routing to value reads in real NumPy" })).toBeVisible();
   await expect(page.getByText("Trace Attention routing for three queries", { exact: true })).toBeVisible();
@@ -265,11 +270,11 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   await expect(run).toBeFocused();
   await expect(lab.locator(".attention-live-feedback")).toContainText("Correct");
 
-  const contributionStage = lab.getByRole("button", { name: /αⱼvⱼ contributions/ });
+  const contributionStage = lab.getByRole("tab", { name: /αⱼvⱼ contributions/ });
   await contributionStage.focus();
   await contributionStage.press("Enter");
   await expect(contributionStage).toBeFocused();
-  await expect(contributionStage).toHaveAttribute("aria-pressed", "true");
+  await expect(contributionStage).toHaveAttribute("aria-selected", "true");
   const inspectSubject = lab.locator('.attention-slot-inspect[data-slot="subject"]');
   await inspectSubject.focus();
   await inspectSubject.press("Enter");
@@ -324,7 +329,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   await resetDebugger.focus();
   await resetDebugger.press("Enter");
   await expect(resetDebugger).toBeFocused();
-  await expect(repairSelect).toHaveValue("");
+  await expect(repairSelect.locator('[aria-pressed="true"]')).toHaveCount(0);
 
   expect(await attentionOverflow(page)).toEqual([]);
   expect(await documentOverflow()).toBeLessThanOrEqual(1);
@@ -342,6 +347,8 @@ test("retries and completes the independent Attention practice on fresh examples
   const consoleErrors = watchConsoleErrors(page);
   await signInAsAdmin(page);
   await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await openAllOptionalDepth(page);
 
   const practice = page.locator(".attention-practice-deck");
   await expect(practice.getByRole("heading", {

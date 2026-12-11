@@ -241,6 +241,8 @@ test("completes the causal packet journey, incidents, and concepts in the Korean
   await page.evaluate(() => localStorage.removeItem("rootorial-progress"));
 
   const response = await page.goto(previewPath);
+
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 07. 패킷에서 소켓까지 · Rootorial");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
@@ -306,6 +308,8 @@ test("keeps the English draft keyboard-usable at 390px without untranslated or h
   await page.emulateMedia({ reducedMotion: "reduce" });
 
   const response = await page.goto(`${previewPath}?lang=en`);
+
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[Preview] 07. From Packets to Sockets · Rootorial");
   await expect(page.getByRole("heading", { name: "From Packets to Sockets" })).toBeVisible();

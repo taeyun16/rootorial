@@ -141,6 +141,7 @@ test("completes the executable host view, four repairs, and concepts in the Kore
   await signInAsAdmin(page);
   await page.evaluate(() => localStorage.removeItem("rootorial-progress"));
   const response = await page.goto(previewPath);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 01. 인터페이스, 주소, 루프백 · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
@@ -221,6 +222,7 @@ test("keeps the English executable figure keyboard-usable at 390px with reduced 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const response = await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[Preview] 01. Interfaces, Addresses, and Loopback · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(

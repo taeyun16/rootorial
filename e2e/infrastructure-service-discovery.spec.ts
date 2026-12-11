@@ -142,6 +142,7 @@ test("completes DNS, affinity, incidents, and concepts in the Korean draft previ
   await signInAsAdmin(page);
   await page.evaluate(() => localStorage.removeItem("rootorial-progress"));
   const response = await page.goto(previewPath);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 05. 서비스 탐색과 load balancing · Rootorial");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", "DNS record 수명, health 상태와 L4 load-balancer 선택을 namespace 서비스 토폴로지에 연결하고 stale endpoint를 진단합니다.");
@@ -218,6 +219,7 @@ test("keeps the English draft keyboard-usable at 390px without overflow or untra
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const response = await page.goto(previewPath);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   expect(response?.status()).toBe(200);
   await expect(page.locator(".service-path-lab")).toHaveAttribute("data-interactive-ready", "true", { timeout: 20_000 });
   await page.getByRole("button", { name: "EN", exact: true }).click();

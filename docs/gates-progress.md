@@ -209,3 +209,34 @@ MCP 는 세션이 있을 때만 돈다. 그래서 Worker 의 binding 으로 한�
 - 로컬 Chrome, 전체 목록(153 시험): 3 workers 로 게이트와 함께 돌렸을 때 147 통과·6 실패("Target crashed", hydration 대기). 그 6개 파일을 1 worker 로 다시 돌리면 39/39 통과: 부하 때문으로 본다. CI 는 1 worker 다.
 - `node tools/gates.mjs --base origin/main`: 1·2·4·6 PASS(`npm test` 674 통과, Worker gzip −0.01%), 5 는 경고가 807 → 782 로 줄어 허용 목록을 좁히라고 실패
   → `tools/lint.allow` 를 좁혔다(`noNonNullAssertion` 의 `process.env.E2E_ADMIN_EMAIL!` 25건이 없어짐). `tools/` 는 보호 경로라 Gates job 은 사람이 보라고 빨갛게 나온다.
+
+## 2026-12-09 · Transformer 챕터 브라우저 시험 9개 (test/transformer-chapter-specs, 기준 main `2ce4002` + #74)
+
+#74 에서 미뤄 둔 9개 파일(26 시험)을 고쳐 `playwright.anonymous.config.ts` 의 목록에 넣었다(36 → 45 파일).
+처음에는 26 가운데 23 실패. 챕터가 "핵심 경로 + 선택 심화"로 나뉜 뒤(#53) 시험이 따라오지 못한 것이 대부분이다.
+
+- **낡은 기대값(시험을 고침)**:
+  - 디버거·NumPy 재현·독립 연습이 접힌 `선택 심화` 안으로 들어갔다 → `e2e/optional-depth.ts` 의 `openAllOptionalDepth` 로 독자처럼 요약을 눌러 편다.
+  - 이해 확인이 라디오에서 단추(`aria-pressed`)로 바뀌었다 → `[data-question-id] [data-option-value]` 로 고른다.
+  - 단계 고르기가 `role="tab"`·`aria-selected` 로 바뀌었다(행렬의 칸은 그대로 단추·`aria-pressed`).
+  - 바뀐 문구: 이해 확인을 마친 뒤의 안내(디버거는 완료 조건이 아니다), 실습 머리말(`CORE LAB · 핵심 3 + 선택 2 · …`), 초기화 단추의 이름, gradient 추적의 이름.
+  - 같은 글이 두 곳에 나와 strict 위반이 된 곳(연습의 탭과 바닥줄, EXPECTED/ACTUAL)은 어느 쪽인지 적었다.
+  - Self-Attention 의 head·query 고르기는 "고급 검사 설정" 안에 있다 → 펴고 고른다.
+  - 클릭이 hydration 보다 먼저 가면 사라진다 → 미리보기를 연 뒤 `data-hydrated` 를 기다린다(`linux-networking-chapter-routes` 도 같은 까닭으로 한 번 실패해 고쳤다).
+- **시험이 찾은 것(제품을 고침)**:
+  - 고르기 묶음(`DirectChoiceGroup` 의 fieldset 꼴)이 같은 이름의 group 을 두 겹으로 냈다(fieldset + 안쪽 `role="group"`). 화면 낭독기가 두 번 읽는다 → 이름을 따로 주지 않으면 안쪽 group 을 두지 않는다.
+  - Self-Attention·Transformer block·Mini Transformer 실습: 실행한 뒤 초점이 예측 묶음의 **첫** 선택지로 갔다. 고른 선택지로 간다(고른 것이 없으면 첫 선택지). `focusChoiceGroup`.
+  - 이해 확인의 선택지에 `data-option-value` 를 달았다(시험이 답을 글이 아니라 값으로 고른다. 보이는 것은 그대로).
+- **고치지 않고 적어 두는 것**: Transformer block 미리보기는 hydration 순간에 서버가 그린 `.chapter-frame` 을 통째로 갈아 끼운다(MutationObserver 로 봄: 제거와 `data-hydrated` 가 같은 틱).
+  Vectors·Shell 에서는 일어나지 않는다. 그 사이에 편 `선택 심화` 는 다시 접힌다. 나머지 챕터는 재지 않았다.
+- 로컬 Chrome: Transformer 9개 파일 26/26. `e2e/` 전체를 한 번에(204 시험, 2 workers) 돌리면 178 통과·25 실패·1 건너뜀. 실패 25 가운데 24 는 이 목록 밖의 파일이다
+  (`python-runtime` 11·`cross-browser` 9·`citations` 2: 다른 설정으로 도는 시험, `local-auth-discussion`·`social-discussion` 2: Clerk 필요). 목록 안의 1(`linux-networking-chapter-routes`)은 위에서 고쳐 2회 연속 통과.
+  고친 뒤 목록 전체를 CI 설정(1 worker)으로 다시 돌리지는 않았다: CI 가 돌린다.
+- `node tools/gates.mjs --base origin/main`: 1·2·4·5·6 PASS(`npm test` 674 통과, `test_gates` 28 통과, Worker gzip 2295.74 → 2295.66 KiB −0.00%), 3·7 NOT_TRIGGERED.
+  린트 경고 782 → 780(`tools/lint.allow` 좁힘: `noUnusedVariables` 3 → 2 는 `linux-boot.spec.ts` 의 안 쓰는 변수, `useSemanticElements` 195 → 194 는 fieldset 안쪽의 `role="group"`). 판정은 "게이트는 통과, 보호 경로가 바뀌어 사람이 본다".
+- CI 의 첫 실행(`cd51d11` 뒤 `b49fdf5`, Linux Chrome): 179 가운데 177 통과·2 실패. 실패를 check 의 주석으로 읽을 수 있게 CI 에서 Playwright 의 `github` reporter 를 켰다(로그·artifact 없이 읽힌다).
+  - `transformer-block` 영어 390px: `.transformer-block-python-bridge` 가 9px 넘침. CI 의 글꼴(DejaVu Sans)에서만 난다: 문단의 `y=[3.438475,0.113746,1.676509,0.039093],` 이 끊기지 않았다.
+    로컬에서 글꼴을 DejaVu Sans 로 바꿔 9px 를 재현 → `.article-section > p` 에 `overflow-wrap: break-word` → 0px. **제품 결함**(글꼴이 넓은 기기에서 본문이 옆으로 밀린다).
+  - `linux-processes` 영어 390px: `.lesson-article` 안의 누를 것이 0개로 세어졌다. #74 의 CI 실패도 이 자리로 보인다(그때는 주석이 없어 읽지 못했다). hydration 순간의 틀 교체와 겹친 것으로 보고,
+    Infrastructure·Linux 16개 파일의 미리보기 이동 33곳에도 `data-hydrated` 대기를 넣었다. 원인을 따로 확인하지는 못했다: 로컬에서는 재현되지 않는다.
+  - 고친 뒤 로컬: 손댄 18개 파일 41/41. 게이트 다시: 1·2·4·5·6 PASS(`npm test` 674, gzip 2295.74 → 2295.66 KiB).

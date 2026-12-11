@@ -108,6 +108,7 @@ test("completes translation, four incidents, and concepts in the Korean admin dr
   await signInAsAdmin(page);
   await page.evaluate(() => localStorage.removeItem("rootorial-progress"));
   const response = await page.goto(previewPath);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 05. 메모리와 가상 주소 · Rootorial");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
@@ -177,6 +178,7 @@ test("keeps the English draft keyboard-usable at 390px without heavy runtime or 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const response = await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[Preview] 05. Memory and Virtual Addresses · Rootorial");
   await expect(page.getByRole("heading", { name: "Memory and Virtual Addresses" })).toBeVisible();

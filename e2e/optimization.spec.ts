@@ -1,6 +1,6 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { expectCompletionClosedInPreview, previewAddress, previewBanner, publicAddress, signInAsAdminIfConfigured, withoutClosedPageNotice } from "./helpers";
-import { openOptionalDepth } from "./optional-depth";
+import { openAllOptionalDepth, openOptionalDepth } from "./optional-depth";
 
 const previewPath = previewAddress("/admin/preview/curricula/transformer-from-zero/chapters/optimization");
 const publicPath = "/curricula/transformer-from-zero/chapters/optimization";
@@ -86,18 +86,18 @@ async function completeOptimizationPractice(
   await practice.getByRole("button", { name: "공개·전이 예시 실행" }).click();
   await expect(practice.getByText("이 문제의 증거가 완성되었습니다.")).toBeVisible();
 
-  await practice.getByRole("button", { name: /Overshoot 진단/ }).click();
+  await practice.locator("button[data-practice-complete]").filter({ hasText: /Overshoot 진단/ }).click();
   await choose(practice, "다음 loss 예측", "loss-increases");
   await choose(practice, "첫 실패 규칙", "overshoot");
   await choose(practice, "세 후보 중 가장 안정적인 복구 η", "0.2");
   await practice.getByRole("button", { name: "실행하고 처음 틀린 곳 확인" }).click();
   await expect(practice.getByText("η=0.2 · loss 8 → 0.32", { exact: true })).toHaveCount(2);
 
-  await practice.getByRole("button", { name: /새 곡률/ }).click();
+  await practice.locator("button[data-practice-complete]").filter({ hasText: /새 곡률/ }).click();
   await choose(practice, "공개 예시 결과 예측", "lands-on-target");
   await choose(practice, "두 예시를 한 번에 푸는 η", "0.1");
   await practice.getByRole("button", { name: "두 예시 실행" }).click();
-  await expect(practice.getByText("w′=1.5 · loss=0", { exact: true })).toBeVisible();
+  await expect(practice.getByText("w′=1.5 · loss=0", { exact: true })).toHaveCount(2);
   await expect(practice.getByLabel("3 / 3")).toBeVisible();
   await expect(practice.getByText("재현·진단·전이 세 증거를 모두 만들었습니다.")).toBeVisible();
 }
@@ -116,6 +116,8 @@ test("completes both optimization activities in the admin draft preview", async 
   await signInAsAdmin(page);
   await page.evaluate(() => localStorage.removeItem("rootorial-progress"));
   const response = await page.goto(previewPath);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await openAllOptionalDepth(page);
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("[미리보기] 02. 학습과 최적화 · Rootorial");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
@@ -168,13 +170,13 @@ test("completes both optimization activities in the admin draft preview", async 
   await expect(practice.getByRole("button", { name: /step\(w, lr\)/ })).toHaveAttribute("aria-pressed", "true");
   await completeOptimizationPractice(page);
 
-  await page.locator('input[name="loss-role"][value="scalar-summary"]').check();
-  await page.locator('input[name="gradient-direction"][value="subtract-gradient"]').check();
-  await page.locator('input[name="learning-rate"][value="overshoot-diverge"]').check();
-  await page.locator('input[name="gradient-shape"][value="same-as-weights"]').check();
-  await page.locator('input[name="sse-mse-scale"][value="divide-by-batch-size"]').check();
+  await page.locator('[data-question-id="loss-role"] [data-option-value="scalar-summary"]').click();
+  await page.locator('[data-question-id="gradient-direction"] [data-option-value="subtract-gradient"]').click();
+  await page.locator('[data-question-id="learning-rate"] [data-option-value="overshoot-diverge"]').click();
+  await page.locator('[data-question-id="gradient-shape"] [data-option-value="same-as-weights"]').click();
+  await page.locator('[data-question-id="sse-mse-scale"] [data-option-value="divide-by-batch-size"]').click();
   await page.getByRole("button", { name: "최적화 흐름 확인하기" }).click();
-  await expect(page.getByText("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.")).toBeVisible();
+  await expect(page.getByText("이해 확인 완료 — 필수 학습률 복구 실습도 끝났는지 확인하세요.")).toBeVisible();
 
   const checklist = page.locator(".optimization-completion-checklist");
   await expect(checklist.locator(".is-complete")).toHaveCount(3);
@@ -198,6 +200,8 @@ test("keeps the English draft keyboard-usable at 390px and its public URL closed
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await openAllOptionalDepth(page);
   await expect(page.getByRole("heading", { name: "Learning and Optimization" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Check the descent trace and the gradient rule in real NumPy" })).toBeVisible();
   await expect(page.getByText("Fix the MSE gradient with finite differences", { exact: true })).toBeVisible();
@@ -285,14 +289,14 @@ test("keeps the English draft keyboard-usable at 390px and its public URL closed
   const practice = page.locator(".optimization-practice-deck");
   await openOptionalDepth(page, "practice");
   await expect(practice.getByRole("heading", { name: "Can you rebuild the same rule with new numbers?" })).toBeVisible();
-  await practice.getByRole("button", { name: /New curvature/ }).focus();
-  await practice.getByRole("button", { name: /New curvature/ }).press("Enter");
+  await practice.locator("button[data-practice-complete]").filter({ hasText: /New curvature/ }).focus();
+  await practice.locator("button[data-practice-complete]").filter({ hasText: /New curvature/ }).press("Enter");
   await choose(practice, "Predict the visible-example outcome", "lands-on-target");
   await choose(practice, "One η for both examples", "0.1");
   const runTransfer = practice.getByRole("button", { name: "Run both examples" });
   await runTransfer.focus();
   await runTransfer.press("Enter");
-  await expect(practice.getByText("w′=1.5 · loss=0", { exact: true })).toBeVisible();
+  await expect(practice.getByText("w′=1.5 · loss=0", { exact: true })).toHaveCount(2);
   await expect(practice.getByText("This challenge is complete.")).toBeVisible();
   expect(await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

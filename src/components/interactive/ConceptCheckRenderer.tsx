@@ -106,6 +106,7 @@ export function ConceptCheckRenderer<QuestionId extends string>({
                   type="button"
                   className="concept-option"
                   aria-pressed={answers[question.id] === option.value}
+                  data-option-value={option.value}
                   onClick={() => chooseAnswer(question.id, option.value)}
                   onKeyDown={(event) => chooseAnswerWithKeyboard(event, question.id, option.value)}
                   key={option.value}

@@ -22,6 +22,7 @@ import {
 } from "../../features/transformer-block/transformer-block-model";
 import { useLocale } from "../../features/localization/localization";
 import { DirectChoice } from "../interactive/DirectChoice";
+import { focusChoiceGroup } from "../interactive/DirectChoiceGroup";
 import { InteractiveLab } from "../interactive/InteractiveLab";
 import { MatrixGrid } from "../interactive/MatrixGrid";
 import { StepExplorer } from "../interactive/StepExplorer";
@@ -170,7 +171,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
     setPrediction("");
     setActiveStage(inspection.stage);
     invalidateRun();
-    requestAnimationFrame(() => predictionRef.current?.querySelector<HTMLButtonElement>("button")?.focus());
+    requestAnimationFrame(() => focusChoiceGroup(predictionRef.current));
   };
 
   const updateConfig = (patch: Partial<TransformerBlockConfig>) => {
@@ -222,7 +223,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
         title: grade.predictionCorrect ? t("조립 설정이 아직 깨져 있습니다", "The assembly setup is still broken") : t("예측과 실행 결과가 다릅니다", "The prediction differs from the executed result"),
         message: grade.predictionCorrect ? configHint : misconceptionHints[prediction] ?? configHint,
       });
-      requestAnimationFrame(() => predictionRef.current?.querySelector<HTMLButtonElement>("button")?.focus());
+      requestAnimationFrame(() => focusChoiceGroup(predictionRef.current));
     } catch {
       setTrace(null);
       setSuccessfulAttempt(null);
@@ -298,7 +299,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
     setTrace(null);
     setRuntimeFailure(false);
     setSuccessfulAttempt(null);
-    requestAnimationFrame(() => predictionRef.current?.querySelector<HTMLButtonElement>("button")?.focus());
+    requestAnimationFrame(() => focusChoiceGroup(predictionRef.current));
   };
 
   const rowLabels = [...transformerBlockTokens];

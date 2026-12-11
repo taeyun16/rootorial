@@ -26,6 +26,7 @@ import {
 } from "../../features/mini-transformer/mini-transformer-model";
 import { useLocale } from "../../features/localization/localization";
 import { DirectChoice } from "../interactive/DirectChoice";
+import { focusChoiceGroup } from "../interactive/DirectChoiceGroup";
 import { InteractiveLab } from "../interactive/InteractiveLab";
 import { MatrixGrid } from "../interactive/MatrixGrid";
 import { StepExplorer } from "../interactive/StepExplorer";
@@ -178,7 +179,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
     setPrediction("");
     setActiveStage(id);
     invalidateRun();
-    requestAnimationFrame(() => predictionRef.current?.querySelector<HTMLButtonElement>("button")?.focus());
+    requestAnimationFrame(() => focusChoiceGroup(predictionRef.current));
   }
 
   function runChallenge() {
@@ -293,7 +294,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
     setPrediction("");
     setRuntimeFailure(false);
     setSuccessfulAttempt(null);
-    requestAnimationFrame(() => predictionRef.current?.querySelector<HTMLButtonElement>("button")?.focus());
+    requestAnimationFrame(() => focusChoiceGroup(predictionRef.current));
   }
 
   const tokenLabels = trace?.tokens.map((token, index) => `${index}:${token}`) ?? [];
