@@ -313,7 +313,7 @@ export function resolveStoragePath(
   for (const part of parts) {
     const filesystem = machine.filesystems[device];
     const directory = filesystem.inodes.find((candidate) => candidate.id === currentInode);
-    if (!directory || directory.kind !== "directory") {
+    if (directory?.kind !== "directory") {
       return Object.freeze({
         path,
         found: false,

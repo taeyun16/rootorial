@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { d1ProgressRepository, importProgressOnce, validateResume } from "../src/features/progress/progress-repository.ts";
+import { validateResume } from "../src/features/progress/progress-repository.ts";
+import { d1ProgressRepository, importProgressOnce } from "../src/features/progress/progress-repository.server.ts";
 
 function database() {
   const sqlite = new DatabaseSync(":memory:");

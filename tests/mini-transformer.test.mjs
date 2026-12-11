@@ -104,14 +104,16 @@ function close(actual, expected, tolerance = TOLERANCE) {
 
 function assertShape(matrix, rows, columns) {
   assert.equal(matrix.length, rows);
-  matrix.forEach((row) => assert.equal(row.length, columns));
+  matrix.forEach((row) => { assert.equal(row.length, columns); });
 }
 
 function assertMatrixClose(actual, expected, tolerance = TOLERANCE) {
   assertShape(actual, expected.length, expected[0]?.length ?? 0);
-  actual.forEach((row, rowIndex) => row.forEach((value, columnIndex) => {
-    close(value, expected[rowIndex][columnIndex], tolerance);
-  }));
+  actual.forEach((row, rowIndex) => {
+    row.forEach((value, columnIndex) => {
+      close(value, expected[rowIndex][columnIndex], tolerance);
+    });
+  });
 }
 
 function validEvidence(challengeIds = miniTransformerChallengeIds) {
@@ -219,7 +221,7 @@ test("computes stable vocabulary softmax under large shifts", () => {
   const shifted = stableSoftmax([10, 9, 7]);
   close(first.reduce((sum, value) => sum + value, 0), 1);
   assert.ok(first.every(Number.isFinite));
-  first.forEach((value, index) => close(value, shifted[index]));
+  first.forEach((value, index) => { close(value, shifted[index]); });
   assert.ok(Object.isFrozen(first));
   assert.throws(() => stableSoftmax([]), /one or more values/);
   assert.throws(() => stableSoftmax([0, Infinity]), /must be finite/);
@@ -305,15 +307,15 @@ test("keeps an earlier causal prefix invariant when a later token is appended", 
 
 test("normalizes probabilities across vocabulary rows and exposes the broken sequence-axis counterexample", () => {
   const canonical = runMiniTransformer(MINI_TRANSFORMER_LAB_PROMPT);
-  canonical.probabilityRowSums.forEach((sum) => close(sum, 1));
+  canonical.probabilityRowSums.forEach((sum) => { close(sum, 1); });
   assert.ok(canonical.probabilityColumnSums.some((sum) => Math.abs(sum - 1) > 0.1));
-  canonical.probabilities.flat().forEach((value) => assert.ok(value >= 0 && value <= 1));
+  canonical.probabilities.flat().forEach((value) => { assert.ok(value >= 0 && value <= 1); });
 
   const wrongAxis = runMiniTransformer(MINI_TRANSFORMER_LAB_PROMPT, {
     ...canonicalMiniTransformerConfig,
     probabilityAxis: "sequence",
   });
-  wrongAxis.probabilityColumnSums.forEach((sum) => close(sum, 1));
+  wrongAxis.probabilityColumnSums.forEach((sum) => { close(sum, 1); });
   assert.ok(wrongAxis.probabilityRowSums.some((sum) => Math.abs(sum - 1) > 0.1));
 });
 
@@ -359,8 +361,8 @@ test("performs one deterministic LM-head gradient-descent update that lowers tea
   assert.notDeepEqual(update.updatedBias, miniTransformerFixture.vocabularyBias);
   assertShape(update.logitsAfter, 5, 8);
   assertShape(update.probabilitiesAfter, 5, 8);
-  update.probabilitiesBefore.forEach((row) => close(row.reduce((sum, value) => sum + value, 0), 1));
-  update.probabilitiesAfter.forEach((row) => close(row.reduce((sum, value) => sum + value, 0), 1));
+  update.probabilitiesBefore.forEach((row) => { close(row.reduce((sum, value) => sum + value, 0), 1); });
+  update.probabilitiesAfter.forEach((row) => { close(row.reduce((sum, value) => sum + value, 0), 1); });
   close(update.meanLossBefore, 1.6559665206356786);
   close(update.meanLossAfter, 1.552597371429616);
   assert.ok(update.meanLossAfter < update.meanLossBefore);
@@ -433,7 +435,7 @@ test("validates token ids config ranges and generation inputs", () => {
     [{ ...canonicalMiniTransformerConfig, maxNewTokens: 0 }, /between 1 and 5/],
     [{ ...canonicalMiniTransformerConfig, maxNewTokens: 6 }, /between 1 and 5/],
   ];
-  invalidConfigs.forEach(([config, pattern]) => assert.throws(() => runMiniTransformer("the", config), pattern));
+  invalidConfigs.forEach(([config, pattern]) => { assert.throws(() => runMiniTransformer("the", config), pattern); });
   assert.throws(() => runMiniTransformer("the", null), /config is required/);
   assert.throws(() => runMiniTransformerTokenIds([]), /between 1 and 8/);
   assert.throws(() => runMiniTransformerTokenIds(null), /must be an array/);

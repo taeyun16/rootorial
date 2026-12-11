@@ -113,13 +113,6 @@ function scaleMatrix(matrix: NumericMatrix, scale: number): NumericMatrix {
   return freezeMatrix(matrix.map((row) => row.map((value) => value * scale)));
 }
 
-function matrixApproximatelyEqual(left: NumericMatrix, right: NumericMatrix, tolerance = 1e-10) {
-  return left.length === right.length && left.every((row, rowIndex) => (
-    row.length === right[rowIndex]?.length
-    && row.every((value, columnIndex) => Math.abs(value - right[rowIndex][columnIndex]) <= tolerance)
-  ));
-}
-
 function maxMatrixError(left: NumericMatrix, right: NumericMatrix) {
   if (left.length !== right.length || left.some((row, rowIndex) => row.length !== right[rowIndex]?.length)) {
     return Number.POSITIVE_INFINITY;
@@ -316,9 +309,9 @@ function splitHeads(matrix: NumericMatrix): readonly NumericMatrix[] {
 
 function concatHeads(heads: readonly NumericMatrix[]): NumericMatrix {
   if (heads.length !== TRANSFORMER_BLOCK_HEAD_COUNT) throw new Error("Attention must preserve every head");
-  heads.forEach((head, headIndex) => (
-    assertFiniteMatrix(head, `Head ${headIndex}`, TRANSFORMER_BLOCK_TOKEN_COUNT, TRANSFORMER_BLOCK_HEAD_DIMENSION)
-  ));
+  heads.forEach((head, headIndex) => {
+    assertFiniteMatrix(head, `Head ${headIndex}`, TRANSFORMER_BLOCK_TOKEN_COUNT, TRANSFORMER_BLOCK_HEAD_DIMENSION);
+  });
   return freezeMatrix(Array.from({ length: TRANSFORMER_BLOCK_TOKEN_COUNT }, (_, tokenIndex) => (
     heads.flatMap((head) => [...head[tokenIndex]])
   )));

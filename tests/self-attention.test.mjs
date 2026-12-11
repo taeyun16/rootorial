@@ -47,7 +47,7 @@ test("ships independent NumPy bridges for the full forward trace and mask-order 
   assert.match(forwardProgram, /inactive_padding_query/);
   assert.match(repairProgram, /mask_before_softmax = False/);
   assert.match(repairProgram, /\[0\.097785, 0\.330238, 0\.778819\]/);
-  assert.match(repairProgram, /active_row_sums,\n    np\.ones\(3\)/);
+  assert.match(repairProgram, /active_row_sums,\n {4}np\.ones\(3\)/);
   assert.match(repairProgram, /padding_key_mass/);
   assert.match(repairProgram, /inactive_query_mass/);
   for (const segment of [selfAttentionForwardTraceSupportCode, selfAttentionForwardTraceCode, selfAttentionMaskRepairSupportCode, selfAttentionMaskRepairCode]) {
@@ -88,14 +88,7 @@ function approximatelyEqual(actual, expected, tolerance = EPSILON) {
 
 function assertShape(matrix, rows, columns) {
   assert.equal(matrix.length, rows);
-  matrix.forEach((row) => assert.equal(row.length, columns));
-}
-
-function assertMatrixApproximatelyEqual(actual, expected, tolerance = EPSILON) {
-  assertShape(actual, expected.length, expected[0]?.length ?? 0);
-  actual.forEach((row, rowIndex) => row.forEach((value, columnIndex) => {
-    approximatelyEqual(value, expected[rowIndex][columnIndex], tolerance);
-  }));
+  matrix.forEach((row) => { assert.equal(row.length, columns); });
 }
 
 const solvedChallenges = {
@@ -300,9 +293,11 @@ test("scales QK scores by sqrt(d_h), preserves argmax, and softens distributions
 
   scaled.heads.forEach((head, headIndex) => {
     assert.deepEqual(head.rawScores, unscaled.heads[headIndex].rawScores);
-    head.scaledScores.forEach((row, rowIndex) => row.forEach((value, columnIndex) => {
-      approximatelyEqual(value, head.rawScores[rowIndex][columnIndex] / divisor);
-    }));
+    head.scaledScores.forEach((row, rowIndex) => {
+      row.forEach((value, columnIndex) => {
+        approximatelyEqual(value, head.rawScores[rowIndex][columnIndex] / divisor);
+      });
+    });
     assert.deepEqual(
       head.topKeyIndices.slice(0, 3),
       unscaled.heads[headIndex].topKeyIndices.slice(0, 3),
@@ -327,7 +322,7 @@ test("applies causal and padding masks before row softmax", () => {
         if (!expectedAllowed) assert.equal(head.weights[queryIndex][keyIndex], 0);
       }
     }
-    head.rowSums.slice(0, 3).forEach((sum) => approximatelyEqual(sum, 1));
+    head.rowSums.slice(0, 3).forEach((sum) => { approximatelyEqual(sum, 1); });
     assert.equal(head.rowSums[3], 0);
     assert.ok(head.weights[0][0] > 0, "the current token remains visible to itself");
     assert.ok(head.weights[1][1] > 0, "the current token is not removed by the causal mask");
@@ -380,7 +375,7 @@ test("validates run controls and accepts both documented gain boundaries", () =>
     [{ ...canonicalSelfAttentionConfig, scaleScores: 1 }, /controls must be boolean/],
     [{ ...canonicalSelfAttentionConfig, exposePaddingKey: null }, /controls must be boolean/],
   ];
-  invalidConfigs.forEach(([config, pattern]) => assert.throws(() => runSelfAttention(config), pattern));
+  invalidConfigs.forEach(([config, pattern]) => { assert.throws(() => runSelfAttention(config), pattern); });
   assert.throws(() => runSelfAttention(null), /config is required/);
 });
 

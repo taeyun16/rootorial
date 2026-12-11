@@ -25,7 +25,7 @@ export function useInitialChapterFragment(chapterId: string) {
       clearTimeout(settleTimer);
       mutations.disconnect();
       sizes.disconnect();
-      intents.forEach(event => window.removeEventListener(event, stop, true));
+      intents.forEach((event) => { window.removeEventListener(event, stop, true); });
     }
     function align() {
       frame = 0;
@@ -56,7 +56,7 @@ export function useInitialChapterFragment(chapterId: string) {
       // Let the router's initial scroll restoration and the committed layout run first.
       frame = requestAnimationFrame(() => { frame = requestAnimationFrame(align); });
     }
-    intents.forEach(event => window.addEventListener(event, stop, { capture: true, passive: true }));
+    intents.forEach((event) => { window.addEventListener(event, stop, { capture: true, passive: true }); });
     mutations.observe(document.body, { childList: true, subtree: true });
     sizes.observe(document.body);
     void document.fonts.ready.then(schedule);

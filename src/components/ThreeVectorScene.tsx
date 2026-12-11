@@ -54,7 +54,7 @@ function disposeScene(scene: Scene, renderer: WebGLRenderer) {
 
     resource.geometry?.dispose();
     if (Array.isArray(resource.material)) {
-      resource.material.forEach((material) => material.dispose());
+      resource.material.forEach((material) => { material.dispose(); });
     } else {
       resource.material?.dispose();
     }

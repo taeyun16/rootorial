@@ -44,39 +44,43 @@ export async function preloadChapterPageForPath(pathname: string): Promise<void>
   if (match) await preloadChapterPage(decodeURIComponent(match[1]), decodeURIComponent(match[2]));
 }
 
-type ChapterPage = ComponentType<ChapterPageProps> & { load: ChapterModuleLoader };
+type ChapterEntry = {
+  load: ChapterModuleLoader;
+  LazyChapter: ReturnType<typeof lazy<ChapterComponent>>;
+};
 
-function chapterPage(load: ChapterModuleLoader): ChapterPage {
-  const LazyChapter = lazy(load);
-  function LazyChapterPage({
-    curriculumSlug,
-    chapterSlug,
-    learnerCount,
-    navigation,
-  }: ChapterPageProps) {
-    useInitialChapterFragment(chapterId(curriculumSlug, chapterSlug));
-    const Chapter = loadedChapters.get(chapterId(curriculumSlug, chapterSlug)) ?? LazyChapter;
-    const continuousPath = curriculumSlug === "linux-systems"
-      || curriculumSlug === "linux-networking"
-      || curriculumSlug === "infrastructure-design";
-    return (
-      <Suspense fallback={<main className="chapter-shell chapter-loading-shell"><p role="status">Loading chapter…</p></main>}>
-        <ChapterResume chapterId={chapterId(curriculumSlug, chapterSlug)} />
-        <ChapterNavigationProvider access={navigation} location={{ curriculumSlug, chapterSlug }}>
-          <div className={continuousPath ? "continuous-chapter-frame" : "chapter-frame"}>
-            <Chapter learnerCount={learnerCount} />
-            {/* The only place chapter-to-chapter navigation is drawn; it follows publication state. */}
-            <ChapterSequenceNavigation
-              curriculumSlug={curriculumSlug}
-              chapterSlug={chapterSlug}
-            />
-          </div>
-        </ChapterNavigationProvider>
-      </Suspense>
-    );
-  }
-  LazyChapterPage.load = load;
-  return LazyChapterPage;
+function RegisteredChapterPage({
+  curriculumSlug,
+  chapterSlug,
+  learnerCount,
+  navigation,
+}: ChapterPageProps) {
+  const id = chapterId(curriculumSlug, chapterSlug);
+  useInitialChapterFragment(id);
+  const entry = isRegisteredChapterId(id) ? chapterPages[id] : undefined;
+  const Chapter = loadedChapters.get(id) ?? entry?.LazyChapter;
+  const continuousPath = curriculumSlug === "linux-systems"
+    || curriculumSlug === "linux-networking"
+    || curriculumSlug === "infrastructure-design";
+  return (
+    <Suspense fallback={<main className="chapter-shell chapter-loading-shell"><p role="status">Loading chapter…</p></main>}>
+      <ChapterResume chapterId={id} />
+      <ChapterNavigationProvider access={navigation} location={{ curriculumSlug, chapterSlug }}>
+        <div className={continuousPath ? "continuous-chapter-frame" : "chapter-frame"}>
+          {Chapter ? <Chapter learnerCount={learnerCount} /> : null}
+          {/* The only place chapter-to-chapter navigation is drawn; it follows publication state. */}
+          <ChapterSequenceNavigation
+            curriculumSlug={curriculumSlug}
+            chapterSlug={chapterSlug}
+          />
+        </div>
+      </ChapterNavigationProvider>
+    </Suspense>
+  );
+}
+
+function chapterPage(load: ChapterModuleLoader): ChapterEntry {
+  return { load, LazyChapter: lazy(load) };
 }
 
 const chapterPages = {
@@ -112,7 +116,7 @@ const chapterPages = {
   "infrastructure-design/availability-and-failure-domains": chapterPage(() => import("../../components/infrastructure/AvailabilityFailureDomainsChapter").then(({ AvailabilityFailureDomainsChapter }) => ({ default: AvailabilityFailureDomainsChapter }))),
   "infrastructure-design/network-observability-and-capacity": chapterPage(() => import("../../components/infrastructure/NetworkObservabilityCapacityChapter").then(({ NetworkObservabilityCapacityChapter }) => ({ default: NetworkObservabilityCapacityChapter }))),
   "infrastructure-design/assemble-a-namespace-platform": chapterPage(() => import("../../components/infrastructure/NamespacePlatformChapter").then(({ NamespacePlatformChapter }) => ({ default: NamespacePlatformChapter }))),
-} satisfies Record<RegisteredChapterId, ChapterPage>;
+} satisfies Record<RegisteredChapterId, ChapterEntry>;
 
 for (const [id, page] of Object.entries(chapterPages)) chapterLoaders.set(id, page.load);
 
@@ -121,5 +125,5 @@ export function getChapterPage(
   chapterSlug: string,
 ): ComponentType<ChapterPageProps> | undefined {
   const id = chapterId(curriculumSlug, chapterSlug);
-  return isRegisteredChapterId(id) ? chapterPages[id] : undefined;
+  return isRegisteredChapterId(id) ? RegisteredChapterPage : undefined;
 }

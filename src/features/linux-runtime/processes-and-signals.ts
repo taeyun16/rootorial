@@ -246,7 +246,6 @@ export function runSchedulerTick(current: ProcessMachine): ProcessTransition {
 }
 
 function terminate(
-  machine: ProcessMachine,
   process: ProcessRecord,
   signal: "SIGTERM" | "SIGKILL",
 ) {
@@ -264,7 +263,7 @@ export function sendSignal(
 ): ProcessTransition {
   const machine = cloneMachine(current);
   const process = processByPid(machine, pid);
-  if (!process || process.ppid !== 42) {
+  if (process?.ppid !== 42) {
     return finish(machine, "process-not-found", { pid });
   }
   if (process.state === "zombie") {
@@ -287,7 +286,7 @@ export function sendSignal(
     const restored = process.resumeState ?? "runnable";
     delete process.resumeState;
     if (process.pendingSignal === "SIGTERM") {
-      terminate(machine, process, "SIGTERM");
+      terminate(process, "SIGTERM");
       return finish(machine, process.termDisposition === "cleanup" ? "term-cleanup" : "term-default", {
         pid,
         shellStatus: process.shellStatus,
@@ -298,7 +297,7 @@ export function sendSignal(
   }
 
   if (signal === "SIGKILL") {
-    terminate(machine, process, "SIGKILL");
+    terminate(process, "SIGKILL");
     return finish(machine, "killed", { pid, shellStatus: 137 });
   }
 
@@ -309,7 +308,7 @@ export function sendSignal(
     process.pendingSignal = "SIGTERM";
     return finish(machine, "term-pending", { pid });
   }
-  terminate(machine, process, "SIGTERM");
+  terminate(process, "SIGTERM");
   return finish(machine, process.termDisposition === "cleanup" ? "term-cleanup" : "term-default", {
     pid,
     shellStatus: process.shellStatus,
@@ -322,7 +321,7 @@ export function waitForChild(
 ): ProcessTransition {
   const machine = cloneMachine(current);
   const process = processByPid(machine, pid);
-  if (!process || process.ppid !== 42) {
+  if (process?.ppid !== 42) {
     return finish(machine, "process-not-found", { pid });
   }
   if (process.state !== "zombie" || process.shellStatus === undefined || !process.exitCause) {
@@ -344,7 +343,7 @@ export function feedPipe(
 ): ProcessTransition {
   const machine = cloneMachine(current);
   const process = processByPid(machine, pid);
-  if (!process || process.ppid !== 42) {
+  if (process?.ppid !== 42) {
     return finish(machine, "process-not-found", { pid });
   }
   if (process.program !== "pipe-reader" || process.state === "zombie") {

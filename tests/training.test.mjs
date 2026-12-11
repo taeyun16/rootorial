@@ -60,7 +60,7 @@ test("computes stable row softmax without coupling samples", () => {
 
   const rows = softmaxRows([[1000, 998, 997], [-1000, -999, -998]]);
   assert.equal(rows.length, 2);
-  rows.forEach((row) => close(row.reduce((sum, value) => sum + value, 0), 1));
+  rows.forEach((row) => { close(row.reduce((sum, value) => sum + value, 0), 1); });
   assert.deepEqual(rows[0], first);
 });
 

@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   MINI_TRANSFORMER_LAB_PROMPT,
   MINI_TRANSFORMER_TRAINING_TEXT,
-  canonicalMiniTransformerConfig,
   emptyMiniTransformerLabEvidence,
   evaluateMiniTransformerLabMastery,
   generateMiniTransformer,

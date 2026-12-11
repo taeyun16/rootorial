@@ -251,7 +251,7 @@ export function runRowEquivariancePolicy(
     baseline.contexts,
     input.permutation,
   );
-  let permuted;
+  let permuted: ReturnType<typeof attend>;
   if (policy === "permute-input-before-qkv") {
     permuted = runSelfAttentionFixture({
       ...input,

@@ -6,7 +6,6 @@ import {
   evaluateCapacityScenario,
   evaluateObservationEvidence,
   observationEvidencePresets,
-  observationProbeIds,
   type CapacityPlanId,
   type CapacityResource,
   type CapacityScenarioEvaluation,

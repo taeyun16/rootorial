@@ -143,7 +143,7 @@ export function analyzeCurriculumInteractionAudit(
     if (!registeredChapterIds.includes(chapterId as (typeof registeredChapterIds)[number])) {
       structuralIssues.push("missing chapter registry entry");
     }
-    if (!experience || experience.status !== "implemented") {
+    if (experience?.status !== "implemented") {
       structuralIssues.push("missing implemented experience contract");
     }
     if (!quality) structuralIssues.push("missing content-quality contract");

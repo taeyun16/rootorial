@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   TRANSFORMER_BLOCK_LAYER_NORM_EPSILON,
-  canonicalTransformerBlockConfig,
   emptyTransformerBlockLabEvidence,
   evaluateTransformerBlockLabMastery,
   gradeTransformerBlockChallenge,

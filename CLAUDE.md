@@ -11,7 +11,8 @@ D1(drizzle 마이그레이션은 `drizzle/`), Queues, Durable Objects, Clerk. �
 
 ## 1. 변경마다 거치는 게이트
 
-기계가 읽는 꼴은 `baton.toml` 이다. 한 번에 돌리려면:
+기계가 읽는 꼴은 `baton.toml` 이다. `baton` 이 `accepted = [3]` 을 지원하므로 `baton` 으로 `baton.toml` 을 직접 돌릴 수 있고,
+`baton` 이 없는 환경·CI 에서는 `node tools/gates.mjs` 를 쓴다. 한 번에 돌리려면:
 
     node tools/gates.mjs --base <기준> --plan     # 무엇이 왜 발동하는지
     node tools/gates.mjs --base <기준>            # 발동한 게이트를 돌리고 판정 (기준은 보통 origin/main)
@@ -35,11 +36,10 @@ D1(drizzle 마이그레이션은 `drizzle/`), Queues, Durable Objects, Clerk. �
 4. **층 구조**: `node tools/structure.mjs --allow <기준의 tools/structure.allow>`. 저장소(D1·Durable Object·Clerk 서버 API)는
    서버 모듈에서만 만진다. 서버 모듈은 `src/server.ts`, `src/start.ts`, `src/durable-objects/**`, 이름이 `*.functions.ts`·`*.server.ts`
    인 파일이다. 화면(`src/components`·`src/routes`)은 서버 함수를 불러 데이터를 얻는다. `db/` 와 `src/data` 는 화면·기능을
-   들여오지 않는다. 이미 있는 부채는 `tools/structure.allow` 가 덮고(지금 3개 파일 9건: `system-events.ts`, `clerk-webhook.ts`,
-   `progress-repository.ts`. 이름이 서버 모듈의 꼴이 아닐 뿐 서버에서만 도는 파일이다), 건수가 늘면 실패한다.
+   들여오지 않는다. 기존 3개 파일 9건의 부채는 서버 모듈 분리·이름 정리로 해소해 현재 `tools/structure.allow` 는 0건이며, 건수가 늘면 실패한다.
    줄였으면 같은 변경에서 `--update-allow tools/structure.allow` 로 목록을 좁힌다. 목록을 늘리는 것은 사유와 함께 받아들일 때만 한다.
 5. **린트**: `node tools/lint_gate.mjs --allow <기준의 tools/lint.allow>`(Biome, 규칙은 `biome.json`. `npm run lint`).
-   린트 오류는 0 이어야 한다. 들일 때 이미 걸리던 규칙은 경고로 내렸고(33개 규칙 809건, 대부분 접근성 규칙과 `any`·`!`),
+   린트 오류는 0 이어야 한다. 들일 때 이미 걸리던 규칙은 경고로 내렸고(처음 33개 규칙 809건에서 현재 19개 규칙 533건, 자동 생성 파일 `worker-configuration.d.ts` 제외, 대부분 접근성 규칙과 `!`·`useExhaustiveDependencies`),
    규칙마다 허용 목록(`tools/lint.allow`)의 건수를 넘으면 실패한다. 줄였으면 같은 변경에서 `--update-allow` 로 목록을 좁힌다.
    규칙을 끄거나 경고로 내리는 것, `biome-ignore` 는 까닭을 적어서만 한다. 포맷터는 켜지 않았다(5절).
    Biome 의 `--unsafe` 고침은 통째로 돌리지 않는다.
@@ -110,11 +110,11 @@ CI(`.github/workflows/ci.yml`)에서는 타입·빌드·테스트·커리큘럼 
 | components ↔ features 사이의 층 | 층이 없다. 2026-12-07 에 잰 import: components → features 386건, features → components 40건(챕터 등록부 두 파일). 서로 들여오는 것이 이 저장소의 꼴이라 방향을 강제하면 허용 목록이 전부가 된다. 실제로 지켜지는 경계(저장소는 서버 모듈에서만)만 게이트 4 로 들였다 |
 | 800줄 한도 | `src` 에 800줄을 넘는 파일이 11개고 대부분 챕터의 모델·자료다(가장 긴 것은 `chapter-registry.ts` 2,174줄). 한도를 두면 목록이 곧 규칙이 된다. 쪼갤 기준이 생기면 그때 든다 |
 | 포맷터 | Sillok 과 같다. 한 번에 모든 파일이 바뀌어 이력이 묻힌다. 켤 때는 그 변경 하나만 따로 한다 |
-| 린트 경고 0 | Sillok 은 허용 건수가 0 이다. 여기는 809건에서 시작한다(대부분 실습 UI 의 접근성 규칙). 고치는 것은 화면을 가진 변경에서 하고, 게이트는 늘지 않게만 막는다. 그래서 5번은 사유와 함께 받아들일 수 있게 두었다 |
+| 린트 경고 0 | Sillok 은 허용 건수가 0 이다. 여기는 809건에서 시작해 현재 533건(19개 규칙, `worker-configuration.d.ts` 제외)이다(대부분 실습 UI 의 접근성 규칙). 고치는 것은 화면을 가진 변경에서 하고, 게이트는 늘지 않게만 막는다. 그래서 5번은 사유와 함께 받아들일 수 있게 두었다 |
 | MCP 계약 | MCP 표면이 없다. 견본으로 지키는 계약은 `public/llms.txt` 하나고 이미 `check:llms` 가 본다 |
 | 로딩 예산(처음 그려질 때까지 500ms) | 셈할 모델(`tools/load_model.ts`)이 Sillok 의 정적 구조에 맞춰져 있다. 여기는 SSR + 하이드레이션이고 챕터마다 받는 것이 달라 같은 셈이 맞지 않는다. Worker 번들 크기만 본다. 클라이언트 쪽 예산은 브라우저에서 잰 값을 기준으로 따로 만든다 |
 | 배포 뒤 확인을 게이트로 | 배포가 합친 뒤에 저절로 일어나서 PR 의 게이트가 기다릴 수 없다. 합치기 전에 막을 수 있는 것(D1 적용)만 게이트 7 로 들이고, 배포 뒤 확인은 절차로 적었다(`docs/data-management.md` 3절) |
 | 권한 표·상태 전이 전수 시험 | 이 변경은 게이트와 문서만 들인다. 서버 함수의 권한(익명/로그인/관리자)을 표로 고정하는 시험은 `tests/admin.test.mjs`·`tests/discussion.test.mjs` 에 일부 있고, 전수 표는 아직 없다. 다음에 들일 후보다 |
-| baton 으로 돌리기 | `baton.toml` 은 Sillok 의 꼴을 따랐지만 baton 자체로 읽히는지는 보지 않았다. `accepted`(사람의 확인을 뜻하는 종료 코드)는 `tools/gates.mjs` 에만 있는 키다. 정본은 `tools/gates.mjs` 다 |
+| baton 으로 돌리기 | 이제 `baton` 도 `accepted = [3]` 을 지원하므로 `baton.toml` 을 `baton` 으로 직접 돌릴 수 있다. `baton` 이 없는 환경·CI 에서는 `node tools/gates.mjs` 도 함께 유지한다 |
 | `compare_base` | Sillok 과 같다. 실패를 기준과 견주지 않고 그대로 FAIL 로 둔다(더 엄하다) |
 | 결과 동일성, 성능, 프로파일링, 상태 기계 모델 | Sillok 도 옮기지 않았다. 재현할 작업 부하가 없다 |

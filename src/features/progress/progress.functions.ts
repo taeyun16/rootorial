@@ -3,7 +3,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { env } from "cloudflare:workers";
 import { readCompletedFromMetadata, validateCompletedSlugs } from "./progress";
-import { d1ProgressRepository, importProgressOnce, validateResume } from "./progress-repository";
+import { validateResume } from "./progress-repository";
+import { d1ProgressRepository, importProgressOnce } from "./progress-repository.server";
 
 function identityInput(input: unknown) {
   if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Invalid progress request");

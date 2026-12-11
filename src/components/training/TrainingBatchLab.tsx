@@ -7,7 +7,6 @@ import {
   fullDatasetLoss,
   trainingBatchPlans,
   trainingClassNames,
-  trainingLabels,
   type BatchPlanId,
   type ParameterInspection,
   type TrainingPrediction,

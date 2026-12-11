@@ -319,8 +319,7 @@ export function isPublicationAccessible(
 ): boolean {
   const resource = hasOwnResource(catalog, resourceKey);
   if (
-    !resource ||
-    !resource.contentReady ||
+    !resource?.contentReady ||
     resource.effectivePublicationStatus !== "published" ||
     resource.listing === "hidden"
   ) {
@@ -342,8 +341,7 @@ export function isPublicationListed(
 ): boolean {
   const resource = hasOwnResource(catalog, resourceKey);
   if (
-    !resource ||
-    resource.listing !== "listed" ||
+    resource?.listing !== "listed" ||
     resource.effectivePublicationStatus === "archived"
   ) {
     return false;

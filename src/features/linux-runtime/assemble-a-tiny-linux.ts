@@ -466,7 +466,7 @@ function rebuildMachine(preset: TinyLinuxPresetId, journal: ReadonlyArray<TinyLi
       ];
     } else {
       const latest = attempts.at(-1);
-      if (!latest || !latest.stagesReached.includes(entry.stage) || latest.inspections.includes(entry.stage)) return null;
+      if (!latest?.stagesReached.includes(entry.stage) || latest.inspections.includes(entry.stage)) return null;
       attempts = [
         ...attempts.slice(0, -1),
         { ...latest, inspections: [...latest.inspections, entry.stage] },

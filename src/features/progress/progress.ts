@@ -2,7 +2,6 @@ import {
   chapterId,
   curricula,
   curriculumChapterIds,
-  TRANSFORMER_CURRICULUM_SLUG,
 } from "../../data/curriculum.ts";
 
 export const anonymousProgressKey = "rootorial-progress";

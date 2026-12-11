@@ -35,6 +35,6 @@ test("LayerNorm separates centering, epsilon normalization and affine stages", (
   const result=layerNormExample([1,2,3,5],-2,1);
   near(result.centered.reduce((s,v)=>s+v,0),0);
   near(result.normalized.reduce((s,v)=>s+v*v,0)/4,result.variance/(result.variance+.00001));
-  result.output.forEach((value,i)=>near(value,-2*result.normalized[i]+1));
+  result.output.forEach((value,i)=>{ near(value,-2*result.normalized[i]+1); });
   assert.deepEqual(layerNormExample([3,3,3,3],2,-1).output,[-1,-1,-1,-1]);
 });

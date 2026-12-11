@@ -22,7 +22,7 @@ export function StepExplorer<StageId extends string>({
   panelId,
 }: StepExplorerProps<StageId>) {
   const activeIndex = stages.findIndex((stage) => stage.id === activeStage);
-  const tabStopIndex = activeIndex >= 0 ? activeIndex : 0;
+  const tabStopIndex = Math.max(activeIndex, 0);
 
   function handleKeyDown(
     event: KeyboardEvent<HTMLButtonElement>,
