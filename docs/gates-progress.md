@@ -258,3 +258,16 @@ MCP 는 세션이 있을 때만 돈다. 그래서 Worker 의 binding 으로 한�
 - 로컬 Chrome 으로 익명 목록 46개 파일 전부: 181/181(2 workers, 14.5분).
 - `node tools/gates.mjs --base origin/main`: 1·2·4·5·6 PASS(`npm test` 674, `test_gates` 28, Worker gzip 2295.5 → 2295.87 KiB +0.02%), 3·7 NOT_TRIGGERED. 판정은 "게이트는 통과, 보호 경로가 바뀌어 사람이 본다"(#74·#75 의 `tools/lint.allow`).
 - 못 본 것: 실제 운영(rootorial.com)에서의 전후. 배포 뒤 같은 관찰로 볼 수 있다.
+
+## 2026-12-12 · baton 호환성, 부채 정리(`dee1a1b`), 서버 권한 표·상태 전이 전수 시험 (기준 `dd47fdd` → `dee1a1b`)
+
+- **`baton` 직접 실행과 구조·린트 부채 정리(`dee1a1b`)**:
+  - `.node-version`·`mise.toml`(Node 22, `v22.23.5`) 추가, `baton.toml` 게이트 6 `evidence` 추가.
+  - 층 구조 부채 9건 → 0건(`progress-repository.server.ts` 분리, `clerk-webhook.server.ts`·`system-events.server.ts` 이름 정리, `tools/structure.allow` 0건).
+  - Biome `worker-configuration.d.ts` 제외(180건) 및 `noComponentHookFactories`·`noImplicitAnyLet`·`useOptionalChain`·`useIterableCallbackReturn`·미사용 심벌 정리로 린트 경고 780 → 533건(33 → 19규칙).
+  - `baton gate --base dd47fdd --force-gate 1..7`: 1–7 모두 `PASS`(`npm test` 674/674, `tools/test_gates.mjs` 28/28, `lint` 0오류/533경고, Worker gzip 2295.94 KiB). 보호 경로(`baton.toml`, `biome.json`, `tools/*`, `scripts/report-curriculum-interactions.ts`) 변경으로 `NOT_GREEN`(종료 3).
+- **서버 함수 권한 표·상태 전이 전수 시험(기준 `dee1a1b`)**:
+  - `tests/server-fn-loader.mjs` + `tests/server-fn-harness.mjs`: 12개 마이그레이션을 올린 `node:sqlite` D1 어댑터·가짜 Clerk/DO/Queue 위에서 `src/features/*/*.functions.ts` 를 직접 실행.
+  - `tests/server-permissions.test.mjs`(4 시험): `src/features/` 의 `createServerFn` 34개 전부를 `PERMISSION_MATRIX`(`admin` 10·`authenticated` 14·`public` 10)로 고정하고, 익명·일반 학습자·타인·관리자 경계, 소유권·세션 격리·익명 프라이버시(PII 미기록)·`content-preview` 운영 차단을 검증.
+  - `tests/state-transitions.test.mjs`(4 시험): 게시(`draft`·`published`·`archived` 3×3 행렬·예약·낙관적 잠금), 토론(`visible`↔`hidden`→`deleted`·차단·게시 연동), 주장 장부(`undecided`↔`confirmed`↔`rejected`↔`cleared`·undo·충돌), 피드백/시스템 이벤트(`pending`→`queued`→`delivered`/`dead`) 전수 검증.
+  - `baton gate --base dee1a1b --force-gate 1..7`: **종료 0(`판정: 초록`)**. 1 타입 `PASS`, 2 테스트 `PASS`(`# tests 682`, `# pass 682`, `# fail 0`), 3 마이그레이션 `PASS`(12 파일, 22 표), 4 층 구조 `PASS`(0건), 5 린트 `PASS`(`오류 0, 경고 533 (허용 533), 파일 548개`), 6 번들 `PASS`(gzip 2295.94 KiB, 15.4%), 7 배포 순서 `PASS`.

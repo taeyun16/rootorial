@@ -114,7 +114,7 @@ CI(`.github/workflows/ci.yml`)에서는 타입·빌드·테스트·커리큘럼 
 | MCP 계약 | MCP 표면이 없다. 견본으로 지키는 계약은 `public/llms.txt` 하나고 이미 `check:llms` 가 본다 |
 | 로딩 예산(처음 그려질 때까지 500ms) | 셈할 모델(`tools/load_model.ts`)이 Sillok 의 정적 구조에 맞춰져 있다. 여기는 SSR + 하이드레이션이고 챕터마다 받는 것이 달라 같은 셈이 맞지 않는다. Worker 번들 크기만 본다. 클라이언트 쪽 예산은 브라우저에서 잰 값을 기준으로 따로 만든다 |
 | 배포 뒤 확인을 게이트로 | 배포가 합친 뒤에 저절로 일어나서 PR 의 게이트가 기다릴 수 없다. 합치기 전에 막을 수 있는 것(D1 적용)만 게이트 7 로 들이고, 배포 뒤 확인은 절차로 적었다(`docs/data-management.md` 3절) |
-| 권한 표·상태 전이 전수 시험 | 이 변경은 게이트와 문서만 들인다. 서버 함수의 권한(익명/로그인/관리자)을 표로 고정하는 시험은 `tests/admin.test.mjs`·`tests/discussion.test.mjs` 에 일부 있고, 전수 표는 아직 없다. 다음에 들일 후보다 |
+| 권한 표·상태 전이 전수 시험 | `tests/server-permissions.test.mjs` 가 `src/features/*/*.functions.ts` 의 34개 서버 함수 전부를 권한 표(`admin` 10·`authenticated` 14·`public` 10)와 소유권·공개 경계로, `tests/state-transitions.test.mjs` 가 게시(3×3)·토론 중재·주장 장부·피드백/시스템 이벤트 상태 기계를 12개 마이그레이션을 올린 SQLite 위에서 전수 검증한다 |
 | baton 으로 돌리기 | 이제 `baton` 도 `accepted = [3]` 을 지원하므로 `baton.toml` 을 `baton` 으로 직접 돌릴 수 있다. `baton` 이 없는 환경·CI 에서는 `node tools/gates.mjs` 도 함께 유지한다 |
 | `compare_base` | Sillok 과 같다. 실패를 기준과 견주지 않고 그대로 FAIL 로 둔다(더 엄하다) |
 | 결과 동일성, 성능, 프로파일링, 상태 기계 모델 | Sillok 도 옮기지 않았다. 재현할 작업 부하가 없다 |
