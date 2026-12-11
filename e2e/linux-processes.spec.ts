@@ -182,6 +182,7 @@ test("keeps the English draft keyboard-usable at 390px with no runtime or public
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const response = await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   expect(response?.status()).toBe(200);
   await expect(page.getByRole("heading", { name: "Processes and Signals" })).toBeVisible();
 

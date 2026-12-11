@@ -130,6 +130,7 @@ test("keeps the English draft keyboard-usable at 390px and the public URL closed
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`${previewPath}?lang=en`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   await expect(page.getByRole("heading", { name: "From Power-On to a Shell" })).toBeVisible();
 
   const untranslated = await page.locator(".lesson-article").evaluate((root) => {
