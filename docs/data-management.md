@@ -154,7 +154,13 @@ main 에 합치면 Cloudflare Workers Builds 가 `npm run build` → `npx wrangl
       node scripts/verify-d1-backup.mjs backup.sql.gz latest.json
 
   같은 왕복(덤프 → 빈 DB → 내용이 같은가)을 `tests/d1-backup.test.mjs` 가 실제 마이그레이션 위에서 늘 본다.
-  2026-12-09: 로컬 Workers 런타임에서 cron 을 돌려 만든 백업을 이 스크립트로 확인했다(22 표, 무결성 ok). 운영의 백업으로는 아직 해 보지 않았다.
+  2026-12-09: 로컬 Workers 런타임에서 cron 을 돌려 만든 백업을 이 스크립트로 확인했다(22 표, 무결성 ok).
+  2026-12-13: 운영의 백업(`2026-12-12.sql.gz`, 22 표 58 줄, 체크섬은 `latest.json` 과 같음)으로 처음 해 보았고 **되살아나지 않았다**:
+  `no such table: main.system_events`. `notification_deliveries` 의 줄이 아직 만들어지지 않은 `system_events` 를 가리켰다(로컬의 빈 DB 에는 그런 줄이 없어 드러나지 않았다).
+  덤프를 "모든 표 → 줄(가리키는 표부터)" 순서로 고쳤다. 자료는 온전하다: 같은 파일을 외래 키를 끄고 올리면 무결성 ok·어긋난 외래 키 0 이고,
+  그것을 고친 덤프로 다시 떠서 외래 키를 켠 채 되살리면 22 표 58 줄이 그대로다.
+  **고치기 전의 백업(2026-12-09 부터 이 변경이 배포되기 전날까지)은 외래 키를 끄고 올려야 한다**(`sqlite3` 는 기본이 꺼져 있다. `node:sqlite` 는 `enableForeignKeyConstraints: false`).
+  고친 뒤 운영에서 만들어진 백업으로는 아직 해 보지 않았다.
   운영에 되돌리는 것은 새 D1 을 만들어 넣고(`gunzip` 한 뒤 `npx wrangler d1 execute <새 DB> --remote --file backup.sql`)
   `wrangler.jsonc` 의 `database_id` 를 바꾸는 쪽이 안전하다(덮어쓰지 않는다).
 - 위험한 마이그레이션(자료를 옮기거나 지우는 것) 앞에서는 손으로도 떠 둔다:

@@ -258,3 +258,19 @@ MCP 는 세션이 있을 때만 돈다. 그래서 Worker 의 binding 으로 한�
 - 로컬 Chrome 으로 익명 목록 46개 파일 전부: 181/181(2 workers, 14.5분).
 - `node tools/gates.mjs --base origin/main`: 1·2·4·5·6 PASS(`npm test` 674, `test_gates` 28, Worker gzip 2295.5 → 2295.87 KiB +0.02%), 3·7 NOT_TRIGGERED. 판정은 "게이트는 통과, 보호 경로가 바뀌어 사람이 본다"(#74·#75 의 `tools/lint.allow`).
 - 못 본 것: 실제 운영(rootorial.com)에서의 전후. 배포 뒤 같은 관찰로 볼 수 있다.
+
+## 2026-12-13 · 운영 백업이 되살아나지 않던 것 (fix/backup-restore-order, 기준 main `dd47fdd`)
+
+운영의 백업으로 되살리기 확인을 처음 해 보았다(읽기만: Cloudflare MCP 로 R2 의 `latest.json` 과 그것이 가리키는 `d1/rootorial/2026-12-12.sql.gz` 를 받음).
+
+- 백업은 매일 생기고 있다: 12-09 ~ 12-12 네 개, 5,867–5,869 바이트, 22 표 58 줄. 받은 파일의 sha256 은 `latest.json` 과 같다(`87fd70ac…`).
+- `node scripts/verify-d1-backup.mjs backup.sql.gz latest.json` → **실패**: `Error: no such table: main.system_events`.
+  덤프가 표마다 "만들고 곧바로 줄을 넣는" 순서였고, `notification_deliveries`(5줄)가 뒤에 만들어지는 `system_events` 를 가리킨다.
+  표를 먼저 다 만들어도 `FOREIGN KEY constraint failed` 가 남는다: 트랜잭션 밖에서는 문장마다 외래 키를 본다.
+- 자료는 온전하다: 같은 파일을 외래 키를 끄고 올리면 integrity ok, 어긋난 외래 키 0.
+- 고침(`src/features/backup/d1-dump.server.ts`): 모든 표를 만든 뒤 줄을 넣고, 줄은 가리키는 표(부모)의 것부터 넣는다(순환·자기 참조는 원래 차례).
+- 회귀 시험(`tests/d1-backup.test.mjs`): 실제 마이그레이션 위에 그 두 표의 줄을 넣고 되살린다. 고치기 전에는 같은 오류로 실패, 고친 뒤 6/6.
+- 운영 자료로 확인: 외래 키를 끄고 올린 12-12 백업을 고친 덤프로 다시 떠서 외래 키를 켠 채 되살림 → 22 표 58 줄, integrity ok, 어긋난 외래 키 0.
+- `node tools/gates.mjs --base origin/main`: GREEN. 1·2·4·5·6 PASS(`npm test` 675, Worker gzip 2296.18 → 2296.29 KiB +0.00%), 3·7 NOT_TRIGGERED.
+- 못 본 것: 고친 코드가 운영에서 만든 백업. 배포 뒤 첫 cron(03:17 KST) 다음에 같은 스크립트로 본다. 고치기 전의 백업은 외래 키를 끄고 올려야 한다(`docs/data-management.md` 4절).
+- 같이 본 것: DNSSEC 이 `active` 가 됐다(12-10 에는 `pending`).

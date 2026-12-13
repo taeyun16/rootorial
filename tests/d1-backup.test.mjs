@@ -62,6 +62,23 @@ test("a dump restores into an empty database with the same schema, rows and AUTO
   } finally { source.close(); restored.close(); }
 });
 
+// 운영의 첫 백업을 되살려 보다 찾은 것(2026-12-13): notification_deliveries 는 system_events 를 가리키는데
+// 마이그레이션에서는 먼저 만들어진다. 표마다 "만들고 곧바로 줄을 넣으면" 가리키는 표가 아직 없어 되살리기가 멈춘다.
+test("a dump restores when a table's rows point at a table created after it", async () => {
+  const source = migrated();
+  source.prepare("INSERT INTO system_events (id, type, entity_id, payload_json, status, created_at) VALUES ('event-1', 'user.created', 'user_1', '{}', 'delivered', 1765200000000)").run();
+  source.prepare("INSERT INTO notification_deliveries (event_id, channel, status, attempts) VALUES ('event-1', 'discord', 'sent', 1)").run();
+  const order = source.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY rowid").all().map((row) => row.name);
+  assert.ok(order.indexOf("notification_deliveries") < order.indexOf("system_events"), "the fixture no longer has a child table before its parent");
+  const dump = await dumpDatabase(asD1(source));
+  const restored = new DatabaseSync(":memory:");
+  try {
+    restored.exec(dump.sql);
+    assert.deepEqual(contents(restored), contents(source));
+    assert.equal(restored.prepare("PRAGMA foreign_key_check").all().length, 0);
+  } finally { source.close(); restored.close(); }
+});
+
 test("literals keep quotes, NULL, numbers and bytes", () => {
   assert.equal(sqlLiteral("it's"), "'it''s'");
   assert.equal(sqlLiteral(null), "NULL");
