@@ -131,7 +131,7 @@ export function ConceptCheck({ onMasteryChange, readinessMessage }: ConceptCheck
       review: { href: "#dot-product", label: t("관련 그림과 실습으로 복습", "Review the related visual and exercise") },
       index: "05",
       prompt: t("길이가 0이 아닌 두 벡터가 직교하면 내적과 코사인 유사도는?", "When two nonzero vectors are perpendicular, what are their dot product and cosine similarity?"),
-      options: questionOptions(questionContracts["dot-product"].answers, {
+      options: questionOptions([...questionContracts["dot-product"].answers].reverse(), {
         zero: t("둘 다 0", "Both are 0"),
         one: t("둘 다 1", "Both are 1"),
         negative: t("둘 다 음수", "Both are negative"),

@@ -116,8 +116,8 @@ export function NeuralNetworksConceptCheck({
         "When hidden OR and NAND mark different patterns across the four XOR rows, what should the output neuron do?",
       ),
       options: [
-        { value: "average-labels", label: t("정답 label 네 개를 평균", "Average the four labels") },
         { value: "combine-hidden-features", label: t("두 hidden feature를 결합해 양성 행만 높은 logit으로 만듦", "Combine both hidden features so only positive rows get high logits") },
+        { value: "average-labels", label: t("정답 label 네 개를 평균", "Average the four labels") },
         { value: "copy-first-input", label: t("x₁만 그대로 복사", "Copy only x₁") },
       ],
       correctAnswer: neuralNetworkQuestions["xor-hidden-features"].correctAnswer,

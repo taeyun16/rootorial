@@ -1,0 +1,46 @@
+.review-notebook {
+  min-width: 0;
+  margin: 20px 0;
+  padding: 12px clamp(12px, 3vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper-subtle);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.review-notebook summary, #review-retry { scroll-margin-top: 154px; }
+.review-notebook summary { padding: 10px 0; font-weight: 700; cursor: pointer; }
+.review-notebook button, .review-notebook label, .review-notebook a {
+  min-height: 44px;
+  padding: 9px 10px;
+  cursor: pointer;
+  text-align: start;
+  font: inherit;
+}
+.review-notebook button:not(.button) { background: transparent; border: 0; color: inherit; }
+.review-notebook a.review-item, .review-notebook button.review-item, #review-retry label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper-raised);
+}
+.review-notebook .review-item { flex-wrap: wrap; justify-content: space-between; }
+.review-notebook button.review-item { flex-direction: column; align-items: start; gap: 4px; }
+.review-notebook .review-item span:first-child { color: var(--success-fg); font-weight: 700; }
+.review-notebook .review-item:hover, #review-retry label:has(:checked) { border-color: var(--success-fg); }
+.review-notebook :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+#review-retry { border-top: 1px solid var(--line); padding: 16px 0; }
+#review-retry fieldset { border: 0; min-width: 0; padding: 0; margin: 0; }
+#review-retry legend { font-weight: 650; max-width: 100%; }
+#review-retry input { flex: none; width: 18px; height: 18px; }
+#review-retry [data-correct] { padding: 12px; margin: 8px 0; background: var(--warning-bg); color: var(--warning-fg); }
+#review-retry [data-correct="true"] { background: var(--success-bg); color: var(--success-fg); }
+#review-retry .concept-review-link { display: block; }
+#review-retry button:disabled { opacity: .65; cursor: default; box-shadow: none; }
+#review-retry code, .review-item code { white-space: normal; overflow-wrap: anywhere; }

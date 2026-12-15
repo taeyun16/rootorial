@@ -74,12 +74,12 @@ export function SelfAttentionConceptCheck({
           label: t("token 수 N으로 나눈다", "divide by token count N"),
         },
         {
-          value: "divide-by-model-width",
-          label: t("head 분할과 무관하게 d_model로 나눈다", "divide by d_model regardless of the head split"),
-        },
-        {
           value: "divide-by-sqrt-head-dimension",
           label: t("각 score를 √d_h로 나눈다", "divide each score by the square root of d_h"),
+        },
+        {
+          value: "divide-by-model-width",
+          label: t("head 분할과 무관하게 d_model로 나눈다", "divide by d_model regardless of the head split"),
         },
       ],
       correctAnswer: selfAttentionQuestions["scaled-score"].correctAnswer,
@@ -144,12 +144,12 @@ export function SelfAttentionConceptCheck({
       ),
       options: [
         {
-          value: "average-token-axis-before-attention",
-          label: t("먼저 token 축을 평균내고 그 vector를 H번 복사한다", "average the token axis first, then copy that vector H times"),
-        },
-        {
           value: "split-features-run-heads-concat",
           label: t("특성 분할 → 헤드별 계산 → 연결", "Split features, run heads, concatenate"),
+        },
+        {
+          value: "average-token-axis-before-attention",
+          label: t("먼저 token 축을 평균내고 그 vector를 H번 복사한다", "average the token axis first, then copy that vector H times"),
         },
         {
           value: "share-one-weight-row-all-heads",

@@ -19,7 +19,7 @@ import { LinuxMemoryConceptCheck } from "./LinuxMemoryConceptCheck";
 import { LinuxMemoryDebuggerLab } from "./LinuxMemoryDebuggerLab";
 import { LinuxVirtualMemoryLab } from "./LinuxVirtualMemoryLab";
 import { PreviousChapterLink } from "../ChapterSequenceNavigation";
-import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { ChapterCompassSlot, ChapterStartSlot } from "../CurriculumChapterCompass";
 import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
@@ -95,6 +95,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
             <p className="eyebrow">VA → VPN + OFFSET → PTE → FRAME · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">05</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
+            <ChapterStartSlot />
             <p className="lesson-deck">
               {isKo ? (
                 <>지난 장의 PID와 credentials는 <em>누가 접근하는가</em>를 정했습니다. 이제 같은 주소 숫자도 어느 프로세스가 요청했는지에 따라 다른 page table을 지나며, 커널은 그 mapping으로 격리와 의도적인 공유를 함께 만듭니다.</>
@@ -266,6 +267,22 @@ $ getconf PAGESIZE`}</pre>
 }
 
 const predictionTask = {
+  application: {
+    review: {
+      href: "#translation",
+      topic: ["페이지 안의 위치와 물리 주소", "page offsets and physical addresses"],
+      example: ["한 페이지가 100칸인 모형에서 0부터 세면 주소 107은 1번 페이지의 7번 칸입니다. 이 페이지가 3번 프레임에 연결되면 같은 7번 칸, 즉 주소 307을 읽습니다.", "In a model with 100 slots per page, counting from zero, address 107 is slot 7 of page 1. If it maps to frame 3, read the same slot 7 at address 307."],
+    },
+    prompt: ["페이지 크기는 4096바이트입니다. 가상 주소 4105가 속한 페이지는 물리 프레임 2에 연결됩니다. 번호가 0부터 시작할 때 물리 주소를 10진수로 적으세요.", "Pages contain 4096 bytes. The page containing virtual address 4105 maps to physical frame 2. Numbering starts at zero. Give the physical address in decimal."],
+    answer: 8201,
+    reasons: [
+      ["프레임 시작 주소에 가상 주소 전체를 더한다.", "Add the entire virtual address to the frame start."],
+      ["프레임 시작 주소에 페이지 안의 거리만 더한다.", "Add only the offset within the page to the frame start."],
+    ],
+    correct: 1,
+    hint: ["4105는 가상 페이지의 시작점 4096에서 얼마나 떨어져 있나요?", "How far is 4105 from the virtual page start at 4096?"],
+    explanation: ["페이지 안의 거리는 9입니다. 2 × 4096 + 9 = 8201입니다.", "The offset is 9. The address is 2 × 4096 + 9 = 8201."],
+  },
   title: ["같은 주소가 같은 바이트를 가리킬까요?", "Does the same address reach the same byte?"],
   prompt: ["페이지 크기는 4096바이트입니다. 가상 주소 4100을 읽습니다. 각 프로세스에서 페이지 1이 아래 프레임으로 연결될 때 물리 주소를 10진수로 적으세요. 번호는 0부터 시작합니다.", "Pages contain 4096 bytes. Read virtual address 4100. Page 1 maps to the frame shown for each process. Enter the physical address in decimal. Numbering starts at zero."],
   scenarios: [

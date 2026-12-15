@@ -20,7 +20,7 @@ import { RootorialMark } from "../RootorialMark";
 import { NamespacePlatformConceptCheck } from "./NamespacePlatformConceptCheck";
 import { NamespacePlatformIncidentLab } from "./NamespacePlatformIncidentLab";
 import { NamespacePlatformLab, type NamespacePlatformLabCompletion } from "./NamespacePlatformLab";
-import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { ChapterCompassSlot, ChapterStartSlot } from "../CurriculumChapterCompass";
 import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
@@ -101,6 +101,7 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
             <p className="eyebrow">REQUIREMENTS → BOUNDARIES → PATHS → FAILURE → EVIDENCE · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">08</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
+            <ChapterStartSlot />
             <p className="lesson-deck">{t(
               "외부 요청은 한 곳으로만 받고 내부 데이터는 지켜야 합니다. 한 구역이 멈추거나 요청이 몰려도 서비스가 유지될까요? 앞에서 만든 네트워크를 연결하고 정상·외부 접속·장애·최대 부하 조건에서 각각 검증합니다.",
               "Expose one public entry point while keeping the data service private. Can the platform survive a zone failure or a surge in traffic? Assemble the network and test normal operation, outbound access, zone loss, and peak load separately.",
@@ -287,6 +288,22 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
 }
 
 const predictionTask = {
+  application: {
+    review: {
+      href: "#failure-capacity",
+      topic: ["장애 후 처리 한도", "capacity after a failure"],
+      example: ["서버 두 대가 각각 초당 60건을 처리해도 공유 링크가 초당 100건만 보낼 수 있다면 전체 한도는 100건입니다. 한 대가 멈추면 서버가 먼저 한계에 닿아 60건만 처리합니다.", "Two servers can each handle 60 requests per second, but their shared link caps the total at 100. If one server stops, the remaining server limits the total to 60."],
+    },
+    prompt: ["서버 4대 중 1대가 멈췄습니다. 남은 서버는 각각 초당 300건, 공유 링크는 초당 1100건을 처리합니다. 균등하게 나누고 다른 제한이 없다면 초당 최대 몇 건을 처리하나요?", "One of four servers fails. Each remaining server handles 300 requests per second and their shared link handles 1100. With even load and no other limits, how many requests per second can be served?"],
+    answer: 900,
+    reasons: [
+      ["처음 서버 수로 계산한 합계와 링크 한도를 비교한다.", "Compare the original server capacity with the link limit."],
+      ["현재 동작하는 서버의 합계와 링크 한도를 비교한다.", "Compare the remaining server capacity with the link limit."],
+    ],
+    correct: 1,
+    hint: ["장애 뒤에도 처리할 수 있는 서버가 몇 대인지 먼저 세세요.", "First count the servers still able to serve traffic."],
+    explanation: ["3 × 300 = 900건으로 링크 한도 1100건보다 작습니다. 서버가 먼저 한계에 닿습니다.", "3 × 300 = 900, below the link limit of 1100. The servers reach capacity first."],
+  },
   title: ["서버 한 대가 멈추면 무엇이 먼저 한계에 닿을까요?", "Which limit comes first after losing one server?"],
   prompt: ["서버 한 대는 초당 400건, 공유 링크는 초당 1000건을 처리합니다. 부하는 균등합니다. 다른 제약이 없다면 전체가 초당 처리할 수 있는 최대 요청 수를 적으세요.", "Each server handles 400 requests per second. The shared link handles 1000 per second. Load is balanced evenly. With no other limits, enter the maximum requests per second for the whole system."],
   scenarios: [

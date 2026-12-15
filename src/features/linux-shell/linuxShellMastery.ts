@@ -3,6 +3,9 @@ import type {
   LinuxFilesystemSnapshot,
 } from "./linuxShell";
 
+export const linuxNoteText = "absolute paths start at /";
+export const linuxNoteCommand = `echo "${linuxNoteText}" > lab/notes.txt`;
+
 export type LinuxShellObservations = Readonly<{
   relativeDirectory: boolean;
   relativeWrite: boolean;
@@ -63,7 +66,7 @@ export function linuxShellTaskState(
     observations.osRelease,
     labDirectory?.type === "directory" && (!chapterMode || observations.relativeDirectory),
     notes?.type === "file" && (!chapterMode || observations.relativeWrite) &&
-      notes.content.trim() === "absolute paths start at /",
+      notes.content.trim() === linuxNoteText,
   ];
 
   return chapterMode

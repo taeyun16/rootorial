@@ -182,8 +182,11 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
 
           <section className="article-section" id="measure">
             <div className="margin-label">02 — MEASURE</div>
-            <h2>{t("잔차 벡터를 하나의 loss로 접습니다", "Fold the residual vector into one loss")}</h2>
-            <p>{t("잔차는 ŷ−y입니다. 부호가 다른 오차가 서로 지워지지 않도록 제곱하고 평균하면 MSE가 됩니다. 이 스칼라 하나가 지금 W가 다음 W보다 나은지 비교하는 기준입니다.", "A residual is ŷ−y. Squaring keeps opposite signs from cancelling, and averaging gives MSE. With one number, we can tell whether the next W is better than the current one.")}</p>
+            <h2>{t("예측이 얼마나 빗나갔는지 한 수로 나타냅니다", "Summarize the prediction errors with one number")}</h2>
+            <p>{t(
+              "ŷ는 예측값, y는 정답입니다. 둘의 차이 ŷ−y를 잔차라고 합니다. 아래 세 잔차를 각각 제곱하면 0, 9, 36입니다. 이 합을 표본 수 3으로 나눈 15가 평균제곱오차(MSE)입니다. 제곱하므로 양수와 음수가 서로 지워지지 않습니다.",
+              "The hat in ŷ marks a prediction. Subtract the target y to get the residual ŷ−y. Squaring the three residuals below gives 0, 9 and 36, so opposite signs cannot cancel. Add them and divide by three samples to get a mean squared error (MSE) of 15.",
+            )}</p>
             <div className="optimization-equation-card">
               <MathFormula latex={String.raw`\mathbf{r}=\widehat{\mathbf{y}}-\mathbf{y}=[0,-3,-6]`} display />
               <MathFormula latex={String.raw`L(\mathbf{W})=\operatorname{MSE}=\frac{0^2+(-3)^2+(-6)^2}{3}=15`} display />
@@ -200,7 +203,10 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
           <section className="article-section" id="gradient">
             <div className="margin-label">03 — GRADIENT</div>
             <h2>{t("각 파라미터를 조금 흔들어 오르막 방향을 찾습니다", "Perturb each parameter to find the uphill direction")}</h2>
-            <p>{t("bias를 아주 조금 늘렸을 때 loss가 얼마나 변하는지, slope를 늘렸을 때 얼마나 변하는지를 각각 측정하면 두 편미분이 됩니다. 둘을 W와 같은 순서로 쌓은 벡터가 gradient입니다.", "Measure how loss changes after nudging bias, then slope. These two partial derivatives, stacked in the same order as W, form the gradient vector.")}</p>
+            <p>{t(
+              "직선의 기울기는 입력에 따라 예측값이 얼마나 달라지는지를 나타냅니다. 여기서 구할 기울기(∇L)는 절편과 직선의 기울기를 각각 조금 바꿀 때 손실 L이 얼마나 달라지는지 나타냅니다. 두 변화율을 가중치 W와 같은 순서로 적습니다.",
+              "The slope of the line tells you how predictions change with the input. The gradient ∇L tells you how loss L changes as you vary each parameter separately. List those rates in the same order as the weights W, intercept first and slope second.",
+            )}</p>
             <div className="optimization-gradient-steps">
               <article><span>01</span><strong>{t("예측", "Predict")}</strong><p><PythonCode>ŷ = X @ W</PythonCode></p></article>
               <article><span>02</span><strong>{t("측정", "Measure")}</strong><p><PythonCode>loss = mean((ŷ-y)²)</PythonCode></p></article>
@@ -216,7 +222,7 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
               <span className="callout-mark">−</span>
               <div>
                 <strong>{t("Gradient는 내리막이 아니라 가장 빠른 오르막입니다", "The gradient is the steepest uphill direction, not downhill")}</strong>
-                <p>{t("그래서 update 식에 빼기 기호가 있습니다. 각 성분의 값은 다를 수 있어 bias와 slope가 같은 크기로 움직일 필요도 없습니다.", "That is why the update contains a minus sign. Its components can differ, so bias and slope do not have to move by the same amount.")}</p>
+                <p>{t("학습률 η(에타)는 한 번에 움직일 크기를 조절합니다. 첫 번째 값만 따라가 보세요. 변화량 ΔW의 첫 성분은 −0.3 × (−6) = 1.8이므로 절편은 −2에서 −0.2로 늘어납니다.", "The learning rate η (eta) scales the step. Follow just the first weight. Its change is −0.3 × (−6) = 1.8, so the intercept increases from −2 to −0.2.")}</p>
               </div>
             </div>
           </section>
@@ -350,6 +356,22 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
 }
 
 const predictionTask = {
+  application: {
+    review: {
+      href: "#gradient",
+      topic: ["기울기와 이동 방향", "the direction of a gradient step"],
+      example: ["가중치가 10이고 학습률이 0.1이라면 기울기 20일 때 10 − 2 = 8입니다. 기울기가 −20으로 바뀌면 10 − (−2) = 12가 됩니다.", "Start at weight 10 with learning rate 0.1. A gradient of 20 gives 10 − 2 = 8. A gradient of −20 gives 10 − (−2) = 12."],
+    },
+    prompt: ["가중치 5에서 시작합니다. 학습률은 0.25이고 기울기는 −8입니다. 경사 하강 한 번 뒤의 가중치는?", "Start at weight 5 with learning rate 0.25 and gradient −8. What is the weight after one gradient descent step?"],
+    answer: 7,
+    reasons: [
+      ["학습률과 기울기를 곱한 값을 뺀다.", "Subtract the learning rate times the gradient."],
+      ["학습률과 기울기를 곱한 값을 더한다.", "Add the learning rate times the gradient."],
+    ],
+    correct: 0,
+    hint: ["먼저 곱의 부호를 확인하세요.", "Check the sign of the product first."],
+    explanation: ["0.25 × (−8) = −2이므로 5 − (−2) = 7입니다.", "0.25 × (−8) = −2, so 5 − (−2) = 7."],
+  },
   title: ["기울기의 부호를 바꾸면?", "What changes when the gradient flips sign?"],
   prompt: ["가중치 3에서 출발합니다. 학습률 0.5로 경사 하강을 한 번 하면 새 가중치는 얼마일까요?", "Start at weight 3. What is the new weight after one gradient descent step with a learning rate of 0.5?"],
   scenarios: [

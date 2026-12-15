@@ -15,7 +15,7 @@ import { AvailabilityFailureDomainConceptCheck } from "./AvailabilityFailureDoma
 import { AvailabilityFailureDomainIncidentLab } from "./AvailabilityFailureDomainIncidentLab";
 import { AvailabilityFailureDomainLab } from "./AvailabilityFailureDomainLab";
 import "./availability-failure-domains.css";
-import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { ChapterCompassSlot, ChapterStartSlot } from "../CurriculumChapterCompass";
 import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
@@ -29,7 +29,7 @@ export function AvailabilityFailureDomainsChapter({ learnerCount = 0 }: { learne
   const [modes, setModes] = useState({ placement: false, recovery: false }); const [incidentsComplete, setIncidentsComplete] = useState(false); const [conceptsMastered, setConceptsMastered] = useState(false);
   const canComplete = canCompleteAvailabilityChapter({ placementComplete: modes.placement, recoveryComplete: modes.recovery, incidentsComplete, conceptsMastered });
   return <main className="chapter-shell infrastructure-chapter-shell availability-chapter-shell"><header className="chapter-topbar"><Link className="wordmark" to="/" search={isKo ? {} : { lang: "en" }} aria-label={t("Rootorial 홈", "Rootorial home")}><RootorialMark className="wordmark-mark" /><span className="wordmark-name">Rootorial</span></Link><div className="chapter-header-actions"><span className="chapter-runtime-status"><span className="status-dot" aria-hidden="true" /> {chapter.runtime}</span><div className="chapter-progress-label"><span>CHAPTER 06</span><div className="mini-progress"><span style={{ width: "75%" }} /></div><span>6 / 8</span></div><LanguageSwitcher compact /><AuthControls compact /></div></header><div className="article-layout"><ChapterToc items={[...tocItems[locale]]} /><article className="lesson-article">
-    <header className="lesson-hero infrastructure-lesson-hero availability-lesson-hero"><p className="eyebrow">REPLICA → FAILURE DOMAIN → DEPENDENCY → RECOVERY BUDGET · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p><div className="lesson-number">06</div><h1><BreakableTitle text={chapter.title} /></h1><p className="lesson-deck">{t(
+    <header className="lesson-hero infrastructure-lesson-hero availability-lesson-hero"><p className="eyebrow">REPLICA → FAILURE DOMAIN → DEPENDENCY → RECOVERY BUDGET · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p><div className="lesson-number">06</div><h1><BreakableTitle text={chapter.title} /></h1><ChapterStartSlot /><p className="lesson-deck">{t(
               "서버 세 대가 모두 같은 구역에 있다면 그 구역이 멈췄을 때 몇 대가 남을까요? 한 구역을 통째로 끄고 다른 구역에서 요청을 계속 받을 수 있는지, 복구하는 동안 몇 건을 잃는지 계산합니다.",
               "Three servers share one zone. How many survive if that zone goes offline? Remove a zone, trace the surviving path, and count the requests lost during recovery.",
             )}</p><PublicLearningProof count={learnerCount} locale={locale} scope="chapter" /><div className="lesson-objectives"><span>{t("학습 목표", "LEARNING OBJECTIVES")}</span><ul><li>{t("replica가 몇 개인지와, 서로 다른 failure domain에 있는지를 구분한다.", "Tell how many replicas there are apart from whether they sit in independent failure domains.")}</li><li>{t("gateway와 database standby를 서로 다른 zone에 둔다.", "Put gateways and the database standby in separate zones.")}</li><li>{t("없어도 되는 dependency를 degraded mode로 격리한다.", "Isolate optional dependencies with a degraded mode.")}</li><li>{t("10,000 request trace로 99.5% target을 계산한다.", "Calculate a 99.5% target from a 10,000-request trace.")}</li></ul></div></header>
@@ -50,6 +50,22 @@ export function AvailabilityFailureDomainsChapter({ learnerCount = 0 }: { learne
 }
 
 const predictionTask = {
+  application: {
+    review: {
+      href: "#recovery",
+      topic: ["실패 허용량과 초과량", "failure allowances and excess losses"],
+      example: ["실패 허용량이 30건이고 이미 8건을 썼다면 22건이 남습니다. 추가로 25건이 실패하면 남은 허용량보다 3건 많습니다.", "With an allowance of 30 failures and 8 already used, 22 remain. Another 25 failures exceed that remaining allowance by 3."],
+    },
+    prompt: ["요청 50건까지 실패해도 됩니다. 이미 15건이 실패했고, 이후 10초 동안 초당 4건씩 추가로 실패했습니다. 허용량을 몇 건 초과했나요?", "The allowance is 50 failed requests. There are already 15 failures. Another 4 requests fail per second for 10 seconds. How many failures exceed the allowance?"],
+    answer: 5,
+    reasons: [
+      ["이번 중단에서 실패한 요청만 허용량과 비교한다.", "Compare only failures from the new outage with the allowance."],
+      ["이전 실패와 이번 실패를 합쳐 허용량과 비교한다.", "Compare cumulative failures with the allowance."],
+    ],
+    correct: 1,
+    hint: ["이번 중단이 시작되기 직전에 몇 건의 여유가 있었나요?", "How much allowance remained just before this outage?"],
+    explanation: ["15 + 4 × 10 = 55건입니다. 허용량 50건을 5건 초과했습니다.", "15 + 4 × 10 = 55 failures. That exceeds 50 by 5."],
+  },
   title: ["손실 예산을 넘는 첫 순간은?", "When is the loss budget exceeded?"],
   prompt: ["초당 요청 4건이 모두 실패합니다. 손실 예산은 50건입니다. 각 중단 시간에 예산을 초과한 요청 수를 적으세요. 예산 안이면 0을 적습니다.", "All four requests per second fail during an outage. The budget allows 50 losses. How many losses exceed the budget? Enter 0 if within budget."],
   scenarios: [

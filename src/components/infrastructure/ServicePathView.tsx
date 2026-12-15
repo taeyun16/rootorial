@@ -130,7 +130,7 @@ export function ServicePathView({
       </div>
 
       {draft.mode === "dns-lifecycle" ? (
-        <div className="service-direct-controls">
+        <div id="service-settings" className="service-direct-controls practice-start">
           <div className="service-ttl-timeline" aria-label={t("DNS TTL handoff timeline", "DNS TTL handoff timeline")}>
             <div data-time-state="cached"><span>t={draft.cacheStoredAtSeconds}</span><strong>{t("주소 저장", "CACHE STORED")}</strong><code>{draft.cachedAddress}</code></div>
             {[draft.beforeExpirySeconds, draft.atExpirySeconds].map((at, index) => {
@@ -177,7 +177,7 @@ export function ServicePathView({
           />
         </div>
       ) : (
-        <div className="service-direct-controls">
+        <div id="service-settings" className="service-direct-controls practice-start">
           {evaluation && <div className="service-affinity-trace" aria-label={t("affinity failure trace", "Affinity failure trace")}>
             <span>client-a #1 → <strong>{evaluation.balancing.first.backendId ?? "none"}</strong></span>
             <span>client-a #2 → <strong>{evaluation.balancing.repeated.backendId ?? "none"}</strong></span>

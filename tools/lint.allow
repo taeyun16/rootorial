@@ -14,7 +14,7 @@ lint/a11y/useValidAnchor 1
 lint/correctness/useExhaustiveDependencies 42
 lint/performance/useDomNodeTextContent 3
 lint/security/noDangerouslySetInnerHtml 2
-lint/style/noNonNullAssertion 82
+lint/style/noNonNullAssertion 81
 lint/suspicious/noApproximativeNumericConstant 2
 lint/suspicious/noArrayIndexKey 28
 lint/suspicious/noControlCharactersInRegex 4

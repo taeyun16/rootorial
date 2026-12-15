@@ -36,9 +36,9 @@ export function LinuxConceptCheck({
         "Which character begins an absolute path that points to the same file regardless of your current directory?",
       ),
       options: [
-        { value: "tilde", label: "~" },
-        { value: "dot", label: "." },
         { value: "slash", label: "/" },
+        { value: "dot", label: "." },
+        { value: "tilde", label: "~" },
       ],
       correctAnswer: "slash",
       answerLabel: t("정답: /", "Answer: /"),
@@ -63,8 +63,8 @@ export function LinuxConceptCheck({
         ? <>현재 위치가 <code>/home/student</code>일 때 <code>cat readme.txt</code>는 어느 파일을 읽을까요?</>
         : <>When the current directory is <code>/home/student</code>, which file does <code>cat readme.txt</code> read?</>,
       options: [
-        { value: "current-directory", label: "/home/student/readme.txt" },
         { value: "etc-directory", label: "/etc/readme.txt" },
+        { value: "current-directory", label: "/home/student/readme.txt" },
         { value: "root-directory", label: "/readme.txt" },
       ],
       correctAnswer: "current-directory",
@@ -117,8 +117,8 @@ export function LinuxConceptCheck({
         ? <><code>cd /var/log</code> 다음에 <code>cat boot.log</code>를 실행하면 상대 경로는 어디에서 시작할까요?</>
         : <>After <code>cd /var/log</code>, where does the relative path in <code>cat boot.log</code> begin?</>,
       options: [
-        { value: "filesystem-root", label: "/boot.log" },
         { value: "new-working-directory", label: "/var/log/boot.log" },
+        { value: "filesystem-root", label: "/boot.log" },
         { value: "previous-directory", label: "/home/student/boot.log" },
       ],
       correctAnswer: "new-working-directory",

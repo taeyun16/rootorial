@@ -115,8 +115,8 @@ export function OptimizationConceptCheck({
         ? <>파라미터가 <MathFormula latex={String.raw`\mathbf{W}=[b,w]`} />인 선형 모델에서 <MathFormula latex={String.raw`\nabla L(\mathbf{W})`} />의 shape는?</>
         : <>For a linear model with parameters <MathFormula latex={String.raw`\mathbf{W}=[b,w]`} />, what is the shape of <MathFormula latex={String.raw`\nabla L(\mathbf{W})`} />?</>,
       options: [
-        { value: "one-scalar", label: t("loss와 같은 스칼라 하나", "One scalar like the loss") },
         { value: "same-as-weights", label: t("W와 같은 2성분 벡터", "A two-component vector matching W") },
+        { value: "one-scalar", label: t("loss와 같은 스칼라 하나", "One scalar like the loss") },
         { value: "same-as-batch", label: t("데이터 점 수와 같은 3성분 벡터", "A three-component vector matching the data points") },
       ],
       correctAnswer: optimizationQuestions["gradient-shape"].correctAnswer,

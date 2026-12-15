@@ -24,7 +24,7 @@ import { LayerNormExplorer, PositionWaveExplorer } from "../formula-explorers/Fo
 import { NotebookCell } from "../NotebookCell";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
-import { TransformerLearningGuide } from "../TransformerLearningGuide";
+import { TransformerLearningGuide, TransformerStartLink } from "../TransformerLearningGuide";
 import { TransformerBlockConceptCheck } from "./TransformerBlockConceptCheck";
 import { TransformerBlockDebuggerLab } from "./TransformerBlockDebuggerLab";
 import { TransformerBlockLab } from "./TransformerBlockLab";
@@ -102,6 +102,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
             <p className="eyebrow">EMBEDDING + POSITION → LN → MHA → ADD → LN → FFN → ADD · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">09</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
+            <TransformerStartLink chapterSlug="transformer-block" ko="② 한 행을 정규화해 보세요" en="2 · Normalize one row" />
             <p className="lesson-deck">{t(
               "같은 단어가 두 번 나오면 모델은 순서를 어떻게 구별할까요? 입력에 위치 정보를 더하고, 한 행의 값이 정규화와 두 번의 잔차 덧셈을 거쳐 어떻게 달라지는지 따라갑니다. 이 장에서는 pre-LayerNorm 구조를 씁니다.",
               "How does a model tell two occurrences of the same word apart? Add position information and follow one row through normalization and two residual additions in a pre-LayerNorm block.",
@@ -193,12 +194,12 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
 
           <section className="article-section" id="layernorm">
             <div className="margin-label">05 — FEATURE AXIS, TOKEN BY TOKEN</div>
-            <h2>{t("LayerNorm은 token끼리 섞지 않고 행마다 feature의 통계를 씁니다", "LayerNorm uses each row's feature statistics without mixing tokens")}</h2>
+            <h2>{t("한 토큰의 숫자만으로 평균과 분산을 구합니다", "Compute the mean and variance within one token row")}</h2>
             <p>{t(
-              "token 행 t마다 feature d_model개의 평균 μₜ와 분산 σ²ₜ를 구합니다. 예시는 γ=1, β=0이라 정규화한 행의 평균이 약 0, 분산이 약 1입니다. 실제로는 γ와 β가 학습되므로 최종 출력의 평균과 분산이 꼭 0과 1일 필요는 없습니다.",
-              "For each token row t, compute mean mu_t and variance sigma squared_t over d_model features. The example uses gamma=1 and beta=0, so normalized rows have mean near zero and variance near one. Learned gamma and beta in a real model need not preserve those final statistics.",
+              "한 토큰의 숫자가 [2, 4]라면 평균 μ는 3입니다. 각 수에서 평균을 빼면 [−1, 1]입니다. 이 차이를 제곱해서 평균 낸 값이 분산 σ²이고 여기서는 1입니다. 평균을 뺀 두 수를 √(σ²+ε)로 나눕니다. 아주 작은 양수 ε(엡실론)를 더하면 두 수가 같아도 0으로 나누지 않습니다.",
+              "Take one token row [2, 4]. Its mean μ is 3. Subtract it to get [−1, 1]. The variance σ² is the average of the squared differences, here 1. Divide the centered values by √(σ²+ε). Adding a tiny positive ε (epsilon) avoids division by zero even when the entries are equal.",
             )}</p>
-            <p>{t("norm1과 norm2는 서로 다른 LayerNorm module입니다. 예시는 parameter를 따로 두 벌 갖고 있지만, 계산을 따라가기 쉽게 둘 다 값을 바꾸지 않는 초기값으로 맞춰 둡니다.", "Norm1 and norm2 are distinct LayerNorm modules. The example stores two separate parameter sets, initialized to the same identity values only to keep the arithmetic transparent.")}</p>
+            <p>{t("마지막으로 각 자리에 γ를 곱하고 β를 더합니다. 실습의 norm1과 norm2는 각각 별도의 값을 갖지만 둘 다 γ=1, β=0으로 시작합니다. 그래서 위 예의 결과는 약 [−1, 1]입니다. 학습으로 γ와 β가 바뀌면 결과의 평균과 분산도 달라질 수 있습니다.", "Finally multiply each feature by its γ and add its β. The lab uses separate parameters for norm1 and norm2, both starting at γ=1 and β=0. That leaves our example close to [−1, 1]. Learning different values can change the output mean and variance.")}</p>
             <div className="transformer-block-formula-stack">
               <MathFormula latex={String.raw`\mu_t=\frac1d\sum_j x_{t,j},\qquad \sigma_t^2=\frac1d\sum_j(x_{t,j}-\mu_t)^2`} display />
               <MathFormula latex={String.raw`\operatorname{LN}(x_t)=\gamma\odot\frac{x_t-\mu_t}{\sqrt{\sigma_t^2+\epsilon}}+\beta`} display />
@@ -328,6 +329,22 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
 }
 
 const predictionTask = {
+  application: {
+    review: {
+      href: "#residual",
+      topic: ["잔차 연결에서 더하는 값", "residual additions"],
+      example: ["입력이 10이고 첫 변환이 −4를 내면 6이 전달됩니다. 다음 변환이 +3을 내면 이 6에 더해 9가 됩니다. 연결마다 출발점이 달라집니다.", "Start at 10. A first transformation of −4 gives 6. If the next transformation returns +3, add it to that 6 to get 9. The starting value changes at each connection."],
+    },
+    prompt: ["잔차 연결 두 개를 차례로 지납니다. 처음 값은 7이고 각 단계의 변환 결과는 순서대로 +6과 −2입니다. 마지막 값은?", "Start at 7 and pass through two residual additions. The transformations return +6 and −2 in order. What is the final value?"],
+    answer: 11,
+    reasons: [
+      ["첫 연결의 출력을 둘째 연결의 입력으로 쓴다.", "Use the first sum as the input to the second addition."],
+      ["둘째 연결에서도 처음 값 7에 더한다.", "Add the second change to the original 7 again."],
+    ],
+    correct: 0,
+    hint: ["첫 단계가 끝났을 때 전달되는 값을 적으세요.", "Write down what is passed on after step one."],
+    explanation: ["첫 출력은 7 + 6 = 13입니다. 여기에 −2를 더해 11이 됩니다.", "The first output is 7 + 6 = 13. Adding −2 gives 11."],
+  },
   title: ["잔차 연결에 무엇이 남을까요?", "What survives the residual connection?"],
   prompt: ["한 좌표의 입력값은 8입니다. 이 입력에 변환 결과를 더하는 잔차 연결을 지난 뒤의 값을 적으세요.", "One coordinate starts at 8. Enter its value after the residual connection adds the transformation to this input."],
   scenarios: [

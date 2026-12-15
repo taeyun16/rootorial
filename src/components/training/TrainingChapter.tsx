@@ -28,7 +28,7 @@ import { NotebookCell } from "../NotebookCell";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { PythonCode } from "../PythonCode";
 import { RootorialMark } from "../RootorialMark";
-import { TransformerLearningGuide } from "../TransformerLearningGuide";
+import { TransformerLearningGuide, TransformerStartLink } from "../TransformerLearningGuide";
 import { TrainingBatchLab } from "./TrainingBatchLab";
 import { TrainingConceptCheck } from "./TrainingConceptCheck";
 import { TrainingLoopDebugger } from "./TrainingLoopDebugger";
@@ -119,6 +119,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
             </p>
             <div className="lesson-number">04</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
+            <TransformerStartLink chapterSlug="training" ko="이번 묶음과 전체의 평균을 비교하세요" en="Compare batch and full-set averages" />
             <p className="lesson-deck">
               {isKo ? (
                 <>표본 7개를 두 개씩 묶어 모델을 고칩니다. 마지막 한 개까지 쓰면 <em>몇 번 갱신할까요?</em> 학습에 쓰지 않은 표본으로 어느 시점의 모델이 가장 좋은지도 확인합니다.</>
@@ -180,10 +181,10 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
 
           <section className="article-section" id="softmax-ce">
             <div className="margin-label">02 — SOFTMAX + CE</div>
-            <h2>{t("한 행의 점수를 확률로 읽고 정답 위치만 loss로 모읍니다", "Read one row as probabilities and gather only the true-label loss")}</h2>
+            <h2>{t("정답에 준 확률로 표본마다 벌점을 계산합니다", "Use the probability of the correct class to score each sample")}</h2>
             <p>{t(
-              "stable softmax는 행의 최댓값을 먼저 빼서 overflow를 막은 뒤 K개 class를 정규화합니다. cross entropy는 정답 label에 준 확률의 -log를 구하고 batch 평균을 냅니다.",
-              "Stable softmax subtracts the row maximum to prevent overflow, then normalizes K classes. Cross entropy reads -log of the probability assigned to the true label and averages across the batch.",
+              "표본 A의 점수 [3, 1, 0]에서 가장 큰 값 3을 각각 빼면 [0, −2, −3]입니다. 각 수를 e의 지수로 올리면 약 [1, 0.135, 0.050]입니다. 각각을 세 값의 합으로 나누면 아래 표의 확률이 됩니다. 최댓값을 먼저 빼도 확률은 같고, 계산 중 수가 너무 커지는 일을 피할 수 있습니다.",
+              "Start with sample A’s scores [3, 1, 0]. Subtract the largest score, 3, to get [0, −2, −3]. Raising e to each power gives about [1, 0.135, 0.050]. Divide each value by their sum to get the probabilities below. Subtracting the maximum keeps the probabilities unchanged and avoids very large exponentials.",
             )}</p>
             <div className="training-softmax-grid">
               <MatrixGrid
@@ -194,7 +195,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
                 tone="indigo"
                 formatValue={(value) => value.toFixed(2)}
               />
-              <span aria-hidden="true">row softmax →</span>
+              <span className="formula-transition">{t("행마다 소프트맥스", "row softmax")}</span>
               <MatrixGrid
                 values={exampleProbabilities}
                 label={t("행별 class 확률", "Class probabilities by row")}
@@ -204,6 +205,10 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
                 formatValue={(value) => value.toFixed(3)}
               />
             </div>
+            <p>{t(
+              "표본 A의 정답이 0번이라면 첫 칸의 확률 0.844를 골라 −log(0.844) ≈ 0.17의 벌점을 줍니다. 정답에 준 확률이 작을수록 벌점은 커집니다. 아래 식에서 Σ는 각 표본의 벌점을 더하라는 뜻이고, B는 묶음의 표본 수입니다. 두 표본이면 두 벌점의 합을 2로 나눕니다.",
+              "If sample A belongs to class 0, take its first probability, 0.844. Its penalty is −log(0.844) ≈ 0.17. Lower probability for the true class means a larger penalty. In the loss formula, Σ adds the penalties and B counts the samples. For two samples, divide the sum by two.",
+            )}</p>
             <div className="training-formula-grid">
               <article>
                 <span>STABLE SOFTMAX</span>
@@ -391,7 +396,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
                 tone="indigo"
                 compact
               />
-              <span aria-hidden="true">lookup →</span>
+              <span className="formula-transition">{t("행 가져오기", "lookup")}</span>
               <div>
                 <strong>E[V,2] → [2,3,2] → mean [2,2] → logits [2,3]</strong>
                 <p>{t("gradient가 생기는 행: 1, 2, 4, 5 · token 2와 5는 기여가 두 번", "gradient rows: 1, 2, 4, 5 · tokens 2 and 5 receive two contributions")}</p>
@@ -462,6 +467,22 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
 }
 
 const predictionTask = {
+  application: {
+    review: {
+      href: "#loop",
+      topic: ["마지막 묶음과 갱신 횟수", "updates and the final batch"],
+      example: ["표본 17개를 4개씩 묶으면 4 + 4 + 4 + 4 + 1입니다. 묶음마다 갱신할 때 마지막 한 개를 쓰면 다섯 번, 버리면 네 번입니다. 문제에서 어느 규칙을 쓰는지 확인하세요.", "Split 17 samples into batches of 4. You get 4 + 4 + 4 + 4 + 1. With one update per batch, keeping the last sample gives five updates and dropping it gives four. Check which rule applies."],
+    },
+    prompt: ["표본 13개를 5개씩 묶습니다. 이번에는 마지막 불완전한 묶음을 버립니다. 묶음마다 한 번씩 갱신하면 총 몇 번 갱신할까요?", "Group 13 samples into batches of 5. Drop the last incomplete batch this time. With one update per batch, how many updates run in one pass?"],
+    answer: 2,
+    reasons: [
+      ["남은 표본도 한 번의 갱신으로 센다.", "Count the leftover samples as one update."],
+      ["다섯 개가 모두 찬 묶음만 센다.", "Count only batches with all five samples."],
+    ],
+    correct: 1,
+    hint: ["5개씩 나눈 뒤 남은 표본을 이번에도 사용할까요?", "Will the leftover samples be used this time?"],
+    explanation: ["5 + 5 + 3에서 마지막 3개를 버려 두 번만 갱신합니다.", "The split is 5 + 5 + 3. Dropping the last 3 leaves two updates."],
+  },
   title: ["마지막 묶음도 갱신에 쓰일까요?", "Does the last batch count?"],
   prompt: ["표본 11개를 한 번씩 읽고 묶음마다 한 번 갱신합니다. 남은 표본도 사용하면 총 몇 번 갱신할까요?", "Read 11 samples once. Update once per batch and keep any partial batch. How many updates are there?"],
   scenarios: [

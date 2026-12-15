@@ -10,6 +10,7 @@ test("local runtime excludes inherited identity/cloud secrets and explicit envir
     keys.forEach((key) => { process.env[key] = "synthetic-test-value"; });
     const env = await localEnv(statePath());
     for (const key of keys.filter((key) => key !== "CLOUDFLARE_ENV")) assert.equal(env[key], undefined, key);
+    assert.equal(env.HOME, resolve(root, "work/local-runtime/config"));
     assert.equal(env.CLOUDFLARE_ENV, "integration");
     assert.equal(env.CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV, "false");
     assert.equal(env.CLOUDFLARE_INCLUDE_PROCESS_ENV, "false");

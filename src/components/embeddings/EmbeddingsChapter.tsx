@@ -31,7 +31,7 @@ import { CosineExplorer } from "../formula-explorers/FormulaExplorers";
 import { NotebookCell } from "../NotebookCell";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
-import { TransformerLearningGuide } from "../TransformerLearningGuide";
+import { TransformerLearningGuide, TransformerStartLink } from "../TransformerLearningGuide";
 import { EmbeddingDebuggerLab } from "./EmbeddingDebuggerLab";
 import { EmbeddingLookupLab } from "./EmbeddingLookupLab";
 import { EmbeddingsConceptCheck } from "./EmbeddingsConceptCheck";
@@ -128,6 +128,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
             </p>
             <div className="lesson-number">05</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
+            <TransformerStartLink chapterSlug="embeddings" ko="토큰 번호로 표의 행을 찾으세요" en="Find a row by token ID" />
             <p className="lesson-deck">
               {isKo ? (
                 <>같은 토큰이 두 번 나오면 어디를 두 번 읽을까요? 토큰 번호로 <em>임베딩 표</em>에서 행을 찾고, 같은 행을 반복해 읽으면 학습할 때 어떤 변화가 쌓이는지 추적합니다.</>
@@ -189,15 +190,15 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
 
           <section className="article-section" id="lookup">
             <div className="margin-label">02 — LOOKUP</div>
-            <h2>{t("one-hot 행렬 곱을 계산하지 않고 같은 row를 바로 읽습니다", "Read the same row directly instead of materializing a one-hot product")}</h2>
+            <h2>{t("토큰 번호로 표에서 한 행을 고릅니다", "Select a row by token ID")}</h2>
             <p>{t(
-              "E의 shape는 vocab 크기 V × embedding 차원 D입니다. ID i의 one-hot [V]에서는 1인 항만 남으므로 one_hot(i)×E와 E[i]는 정확히 같습니다. 직접 lookup하면 거의 0뿐인 커다란 one-hot을 만들 필요가 없습니다.",
-              "E has shape vocabulary size V × embedding dimension D. Only the 1 in ID i's one-hot [V] survives, so one_hot(i)×E exactly equals E[i]. Direct lookup avoids materializing a huge sparse one-hot.",
+              "임베딩 표 E에는 토큰 V개가 한 행씩 있고, 각 행에는 숫자 D개가 있습니다. 행 번호는 0부터 셉니다. 예를 들어 세 행 중 1번을 고르는 표시가 [0, 1, 0]입니다. 이처럼 한 자리만 1인 배열을 원핫(one-hot)이라고 합니다. 각 행에 표시한 수를 곱해 더하면 두 번째 행만 남습니다. E[i, :]는 i번 행의 모든 열을 바로 읽으라는 뜻입니다.",
+              "The embedding table E has V token rows with D numbers in each. Row numbers start at 0. In a three-row table, [0, 1, 0] selects row 1. This is a one-hot vector because only one entry is 1. Multiply each row by its entry and add. Only the second row remains. E[i, :] reads all columns of row i directly.",
             )}</p>
             <MathFormula latex={String.raw`\mathrm{one\_hot}(i)^{\mathsf T}E=E_{i,:}\qquad [V]\,[V,D]\rightarrow[D]`} display />
             <div className="embeddings-shape-ladder" aria-label={t("embedding lookup shape", "Embedding lookup shape")}>
               <article><span>IDS</span><strong>[B,T]</strong><p>{t("정수 row 주소", "integer row addresses")}</p></article>
-              <span aria-hidden="true">lookup E[V,D] →</span>
+              <span className="formula-transition">{t("E에서 행 가져오기", "lookup E[V,D]")}</span>
               <article><span>VECTORS</span><strong>[B,T,D]</strong><p>{t("각 위치의 D-vector", "a D-vector per position")}</p></article>
             </div>
             <div className="embeddings-table-preview">
@@ -243,7 +244,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
               <article><span>t0 · ID 2</span><strong>g = [0.2,-0.1]</strong></article>
               <article><span>t1 · ID 2</span><strong>g = [0.2,-0.1]</strong></article>
               <article><span>t2 · ID 5</span><strong>g = [0.2,-0.1]</strong></article>
-              <span aria-hidden="true">scatter-add →</span>
+              <span className="formula-transition">{t("같은 행에 더하기", "scatter-add")}</span>
               <article className="is-result"><span>ROW 2</span><strong>[0.4,-0.2]</strong></article>
               <article className="is-result"><span>ROW 5</span><strong>[0.2,-0.1]</strong></article>
             </div>
@@ -443,6 +444,22 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
 }
 
 const predictionTask = {
+  application: {
+    review: {
+      href: "#gradient",
+      topic: ["같은 행에 쌓이는 기울기", "gradients for repeated tokens"],
+      example: ["토큰 번호 [8, 3, 8]의 같은 좌표에 기울기 [6, 4, −1]이 들어오면 8번 행에는 6과 −1이 더해집니다. 가운데 값 4는 3번 행으로 갑니다.", "For token IDs [8, 3, 8] with gradients [6, 4, −1] on one coordinate, row 8 receives both 6 and −1. The middle contribution of 4 goes to row 3."],
+    },
+    prompt: ["토큰 번호는 [4, 2, 4]입니다. 각 위치에서 첫 좌표로 오는 기울기는 순서대로 [7, 9, −2]입니다. 4번 행의 첫 좌표에 쌓이는 합은?", "Token IDs are [4, 2, 4]. The first-coordinate gradients at these positions are [7, 9, −2]. What total reaches row 4 on this coordinate?"],
+    answer: 5,
+    reasons: [
+      ["4번 토큰이 마지막에 받은 값만 남긴다.", "Keep only the last contribution for token 4."],
+      ["4번 토큰이 나온 위치의 값을 부호대로 더한다.", "Add the signed contributions at positions containing token 4."],
+    ],
+    correct: 1,
+    hint: ["가운데 기울기 9는 어느 행으로 가나요?", "Which row receives the middle gradient of 9?"],
+    explanation: ["첫 위치와 마지막 위치에서 7과 −2가 와서 7 − 2 = 5입니다.", "The first and last positions send 7 and −2, giving 5."],
+  },
   title: ["같은 행을 여러 번 읽으면?", "What if the same row appears twice?"],
   prompt: ["토큰 하나를 읽을 때마다 해당 행의 첫 좌표에 기울기 3이 더해집니다. 각 목록에서 2번 행의 첫 좌표에 더해지는 합은 얼마일까요?", "Each token contributes a gradient of 3 to the first coordinate of its row. What total reaches the first coordinate of row 2 in each list?"],
   scenarios: [

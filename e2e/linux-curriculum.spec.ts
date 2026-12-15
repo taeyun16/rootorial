@@ -42,14 +42,20 @@ test("moves from the Linux roadmap through the sample chapter and persists progr
     await expect(commandInput).toHaveValue("");
   };
   await execute("pwd", "keyboard");
-  for (const command of [
-    "cat /etc/os-release",
-    "mkdir -p lab",
-    'echo "absolute paths start at /" > lab/notes.txt',
-    'echo "change" > /etc/os-release',
-  ]) {
-    await execute(command);
-  }
+  await execute("cat /etc/os-release");
+  await execute("mkdir -p lab");
+  await execute('echo "..." > lab/notes.txt');
+  await expect(page.locator(".linux-task-card li.is-complete")).toHaveCount(3);
+  const help = page.locator(".linux-note-help");
+  await expect(help).toContainText("저장된 내용이 예문과 달라요");
+  const example = page.locator("#paths code").filter({ hasText: /^echo / });
+  const command = await example.textContent();
+  if (!command) throw new Error("Missing note command in the paths example");
+  await expect(help.locator("code")).toHaveText(command);
+  await execute(command);
+  await expect(help).toBeEmpty();
+  await expect(page.locator(".linux-task-card li.is-complete")).toHaveCount(4);
+  await execute('echo "change" > /etc/os-release');
 
   await expect(page.getByRole("status", { name: "5/5 개 과제 완료" })).toBeVisible();
   await expect(page.getByText("echo: /etc/os-release: Permission denied", { exact: true })).toBeVisible();

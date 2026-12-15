@@ -18,6 +18,7 @@ import {
   type NetworkViewPhaseId,
   type NetworkViewPhaseSnapshot,
 } from "../../features/linux-networking/interfaces-addresses-and-loopback";
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { ExecutableFigure } from "../interactive/ExecutableFigure";
 import { DirectChoiceGroup } from "../interactive/DirectChoiceGroup";
 import "./interfaces-addresses-loopback.css";
@@ -116,7 +117,7 @@ const copy = {
   ko: {
     kicker: "INTERACTIVE LAB · ONE HOST NETWORK STATE",
     title: "인터페이스, 주소, 루프백을 한 화면에서 분리해 보세요",
-    description: "명령을 실행할 때마다 한 호스트에서 바뀐 상태가 그림과 상태표에 함께 표시됩니다. 무엇이 생겼고, 바뀌었으며, 그대로인지 비교하세요.",
+    description: "먼저 연결 조건을 고르고, 마지막에 주소를 남긴 채 lo를 꺼 보세요.",
     commandList: "실행할 Linux 네트워크 명령",
     commandHelp: "명령을 선택하거나 방향키로 이동하세요. Home과 End는 처음과 마지막 명령으로 이동합니다.",
     reset: "처음 상태로 되돌리기",
@@ -194,7 +195,7 @@ const copy = {
   en: {
     kicker: "INTERACTIVE LAB · ONE HOST NETWORK STATE",
     title: "Separate interfaces, addresses, and loopback in one state view",
-    description: "Each command updates the diagram and state table for the same host. Compare what appeared, changed, and stayed fixed.",
+    description: "Predict what delivery needs. In the last step, bring lo down without removing its address.",
     commandList: "Linux network commands to execute",
     commandHelp: "Choose a command or move with the arrow keys. Home and End move to the first and last commands.",
     reset: "Return to the starting state",
@@ -280,6 +281,29 @@ function carrierLabel(networkInterface: HostNetworkInterface) {
   return networkInterface.carrierState === "up" ? "UP" : "NO-CARRIER";
 }
 
+const probes = [networkViewPhaseSnapshot("localhost-pass"), networkViewPhaseSnapshot("lo-down-counterfactual")];
+const comparison: PredictionTask = {
+  title: ["주소가 보이면 요청도 성공할까요?", "Does seeing an address guarantee a reply?"],
+  prompt: ["05와 06을 다시 눌러 lo 행과 요청 결과를 비교하세요. 각 조건에 해당하는 단계가 몇 개인지 숫자로 적으세요.", "Revisit steps 05 and 06. Compare the lo row and the probe result. Count how many of those two steps meet each condition."],
+  scenarios: [
+    { condition: ["lo에 127.0.0.1이 있는 단계 수", "Steps with 127.0.0.1 on lo"], answer: probes.filter((step) => requiredInterface(step, "lo").ipv4.some((ip) => ip.address === "127.0.0.1")).length },
+    { condition: ["localhost 요청에 응답이 온 단계 수", "Steps with a reply from localhost"], answer: probes.filter((step) => step.localhostTrace.usable).length },
+  ],
+  commonMistake: {
+    values: [1, 2],
+    hint: ["06에서 lo를 내렸을 때 주소도 사라졌나요? 경로 조회 결과와 실제 응답을 따로 보세요.", "Did the address disappear when lo went down in step 06? Check the route lookup and the actual reply separately."],
+  },
+  hint: ["두 단계에서 lo 행의 IPv4 주소를 먼저 세고, 그다음 요청에 성공한 경우만 세세요.", "Count the steps showing the IPv4 address on lo first. Then count only successful probes."],
+  explanation: ["두 단계 모두 주소는 남아 있습니다. 05에서는 lo가 켜져 있어 응답이 오지만 06에서는 lo가 꺼져 있어 요청이 실패합니다.", "Both steps show the address. The probe succeeds in step 05 with lo up and fails in step 06 with lo down."],
+  example: {
+    question: ["다른 컴퓨터에서 ip addr로 lo의 주소만 확인했습니다. 요청 성공 여부도 알 수 있을까요?", "On another machine, you only read the address on lo with ip addr. Can you tell whether a probe will succeed?"],
+    choices: [["네, 주소가 보입니다.", "Yes, the address is visible."], ["아직 lo 상태를 모릅니다.", "The state of lo is still unknown."]],
+    correct: 1,
+    hint: ["주소를 지우지 않고도 인터페이스를 끌 수 있습니다.", "You can turn an interface off while keeping its address."],
+    explanation: ["주소를 확인한 뒤 lo가 켜져 있는지 보고 실제로 요청을 보내 보세요.", "After checking the address, check whether lo is up and try a probe."],
+  },
+};
+
 export function LinuxNetworkViewFigure({
   onMasteryChange,
 }: LinuxNetworkViewFigureProps) {
@@ -297,7 +321,9 @@ export function LinuxNetworkViewFigure({
   const snapshot = networkViewPhaseSnapshot(phaseId);
   const phaseCopy = t.phases[activeIndex];
   const predictionCorrect = prediction === "interface-state";
-  const mastered = hasMasteredSequentialEvidence({ predictionCorrect, visitedCount: visited.size, phaseCount: networkViewPhaseIds.length });
+  const [compared, setCompared] = useState(false);
+  const executed = hasMasteredSequentialEvidence({ predictionCorrect, visitedCount: visited.size, phaseCount: networkViewPhaseIds.length });
+  const mastered = executed && compared;
   const maxUnlockedIndex = predictionCorrect
     ? Math.min(visited.size, networkViewPhaseIds.length - 1)
     : -1;
@@ -465,6 +491,11 @@ export function LinuxNetworkViewFigure({
           <p id={commandHelpId}>{t.commandHelp}</p>
           <div className="linux-network-command-meta">
             <span>{t.visited} · {visited.size}/{networkViewPhaseIds.length}</span>
+            {executed && (
+              <a className="evidence-jump" href="#loopback-comparison">
+                {locale === "ko" ? "결과 비교로 이동" : "Go to the comparison"}
+              </a>
+            )}
             <button type="button" data-testid="linux-network-view-reset" onClick={reset}>
               <ArrowCounterClockwiseIcon aria-hidden="true" />
               {t.reset}
@@ -611,6 +642,11 @@ export function LinuxNetworkViewFigure({
       <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {phaseCopy.announcement}
       </p>
+      {executed && (
+        <div id="loopback-comparison" className="evidence-target" tabIndex={-1}>
+          <PredictionPair task={comparison} onSolvedChange={setCompared} />
+        </div>
+      )}
       </> : <div className="network-evidence-locked" role="status">
         {locale === "ko" ? "예측을 확정하기 전에는 interface 상태와 명령 출력을 숨깁니다." : "Interface state and command output stay hidden until the prediction is confirmed."}
       </div>}

@@ -85,6 +85,13 @@
       "when": 1796654759838,
       "tag": "0011_fact_ledger",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1797319046927,
+      "tag": "0012_learning_review_books",
+      "breakpoints": true
     }
   ]
 }

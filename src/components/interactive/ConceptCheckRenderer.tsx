@@ -1,5 +1,8 @@
-import { useEffect, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useRecordReview } from "../../features/progress/ReviewContext";
+import { ChapterReviewNotebook } from "./ChapterReviewNotebook";
 import { ChapterStartLink } from "../ChapterStartLink";
+import { ConceptReviewLink } from "./ConceptReviewLink";
 import "./ConceptCheckRenderer.css";
 
 export type ConceptQuestionSpec<QuestionId extends string> = {
@@ -37,45 +40,6 @@ type ConceptCheckRendererProps<QuestionId extends string> = {
   onSubmitAttempt?: (answers: Record<QuestionId, string>) => void;
 };
 
-// The destination is part of the lesson, outside the form. Keep the return
-// link local to this visit, even when several questions share one section.
-function ConceptReviewLink({ review, returnTo, returnLabel }: {
-  review: { href: string; label: string };
-  returnTo: string;
-  returnLabel: string;
-}) {
-  const [visiting, setVisiting] = useState(false);
-  useEffect(() => {
-    if (!visiting) return;
-    const section = document.getElementById(review.href.slice(1));
-    if (!section) return;
-    const back = document.createElement("a");
-    back.className = "concept-return";
-    back.href = returnTo;
-    back.textContent = returnLabel;
-    section.insertBefore(back, section.firstChild);
-    const leave = () => setVisiting(false);
-    const onHashChange = () => {
-      if (window.location.hash !== review.href) leave();
-    };
-    const onReview = (event: MouseEvent) => {
-      if (event.target instanceof Element && event.target.closest(".concept-review-link")) leave();
-    };
-    window.addEventListener("hashchange", onHashChange);
-    document.addEventListener("click", onReview, true);
-    return () => {
-      back.remove();
-      window.removeEventListener("hashchange", onHashChange);
-      document.removeEventListener("click", onReview, true);
-    };
-  }, [visiting, review.href, returnLabel, returnTo]);
-
-  return <a className="concept-review-link" href={review.href} onClick={(event) => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    setVisiting(true);
-  }}>{review.label} →</a>;
-}
-
 export function ConceptCheckRenderer<QuestionId extends string>({
   questions,
   copy,
@@ -84,6 +48,7 @@ export function ConceptCheckRenderer<QuestionId extends string>({
   onMasteryChange,
   onSubmitAttempt,
 }: ConceptCheckRendererProps<QuestionId>) {
+  const recordReview = useRecordReview();
   const [answers, setAnswers] = useState<Partial<Record<QuestionId, string>>>({});
   const [graded, setGraded] = useState<Partial<Record<QuestionId, string>>>({});
   const submitted = questions.every(({ id }) => graded[id] !== undefined);
@@ -116,6 +81,12 @@ export function ConceptCheckRenderer<QuestionId extends string>({
 
   function checkAnswers(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!allAnswered || submitted) return;
+    if (purpose === "core") {
+      recordReview(questions.filter(({ id }) => graded[id] === undefined).map(({ id, correctAnswer }) => ({
+        questionId: id, correct: answers[id] === correctAnswer,
+      })));
+    }
     const passed = questions.every((question) => answers[question.id] === question.correctAnswer);
     setGraded(answers);
     onMasteryChange(passed);
@@ -128,7 +99,7 @@ export function ConceptCheckRenderer<QuestionId extends string>({
     event.currentTarget.form?.requestSubmit();
   }
 
-  return (
+  const quiz = (
     <form className="concept-check" data-check-purpose={purpose} onSubmit={checkAnswers}>
       <div className="concept-check-intro">
         <p className="concept-check-kicker">{copy.kicker}</p>
@@ -246,4 +217,12 @@ export function ConceptCheckRenderer<QuestionId extends string>({
       )}
     </form>
   );
+
+  // Discussable places its direct content in one grid cell. Keep both forms in normal flow.
+  return purpose === "core" ? (
+    <div className="concept-check-group">
+      <ChapterReviewNotebook questions={questions} locale={locale} />
+      {quiz}
+    </div>
+  ) : quiz;
 }

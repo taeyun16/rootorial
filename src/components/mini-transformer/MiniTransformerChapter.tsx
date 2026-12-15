@@ -22,7 +22,7 @@ import { MathFormula } from "../MathFormula";
 import { NotebookCell } from "../NotebookCell";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
-import { TransformerLearningGuide } from "../TransformerLearningGuide";
+import { TransformerLearningGuide, TransformerStartLink } from "../TransformerLearningGuide";
 import { MiniTransformerConceptCheck } from "./MiniTransformerConceptCheck";
 import { MiniTransformerDebuggerLab } from "./MiniTransformerDebuggerLab";
 import { MiniTransformerLab } from "./MiniTransformerLab";
@@ -98,6 +98,7 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
             <p className="eyebrow">TOKENIZE → SHIFT → BLOCK → FINAL LN → LOGITS → LOSS / DECODE · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">10</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
+            <TransformerStartLink chapterSlug="mini-transformer" ko="③ 미래 단어를 가려 보세요" en="3 · Mask future tokens" />
             <p className="lesson-deck">{t(
               "앞의 아홉 장을, 다음 token을 예측하는 작은 decoder-only 모델 하나로 마무리합니다. 브라우저 안에서 늘 같은 결과를 내는 TypeScript 예시로 token ID부터 loss와 생성 loop까지 실제 숫자로 실행합니다. 학습된 대형 모델이나 WebGPU backend가 있는 척하지 않습니다.",
               "Close the previous nine chapters by assembling one tiny decoder-only next-token model. A small example runs in your browser and computes real numbers from token IDs through the loss to the generation loop. It does not pretend to be a large trained model.",
@@ -139,10 +140,14 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
 
           <section className="article-section" id="shift">
             <div className="margin-label">02 — TOKENIZE AND SHIFT</div>
-            <h2>{t("prefix의 각 행은 바로 다음 token 하나를 배웁니다", "Each prefix row learns the one token that follows it")}</h2>
+            <h2>{t("지금 읽은 단어 바로 다음이 정답입니다", "Predict the next token at each position")}</h2>
             <p>{t(
-              "예시는 입력을 소문자 영단어와 마침표로 나눠 고정된 vocab ID에 대응시키고, vocab에 없는 것은 UNK로 보내는 작은 단어 단위 tokenizer를 씁니다. teacher forcing에서는 완성된 문장을 한 번에 block에 넣되 causal mask로 미래 입력을 가리고, 입력 ID와 target ID를 한 칸 어긋나게 둡니다. padding 행이 있다면 loss에서 빼야 하지만, 이 작은 batch에는 padding이 없습니다.",
-              "The example uses a tiny word-level tokenizer: lowercase the input, split alphabetic words and periods, map them to fixed-vocabulary IDs, and send missing entries to UNK. Teacher forcing feeds a complete sentence to the block while the causal mask hides future inputs, then shifts input and target IDs by one. Padding rows would be excluded from loss, though this tiny batch has none.",
+              "아래 두 줄을 같은 열끼리 읽어 보세요. 입력 줄의 두 번째 칸은 the이고, 그 아래 정답은 cat입니다. 이때 모델이 볼 수 있는 부분은 문장 시작 표시(BOS)와 the까지입니다. 문장 전체를 한꺼번에 계산해도 미래를 가리는 규칙 덕분에 cat을 미리 읽을 수 없습니다. 마지막 마침표 다음 정답은 문장 끝 표시(EOS)입니다.",
+              "Read the two rows one column at a time. In the second column the input is “the” and the target below it is “cat”. At this point the model can see only the start marker (BOS) and “the”. A mask hides “cat” even when we process the entire sentence at once. The target after the period is the end marker (EOS).",
+            )}</p>
+            <p>{t(
+              "학습할 때 모델이 방금 예측한 단어 대신 실제 앞 단어를 입력으로 주는 방식을 teacher forcing이라고 합니다. 이 실습은 소문자 영단어와 마침표에 번호를 붙이고, 목록에 없는 단어는 UNK로 표시합니다.",
+              "Feeding the true preceding words during training is called teacher forcing. The exercise assigns IDs to lowercase English words and periods, using UNK for words outside its vocabulary.",
             )}</p>
             <div className="mini-transformer-shift-example" role="group" aria-label={t("입력과 target shift 예시", "Input and target shift example")}>
               <span><strong>INPUT</strong> [BOS, the, cat, sat, .]</span>
@@ -324,6 +329,22 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
 }
 
 const predictionTask = {
+  application: {
+    review: {
+      href: "#shift",
+      topic: ["한 칸씩 옮긴 예측 목표", "next-token targets"],
+      example: ["문장 [8, 3, 5, 1]의 입력은 [8, 3, 5]이고 목표는 [3, 5, 1]입니다. 두 줄을 나란히 쓰면 각 입력 위치에서 무엇을 예측할지 보입니다.", "For [8, 3, 5, 1], write inputs [8, 3, 5] above targets [3, 5, 1]. Each column pairs an input with the token it predicts."],
+    },
+    prompt: ["문장 [4, 2, 7, 9, 6]으로 다음 토큰을 예측합니다. 앞에서 두 번째 입력인 2의 행이 맞혀야 할 토큰 번호는?", "Train on [4, 2, 7, 9, 6] to predict the next token. Which token ID is the target for the second input, 2?"],
+    answer: 7,
+    reasons: [
+      ["문장 마지막 토큰을 모든 행의 목표로 둔다.", "Use the last token as the target for every row."],
+      ["각 행에서 바로 다음 위치의 토큰을 목표로 둔다.", "Target the token one position after each input."],
+    ],
+    correct: 1,
+    hint: ["입력과 목표를 한 칸 어긋나게 나란히 적어 보세요.", "Align inputs and targets with a one-position shift."],
+    explanation: ["목표는 [2, 7, 9, 6]이므로 두 번째 행의 목표는 7입니다.", "Targets are [2, 7, 9, 6]. The second target is 7."],
+  },
   title: ["마지막 입력이 예측할 토큰은?", "Which token follows the final input?"],
   prompt: ["훈련 문장의 처음 세 토큰을 입력합니다. 마지막 입력 위치가 맞혀야 할 다음 토큰의 번호를 적으세요.", "Feed the first three tokens of each training sequence into the model. Which token ID is the target at the last input position?"],
   scenarios: [

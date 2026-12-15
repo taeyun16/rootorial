@@ -297,7 +297,7 @@ export function NetworkObservabilityCapacityLab({
                 evidenceGradeState={evidenceResult ? evidenceResult.passed ? "passed" : "failed" : "not-run"}
                 capacityGradeState={activeResult ? activeResult.passed ? "passed" : "failed" : "not-run"}
               />
-              <div className="network-observability-evidence-grid">
+              <div id="probe-locations" className="network-observability-evidence-grid practice-start">
                 {evidenceDraft.receipts.map((receipt, index) => (
                   <article data-probe-editor={receipt.probeId} key={receipt.probeId}>
                     <span>{String(index + 1).padStart(2, "0")} · {probeTitle(receipt.probeId)}</span>

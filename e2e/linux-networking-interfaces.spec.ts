@@ -59,6 +59,31 @@ async function completeFigure(figure: Locator) {
     await phaseControls.nth(index).click();
   }
   await expect(figure).toHaveAttribute("data-network-view-phase", "lo-down-counterfactual");
+  await expect(figure).toHaveAttribute("data-mastered", "false");
+  const comparison = figure.locator(".evidence-pair");
+  await figure.locator(".evidence-jump").press("Enter");
+  await expect(figure.locator(".evidence-target")).toBeFocused();
+  const fields = comparison.getByRole("textbox");
+  const submit = comparison.locator('[type="submit"]');
+  await expect(submit).toBeDisabled();
+  await fields.first().fill("2");
+  await fields.last().fill("2");
+  await submit.click();
+  await expect(comparison.locator('[data-reason="specific"]')).toBeVisible();
+  await expect(figure).toHaveAttribute("data-mastered", "false");
+  await phaseControls.nth(4).click();
+  await expect(figure).toHaveAttribute("data-probe-result", "pass");
+  await phaseControls.nth(5).click();
+  await comparison.locator(".button-secondary").click();
+  await expect(fields.first()).toHaveValue("2");
+  await expect(fields.last()).toBeFocused();
+  await fields.last().fill("1");
+  await fields.last().press("Enter");
+  await expect(figure).toHaveAttribute("data-mastered", "true");
+  await fields.last().fill("0");
+  await expect(figure).toHaveAttribute("data-mastered", "false");
+  await fields.last().fill("1");
+  await submit.click();
   await expect(figure).toHaveAttribute("data-mastered", "true");
 }
 
@@ -162,7 +187,7 @@ test("completes the executable host view, four repairs, and concepts in the Kore
   await expect(figure).toHaveClass(/\bexecutable-figure\b/);
   await expect(figure).toHaveAccessibleName("인터페이스, 주소, 루프백을 한 화면에서 분리해 보세요");
   await expect(figure).toHaveAccessibleDescription(
-    "명령을 실행할 때마다 한 호스트에서 바뀐 상태가 그림과 상태표에 함께 표시됩니다. 무엇이 생겼고, 바뀌었으며, 그대로인지 비교하세요.",
+    "먼저 연결 조건을 고르고, 마지막에 주소를 남긴 채 lo를 꺼 보세요.",
   );
   await expect(figure).toHaveAttribute("data-component", "linux-network-view-explorer");
   await expect(figure).toHaveAttribute("data-interactive-ready", "true");
@@ -245,7 +270,7 @@ test("keeps the English executable figure keyboard-usable at 390px with reduced 
   await expect(figure).toHaveClass(/\bexecutable-figure\b/);
   await expect(figure).toHaveAccessibleName("Separate interfaces, addresses, and loopback in one state view");
   await expect(figure).toHaveAccessibleDescription(
-    "Each command updates the diagram and state table for the same host. Compare what appeared, changed, and stayed fixed.",
+    "Predict what delivery needs. In the last step, bring lo down without removing its address.",
   );
   await expect(figure).toHaveAttribute("data-network-view-phase", "observe");
   expect(await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);

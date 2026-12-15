@@ -60,6 +60,7 @@ export function cleanupLocalDiscussion(userId: string) {
     "PRAGMA foreign_keys = ON",
     `DELETE FROM learning_completions WHERE user_id = '${safeUserId}'`,
     `DELETE FROM learning_resume WHERE user_id = '${safeUserId}'`,
+    `DELETE FROM learning_review_books WHERE user_id = '${safeUserId}'`,
     `DELETE FROM learning_progress_imports WHERE user_id = '${safeUserId}'`,
     `DELETE FROM discussion_answer_likes WHERE user_id = '${safeUserId}'`,
     `DELETE FROM discussion_moderation_events WHERE actor_user_id = '${safeUserId}'`,

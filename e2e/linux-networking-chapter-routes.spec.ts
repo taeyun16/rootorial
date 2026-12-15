@@ -126,7 +126,33 @@ test("opens every advanced Linux Networking route and exposes immediate predicti
 
       if (chapter.testId === "subnet-path-figure") {
         await expect(figure).toContainText("1 / 6 states observed");
+        const steps = figure.locator(".subnet-command-rail button:not(.subnet-reset)");
+        const comparison = figure.locator(".evidence-pair");
+        await expect(comparison).toHaveCount(0);
+        for (let i = 1; i < 6; i++) await steps.nth(i).click();
+        await expect(figure).toHaveAttribute("data-mastered", "false");
+        await figure.locator(".evidence-jump").press("Enter");
+        await expect(figure.locator(".evidence-target")).toBeFocused();
+        const fields = comparison.getByRole("textbox");
+        const submit = comparison.locator('[type="submit"]');
+        await fields.first().fill("10.20.0.44");
+        await fields.last().fill("203.0.113.20");
+        await submit.click();
+        await expect(comparison.getByRole("status")).toContainText("NEXT-HOP IP");
+        await expect(figure).toHaveAttribute("data-mastered", "false");
+        await comparison.getByRole("button", { name: "Retry missed answers" }).click();
+        await expect(fields.first()).toHaveValue("10.20.0.44");
+        await expect(fields.last()).toBeFocused();
+        await fields.last().fill("10.20.0.1");
+        await submit.click();
+        await expect(figure).toHaveAttribute("data-mastered", "true");
+        await prediction.locator('[data-choice-value="remote"]').click();
+        await expect(comparison).toHaveCount(0);
+        await correctAnswer.click();
+        await expect(fields.first()).toHaveValue("");
+        await expect(figure).toHaveAttribute("data-mastered", "false");
         await figure.locator(".subnet-reset").click();
+        await expect(comparison).toHaveCount(0);
         await expect(figure).toContainText("0 / 6 states observed");
       }
       await expect(page.locator(".network-view-completion-checklist")).toContainText(

@@ -57,6 +57,8 @@ const PERMISSION_MATRIX = {
   "learning-analytics.functions.ts:startLearningSession": "authenticated",
   "learning-analytics.functions.ts:recordLearningHeartbeat": "authenticated",
   "learning-analytics.functions.ts:recordConceptAttempt": "authenticated",
+  "progress.functions.ts:getMyReviews": "authenticated",
+  "progress.functions.ts:syncMyReviews": "authenticated",
   "progress.functions.ts:getMyProgress": "authenticated",
   "progress.functions.ts:syncMyProgress": "authenticated",
   "local-learning.functions.ts:getLocalLearningMode": "public",
@@ -93,7 +95,7 @@ function findServerFunctions() {
 
 test("every createServerFn export in src/ is registered in PERMISSION_MATRIX", () => {
   const discovered = findServerFunctions();
-  assert.equal(discovered.length, 34);
+  assert.equal(discovered.length, 36);
   assert.deepEqual(discovered, Object.keys(PERMISSION_MATRIX).sort());
   for (const key of discovered) {
     const [file, name] = key.split(":");
@@ -217,7 +219,7 @@ test("all 11 admin-only server functions reject anonymous and learner users with
   }
 });
 
-test("all 14 authenticated functions reject anonymous callers and enforce ownership/account boundaries", async () => {
+test("all 16 authenticated functions reject anonymous callers and enforce ownership/account boundaries", async () => {
   const h = createServerHarness();
   try {
     h.publishChapter(CURRICULUM, CHAPTER);
@@ -244,7 +246,7 @@ test("all 14 authenticated functions reject anonymous callers and enforce owners
     const session = await analyticsFn.startLearningSession({ data: { curriculumSlug: CURRICULUM, chapterSlug: CHAPTER, locale: "ko" } });
     assert.equal(session.ok, true);
 
-    // 1. Anonymous calls to all 14 authenticated functions must fail cleanly without mutating DB.
+    // 1. Anonymous calls to all 16 authenticated functions must fail cleanly without mutating DB.
     h.asRole("anonymous");
     const qBefore = h.sqlite.prepare("SELECT count(*) AS n FROM discussion_questions").get().n;
     const aBefore = h.sqlite.prepare("SELECT count(*) AS n FROM discussion_answers").get().n;
@@ -271,6 +273,16 @@ test("all 14 authenticated functions reject anonymous callers and enforce owners
     assert.equal((await analyticsFn.recordConceptAttempt({
       data: { sessionId: session.sessionId, submissionId: FAKE_UUID, curriculumSlug: CURRICULUM, chapterSlug: CHAPTER, answers: { orientation: "row-column" } },
     })).ok, false);
+    const review = {chapterId: CURRICULUM + "/" + CHAPTER, questionId: "@apply", version: 1, misses: 1, pending: true};
+    const batch = {device: FAKE_UUID, first: 1, changes: [review]};
+    const data = {expectedUserId: "user_learner"};
+    for (const role of ["anonymous", "other", "admin"]) {
+      h.asRole(role);
+      await assert.rejects(() => progressFn.getMyReviews({data}), /Account changed/);
+      await assert.rejects(() => progressFn.syncMyReviews({data: {...data, batch}}), /Account changed/);
+    }
+    assert.equal(h.sqlite.prepare("SELECT count(*) AS n FROM learning_review_books").get().n, 0);
+    h.asRole("anonymous");
     await assert.rejects(() => progressFn.getMyProgress({ data: { expectedUserId: "user_learner" } }), /Account changed/);
     await assert.rejects(() => progressFn.syncMyProgress({ data: { expectedUserId: "user_learner", completedSlugs: [], resume: null } }), /Account changed/);
 
@@ -283,6 +295,15 @@ test("all 14 authenticated functions reject anonymous callers and enforce owners
     h.asRole("learner");
     await assert.rejects(() => progressFn.getMyProgress({ data: { expectedUserId: "user_other" } }), /Account changed/);
     await assert.rejects(() => progressFn.syncMyProgress({ data: { expectedUserId: "user_other", completedSlugs: [], resume: null } }), /Account changed/);
+    h.clearHeaders();
+    assert.deepEqual((await progressFn.syncMyReviews({data: {...data, batch}})).rows, [review]);
+    assert.match(h.header("cache-control") ?? "", /private, no-store/);
+    h.clearHeaders();
+    assert.deepEqual((await progressFn.getMyReviews({data})).rows, [review]);
+    assert.match(h.header("cache-control") ?? "", /private, no-store/);
+    h.publishChapter(CURRICULUM, CHAPTER, {status: "draft", listing: "hidden"});
+    assert.deepEqual((await progressFn.getMyReviews({data})).rows, []);
+    h.publishChapter(CURRICULUM, CHAPTER);
     const ownSync = await progressFn.syncMyProgress({
       data: {
         expectedUserId: "user_learner",

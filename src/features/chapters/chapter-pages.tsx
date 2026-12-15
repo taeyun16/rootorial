@@ -1,3 +1,4 @@
+import { ReviewChapterContext } from "../progress/ReviewContext";
 import { useInitialChapterFragment } from "../../components/useInitialChapterFragment";
 import { ChapterResume } from "../../components/ChapterResume";
 import { lazy, Suspense } from "react";
@@ -67,7 +68,9 @@ function RegisteredChapterPage({
       <ChapterResume chapterId={id} />
       <ChapterNavigationProvider access={navigation} location={{ curriculumSlug, chapterSlug }}>
         <div className={continuousPath ? "continuous-chapter-frame" : "chapter-frame"}>
-          {Chapter ? <Chapter learnerCount={learnerCount} /> : null}
+          <ReviewChapterContext.Provider value={id}>
+            {Chapter ? <Chapter learnerCount={learnerCount} /> : null}
+          </ReviewChapterContext.Provider>
           {/* The only place chapter-to-chapter navigation is drawn; it follows publication state. */}
           <ChapterSequenceNavigation
             curriculumSlug={curriculumSlug}

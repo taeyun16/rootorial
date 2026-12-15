@@ -37,12 +37,12 @@ export function AttentionConceptCheck({
           label: t("value가 먼저 key의 순위를 정하고 query는 마지막에 더한다", "values rank keys first, then the query is added at the end"),
         },
         {
-          value: "query-compares-keys",
-          label: t("query와 key로 가중치를 정해 value를 합친다", "Query–key scores weight the values"),
-        },
-        {
           value: "keys-average-queries",
           label: t("key들이 여러 query를 먼저 평균내고 그 평균이 context가 된다", "keys average all queries first, and that average becomes context"),
+        },
+        {
+          value: "query-compares-keys",
+          label: t("query와 key로 가중치를 정해 value를 합친다", "Query–key scores weight the values"),
         },
       ],
       correctAnswer: attentionQuestions["qk-roles"].correctAnswer,
@@ -176,12 +176,12 @@ export function AttentionConceptCheck({
           label: t("이 장에서 이미 모든 token을 query로 쌓아 같은 sequence끼리 전부 비교한다", "this chapter already stacks every token as a query and compares the sequence with itself"),
         },
         {
-          value: "multi-head-and-mask-now",
-          label: t("이 장을 마치려면 scaling, causal mask, multi-head 조립까지 해야 한다", "completing this chapter requires scaling, causal masking, and multi-head assembly"),
-        },
-        {
           value: "single-query-cross-attention-first",
           label: t("한 질문으로 읽기 → 모든 행이 질문하기", "One decoder query now, a query per token next"),
+        },
+        {
+          value: "multi-head-and-mask-now",
+          label: t("이 장을 마치려면 scaling, causal mask, multi-head 조립까지 해야 한다", "completing this chapter requires scaling, causal masking, and multi-head assembly"),
         },
       ],
       correctAnswer: attentionQuestions["attention-boundary"].correctAnswer,

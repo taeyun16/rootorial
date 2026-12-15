@@ -8,6 +8,8 @@ export function useInitialChapterFragment(chapterId: string) {
     let id: string;
     try { id = decodeURIComponent(hash.slice(1)); } catch { return; }
     if (!id) return;
+    // A single-question retry is temporary. Reload at the notebook without restoring an answer.
+    if (id === "review-retry") id = "review-notebook";
     let active = true;
     let frame = 0;
     let focusedTarget: HTMLElement | null = null;

@@ -19,7 +19,7 @@ import { LinuxPermissionIncidentLab } from "./LinuxPermissionIncidentLab";
 import { LinuxPermissionPolicyLab } from "./LinuxPermissionPolicyLab";
 import { LinuxPermissionsConceptCheck } from "./LinuxPermissionsConceptCheck";
 import { PreviousChapterLink } from "../ChapterSequenceNavigation";
-import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { ChapterCompassSlot, ChapterStartSlot } from "../CurriculumChapterCompass";
 import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
@@ -102,6 +102,7 @@ export function LinuxPermissionsChapter({ learnerCount = 0 }: { learnerCount?: n
             </p>
             <div className="lesson-number">04</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
+            <ChapterStartSlot />
             <p className="lesson-deck">
               {isKo ? (
                 <>지난 장의 프로세스에 <em>자격 증명</em>을 붙이면 “누가 요청했는가”가 생깁니다. Linux는 그 주체와 경로의 owner·group·rwx를 차례로 비교해 첫 번째 거부 지점을 찾고, 필요한 동작만 허용합니다.</>
@@ -322,6 +323,22 @@ octal       6       4       0`}</pre>
 }
 
 const predictionTask = {
+  application: {
+    review: {
+      href: "#path",
+      topic: ["디렉터리 탐색과 파일 읽기", "directory traversal and file access"],
+      example: ["책의 목차를 보는 일과 이미 아는 쪽을 펼치는 일은 다릅니다. 디렉터리에서 r은 이름 목록을 읽고 x는 아는 이름을 찾아갈 수 있게 합니다. 파일 자체에도 읽기 권한이 필요합니다.", "Reading a table of contents and opening a known page are different operations. Directory r lets you list names and x lets you look up a known name. The file itself also needs read permission."],
+    },
+    prompt: ["일반 사용자에게 /lab의 x 권한만 있습니다. 파일 이름 a와 b를 이미 알고 있고 a만 읽을 수 있습니다. 다른 제한이 없다면 두 파일 중 몇 개를 읽을 수 있나요?", "An ordinary user has only x on /lab. They know the names a and b, and only a grants file read permission. With no other restrictions, how many files can they read?"],
+    answer: 1,
+    reasons: [
+      ["목록을 읽지 못하면 아는 이름으로도 열 수 없다.", "Without listing the directory, even a known name cannot be opened."],
+      ["아는 이름을 찾아간 뒤 각 파일의 읽기 권한을 확인한다.", "Look up the known name and then check the file’s read permission."],
+    ],
+    correct: 1,
+    hint: ["목록을 보는 권한과 경로를 따라가는 권한을 구분하세요.", "Separate directory listing from path traversal."],
+    explanation: ["x로 두 이름에 도달합니다. 읽기가 허용된 a만 열어 읽을 수 있어 1개입니다.", "Directory x allows both lookups. Only a grants read access, giving 1 file."],
+  },
   title: ["파일을 읽기 전에 어디에서 막힐까요?", "Where does a file read stop?"],
   prompt: ["일반 사용자가 /lab/a와 /lab/b를 이름으로 엽니다. 두 파일 모두 읽기 가능하며 다른 제한은 없습니다. /lab에서 아래 권한이 적용될 때 몇 개를 읽을 수 있을까요?", "A regular user opens /lab/a and /lab/b by name. Both files are readable with no other restrictions. How many can the user read under each effective permission on /lab?"],
   scenarios: [

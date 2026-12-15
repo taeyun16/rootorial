@@ -1,7 +1,10 @@
 import { useAuth } from "@clerk/tanstack-react-start";
+import { AccountReviews, type ReviewTransport } from "../features/progress/review-sync";
+import { ReviewBook, type ReviewStore } from "../features/progress/review-book";
+import { ReviewContext } from "../features/progress/ReviewContext";
 import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { accountProgressKey, anonymousProgressKey, parseStoredProgress } from "../features/progress/progress";
-import { getMyProgress, syncMyProgress } from "../features/progress/progress.functions";
+import { getMyProgress, getMyReviews, syncMyProgress, syncMyReviews } from "../features/progress/progress.functions";
 import { ProgressClient, type ClientProgress, type ProgressStatus, type ProgressTransport } from "../features/progress/progress-client";
 import type { ResumePoint } from "../features/progress/progress-repository";
 import { useClerkEnabled } from "./ClerkBoundary";
@@ -25,10 +28,31 @@ const browserStorage = {
   removeItem: (key: string) => window.localStorage.removeItem(key),
 };
 
-function StoredProgressProvider({ children, storageKey, remote }: { children: ReactNode; storageKey: string; remote?: ProgressTransport }) {
+function StoredProgressProvider({ children, storageKey, remote, reviewTransport, reviewsEnabled = true }: { reviewTransport?: ReviewTransport; reviewsEnabled?: boolean; children: ReactNode; storageKey: string; remote?: ProgressTransport }) {
   const [state, setState] = useState<ClientProgress>(initial);
   const [practiceEpoch, setPracticeEpoch] = useState(0);
   const clientRef = useRef<ProgressClient | null>(null);
+  const reviews = useMemo<ReviewStore | null>(() => {
+    if (!reviewsEnabled) return null;
+    return reviewTransport ? new AccountReviews(browserStorage, storageKey, reviewTransport) : new ReviewBook(browserStorage, storageKey);
+  }, [reviewsEnabled, storageKey, reviewTransport]);
+  useEffect(() => {
+    if (!reviews) return;
+    const sync = () => { void reviews.sync?.(); };
+    if (reviews.sync) sync();
+    else reviews.refresh();
+    const refresh = (event: StorageEvent) => {
+      if (event.key === null || event.key === reviews.key) reviews.refresh();
+    };
+    window.addEventListener("storage", refresh);
+    window.addEventListener("online", sync);
+    window.addEventListener("focus", sync);
+    return () => {
+      window.removeEventListener("storage", refresh);
+      window.removeEventListener("online", sync);
+      window.removeEventListener("focus", sync);
+    };
+  }, [reviews]);
   const drafts = useMemo(() => new ExperimentDraftStore(browserStorage, storageKey), [storageKey]);
   const draftState = useSyncExternalStore(drafts.subscribe, drafts.getSnapshot, () => emptyDraftSnapshot);
   useEffect(() => { drafts.start(); }, [drafts]);
@@ -61,16 +85,25 @@ function StoredProgressProvider({ children, storageKey, remote }: { children: Re
   const saveResume = useCallback((point: ResumePoint) => clientRef.current?.resume(point) ?? Promise.resolve(), []);
   const retry = useCallback(() => { void clientRef.current?.retry(); }, []);
   const resetLocal = useCallback(() => {
+    const reviewsReset = reviews?.reset?.() ?? true;
     const draftsReset = drafts.reset();
     const progressReset = clientRef.current?.reset() ?? false;
     // Reset transient quiz/prediction evidence even when disk removal fails and
     // LocalLearningTools correctly avoids reloading old persisted progress.
     setPracticeEpoch(epoch => epoch + 1);
-    return draftsReset && progressReset;
-  }, [drafts]);
+    return reviewsReset && draftsReset && progressReset;
+  }, [drafts, reviews]);
   const storageAvailable = state.storageAvailable && draftState.storageAvailable;
   const status = !storageAvailable && state.status === "local" ? "memory" : state.status;
-  return <ExperimentDraftContext.Provider value={drafts}><ProgressContext.Provider value={{ ...state, status, storageAvailable, markComplete, saveResume, retry, resetLocal: remote ? undefined : resetLocal }}><Fragment key={practiceEpoch}>{children}</Fragment></ProgressContext.Provider></ExperimentDraftContext.Provider>;
+  return (
+    <ReviewContext.Provider value={reviews}>
+      <ExperimentDraftContext.Provider value={drafts}>
+        <ProgressContext.Provider value={{ ...state, status, storageAvailable, markComplete, saveResume, retry, resetLocal: remote ? undefined : resetLocal }}>
+          <Fragment key={practiceEpoch}>{children}</Fragment>
+        </ProgressContext.Provider>
+      </ExperimentDraftContext.Provider>
+    </ReviewContext.Provider>
+  );
 }
 
 function AccountProgressProvider({ children, userId }: { children: ReactNode; userId: string }) {
@@ -78,7 +111,11 @@ function AccountProgressProvider({ children, userId }: { children: ReactNode; us
     read: () => getMyProgress({ data: { expectedUserId: userId } }),
     merge: (snapshot) => syncMyProgress({ data: { expectedUserId: userId, completedSlugs: snapshot.completed, resume: snapshot.resume } }),
   }), [userId]);
-  return <StoredProgressProvider storageKey={accountProgressKey(userId)} remote={remote}>{children}</StoredProgressProvider>;
+  const reviewTransport = useMemo<ReviewTransport>(() => ({
+    read: () => getMyReviews({ data: { expectedUserId: userId } }),
+    write: batch => syncMyReviews({ data: { expectedUserId: userId, batch } }),
+  }), [userId]);
+  return <StoredProgressProvider storageKey={accountProgressKey(userId)} remote={remote} reviewTransport={reviewTransport}>{children}</StoredProgressProvider>;
 }
 
 function IdentityProgressProvider({ children }: { children: ReactNode }) {
@@ -88,9 +125,9 @@ function IdentityProgressProvider({ children }: { children: ReactNode }) {
   return <StoredProgressProvider key="anonymous" storageKey={anonymousProgressKey}>{children}</StoredProgressProvider>;
 }
 
-export function ProgressProvider({ children, isolated = false }: { children: ReactNode; isolated?: boolean }) {
+export function ProgressProvider({ children, isolated = false, reviewsEnabled = true }: { children: ReactNode; isolated?: boolean; reviewsEnabled?: boolean }) {
   const clerkEnabled = useClerkEnabled();
-  if (isolated) return <StoredProgressProvider key="rehearsal" storageKey="rootorial-progress:rehearsal:v1">{children}</StoredProgressProvider>;
+  if (isolated) return <StoredProgressProvider key="rehearsal" reviewsEnabled={reviewsEnabled} storageKey="rootorial-progress:rehearsal:v1">{children}</StoredProgressProvider>;
   return clerkEnabled ? <IdentityProgressProvider>{children}</IdentityProgressProvider> : <StoredProgressProvider storageKey={anonymousProgressKey}>{children}</StoredProgressProvider>;
 }
 
