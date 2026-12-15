@@ -36,7 +36,7 @@ export function ChapterResume({ chapterId }: { chapterId: string }) {
       if (!target) return;
       // Retry links move focus within the current attempt. After a reload the
       // attempt is gone, so resume at the quiz instead of a disabled submit.
-      const sectionId = target.closest("form[data-check-purpose]")
+      const sectionId = target.closest("form[data-check-purpose], .review-notebook")
         ? target.closest("section[id]")?.id
         : target.id;
       if (!sectionId || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$/.test(sectionId)) return;

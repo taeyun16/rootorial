@@ -2,6 +2,10 @@ import { auth, clerkClient } from "@clerk/tanstack-react-start/server";
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { env } from "cloudflare:workers";
+import { chapterPublicationKey, isPublicationAccessible } from "../publication/publication";
+import { loadPublicationCatalog } from "../publication/publication.server";
+import { validateReviewBatch } from "./review-changes";
+import { d1ReviewRepository } from "./review-repository.server";
 import { readCompletedFromMetadata, validateCompletedSlugs } from "./progress";
 import { d1ProgressRepository, importProgressOnce, validateResume } from "./progress-repository";
 
@@ -21,7 +25,7 @@ async function accountRepository(expectedUserId: string) {
   if (!userId || userId !== expectedUserId) throw new Error("Account changed. Retry after signing in.");
   const database = (env as unknown as { DB?: D1Database }).DB;
   if (!database) throw new Error("Progress database is unavailable");
-  return { userId, repository: d1ProgressRepository(database) };
+  return { userId, database, repository: d1ProgressRepository(database) };
 }
 
 // Reads never migrate or mutate. Import happens atomically on the first sync.
@@ -47,4 +51,32 @@ export const syncMyProgress = createServerFn({ method: "POST" })
     // A bad client clock must not freeze resume updates indefinitely.
     const resume = data.resume ? { ...data.resume, updatedAt: Math.min(data.resume.updatedAt, Date.now()) } : null;
     return repository.merge(userId, { completed: data.completed, resume });
+  });
+
+async function accountReviews(expectedUserId: string) {
+  const {userId, database} = await accountRepository(expectedUserId);
+  const catalog = await loadPublicationCatalog(database);
+  if (!catalog) throw Error("Review catalog unavailable");
+  const reviews = d1ReviewRepository(database, id => {
+    const [course, chapter] = id.split("/");
+    return isPublicationAccessible(catalog, chapterPublicationKey(course, chapter));
+  });
+  return { userId, reviews };
+}
+
+export const getMyReviews = createServerFn({ method: "GET" })
+  .validator(identityInput)
+  .handler(async ({data}) => {
+    const {userId, reviews} = await accountReviews(data.expectedUserId);
+    return reviews.read(userId);
+  });
+
+export const syncMyReviews = createServerFn({ method: "POST" })
+  .validator((input: unknown) => ({
+    ...identityInput(input),
+    batch: validateReviewBatch((input as Record<string, unknown>).batch),
+  }))
+  .handler(async ({data}) => {
+    const {userId, reviews} = await accountReviews(data.expectedUserId);
+    return reviews.write(userId, data.batch);
   });

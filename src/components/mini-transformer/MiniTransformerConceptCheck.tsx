@@ -33,8 +33,8 @@ export function MiniTransformerConceptCheck({
       ),
       options: [
         { value: "row-copies-current-token", label: t("현재 입력 token을 그대로 복사한다", "copy the current input token") },
-        { value: "prefix-row-predicts-following-token", label: t("바로 다음 토큰", "The next token") },
         { value: "final-row-predicts-first-token", label: t("마지막 행이 첫 token을 예측한다", "make the final row predict the first token") },
+        { value: "prefix-row-predicts-following-token", label: t("바로 다음 토큰", "The next token") },
       ],
       correctAnswer: miniTransformerQuestions["shifted-target"].correctAnswer,
       answerLabel: t("정답: 입력과 target을 한 칸 shift", "Answer: shift inputs and targets by one"),
@@ -144,8 +144,8 @@ export function MiniTransformerConceptCheck({
         "What is the correct loop for greedy autoregressive decoding?",
       ),
       options: [
-        { value: "predict-all-future-tokens-once", label: t("한 번의 forward로 모든 미래 token을 확정한다", "decide every future token in one forward pass") },
         { value: "append-recompute-stop-on-eos-or-limit", label: t("마지막 행에서 선택 → 추가 → 다시 계산", "Pick from last row, append, rerun") },
+        { value: "predict-all-future-tokens-once", label: t("한 번의 forward로 모든 미래 token을 확정한다", "decide every future token in one forward pass") },
         { value: "remove-prefix-after-each-token", label: t("새 token을 만들 때마다 이전 prefix를 버린다", "discard the previous prefix after every new token") },
       ],
       correctAnswer: miniTransformerQuestions["autoregressive-loop"].correctAnswer,

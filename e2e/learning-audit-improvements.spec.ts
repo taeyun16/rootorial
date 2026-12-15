@@ -1,5 +1,5 @@
 import { curricula } from "../src/data/curriculum";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import { gotoHydrated, reloadHydrated } from "./helpers/hydration";
 
 const preview = process.env.CONTENT_PREVIEW_URL ?? "http://localhost:3101";
@@ -24,6 +24,9 @@ for (const width of [360, 390, 1440]) {
       await start.press("Enter");
       await expect(page.locator(`#${target}`)).toBeFocused();
       await expect(page).toHaveURL(new RegExp(`#${target}$`));
+      if (chapter === "interfaces-addresses-and-loopback") {
+        await expect(page.locator(".network-figure-prediction button").last()).toBeInViewport({ ratio: 1 });
+      }
     }
   });
 
@@ -120,6 +123,19 @@ for (const curriculum of curricula) {
         await test.step(chapter.slug, async () => {
           await page.goto(route(curriculum.slug, chapter.slug) + "?lang=" + locale, { waitUntil: "domcontentloaded" });
           await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+          const start = page.locator(".lesson-first-action");
+          await expect(start).toBeInViewport();
+          const target = await start.getAttribute("href");
+          expect(target).toMatch(/^#[\w-]+$/);
+          await start.press("Enter");
+          const task = page.locator(target ?? "");
+          await expect(task).toBeFocused();
+          if (curriculum.slug === "linux-networking") {
+            await expect(task.locator(".network-figure-prediction button").last()).toBeInViewport({ ratio: 1 });
+          }
+          if (curriculum.slug === "infrastructure-design") {
+            await expect(task.locator("button:enabled").first()).toBeInViewport({ ratio: 1 });
+          }
           const form = page.locator('[data-check-purpose="core"]');
           const fields = form.locator("[data-question-id]");
           await expect(fields).toHaveCount(5);
@@ -142,6 +158,13 @@ for (const curriculum of curricula) {
                 hidden: !!wrong?.querySelector("details:not([open])"),
               };
             }));
+            const recorded = await page.locator(".review-notebook [data-review]").evaluateAll(items =>
+              items.map(item => item.getAttribute("data-review")).sort());
+            expect(recorded).toEqual(results.filter(item => !item.correct).map(item => item.id).sort());
+            // A fixed letter must never solve a majority of the chapter.
+            const hits = results.filter((item) => item.correct).length;
+            expect(hits).toBeGreaterThanOrEqual(1);
+            expect(hits).toBeLessThanOrEqual(2);
             const retryTargets = await form.locator(".concept-retry-list a").evaluateAll((links) =>
               links.map((link) => link.getAttribute("href")),
             );
@@ -277,7 +300,7 @@ const commonMistakes: Record<string, [string, string]> = {
   "diagnose-a-linux-network": ["1", "2"],
   "network-namespaces-and-boundaries": ["0", "1"],
   "veth-bridges-and-routing": ["0", "1"],
-  "egress-nat-and-conntrack": ["5200", "5100"],
+  "egress-nat-and-conntrack": ["7300", "5100"],
   "network-policy-and-firewalls": ["1", "0"],
   "service-discovery-and-load-balancing": ["0", "1"],
   "availability-and-failure-domains": ["48", "52"],
@@ -306,6 +329,13 @@ for (const curriculum of curricula) {
           const submit = pair.getByRole("button", { name: locale === "ko" ? "두 답 확인" : "Check both answers" });
           await expect(first).toHaveAccessibleName(/^A .+/);
           await expect(second).toHaveAccessibleName(/^B .+/);
+          if (slug === "egress-nat-and-conntrack") {
+            const ports = await pair.getByRole("textbox").evaluateAll(inputs =>
+              inputs.map(input => Number((input as HTMLInputElement).labels?.[0]?.textContent?.match(/\d{4}/)?.[0])),
+            );
+            expect(ports).toEqual([7300, 5100]);
+            expect(ports[0] - Number(a)).not.toBe(ports[1] - Number(b));
+          }
           await first.fill(" " + a + " ");
           await second.fill(" ");
           await expect(submit).toBeDisabled();
@@ -587,3 +617,288 @@ test("chapter header keeps its name and progress on one line on small screens", 
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
 });
+
+// Come back to the exact control that needs work, even if the same section
+// was just visited from a different question.
+async function reviewPrediction(form: Locator, control: Locator, locale: string) {
+  const link = form.locator(".concept-review-link");
+  const href = await link.getAttribute("href", { timeout: 5000 });
+  expect(href).toMatch(/^#[a-z][a-z-]*$/);
+  await link.press("Enter");
+  const section = form.page().locator(href as string);
+  const note = section.locator(".prediction-review-note");
+  const back = note.locator(".concept-return");
+  await expect(back).toBeInViewport({ ratio: 1 });
+  await expect(note.locator("p")).not.toBeEmpty();
+  if (locale === "en") await expect(note).not.toContainText(/[가-힣]/);
+  await expect(form.page().locator(".concept-return")).toHaveCount(1);
+  await back.press("Enter");
+  await expect(control).toBeFocused();
+  await expect(control).toBeInViewport({ ratio: 1 });
+  await expect(note).toHaveCount(0);
+  // A sticky header can cover an input that is technically in the viewport.
+  await expect.poll(() => control.evaluate((node) => {
+    const rect = node.getBoundingClientRect();
+    return document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2) === node;
+  })).toBe(true);
+}
+
+// New cases change a premise. Neither original answer can solve the new case.
+// Each expectation pairs the result with the zero-based index of its rationale.
+const applications: Record<string, [string, number]> = {
+  vectors: ["12", 1],
+  optimization: ["7", 0],
+  "neural-networks": ["5", 0],
+  training: ["2", 1],
+  embeddings: ["5", 1],
+  sequences: ["11", 0],
+  attention: ["9", 1],
+  "self-attention": ["6", 0],
+  "transformer-block": ["11", 0],
+  "mini-transformer": ["7", 1],
+  "shell-and-filesystem": ["/work/out/log", 0],
+  "boot-to-shell": ["3", 1],
+  "processes-and-signals": ["3", 0],
+  "users-and-permissions": ["1", 1],
+  "memory-and-virtual-addresses": ["8201", 1],
+  "storage-and-filesystems": ["0", 0],
+  "networking-from-a-packet": ["8", 1],
+  "assemble-a-tiny-linux": ["1", 0],
+  "interfaces-addresses-and-loopback": ["3", 1],
+  "subnets-neighbors-and-gateways": ["192.0.2.129", 0],
+  "routes-and-packet-paths": ["3", 1],
+  "sockets-ports-and-tcp": ["6", 0],
+  "dns-and-service-reachability": ["2", 0],
+  "diagnose-a-linux-network": ["1", 1],
+  "network-namespaces-and-boundaries": ["2", 0],
+  "veth-bridges-and-routing": ["2", 1],
+  "egress-nat-and-conntrack": ["6100", 1],
+  "network-policy-and-firewalls": ["2", 0],
+  "service-discovery-and-load-balancing": ["1", 0],
+  "availability-and-failure-domains": ["5", 1],
+  "network-observability-and-capacity": ["8", 0],
+  "assemble-a-namespace-platform": ["900", 1],
+};
+
+for (const curriculum of curricula) {
+  for (const locale of ["ko", "en"] as const) {
+    const chapters = curriculum.chapters[locale].filter((chapter) => chapter.status === "available");
+    if (!chapters.length) continue;
+    test(`apply a changed condition · ${curriculum.slug} · ${locale}`, async ({ page }) => {
+      test.setTimeout(180_000);
+      await page.setViewportSize({ width: 360, height: 800 });
+      for (const { slug } of chapters) {
+        await test.step(slug, async () => {
+          const [a, b] = predictions[slug];
+          const [value, reason] = applications[slug];
+          expect([a, b]).not.toContain(value);
+          await gotoHydrated(page, route(curriculum.slug, slug) + "?lang=" + locale);
+          const pair = page.locator(".prediction-pair");
+          await pair.locator(":scope > summary").press("Enter");
+          const app = pair.locator(".prediction-application");
+          const cases = pair.locator(".prediction-case input");
+          await expect(app).toHaveCount(0);
+          await cases.first().fill(a);
+          await cases.last().fill(commonMistakes[slug][1]);
+          await cases.last().press("Enter");
+          const pending = page.locator(".review-notebook [data-review]");
+          await expect(pending).toHaveAttribute("data-review", "@compare");
+          await reviewPrediction(pair, cases.last(), locale);
+          await expect(cases.first()).toHaveValue(a);
+          await expect(cases.last()).toHaveValue(commonMistakes[slug][1]);
+          await expect(pair.locator(".prediction-reveal")).toHaveJSProperty("open", false);
+          await cases.last().fill(b);
+          await cases.last().press("Enter");
+          await expect(pending).toHaveCount(0);
+          await expect(app.locator("summary")).toBeVisible();
+          await app.locator("summary").press("Enter");
+          const response = app.getByRole("textbox");
+          const reasons = app.getByRole("radio");
+          const check = app.locator('button[type="submit"]');
+          const feedback = app.getByRole("status");
+          await expect(response).toHaveAccessibleName(/.+/);
+          await response.fill(a);
+          await expect(check).toBeDisabled();
+          await reasons.nth(reason).check();
+          for (const old of [a, b]) {
+            await response.fill(old);
+            await response.press("Enter");
+            await expect(feedback).toHaveAttribute("data-result", "value");
+            await expect(response).toHaveAttribute("aria-invalid", "true");
+            await expect(app.locator("details")).toHaveJSProperty("open", false);
+          }
+          await expect(pending).toHaveAttribute("data-review", "@apply");
+          await reviewPrediction(app, response, locale);
+          await expect(response).toHaveValue(b);
+          await expect(reasons.nth(reason)).toBeChecked();
+          await response.fill(value);
+          await reasons.nth(1 - reason).check();
+          await check.click();
+          await expect(feedback).toHaveAttribute("data-result", "reason");
+          await reviewPrediction(app, reasons.nth(1 - reason), locale);
+          await expect(reasons.nth(1 - reason)).toBeChecked();
+          await expect(app.locator(".prediction-reveal")).toHaveJSProperty("open", false);
+          await expect(response).toHaveAttribute("aria-invalid", "false");
+          await reasons.nth(reason).check();
+          await expect(response).toHaveValue(value);
+          await expect(feedback).toBeEmpty();
+          await check.press("Enter");
+          await expect(feedback).toHaveAttribute("data-result", "correct");
+          await expect(pending).toHaveCount(0);
+          await expect(feedback).toContainText(value);
+          await expect(pair.locator(".concept-review-link")).toHaveCount(0);
+          if (locale === "en") await expect(app).not.toContainText(/[가-힣]/);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+          await response.fill(a);
+          await expect(feedback).toBeEmpty();
+          await expect(cases.first()).toHaveValue(a);
+          await expect(cases.last()).toHaveValue(b);
+          await expect(page.locator(".complete-button")).toHaveAttribute("data-completion-ready", "false");
+          await cases.first().fill("");
+          await expect(app).toHaveCount(0);
+        });
+      }
+    });
+  }
+}
+
+for (const locale of ["ko", "en"]) {
+  test(`review notebook keeps only changed attempts and retries independently · ${locale}`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    const chapter = route("transformer-from-zero", "vectors") + "?lang=" + locale;
+    await gotoHydrated(page, chapter);
+    const quiz = page.locator('[data-check-purpose="core"]');
+    const book = page.locator(".review-notebook");
+    const submit = quiz.locator('button[type="submit"]');
+    await expect(book).toHaveCount(0);
+    for (const [i, value] of ["flat", "zero", "2-4-8", "shape-kept", "zero"].entries()) {
+      await quiz.locator("fieldset").nth(i).locator(`[data-option-value="${value}"]`).click();
+    }
+    await submit.click();
+    await submit.click();
+    await quiz.locator('[data-question-id="orientation"] [data-option-value="error"]').click();
+    await submit.click();
+    const items = book.locator("[data-review]");
+    await expect(items).toHaveCount(2);
+    await expect(items.first()).toContainText(locale === "ko" ? "오답 2회" : "Missed 2×");
+    await expect(items.last()).toContainText(locale === "ko" ? "오답 1회" : "Missed 1×");
+    await gotoHydrated(page, preview + "/admin/preview/curricula/transformer-from-zero?lang=" + locale);
+    await book.locator("a").click();
+    await expect(page.locator("#review-notebook")).toBeFocused();
+    await expect(book).toHaveJSProperty("open", true);
+    await items.first().press("Enter");
+    const form = page.locator("#review-retry");
+    await expect(form).toBeFocused();
+    await form.locator('[value="flat"]').check();
+    await form.locator('[type="submit"]').click();
+    await form.locator(".concept-review-link").press("Enter");
+    await page.locator("#orientation .concept-return").press("Enter");
+    await expect(form).toBeFocused();
+    await expect(page.locator('.chapter-resume a[href="#check"]')).toBeVisible();
+    await expect(items.first()).toContainText(locale === "ko" ? "오답 3회" : "Missed 3×");
+    await form.locator('[value="row-column"]').check();
+    await form.locator('[type="submit"]').click();
+    await expect(form.locator('[data-correct="true"]')).toBeVisible();
+    await expect(items).toHaveCount(1);
+    await form.locator("button").click();
+    await form.locator('[value="undefined"]').check();
+    await form.locator('[type="submit"]').click();
+    await expect(items).toHaveCount(0);
+    await expect(quiz.locator('[aria-pressed="true"]')).toHaveCount(0);
+    await expect(submit).toBeDisabled();
+    await expect(page.locator(".complete-button")).toHaveAttribute("data-completion-ready", "false");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    await expect(page).toHaveURL(/#review-retry$/);
+    await reloadHydrated(page);
+    await expect(page.locator("#review-notebook")).toBeFocused();
+    await expect(book).toHaveJSProperty("open", true);
+    await expect(items).toHaveCount(0);
+    await book.locator(":scope > button").click();
+    await book.locator("button").last().click();
+    await expect(book).toHaveCount(0);
+  });
+}
+
+test("review notebook opens the prerequisite after refresh and ignores formatting errors", async ({ page }) => {
+  await gotoHydrated(page, route("transformer-from-zero", "vectors"));
+  const pair = page.locator(".prediction-pair");
+  await pair.locator(":scope > summary").click();
+  const cases = pair.locator(".prediction-case input");
+  const book = page.locator(".review-notebook");
+  const app = pair.locator(".prediction-application");
+  await cases.first().fill("?");
+  await cases.last().fill("6");
+  await cases.last().press("Enter");
+  await expect(book).toHaveCount(0);
+  async function solve() {
+    await cases.first().fill("8");
+    await cases.last().fill("6");
+    await cases.last().press("Enter");
+    await expect(app).toHaveCount(1);
+  }
+  await solve();
+  await app.locator("summary").click();
+  await app.getByRole("radio").first().check();
+  await app.getByRole("textbox").fill("12");
+  await app.getByRole("textbox").press("Enter");
+  await app.getByRole("textbox").press("Enter");
+  await reloadHydrated(page);
+  await book.locator("summary").click();
+  const retry = book.locator('[data-review="@apply"]');
+  await expect(retry).toContainText("오답 1회");
+  await retry.click();
+  await expect(cases.first()).toBeFocused();
+  await solve();
+  await retry.click();
+  await expect(app.getByRole("textbox")).toBeFocused();
+  await page.getByRole("button", { name: "연습 진도 초기화" }).click();
+  await expect(book).toHaveCount(0);
+  await reloadHydrated(page);
+  await expect(book).toHaveCount(0);
+});
+
+test("review notebook limits anonymous links to published chapters in this course", async ({ page }) => {
+  await page.addInitScript(() => {
+    const rows = ["transformer-from-zero/vectors", "transformer-from-zero/optimization", "linux-systems/shell-and-filesystem"]
+      .map(chapterId => ({ chapterId, questionId: "@compare", version: 1, misses: 2, pending: true }));
+    localStorage.setItem("rootorial-progress:reviews:v1", JSON.stringify(rows));
+  });
+  await gotoHydrated(page, "/curricula/transformer-from-zero");
+  const links = page.locator(".review-notebook a");
+  await expect(links).toHaveCount(1);
+  await expect(links).toHaveAttribute("href", "/curricula/transformer-from-zero/chapters/vectors#review-notebook");
+});
+
+for (const locale of ["ko", "en"]) {
+  test(`first lesson connects feedback and home notation to actual results · ${locale}`, async ({page}) => {
+    await page.setViewportSize({width: 360, height: 800});
+    await gotoHydrated(page, route("transformer-from-zero", "vectors") + "?lang=" + locale);
+    const warmup = page.locator("#vector-first-action");
+    for (const [value, ko, en] of [
+      ["[5, 4]", "2를 더한", "adds 2"],
+      ["[3, 2]", "처음 화살표", "original endpoint"],
+      ["[6, 4]", "맞았어요", "Correct."],
+    ]) {
+      await warmup.getByRole("radio", {name: value}).check();
+      await expect(warmup.getByRole("status")).toHaveCount(0);
+      await warmup.getByRole("button").click();
+      await expect(warmup.getByRole("status")).toContainText(locale === "ko" ? ko : en);
+      await expect(warmup.getByRole("status")).toContainText("3 × 2 = 6");
+      await expect(warmup.locator(".vector-shape-bridge")).toContainText("(2, 2)");
+    }
+    await expect(page.locator(".review-notebook")).toHaveCount(0);
+    await gotoHydrated(page, route("linux-systems", "shell-and-filesystem") + "?lang=" + locale);
+    await expect(page.locator(".linux-prompt-anatomy")).toContainText(locale === "ko" ? "홈 폴더" : "home folder");
+    const input = page.locator(".linux-terminal-form input");
+    for (const [command, output] of [
+      ["pwd", "/home/student"], ["cd /etc", ""], ["pwd", "/etc"], ["whoami", "student"],
+      ["cd ~", ""], ["pwd", "/home/student"],
+    ]) {
+      await input.fill(command);
+      await input.press("Enter");
+      if (output) await expect(page.locator(".linux-terminal-entry").last().locator("pre")).toHaveText(output);
+    }
+    await expect(page.locator(".linux-terminal-toolbar strong")).toHaveText("student@rootorial:~");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  });
+}

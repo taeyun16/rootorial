@@ -20,7 +20,7 @@ import { LinuxTinySystemConceptCheck } from "./LinuxTinySystemConceptCheck";
 import { LinuxTinySystemIncidentLab } from "./LinuxTinySystemIncidentLab";
 import { RealLinuxTerminal } from "./RealLinuxTerminal";
 import { PreviousChapterLink } from "../ChapterSequenceNavigation";
-import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { ChapterCompassSlot, ChapterStartSlot } from "../CurriculumChapterCompass";
 import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
@@ -103,6 +103,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
             </p>
             <div className="lesson-number">08</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
+            <ChapterStartSlot />
             <p className="lesson-deck">
               {isKo ? (
                 <>앞선 일곱 장을 다시 외우지는 않습니다. 대신 <em>kernel image와 rootfs</em>로 부팅하면 어떤 상태가 생기는지, 그리고 PID 1이 어떤 순서로 준비해야 report 파일의 바이트가 상대 쪽 <code>recv</code>까지 가는지를 하나의 흐름으로 잇습니다.</>
@@ -320,6 +321,22 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
 }
 
 const predictionTask = {
+  application: {
+    review: {
+      href: "#evidence",
+      topic: ["기록으로 찾는 첫 실패", "the first failure in a system log"],
+      example: ["서비스가 시작된 뒤 설정 파일을 열다가 멈췄습니다. 이때 응답이 없더라도 먼저 파일 열기 오류를 살펴봅니다. 아직 실행하지 않은 단계는 원인을 보여 주지 않습니다.", "A service starts but stops while opening its configuration. Even if no reply arrives, inspect the file error first. A step that never ran cannot identify the cause."],
+    },
+    prompt: ["1번은 /init 실행, 2번은 설정 읽기, 3번은 응답 전달입니다. /init을 찾지 못해 설정 읽기와 응답 전달을 건너뛰었습니다. 먼저 고쳐야 할 단계 번호는?", "Step 1 runs /init, 2 reads configuration and 3 sends a response. The system could not find /init and skipped both later steps. Which step number needs fixing first?"],
+    answer: 1,
+    reasons: [
+      ["뒤 단계가 시작되려면 /init부터 실행돼야 한다.", "The later steps depend on /init starting."],
+      ["응답이 없으므로 마지막 단계부터 고친다.", "A missing response means the final step needs fixing first."],
+    ],
+    correct: 0,
+    hint: ["실패가 기록된 단계와 실행조차 되지 않은 단계를 구분하세요.", "Distinguish the recorded failure from steps that never ran."],
+    explanation: ["1번에서 /init이 시작되지 않았습니다. 설정과 응답 경로는 아직 검사하지 못했습니다.", "Step 1 failed to start /init. The configuration and response path have yet to be tested."],
+  },
   title: ["가장 먼저 실패한 단계는 어디일까요?", "Which check fails first?"],
   prompt: ["점검 순서는 1번 /init 실행, 2번 파일 읽기, 3번 응답 전달입니다. 각 실행에서 처음 실패한 단계 번호를 적으세요.", "The checks run in order. Step 1 runs /init, 2 reads the file, and 3 delivers the reply. Enter the first failed step for each run."],
   scenarios: [

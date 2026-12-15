@@ -146,8 +146,8 @@ export function LinuxBootConceptCheck({
         ? <><code>VFS: Mounted root</code> 뒤에 <code>Failed to execute /sbin/init</code>가 보입니다. 처음 실패한 경계는 어디일까요?</>
         : <><code>VFS: Mounted root</code> is followed by <code>Failed to execute /sbin/init</code>. Which boundary failed first?</>,
       options: [
-        { value: "kernel-decompression", label: t("커널 이미지 압축 해제", "Kernel image decompression") },
         { value: "init-exec", label: t("init 실행", "Launching init") },
+        { value: "kernel-decompression", label: t("커널 이미지 압축 해제", "Kernel image decompression") },
         { value: "firmware-handoff", label: t("펌웨어에서 커널 인계", "Firmware-to-kernel handoff") },
       ],
       correctAnswer: "init-exec",

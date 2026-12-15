@@ -33,8 +33,8 @@ export function NetworkObservabilityCapacityConceptCheck({
       ),
       options: [
         { value: "host-output-is-global", label: t("host 출력은 모든 namespace의 socket을 합칩니다", "Host output combines sockets from every namespace") },
-        { value: "probe-in-owning-namespace", label: t("app namespace 안에서 ss를 실행합니다", "Run ss inside the app namespace") },
         { value: "tool-name-defines-scope", label: t("도구 이름이 같으면 실행 위치는 중요하지 않습니다", "The execution location does not matter when the tool name is the same") },
+        { value: "probe-in-owning-namespace", label: t("app namespace 안에서 ss를 실행합니다", "Run ss inside the app namespace") },
       ],
       correctAnswer: infrastructureNetworkObservabilityQuestions["observation-scope"].correctAnswer,
       answerLabel: t("정답: object를 소유한 namespace에서 probe 실행", "Answer: run the probe in the object's owning namespace"),
@@ -77,8 +77,8 @@ export function NetworkObservabilityCapacityConceptCheck({
       ),
       options: [
         { value: "absence-proves-no-traffic-anywhere", label: t("전체 topology 어디에도 traffic이 없음", "No traffic exists anywhere in the topology") },
-        { value: "capture-needs-no-flow-key", label: t("flow key나 시간 구간 없이도 packet이 없다고 확정할 수 있음", "The packet is definitely absent, even without a flow key or time window") },
         { value: "absence-is-scope-and-window-bound", label: t("그 capture 지점에서, 그 flow를, 그 시간 구간에는 보지 못함", "It was not seen at that capture point, for that flow, in that window") },
+        { value: "capture-needs-no-flow-key", label: t("flow key나 시간 구간 없이도 packet이 없다고 확정할 수 있음", "The packet is definitely absent, even without a flow key or time window") },
       ],
       correctAnswer: infrastructureNetworkObservabilityQuestions["capture-absence"].correctAnswer,
       answerLabel: t("정답: '없다'는 관찰도 그 지점과 시간 구간 안에서만 성립", "Answer: 'not seen' holds only for that point and time window"),

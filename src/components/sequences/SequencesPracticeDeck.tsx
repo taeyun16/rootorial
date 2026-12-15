@@ -79,7 +79,7 @@ export function SequencesPracticeDeck() {
       const localized = {
         "reproduce-shared-recurrence": {
           skillId: t("재현", "reproduce"),
-          label: "h[t]",
+          label: "h[t+1]",
           title: t(
             "새 sequence에서 같은 cell로 recurrence를 재현하세요",
             "Reproduce the shared recurrence on new sequences",
@@ -207,8 +207,8 @@ export function SequencesPracticeDeck() {
         expected: `[3, 1] · ${stateText(expectedVisible.states)}`,
         actual: `[${visible.outputShape.join(", ")}] · ${stateText(visible.states)}`,
         explanation: t(
-          "각 h[t]는 현재 x[t]와 바로 이전 h[t−1]을 모두 사용합니다.",
-          "Every h[t] uses both current x[t] and the immediately previous h[t−1].",
+          "입력 x[t]를 읽고 이전 기억 h[t]를 반영해 h[t+1]을 만듭니다.",
+          "Each h[t+1] uses the current input x[t] and the previous state h[t].",
         ),
       },
       {
@@ -443,7 +443,7 @@ second:  x=[-0.3,0.7,0,-0.1], r=0.4`}</code></pre>
               label="learnerRecurrence"
               value={recurrencePolicy}
               options={[
-                { value: "shared-recurrence", label: "tanh(x[t] + r·h[t−1])" },
+                { value: "shared-recurrence", label: "tanh(x[t] + r·h[t])" },
                 { value: "input-only", label: "tanh(x[t])" },
                 { value: "sum-then-tanh", label: "tanh(sum(sequence))" },
               ]}

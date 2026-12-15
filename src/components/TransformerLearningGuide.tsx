@@ -12,6 +12,19 @@ import {
 import { requestContentFeedback } from "../features/feedback/content-feedback-events";
 import { useLocale } from "../features/localization/localization";
 
+export function TransformerStartLink({ chapterSlug, ko, en }: {
+  chapterSlug: TransformerLearningGuideSlug;
+  ko: string;
+  en: string;
+}) {
+  const { locale } = useLocale();
+  return (
+    <ChapterStartLink href={transformerLearningGuides[chapterSlug].coreActions[0].href}>
+      {locale === "ko" ? `지금 시작 · ${ko}` : `Start · ${en}`}
+    </ChapterStartLink>
+  );
+}
+
 export function TransformerLearningGuide({
   chapterSlug,
 }: {
@@ -74,6 +87,14 @@ export function TransformerLearningGuide({
       </div>
 
       <ChapterTerms terms={guide.terms.slice(0, 2)} />
+      <nav className="formula-review" aria-label={t("예시로 수식 읽기", "Worked examples")}>
+        <strong>{t("예시로 수식 읽기", "Worked examples")}</strong>
+        {prerequisite.review.map(item => (
+          <ChapterStartLink key={item.href} className="formula-review-link" href={item.href}>
+            {item.label[locale]} →
+          </ChapterStartLink>
+        ))}
+      </nav>
       <LearningDisclosure title={t("학습 위치·선수개념·용어 자세히 보기", "Learning context, prerequisites, and terms")}>
       <ol className="transformer-learning-phases" aria-label={t("Transformer 학습 단계", "Transformer learning phases")}>
         {transformerLearningPhases.map((phase, index) => (
@@ -93,13 +114,10 @@ export function TransformerLearningGuide({
         <p>{guide.transformerRole[locale]}</p>
       </div>
 
-      {prerequisite ? <div className="learning-guide-prerequisites">
+      <div className="learning-guide-prerequisites">
         <strong>{t("선수개념과 이번 장의 연결", "Prerequisites and this chapter")}</strong>
         <p>{prerequisite.carry[locale]}</p>
-        <nav aria-label={t("선수개념 복습", "Review prerequisites")}>
-          {prerequisite.review.map(item => <a key={item.href} href={item.href}>{item.label[locale]} →</a>)}
-        </nav>
-      </div> : null}
+      </div>
 
       <div className="transformer-key-terms">
         <div className="transformer-key-terms-heading">

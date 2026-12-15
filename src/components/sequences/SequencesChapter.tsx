@@ -22,7 +22,7 @@ import { MathFormula } from "../MathFormula";
 import { NotebookCell } from "../NotebookCell";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
-import { TransformerLearningGuide } from "../TransformerLearningGuide";
+import { TransformerLearningGuide, TransformerStartLink } from "../TransformerLearningGuide";
 import { SequenceDebuggerLab } from "./SequenceDebuggerLab";
 import { SequenceMemoryLab } from "./SequenceMemoryLab";
 import { SequencesConceptCheck } from "./SequencesConceptCheck";
@@ -113,6 +113,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
             </p>
             <div className="lesson-number">06</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
+            <TransformerStartLink chapterSlug="sequences" ko="입력 순서를 바꿔 보세요" en="Change the input order" />
             <p className="lesson-deck">
               {isKo ? (
                 <>숫자 1과 3을 읽을 때 1을 먼저 읽는 경우와 3을 먼저 읽는 경우를 비교합니다. 같은 두 값을 <em>다른 순서</em>로 읽으면 마지막에 남는 기억도 달라질까요?</>
@@ -125,7 +126,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
               <ul>
                 <li>{t("순서가 있는 embedding [B,T,D]를 같은 cell에 차례로 넣고, 모든 시점의 hidden [B,T,H]와 마지막 state [B,H]를 구분할 수 있다.", "Feed ordered embeddings [B,T,D] through a shared cell and distinguish hidden trace [B,T,H] from final state [B,H].")}</li>
-                <li>{t("hₜ=tanh(Wₓxₜ+Wₕhₜ₋₁)을 펼쳐, 같은 token들도 순서가 바뀌면 마지막 state가 달라진다는 것을 보일 수 있다.", "Unroll h_t=tanh(W_x x_t+W_h h_(t-1)) and show that order changes the final state for the same token multiset.")}</li>
+                <li>{t("같은 입력도 순서를 바꾸면 마지막 기억이 달라질 수 있는 이유를 한 단계씩 설명할 수 있다.", "Trace how changing the order of the same inputs can change the final memory.")}</li>
                 <li>{t("첫 token까지 가는 gradient를 국소 Jacobian의 곱으로 계산해, forward에서 기억이 남는 것과 gradient가 살아남는 것을 구분할 수 있다.", "Compute the gradient to the first token as a product of local Jacobians and distinguish forward memory from gradient preservation.")}</li>
                 <li>{t("LSTM에서 기억을 넘기고(carry), 새로 쓰고(write), 드러내는(reveal) gate를 조립하고 cₜ와 hₜ의 역할을 구분할 수 있다.", "Assemble LSTM carry, write, and reveal gates and distinguish c_t from h_t.")}</li>
                 <li>{t("긴 recurrent 경로가 Attention의 직접 정보 접근이 필요해지는 이유를 설명할 수 있다.", "Explain why long recurrent paths motivate Attention's direct access to information.")}</li>
@@ -179,18 +180,18 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
 
           <section className="article-section" id="recurrence">
             <div className="margin-label">02 — SHARED RECURRENCE</div>
-            <h2>{t("cell은 하나를 다시 쓰고, 시점마다 다른 state를 넘깁니다", "Reuse one cell and pass a different state at each step")}</h2>
+            <h2>{t("입력을 하나 읽을 때마다 기억을 갱신합니다", "Update the memory after each input")}</h2>
             <p>{t(
-              "scalar 교육 모델은 입력 xₜ와 이전 hidden hₜ₋₁을 더해 tanh로 누릅니다. recurrent gain r은 이전 state가 다음 계산에 미치는 세기입니다. weight는 공유되지만 hₜ₋₁이 매번 달라서 시점의 결과도 달라집니다.",
-              "The scalar teaching model adds current input x_t to prior hidden h_(t-1), then squashes with tanh. Recurrent gain r controls how strongly prior state enters the next computation. The weight is shared, but each timestep receives a different h_(t-1).",
+              "입력 번호 t는 0부터 셉니다. hₜ는 입력을 t개 읽은 뒤의 기억입니다. 첫 입력 x₀을 읽기 전에는 h₀=0입니다. 지금 입력에 이전 기억의 r배를 더한 뒤, tanh로 값을 −1과 1 사이로 줄입니다. 예를 들어 x₀=1이면 첫 결과는 h₁=tanh(1+r×0) ≈ 0.762입니다. 다음에는 이 값을 x₁과 함께 씁니다.",
+              "Input positions t start at 0. The state hₜ is the memory after reading t inputs. Before the first input x₀, h₀=0. Add the current input to r times the previous memory. The function tanh maps the result between −1 and 1. If x₀=1, then h₁=tanh(1+r×0) ≈ 0.762. Use that state with x₁ next.",
             )}</p>
-            <MathFormula latex={String.raw`h_t=\tanh(x_t+r h_{t-1}),\qquad h_0=0`} display />
+            <MathFormula latex={String.raw`h_{t+1}=\tanh(x_t+r h_t),\qquad h_0=0`} display />
             <div className="sequences-unroll">
-              <article><span>t0</span><strong>h₀ → x₀ → h₁</strong><p>{t("첫 prefix", "first prefix")}</p></article>
+              <article><span>t0</span><strong>h₀ → x₀ → h₁</strong><p>{t("입력 한 개를 읽은 뒤", "after one input")}</p></article>
               <span aria-hidden="true">→</span>
-              <article><span>t1</span><strong>h₁ → x₁ → h₂</strong><p>{t("두 token prefix", "two-token prefix")}</p></article>
+              <article><span>t1</span><strong>h₁ → x₁ → h₂</strong><p>{t("입력 두 개를 읽은 뒤", "after two inputs")}</p></article>
               <span aria-hidden="true">→</span>
-              <article><span>t2</span><strong>h₂ → x₂ → h₃</strong><p>{t("마지막 압축", "final compression")}</p></article>
+              <article><span>t2</span><strong>h₂ → x₂ → h₃</strong><p>{t("입력 세 개를 읽은 뒤", "after three inputs")}</p></article>
             </div>
             <p className="sequences-precision-note">{t(
               "이 장의 스칼라 state와 미리 정한 gate 값은 원리를 보여 주려고 만든, 늘 같은 결과를 내는 연습장입니다. 실제 RNN/LSTM은 vector state와 학습된 행렬을 쓰고, gate는 sigmoid가 만든 0과 1 사이의 값입니다.",
@@ -265,8 +266,8 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
             <div className="margin-label">06 — OPTIONAL DEEP DIVE · GATED CARRY</div>
             <h2>{t("LSTM은 carry, write, reveal 경로를 서로 다른 gate로 엽니다", "An LSTM opens carry, write, and reveal paths with separate gates")}</h2>
             <p>{t(
-              "cell state c는 이전 기억을 더 직접 실어 나릅니다. forget gate f는 이전 c를 얼마나 남길지, input gate i는 후보 g를 얼마나 쓸지, output gate o는 현재 c를 hidden h로 얼마나 드러낼지 정합니다.",
-              "Cell state c carries prior memory more directly. Forget gate f controls how much prior c remains, input gate i controls how much candidate g is written, and output gate o controls how much current c is revealed as hidden h.",
+              "여기서 아래 첨자 t는 읽은 입력의 개수입니다. 첫 입력 x₀을 읽을 때는 t=1이고, 이전 기억은 c₀입니다. forget gate f는 이전 c를 얼마나 남길지, input gate i는 후보 g를 얼마나 쓸지, output gate o는 현재 c를 hidden h로 얼마나 드러낼지 정합니다.",
+              "Here t counts inputs read. For the first input x₀, use t=1 and the previous memory c₀. Forget gate f controls how much prior c remains, input gate i controls how much candidate g is written, and output gate o controls how much current c is revealed as hidden h.",
             )}</p>
             <MathFormula latex={String.raw`c_t=f_t c_{t-1}+i_t g_t,\qquad h_t=o_t\tanh(c_t)`} display />
             <div className="sequences-gate-roles">
@@ -369,6 +370,22 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
 }
 
 const predictionTask = {
+  application: {
+    review: {
+      href: "#recurrence",
+      topic: ["기억값이 이어지는 과정", "how state carries forward"],
+      example: ["이전 기억값을 두 배로 한 뒤 새 수를 더합니다. 처음 값이 2이고 [1, 4]를 읽으면 2 → 5 → 14입니다. 두 번째 계산은 5에서 출발합니다.", "Double the previous state and add the new number. Starting at 2 and reading [1, 4] gives 2 → 5 → 14. The second step starts at 5."],
+    },
+    prompt: ["처음 기억값이 1입니다. 수를 읽을 때마다 기억값을 두 배로 한 뒤 읽은 수를 더합니다. [2, 3]을 읽은 뒤의 기억값은?", "Memory starts at 1. For each number, double the current memory and then add that number. What remains after reading [2, 3]?"],
+    answer: 11,
+    reasons: [
+      ["첫 계산 결과를 다음 계산의 시작값으로 쓴다.", "Start the next step with the previous result."],
+      ["각 숫자를 읽을 때마다 처음 값 1로 돌아간다.", "Return to the initial 1 before each number."],
+    ],
+    correct: 0,
+    hint: ["2를 읽은 직후의 값을 적어 두세요.", "Write down the state immediately after reading 2."],
+    explanation: ["1 × 2 + 2 = 4가 되고 다음에는 4 × 2 + 3 = 11입니다.", "1 × 2 + 2 gives 4. Then 4 × 2 + 3 gives 11."],
+  },
   title: ["순서만 바꿔도 마지막 값이 달라질까요?", "Does order affect the final state?"],
   prompt: ["여기서는 순서의 효과만 보도록 계산 규칙을 단순화합니다. 처음 기억값은 0입니다. 숫자를 읽을 때마다 이전 값의 두 배에 새 숫자를 더합니다. 마지막 값은 얼마일까요?", "Use a simplified rule to isolate the effect of order. Start with a memory of 0. Each step doubles the previous state and adds the new number. What is the final state?"],
   scenarios: [

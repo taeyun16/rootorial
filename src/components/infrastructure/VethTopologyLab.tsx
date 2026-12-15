@@ -191,7 +191,7 @@ export function VethTopologyLab({
         evaluation={evaluation}
         controls={(
           <section
-            className="veth-topology-inspector"
+            id="veth-connections" className="veth-topology-inspector practice-start"
             role="group"
             aria-label={t("topology 직접 조작 inspector", "Direct topology inspector")}
           >

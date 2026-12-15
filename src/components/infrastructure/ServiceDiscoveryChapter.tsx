@@ -20,7 +20,7 @@ import { ServiceDiscoveryConceptCheck } from "./ServiceDiscoveryConceptCheck";
 import { ServiceDiscoveryIncidentLab } from "./ServiceDiscoveryIncidentLab";
 import { ServicePathLab } from "./ServicePathLab";
 import "./ServiceDiscoveryChapter.css";
-import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { ChapterCompassSlot, ChapterStartSlot } from "../CurriculumChapterCompass";
 import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
@@ -86,6 +86,7 @@ export function ServiceDiscoveryChapter({ learnerCount = 0 }: { learnerCount?: n
             <p className="eyebrow">NAME → TTL CACHE → L4 VIP → HEALTHY SET → CONNECTION · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">05</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
+            <ChapterStartSlot />
             <p className="lesson-deck">{t(
               "서비스 이름은 같은데 서버 주소가 바뀌었습니다. 기존 연결과 다음 연결은 각각 어디로 갈까요? 이름 조회 결과의 유효 시간과 서버 상태를 바꿔 새 연결의 목적지를 확인합니다.",
               "The service name stays the same but a server address changes. Where will an existing connection and the next new connection go? Vary the DNS cache lifetime and server health to find out.",
@@ -219,6 +220,22 @@ ip netns exec app-c ss -lnt '( sport = :8080 )'`}</pre>
 }
 
 const predictionTask = {
+  application: {
+    review: {
+      href: "#health",
+      topic: ["새 연결을 받을 수 있는 서버", "servers eligible for new connections"],
+      example: ["서버 목록에 다섯 대가 있어도 한 대가 고장 나고 한 대가 점검을 위해 새 연결을 받지 않으면 세 대만 후보입니다. 등록, 정상 여부, 새 연결 허용을 따로 확인하세요.", "Of five listed servers, one is down and another is draining before maintenance. Three can accept new connections. Check membership, health and eligibility separately."],
+    },
+    prompt: ["분산기 주소는 캐시에 남아 있습니다. 서버 4대 중 2대는 상태 검사에 실패했고, 정상인 2대 중 1대는 기존 연결만 처리합니다. 새 연결을 받을 후보는 몇 대인가요?", "The load balancer address is cached. Of four servers, two fail health checks. Of the two healthy ones, one accepts existing connections only. How many can take a new connection?"],
+    answer: 1,
+    reasons: [
+      ["정상이면서 새 연결도 허용하는 서버만 센다.", "Count healthy servers that also accept new connections."],
+      ["상태 검사에 통과한 서버는 모두 센다.", "Count every server that passes health checks."],
+    ],
+    correct: 0,
+    hint: ["기존 연결을 유지하는 서버가 새 연결도 받나요?", "Does keeping an existing connection imply accepting a new one?"],
+    explanation: ["정상 서버 2대에서 기존 연결만 처리하는 1대를 빼면 1대입니다.", "Of the two healthy servers, one serves existing connections only. That leaves 1 candidate."],
+  },
   title: ["새 연결에 쓸 서버는 몇 대일까요?", "How many servers can take new connections?"],
   prompt: ["서버 3대가 있습니다. 분산기는 정상 서버에만 새 연결을 보냅니다. 이름의 캐시가 아직 유효할 때 새 연결의 후보 수를 적으세요.", "There are three servers. The balancer sends new connections only to healthy ones. While the name is still cached, how many servers are eligible for a new connection?"],
   scenarios: [

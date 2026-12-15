@@ -387,7 +387,7 @@ export function NamespacePlatformLab({
 
       {runtimeFailed ? <div className="namespace-platform-runtime-alert" role="alert">{t("브라우저 platform 모델 실행이 중단됐습니다. 현재 작업 공간을 초기화하세요.", "The browser platform model stopped. Reset the current workspace.")}</div> : null}
 
-      <section className="namespace-platform-evidence-workspace" aria-labelledby="namespace-platform-evidence-title">
+      <section id="platform-checks" className="namespace-platform-evidence-workspace practice-start" aria-labelledby="namespace-platform-evidence-title">
         <header><div><span>01 · VERSIONED EVIDENCE</span><h4 id="namespace-platform-evidence-title">{t("Ch1–7 기준 검사기 직접 재실행", "Directly re-run the Chapter 1–7 reference checkers")}</h4></div><strong>{receipts.length} / 7</strong></header>
         <div className="namespace-platform-action-row">
           <button type="button" className="button button-primary" onClick={assembleEvidence}>{t("7개 검사기 실행", "Run seven checkers")}</button>

@@ -224,10 +224,10 @@ export function LinuxPermissionsConceptCheck({
       ),
       options: [
         {
-          value: "chmod-777",
+          value: "smallest-sufficient-grant",
           label: t(
-            "실패를 피하도록 디렉터리와 파일을 모두 chmod 777",
-            "Use chmod 777 on both directory and file to avoid failures",
+            "필요한 주체·객체·동작에만 최소 비트를 부여하고 결과를 검증",
+            "Grant only the minimum bits for the required subjects, objects, and actions, then verify the result",
           ),
         },
         {
@@ -238,10 +238,10 @@ export function LinuxPermissionsConceptCheck({
           ),
         },
         {
-          value: "smallest-sufficient-grant",
+          value: "chmod-777",
           label: t(
-            "필요한 주체·객체·동작에만 최소 비트를 부여하고 결과를 검증",
-            "Grant only the minimum bits for the required subjects, objects, and actions, then verify the result",
+            "실패를 피하도록 디렉터리와 파일을 모두 chmod 777",
+            "Use chmod 777 on both directory and file to avoid failures",
           ),
         },
       ],

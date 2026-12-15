@@ -57,8 +57,18 @@
 
 .learning-guide-prerequisites { margin: 16px 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px; }
 .learning-guide-prerequisites p { line-height: 1.75; }
-.learning-guide-prerequisites nav { display: flex; flex-wrap: wrap; gap: 12px 24px; }
-.learning-guide-prerequisites a, .concept-review-link { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
+.formula-review {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin: 0 28px 12px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.formula-review-link { color: var(--forest); text-decoration: underline; text-underline-offset: 4px; }
+.formula-review-link:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 3px; }
+.formula-review-link, .concept-review-link { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
 
 .foundation-transfer-check { margin-block: 24px; }
 .foundation-transfer-check .concept-check { margin-block: 16px; }
@@ -66,7 +76,7 @@
 .foundation-transfer-result table { width: 100%; border-collapse: collapse; }
 .foundation-transfer-result th, .foundation-transfer-result td { padding: 8px; text-align: left; border-bottom: 1px solid var(--line); }
 
-.lesson-first-action { margin-block: 8px 16px; }
+.lesson-first-action { margin-block: 8px 16px; max-width: 100%; min-height: 44px; height: auto; white-space: normal; overflow-wrap: anywhere; }
 .lesson-hero > .optional-learning-section { margin-bottom: 0; }
 .vector-first-action { margin-block: 24px; padding: 20px; border: 1px solid var(--forest); border-radius: 12px; }
 .vector-first-action h2 { margin-top: 0; }
@@ -98,7 +108,7 @@
 .completed-return-link:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 3px; }
 
 /* Keep the newly linked task titles below the existing sticky chapter controls. */
-.vector-first-action, #descent, #xor-lab, #namespace-topology-lab {
+.vector-first-action, .practice-start, #nat-client-settings, #descent, #xor-lab, #namespace-topology-lab {
   scroll-margin-top: calc(var(--chapter-sticky-header-height, 80px) + var(--chapter-sticky-toc-height, 0px) + 16px);
 }
 
@@ -117,5 +127,14 @@
 .chapter-terms dd { margin: 3px 0 0; }
 .transformer-learning-guide > .chapter-terms { margin: 0 28px 20px; }
 @media (max-width: 640px) {
-  .transformer-learning-guide > .chapter-terms { margin-inline: 16px; }
+  .formula-review, .transformer-learning-guide > .chapter-terms { margin-inline: 16px; }
+}
+
+/* Keep the first exercise visible below the preview and resume controls,
+   including when the browser falls back to a wider font. */
+@media (max-width: 600px) {
+  .infrastructure-lesson-hero { padding-top: 32px; }
+  .infrastructure-lesson-hero .lesson-number { top: 26px; }
+  .infrastructure-lesson-hero h1 { font-size: clamp(30px, 8.5vw, 40px); }
+  .infrastructure-lesson-hero > .lesson-first-action { margin-top: 16px; }
 }

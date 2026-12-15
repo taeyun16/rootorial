@@ -281,7 +281,15 @@ export function VectorsChapter({ learnerCount = 0 }: { learnerCount?: number }) 
             <div className="margin-label">03 — ORIENTATION</div>
             <h2>{t("원소 수가 같아도 shape는 다를 수 있습니다", "The same number of elements can have different shapes")}</h2>
             <p>
-              {isKo ? <>같은 벡터도 숫자를 가로 한 행이나 세로 한 열로 배열할 수 있습니다. NumPy에서는 <PythonCode>(3,)</PythonCode>, <PythonCode>(1, 3)</PythonCode>, <PythonCode>(3, 1)</PythonCode>이 서로 다릅니다. 특히 1차원 배열에 <PythonCode>.T</PythonCode>를 붙여도 shape가 바뀌지 않는 점이 자주 실수를 만듭니다.</> : <>Mathematical vectors can have row or column orientation. In NumPy, <PythonCode>(3,)</PythonCode>, <PythonCode>(1, 3)</PythonCode>, and <PythonCode>(3, 1)</PythonCode> are different. A common source of mistakes is that adding <PythonCode>.T</PythonCode> to a one-dimensional array does not change its shape.</>}
+              {isKo ? <>
+                숫자 세 개를 담은 배열을 보세요. <PythonCode>(3,)</PythonCode>의 쉼표는 길이 3인 축이 하나뿐이라는 표시입니다.
+                축이 둘이면 앞은 행 수, 뒤는 열 수입니다. <PythonCode>(1, 3)</PythonCode>은 가로 한 줄, <PythonCode>(3, 1)</PythonCode>은 세로 한 줄입니다.
+                NumPy에서 <PythonCode>.T</PythonCode>로 두 축을 맞바꿔 보세요. 축이 하나뿐인 배열은 모양이 그대로입니다.
+              </> : <>
+                Take an array of three numbers. The comma in <PythonCode>(3,)</PythonCode> marks a single axis of length three.
+                With two axes, read rows first and columns second. <PythonCode>(1, 3)</PythonCode> is one row and <PythonCode>(3, 1)</PythonCode> is one column.
+                Try swapping the axes with <PythonCode>.T</PythonCode> in NumPy. A one-axis array keeps its shape.
+              </>}
             </p>
             <p>
               {isKo ? <>수학에서는 전치를 <MathFormula latex={String.raw`\mathbf{v}^{\mathsf{T}}`} />, “브이 전치”라고 읽습니다. 위 첨자 T는 값을 바꾸는 것이 아니라 행과 열의 방향을 바꾸라는 표시입니다.</> : <>In mathematics, the transpose is written <MathFormula latex={String.raw`\mathbf{v}^{\mathsf{T}}`} /> and read “v transpose.” The superscript T says to swap row and column orientation, not to change the values.</>}
@@ -454,6 +462,22 @@ export function VectorsChapter({ learnerCount = 0 }: { learnerCount?: number }) 
 }
 
 const predictionTask = {
+  application: {
+    review: {
+      href: "#orientation",
+      topic: ["배열의 축과 브로드캐스팅", "axes and broadcasting"],
+      example: ["예를 들어 (4, 1)과 (1, 5)를 더하면 첫 배열의 한 열은 옆으로, 둘째 배열의 한 행은 아래로 반복됩니다. 결과는 4행 5열, 모두 20칸입니다.", "Add (4, 1) and (1, 5). The column repeats across and the row repeats down. The result has 4 rows and 5 columns, or 20 entries."],
+    },
+    prompt: ["이미지 한 장의 밝기 배열 (3, 4)에 행마다 보정값 하나씩 담은 (3, 1)을 더합니다. 결과의 전체 원소 수는?", "Add a (3, 1) column of row adjustments to a (3, 4) image. How many elements are in the result?"],
+    answer: 12,
+    reasons: [
+      ["두 배열의 열 수를 더한다.", "Add the column counts."],
+      ["각 행의 보정값을 그 행의 모든 열에 적용한다.", "Apply each adjustment across its row."],
+    ],
+    correct: 1,
+    hint: ["각 행에 새 열이 필요한지 생각해 보세요.", "Does applying an adjustment require an extra column?"],
+    explanation: ["세 행의 네 칸에 각각 값을 더하므로 3 × 4 = 12칸입니다.", "Each of 3 rows keeps its 4 cells, giving 3 × 4 = 12."],
+  },
   title: ["축이 늘어나면 원소는 몇 개일까요?", "How many elements after broadcasting?"],
   prompt: ["(2, 1) 배열에 아래 배열을 더합니다. 브로드캐스팅한 결과의 전체 원소 수를 각각 적으세요.", "Add each array below to an array of shape (2, 1). How many elements does each result contain after broadcasting?"],
   scenarios: [

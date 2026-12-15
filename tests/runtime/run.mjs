@@ -102,6 +102,8 @@ try {
   }
   assert.ok(progressBundle, "Run npm run build before the production boundary test");
   const getId = progressBundle.match(/id: "([a-f0-9]+)",\s*name: "getMyProgress"/)[1];
+  const getReviewsId = progressBundle.match(/id: "([a-f0-9]+)",\s*name: "getMyReviews"/)[1];
+  const syncReviewsId = progressBundle.match(/id: "([a-f0-9]+)",\s*name: "syncMyReviews"/)[1];
   const syncId = progressBundle.match(/id: "([a-f0-9]+)",\s*name: "syncMyProgress"/)[1];
   await start([wrangler, "dev", "--local", "--config", "tests/runtime/wrangler.production-check.json", "--env", "integration", "--persist-to", state, "--ip", "127.0.0.1", "--port", "3223", "--inspector-port", "0"], state, "http://127.0.0.1:3223/");
   for (const path of ["/admin/preview/curricula/", "/curricula/transformer-from-zero/chapters/optimization", "/curricula/system-architecture/chapters/requirements-and-quality-attributes"]) {
@@ -111,6 +113,11 @@ try {
   assert.equal(publicChapter.status, 200);
   assert.match(await publicChapter.text(), /vectors-chapter-shell/);
   for (const [id, method, data] of [
+    [getReviewsId, "GET", { expectedUserId: "fixture-a" }],
+    [syncReviewsId, "POST", { expectedUserId: "fixture-a", batch: {
+      device: "018f0f47-3d6f-7d0a-8b5e-516d1f1ad333", first: 1,
+      changes: [{chapterId: vector, questionId: "@compare", version: 1, pending: true, misses: 1}],
+    }}],
     [getId, "GET", { expectedUserId: "fixture-a" }],
     [syncId, "POST", { expectedUserId: "fixture-a", completedSlugs: [vector], resume: null }],
   ]) {
@@ -132,5 +139,6 @@ try {
   assert.equal((await fetch("http://127.0.0.1:3223/progress", { headers: { "X-Local-Test-User": "fixture-a" } })).status, 404);
   await stop();
   assert.deepEqual(await sql(state, "SELECT COUNT(*) AS n FROM learning_completions"), [{ n: 3 }]);
+  assert.deepEqual(await sql(state, "SELECT COUNT(*) AS n FROM learning_review_books"), [{ n: 0 }]);
   console.log(`PASS: real workerd/D1 save/read, invalid input, idempotence, user separation, restart, fresh state, Vite read-only boundary, built production rejects test identity. Evidence state: ${run}`);
 } finally { await stop(); }

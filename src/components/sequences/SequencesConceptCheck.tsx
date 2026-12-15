@@ -116,8 +116,8 @@ export function SequencesConceptCheck({
         "Which formula correctly updates the cell state in this chapter's teaching LSTM?",
       ),
       options: [
-        { value: "output-overwrites-cell", label: "cₜ = oₜ·hₜ₋₁" },
         { value: "forget-carry-plus-input-candidate", label: "cₜ = fₜ·cₜ₋₁ + iₜ·gₜ" },
+        { value: "output-overwrites-cell", label: "cₜ = oₜ·hₜ₋₁" },
         { value: "input-gate-copies-raw-input", label: "cₜ = iₜ·xₜ" },
       ],
       correctAnswer: sequenceQuestions["lstm-cell-update"].correctAnswer,

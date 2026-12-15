@@ -19,7 +19,7 @@ import { RootorialMark } from "../RootorialMark";
 import { VethRoutingConceptCheck } from "./VethRoutingConceptCheck";
 import { VethRoutingIncidentLab } from "./VethRoutingIncidentLab";
 import { VethTopologyLab } from "./VethTopologyLab";
-import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { ChapterCompassSlot, ChapterStartSlot } from "../CurriculumChapterCompass";
 import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
@@ -98,10 +98,11 @@ export function VethRoutingChapter({ learnerCount = 0 }: { learnerCount?: number
         <article className="lesson-article">
           <header className="lesson-hero infrastructure-lesson-hero veth-routing-lesson-hero">
             <p className="eyebrow">
-              VETH PAIR → L2 BRIDGE / L3 ROUTER → FORWARD PATH → RETURN PATH · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
+              VETH · BRIDGE · ROUTING · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">02</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
+            <ChapterStartSlot />
             <p className="lesson-deck">{t(
               "요청은 도착했는데 응답이 돌아오지 않습니다. 가상 케이블(veth)로 두 네임스페이스를 잇고, 브리지로 연결할 때와 라우터를 거칠 때의 왕복 경로를 비교합니다.",
               "A request arrives but the reply never returns. Connect two namespaces with a virtual Ethernet pair and compare the round trip over a bridge with the trip through a router.",
@@ -259,6 +260,22 @@ ip netns exec app ss -lnt '( sport = :8080 )'`}</pre>
 }
 
 const predictionTask = {
+  application: {
+    review: {
+      href: "#round-trip",
+      topic: ["요청과 응답이 지나는 길", "paths in both directions"],
+      example: ["노트북에서 서버까지 요청이 도착해도 서버가 노트북 주소로 가는 길을 모르면 답을 보낼 수 없습니다. 도착한 요청마다 서버에서 출발하는 길도 확인하세요.", "A request can reach a server from a laptop even when the server has no route back to the laptop. Check the return route for each arriving request."],
+    },
+    prompt: ["클라이언트 셋의 요청이 서버에 도착했습니다. 서버에는 두 클라이언트로 돌아가는 경로만 있고 기본 경로가 없습니다. 요청마다 한 번 응답하고 다른 문제가 없다면 응답을 받는 클라이언트는 몇 명인가요?", "Requests from three clients reach a server. It has return routes for only two clients and no default route. It replies once per request. With no other faults, how many clients receive replies?"],
+    answer: 2,
+    reasons: [
+      ["요청이 도착하면 돌아가는 경로도 자동으로 생긴다.", "Receiving a request automatically creates a return route."],
+      ["응답마다 클라이언트 주소로 갈 경로가 필요하다.", "Each reply needs a route to its client address."],
+    ],
+    correct: 1,
+    hint: ["서버가 응답을 보낼 때 세 번째 주소와 일치하는 경로가 있나요?", "Which route would match the third address when the server replies?"],
+    explanation: ["돌아갈 경로가 있는 두 곳만 응답을 받습니다. 세 번째 요청은 도착해도 왕복할 수 없습니다.", "Only the 2 clients with return routes receive replies. The third request arrives but cannot complete the round trip."],
+  },
   title: ["요청 도착만으로 왕복이 끝날까요?", "Does request delivery prove a round trip?"],
   prompt: ["요청 한 건이 라우터를 거쳐 서버에 도착했습니다. 서버가 응답을 보낼 때 아래 경로 조건만 바뀝니다. 클라이언트가 받을 응답 수를 적으세요. 그 밖의 전달 조건은 모두 충족합니다.", "One request reached the server through a router. Only the server's return route changes. All other forwarding conditions hold. How many replies reach the client?"],
   scenarios: [

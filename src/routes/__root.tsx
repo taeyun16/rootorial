@@ -70,7 +70,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <LocalizationProvider>
           <LocalLearningContext.Provider value={localLearning}>
           <ClerkBoundary disabled={localLearning || preview}>
-            <ProgressProvider isolated={localLearning || preview}>
+            <ProgressProvider isolated={localLearning || preview} reviewsEnabled={localLearning || !preview}>
               <LocalLearningTools showEntry={localPreview && pathname === "/"} />
               {children}
               {showContentFeedback && <ContentFeedback />}

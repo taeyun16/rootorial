@@ -548,3 +548,11 @@ export const factDecisionEvents = sqliteTable("fact_decision_events", {
   check("fact_decision_events_item_kind_check", sql`${table.itemKind} in ('claim', 'finding')`),
   check("fact_decision_events_verdict_check", sql`${table.verdict} in ('confirmed', 'rejected', 'cleared')`),
 ]);
+
+// One optimistic revision per account. Cursors deduplicate retried browser writes.
+export const learningReviewBooks = sqliteTable("learning_review_books", {
+  userId: text("user_id").primaryKey(),
+  revision: integer("revision").notNull(),
+  reviews: text("reviews").notNull(),
+  cursors: text("cursors").notNull(),
+});

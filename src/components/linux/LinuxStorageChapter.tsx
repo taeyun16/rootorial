@@ -19,7 +19,7 @@ import { LinuxStorageConceptCheck } from "./LinuxStorageConceptCheck";
 import { LinuxStorageIncidentLab } from "./LinuxStorageIncidentLab";
 import { LinuxStoragePathLab } from "./LinuxStoragePathLab";
 import { PreviousChapterLink } from "../ChapterSequenceNavigation";
-import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { ChapterCompassSlot, ChapterStartSlot } from "../CurriculumChapterCompass";
 import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
@@ -92,6 +92,7 @@ export function LinuxStorageChapter({ learnerCount = 0 }: { learnerCount?: numbe
             <p className="eyebrow">PATH → MOUNT → DENTRY → INODE → BLOCK · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">06</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
+            <ChapterStartSlot />
             <p className="lesson-deck">{t(
               "파일 이름을 바꾸면 이미 열어 둔 프로그램은 어떤 내용을 읽을까요? 이름으로 파일을 찾고, 파일 안의 위치가 캐시와 저장장치의 어느 블록으로 이어지는지 따라갑니다.",
               "What can a program read from an open file after a rename? Follow a name to its file and an offset to the corresponding data in the cache and on the device.",
@@ -239,6 +240,22 @@ df -i /path/to/file`}</pre>
 }
 
 const predictionTask = {
+  application: {
+    review: {
+      href: "#lifetime",
+      topic: ["하드 링크와 열린 파일", "hard links and open files"],
+      example: ["같은 파일에 이름 셋이 있습니다. 파일을 두 번 열어도 이름은 셋입니다. 이름을 하나 지우면 둘이 남습니다. 열어 둔 횟수와 이름 수를 따로 세세요.", "A file has three names. Opening it twice leaves three names. Removing a name leaves two. Count open handles and names separately."],
+    },
+    prompt: ["일반 파일에 하드 링크가 하나뿐입니다. 프로세스가 파일을 연 채 마지막 이름을 지웠습니다. 남은 하드 링크는 몇 개인가요?", "A regular file has one hard link. Its last name is removed while a process still has the file open. How many hard links remain?"],
+    answer: 0,
+    reasons: [
+      ["열린 파일은 디렉터리 이름으로 세지 않는다.", "An open file descriptor does not count as a directory name."],
+      ["파일을 열면 하드 링크가 하나 더 생긴다.", "Opening a file creates one more hard link."],
+    ],
+    correct: 0,
+    hint: ["프로세스가 파일을 여는 순간 새 이름이 생기나요?", "Does opening the file create another name?"],
+    explanation: ["마지막 이름이 사라져 0개입니다. 이미 연 파일은 계속 사용할 수 있습니다.", "Removing the last name leaves 0 hard links. The existing descriptor still works."],
+  },
   title: ["이름을 지우면 링크가 몇 개 남을까요?", "How many names remain after unlinking?"],
   prompt: ["같은 일반 파일을 가리키는 하드 링크가 아래만큼 있습니다. 이름 하나를 지운 직후 그 파일을 가리키는 하드 링크 수를 적으세요.", "A regular file starts with the hard links shown. How many hard links to it remain after removing one name?"],
   scenarios: [

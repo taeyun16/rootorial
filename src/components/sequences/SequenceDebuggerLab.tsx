@@ -25,8 +25,8 @@ const scenarioCopy: Record<SequenceDebuggerScenarioId, {
   "causal-prefix": {
     title: { ko: "사례 02 · 앞부분의 state가 뒤에 올 token을 이미 알고 있습니다", en: "Incident 02 · A prefix state already knows a future token" },
     clue: {
-      ko: "단방향 causal recurrence의 h_t는 x_0부터 x_t까지만 읽을 수 있습니다.",
-      en: "In a one-way causal recurrence, h_t may read only x_0 through x_t.",
+      ko: "입력 x[t]를 읽은 뒤의 기억 h[t+1]에는 x[0]부터 x[t]까지의 정보만 들어갑니다.",
+      en: "After reading x[t], the memory h[t+1] may use only x[0] through x[t].",
     },
   },
   "cell-update": {

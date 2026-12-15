@@ -172,7 +172,7 @@ export function NetworkPolicyLab({
         evaluation={evaluation}
         gradeState={gradeState}
         controls={{
-          boundary: <div className="network-policy-boundary-controls">
+          boundary: <div id="policy-boundary" className="network-policy-boundary-controls practice-start">
             <InfrastructureChoiceRail<NetworkPolicyHook>
               controlId="policy-hook"
               label={t("packet을 어느 base-chain hook에 놓을까요?", "Which base-chain hook should receive the packet?")}

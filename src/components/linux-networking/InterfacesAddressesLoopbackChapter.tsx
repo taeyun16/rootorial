@@ -187,9 +187,7 @@ export function InterfacesAddressesLoopbackChapter({
           </section>
 
           <section className="article-section" id="required-figure">
-            <div className="margin-label">04 — REQUIRED STATE-CHANGE LAB</div>
-            <h2>{t("명령 하나가 어떤 상태만 바꾸는지 직접 비교하세요", "See which state each command changes, and that it changes nothing else")}</h2>
-            <p>{t("아래 실습에서 명령을 차례로 실행하며 그림, 상태표와 명령 출력이 함께 어떻게 바뀌는지 비교하세요. 마지막에는 주소를 남긴 채 lo를 내려 통신이 막히는 경우까지 확인합니다.", "Run the commands in order and compare how the diagram, state table, and command output change together. Finish by bringing lo down while keeping its address, and observe why delivery stops.")}</p>
+            <h2 className="sr-only">{t("연결 조건 예측과 상태 변화 실습", "Predict delivery and test state changes")}</h2>
             <LinuxNetworkViewFigure onMasteryChange={setFigureMastered} />
           </section>
 
@@ -226,7 +224,7 @@ export function InterfacesAddressesLoopbackChapter({
             <InterfacesAddressesLoopbackConceptCheck onMasteryChange={setConceptsMastered} />
             <PredictionPair task={predictionTask} />
             <div className="network-view-completion-checklist" role="status" aria-live="polite">
-              <span className={figureMastered ? "is-complete" : undefined}>{figureMastered ? "✓" : "○"} {t("필수 상태 변화 실습", "Required state-change lab")}</span>
+              <span className={figureMastered ? "is-complete" : undefined}>{figureMastered ? "✓" : "○"} {t("여섯 단계 관찰과 응답 비교", "Six steps and a probe comparison")}</span>
               <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("네 가지 경계 장애 복구", "Four boundary repairs")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("다섯 개념 확인", "Five concept checks")}</span>
             </div>
@@ -234,7 +232,7 @@ export function InterfacesAddressesLoopbackChapter({
               curriculumSlug={LINUX_NETWORKING_CURRICULUM_SLUG}
               slug="interfaces-addresses-and-loopback"
               canComplete={canComplete}
-              lockedMessage={t("필수 상태 변화 실습의 모든 단계, 네 가지 장애 복구와 다섯 개념 확인을 완료하세요.", "Complete every required state-change step, all four incident repairs, and all five concept checks.")}
+              lockedMessage={t("여섯 단계 관찰과 응답 비교, 네 가지 장애 복구와 다섯 개념 확인을 완료하세요.", "Complete all six steps and compare the probe results, then finish all four incident repairs, and all five concept checks.")}
             />
           </section>
 
@@ -258,6 +256,22 @@ export function InterfacesAddressesLoopbackChapter({
 }
 
 const predictionTask = {
+  application: {
+    review: {
+      href: "#identity-state",
+      topic: ["관리자가 켠 상태와 실제 연결 상태", "administrative and operational state"],
+      example: ["케이블을 뽑아도 관리자가 켜 둔 설정은 남습니다. 예를 들어 꺾쇠 안에 UP이 있고 뒤에 state DOWN이 보이면 설정은 켜져 있지만 현재 연결은 끊겨 있습니다.", "Unplugging a cable leaves the administrative setting intact. UP inside the brackets and state DOWN afterward can mean the device is enabled but disconnected."],
+    },
+    prompt: ["실습실 컴퓨터 4대에서 각각 eth0를 확인했습니다. 2대는 <UP> state UP, 1대는 <NO-CARRIER,UP> state DOWN, 1대는 <BROADCAST> state DOWN입니다. 관리자가 eth0를 켜 둔 컴퓨터는 몇 대인가요?", "Four computers report these eth0 flags and states. Two show <UP> state UP, one shows <NO-CARRIER,UP> state DOWN and one shows <BROADCAST> state DOWN. How many have eth0 administratively enabled?"],
+    answer: 3,
+    reasons: [
+      ["뒤쪽 state가 UP인 컴퓨터를 센다.", "Count computers with state UP at the end."],
+      ["꺾쇠 안에 UP이 있는 컴퓨터를 센다.", "Count computers with UP inside the brackets."],
+    ],
+    correct: 1,
+    hint: ["케이블을 뽑으면 관리자가 켜 둔 설정도 바뀌나요?", "Does unplugging a cable change the administrator’s setting?"],
+    explanation: ["동작 중인 두 대와 연결 신호만 없는 한 대에 UP 플래그가 있습니다. 그래서 2 + 1 = 3대입니다.", "The two working interfaces and the one without a carrier have the UP flag. That gives 2 + 1 = 3 computers."],
+  },
   title: ["DOWN 두 줄의 차이는 무엇일까요?", "Why do both lines show DOWN?"],
   prompt: ["두 인터페이스 모두 연결 신호가 없습니다. 관리자가 인터페이스를 켜 둔 경우 1, 꺼 둔 경우 0을 적으세요.", "Neither interface has carrier. Enter 1 if the interface is administratively enabled and 0 if disabled."],
   scenarios: [

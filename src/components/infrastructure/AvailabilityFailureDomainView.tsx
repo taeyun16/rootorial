@@ -36,7 +36,7 @@ export function AvailabilityFailureDomainView({
       <div className="availability-map" role="group" aria-label={t("zone A·B·C에 gateway, app replica, database와 없어도 되는 dependency를 배치한 가용성 지도", "Availability map placing gateways, app replicas, databases, and an optional dependency across zones A, B, and C")}>
         {(["a", "b", "c"] as const).map((zone) => <section key={zone} className="availability-zone" data-zone={zone}><h5>ZONE {zone.toUpperCase()}</h5>{visual.nodes.filter((node) => node.zone === zone).map((node) => <article key={node.id} data-node-id={node.id} data-role={node.role} data-active={node.active ? "true" : "false"}><span>{node.role.toUpperCase()}</span><strong>{node.id}</strong>{zone === "a" && evaluation ? <small>{t("failure domain 제거", "failure domain removed")}</small> : null}</article>)}</section>)}
       </div>
-      <div className="availability-placement-controls">
+      <div id="zone-placement" className="availability-placement-controls practice-start">
         <InfrastructureChoiceRail compact controlId="gateway-placement" label={t("gateway 카드를 failure domain에 배치", "Place gateway cards across failure domains")} value={draft.gatewayPlacement} options={[
           { value: "same-zone-a", label: "A + A", detail: t("같은 zone", "same zone") },
           { value: "split-zones", label: "A + B", detail: t("독립 zone", "independent zones") },

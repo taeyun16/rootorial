@@ -36,6 +36,8 @@
 .nat-node-controls .infrastructure-state-switch { min-height: 3.25rem; }
 .nat-node-controls .infrastructure-state-switch small { color: #b9c5d3; }
 .nat-node-controls .infrastructure-state-switch[aria-checked="true"] { border-color: #57bd7b; background: rgba(46, 125, 79, .24); }
+.nat-node-controls .infrastructure-state-switch b { color: #ffaaa2; }
+.nat-node-controls .infrastructure-state-switch[aria-checked="true"] b { color: #a0efb5; }
 .nat-connector svg { width: 100%; }
 .nat-connector path { fill: none; stroke: #73c7ce; stroke-width: 2; }
 .nat-connector span { display: block; text-align: center; font: 600 0.6875rem ui-monospace, monospace; }
@@ -65,14 +67,12 @@
 .nat-incident-card .infrastructure-choice-label { color: #b9c5d3; }
 @container (max-width: 56.25rem) {
   .nat-topology-map { grid-template-columns: 1fr; }
-  .nat-connector { transform: rotate(90deg); width: 5rem; margin: -1rem auto; }
+  .nat-connector { display: flex; align-items: center; justify-content: center; min-height: 3.5rem; }
+  .nat-connector svg { width: 3.5rem; transform: rotate(90deg); }
   .nat-node { min-height: 0; }
 }
 @media (max-width: 900px) {
   .nat-control-grid { grid-template-columns: 1fr; }
-  .nat-topology-map { grid-template-columns: 1fr; }
-  .nat-connector { transform: rotate(90deg); width: 5rem; margin: -1rem auto; }
-  .nat-node { min-height: 0; }
 }
 @media (max-width: 620px) {
   .nat-incident-grid, .nat-tuple-ledger, .nat-path-grid { grid-template-columns: 1fr; }

@@ -37,12 +37,12 @@ export function TransformerBlockConceptCheck({
           label: t("causal mask가 모든 위치를 표현하므로 더하지 않는다", "do not add one because the causal mask represents every position"),
         },
         {
-          value: "add-sinusoidal-once-before-first-block",
-          label: t("첫 블록 직전 임베딩에 한 번", "Once, before the first block"),
-        },
-        {
           value: "add-position-after-logits",
           label: t("vocabulary logits를 만든 뒤 더한다", "add it after vocabulary logits are produced"),
+        },
+        {
+          value: "add-sinusoidal-once-before-first-block",
+          label: t("첫 블록 직전 임베딩에 한 번", "Once, before the first block"),
         },
       ],
       correctAnswer: transformerBlockQuestions["position-input"].correctAnswer,
@@ -74,12 +74,12 @@ export function TransformerBlockConceptCheck({
           label: t("입력을 자기 자신과 먼저 더한 뒤 Attention을 실행한다", "add the input to itself before running attention"),
         },
         {
-          value: "normalize-run-add-original",
-          label: t("x + Attention(LN(x))", "x + Attention(LN(x))"),
-        },
-        {
           value: "normalize-token-axis",
           label: t("token축 전체를 정규화하고 residual 없이 교체한다", "normalize across the token axis and replace the input without a residual"),
+        },
+        {
+          value: "normalize-run-add-original",
+          label: t("x + Attention(LN(x))", "x + Attention(LN(x))"),
         },
       ],
       correctAnswer: transformerBlockQuestions["prenorm-residual"].correctAnswer,

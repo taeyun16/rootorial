@@ -32,8 +32,8 @@ export function LinuxProcessesConceptCheck({
         "What can you observe after launching the same /usr/bin/report program twice from a shell?",
       ),
       options: [
-        { value: "one-program-one-pid", label: t("프로그램 파일마다 영구 PID 하나", "One permanent PID for each program file") },
         { value: "same-program-distinct-processes", label: t("두 프로세스, 서로 다른 PID", "Two processes with distinct PIDs") },
+        { value: "one-program-one-pid", label: t("프로그램 파일마다 영구 PID 하나", "One permanent PID for each program file") },
         { value: "pid-identifies-file", label: t("PID가 실행 파일 자체의 번호", "The PID is the program file's own number") },
       ],
       correctAnswer: linuxProcessQuestions["program-vs-process"].correctAnswer,

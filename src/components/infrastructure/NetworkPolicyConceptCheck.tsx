@@ -144,9 +144,9 @@ export function NetworkPolicyConceptCheck({
         "What is repaired by applying policy accept to a topology with no return route and forwarding disabled?",
       ),
       options: [
-        { value: "firewall-does-not-repair-route-or-nat", label: t("아무것도 수리되지 않음 — route, forwarding, NAT는 별도 조건", "nothing—routes, forwarding, and NAT are separate conditions") },
-        { value: "drop-policy-creates-return-route", label: t("drop policy가 돌아오는 route를 만든다", "a drop policy creates the return route") },
         { value: "accept-policy-enables-forwarding", label: t("accept policy가 IP forwarding을 켠다", "an accept policy turns on IP forwarding") },
+        { value: "drop-policy-creates-return-route", label: t("drop policy가 돌아오는 route를 만든다", "a drop policy creates the return route") },
+        { value: "firewall-does-not-repair-route-or-nat", label: t("아무것도 수리되지 않음 — route, forwarding, NAT는 별도 조건", "nothing—routes, forwarding, and NAT are separate conditions") },
       ],
       correctAnswer: infrastructureNetworkPolicyQuestions["firewall-vs-reachability"].correctAnswer,
       answerLabel: t("정답: firewall은 reachability를 만들지 않습니다", "Answer: a firewall does not create reachability"),

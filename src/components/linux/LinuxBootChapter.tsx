@@ -19,7 +19,7 @@ import { LinuxBootConceptCheck } from "./LinuxBootConceptCheck";
 import { LinuxBootFailureLab } from "./LinuxBootFailureLab";
 import { LinuxBootSequenceLab } from "./LinuxBootSequenceLab";
 import { RealLinuxTerminal } from "./RealLinuxTerminal";
-import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { ChapterCompassSlot, ChapterStartSlot } from "../CurriculumChapterCompass";
 import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
@@ -98,6 +98,7 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
             </p>
             <div className="lesson-number">02</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
+            <ChapterStartSlot />
             <p className="lesson-deck">
               {isKo ? (
                 <>지난 챕터에서 보았던 <em>정상 프롬프트</em>는 이 부팅 모델에서 출발점이 아니라 결과입니다. 전원이 켜진 뒤 펌웨어, 커널, root filesystem과 init이 차례로 경계를 넘었기 때문에 직렬 셸이 명령을 기다릴 수 있습니다.</>
@@ -268,6 +269,22 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
 }
 
 const predictionTask = {
+  application: {
+    review: {
+      href: "#diagnose",
+      topic: ["부팅 중 마지막 성공 기록", "the last confirmed boot stage"],
+      example: ["셸에서 날짜 명령을 실행해 날짜가 보인다면 셸까지 시작된 것입니다. 반대로 커널의 시작 기록만으로는 명령을 입력할 수 있게 됐는지 알 수 없습니다.", "If you type a date command in a shell and see the date, the shell has started. A kernel startup message alone leaves command entry unconfirmed."],
+    },
+    prompt: ["1은 커널 시작, 2는 /init 실행, 3은 셸 프롬프트 표시입니다. 셸 프롬프트에서 명령을 입력했더니 command not found가 나왔습니다. 확인된 마지막 부팅 단계 번호는?", "Stage 1 starts the kernel, 2 runs /init and 3 displays a shell prompt. A command typed at the prompt returns command not found. What is the last confirmed boot stage number?"],
+    answer: 3,
+    reasons: [
+      ["명령이 실패하면 셸이 시작되지 않은 것이다.", "A failed command means the shell never started."],
+      ["셸이 명령을 읽고 오류를 돌려주었다.", "The shell read the command and reported the error."],
+    ],
+    correct: 1,
+    hint: ["명령을 입력하기 전에 화면에 무엇이 있었나요?", "What was on screen before you typed the command?"],
+    explanation: ["프롬프트까지 표시됐으므로 3번입니다. 명령을 찾는 문제는 그 뒤에 생겼습니다.", "The prompt confirms stage 3. The command lookup failed afterward."],
+  },
   title: ["어디까지 시작됐을까요?", "How far did startup get?"],
   prompt: ["각 로그에서 확인된 마지막 단계 번호를 적으세요. 1은 커널 시작, 2는 첫 사용자 프로세스 실행, 3은 셸 프롬프트 표시입니다.", "Enter the last confirmed stage in each log. Stage 1 starts the kernel, 2 runs the first user process, and 3 displays the shell prompt."],
   scenarios: [
