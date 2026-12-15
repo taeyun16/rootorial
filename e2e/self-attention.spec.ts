@@ -23,14 +23,22 @@ async function choose(scope: Locator, label: string, value: string) {
   return option;
 }
 
-async function chooseConceptOption(scope: Locator | TestPage, questionId: string, optionIndex: number) {
-  const option = scope
-    .locator(`.concept-question[data-question-id="${questionId}"] .concept-option`)
-    .nth(optionIndex);
-  await option.focus();
-  await option.press("Space");
-  await expect(option).toHaveAttribute("aria-pressed", "true");
-  return option;
+const conceptAnswers = {
+  "qkv-source": "same-x-separate-projections",
+  "scaled-score": "divide-by-sqrt-head-dimension",
+  "causal-mask": "block-future-logits-before-softmax",
+  "multi-head-contract": "split-features-run-heads-concat",
+  "position-boundary": "mask-limits-visibility-position-next",
+};
+
+async function chooseConceptAnswers(page: TestPage, firstChoiceOnly = false) {
+  for (const [questionId, answer] of Object.entries(conceptAnswers)) {
+    const field = page.locator(`.concept-question[data-question-id="${questionId}"]`);
+    const option = firstChoiceOnly ? field.locator(".concept-option").first() : field.locator(`[data-option-value="${answer}"]`);
+    await option.focus();
+    await option.press("Space");
+    await expect(option).toHaveAttribute("aria-pressed", "true");
+  }
 }
 
 async function signInAsAdmin(page: TestPage) {
@@ -214,11 +222,7 @@ test("completes five traces, four repairs, and concepts in the Korean draft prev
   }
   await expect(page.locator(".self-attention-debug-progress strong")).toHaveText("4 / 4");
 
-  await chooseConceptOption(page, "qkv-source", 1);
-  await chooseConceptOption(page, "scaled-score", 2);
-  await chooseConceptOption(page, "causal-mask", 0);
-  await chooseConceptOption(page, "multi-head-contract", 1);
-  await chooseConceptOption(page, "position-boundary", 2);
+  await chooseConceptAnswers(page);
   await page.getByRole("button", { name: "Self-Attention 규칙 확인하기" }).click();
   await expect(page.getByText("이해 확인 완료 — 핵심 과제 세 개도 끝났는지 확인하세요.")).toBeVisible();
 
@@ -423,23 +427,12 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   }
   await expect(page.locator(".self-attention-debug-progress strong")).toHaveText("4 / 4");
 
-  const conceptQuestionIds = [
-    "qkv-source",
-    "scaled-score",
-    "causal-mask",
-    "multi-head-contract",
-    "position-boundary",
-  ] as const;
-  for (const questionId of conceptQuestionIds) await chooseConceptOption(page, questionId, 0);
+  await chooseConceptAnswers(page, true);
   const checkConcepts = page.getByRole("button", { name: "Check the self-attention rule" });
   await checkConcepts.focus();
   await checkConcepts.press("Enter");
   await expect(page.locator(".concept-check-summary")).toContainText("still mixed");
-  await chooseConceptOption(page, "qkv-source", 1);
-  await chooseConceptOption(page, "scaled-score", 2);
-  await chooseConceptOption(page, "causal-mask", 0);
-  await chooseConceptOption(page, "multi-head-contract", 1);
-  await chooseConceptOption(page, "position-boundary", 2);
+  await chooseConceptAnswers(page);
   await checkConcepts.press("Enter");
   await expect(page.getByText("Concept check complete — now make sure all three core challenges are done.", { exact: true })).toBeVisible();
 
