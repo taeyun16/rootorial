@@ -15,7 +15,7 @@ import { LinuxNetworkIncidentLab } from "./LinuxNetworkIncidentLab";
 import { LinuxNetworkingConceptCheck } from "./LinuxNetworkingConceptCheck";
 import { LinuxPacketJourneyLab } from "./LinuxPacketJourneyLab";
 import { PreviousChapterLink } from "../ChapterSequenceNavigation";
-import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { ChapterCompassSlot, ChapterStartSlot } from "../CurriculumChapterCompass";
 import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
@@ -75,6 +75,7 @@ export function LinuxNetworkingChapter({ learnerCount = 0 }: { learnerCount?: nu
           <header className="lesson-hero linux-lesson-hero linux-networking-hero">
             <p className="eyebrow">FD → SOCKET/TCP → IP ROUTE → ETHERNET FRAME → PEER TCP → RECV · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">07</div><h1><BreakableTitle text={chapter.title} /></h1>
+            <ChapterStartSlot />
             <p className="lesson-deck">{t(
               "한 프로그램이 파일에서 읽은 바이트를 보냈습니다. 상대 프로그램이 읽었다고 말하려면 어디까지 확인해야 할까요? 소켓에 쓴 데이터가 경로를 따라 상대의 수신 대기열에 도착하고 프로그램으로 넘어가는 과정을 살펴봅니다.",
               "A program sends bytes it read from a file. What proves the other program read them? Follow a write through a socket, along the network path, into the receive queue and finally to the receiving process.",
@@ -156,6 +157,22 @@ export function LinuxNetworkingChapter({ learnerCount = 0 }: { learnerCount?: nu
 }
 
 const predictionTask = {
+  application: {
+    review: {
+      href: "#socket-boundary",
+      topic: ["연결별 파일 번호", "socket descriptors"],
+      example: ["서버가 5번 소켓으로 연결을 기다립니다. accept가 차례로 11과 12를 반환하면 첫 손님의 데이터는 11에서, 다음 손님의 데이터는 12에서 읽습니다.", "A server listens on socket 5. If accept returns 11 and then 12, read the first client’s data from 11 and the next client’s data from 12."],
+    },
+    prompt: ["서버의 듣기 소켓은 fd 3입니다. 민수의 연결을 받았을 때 accept는 8, 이어서 지수의 연결을 받았을 때 9를 반환했습니다. 둘 다 연결돼 있다면 민수의 데이터를 읽을 fd는?", "The server listens on fd 3. Accepting Min’s connection returned 8, then accepting Ji’s returned 9. Both are still connected. Which fd reads data from Min?"],
+    answer: 8,
+    reasons: [
+      ["가장 최근에 수락한 연결의 번호를 쓴다.", "Use the descriptor from the latest accept call."],
+      ["읽으려는 클라이언트를 수락할 때 받은 번호를 쓴다.", "Use the descriptor returned for that particular client."],
+    ],
+    correct: 1,
+    hint: ["두 연결을 각각 수락한 순간의 반환값을 짝지어 보세요.", "Pair each client with its own accept result."],
+    explanation: ["민수의 연결은 8입니다. 9는 지수의 연결이고 3은 새 연결을 기다립니다.", "Min uses 8. Ji uses 9 and fd 3 waits for new connections."],
+  },
   title: ["서버는 어느 번호로 데이터를 읽을까요?", "Which descriptor does the server read?"],
   prompt: ["서버의 듣기 소켓은 fd 3입니다. 각 실행에서 연결을 수락한 뒤 해당 클라이언트의 데이터를 읽을 때 쓸 서버 쪽 fd 번호를 적으세요.", "The server listens on fd 3. After accepting a connection, which server fd reads that client's data in each run?"],
   scenarios: [

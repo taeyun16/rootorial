@@ -54,7 +54,7 @@ readonly PracticeChallengeDefinition<SequencesPracticeChallengeId>[] = [
     id: "reproduce-shared-recurrence",
     level: "single-boundary",
     skillId: "reproduce",
-    label: "h[t]",
+    label: "h[t+1]",
     title: "Reproduce shared recurrence on fresh sequences",
     summary:
       "Emit one state per timestep while carrying the previous state through a shared cell.",

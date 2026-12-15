@@ -1,3 +1,4 @@
+import { transformerLearningGuideSlugs } from "../src/data/transformerLearningGuide";
 import { expect, test } from "@playwright/test";
 
 const preview = process.env.CONTENT_PREVIEW_URL ?? "http://localhost:3101";
@@ -126,3 +127,31 @@ test("negative-prefix typing stays editable and Korean operation labels are loca
   await expect(x).toHaveValue("1");
   await expect(x).toHaveAttribute("aria-invalid", "false");
 });
+
+for (const locale of ["ko", "en"]) {
+  test(`worked examples are reachable by keyboard in every transformer chapter · ${locale}`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const slug of transformerLearningGuideSlugs) {
+      await test.step(slug, async () => {
+        await page.goto(route(slug, locale), { waitUntil: "domcontentloaded" });
+        await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+        const examples = page.locator(".formula-review-link");
+        await expect(examples.first()).toBeVisible();
+        for (const link of await examples.all()) {
+          const href = await link.getAttribute("href");
+          if (!href?.startsWith("#")) throw new Error("Expected an example in this chapter");
+          await link.press("Enter");
+          await expect(page.locator(href)).toBeFocused();
+          await expect(page.locator(href).locator("h2").first()).toBeInViewport();
+          const current = page.locator('.article-toc a[aria-current="location"]');
+          await expect(current).toHaveAttribute("href", href);
+          await expect(current).toBeInViewport();
+          for (const label of await page.locator(href).locator(".formula-transition").all()) {
+            await expect(label).toHaveCSS("transform", "none");
+          }
+        }
+      });
+    }
+  });
+}

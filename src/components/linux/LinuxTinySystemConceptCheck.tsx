@@ -221,10 +221,10 @@ export function LinuxTinySystemConceptCheck({
         : <>The optional experiment booted a fixed, prebuilt Linux kernel in the browser. What does this observation actually show, for this chapter?</>,
       options: [
         {
-          value: "v86-proves-network-path",
+          value: "fixed-guest-observation-only",
           label: t(
-            "guest 안에 interface가 보이니, 실제 NIC와 route를 거쳐 reportd까지 가는 경로가 확인된 것이다",
-            "Interfaces are visible inside the guest, so a real NIC, route, and end-to-end path to reportd are confirmed",
+            "고정된 guest의 실제 kernel, PID 1, mount, shell 표식을 모델과 견줄 수 있지만, 학습자가 만든 파일이나 network 경로를 확인한 것은 아니다",
+            "It lets you compare real kernel, PID 1, mount, and shell markers in the fixed guest, but confirms neither a learner-built image nor a network path",
           ),
         },
         {
@@ -235,10 +235,10 @@ export function LinuxTinySystemConceptCheck({
           ),
         },
         {
-          value: "fixed-guest-observation-only",
+          value: "v86-proves-network-path",
           label: t(
-            "고정된 guest의 실제 kernel, PID 1, mount, shell 표식을 모델과 견줄 수 있지만, 학습자가 만든 파일이나 network 경로를 확인한 것은 아니다",
-            "It lets you compare real kernel, PID 1, mount, and shell markers in the fixed guest, but confirms neither a learner-built image nor a network path",
+            "guest 안에 interface가 보이니, 실제 NIC와 route를 거쳐 reportd까지 가는 경로가 확인된 것이다",
+            "Interfaces are visible inside the guest, so a real NIC, route, and end-to-end path to reportd are confirmed",
           ),
         },
       ],

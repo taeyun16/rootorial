@@ -5,7 +5,7 @@ import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
-import { foundationPrerequisites } from "../src/data/transformerLearningGuide.ts";
+import { foundationPrerequisites, transformerLearningGuideSlugs } from "../src/data/transformerLearningGuide.ts";
 
 const chapters = {
   vectors: ["VectorsChapter.tsx", "ConceptCheck.tsx"],
@@ -25,6 +25,26 @@ test("foundation prerequisites and all fifteen remediation links target existing
   }
 });
 
+test("each transformer chapter links to its own bilingual worked examples", () => {
+  assert.deepEqual(Object.keys(foundationPrerequisites).sort(), [...transformerLearningGuideSlugs].sort());
+  for (const slug of transformerLearningGuideSlugs) {
+    const file = slug.split("-").map(part => part[0].toUpperCase() + part.slice(1)).join("") + "Chapter.tsx";
+    const chapter = source(slug === "vectors" ? file : slug + "/" + file);
+    const { carry, review } = foundationPrerequisites[slug];
+    assert.ok(review.length > 0, slug);
+    assert.equal(new Set(review.map(item => item.href)).size, review.length, slug);
+    for (const { href, label } of review) {
+      assert.match(href, /^#[a-z-]+$/);
+      assert.equal(chapter.split('id="' + href.slice(1) + '"').length, 2, slug + href);
+      for (const copy of [carry, label]) {
+        assert.match(copy.ko, /[가-힣]/, slug);
+        assert.match(copy.en, /[a-z]/i, slug);
+        assert.doesNotMatch(copy.en, /[가-힣]/, slug);
+      }
+    }
+  }
+});
+
 function loadComponent(name) {
   const compiled = ts.transpileModule(source(name), {
     compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
@@ -34,6 +54,9 @@ function loadComponent(name) {
   const localRequire = (specifier) => {
     if (specifier.endsWith(".css")) return {};
     if (specifier === "../ChapterStartLink") return loadComponent("ChapterStartLink.tsx");
+    if (specifier === "../../features/progress/ReviewContext") return loadComponent("../features/progress/ReviewContext.tsx");
+    if (specifier === "./ChapterReviewNotebook") return loadComponent("interactive/ChapterReviewNotebook.tsx");
+    if (specifier === "./ConceptReviewLink") return loadComponent("interactive/ConceptReviewLink.tsx");
     return require(specifier);
   };
   Function("require", "module", "exports", compiled.outputText)(localRequire, module, module.exports);

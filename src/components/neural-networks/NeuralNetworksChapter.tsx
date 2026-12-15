@@ -146,9 +146,10 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
           <section className="article-section" id="logit">
             <div className="margin-label">01 — LOGIT</div>
             <h2>{t("지난 장의 선형 예측이 뉴런의 logit이 됩니다", "The previous chapter's linear prediction becomes a neuron's logit")}</h2>
-            <p>
-              {isKo ? <><PythonCode>z = x @ w + b</PythonCode>는 아직 확률이 아닌 제한 없는 점수입니다. sigmoid는 큰 양수를 1 가까이, 큰 음수를 0 가까이 보내고 z=0을 p=0.5로 보냅니다. threshold는 그 다음에 확률을 class로 바꿉니다.</> : <><PythonCode>z = x @ w + b</PythonCode> is an unbounded score, not yet a probability. Sigmoid sends large positive values near 1, large negative values near 0, and z=0 to p=0.5. Only then does a threshold turn the probability into a class.</>}
-            </p>
+            <p><PythonCode>z = x @ w + b</PythonCode>{t(
+              "에서 @는 두 벡터의 같은 자리끼리 곱해 더하는 내적이고, b는 마지막에 더하는 값입니다. 예를 들어 x=[1, 2], w=[2, −1], b=0이면 점수 z는 1×2 + 2×(−1) + 0 = 0입니다. 시그모이드 σ가 이 점수를 확률 0.5로 바꿉니다. 마지막 식의 𝟙은 조건이 맞으면 1, 아니면 0입니다. 여기서는 0.5도 1로 분류합니다.",
+              " uses @ to multiply matching entries and add the products. Then add the bias b. With x=[1, 2], w=[2, −1] and b=0, the score is 1×2 + 2×(−1) + 0 = 0. The sigmoid σ turns this into a probability of 0.5. In the last formula, 𝟙 gives 1 when the condition holds and 0 otherwise. Exactly 0.5 counts as class 1 here.",
+            )}</p>
             <div className="concept-callout neural-prerequisite">
               <span className="callout-mark">↩</span>
               <div>
@@ -419,6 +420,22 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
 }
 
 const predictionTask = {
+  application: {
+    review: {
+      href: "#hidden",
+      topic: ["활성화 함수와 ReLU", "activation functions and ReLU"],
+      example: ["ReLU는 뉴런의 점수와 0 중 큰 값을 내보냅니다. 점수가 −7이면 0, 7이면 7입니다. 출력이 양수라면 입력으로 들어온 점수도 알 수 있습니다.", "ReLU passes on the larger of the score and zero. A score of −7 gives 0 and a score of 7 gives 7. A positive output lets you recover the score."],
+    },
+    prompt: ["뉴런의 점수는 3x − 11입니다. ReLU를 통과한 출력이 4라면 입력 x는 얼마인가요?", "A neuron scores 3x − 11. Its ReLU output is 4. What was the input x?"],
+    answer: 5,
+    reasons: [
+      ["양수 출력은 ReLU 직전 점수와 같다.", "A positive output equals the score before ReLU."],
+      ["ReLU는 음수 점수도 절댓값으로 바꾼다.", "ReLU takes the absolute value of negative scores."],
+    ],
+    correct: 0,
+    hint: ["어떤 점수가 ReLU를 지나면 양수로 남을까요?", "Which scores stay positive after ReLU?"],
+    explanation: ["3x − 11 = 4이므로 3x = 15입니다. 따라서 x = 5입니다.", "3x − 11 = 4 gives 3x = 15, so x = 5."],
+  },
   title: ["어느 입력에서 뉴런이 켜질까요?", "Which input activates the neuron?"],
   prompt: ["뉴런의 점수는 2x − 3입니다. ReLU를 통과한 뒤의 출력값을 적으세요.", "A neuron scores each input as 2x − 3. Enter its output after ReLU."],
   scenarios: [

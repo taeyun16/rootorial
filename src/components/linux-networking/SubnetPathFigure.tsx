@@ -10,6 +10,7 @@ import {
   subnetPhaseSnapshot,
   type SubnetPhaseId,
 } from "../../features/linux-networking/subnets-neighbors-and-gateways";
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { ExecutableFigure } from "../interactive/ExecutableFigure";
 import { DirectChoiceGroup } from "../interactive/DirectChoiceGroup";
 import "./subnets-neighbors-gateways.css";
@@ -18,6 +19,29 @@ const labels = {
   ko: ["/24 경계 읽기", "같은 링크: ARP", "이웃에게 전송", "원격: 게이트웨이", "원격 프레임 전송", "기본 경로 제거"],
   en: ["Read the /24", "Same link: ARP", "Send to peer", "Remote: gateway", "Send remote frame", "Remove default route"],
 } as const;
+
+const comparison: PredictionTask = {
+  title: ["기본 경로를 지우면 어디까지 보낼 수 있을까요?", "What remains reachable without a default route?"],
+  prompt: ["03과 05에서 보낸 두 패킷을 06 상태에서 다시 보낸다고 생각하세요. 각 칸에 IPv4 주소 하나를 적으세요.", "Imagine sending the packets from steps 03 and 05 again after step 06. Enter one IPv4 address per field."],
+  format: "ipv4",
+  scenarios: [
+    { condition: ["두 목적지 중 여전히 보낼 수 있는 IP", "Which of the two destination IPs is still reachable?"], answer: SUBNET_PEER_ADDRESS },
+    { condition: ["05처럼 다시 보내려면 기본 경로에 넣어야 할 게이트웨이 IP", "Which gateway IP restores the default route used in step 05?"], answer: SUBNET_GATEWAY_ADDRESS },
+  ],
+  commonMistake: {
+    values: [SUBNET_REMOTE_ADDRESS, SUBNET_REMOTE_ADDRESS],
+    hint: ["원격 목적지는 이 링크 밖에 있어요. 05에서 ‘IP 목적지’와 ‘다음 홉 IP’를 구분해 보세요.", "The remote destination is outside this link. Compare IP DST with NEXT-HOP IP in step 05."],
+  },
+  hint: ["03에서 직접 보낸 목적지를 찾고, 04의 via 뒤에 적힌 주소를 확인하세요.", "Look for the direct destination in step 03 and the address after via in step 04."],
+  explanation: ["10.20.0.44는 같은 /24에 있어 직접 보낼 수 있습니다. 203.0.113.20으로 가려면 기본 경로가 10.20.0.1을 다음 홉으로 가리켜야 합니다.", "10.20.0.44 is on the same /24, so delivery is direct. To reach 203.0.113.20 again, restore the default route via 10.20.0.1."],
+  example: {
+    question: ["192.0.2.5/24에 직접 연결된 경로만 남았습니다. 어느 목적지로 보낼 수 있을까요?", "A host at 192.0.2.5/24 has only its connected route. Which destination can it reach?"],
+    choices: ["192.0.2.8", "192.0.3.8"],
+    correct: 0,
+    hint: ["/24에서는 점으로 나뉜 앞 세 숫자를 비교하세요.", "For a /24, compare the first three numbers."],
+    explanation: ["192.0.2.8은 앞 세 숫자가 호스트와 같아 게이트웨이가 필요 없습니다.", "192.0.2.8 shares the first three numbers with the host and needs no gateway."],
+  },
+};
 
 export function SubnetPathFigure({ onMasteryChange }: { onMasteryChange?: (mastered: boolean) => void }) {
   const { locale } = useLocale();
@@ -29,7 +53,9 @@ export function SubnetPathFigure({ onMasteryChange }: { onMasteryChange?: (maste
   const decision = snapshot.decision;
   const currentIndex = subnetPhaseIds.indexOf(phase);
   const predictionCorrect = prediction === "gateway";
-  const mastered = hasMasteredSequentialEvidence({ predictionCorrect, visitedCount: visited.size, phaseCount: subnetPhaseIds.length });
+  const [compared, setCompared] = useState(false);
+  const executed = hasMasteredSequentialEvidence({ predictionCorrect, visitedCount: visited.size, phaseCount: subnetPhaseIds.length });
+  const mastered = executed && compared;
 
   useEffect(() => onMasteryChange?.(mastered), [mastered, onMasteryChange]);
 
@@ -54,7 +80,7 @@ export function SubnetPathFigure({ onMasteryChange }: { onMasteryChange?: (maste
       title={t("목적지를 바꾸고 다음 홉과 프레임을 비교하세요", "Change the destination and compare the next hop and frame")}
       description={t("상단 명령을 순서대로 실행하면 같은 /24의 이웃과 원격 목적지가 서로 다른 Ethernet 목적지를 선택하는 과정을 볼 수 있습니다.", "Run the commands in order to see why an on-link peer and a remote destination select different Ethernet destinations.")}
       figureAttributes={{ "data-phase": phase, "data-mastered": mastered }}
-      footer={<span>{mastered ? t("모든 경로 상태를 관찰했습니다.", "Every path state has been observed.") : t(`${visited.size} / ${subnetPhaseIds.length} 상태 관찰`, `${visited.size} / ${subnetPhaseIds.length} states observed`)}</span>}
+      footer={<span>{mastered ? t("경로 관찰과 결과 비교를 마쳤습니다.", "Path observation and comparison complete.") : executed ? t("두 주소를 입력하고 확인하세요.", "Enter and check both addresses.") : t(`${visited.size} / ${subnetPhaseIds.length} 상태 관찰`, `${visited.size} / ${subnetPhaseIds.length} states observed`)}</span>}
     >
       <div className="network-figure-prediction">
         <DirectChoiceGroup
@@ -89,6 +115,11 @@ export function SubnetPathFigure({ onMasteryChange }: { onMasteryChange?: (maste
       </div>
 
       {predictionCorrect ? <>
+      {executed && (
+        <a className="evidence-jump" href="#subnet-comparison">
+          {locale === "ko" ? "결과 비교로 이동" : "Go to the comparison"}
+        </a>
+      )}
       <div className="subnet-stage">
         <div className="subnet-boundary-label">10.20.0.0/24 · LOCAL LINK</div>
         <div className="subnet-node subnet-host">
@@ -121,6 +152,11 @@ export function SubnetPathFigure({ onMasteryChange }: { onMasteryChange?: (maste
         {snapshot.output.map((line) => <pre key={line}>{line}</pre>)}
       </div>
       <p className="subnet-phase-note"><strong>{currentIndex + 1} / 6</strong> {t("ARP는 다음 홉의 MAC을 찾습니다. 원격 IP 자체의 MAC을 찾지 않습니다.", "ARP resolves the next hop's MAC. It does not resolve the remote IP's MAC.")}</p>
+      {executed && (
+        <div id="subnet-comparison" className="evidence-target" tabIndex={-1}>
+          <PredictionPair task={comparison} onSolvedChange={setCompared} />
+        </div>
+      )}
       </> : <div className="network-evidence-locked" role="status">{t("예측을 확정하기 전에는 다음 홉과 프레임 결과를 숨깁니다.", "Next-hop and frame results stay hidden until the prediction is confirmed.")}</div>}
     </ExecutableFigure>
   );

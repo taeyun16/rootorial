@@ -24,7 +24,7 @@ import { MathFormula } from "../MathFormula";
 import { NotebookCell } from "../NotebookCell";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
-import { TransformerLearningGuide } from "../TransformerLearningGuide";
+import { TransformerLearningGuide, TransformerStartLink } from "../TransformerLearningGuide";
 import { AttentionConceptCheck } from "./AttentionConceptCheck";
 import { AttentionDebuggerLab } from "./AttentionDebuggerLab";
 import { AttentionPracticeDeck } from "./AttentionPracticeDeck";
@@ -120,6 +120,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
             </p>
             <div className="lesson-number">07</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
+            <TransformerStartLink chapterSlug="attention" ko="질문에 맞는 단어를 찾으세요" en="Find a word that matches the query" />
             <p className="lesson-deck">{t(
               "같은 문장에 ‘누가?’와 ‘어디서?’라는 질문을 던지면 어떤 단어에 주목하게 될까요? 질문(Query)을 각 단어의 키(Key)와 비교하고, 그 점수에 따라 값(Value)을 얼마나 가져오는지 계산해 봅니다.",
               "Ask “who?” and “where?” about the same sentence. Which words matter each time? Compare a query with each key, then calculate how much each value contributes.",
@@ -194,10 +195,10 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
 
           <section className="article-section" id="routing">
             <div className="margin-label">03 — SCORE → KEY-AXIS SOFTMAX → CONTEXT</div>
-            <h2>{t("한 query의 비교 점수를 source별로 읽을 비율로 바꿉니다", "Turn one query's comparison scores into a distribution over sources")}</h2>
+            <h2>{t("점수가 비율로, 비율이 결과로 바뀌는 과정을 따라가세요", "Follow one score through to the final mixture")}</h2>
             <p>{t(
-              "먼저 q와 K의 각 row를 내적합니다. 이 장은 역할과 축에 집중하므로 score를 크기 조정하지 않습니다. 결과 [S]에 source key 축 softmax를 적용하고, 그 weight로 같은 row의 V를 가중합합니다.",
-              "First take the dot product of q with every row of K. This chapter leaves the scores unscaled so that it can concentrate on roles and axes. Apply softmax across the source-key axis of the resulting [S], then use those weights to mix values from matching rows.",
+              "질문 q=[1, 0]과 첫 단어의 키 [1.5, 0]을 같은 자리끼리 곱해 더하면 1×1.5 + 0×0 = 1.5입니다. 세 단어에 이 계산을 반복하면 점수 [1.5, 0, −0.5]를 얻습니다. 여기서는 점수를 그대로 소프트맥스에 넣어 합이 1인 비율로 바꿉니다. 아래 식에서 j는 단어의 위치, αⱼ는 그 단어의 값을 가져올 비율입니다.",
+              "Compare the query q=[1, 0] with the first key [1.5, 0]. Multiply matching entries and add to get 1×1.5 + 0×0 = 1.5. Repeating this for three words gives scores [1.5, 0, −0.5]. Here softmax converts the unscaled scores into weights that sum to 1. In the formulas, j is the word position and αⱼ is its share in the mixture.",
             )}</p>
             <div className="attention-routing-formulas">
               <MathFormula latex={String.raw`s_j=q\cdot k_j,\qquad s=qK^{\mathsf T}\in\mathbb{R}^{S}`} display />
@@ -213,14 +214,14 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
             </div>
             <div className="attention-worked-output">
               <ArrayDiagram values={workedScores} shape={[1, 3]} label="scores" rowLabels={["q"]} columnLabels={isKo ? ["빨간", "자동차", "달린다"] : ["red", "car", "moves"]} tone="terra" compact />
-              <span aria-hidden="true">softmax →</span>
+              <span className="formula-transition">{t("소프트맥스", "softmax")}</span>
               <ArrayDiagram values={workedWeights} shape={[1, 3]} label="weights" rowLabels={["q"]} columnLabels={isKo ? ["빨간", "자동차", "달린다"] : ["red", "car", "moves"]} tone="indigo" compact />
-              <span aria-hidden="true">@ V →</span>
+              <span className="formula-transition">{t("값 섞기", "@ V")}</span>
               <ArrayDiagram values={workedContext} shape={[1, 3]} label="context" rowLabels={["c(q)"]} columnLabels={["v0", "v1", "v2"]} tone="forest" compact />
             </div>
             <p className="attention-precision-note">{t(
-              "softmax 전에 row의 최댓값 m을 빼면 overflow를 피하면서 같은 분포를 얻습니다. score 합으로 나누는 방식은 음수 weight를 만들 수 있습니다. 또한 0.736은 red가 73.6% 확률로 정답이라는 뜻이 아니라 이 계산에서 red row의 value에 주어진 routing 계수입니다.",
-              "Subtracting row maximum m before softmax avoids overflow without changing the distribution. Dividing by the score sum can create negative weights. Also, 0.736 is not a 73.6% probability that red is the true answer; it is the weight given to that row's value in this computation.",
+              "가장 큰 점수 m을 먼저 빼면 비율은 그대로 유지하면서 계산 중 수가 너무 커지는 일을 막습니다. 마지막 식의 Σ는 곱한 값을 모두 더하라는 뜻입니다. V의 첫 열 [1, 0, 0.2]만 따라가면 0.736×1 + 0.164×0 + 0.100×0.2 ≈ 0.756입니다. 0.736은 ‘빨간’의 값을 섞는 비율입니다. 정답일 확률과는 다릅니다.",
+              "Subtracting the largest score m avoids overflow and keeps the weights unchanged. In the last formula, Σ adds the products. Follow just the first column of V, [1, 0, 0.2]. You get 0.736×1 + 0.164×0 + 0.100×0.2 ≈ 0.756. The weight 0.736 tells us how much the value for “red” contributes. It does not measure the chance that “red” is correct.",
             )}</p>
           </section>
 
@@ -403,6 +404,22 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
 }
 
 const predictionTask = {
+  application: {
+    review: {
+      href: "#routing",
+      topic: ["가중치와 가중합", "attention weights and weighted sums"],
+      example: ["값이 8과 20이고 가중치가 각각 0.75와 0.25라면 8 × 0.75 + 20 × 0.25 = 11입니다. 각 값 옆에 그 값의 가중치를 적어 보세요.", "With values 8 and 20 and weights 0.75 and 0.25, the sum is 8 × 0.75 + 20 × 0.25 = 11. Pair each value with its own weight."],
+    },
+    prompt: ["두 값 6과 10은 그대로 두고 가중치만 각각 0.25와 0.75로 바꿨습니다. 가중합은 얼마인가요?", "Keep the values 6 and 10 but change their weights to 0.25 and 0.75 respectively. What is the weighted sum?"],
+    answer: 9,
+    reasons: [
+      ["두 값이 그대로라서 단순 평균을 낸다.", "Use a plain average because the values are unchanged."],
+      ["각 값에 새 가중치를 곱해 더한다.", "Multiply each value by its new weight and sum."],
+    ],
+    correct: 1,
+    hint: ["두 번째 값은 첫 번째 값보다 몇 배의 가중치를 받나요?", "How much more weight does the second value receive?"],
+    explanation: ["6 × 0.25 + 10 × 0.75 = 1.5 + 7.5 = 9입니다.", "6 × 0.25 + 10 × 0.75 = 1.5 + 7.5 = 9."],
+  },
   title: ["가중치는 고정하고 값만 바꾸면?", "What if only the values change?"],
   prompt: ["두 행의 가중치는 각각 0.75와 0.25입니다. 두 번째 행의 값만 바꿀 때 가중합을 구하세요.", "The rows have weights 0.75 and 0.25. Find the weighted sum as only the second value changes."],
   scenarios: [

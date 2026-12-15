@@ -22,7 +22,7 @@ import { RootorialMark } from "../RootorialMark";
 import { NetworkPolicyConceptCheck } from "./NetworkPolicyConceptCheck";
 import { NetworkPolicyIncidentLab } from "./NetworkPolicyIncidentLab";
 import { NetworkPolicyLab } from "./NetworkPolicyLab";
-import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { ChapterCompassSlot, ChapterStartSlot } from "../CurriculumChapterCompass";
 import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
@@ -105,6 +105,7 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
             </p>
             <div className="lesson-number">04</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
+            <ChapterStartSlot />
             <p className="lesson-deck">{t(
               "서버에 닿는 경로가 있어도 모든 요청을 받아야 할까요? 허용할 연결을 정하고 방화벽 규칙의 순서를 바꿔 요청과 응답이 각각 어디서 통과하거나 막히는지 확인합니다.",
               "A route reaches the server. Which connections should it accept? Reorder firewall rules and find the decision that allows or blocks each request and reply.",
@@ -270,6 +271,22 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
 }
 
 const predictionTask = {
+  application: {
+    review: {
+      href: "#hooks",
+      topic: ["INPUT과 FORWARD의 차이", "INPUT and FORWARD"],
+      example: ["라우터의 관리 화면으로 보내는 패킷은 라우터가 직접 받으므로 INPUT을 거칩니다. 라우터 너머 웹 서버로 가는 패킷은 라우터를 지나므로 FORWARD를 거칩니다.", "A packet for a router’s own management page takes INPUT. A packet passing through the router to a web server beyond it takes FORWARD."],
+    },
+    prompt: ["라우터가 패킷 5개를 받았습니다. 3개는 라우터 자체가 받고 나머지는 다른 장치로 전달합니다. 각 패킷을 한 번만 센다면 모든 통과 패킷을 세는 FORWARD 카운터는 얼마나 늘어날까요?", "A router receives 5 packets. It consumes 3 locally and forwards the rest to another device. Counting each packet once, how much does a rule matching all FORWARD traffic increment?"],
+    answer: 2,
+    reasons: [
+      ["다른 장치로 전달되는 패킷만 센다.", "Count only packets forwarded to another device."],
+      ["라우터에 들어온 패킷은 모두 센다.", "Count every packet arriving at the router."],
+    ],
+    correct: 0,
+    hint: ["라우터가 최종 목적지인 패킷은 어느 경로로 가나요?", "Which path handles packets addressed to the router itself?"],
+    explanation: ["라우터가 받는 3개는 INPUT으로 갑니다. FORWARD에는 5 − 3 = 2개가 남습니다.", "The 3 local packets take INPUT, leaving 5 − 3 = 2 for FORWARD."],
+  },
   title: ["어느 경로의 카운터가 늘어날까요?", "Which counter increments?"],
   prompt: ["패킷 하나가 라우터에 들어옵니다. 주소 변환은 없고 전달이 켜져 있습니다. 모든 패킷을 세는 FORWARD 규칙의 카운터가 몇 개 늘어날까요?", "One packet enters a router with forwarding enabled and no address translation. By how much does a rule counting every packet in FORWARD increase?"],
   scenarios: [

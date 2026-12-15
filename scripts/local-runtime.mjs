@@ -24,7 +24,9 @@ export async function localEnv(state) {
   }
   const configHome = resolve(root, "work/local-runtime/config");
   await mkdir(configHome, { recursive: true });
-  return { ...env, XDG_CONFIG_HOME: configHome, CI: "1", WRANGLER_SEND_METRICS: "false", CLOUDFLARE_ENV: "integration", CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: "false", CLOUDFLARE_INCLUDE_PROCESS_ENV: "false", ROOTORIAL_LOCAL_RUNTIME: "1", ROOTORIAL_LOCAL_STATE: state, ROOTORIAL_PRIVATE_PREVIEW: "1" };
+  // Wrangler calls os.homedir() even with XDG_CONFIG_HOME. Keep both paths
+  // isolated from real credentials on hosts without a user directory lookup.
+  return { ...env, HOME: configHome, XDG_CONFIG_HOME: configHome, CI: "1", WRANGLER_SEND_METRICS: "false", CLOUDFLARE_ENV: "integration", CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: "false", CLOUDFLARE_INCLUDE_PROCESS_ENV: "false", ROOTORIAL_LOCAL_RUNTIME: "1", ROOTORIAL_LOCAL_STATE: state, ROOTORIAL_PRIVATE_PREVIEW: "1" };
 }
 export async function launch(args, state, options = {}) {
   return spawn(process.execPath, args, { cwd: root, env: await localEnv(state), windowsHide: true, stdio: "inherit", ...options });

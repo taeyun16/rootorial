@@ -108,8 +108,8 @@ export function ServiceDiscoveryConceptCheck({
       prompt: t("sticky target이 unhealthy로 바뀌었습니다. 다음 신규 connection은?", "A sticky target became unhealthy. What should happen to the next new connection?"),
       options: [
         { value: "keep-target-until-ttl", label: t("DNS TTL까지 unhealthy target 유지", "keep the unhealthy target until DNS TTL expires") },
-        { value: "remap-when-sticky-target-ineligible", label: t("현재 healthy set에서 다시 매핑", "remap against the current healthy set") },
         { value: "send-to-all-backends", label: t("모든 backend로 복제", "duplicate it to every backend") },
+        { value: "remap-when-sticky-target-ineligible", label: t("현재 healthy set에서 다시 매핑", "remap against the current healthy set") },
       ],
       correctAnswer: infrastructureServiceDiscoveryQuestions["affinity-failure"].correctAnswer,
       answerLabel: t("정답: affinity는 health eligibility를 넘지 않습니다", "Answer: affinity does not override health eligibility"),

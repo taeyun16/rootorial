@@ -115,10 +115,13 @@ test("completes memory evidence, four repairs, and concepts in the Korean draft 
   const lastStep = lab.locator(".sequences-timestep-picker button").last();
   await firstStep.click();
   await expect(firstStep).toHaveAttribute("aria-pressed", "true");
+  await expect(lab.locator(".sequences-step-panel")).toContainText("입력 t0을 읽은 뒤의 기억은 h[1]");
   await expect(lab.locator(".sequences-live-feedback")).toContainText("다른 timestep 하나");
   await expect(lab.locator(".sequences-evidence .is-complete")).toHaveCount(1);
   await lastStep.click();
   await expect(lastStep).toHaveAttribute("aria-pressed", "true");
+  const length = await lab.locator(".sequences-timestep-picker button").count();
+  await expect(lab.locator(".sequences-step-panel")).toContainText(`입력 t${length - 1}을 읽은 뒤의 기억은 h[${length}]`);
   await expect(lab.locator(".sequences-live-feedback")).toContainText("두 timestep 비교");
   await expect(lab.locator(".sequences-evidence .is-complete")).toHaveCount(2);
 

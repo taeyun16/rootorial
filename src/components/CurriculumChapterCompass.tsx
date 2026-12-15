@@ -4,45 +4,9 @@ import { useId } from "react";
 import { LearningLabGlossary } from "./LearningLabGlossary";
 import { chapterTerms } from "../data/chapterTerms";
 import { ChapterTerms } from "./ChapterTerms";
-import { getChapterExperienceContract } from "../features/chapters/experience-contracts";
+import { chapterPractice } from "../data/chapterPractice";
 import { requestContentFeedback } from "../features/feedback/content-feedback-events";
 import { useLocale } from "../features/localization/localization";
-
-const interactionCopy = {
-  "build-and-observe": {
-    ko: ["구성 요소를 연결하세요", "설정을 적용해 실행하세요", "출력으로 결과를 확인하세요"],
-    en: ["Connect the components", "Apply the settings and run", "Check the result in the output"],
-  },
-  "compare-and-tune": {
-    ko: ["두 상태를 예측하세요", "같은 기준으로 비교하세요", "한 변수만 조정하세요"],
-    en: ["Predict both states", "Compare them on the same basis", "Change one variable only"],
-  },
-  "predict-and-repair": {
-    ko: ["결과를 먼저 예측하세요", "처음 실패한 단계를 찾으세요", "필요한 설정만 고쳐 다시 확인하세요"],
-    en: ["Predict the result first", "Find the first step that failed", "Fix only the setting that needs it, then check again"],
-  },
-  "trace-and-diagnose": {
-    ko: ["어디에서 측정할지 정하세요", "출력을 순서대로 추적하세요", "처음 실패한 단계를 찾으세요"],
-    en: ["Decide where to measure", "Follow the output in order", "Find the first step that failed"],
-  },
-  "trade-off-and-review": {
-    ko: ["평가 기준을 정하세요", "대안을 같은 지표로 비교하세요", "선택의 비용을 검토하세요"],
-    en: ["Set evaluation criteria", "Compare options with the same metrics", "Review the cost of the choice"],
-  },
-} as const;
-
-/** Chapter-specific first steps, and the element the "start" action jumps to, for chapters that have one. */
-function chapterDomainStart(chapterSlug: string) {
-  const domainActions = chapterSlug === "shell-and-filesystem"
-    ? { ko: ["pwd를 입력하고 Enter를 누르세요", "출력 경로를 확인하고 다음 명령을 입력하세요", "만든 파일의 경로와 내용을 확인하세요"], en: ["Type pwd and press Enter", "Read the path, then enter the next command", "Verify the created file's path and contents"] }
-    : chapterSlug === "interfaces-addresses-and-loopback"
-      ? { ko: ["localhost로 연결할 때 필요한 조건을 예측하세요", "ip addr·ip route로 상태를 확인하세요", "상태 하나를 고치고 경로를 다시 실행하세요"], en: ["Predict what localhost needs for delivery", "Inspect state with ip addr and ip route", "Repair one state and run the path again"] }
-      : chapterSlug === "network-namespaces-and-boundaries"
-        ? { ko: ["두 곳에서 같은 주소로 접속해 보세요", "각 공간에서 루프백과 연결 대기 상태를 확인하세요", "요청을 보낸 위치에 따라 결과를 비교하세요"], en: ["Try the same address from two namespaces", "Inspect each namespace's lo and socket state", "Compare local and isolated paths"] }
-        : null;
-  const firstTarget = chapterSlug === "shell-and-filesystem" ? "#practice" : chapterSlug === "interfaces-addresses-and-loopback" ? "#required-figure" : chapterSlug === "network-namespaces-and-boundaries" ? "#namespace-topology-lab" : null;
-  return { domainActions, firstTarget };
-}
 
 export function CurriculumChapterCompass({
   curriculumSlug,
@@ -54,13 +18,12 @@ export function CurriculumChapterCompass({
   const { locale } = useLocale();
   const titleId = useId();
   const terms = chapterTerms[chapterSlug]?.slice(0, 5);
-  const contract = getChapterExperienceContract(`${curriculumSlug}/${chapterSlug}`);
-  if (!contract) return null;
+  const guide = chapterPractice[chapterSlug];
+  if (!guide) return null;
 
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
-  const { domainActions } = chapterDomainStart(chapterSlug);
-  const actions = domainActions?.[locale] ?? interactionCopy[contract.interaction][locale];
+  const actions = guide.steps[locale];
 
   function openClarificationFeedback() {
     requestContentFeedback({
@@ -92,7 +55,7 @@ export function CurriculumChapterCompass({
         </ol>
         <div className="curriculum-chapter-compass-evidence">
           <span>{t("출력에서 함께 확인할 항목", "WHAT TO LOOK FOR IN THE OUTPUT")}</span>
-          <p>{contract.linkedEvidence}</p>
+          <p>{guide.observation[locale]}</p>
         </div>
       </div>
 
@@ -131,11 +94,11 @@ export function ChapterStartSlot() {
   const { locale } = useLocale();
   const location = useChapterLocation();
   if (!location || !compassCurricula.has(location.curriculumSlug)) return null;
-  const { domainActions, firstTarget } = chapterDomainStart(location.chapterSlug);
-  if (!firstTarget || !domainActions) return null;
+  const guide = chapterPractice[location.chapterSlug];
+  if (!guide) return null;
   return (
-    <ChapterStartLink href={firstTarget}>
-      {locale === "ko" ? "지금 시작 · " : "Start · "}{domainActions[locale][0]}
+    <ChapterStartLink href={guide.target}>
+      {locale === "ko" ? "지금 시작 · " : "Start · "}{guide.steps[locale][0]}
     </ChapterStartLink>
   );
 }

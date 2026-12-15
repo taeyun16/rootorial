@@ -9,6 +9,8 @@ import {
 } from "../../features/linux-shell/linuxShell";
 import {
   emptyLinuxShellObservations,
+  linuxNoteCommand,
+  linuxNoteText,
   linuxShellTaskState,
   recordLinuxShellObservations,
 } from "../../features/linux-shell/linuxShellMastery";
@@ -57,7 +59,7 @@ const copy = {
       ["현재 위치 확인", "pwd"],
       ["배포판 정보 읽기", "cat /etc/os-release"],
       ["상대 경로로 실습 디렉터리 만들기", "mkdir -p lab"],
-      ["상대 경로에 규칙 기록하기", "echo \"absolute paths start at /\" > lab/notes.txt"],
+      ["상대 경로에 규칙 기록하기", linuxNoteCommand],
     ],
     permissionTask: ["보호된 파일의 권한 오류 관찰", "echo \"change\" > /etc/os-release"],
     completed: "완료",
@@ -98,7 +100,7 @@ const copy = {
       ["Check the current path", "pwd"],
       ["Read distribution info", "cat /etc/os-release"],
       ["Create a lab directory with a relative path", "mkdir -p lab"],
-      ["Record the rule at a relative path", "echo \"absolute paths start at /\" > lab/notes.txt"],
+      ["Record the rule at a relative path", linuxNoteCommand],
     ],
     permissionTask: ["Observe a permission error on a protected file", "echo \"change\" > /etc/os-release"],
     completed: "Done",
@@ -178,6 +180,9 @@ export function LinuxShellWorkspace({
   }, [filesystem, observations, variant]);
 
   const isComplete = taskState.every(Boolean);
+  const notes = filesystem["/home/student/lab/notes.txt"];
+  const showNoteHelp = variant === "chapter" && filesystem["/home/student/lab"]?.type === "directory" && !taskState[3];
+  const wrongNote = notes?.type === "file" && notes.content.trim() !== linuxNoteText;
 
   useEffect(() => {
     onCompletionChange?.(isComplete);
@@ -292,6 +297,23 @@ export function LinuxShellWorkspace({
             />
             <button type="submit" disabled={!command.trim()}>{c.run}</button>
           </form>
+          {variant === "chapter" && (
+            <div className="linux-note-help" role="status" aria-atomic="true">
+              {showNoteHelp && <>
+                {wrongNote && <p>
+                  {locale === "ko" ? "저장된 내용이 예문과 달라요. 현재 내용" : "The saved text differs from the example. Current text"}
+                  {" “"}{notes.content.trim().slice(0, 80)}{"”"}
+                </p>}
+                {shellState.cwd !== shellState.home && <p>{locale === "ko"
+                  ? "먼저 cd ~ 명령으로 홈 폴더로 돌아오세요."
+                  : "First run cd ~ to return to your home directory."}</p>}
+                <p>{locale === "ko"
+                  ? "따옴표 안의 문장까지 그대로 입력하세요."
+                  : "Enter the full command including the text in quotes."}</p>
+                <code>{linuxNoteCommand}</code>
+              </>}
+            </div>
+          )}
         </div>
 
         <aside className="linux-filesystem-panel">

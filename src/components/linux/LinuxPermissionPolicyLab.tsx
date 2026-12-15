@@ -293,8 +293,8 @@ export function LinuxPermissionPolicyLab({
       kicker={t("필수 실습 · ACCESS DECISION", "REQUIRED LAB · ACCESS DECISION")}
       title={t("첫 거부 원인을 추적하고 release 경로를 최소 권한으로 여세요", "Trace the first denial and open the release path with least privilege")}
       description={t(
-        "Joon의 보조 그룹이 file group과 맞아도 상위 directory x가 없으면 open은 먼저 실패합니다. 요청을 예측·실행한 뒤 symbolic과 octal chmod를 모두 적용하고 허용·거부 정책을 감사하세요.",
-        "Even when Joon's supplementary group matches the file group, open fails first without directory x. Predict and run the request, apply both symbolic and octal chmod, then audit required allows and denials.",
+        "Joon이 plan.txt를 읽을 수 있을까요? 폴더를 통과하는 단계와 파일을 여는 단계를 나눠 예측하세요. 실행 기록을 보고 chmod로 필요한 권한만 바꾼 뒤, 다른 사람의 접근도 확인하세요.",
+        "Can Joon read plan.txt? Predict directory traversal and file access separately. Check the trace, change only the necessary permissions with chmod, then test other users too.",
       )}
       actions={<button type="button" className="button button-secondary" onClick={resetLab}>{t("실습 초기화", "Reset lab")}</button>}
       className="permission-policy-lab"

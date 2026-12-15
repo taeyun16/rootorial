@@ -26,8 +26,8 @@ export function NamespacePlatformConceptCheck({
       prompt: t("Ch3 기록에 passed가 저장돼 있습니다. 현재 capstone에서 가장 강한 검증은 무엇일까요?", "A Chapter 3 record stores passed. What is the strongest validation in the current capstone?"),
       options: [
         { value: "trust-stored-verdict", label: t("저장된 결과를 그대로 신뢰", "Trust the stored result") },
-        { value: "rerun-current-evaluators", label: t("현재 기준 검사기를 재실행하고 fingerprint 비교", "Re-run the current reference checker and compare the fingerprint") },
         { value: "accept-any-newer-timestamp", label: t("timestamp가 새로우면 통과", "Pass any newer timestamp") },
+        { value: "rerun-current-evaluators", label: t("현재 기준 검사기를 재실행하고 fingerprint 비교", "Re-run the current reference checker and compare the fingerprint") },
       ],
       correctAnswer: infrastructureNamespacePlatformQuestions["evidence-reexecution"].correctAnswer,
       answerLabel: t("정답: 현재 검사기 재실행", "Answer: re-run the current checker"),

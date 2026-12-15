@@ -7,7 +7,7 @@ rootorial 의 데이터가 어디에 있고, 누가 주인이고, 얼마나 남�
 
 ### 1.1 D1 (`DB`, 운영 데이터베이스 이름 `rootorial`)
 
-스키마의 원본은 `db/schema.ts`, 적용되는 것은 `drizzle/0000…0011` 의 12개 파일이다. 표는 21개다.
+스키마의 원본은 `db/schema.ts`다. `drizzle/0000…0012`의 13개 파일을 모두 적용하면 앱 표는 22개다. SQLite의 내부 표 `sqlite_sequence`를 포함하면 23개다. 운영 적용 여부는 별도로 확인한다.
 
 | 표 | 담는 것 | 쓰는 곳 | 사람을 가리키는가 | 지워지는 때 |
 |---|---|---|---|---|
@@ -15,6 +15,7 @@ rootorial 의 데이터가 어디에 있고, 누가 주인이고, 얼마나 남�
 | `learning_completions` | 사용자가 끝낸 챕터 | `progress-repository.ts` | 예(Clerk userId) | 지우는 코드가 없다 |
 | `learning_resume` | 사용자마다 이어 볼 자리 하나 | 같음 | 예 | 덮어쓴다. 지우는 코드는 없다 |
 | `learning_progress_imports` | Clerk `privateMetadata` 의 옛 진도를 한 번 가져왔다는 표시 | 같음 | 예 | 없다 |
+| `learning_review_books` | 계정별 장·문항 ID, 버전, 오답 횟수, 복습 여부, 변경 번호, 브라우저별 마지막 반영 순번 | `review-repository.server.ts` | 예(Clerk userId, 임의의 브라우저 식별자) | 학습자가 지운 장의 문항은 동기화 시 삭제한다. 재전송 중복을 막는 순번과 계정 행은 남는다 |
 | `learning_sessions` | 학습 세션 하나의 머문 시간·활동 시간(초) | `LearningSession` Durable Object 가 세션이 끝나면 내보낸다 | 예 | 없다 |
 | `learning_attempts` | 이해 확인 문제에 고른 답과 정오 | `learning-analytics.functions.ts` | 예 | 없다 |
 | `course_visitors`, `content_visitors` | 로그인한 사용자가 커리큘럼·경로에 처음/마지막 온 때와 횟수 | 같음 | 예 | 없다 |
@@ -58,9 +59,16 @@ D1 로 내보내기 전의 세션은 Durable Object 에만 있다. 내보내기�
 | `rootorial-progress:account:<userId>`, `…:resume`, `…:outbox:v1` | 로그인한 학습자의 진도 사본과 아직 서버에 못 보낸 변경 | 예. D1 의 `learning_*` 과 맞춘다(끝낸 챕터는 더하기만 한다) |
 | `rootorial-progress:rehearsal:v1` | 로컬 학습 모드(`npm run dev:content`)의 연습 진도 | 아니오. 다른 진도와 합치지 않는다 |
 | `<진도 키>:drafts:v1` | 실습 입력의 초안 | 아니오. 완료의 근거로 쓰지 않는다 |
+| `<진도 키>:reviews:v1` | 익명 또는 로컬 연습의 오답 기록 | 익명·연습은 보내지 않는다. 기존 로그인 사용자 키의 v1만 그 계정의 v2로 옮긴다 |
+| `rootorial-progress:account:<userId>:reviews:v2` | 로그인한 사용자의 오답 사본, 임의의 브라우저 식별자, 미전송 변경과 순번 | 예. 해당 계정의 오답 변경만 전송한다 |
 | `rootorial.locale` | 고른 언어 | 아니오 |
 
 익명 진도의 주인은 그 브라우저다. 브라우저 자료를 지우면 사라지고 되살릴 길이 없다(계정으로 옮기는 것이 유일한 보존 수단).
+
+오답 노트는 로그인, 창에 다시 초점이 올 때, 네트워크 재연결, 채점·삭제 또는 수동 재시도 때 동기화한다.
+장별 삭제는 오답 노트의 기록에만 적용된다. 원래 퀴즈의 학습 분석 기록(`learning_attempts`)과 완료 진도는 그대로 유지된다.
+서버는 로그인한 본인의 기록만 읽고, 공개 상태에 따라 열 수 있는 장만 반환한다. 관리자 미리보기에서는 오답 동기화를 사용하지 않는다.
+로그아웃하면 계정 사본은 브라우저에 남고, 화면에는 익명 기록만 표시된다. 공용 기기에서 사이트 데이터를 지우면 전송하지 못한 변경도 지워진다.
 
 ### 1.5 저장소 밖에 있는 것
 

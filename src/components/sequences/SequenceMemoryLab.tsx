@@ -474,8 +474,8 @@ export function SequenceMemoryLab({
                 <span>{t("선택한 입력", "SELECTED INPUT")}</span>
                 <strong>{tokenLabel(selected.tokenId, selected.input, locale)}</strong>
                 <p>{t(
-                  "색이 아니라 아래 수치와 gate 이름으로 상태 변화를 읽으세요. 서로 다른 두 timestep을 골라야 비교 증거가 됩니다.",
-                  "Read the state change from the values and gate names below, not from color alone. Choose two different timesteps to compare.",
+                  `입력 t${selected.index}을 읽은 뒤의 기억은 h[${selected.index + 1}]입니다. 다른 입력도 하나 선택해 아래 수치가 어떻게 변하는지 비교하세요.`,
+                  `The state after input t${selected.index} is h[${selected.index + 1}]. Select one other input and compare the values below.`,
                 )}</p>
               </div>
               <dl>

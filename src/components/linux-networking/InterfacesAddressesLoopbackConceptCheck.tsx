@@ -70,12 +70,12 @@ export function InterfacesAddressesLoopbackConceptCheck({
       ),
       options: [
         {
-          value: "prefix-turns-link-up",
-          label: t("/24가 인터페이스의 링크 상태를 up으로 변경", "/24 changes the interface link state to up"),
-        },
-        {
           value: "address-on-interface-prefix-defines-network",
           label: t("장치의 IP와 네트워크 경계", "Interface IP and network prefix"),
+        },
+        {
+          value: "prefix-turns-link-up",
+          label: t("/24가 인터페이스의 링크 상태를 up으로 변경", "/24 changes the interface link state to up"),
         },
         {
           value: "address-is-mac-prefix-is-port",

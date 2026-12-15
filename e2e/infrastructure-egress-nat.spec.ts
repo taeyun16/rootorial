@@ -168,6 +168,15 @@ test("keeps the English draft usable at 390px without untranslated text or overf
   expect(await natOverflow(page)).toEqual([]);
   expect(await documentOverflow()).toBeLessThanOrEqual(1);
   const lab = page.locator(".nat-conntrack-lab");
+  const connectors = lab.locator(".nat-connector");
+  await expect(connectors).toHaveCount(2);
+  const labelsFit = await connectors.evaluateAll(elements => elements.every(element => {
+    const label = element.querySelector("span")?.getBoundingClientRect();
+    const before = element.previousElementSibling?.getBoundingClientRect();
+    const after = element.nextElementSibling?.getBoundingClientRect();
+    return label && before && after && label.top >= before.bottom && label.bottom <= after.top;
+  }));
+  expect(labelsFit).toBe(true);
   await completeMode(lab, "en", "snat");
   expect(await natOverflow(page)).toEqual([]);
   expect(await documentOverflow()).toBeLessThanOrEqual(1);

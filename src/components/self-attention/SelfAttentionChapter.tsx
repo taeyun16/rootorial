@@ -23,7 +23,7 @@ import { MathFormula } from "../MathFormula";
 import { NotebookCell } from "../NotebookCell";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
-import { TransformerLearningGuide } from "../TransformerLearningGuide";
+import { TransformerLearningGuide, TransformerStartLink } from "../TransformerLearningGuide";
 import { SelfAttentionConceptCheck } from "./SelfAttentionConceptCheck";
 import { SelfAttentionDebuggerLab } from "./SelfAttentionDebuggerLab";
 import { SelfAttentionLab } from "./SelfAttentionLab";
@@ -118,6 +118,7 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
             </p>
             <div className="lesson-number">08</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
+            <TransformerStartLink chapterSlug="self-attention" ko="① 한 단어로 Q·K·V를 만드세요" en="1 · Build Q, K and V for one token" />
             <p className="lesson-deck">
               {t(
                 "‘나는 오늘’ 다음에 올 말을 예측할 때 뒤에 적힌 답을 읽어도 될까요? 각 토큰이 같은 문장에서 어떤 위치를 읽는지 살펴보고, 미래 위치를 가리면 계산이 어떻게 달라지는지 확인합니다.",
@@ -165,10 +166,10 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
 
           <section className="article-section" id="projections">
             <div className="margin-label">02 — ONE X, THREE LEARNED ROLES</div>
-            <h2>{t("같은 입력을 세 번 복사하지 않고 세 역할로 투영합니다", "Project one input into three roles instead of copying it three times")}</h2>
+            <h2>{t("한 줄에서 질문, 키, 값을 만듭니다", "Make a query, key and value from one row")}</h2>
             <p>{t(
-              "Q·K·V는 같은 X에서 시작하지만 보통 서로 다릅니다. 여기의 고정된 projection 행렬은, 실제 모델에서는 학습되는 parameter를 들여다보기 쉽게 만든 예시입니다. 이 장에서는 projection을 학습하지 않고, 그 결과로 생긴 역할과 shape를 확인합니다.",
-              "Q, K, and V start from the same X but are generally not equal. In this example the projection matrices are fixed, so that you can inspect parameters a model would normally learn. This chapter does not train them; it inspects their roles and shapes.",
+              "한 토큰의 숫자 한 줄에서 세 가지를 만듭니다. Q는 찾을 정보(질문), K는 비교할 단서(키), V는 가져올 내용(값)입니다. 입력 표 X에 역할별 가중치 표 W를 곱합니다. 예를 들어 입력 한 줄이 [2, 1]이고 W의 첫 열이 [3, 4]라면 결과의 첫 칸은 2×3 + 1×4 = 10입니다. 각 역할에 다른 가중치를 쓸 수 있습니다.",
+              "Each token row has three jobs. Q asks what to find, K supplies a clue to match, and V holds the content to retrieve. Multiply the input table X by a weight table W for each job. If one row is [2, 1] and the first column of W is [3, 4], the first output entry is 2×3 + 1×4 = 10. Each job can use different weights.",
             )}</p>
             <div className="self-attention-formula-stack">
               <MathFormula latex={String.raw`Q=XW_Q,\qquad K=XW_K,\qquad V=XW_V`} display />
@@ -185,8 +186,8 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
             <div className="margin-label">03 — SCALED DOT-PRODUCT</div>
             <h2>{t("head 폭이 커져도 내적 때문에 Softmax가 한쪽으로 너무 쏠리지 않게 합니다", "Keep wider-head dot products from saturating softmax")}</h2>
             <p>{t(
-              "성분이 서로 독립이면 d_h가 클수록 내적의 크기도 커지기 쉽습니다. √d_h로 나누는 것은 key 순서를 바꾸려는 것이 아니라, 분포가 지나치게 뾰족해지는 것을 누그러뜨리려는 것입니다. 나누는 값은 sequence 길이 T도, 전체 d_model도 아닙니다.",
-              "Dot products of independent components tend to grow with d_h. Dividing by sqrt(d_h) is meant to temper an overly sharp distribution, not change key ordering. The denominator is neither sequence length T nor the full d_model.",
+              "한 토큰의 숫자를 여러 묶음으로 나눠 병렬로 비교합니다. 각 묶음을 헤드라고 부릅니다. 예를 들어 숫자 8개를 헤드 2개에 똑같이 나누면 한 헤드의 폭 dₕ는 4입니다. 이때 점수 6을 √4 = 2로 나누면 3이 됩니다. 점수 순서는 같지만 소프트맥스가 가장 큰 점수에 지나치게 쏠리는 현상이 줄어듭니다.",
+              "Split each token’s features into groups that compare tokens in parallel. Each group is a head. With eight features split across two heads, each head has width dₕ = 4. Divide a score of 6 by √4 = 2 to get 3. This preserves the ordering and helps keep softmax from concentrating too much weight on the top score.",
             )}</p>
             <div className="self-attention-formula-stack">
               <MathFormula latex={String.raw`S^{(h)}=\frac{Q^{(h)}K^{(h)\mathsf T}}{\sqrt{d_h}}\in\mathbb{R}^{T\times T}`} display />
@@ -375,6 +376,22 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
 }
 
 const predictionTask = {
+  application: {
+    review: {
+      href: "#mask",
+      topic: ["인과 마스크와 보이는 위치", "the causal mask"],
+      example: ["값 [4, 12, 90]에서 두 번째 토큰은 90을 볼 수 없습니다. 보이는 값에 같은 가중치를 주면 (4 + 12) ÷ 2 = 8입니다. 평균을 내기 전에 읽을 위치부터 표시하세요.", "For values [4, 12, 90], the second token cannot see 90. Equal weights on visible values give (4 + 12) ÷ 2 = 8. Mark visible positions before averaging."],
+    },
+    prompt: ["값은 [2, 4, 12, 80]입니다. 이번에는 세 번째 토큰이 자신과 앞선 토큰을 같은 가중치로 읽습니다. 인과 마스크를 적용한 출력은?", "Values are [2, 4, 12, 80]. The third token now reads itself and earlier tokens with equal weights. What is its causally masked output?"],
+    answer: 6,
+    reasons: [
+      ["세 번째까지 세 값을 평균 낸다.", "Average the first three values."],
+      ["자기 자신을 포함해 네 값을 평균 낸다.", "Average all four values including the token itself."],
+    ],
+    correct: 0,
+    hint: ["세 번째 위치에서 아직 보이지 않는 값은 무엇인가요?", "Which value is still in the future at position three?"],
+    explanation: ["80은 가려집니다. (2 + 4 + 12) ÷ 3 = 6입니다.", "The mask hides 80. (2 + 4 + 12) ÷ 3 = 6."],
+  },
   title: ["미래 토큰이 앞 행을 바꿀까요?", "Can a future token change an earlier row?"],
   prompt: ["두 번째 토큰은 인과 마스크 덕분에 자신과 첫 번째 토큰만 읽습니다. 두 가중치가 각각 0.5라면 두 번째 행의 출력은 얼마일까요?", "With a causal mask, the second token sees only itself and the first token. Each has weight 0.5. Find the output of row two."],
   scenarios: [

@@ -83,7 +83,7 @@ export function NatConntrackView({
           ]}
           controls={nodeControls?.client}
         />
-        <NatConnector label={t("원본 source", "original source")} />
+        <NatConnector label={t("변환 전 출발지", "original source")} />
         <NatNode
           id="nat-router"
           eyebrow="ROUTER NETNS"
@@ -99,7 +99,7 @@ export function NatConntrackView({
           ]}
           controls={nodeControls?.router}
         />
-        <NatConnector label={t("바뀐 source 주소", "translated source")} />
+        <NatConnector label={t("변환 후 출발지", "translated source")} />
         <NatNode
           id="external-service"
           eyebrow="UPSTREAM"
@@ -150,7 +150,12 @@ function NatNode({
   controls?: ReactNode;
 }) {
   return (
-    <article className="nat-node" data-node-id={id} data-node-state={state}>
+    <article
+      id={id === "private-client" ? "nat-client-settings" : undefined}
+      className="nat-node"
+      data-node-id={id}
+      data-node-state={state}
+    >
       <span>{eyebrow}</span>
       <strong>{title}</strong>
       <code>{address}</code>
@@ -180,7 +185,7 @@ const stageLabels: Record<NatFlowStage["id"], { ko: string; en: string }> = {
   "router-forwarding": { ko: "router IP forwarding", en: "router IP forwarding" },
   "source-translation": { ko: "postrouting source translation", en: "postrouting source translation" },
   "external-listener": { ko: "external 198.51.100.20:443", en: "external 198.51.100.20:443" },
-  "reply-to-translated-source": { ko: "reply가 바뀐 source 주소로 돌아옴", en: "reply routed to the translated source" },
+  "reply-to-translated-source": { ko: "reply가 변환 후 출발지로 돌아옴", en: "reply routed to the translated source" },
   "conntrack-lookup": { ko: "같은 router conntrack lookup", en: "same-router conntrack lookup" },
   "reverse-translation": { ko: "reverse source translation", en: "reverse source translation" },
   "private-return-route": { ko: "private subnet return route", en: "private-subnet return route" },

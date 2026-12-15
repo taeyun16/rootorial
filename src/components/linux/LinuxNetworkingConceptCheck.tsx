@@ -175,10 +175,10 @@ export function LinuxNetworkingConceptCheck({
         : <>Server TCP sent <code>ACK 1100</code> to the client. In this example, the client began sending bytes at sequence 1000. What does the ACK directly establish?</>,
       options: [
         {
-          value: "ack-means-application-read",
+          value: "ack-covers-contiguous-bytes",
           label: t(
-            "server application이 모든 바이트를 recv하고 처리까지 끝냈음",
-            "The server application called recv for every byte and finished processing them",
+            "server TCP가 1099까지 끊김 없이 받았고 다음에 1100을 기다림",
+            "Server TCP received contiguous bytes through 1099 and expects 1100 next",
           ),
         },
         {
@@ -189,10 +189,10 @@ export function LinuxNetworkingConceptCheck({
           ),
         },
         {
-          value: "ack-covers-contiguous-bytes",
+          value: "ack-means-application-read",
           label: t(
-            "server TCP가 1099까지 끊김 없이 받았고 다음에 1100을 기다림",
-            "Server TCP received contiguous bytes through 1099 and expects 1100 next",
+            "server application이 모든 바이트를 recv하고 처리까지 끝냈음",
+            "The server application called recv for every byte and finished processing them",
           ),
         },
       ],

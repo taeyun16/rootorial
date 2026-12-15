@@ -17,7 +17,7 @@ import { EgressNatConceptCheck } from "./EgressNatConceptCheck";
 import { NatConntrackIncidentLab } from "./NatConntrackIncidentLab";
 import { NatConntrackLab } from "./NatConntrackLab";
 import "./egress-nat.css";
-import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { ChapterCompassSlot, ChapterStartSlot } from "../CurriculumChapterCompass";
 import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
@@ -75,6 +75,7 @@ export function EgressNatChapter({ learnerCount = 0 }: { learnerCount?: number }
           <header className="lesson-hero infrastructure-lesson-hero egress-nat-lesson-hero">
             <p className="eyebrow">ROUTE → POSTROUTING → SOURCE TRANSLATION → CONNTRACK REPLY · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">03</div><h1><BreakableTitle text={chapter.title} /></h1>
+            <ChapterStartSlot />
             <p className="lesson-deck">{t(
               "내부 주소로 보낸 요청에 외부 서버가 답할 때, 응답은 어떻게 원래 프로그램까지 돌아올까요? 주소 변환(NAT) 전후의 주소와 포트를 비교하고 연결 기록을 따라갑니다.",
               "When an internal client contacts an external server, how does the reply find its way back? Compare addresses and ports before and after NAT, then follow the connection tracking entry.",
@@ -121,10 +122,26 @@ export function EgressNatChapter({ learnerCount = 0 }: { learnerCount?: number }
 }
 
 const predictionTask = {
+  application: {
+    review: {
+      href: "#reply-path",
+      topic: ["응답 포트를 되돌리는 기록", "return port mappings"],
+      example: ["내부 포트 3000이 외부 포트 9100으로 바뀐 연결을 생각하세요. 그 연결의 응답이 9100에 도착하면 저장한 기록에서 원래 포트 3000을 찾습니다.", "Suppose an internal port of 3000 was translated to external port 9100. When the matching reply reaches 9100, the saved mapping identifies the original port 3000."],
+    },
+    prompt: ["나갈 때 내부 포트가 외부 포트로 6100 → 8200, 6200 → 8100처럼 바뀌었습니다. 두 기록이 유효합니다. 외부 포트 8200으로 온 응답은 어느 내부 포트로 돌아갈까요?", "Outbound translations map internal to external ports as 6100 → 8200 and 6200 → 8100. Both records are active. Which internal port receives the reply addressed to external port 8200?"],
+    answer: 6100,
+    reasons: [
+      ["내부 포트와 외부 포트를 각각 작은 순으로 짝짓는다.", "Pair the internal and external ports in ascending order."],
+      ["응답이 도착한 외부 포트의 기록을 거꾸로 읽는다.", "Follow the matching external port record backward."],
+    ],
+    correct: 1,
+    hint: ["8200이 화살표 오른쪽에 있는 기록을 찾으세요.", "Find the record with 8200 on the right of the arrow."],
+    explanation: ["6100 → 8200을 거꾸로 따라가면 6100입니다. 포트의 크기 순서는 관계없습니다.", "Following 6100 → 8200 backward gives 6100. Numerical order does not matter."],
+  },
   title: ["응답을 어느 포트로 돌려보낼까요?", "Which port receives the restored reply?"],
-  prompt: ["두 연결의 내부 출발지 포트가 각각 4100과 4200이고 외부로 나갈 때 5100과 5200으로 바뀝니다. 아래 응답의 목적지 포트가 내부에서 얼마로 복원될까요?", "Two internal source ports, 4100 and 4200, are translated to 5100 and 5200 respectively. Enter the restored internal destination port for each reply."],
+  prompt: ["나갈 때의 포트 기록은 4100 → 5100, 4200 → 7300입니다. 화살표 왼쪽은 내부 포트, 오른쪽은 외부 포트입니다. 아래 응답을 각각 어느 내부 포트로 돌려보내야 할까요?", "The outgoing port mappings are 4100 → 5100 and 4200 → 7300 (internal → external). Which internal port should receive each reply?"],
   scenarios: [
-    { condition: "→ 5200", answer: 4200 },
+    { condition: "→ 7300", answer: 4200 },
     { condition: "→ 5100", answer: 4100 },
   ],
   example: {
@@ -135,9 +152,9 @@ const predictionTask = {
     explanation: ["서버가 본 출발지 포트는 7400입니다. 응답이 변환 장비를 지나 내부로 돌아오면 목적지 포트가 3200으로 복원됩니다.", "The server saw source port 7400. On the way back through the translator, the reply’s destination port is restored to 3200."],
   },
   commonMistake: {
-    values: [5200, 5100],
+    values: [7300, 5100],
     hint: ["응답 패킷에 찍힌 외부 포트입니다. 이 포트에 대응하는 변환 전 출발지 포트를 찾으세요.", "This is the external port on the reply. Which original source port was translated to that number?"],
   },
-  hint: ["나갈 때의 변환 쌍을 거꾸로 따라가세요.", "Trace each outbound mapping in reverse."],
-  explanation: ["응답의 목적지 5200은 원래 출발지 4200으로, 5100은 4100으로 돌아갑니다.", "Reply destination 5200 maps back to the original source port 4200, and 5100 maps back to 4100."],
+  hint: ["항상 같은 수를 빼는 규칙은 없습니다. 응답의 포트를 오른쪽에서 찾아 왼쪽으로 따라가세요.", "There is no fixed offset. Find the reply port on the right and trace the mapping back to the left."],
+  explanation: ["응답의 목적지 7300은 원래 출발지 4200으로, 5100은 4100으로 돌아갑니다.", "Reply destination 7300 maps back to the original source port 4200, and 5100 maps back to 4100."],
 } satisfies PredictionTask;

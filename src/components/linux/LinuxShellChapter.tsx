@@ -1,3 +1,4 @@
+import { linuxNoteCommand } from "../../features/linux-shell/linuxShellMastery";
 import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -134,11 +135,21 @@ export function LinuxShellChapter({ learnerCount = 0 }: { learnerCount?: number 
               <b aria-hidden="true">@</b>
               <div><code>rootorial</code><span>{t("컴퓨터 이름", "host")}</span></div>
               <b aria-hidden="true">:</b>
-              <div><code>~</code><span>{t("현재 경로", "current path")}</span></div>
+              <div><code>~</code><span>{t("홈 폴더", "home folder")}</span></div>
               <div><code>$</code><span>{t("일반 사용자", "regular user")}</span></div>
             </div>
             <p>
-              {isKo ? <><code>pwd</code>는 셸의 현재 작업 디렉터리를 보여 주고, <code>whoami</code>는 명령을 실행하는 사용자를 보여 줍니다. 같은 명령이라도 이 두 상태에 따라 읽거나 바꿀 수 있는 대상이 달라집니다.</> : <><code>pwd</code> shows the shell&apos;s current working directory, while <code>whoami</code> shows the user running the command. The same command can reach different things depending on these two pieces of state.</>}
+              {isKo ? <>
+                이 실습에서 <code>~</code>는 내 홈 폴더인 <code>/home/student</code>를 줄인 표시입니다.
+                <code>$</code> 뒤에 <code>pwd</code>만 입력하고 Enter를 눌러 보세요. 현재 폴더의 전체 경로가 나옵니다.
+                <code>cd /etc</code>로 폴더를 옮긴 뒤 다시 <code>pwd</code>를 실행하면 <code>/etc</code>가 나옵니다.
+                <code>cd ~</code>로 홈에 돌아오세요. <code>whoami</code>로는 어느 폴더에 있든 내 사용자 이름을 확인할 수 있습니다.
+              </> : <>
+                Here <code>~</code> stands for your home folder, <code>/home/student</code>.
+                Type just <code>pwd</code> after the <code>$</code> and press Enter to print the full path of your current folder.
+                Run <code>cd /etc</code>, then <code>pwd</code> again. This time you’ll see <code>/etc</code>.
+                Use <code>cd ~</code> to return home. Run <code>whoami</code> in either folder to see your username.
+              </>}
             </p>
           </section>
 
@@ -162,7 +173,16 @@ export function LinuxShellChapter({ learnerCount = 0 }: { learnerCount?: number 
               </div>
             </div>
             <p>
-              {isKo ? <><code>mkdir -p lab</code>은 현재 위치 아래에 <code>lab</code> 디렉터리를 만듭니다. 이어서 <code>echo &quot;...&quot; &gt; lab/notes.txt</code>를 실행하면 셸의 <code>&gt;</code> 리다이렉션이 출력을 화면 대신 상대 경로의 파일에 기록합니다. 곧 나오는 실습에서 두 변화를 파일 트리로 확인하세요.</> : <><code>mkdir -p lab</code> creates a <code>lab</code> directory beneath the current location. Then <code>echo &quot;...&quot; &gt; lab/notes.txt</code> uses the shell&apos;s <code>&gt;</code> redirection to write output into a relative-path file instead of the screen. Verify both changes in the file tree in the lab below.</>}
+              {isKo ? <>
+                홈 폴더에서 <code>mkdir -p lab</code>으로 lab 폴더를 만드세요. 이어서 <code>{linuxNoteCommand}</code>를 실행하세요.
+                따옴표 안의 문장은 “절대 경로는 /로 시작한다”는 뜻입니다. <code>echo</code>는 이 문장을 출력합니다.
+                출력이 가는 곳을 바꾸는 일을 리다이렉션이라고 합니다. 여기서는 <code>&gt;</code> 리다이렉션이 출력을 화면 대신 상대 경로의 파일에 기록합니다.{" "}
+                <code>cat lab/notes.txt</code>로 저장한 문장을 읽어 보세요.
+              </> : <>
+                From your home directory, create a folder with <code>mkdir -p lab</code>. Then run <code>{linuxNoteCommand}</code>.
+                The <code>echo</code> command prints the quoted text. Changing where the output goes is called redirection.
+                Here, <code>&gt;</code> sends it to the file on the right. Read it back with <code>cat lab/notes.txt</code>.
+              </>}
             </p>
           </section>
 
@@ -229,6 +249,22 @@ export function LinuxShellChapter({ learnerCount = 0 }: { learnerCount?: number 
 }
 
 const predictionTask = {
+  application: {
+    review: {
+      href: "#paths",
+      topic: ["현재 위치와 상대 경로", "relative paths"],
+      example: ["/home/toy에서 ../pic/./a를 따라가 봅니다. 두 점(..)으로 /home에 올라간 뒤 pic에 들어갑니다. 한 점(.)에서는 그대로 있으므로 결과는 /home/pic/a입니다.", "From /home/toy, follow ../pic/./a. The two dots move up to /home. Enter pic, stay there for the single dot, then append a to get /home/pic/a."],
+    },
+    prompt: ["현재 디렉터리는 /work/src입니다. 심볼릭 링크가 없을 때 ../out/./log의 절대 경로를 적으세요.", "You are in /work/src. With no symbolic links, what is the absolute path of ../out/./log?"],
+    answer: "/work/out/log",
+    reasons: [
+      ["두 점(..)은 부모로 이동하고 한 점(.)은 현재 위치를 유지한다.", ".. moves to the parent and . stays in place."],
+      ["두 점(..)과 한 점(.) 모두 현재 위치를 유지한다.", "Both .. and . stay in place."],
+    ],
+    correct: 0,
+    hint: ["두 점(..)을 처리한 직후 어느 디렉터리에 있나요?", "Where are you immediately after processing ..?"],
+    explanation: ["/work로 올라가 out에 들어갑니다. 한 점(.)은 위치를 바꾸지 않으므로 여기에 log를 붙입니다.", "Move up to /work, enter out, stay there for . and append log to get /work/out/log."],
+  },
   title: ["같은 파일 이름은 어디를 가리킬까요?", "Where does the same filename point?"],
   prompt: ["각 디렉터리에서 ./notes.txt를 엽니다. 심볼릭 링크는 없습니다. 점(.)을 풀어 쓴 절대 경로를 적으세요.", "Open ./notes.txt from each directory. There are no symbolic links. Enter each absolute path without the dot segment."],
   format: "path",

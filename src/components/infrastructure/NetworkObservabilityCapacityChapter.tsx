@@ -20,7 +20,7 @@ import { RootorialMark } from "../RootorialMark";
 import { NetworkObservabilityCapacityConceptCheck } from "./NetworkObservabilityCapacityConceptCheck";
 import { NetworkObservabilityCapacityIncidentLab } from "./NetworkObservabilityCapacityIncidentLab";
 import { NetworkObservabilityCapacityLab } from "./NetworkObservabilityCapacityLab";
-import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { ChapterCompassSlot, ChapterStartSlot } from "../CurriculumChapterCompass";
 import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
@@ -103,6 +103,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
             <p className="eyebrow">PACKET PATH → SCOPED EVIDENCE → RESOURCE RATIO → CAPACITY HEADROOM · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">07</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
+            <ChapterStartSlot />
             <p className="lesson-deck">{t(
               "요청이 느려졌습니다. 어느 장치에서 어떤 시간 구간을 봐야 원인을 찾을 수 있을까요? 같은 요청의 흔적을 모아 대역폭, 대기열, 동시 연결 중 먼저 한계에 닿는 자원을 찾습니다.",
               "Requests have slowed down. Which interface and time window should you inspect? Trace a single flow and find which resource reaches its limit first among bandwidth, queue space, and concurrent connections.",
@@ -274,6 +275,22 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
 }
 
 const predictionTask = {
+  application: {
+    review: {
+      href: "#capacity",
+      topic: ["응답 크기와 초당 전송량", "response size and throughput"],
+      example: ["초당 100번씩 50 kB를 보내면 초당 5000 kB입니다. 1000 kB를 1 MB로 셀 때 초당 5 MB입니다. 곱한 뒤 단위를 바꾸세요.", "Sending 50 kB 100 times a second gives 5000 kB per second. At 1000 kB per MB that is 5 MB per second. Multiply first, then convert units."],
+    },
+    prompt: ["응답 하나는 20 kB입니다. 초당 응답 수가 200개에서 400개로 늘었습니다. 헤더를 제외하면 이제 초당 몇 MB가 필요한가요? 1000 kB는 1 MB입니다.", "Each response is 20 kB. The rate rises from 200 to 400 responses per second. Excluding headers, how many MB per second are needed now? Use 1000 kB per MB."],
+    answer: 8,
+    reasons: [
+      ["현재 응답 수에 응답 하나의 크기를 곱한다.", "Multiply the current rate by the size of each response."],
+      ["늘어난 응답 수에만 응답 하나의 크기를 곱한다.", "Multiply only the increase in rate by each response size."],
+    ],
+    correct: 0,
+    hint: ["필요한 전체 전송량과 추가된 전송량을 구분하세요.", "Distinguish total throughput from the increase."],
+    explanation: ["400 × 20 = 8000 kB입니다. 1000으로 나누면 초당 8 MB입니다.", "400 × 20 = 8000 kB. Dividing by 1000 gives 8 MB per second."],
+  },
   title: ["응답 크기를 두 배로 늘리면?", "What if response size doubles?"],
   prompt: ["매초 응답 200개를 보냅니다. 헤더를 제외하고 초당 전송할 데이터양을 MB 단위로 적으세요. 1000 kB가 1 MB입니다.", "Send 200 responses per second. Enter the payload rate in MB per second, excluding headers. Use 1000 kB per MB."],
   scenarios: [

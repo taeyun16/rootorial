@@ -345,3 +345,13 @@ test("presents one required sequence activity with localized preview navigation"
   assert.match(styles, /\.chapter-bottom-nav a \{[\s\S]*?min-height: 44px;/);
   assert.match(styles, /\.sequences-prerequisite a,[\s\S]*?min-height: 44px;/);
 });
+
+test("the first input x₀ turns initial memory h₀ into the displayed h₁", async () => {
+  const chapter = await readFile(new URL("../src/components/sequences/SequencesChapter.tsx", import.meta.url), "utf8");
+  const trace = traceScalarRnn([1, 0], { recurrentGain: 0.5 });
+  assert.ok(chapter.includes(String.raw`h_{t+1}=\tanh(x_t+r h_t),\qquad h_0=0`));
+  assert.ok(chapter.includes("h₀ → x₀ → h₁"));
+  assert.ok(chapter.includes("h₁=tanh(1+r×0) ≈ " + trace.steps[0].hidden.toFixed(3)));
+  assert.equal(trace.steps[0].previousHidden, 0);
+  assert.equal(trace.steps[1].previousHidden, trace.steps[0].hidden);
+});

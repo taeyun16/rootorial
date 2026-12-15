@@ -19,7 +19,7 @@ export function EgressNatConceptCheck({ onMasteryChange }: { onMasteryChange: (m
     {
       id: "nat-after-routing",
       prompt: ["source NAT가 실행되기 전에 무엇이 egress interface를 결정할까요?", "What selects the egress interface before source NAT runs?"],
-      options: [["nat-creates-route", "NAT가 빠진 route를 생성", "NAT creates a missing route"], ["source-nat-runs-on-selected-egress", "경로를 먼저 선택", "Route first"], ["conntrack-skips-routing", "conntrack이 route lookup을 생략", "conntrack skips route lookup"]],
+      options: [["source-nat-runs-on-selected-egress", "경로를 먼저 선택", "Route first"], ["nat-creates-route", "NAT가 빠진 route를 생성", "NAT creates a missing route"], ["conntrack-skips-routing", "conntrack이 route lookup을 생략", "conntrack skips route lookup"]],
       answer: ["정답: route가 먼저 egress를 선택합니다", "Answer: routing selects the egress first"],
       why: ["forward되는 packet은 prerouting, route 결정, forward, postrouting 순으로 hook을 지납니다. source NAT는 postrouting에서 일어나므로 그때는 이미 egress interface가 정해져 있습니다. NAT는 주소를 바꿀 뿐 없는 route를 만들지 못합니다.", "A forwarded packet passes the hooks in the order prerouting, routing decision, forward, postrouting. Source NAT happens in postrouting, by which time the egress interface is already chosen. NAT rewrites an address; it cannot create a route that does not exist."],
     },
@@ -47,7 +47,7 @@ export function EgressNatConceptCheck({ onMasteryChange }: { onMasteryChange: (m
     {
       id: "stateful-return-path",
       prompt: ["NAT한 연결의 reply가 돌아오려면 무엇이 꼭 필요할까요?", "What must hold for the reply to a NATed connection to get back?"],
-      options: [["reply-must-cross-original-stateful-router", "reply가 처음 NAT한 router를 지나간다", "the reply passes through the router that did the NAT"], ["any-router-can-reverse", "어느 router든 주소를 되돌릴 수 있다", "any router can reverse the translation"], ["client-route-restores-state", "client의 route가 conntrack state를 되살린다", "the client route restores the conntrack state"]],
+      options: [["client-route-restores-state", "client의 route가 conntrack state를 되살린다", "the client route restores the conntrack state"], ["any-router-can-reverse", "어느 router든 주소를 되돌릴 수 있다", "any router can reverse the translation"], ["reply-must-cross-original-stateful-router", "reply가 처음 NAT한 router를 지나간다", "the reply passes through the router that did the NAT"]],
       answer: ["정답: 같은 router를 다시 지나야 합니다", "Answer: the reply must pass through the same router"],
       why: ["translation 기록은 packet을 바꾼 router의 conntrack table에만 있습니다. reply가 다른 router로 들어오면 그 router에는 일치하는 entry가 없어 destination을 private address로 되돌릴 수 없습니다.", "The translation record exists only in the conntrack table of the router that rewrote the packet. A reply arriving at a different router finds no matching entry there, so its destination cannot be restored to the private address."],
     },

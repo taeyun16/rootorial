@@ -19,7 +19,7 @@ import { LinuxProcessIncidentLab } from "./LinuxProcessIncidentLab";
 import { LinuxProcessLifecycleLab } from "./LinuxProcessLifecycleLab";
 import { LinuxProcessesConceptCheck } from "./LinuxProcessesConceptCheck";
 import { PreviousChapterLink } from "../ChapterSequenceNavigation";
-import { ChapterCompassSlot } from "../CurriculumChapterCompass";
+import { ChapterCompassSlot, ChapterStartSlot } from "../CurriculumChapterCompass";
 import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
@@ -100,6 +100,7 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
             </p>
             <div className="lesson-number">03</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
+            <ChapterStartSlot />
             <p className="lesson-deck">
               {isKo ? (
                 <>셸(PID 42)이 만든 자식 <em>프로세스</em>는 새 번호(PID 73)를 받고 부모 번호(PPID)에 42를 기록합니다. 열린 파일 연결은 물려받습니다. 자식이 exec로 다른 프로그램을 실행하면 PID는 어떻게 될까요?</>
@@ -269,6 +270,22 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
 }
 
 const predictionTask = {
+  application: {
+    review: {
+      href: "#signals",
+      topic: ["종료한 프로세스와 좀비", "exited processes and zombies"],
+      example: ["자식이 종료된 뒤 부모가 종료 상태를 가져가기 전까지 프로세스 표에는 Z로 표시될 수 있습니다. 부모가 wait로 상태를 가져가면 그 자식의 행이 사라집니다.", "After a child exits, its row can remain marked Z until the parent collects its exit status. When the parent collects it with wait, that row disappears."],
+    },
+    prompt: ["부모 하나와 자식 셋이 있습니다. 부모는 실행 중이고 자식 둘은 종료됐습니다. 부모가 그중 하나의 종료 상태만 수거했습니다. 수거 전에는 좀비로 남는다면 이 가족은 프로세스 표에 몇 행을 차지하나요?", "One parent has three children. The parent is running. Two children exited and the parent collected the status of just one. Exited children remain zombies until collected. How many rows does the family occupy?"],
+    answer: 3,
+    reasons: [
+      ["수거하지 않은 좀비도 한 행을 차지한다.", "An uncollected zombie still occupies a row."],
+      ["실행 중인 프로세스만 한 행씩 차지한다.", "Only running processes occupy rows."],
+    ],
+    correct: 0,
+    hint: ["종료한 자식 프로세스 두 개 중 아직 상태를 수거하지 않은 것은 몇 개인가요?", "How many exited children still have a status waiting to be collected?"],
+    explanation: ["부모 하나, 살아 있는 자식 하나, 좀비 하나로 3행입니다.", "One parent, one live child and one zombie make 3 rows."],
+  },
   title: ["종료한 자식의 행은 언제 사라질까요?", "When does the child's row disappear?"],
   prompt: ["부모 40이 자식 41 하나를 만들었습니다. 자식이 종료되면 좀비로 남는 설정입니다. 두 PID 중 프로세스 표에 몇 행이 남을까요?", "Parent 40 created one child, 41. The child becomes a zombie on exit. How many of these two PIDs appear in the process table?"],
   scenarios: [

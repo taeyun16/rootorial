@@ -1,3 +1,5 @@
+import { useReviews } from "../features/progress/ReviewContext";
+import "./interactive/ReviewNotebook.css";
 import { Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 import {
@@ -439,7 +441,7 @@ export function CurriculumHome({
       publication.effectivePublicationStatus !== "published"
     );
   });
-  const firstOpenChapter = chapters.find((chapter) => {
+  const openChapters = chapters.filter((chapter) => {
     const publication = publicationByChapter.get(chapter.slug)!;
     return preview
       ? publication.contentReady
@@ -447,6 +449,12 @@ export function CurriculumHome({
           publication.effectivePublicationStatus === "published" &&
           publication.listing !== "hidden";
   });
+  const firstOpenChapter = openChapters[0];
+  const { rows, sync, book } = useReviews();
+  const reviews = openChapters.map(chapter => ({
+    chapter,
+    pending: rows.filter(row => row.pending && row.chapterId === chapter.id),
+  })).filter(item => item.pending.length).sort((a, b) => b.pending[0].misses - a.pending[0].misses);
   const presentation = presentationsByCurriculumSlug[curriculum.slug]?.[locale]
     ?? genericPresentation(curriculum, locale);
   const recommendedPrerequisite = curriculum.recommendedPrerequisite;
@@ -655,15 +663,26 @@ export function CurriculumHome({
           </p>
         </div>
 
+        {(reviews.length > 0 || sync === "error") && (
+          <aside className="review-notebook">
+            <strong>{locale === "ko" ? "오답 노트 · 자주 틀린 문제부터 다시 풀기" : "Review notebook · Most missed first"}</strong>
+            {sync === "error" && <p role="status">
+              {locale === "ko" ? "계정의 오답 노트와 동기화하지 못했어요." : "Could not sync your review notebook."}
+              <button type="button" onClick={() => void book?.sync?.()}>{locale === "ko" ? "동기화 다시 시도" : "Retry sync"}</button>
+            </p>}
+            {reviews.map(({ chapter, pending }) => (
+              <a key={chapter.id} className="review-item"
+                href={`${preview ? "/admin/preview" : ""}/curricula/${curriculum.slug}/chapters/${chapter.slug}${locale === "en" ? "?lang=en" : ""}#review-notebook`}>
+                <span>{chapter.title}</span>
+                <span>{locale === "ko" ? `다시 풀기 ${pending.length}개` : `${pending.length} to retry`} →</span>
+              </a>
+            ))}
+          </aside>
+        )}
         <div className="chapter-list">
           {chapters.map((chapter) => {
             const isCompleted = completed.includes(chapter.id);
-            const publication = publicationByChapter.get(chapter.slug)!;
-            const canOpen = preview
-              ? publication.contentReady
-              : publication.contentReady &&
-                publication.effectivePublicationStatus === "published" &&
-                publication.listing !== "hidden";
+            const canOpen = openChapters.includes(chapter);
             const content = (
               <>
                 <div className="chapter-number">

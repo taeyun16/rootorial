@@ -173,7 +173,7 @@ export function NatConntrackLab({
           client: <div className="nat-node-control-stack">
             <InfrastructureStateSwitch
               controlId="nat-client-link"
-              label={t("client veth pair", "Client veth pair")}
+              label={t("클라이언트의 가상 케이블(veth)", "Client veth pair")}
               checked={draft.clientLinkUp}
               onChange={(value) => setField("clientLinkUp", value)}
               stateOn="UP"
@@ -181,7 +181,7 @@ export function NatConntrackLab({
             />
             <InfrastructureStateSwitch
               controlId="nat-private-route"
-              label={t("client default route", "Client default route")}
+              label={t("클라이언트의 기본 경로", "Client default route")}
               checked={draft.privateRoute}
               onChange={(value) => setField("privateRoute", value)}
               stateOn="INSTALLED"

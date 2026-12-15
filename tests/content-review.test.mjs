@@ -6,6 +6,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { curricula } from "../src/data/curriculum.ts";
+import { chapterPractice } from "../src/data/chapterPractice.ts";
 import { chapterTerms } from "../src/data/chapterTerms.ts";
 import { transformerLearningGuides } from "../src/data/transformerLearningGuide.ts";
 import {
@@ -461,4 +462,21 @@ test("Infrastructure English short strings name the thing, not a boundary", () =
     }
   }
   assert.deepEqual(failures, []);
+});
+
+test("each systems chapter has a localized first action and an observation question", () => {
+  const courses = curricula.filter(({ slug }) => slug !== "transformer-from-zero");
+  for (const locale of ["ko", "en"]) {
+    const slugs = courses.flatMap(course => course.chapters[locale].filter(ch => ch.status === "available").map(ch => ch.slug));
+    assert.deepEqual(Object.keys(chapterPractice).sort(), slugs.sort());
+    for (const slug of slugs) {
+      const { target, steps, observation } = chapterPractice[slug];
+      assert.match(target, /^#[a-z][a-z-]+$/, slug);
+      assert.equal(new Set(steps[locale]).size, 3, slug);
+      for (const line of [...steps[locale], observation[locale]]) {
+        assert.ok(line.trim(), slug);
+        assert.equal(/[가-힣]/.test(line), locale === "ko", slug);
+      }
+    }
+  }
 });

@@ -329,6 +329,22 @@ sudo ip netns exec app ss -lnt '( sport = :8080 )'`}</pre>
 }
 
 const predictionTask = {
+  application: {
+    review: {
+      href: "#localhost",
+      topic: ["환경마다 다른 루프백", "loopback per namespace"],
+      example: ["서로 다른 네트워크 네임스페이스에 있는 두 프로그램이 각각 127.0.0.1로 요청을 보내면 각자 자기 환경의 서버를 찾습니다. 같은 주소라도 듣고 있는 서버는 다를 수 있습니다.", "Two programs in different network namespaces each send to 127.0.0.1. Each looks for a listener in its own namespace. The same address can reach different servers."],
+    },
+    prompt: ["blue와 green 두 네트워크 네임스페이스에서 루프백이 켜져 있습니다. 이번에는 각각 127.0.0.1:8000에 서버를 하나씩 띄웠습니다. 각 환경에서 같은 주소로 한 번씩 연결하면 몇 번 성공할까요? 다른 제한은 없습니다.", "Two network namespaces, blue and green, have loopback up. Each now runs its own server on 127.0.0.1:8000. Each tries that address once. With no other restrictions, how many connections succeed?"],
+    answer: 2,
+    reasons: [
+      ["각 환경의 루프백은 자기 서버로 연결된다.", "Each loopback reaches its own server."],
+      ["같은 포트 번호를 쓰면 한 환경에서만 연결된다.", "The same port number can work in only one namespace."],
+    ],
+    correct: 0,
+    hint: ["포트 번호를 비교하기 전에 어느 환경의 소켓을 찾는지 보세요.", "Identify whose sockets are searched before comparing port numbers."],
+    explanation: ["blue와 green에서 각각 자기 서버로 한 번씩 연결돼 총 2번입니다.", "Blue and green each connect once to their own server, giving 2 successes."],
+  },
   title: ["같은 루프백 주소로 연결될까요?", "Can both clients reach the same loopback address?"],
   prompt: ["서버는 네트워크 네임스페이스 blue의 127.0.0.1:8000에서만 듣습니다. 두 환경 모두 루프백이 켜져 있습니다. 같은 주소로 연결하면 성공은 1, 실패는 0을 적으세요.", "A server listens only at 127.0.0.1:8000 in network namespace blue. Both loopback devices are up. Each client connects to that address. Enter 1 for success and 0 for failure."],
   scenarios: [
