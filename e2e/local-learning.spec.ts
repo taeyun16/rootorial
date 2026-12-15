@@ -152,3 +152,20 @@ test("reports unavailable browser storage instead of claiming a durable save", a
   await expect(page.getByText("Browser storage is unavailable. Progress lasts only on this page.")).toBeVisible();
   await expect(page.getByText("Progress saved in this browser.", { exact: true })).toHaveCount(0);
 });
+
+test("full preview index links every implemented chapter and preserves English navigation", async ({ page, request }) => {
+  await page.goto(rehearsal + "/admin/preview/curricula/?lang=en");
+  const links = page.locator(".local-preview-chapters a");
+  await expect(links).toHaveCount(32);
+  await expect(page.locator(".local-preview-chapters .is-planned a")).toHaveCount(0);
+  const paths = await links.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href")));
+  expect(new Set(paths).size).toBe(32);
+  for (const path of paths) expect(path).toMatch(/^\/admin\/preview\/curricula\/.+\/chapters\/.+\?lang=en$/);
+  await page.locator(".local-preview-curriculum-actions a").first().click();
+  await page.locator("a.chapter-row-active").nth(1).click();
+  await expect(page).toHaveURL(/optimization\?lang=en$/);
+  await expect(page.getByText("Local learning rehearsal", { exact: true })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  const unavailable = await request.get(rehearsal + "/admin/preview/curricula/system-architecture/chapters/requirements-and-quality-attributes");
+  expect(unavailable.status()).toBe(404);
+});

@@ -5,6 +5,9 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
+import { curricula } from "../src/data/curriculum.ts";
+import { chapterTerms } from "../src/data/chapterTerms.ts";
+import { transformerLearningGuides } from "../src/data/transformerLearningGuide.ts";
 import {
   advancedLinuxNetworkingConfigs,
   advancedLinuxNetworkingSlugs,
@@ -36,6 +39,22 @@ const lessonSources = [
   ...sources("src/features/linux-runtime"),
   ...sources("src/features/infrastructure"),
 ];
+
+test("all available chapters explain at least five distinct terms in both languages", () => {
+  for (const course of curricula) {
+    for (const { slug, status } of course.chapters.ko) {
+      if (status !== "available") continue;
+      const terms = course.slug === "transformer-from-zero" ? transformerLearningGuides[slug]?.terms : chapterTerms[slug];
+      assert.ok(terms?.length >= 5, slug);
+      assert.equal(new Set(terms.map(({ english }) => english)).size, terms.length, slug);
+      for (const { label, definition } of terms) {
+        assert.match(definition.ko, /[가-힣]/, slug);
+        assert.match(definition.en, /[a-z]/i, slug);
+        assert.ok(label.ko && label.en, slug);
+      }
+    }
+  }
+});
 
 test("ip -br link prints NO-CARRIER when the admin flag is up and the link below is not", () => {
   // Was: <BROADCAST,MULTICAST,UP>. iproute2 prints <NO-CARRIER,BROADCAST,MULTICAST,UP>.

@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -281,6 +282,7 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
           <section className="article-section" id="check">
             <div className="margin-label">11 — CONCEPT CHECK</div>
             <MiniTransformerConceptCheck onMasteryChange={setConceptsMastered} />
+            <PredictionPair task={predictionTask} />
           </section>
 
           <section className="chapter-completion-section">
@@ -320,3 +322,25 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
     </main>
   );
 }
+
+const predictionTask = {
+  title: ["마지막 입력이 예측할 토큰은?", "Which token follows the final input?"],
+  prompt: ["훈련 문장의 처음 세 토큰을 입력합니다. 마지막 입력 위치가 맞혀야 할 다음 토큰의 번호를 적으세요.", "Feed the first three tokens of each training sequence into the model. Which token ID is the target at the last input position?"],
+  scenarios: [
+    { condition: "[4, 7, 2, 9]", answer: 9 },
+    { condition: "[4, 7, 2, 6]", answer: 6 },
+  ],
+  example: {
+    question: ["문장 [5, 8, 3]에서 입력이 [5, 8]입니다. 첫 입력 위치가 예측할 토큰은 무엇일까요?", "For the sequence [5, 8, 3], the input is [5, 8]. Which token should the first input position predict?"],
+    choices: ["5", "8"],
+    correct: 1,
+    hint: ["5는 첫 위치에서 이미 본 토큰입니다. 바로 오른쪽에는 무엇이 있나요?", "The first position has already seen 5. What comes immediately to its right?"],
+    explanation: ["입력 5의 목표는 8이고, 입력 8의 목표는 3입니다. 각 위치에서 한 칸씩 오른쪽을 보세요.", "The target for 5 is 8 and the target for 8 is 3. Move one position to the right for each target."],
+  },
+  commonMistake: {
+    values: [2, 2],
+    hint: ["입력의 마지막 토큰 번호입니다. 그 위치에서 예측해야 할 토큰은 원래 문장의 어느 칸에 있나요?", "This is the last input token. Where in the original sequence is the token that this position must predict?"],
+  },
+  hint: ["입력과 같은 길이의 정답 배열을 한 칸 오른쪽에서 시작해 보세요.", "Start the target sequence one position later and keep its length equal to the input length."],
+  explanation: ["두 입력은 [4, 7, 2]로 같습니다. 정답 배열은 [7, 2, 9]와 [7, 2, 6]이므로 마지막 목표가 달라집니다.", "Both inputs are [4, 7, 2]. Their targets are [7, 2, 9] and [7, 2, 6], so the final target differs."],
+} satisfies PredictionTask;

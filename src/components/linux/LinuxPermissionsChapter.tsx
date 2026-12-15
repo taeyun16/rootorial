@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -282,6 +283,7 @@ octal       6       4       0`}</pre>
           <section className="article-section concept-check-section" id="check">
             <div className="margin-label">09 — CHECK</div>
             <LinuxPermissionsConceptCheck onMasteryChange={setConceptsMastered} />
+            <PredictionPair task={predictionTask} />
           </section>
 
           <section className="chapter-finish">
@@ -318,3 +320,25 @@ octal       6       4       0`}</pre>
     </main>
   );
 }
+
+const predictionTask = {
+  title: ["파일을 읽기 전에 어디에서 막힐까요?", "Where does a file read stop?"],
+  prompt: ["일반 사용자가 /lab/a와 /lab/b를 이름으로 엽니다. 두 파일 모두 읽기 가능하며 다른 제한은 없습니다. /lab에서 아래 권한이 적용될 때 몇 개를 읽을 수 있을까요?", "A regular user opens /lab/a and /lab/b by name. Both files are readable with no other restrictions. How many can the user read under each effective permission on /lab?"],
+  scenarios: [
+    { condition: "/lab · r--", answer: 0 },
+    { condition: "/lab · r-x", answer: 2 },
+  ],
+  example: {
+    question: ["일반 사용자가 이름을 아는 읽기 가능한 파일을 엽니다. 상위 경로에 다른 제한이 없을 때 파일이 든 디렉터리에 꼭 필요한 권한은 무엇일까요?", "A regular user knows the name of a readable file. With no other restrictions on the path, which permission is needed on its directory to open it?"],
+    choices: ["x", "r"],
+    correct: 0,
+    hint: ["r은 디렉터리 안의 이름 목록을 읽을 때 씁니다. 이미 아는 이름을 찾아갈 때는 어떤 권한을 쓸까요?", "The r permission lets you list names. Which permission lets you look up a name you already know?"],
+    explanation: ["디렉터리의 x는 이름을 찾아갈 수 있는 탐색 권한입니다. 그 뒤 파일 자체의 읽기 권한을 확인합니다.", "Directory x grants search permission for a name. File read permission is checked separately."],
+  },
+  commonMistake: {
+    values: [2, 0],
+    hint: ["파일의 읽기 권한은 두 경우에 같습니다. 디렉터리의 x가 있을 때와 없을 때 중 어느 쪽에서 파일 이름을 따라갈 수 있나요?", "File read permission stays the same. In which case does the directory's x bit let you look up the filenames?"],
+  },
+  hint: ["디렉터리에서 이름 목록을 읽는 권한과 이름을 따라 들어가는 권한을 구분하세요.", "Distinguish listing a directory from looking up an entry inside it."],
+  explanation: ["A에서는 목록을 읽어도 x가 없어 각 파일에 도달하지 못합니다. B에서는 경로를 따라가 두 파일의 읽기 권한을 사용할 수 있습니다.", "A allows listing but lacks x for lookup. B permits traversal, so the user can reach and read both files."],
+} satisfies PredictionTask;

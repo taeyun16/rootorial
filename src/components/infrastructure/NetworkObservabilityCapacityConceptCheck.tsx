@@ -21,6 +21,11 @@ export function NetworkObservabilityCapacityConceptCheck({
   const questions: Array<ConceptQuestionSpec<QuestionId>> = [
     {
       id: "observation-scope",
+      hints: {
+        "host-output-is-global": t("호스트에서 다른 공간의 모든 장치를 볼 수 있나요?", "Are all other namespaces visible from the host?"),
+        "tool-name-defines-scope": t("다른 공간에서 같은 명령을 실행해 보세요.", "Run the same tool in another namespace."),
+      },
+      review: { href: "#scope", label: t("관련 내용 복습", "Review this topic") },
       index: "01",
       prompt: t(
         "host의 ss -lnt에 :8080이 없지만 app namespace에는 listener가 있을 수 있습니다. 어떤 관측이 그 존재를 확인할까요?",
@@ -38,6 +43,11 @@ export function NetworkObservabilityCapacityConceptCheck({
     },
     {
       id: "counter-window",
+      hints: {
+        "absolute-counter-alone": t("누적 값 중 이번 구간에서 늘어난 양은 얼마인가요?", "How much of the total arrived in this window?"),
+        "reset-counter-before-incident": t("기록을 지우지 않고 전후 차이를 구할 수 있나요?", "Could two readings give the change without a reset?"),
+      },
+      review: { href: "#counter", label: t("관련 내용 복습", "Review this topic") },
       index: "02",
       prompt: t(
         "edge egress drop counter가 20,000입니다. 현재 1분 장애 구간에서 drop이 발생했음을 입증하려면 무엇이 더 필요할까요?",
@@ -55,6 +65,11 @@ export function NetworkObservabilityCapacityConceptCheck({
     },
     {
       id: "capture-absence",
+      hints: {
+        "absence-proves-no-traffic-anywhere": t("관찰하지 않은 다른 장치로 패킷이 지나갔다면요?", "Could traffic have crossed another interface?"),
+        "capture-needs-no-flow-key": t("같은 시각의 다른 요청과 어떻게 구별할까요?", "How would you distinguish concurrent requests?"),
+      },
+      review: { href: "#capture", label: t("관련 내용 복습", "Review this topic") },
       index: "03",
       prompt: t(
         "edge egress에서 request-17 packet이 보이지 않았습니다. 이 빈 capture로 바로 말할 수 있는 가장 좁은 주장은?",
@@ -72,6 +87,11 @@ export function NetworkObservabilityCapacityConceptCheck({
     },
     {
       id: "limiting-resource",
+      hints: {
+        "average-all-utilizations": t("한 자원이 한도를 넘었는데도 평균은 낮을 수 있나요?", "Can the average hide an overloaded resource?"),
+        "largest-capacity-value": t("서로 다른 단위의 용량을 그대로 비교해도 될까요?", "Are absolute capacities in different units comparable?"),
+      },
+      review: { href: "#capacity", label: t("관련 내용 복습", "Review this topic") },
       index: "04",
       prompt: t(
         "bandwidth 128%, queue 40%, connections 62%라면 현재 load를 제한하는 resource는 무엇으로 확인할까요?",
@@ -79,7 +99,7 @@ export function NetworkObservabilityCapacityConceptCheck({
       ),
       options: [
         { value: "average-all-utilizations", label: t("세 utilization의 평균", "Average the three utilizations") },
-        { value: "highest-ratio-crossing-limit", label: t("한도를 넘은 가장 높은 demand/capacity ratio", "The highest demand-to-capacity ratio that crosses its limit") },
+        { value: "highest-ratio-crossing-limit", label: t("한도 대비 최대 사용률", "Highest relative load") },
         { value: "largest-capacity-value", label: t("절대 capacity 숫자가 가장 큰 resource", "The resource with the largest absolute capacity number") },
       ],
       correctAnswer: infrastructureNetworkObservabilityQuestions["limiting-resource"].correctAnswer,
@@ -89,6 +109,11 @@ export function NetworkObservabilityCapacityConceptCheck({
     },
     {
       id: "queue-role",
+      hints: {
+        "queue-adds-link-bandwidth": t("기다릴 공간을 늘리면 초당 전송량도 늘까요?", "Does extra waiting space increase the service rate?"),
+        "queue-removes-connection-limit": t("대기할 공간과 동시에 열 수 있는 연결 수를 구분하세요.", "Separate queue space from the concurrent connection limit."),
+      },
+      review: { href: "#capacity", label: t("관련 내용 복습", "Review this topic") },
       index: "05",
       prompt: t(
         "들어오는 양이 빠져나가는 용량보다 계속 많을 때 queue만 키우면 무엇이 달라질까요?",
@@ -107,7 +132,7 @@ export function NetworkObservabilityCapacityConceptCheck({
   ];
 
   return (
-    <ConceptCheckRenderer
+    <ConceptCheckRenderer locale={locale}
       questions={questions}
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}

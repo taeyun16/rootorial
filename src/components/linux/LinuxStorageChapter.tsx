@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -91,13 +92,10 @@ export function LinuxStorageChapter({ learnerCount = 0 }: { learnerCount?: numbe
             <p className="eyebrow">PATH → MOUNT → DENTRY → INODE → BLOCK · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">06</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
-            <p className="lesson-deck">
-              {isKo ? (
-                <>지난 장의 file-backed 주소는 <em>파일 offset</em>에서 끝났습니다. 이제 pathname을 mount table과 directory entry로 해석하고, inode의 extent를 따라 page cache와 block device까지 내려갑니다.</>
-              ) : (
-                <>The previous chapter's file-backed address ended at a <em>file offset</em>. Now resolve the pathname through mounts and directory entries, then follow the inode's extent through the page cache to a block device.</>
-              )}
-            </p>
+            <p className="lesson-deck">{t(
+              "파일 이름을 바꾸면 이미 열어 둔 프로그램은 어떤 내용을 읽을까요? 이름으로 파일을 찾고, 파일 안의 위치가 캐시와 저장장치의 어느 블록으로 이어지는지 따라갑니다.",
+              "What can a program read from an open file after a rename? Follow a name to its file and an offset to the corresponding data in the cache and on the device.",
+            )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives">
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
@@ -211,6 +209,7 @@ df -i /path/to/file`}</pre>
           <section className="article-section concept-check" id="check">
             <div className="margin-label">10 — CONCEPT CHECK</div>
             <LinuxStorageConceptCheck onMasteryChange={setConceptsMastered} />
+            <PredictionPair task={predictionTask} />
             <div className="storage-completion-checklist" role="status" aria-live="polite">
               <span className={pathLabComplete ? "is-complete" : undefined}>{pathLabComplete ? "✓" : "○"} {t("필수 경로·저장 실습", "Required path and storage lab")}</span>
               <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("파일시스템 사례 진단", "Filesystem incident diagnosis")}</span>
@@ -238,3 +237,25 @@ df -i /path/to/file`}</pre>
     </main>
   );
 }
+
+const predictionTask = {
+  title: ["이름을 지우면 링크가 몇 개 남을까요?", "How many names remain after unlinking?"],
+  prompt: ["같은 일반 파일을 가리키는 하드 링크가 아래만큼 있습니다. 이름 하나를 지운 직후 그 파일을 가리키는 하드 링크 수를 적으세요.", "A regular file starts with the hard links shown. How many hard links to it remain after removing one name?"],
+  scenarios: [
+    { condition: ["이름 a, b", "Names a, b"], answer: 1 },
+    { condition: ["이름 a, b, c", "Names a, b, c"], answer: 2 },
+  ],
+  example: {
+    question: ["같은 파일에 하드 링크가 5개 있습니다. 이름 두 개를 지우면 링크가 몇 개 남을까요?", "A file has five hard links. How many remain after two names are removed?"],
+    choices: ["3", "0"],
+    correct: 0,
+    hint: ["두 이름을 지우는 작업이 다른 세 이름에도 적용될까요?", "Does removing two names also remove the other three?"],
+    explanation: ["이름마다 링크 하나를 셉니다. 두 이름만 사라져 5 − 2 = 3개가 남습니다.", "Each name counts as one link. Removing two names leaves 5 − 2 = 3 links."],
+  },
+  commonMistake: {
+    values: [0, 0],
+    hint: ["지운 이름만 사라집니다. 같은 inode에 연결된 다른 이름에도 삭제 요청이 있었나요?", "Only the selected name was removed. Did any other name pointing to the same inode get unlinked?"],
+  },
+  hint: ["지운 이름 외에 같은 inode를 가리키는 이름을 세세요.", "Count the other names that still point to the same inode."],
+  explanation: ["이름 하나를 지우면 링크 수가 하나씩 줄어듭니다. 두 경우 모두 다른 이름으로 같은 파일을 열 수 있습니다.", "Removing one name reduces the count by one. Both cases still have a name that opens the same file."],
+} satisfies PredictionTask;

@@ -95,8 +95,8 @@ async function repairIncidents(page: TestPage) {
 async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = false) {
   const questions = page.locator(".concept-question");
   const answers = locale === "ko"
-    ? [/route lookup이 먼저 egress를 선택/, /고정 주소는 SNAT, 동적 주소는 MASQUERADE/, /reply의 tuple이 conntrack에 기록된 원래 flow와 짝지어진다/, /route와 IP forwarding은 별도 규칙/, /reply가 처음 NAT한 router를 지나간다/]
-    : [/route lookup first selects the egress/, /SNAT for fixed addresses; masquerade for dynamic ones/, /reply tuple matches the original flow recorded in conntrack/, /routes and IP forwarding remain separate requirements/, /reply passes through the router that did the NAT/];
+    ? [/경로를 먼저 선택/, /고정 주소는 SNAT, 동적 주소는 MASQUERADE/, /응답이 저장한 튜플과 일치/, /route와 IP forwarding은 별도 규칙/, /reply가 처음 NAT한 router를 지나간다/]
+    : [/Route first/, /SNAT for fixed addresses; masquerade for dynamic ones/, /A matching reply tuple/, /routes and IP forwarding remain separate requirements/, /reply passes through the router that did the NAT/];
   for (let index = 0; index < answers.length; index += 1) {
     await questions.nth(index).getByRole("button", { name: answers[index] }).click();
   }

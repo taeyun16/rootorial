@@ -166,8 +166,16 @@ export function VethTopologyLab({
       <div className="veth-lab-header">
         <div>
           <p className="concept-check-kicker">REQUIRED LAB · BUILD BOTH PATHS</p>
-          <h3 id="veth-topology-lab-title">{t("bridge L2 path와 router L3 round trip 조립", "Assemble a bridge Layer 2 path and a router Layer 3 round trip")}</h3>
-          <p>{t("mode마다 현재 state를 먼저 조립한 뒤 실행 결과를 공개합니다.", "Assemble each mode's live state before revealing the executed result.")}</p>
+          <h3 id="veth-topology-lab-title">{t("요청이 가는 길과 응답이 돌아오는 길 잇기", "Connect the request and return paths")}</h3>
+          <p>{draft.mode === "bridge"
+            ? t(
+              "가상 케이블(veth)은 양 끝이 한 쌍입니다. client의 eth0와 app의 eth0는 서로 다른 케이블에 속합니다. 각 케이블의 반대쪽 끝(peer)을 찾아 같은 스위치(br0)에 연결하세요.",
+              "Each virtual cable (veth) has two ends. Client eth0 and app eth0 belong to different cables. Find the far end (peer) of each cable and connect both peers to the same switch (br0).",
+            )
+            : t(
+              "먼저 client에서 라우터를 거쳐 app까지 요청을 따라가세요. 이제 출발점은 app입니다. 응답을 client로 돌려보내려면 app의 경로표에서 어떤 길을 골라야 할까요?",
+              "Follow a request from client through the router to app. Now start at app. Which route in the app table sends the reply back to client?",
+            )}</p>
         </div>
         <strong>{Number(completed.bridge) + Number(completed.router)} / 2</strong>
       </div>

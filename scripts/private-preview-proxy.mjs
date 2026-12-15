@@ -1,7 +1,7 @@
 import http from "node:http";
 
 const readFunctions = {
-  publication: ["getPublicPublicationCatalog", "getLocalContentPreviewCatalog", "getPublicCurriculumPublication", "getPublicChapterPublication", "getAdminPublicationPreview"],
+  publication: ["getPublicPublicationCatalog", "getPublicationPreviewCatalog", "getPublicCurriculumPublication", "getPublicChapterPublication", "getAdminPublicationPreview"],
   "local-learning": ["getLocalLearningMode"],
 };
 const allowedFunctions = new Set(Object.entries(readFunctions).flatMap(([file, names]) => names.map((name) =>

@@ -21,6 +21,11 @@ export function LinuxMemoryConceptCheck({
   const questions: Array<ConceptQuestionSpec<QuestionId>> = [
     {
       id: "address-translation",
+      hints: {
+        "offset-selects-page-table": t("한 페이지 안에서 바이트를 고르는 부분은 어디인가요?", "Which part selects a byte within one page?"),
+        "whole-address-becomes-frame": t("페이지 안의 위치도 번역할 필요가 있나요?", "Does the offset inside a page need translation?"),
+      },
+      review: { href: "#translation", label: t("관련 내용 복습", "Review this topic") },
       index: "01",
       prompt: t(
         "4 KiB page 모델에서 가상 주소를 물리 주소로 바꿀 때 무엇이 바뀌고 무엇이 그대로일까요?",
@@ -38,6 +43,11 @@ export function LinuxMemoryConceptCheck({
     },
     {
       id: "process-isolation",
+      hints: {
+        "same-va-means-same-frame": t("두 프로세스가 쓰는 페이지 표부터 비교하세요.", "Compare the page tables used by the processes."),
+        "pid-does-not-affect-mapping": t("주소 공간을 전환하면 어느 표를 읽을까요?", "Which mapping is consulted after switching address spaces?"),
+      },
+      review: { href: "#address-space", label: t("관련 내용 복습", "Review this topic") },
       index: "02",
       prompt: t(
         "PID 420과 PID 421이 둘 다 0x4018을 읽습니다. 주소 숫자만 보고 무엇을 결론 내릴 수 있을까요?",
@@ -46,7 +56,7 @@ export function LinuxMemoryConceptCheck({
       options: [
         { value: "same-va-means-same-frame", label: t("같은 VA이면 항상 같은 물리 frame", "The same VA always means the same physical frame") },
         { value: "pid-does-not-affect-mapping", label: t("PID는 mapping 해석과 무관함", "The PID does not affect how the address is mapped") },
-        { value: "same-va-can-map-different-frames", label: t("각 프로세스 PTE를 봐야 하며 서로 다른 frame일 수 있음", "Inspect each process's PTE; the frames can differ") },
+        { value: "same-va-can-map-different-frames", label: t("페이지 표에 따라 다른 프레임 가능", "Different frames if the mappings differ") },
       ],
       correctAnswer: linuxMemoryQuestions["process-isolation"].correctAnswer,
       answerLabel: t("정답: 같은 VA도 프로세스별 PTE가 다를 수 있음", "Answer: the same VA can have process-specific PTEs"),
@@ -55,6 +65,11 @@ export function LinuxMemoryConceptCheck({
     },
     {
       id: "page-fault",
+      hints: {
+        "page-fault-always-kills-process": t("요청한 영역이 유효한 경우를 생각해 보세요.", "What if the requested region is valid?"),
+        "every-tlb-miss-is-page-fault": t("변환 캐시에 없어도 페이지 표에는 있을 수 있나요?", "Could the mapping be in the page table despite a cache miss?"),
+      },
+      review: { href: "#tlb-fault", label: t("관련 내용 복습", "Review this topic") },
       index: "03",
       prompt: t(
         "TLB에 이 주소의 변환이 없지만, PTE는 present=1이고 read를 허용합니다. 다음은?",
@@ -62,7 +77,7 @@ export function LinuxMemoryConceptCheck({
       ),
       options: [
         { value: "page-fault-always-kills-process", label: t("바로 SIGSEGV로 프로세스가 끝남", "The process is killed immediately with SIGSEGV") },
-        { value: "tlb-miss-is-not-page-fault", label: t("page table walk 후 TLB를 채우고 접근 계속", "Walk the page table, fill the TLB, and continue") },
+        { value: "tlb-miss-is-not-page-fault", label: t("페이지 표 조회 후 TLB 채움", "Walk the table and fill the TLB") },
         { value: "every-tlb-miss-is-page-fault", label: t("모든 TLB miss는 page fault", "Every TLB miss is a page fault") },
       ],
       correctAnswer: linuxMemoryQuestions["page-fault"].correctAnswer,
@@ -72,6 +87,11 @@ export function LinuxMemoryConceptCheck({
     },
     {
       id: "region-lifetime",
+      hints: {
+        "maps-shows-only-resident-pages": t("예약한 영역에 아직 접근하지 않았다면요?", "What if the region is reserved but untouched?"),
+        "maps-is-physical-memory-layout": t("표시된 주소가 어느 프로세스 기준인지 살펴보세요.", "Whose address space do the displayed ranges describe?"),
+      },
+      review: { href: "#regions", label: t("관련 내용 복습", "Review this topic") },
       index: "04",
       prompt: isKo
         ? <><code>/proc/421/maps</code>에 16 KiB heap VMA가 보입니다. 이 정보만으로 알 수 없는 것은?</>
@@ -88,6 +108,11 @@ export function LinuxMemoryConceptCheck({
     },
     {
       id: "copy-on-write",
+      hints: {
+        "write-changes-parent-page": t("자식이 쓰기 직전의 보호 비트를 확인하세요.", "Check the protection bit before the child writes."),
+        "fork-copies-all-pages-eagerly": t("쓰기 전 두 항목의 프레임 번호를 비교하세요.", "Compare the frame numbers before either process writes."),
+      },
+      review: { href: "#memory-lab", label: t("관련 내용 복습", "Review this topic") },
       index: "05",
       prompt: t(
         "fork 직후 부모와 자식이 private heap page를 COW로 공유합니다. 자식이 그 page에 처음 쓰면?",
@@ -106,7 +131,7 @@ export function LinuxMemoryConceptCheck({
   ];
 
   return (
-    <ConceptCheckRenderer
+    <ConceptCheckRenderer locale={locale}
       questions={questions}
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}

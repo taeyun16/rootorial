@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { withInlineCode } from "../InlineCode";
 import { useState } from "react";
@@ -105,8 +106,8 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
             <div className="lesson-number">04</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">{t(
-              "앞 장까지 route, forwarding, NAT, conntrack으로 왕복 가능한 flow를 만들었습니다. 이제 그 path는 그대로 두고, packet의 최종 목적지에 따라 INPUT hook과 FORWARD hook 가운데 하나를 고릅니다. 그리고 필요한 NEW flow와 그 ESTABLISHED reply만 허용하고 나머지는 모두 막는 policy를 만듭니다.",
-              "The previous chapters built a round-trip flow through routes, forwarding, NAT, and conntrack. Keep that path intact, select INPUT or FORWARD from the packet's final destination, and assemble a fail-closed policy that allows only the required NEW flow and its ESTABLISHED reply.",
+              "서버에 닿는 경로가 있어도 모든 요청을 받아야 할까요? 허용할 연결을 정하고 방화벽 규칙의 순서를 바꿔 요청과 응답이 각각 어디서 통과하거나 막히는지 확인합니다.",
+              "A route reaches the server. Which connections should it accept? Reorder firewall rules and find the decision that allows or blocks each request and reply.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives">
@@ -231,6 +232,7 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
           <section className="article-section concept-check" id="check">
             <div className="margin-label">10 — CONCEPT CHECK</div>
             <NetworkPolicyConceptCheck onMasteryChange={setConceptsMastered} />
+            <PredictionPair task={predictionTask} />
             <div className="network-completion-checklist" role="status" aria-live="polite">
               <span className={policyCompletion.forward ? "is-complete" : undefined}>{policyCompletion.forward ? "✓" : "○"} {t("FORWARD policy 통과", "FORWARD policy passed")}</span>
               <span className={policyCompletion.input ? "is-complete" : undefined}>{policyCompletion.input ? "✓" : "○"} {t("INPUT policy 통과", "INPUT policy passed")}</span>
@@ -266,3 +268,25 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
     </main>
   );
 }
+
+const predictionTask = {
+  title: ["어느 경로의 카운터가 늘어날까요?", "Which counter increments?"],
+  prompt: ["패킷 하나가 라우터에 들어옵니다. 주소 변환은 없고 전달이 켜져 있습니다. 모든 패킷을 세는 FORWARD 규칙의 카운터가 몇 개 늘어날까요?", "One packet enters a router with forwarding enabled and no address translation. By how much does a rule counting every packet in FORWARD increase?"],
+  scenarios: [
+    { condition: ["목적지는 라우터 자신", "Destination is the router itself"], answer: 0 },
+    { condition: ["목적지는 라우터 너머의 서버", "Destination is a server reached through the router"], answer: 1 },
+  ],
+  example: {
+    question: ["라우터에서 실행 중인 프로그램으로 패킷이 배달됩니다. 경로 결정 뒤 어느 체인을 지날까요?", "A packet arrives for a program running on the router. Which chain does it cross after routing?"],
+    choices: ["INPUT", "FORWARD"],
+    correct: 0,
+    hint: ["이 패킷을 다른 장치로 내보내야 하나요, 라우터에서 받아야 하나요?", "Does the packet need to leave for another device or be delivered on the router?"],
+    explanation: ["라우터에서 직접 받으면 INPUT을 거칩니다. 다른 장치로 전달하는 패킷은 FORWARD를 거칩니다.", "Local delivery uses INPUT. Packets routed through to another device use FORWARD."],
+  },
+  commonMistake: {
+    values: [1, 0],
+    hint: ["라우터로 들어온 모든 패킷이 FORWARD를 거칠까요? 최종 목적지가 라우터라면 어떤 경로로 전달될지 생각하세요.", "Does every arriving packet traverse FORWARD? Consider the delivery path when the router itself is the final destination."],
+  },
+  hint: ["이 장치에서 처리가 끝나는지 다른 장치로 계속 가는지 구분하세요.", "Check whether delivery ends on the router or continues to another device."],
+  explanation: ["A는 라우터가 직접 받으므로 INPUT을 거칩니다. B는 통과 트래픽이라 FORWARD에서 한 번 집계됩니다.", "A is delivered locally through INPUT. B is transit traffic and is counted once in FORWARD."],
+} satisfies PredictionTask;

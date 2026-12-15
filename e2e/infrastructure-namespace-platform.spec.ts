@@ -54,9 +54,9 @@ async function assembleEvidence(lab: Locator, locale: "ko" | "en") {
   await expect(visual.locator('[data-receipt-status="verified"]')).toHaveCount(7);
 }
 
-async function loadWorkingBlueprint(lab: Locator, locale: "ko" | "en") {
+async function loadNetworkExample(lab: Locator, locale: "ko" | "en") {
   await lab.getByRole("button", {
-    name: locale === "ko" ? "검증 가능한 blueprint" : "Verifiable blueprint",
+    name: locale === "ko" ? "네트워크 예시 불러오기" : "Load network example",
   }).click();
 }
 
@@ -74,7 +74,7 @@ async function repairScaffoldThroughControls(lab: Locator) {
   await choose(lab, "platform-app-data-policy", "correct");
   await choose(lab, "platform-private-egress", "edge-nat-conntrack");
   await choose(lab, "platform-placement", "split-zones");
-  await choose(lab, "platform-capacity", "headroom");
+  await choose(lab, "platform-capacity", "c");
 }
 
 async function runScenario(
@@ -138,8 +138,8 @@ async function repairIncidents(page: TestPage, locale: "ko" | "en") {
 async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = false) {
   const questions = page.locator(".concept-question");
   const answers = locale === "ko"
-    ? [/현재 기준 검사기를 재실행/, /edge public tcp\/443 only/, /edge NAT와 conntrack reverse/, /zone B에도 따로 하나씩/, /모든 resource가 70% 이하/]
-    : [/Re-run the current reference checker/, /edge public tcp\/443 only/, /Use edge NAT and conntrack/, /independent path in Zone B/, /Pass because every resource/];
+    ? [/현재 기준 검사기를 재실행/, /edge public tcp\/443 only/, /edge NAT와 conntrack reverse/, /B에도 세 계층을 배치/, /모든 resource가 70% 이하/]
+    : [/Re-run the current reference checker/, /edge public tcp\/443 only/, /Use edge NAT and conntrack/, /All three tiers in B/, /Pass because every resource/];
   for (let index = 0; index < answers.length; index += 1) {
     await questions.nth(index).getByRole("button", { name: answers[index] }).click();
   }
@@ -214,7 +214,7 @@ test("completes the Korean namespace-platform capstone while the public chapter 
   await expect(lab.locator('[data-control-id="platform-edge-app-policy"] [data-choice-value="mismatch"]'))
     .toHaveAttribute("aria-pressed", "true");
 
-  await loadWorkingBlueprint(lab, "ko");
+  await loadNetworkExample(lab, "ko");
   await choose(lab, "platform-app-exposure", "public");
   await choose(lab, "platform-public-ingress", "edge-443-only");
   await choose(lab, "platform-app-exposure", "private");
@@ -317,10 +317,23 @@ test("keeps the English capstone keyboard-usable at 390px with reduced motion", 
   await expect(disabledIncidentButton).toBeDisabled();
   await expect(disabledIncidentButton).toHaveCSS("opacity", "0.48");
   await assembleEvidence(lab, "en");
-  await loadWorkingBlueprint(lab, "en");
+  await loadNetworkExample(lab, "en");
   await expect(lab.getByLabel("Public ingress: ready")).toBeVisible();
   await runScenario(lab, "en", /^Normal request/, "normal-request");
-  await runScenario(lab, "en", /^900 rps peak/, "peak-load");
+  await runScenario(lab, "en", /^Private egress/, "private-egress");
+  await runScenario(lab, "en", /^Zone A failure/, "zone-a-failure");
+  await lab.getByRole("button", { name: /^900 rps peak/ }).click();
+  const run = lab.getByRole("button", { name: "Run current scenario" });
+  await run.click();
+  await expect(lab.locator(".namespace-platform-lab-header > strong")).toHaveText("4 / 5");
+  await expect(lab.locator(".namespace-platform-feedback")).toContainText("queue 100 / 128");
+  await choose(lab, "platform-capacity", "d");
+  await expect(lab.locator(".namespace-platform-lab-header > strong")).toHaveText("1 / 5");
+  await run.click();
+  await expect(lab.locator(".namespace-platform-feedback")).toContainText("connections 180 / 240");
+  await choose(lab, "platform-capacity", "c");
+  await runAllScenarios(lab, "en");
+  await expect(lab.locator(".namespace-platform-lab-header > strong")).toHaveText("5 / 5");
   await expect(visual.locator('[data-utilization-state="headroom"]')).toHaveCount(3);
   expect(await namespacePlatformOverflow(page)).toEqual([]);
   expect(await documentOverflow()).toBeLessThanOrEqual(1);

@@ -95,3 +95,18 @@ test("DNS lab: the DNS server answers with records, and the hosts file wins for 
   const lab = await bootLab(page, "/admin/preview/curricula/linux-networking/chapters/dns-and-service-reachability", id);
   for (let index = 0; index < kernelLabs[id].steps.length; index += 1) await runStep(lab, id, index);
 });
+
+test("a skipped diagnosis step cannot claim connectivity and reboot clears its answer", async ({ page }) => {
+  test.setTimeout(150_000);
+  const id = "diagnose-a-linux-network";
+  const lab = await bootLab(page, "/admin/preview/curricula/linux-networking/chapters/" + id, id);
+  const choice = lab.getByRole("button", { name: "Choose 13: ping -c 1 -W 1 10.30.0.8", exact: true });
+  await choice.click();
+  await expect(lab.locator(".kernel-terminal-output")).toContainText("100% packet loss");
+  const row = lab.locator(".kernel-lab-steps li").nth(12);
+  await expect(row).toContainText("Earlier steps were skipped");
+  await expect(row).not.toContainText("the server is reachable");
+  await lab.getByRole("button", { name: "Reboot" }).click();
+  await expect(choice).toBeEnabled({ timeout: 60_000 });
+  await expect(row).not.toContainText("Earlier steps were skipped");
+});

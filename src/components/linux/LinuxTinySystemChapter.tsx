@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -276,6 +277,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
           <section className="article-section concept-check" id="check">
             <div className="margin-label">09 — CONCEPT CHECK · CURRICULUM CAPSTONE</div>
             <LinuxTinySystemConceptCheck onMasteryChange={setConceptsMastered} />
+            <PredictionPair task={predictionTask} />
             <div className="tiny-system-completion-checklist" role="status" aria-live="polite">
               <span className={assemblyComplete ? "is-complete" : undefined}>{assemblyComplete ? "✓" : "○"} {t("필수 시스템 조립 실습", "Required system assembly lab")}</span>
               <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("여러 층에 걸친 사례 진단", "Cross-layer incident diagnosis")}</span>
@@ -316,3 +318,25 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
     </main>
   );
 }
+
+const predictionTask = {
+  title: ["가장 먼저 실패한 단계는 어디일까요?", "Which check fails first?"],
+  prompt: ["점검 순서는 1번 /init 실행, 2번 파일 읽기, 3번 응답 전달입니다. 각 실행에서 처음 실패한 단계 번호를 적으세요.", "The checks run in order. Step 1 runs /init, 2 reads the file, and 3 delivers the reply. Enter the first failed step for each run."],
+  scenarios: [
+    { condition: "/init OK → read denied", answer: 2 },
+    { condition: "/init OK → read OK → no return route", answer: 3 },
+  ],
+  example: {
+    question: ["점검 기록이 'mount OK → open failed → send skipped'입니다. 먼저 살펴볼 작업은 무엇일까요?", "The checks read ‘mount OK → open failed → send skipped’. Which operation should you inspect first?"],
+    choices: ["send", "open"],
+    correct: 1,
+    hint: ["skipped는 작업을 건너뛰었다는 뜻입니다. 앞에서 어떤 작업이 실패했나요?", "Skipped means the operation never ran. Which earlier step failed?"],
+    explanation: ["open이 실패해 send를 실행하지 못했습니다. 순서대로 읽다가 처음 실패한 곳에서 멈추세요.", "The failed open prevented send from running. Read the checks in order and stop at the first failure."],
+  },
+  commonMistake: {
+    values: [1, 2],
+    hint: ["여기까지는 OK가 기록됐습니다. 그다음 검사가 읽기와 응답 전달 중 어느 쪽인지 확인하세요.", "The log shows success through this step. Is the next check reading the file or delivering the reply?"],
+  },
+  hint: ["성공한 단계까지는 그대로 두고, 다음 로그가 무엇을 확인했는지 살펴보세요.", "Keep the successful steps intact and inspect what the next log entry tested."],
+  explanation: ["A에서는 읽기 권한부터 확인합니다. B에서는 읽기가 끝났으므로 응답이 돌아갈 경로를 확인합니다.", "In A, inspect read permissions first. In B, the read succeeded, so check the return path."],
+} satisfies PredictionTask;

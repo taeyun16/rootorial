@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { previewAddress, signInAsAdminIfConfigured } from "./helpers";
 import { findUndersizedVisibleTouchTargets } from "./helpers/touch-targets";
 
 function watchConsoleErrors(page: Page) {
@@ -10,9 +11,10 @@ function watchConsoleErrors(page: Page) {
 }
 
 test("citation sections meet 44px touch target and console error requirements", async ({ page }) => {
+  await signInAsAdminIfConfigured(page);
   const consoleErrors = watchConsoleErrors(page);
   
-  await page.goto("/admin/preview/curricula/transformer-from-zero/chapters/attention");
+  await page.goto(previewAddress("/admin/preview/curricula/transformer-from-zero/chapters/attention"));
   
   const citationSection = page.locator(".citation-section");
   await expect(citationSection).toBeVisible();
@@ -39,9 +41,10 @@ test("citation sections meet 44px touch target and console error requirements", 
 });
 
 test("citation sections display on Linux infrastructure chapters", async ({ page }) => {
+  await signInAsAdminIfConfigured(page);
   const consoleErrors = watchConsoleErrors(page);
   
-  await page.goto("/admin/preview/curricula/linux-networking/chapters/interfaces-addresses-and-loopback");
+  await page.goto(previewAddress("/admin/preview/curricula/linux-networking/chapters/interfaces-addresses-and-loopback"));
   
   const citationSection = page.locator(".citation-section");
   await expect(citationSection).toBeVisible();

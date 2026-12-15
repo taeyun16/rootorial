@@ -21,6 +21,11 @@ export function LinuxProcessesConceptCheck({
   const questions: Array<ConceptQuestionSpec<QuestionId>> = [
     {
       id: "program-vs-process",
+      hints: {
+        "one-program-one-pid": t("동시에 두 번 실행하면 어떻게 구분하나요?", "How would you distinguish two simultaneous runs?"),
+        "pid-identifies-file": t("파일은 그대로인데 실행할 때 달라지는 번호는 무엇인가요?", "Which number changes between runs of one file?"),
+      },
+      review: { href: "#program", label: t("관련 내용 복습", "Review this topic") },
       index: "01",
       prompt: t(
         "같은 /usr/bin/report 프로그램을 셸에서 두 번 실행하면 무엇을 관찰할 수 있을까요?",
@@ -28,7 +33,7 @@ export function LinuxProcessesConceptCheck({
       ),
       options: [
         { value: "one-program-one-pid", label: t("프로그램 파일마다 영구 PID 하나", "One permanent PID for each program file") },
-        { value: "same-program-distinct-processes", label: t("같은 프로그램 이미지지만 서로 다른 PID의 두 프로세스", "Two processes with distinct PIDs running the same program image") },
+        { value: "same-program-distinct-processes", label: t("두 프로세스, 서로 다른 PID", "Two processes with distinct PIDs") },
         { value: "pid-identifies-file", label: t("PID가 실행 파일 자체의 번호", "The PID is the program file's own number") },
       ],
       correctAnswer: linuxProcessQuestions["program-vs-process"].correctAnswer,
@@ -44,6 +49,11 @@ export function LinuxProcessesConceptCheck({
     },
     {
       id: "fork-exec-pid",
+      hints: {
+        "fork-replaces-shell": t("부모와 자식의 번호를 먼저 비교하세요.", "Compare parent and child IDs first."),
+        "exec-creates-another-pid": t("실행 파일을 바꾸기 직전과 직후의 PID를 보세요.", "Inspect the PID immediately before and after exec."),
+      },
+      review: { href: "#launch", label: t("관련 내용 복습", "Review this topic") },
       index: "02",
       prompt: t(
         "일반적인 셸 모델에서 fork로 PID 73 자식이 생긴 뒤 그 자식이 exec에 성공했습니다. PID 73에는 무슨 일이 생길까요?",
@@ -52,7 +62,7 @@ export function LinuxProcessesConceptCheck({
       options: [
         { value: "fork-replaces-shell", label: t("부모 셸 PID 42가 사라짐", "Parent shell PID 42 disappears") },
         { value: "exec-creates-another-pid", label: t("exec가 새 PID 74를 추가 생성", "exec creates another PID 74") },
-        { value: "exec-replaces-image-keeps-pid", label: t("프로그램 이미지는 교체되지만 PID 73은 유지", "The program image is replaced while PID 73 stays") },
+        { value: "exec-replaces-image-keeps-pid", label: t("새 프로그램, 같은 PID 73", "New program, same PID 73") },
       ],
       correctAnswer: linuxProcessQuestions["fork-exec-pid"].correctAnswer,
       answerLabel: t("정답: exec 뒤에도 같은 PID", "Answer: the same PID after exec"),
@@ -67,12 +77,17 @@ export function LinuxProcessesConceptCheck({
     },
     {
       id: "stdio-redirection",
+      hints: {
+        "changes-program-file": t("실행할 파일과 출력이 향하는 파일을 분리하세요.", "Separate the program file from the output destination."),
+        "redirects-all-three": t("기호가 바꾸는 파일 서술자 번호를 확인하세요.", "Which descriptor does this operator change?"),
+      },
+      review: { href: "#stdio", label: t("관련 내용 복습", "Review this topic") },
       index: "03",
       prompt: isKo
         ? <><code>report &gt; out.log</code>가 stdout에는 쓰고 stderr에도 오류를 냈습니다. 별도 지정이 없다면 어디에 보일까요?</>
         : <><code>report &gt; out.log</code> writes to stdout and also reports an error on stderr. Where do they appear without another redirection?</>,
       options: [
-        { value: "redirects-stdout-only", label: t("stdout은 out.log, stderr는 terminal", "stdout goes to out.log; stderr stays on the terminal") },
+        { value: "redirects-stdout-only", label: t("stdout만 out.log로", "Only stdout goes to out.log") },
         { value: "changes-program-file", label: t("report 실행 파일 자체가 out.log로 이동", "The report executable itself moves to out.log") },
         { value: "redirects-all-three", label: t("stdin, stdout, stderr가 모두 out.log", "stdin, stdout, and stderr all go to out.log") },
       ],
@@ -89,6 +104,11 @@ export function LinuxProcessesConceptCheck({
     },
     {
       id: "signal-choice",
+      hints: {
+        "kill-first": t("정리할 기회를 주는 신호는 무엇인가요?", "Which signal gives the process time to clean up?"),
+        "stop-then-wait": t("일시 정지와 종료를 구분하세요.", "Distinguish suspension from termination."),
+      },
+      review: { href: "#signals", label: t("관련 내용 복습", "Review this topic") },
       index: "04",
       prompt: t(
         "서비스를 종료해야 하지만 정리 작업을 할 기회를 먼저 주고 싶습니다. 합리적인 순서는 무엇일까요?",
@@ -112,6 +132,11 @@ export function LinuxProcessesConceptCheck({
     },
     {
       id: "wait-reaps-child",
+      hints: {
+        "zombie-still-runs": t("Z인 자식에게 CPU 시간이 계속 쌓이나요?", "Does a child in state Z keep accumulating CPU time?"),
+        "signal-reaps-zombie": t("종료 상태를 받아 갈 프로세스를 찾으세요.", "Which process collects the exit status?"),
+      },
+      review: { href: "#lifecycle", label: t("관련 내용 복습", "Review this topic") },
       index: "05",
       prompt: t(
         "자식이 실행을 끝냈지만 부모가 아직 wait하지 않아 ps에 Z로 남았습니다. 이 상태를 정확히 설명한 것은?",
@@ -136,7 +161,7 @@ export function LinuxProcessesConceptCheck({
   ];
 
   return (
-    <ConceptCheckRenderer
+    <ConceptCheckRenderer locale={locale}
       questions={questions}
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}

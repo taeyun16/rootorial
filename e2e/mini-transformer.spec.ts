@@ -134,6 +134,8 @@ test("completes five model challenges, four repairs, and concepts in the Korean 
 
   const lab = page.locator(".mini-transformer-workbench");
   await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1, { timeout: 30_000 });
+  await page.getByRole("link", { name: "첫 필수 실습으로 이동" }).click();
+  await expect(lab.locator('[data-mini-transformer-preset="causal-block"]')).toHaveAttribute("aria-pressed", "true");
   const prediction = choiceGroup(lab, "Mini Transformer 과제 예측");
   const run = lab.getByRole("button", { name: "Mini Transformer 실행" });
   const embedStressPreset = lab.locator('[data-mini-transformer-preset="embed-position"]');
@@ -416,6 +418,8 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   const lab = page.locator(".mini-transformer-workbench");
   await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1, { timeout: 30_000 });
   const advancedSettings = lab.locator(".challenge-advanced-settings summary");
+  await page.getByRole("link", { name: "Go to the first required exercise" }).click();
+  await expect(lab.locator('[data-mini-transformer-preset="causal-block"]')).toHaveAttribute("aria-pressed", "true");
   const prediction = choiceGroup(lab, "Mini Transformer challenge prediction");
   const embedStressPreset = lab.locator('[data-mini-transformer-preset="embed-position"]');
   await activate(embedStressPreset, true);
@@ -482,6 +486,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   const resetLab = lab.getByRole("button", { name: "Reset entire lab · Reset the entire Mini Transformer lab", exact: true });
   await activate(resetLab, true);
   await expect(resetLab).toBeFocused();
+  await expect(lab.locator('[data-mini-transformer-preset="causal-block"]')).toHaveAttribute("aria-pressed", "true");
   await expect(prediction.locator('[aria-pressed="true"]')).toHaveCount(0);
   await expect(lab.locator(".mini-transformer-evidence .is-complete")).toHaveCount(0);
 

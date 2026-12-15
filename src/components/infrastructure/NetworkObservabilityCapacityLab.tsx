@@ -73,6 +73,7 @@ export function NetworkObservabilityCapacityLab({
 
   const evidencePreview = useMemo(() => evaluateObservationEvidence(evidenceDraft), [evidenceDraft]);
   const activeFixture = capacityScenarioFixtures[activeScenario];
+  const load = activeFixture.draft;
   const capacityPreview = useMemo(
     () => calculateCapacity({ ...activeFixture.draft }),
     [activeFixture],
@@ -372,11 +373,30 @@ export function NetworkObservabilityCapacityLab({
 
         <div className="network-observability-capacity-controls">
           <div className="network-observability-fixture-ledger">
-            <div><span>LOAD</span><strong>{activeFixture.draft.requestsPerSecond} rps · {activeFixture.draft.bytesPerTransaction / 1_000} KB/txn</strong></div>
-            <div><span>LINK</span><strong>{activeFixture.draft.linkMegabitsPerSecond} Mbps</strong></div>
-            <div><span>BURST</span><strong>{activeFixture.draft.burstPacketsPerSecond} → {activeFixture.draft.drainPacketsPerSecond} pps · {activeFixture.draft.burstSeconds}s</strong></div>
-            <div><span>SOCKETS</span><strong>{activeFixture.draft.averageConnectionMs} ms · limit {activeFixture.draft.connectionLimit}</strong></div>
+            <div><span>LOAD</span><strong>{load.requestsPerSecond} rps · {load.bytesPerTransaction / 1_000} kB/txn</strong></div>
+            <div><span>LINK</span><strong>{load.linkMegabitsPerSecond} Mbps</strong></div>
+            <div><span>BURST</span><strong>{load.burstPacketsPerSecond} → {load.drainPacketsPerSecond} pps · {load.burstSeconds}s · limit {load.queueLimitPackets}</strong></div>
+            <div><span>SOCKETS</span><strong>{load.averageConnectionMs} ms · limit {load.connectionLimit}</strong></div>
           </div>
+          <details className="lab-term-help capacity-calculation">
+            <summary>{t("계산 단서 · 단위와 30% 여유", "Calculation hints · units and 30% headroom")}</summary>
+            <p>{t(
+              `대역폭은 초당 ${load.requestsPerSecond}건 × 건당 ${load.bytesPerTransaction / 1_000} kB ÷ 1000으로 MB/s를 구하세요. 1바이트(B)는 8비트(b)이므로 8을 곱하면 Mbps가 됩니다.`,
+              `For bandwidth, multiply ${load.requestsPerSecond} requests/s by ${load.bytesPerTransaction / 1_000} kB/request and divide by 1000 to get MB/s. Each byte (B) holds 8 bits (b), so multiply by 8 for Mbps.`,
+            )}</p>
+            <p>{t(
+              `대기열은 초당 들어오는 ${load.burstPacketsPerSecond}개에서 처리하는 ${load.drainPacketsPerSecond}개를 빼고 ${load.burstSeconds}초를 곱하세요. 처리량이 더 크면 쌓이는 양은 0입니다.`,
+              `For the queue, subtract ${load.drainPacketsPerSecond} departures/s from ${load.burstPacketsPerSecond} arrivals/s and multiply by ${load.burstSeconds} s. If departures are faster, the queue grows by zero.`,
+            )}</p>
+            <p>{t(
+              `동시 연결 수는 초당 ${load.requestsPerSecond}건 × 평균 ${load.averageConnectionMs}밀리초 ÷ 1000입니다. 소수점 이하는 올림하세요.`,
+              `For concurrent connections, multiply ${load.requestsPerSecond} requests/s by ${load.averageConnectionMs} ms and divide by 1000. Round up to a whole number.`,
+            )}</p>
+            <p>{t(
+              "각 수요를 해당 한도로 나눠 가장 많이 찬 자원을 찾으세요. 변경 후에는 모든 자원의 사용률이 70% 이하여야 전체 용량의 30% 이상이 남습니다.",
+              "Divide each demand by its limit and find the highest ratio. After the change, every ratio must be at most 70% to leave at least 30% of total capacity free.",
+            )}</p>
+          </details>
           <InfrastructureChoiceRail
             controlId="capacity-bottleneck-prediction"
             label={t("실행 전 병목이 되는 resource를 예측하세요", "Predict the limiting resource before execution")}

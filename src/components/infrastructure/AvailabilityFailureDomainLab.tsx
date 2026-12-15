@@ -47,7 +47,23 @@ export function AvailabilityFailureDomainLab({ onCompletionChange }: { onComplet
     setEvaluation(result);
     const passed = result.passed && prediction === "target-met";
     setModeCompletion(draft.mode, passed);
-    setFeedback(passed ? t(`통과 — ${result.servedRequests.toLocaleString()} / 10,000 request, ${result.availabilityPercent.toFixed(2)}%입니다.`, `Passed — ${result.servedRequests.toLocaleString()} / 10,000 requests, ${result.availabilityPercent.toFixed(2)}%.`) : t(`실행 결과: ${result.reason}. 최초 실패 budget을 수리하세요.`, `Result: ${result.reason}. Repair the first failed budget.`));
+    const matched = result.passed === (prediction === "target-met");
+    const forecast = matched ? t("예측이 맞았습니다.", "Your prediction was correct.")
+      : t("예측과 결과가 달랐습니다.", "The outcome differed from your prediction.");
+    const percent = result.availabilityPercent.toFixed(2);
+    const observed = t(
+      `요청 10,000건 중 ${result.lostRequests}건을 잃었습니다. 가용성 ${percent}%로 목표를 ${result.passed ? "달성했습니다" : "놓쳤습니다"}.`,
+      `${result.lostRequests} of 10,000 requests were lost. Availability of ${percent}% ${result.passed ? "met" : "missed"} the target.`,
+    );
+    const next = {
+      ready: t("설계를 유지하고 허용 손실 50건과 비교해 다시 예측하세요.", "Keep the design. Compare losses with the budget of 50 and predict again."),
+      "gateway-correlated": t("남은 구역에서 요청을 받을 게이트웨이를 찾으세요.", "Find a gateway in a surviving zone."),
+      "replica-correlated": t("남은 구역에 앱 사본이 있는지 확인하세요.", "Check for an app replica in a surviving zone."),
+      "standby-correlated": t("대기 데이터베이스가 어느 구역에 있는지 확인하세요.", "Check the zone of the standby database."),
+      "optional-dependency-cascade": t("선택 기능이 멈춰도 요청을 처리할 수 있게 하세요.", "Keep serving requests when the optional service fails."),
+      "recovery-budget-exceeded": t("초당 2건씩 잃을 때 50건 이내로 복구하려면 몇 초가 필요할까요?", "At two lost requests per second, how long can recovery take within a budget of 50?"),
+    };
+    setFeedback([observed, forecast, passed ? "" : next[result.reason]].join(" ").trim());
   }
 
   return <section className="interactive-lab availability-lab" aria-labelledby="availability-lab-title" data-interactive-ready={ready ? "true" : "false"} data-active-mode={draft.mode}>

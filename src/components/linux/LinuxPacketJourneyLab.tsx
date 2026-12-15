@@ -292,7 +292,10 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
     <InteractiveLab
       kicker={t("필수 실습 · SOCKET → ROUTE → TCP → RECV", "REQUIRED LAB · SOCKET → ROUTE → TCP → RECV")}
       title={t("한 payload의 경로를 예측하고 유실을 복구하세요", "Predict one payload's path and recover its loss")}
-      description={t("같은 link로 가는 길과 gateway를 거치는 길을 먼저 예측하세요. 그다음 socket fd 4 만들기, handshake, accept, send, segment 세 개, RTO 뒤 재전송, 상대 쪽 recv를 차례로 실행하면 완료됩니다.", "First predict the on-link path and the gateway path. Then run the steps in order: create socket fd 4, complete the handshake, accept, send, transmit three segments, retransmit after the timeout, and recv on the remote side.")}
+      description={t(
+        `먼저 목적지까지 가는 두 경로를 예측하세요. 한 패킷의 한도(MTU)는 1500바이트이고 IPv4와 TCP 헤더가 각각 20바이트입니다. 데이터 ${NETWORK_LAB_PAYLOAD_BYTES}바이트를 나누면 마지막 조각에는 몇 바이트가 실릴까요? 일부 데이터가 빠지면 수신자가 다음에 기다리는 바이트(ACK)는 어떻게 될까요?`,
+        `Predict the two routes first. Each packet has a 1500-byte limit (MTU), including 20 bytes each for IPv4 and TCP headers. Split ${NETWORK_LAB_PAYLOAD_BYTES} bytes of data. How many bytes fit in the last piece? If data goes missing, which byte will the receiver ask for next (ACK)?`,
+      )}
       className="network-journey-lab"
       actions={<button type="button" className="button button-secondary" onClick={reset}>{t("실습 초기화", "Reset lab")}</button>}
     >
@@ -321,9 +324,11 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
         <button type="button" className="button button-secondary" aria-disabled={!canConnect} aria-describedby="network-step-guidance" onClick={() => runWhen(canConnect, "client socket fd 4를 먼저 만드세요.", "Create client socket fd 4 first.", connect)}>3 · route · ARP · handshake → accept queue</button>
         <button type="button" className="button button-secondary" aria-disabled={!canAccept} aria-describedby="network-step-guidance" onClick={() => runWhen(canAccept, "handshake를 완료해 listener의 accept queue에 연결을 먼저 넣으세요.", "Complete the handshake so the connection reaches the listener's accept queue first.", accept)}>4 · accept(fd 3) → fd 5</button>
         <button type="button" className="button button-secondary" aria-disabled={!canSend} aria-describedby="network-step-guidance" onClick={() => runWhen(canSend, "listener fd 3에서 accept를 실행해 connected fd 5를 먼저 만드세요.", "Run accept on listener fd 3 to create connected fd 5 first.", send)}>5 · send(3000)</button>
-        <ChoiceField className="network-disposition-control" label={t("다음 segment의 wire 결과", "Next segment wire result")} value={segmentDisposition} disabled={machine.segments.length !== 3 || machine.segments.every((segment) => segment.transmissions > 0)} onValueChange={setSegmentDisposition} options={[{ value: "", label: "—" }, { value: "deliver", label: t("전달", "Deliver") }, { value: "drop", label: t("유실", "Drop") }]} />
-        <button type="button" className="button button-secondary" aria-disabled={!canTransmitNext} aria-describedby="network-step-guidance" onClick={() => runWhen(canTransmitNext, "send(3000)으로 세 sequence range를 먼저 만드세요.", "Create the three sequence ranges with send(3000) first.", transmitNext)}>6–8 · {t("다음 segment 전송", "Transmit next segment")}</button>
-        <button type="button" className="button button-primary" aria-disabled={!canFireRto} aria-describedby="network-step-guidance" onClick={() => runWhen(canFireRto, "세 segment의 첫 wire 결과를 모두 결정한 뒤 gap timeout을 실행하세요.", "Choose the first wire result for all three segments before firing the gap timeout.", fireRto)}>9 · RTO · {t("첫 gap 재전송", "Retransmit first gap")}</button>
+        {predictionReady && <>
+          <ChoiceField className="network-disposition-control" label={t("다음 segment의 wire 결과", "Next segment wire result")} value={segmentDisposition} disabled={machine.segments.length !== 3 || machine.segments.every((segment) => segment.transmissions > 0)} onValueChange={setSegmentDisposition} options={[{ value: "", label: "—" }, { value: "deliver", label: t("전달", "Deliver") }, { value: "drop", label: t("유실", "Drop") }]} />
+          <button type="button" className="button button-secondary" aria-disabled={!canTransmitNext} aria-describedby="network-step-guidance" onClick={() => runWhen(canTransmitNext, "send(3000)으로 전송할 데이터를 먼저 준비하세요.", "Prepare the data with send(3000) first.", transmitNext)}>6–8 · {t("다음 segment 전송", "Transmit next segment")}</button>
+          <button type="button" className="button button-primary" aria-disabled={!canFireRto} aria-describedby="network-step-guidance" onClick={() => runWhen(canFireRto, "모든 조각을 한 번씩 전송한 뒤 타임아웃을 실행하세요.", "Choose the first wire result for every segment before firing the gap timeout.", fireRto)}>9 · RTO · {t("첫 gap 재전송", "Retransmit first gap")}</button>
+        </>}
       </div>
 
       <NetworkPacketTopologyView machine={machine} locale={locale} />
@@ -358,11 +363,11 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
         {machine.events.length === 0 ? <p>{t("예측 뒤 첫 단계를 실행하세요. 이 목록은 시각 상태와 같은 정보를 문자로 제공합니다.", "Run the first step after prediction. This list provides the same information as the visual state in text.")}</p> : <ol>{machine.events.map((event) => <li key={event.order}><span>{String(event.order).padStart(2, "0")}</span><strong>{t(...(eventNames[event.kind] ?? [event.kind, event.kind]))}</strong><code>{[event.address, event.nextHop, event.mac, event.sequenceStart, event.acknowledgement, event.payloadBytes].filter((value) => value !== undefined).join(" · ")}</code></li>)}</ol>}
       </div>
 
-      <button type="button" className="button button-primary network-recv-action" aria-disabled={!transportReadyForRecv} aria-describedby="network-step-guidance" onClick={receiveApplication}>{labMastered ? t("remote recv 완료", "Remote recv complete") : t("10 · accepted fd 5에서 recv 실행", "10 · Run recv on accepted fd 5")}</button>
+      <button type="button" className="button button-primary network-recv-action" aria-disabled={!transportReadyForRecv} aria-describedby="network-step-guidance" onClick={receiveApplication}>{labMastered ? t("remote recv 완료", "Remote recv complete") : !predictionReady ? t("상대 쪽에서 recv 실행", "Run recv on the peer") : t("10 · accepted fd 5에서 recv 실행", "10 · Run recv on accepted fd 5")}</button>
       <div className="network-evidence" role="group" aria-label={t("필수 실습 진행", "Required lab progress")}>
         <span className={localRouteCorrect ? "is-complete" : undefined}>{localRouteCorrect ? "✓" : "○"} {t("같은 link route 예측", "On-link route prediction")}</span>
         <span className={Object.values(evidence).every(Boolean) ? "is-complete" : undefined}>{Object.values(evidence).every(Boolean) ? "✓" : "○"} {t("원격 path·TCP 예측", "Remote path and TCP prediction")}</span>
-        <span className={transportReadyForRecv || labMastered ? "is-complete" : undefined}>{transportReadyForRecv || labMastered ? "✓" : "○"} {t("유실·RTO 인과 trace", "Causal loss and RTO trace")}</span>
+        <span className={transportReadyForRecv || labMastered ? "is-complete" : undefined}>{transportReadyForRecv || labMastered ? "✓" : "○"} {t("유실 후 수신 상태 확인", "Check reception after packet loss")}</span>
         <span className={inspectedLayers.length >= 2 ? "is-complete" : undefined}>{inspectedLayers.length >= 2 ? "✓" : "○"} {t("서로 다른 layer 2개 검사", "Inspect two distinct layers")}</span>
         <span className={labMastered ? "is-complete" : undefined}>{labMastered ? "✓" : "○"} {t("remote application recv", "Remote application recv")}</span>
       </div>

@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { withInlineCode } from "../InlineCode";
 import { useState } from "react";
@@ -102,8 +103,8 @@ export function VethRoutingChapter({ learnerCount = 0 }: { learnerCount?: number
             <div className="lesson-number">02</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">{t(
-              "앞 장에서 host·client·app network view가 서로 닫혀 있음을 확인했습니다. 이제 endpoint 두 개로 이루어진 veth를 namespace에 배치합니다. bridge를 쓰는 L2 path와 router namespace를 쓰는 L3 path를 각각 만들고, request가 가는 것뿐 아니라 reply가 돌아오는 것까지 실행해 확인합니다.",
-              "The previous chapter showed that the host, client, and app network views are closed to one another by default. Now place the two endpoints of each veth pair and assemble both a bridge Layer 2 path and a router-namespace Layer 3 path, verifying that replies—not only requests—can return.",
+              "요청은 도착했는데 응답이 돌아오지 않습니다. 가상 케이블(veth)로 두 네임스페이스를 잇고, 브리지로 연결할 때와 라우터를 거칠 때의 왕복 경로를 비교합니다.",
+              "A request arrives but the reply never returns. Connect two namespaces with a virtual Ethernet pair and compare the round trip over a bridge with the trip through a router.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives">
@@ -220,6 +221,7 @@ ip netns exec app ss -lnt '( sport = :8080 )'`}</pre>
           <section className="article-section concept-check" id="check">
             <div className="margin-label">09 — CONCEPT CHECK</div>
             <VethRoutingConceptCheck onMasteryChange={setConceptsMastered} />
+            <PredictionPair task={predictionTask} />
             <div className="network-completion-checklist" role="status" aria-live="polite">
               <span className={topologyCompletion.bridge ? "is-complete" : undefined}>{topologyCompletion.bridge ? "✓" : "○"} {t("bridge topology 통과", "Bridge topology passed")}</span>
               <span className={topologyCompletion.router ? "is-complete" : undefined}>{topologyCompletion.router ? "✓" : "○"} {t("router topology 통과", "Router topology passed")}</span>
@@ -255,3 +257,25 @@ ip netns exec app ss -lnt '( sport = :8080 )'`}</pre>
     </main>
   );
 }
+
+const predictionTask = {
+  title: ["요청 도착만으로 왕복이 끝날까요?", "Does request delivery prove a round trip?"],
+  prompt: ["요청 한 건이 라우터를 거쳐 서버에 도착했습니다. 서버가 응답을 보낼 때 아래 경로 조건만 바뀝니다. 클라이언트가 받을 응답 수를 적으세요. 그 밖의 전달 조건은 모두 충족합니다.", "One request reached the server through a router. Only the server's return route changes. All other forwarding conditions hold. How many replies reach the client?"],
+  scenarios: [
+    { condition: ["클라이언트로 가는 경로 있음", "Route to client present"], answer: 1 },
+    { condition: ["기본 경로를 포함해 일치하는 경로 없음", "No matching route, even a default"], answer: 0 },
+  ],
+  example: {
+    question: ["노트북이 서버에 보낸 요청이 도착했습니다. 서버가 응답의 경로를 찾을 때 목적지는 어디일까요?", "A request from a laptop has reached a server. Which destination does the server look up when routing its reply?"],
+    choices: [["노트북", "Laptop"], ["서버", "Server"]],
+    correct: 0,
+    hint: ["서버는 요청을 받았습니다. 이번에 응답을 받아야 하는 쪽은 어디일까요?", "The server received the request. Which side should receive the reply?"],
+    explanation: ["응답은 요청을 보낸 노트북으로 갑니다. 돌아오는 방향에서도 목적지까지 가는 경로가 필요합니다.", "The reply goes to the laptop that sent the request. The return direction needs its own usable route."],
+  },
+  commonMistake: {
+    values: [0, 1],
+    hint: ["두 요청은 모두 도착했습니다. 이번에는 서버에서 출발해 클라이언트까지 응답 한 건을 보낼 수 있는지 추적하세요.", "Both requests arrived. Now start at the server and trace whether one reply can reach the client."],
+  },
+  hint: ["응답을 보낼 때 목적지 주소는 누구의 주소인가요?", "Whose address is the destination on the way back?"],
+  explanation: ["A는 응답을 라우터로 보냅니다. B는 서버가 응답의 다음 홉을 정할 수 없어 왕복에 실패합니다.", "A sends the reply to the router. In B the server cannot select a next hop for the reply."],
+} satisfies PredictionTask;

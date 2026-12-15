@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -225,6 +226,7 @@ $ getconf PAGESIZE`}</pre>
           <section className="article-section concept-check-section" id="check">
             <div className="margin-label">09 — CHECK</div>
             <LinuxMemoryConceptCheck onMasteryChange={setConceptsMastered} />
+            <PredictionPair task={predictionTask} />
           </section>
 
           <section className="chapter-finish">
@@ -262,3 +264,25 @@ $ getconf PAGESIZE`}</pre>
     </main>
   );
 }
+
+const predictionTask = {
+  title: ["같은 주소가 같은 바이트를 가리킬까요?", "Does the same address reach the same byte?"],
+  prompt: ["페이지 크기는 4096바이트입니다. 가상 주소 4100을 읽습니다. 각 프로세스에서 페이지 1이 아래 프레임으로 연결될 때 물리 주소를 10진수로 적으세요. 번호는 0부터 시작합니다.", "Pages contain 4096 bytes. Read virtual address 4100. Page 1 maps to the frame shown for each process. Enter the physical address in decimal. Numbering starts at zero."],
+  scenarios: [
+    { condition: ["프로세스 A · 프레임 0", "Process A · frame 0"], answer: 4 },
+    { condition: ["프로세스 B · 프레임 2", "Process B · frame 2"], answer: 8196 },
+  ],
+  example: {
+    question: ["페이지 크기가 16바이트이고 주소는 0부터 시작합니다. 가상 주소 35는 해당 페이지 시작점에서 몇 바이트 떨어져 있을까요?", "Pages hold 16 bytes and addresses start at 0. How many bytes into its page is virtual address 35?"],
+    choices: ["2", "3"],
+    correct: 1,
+    hint: ["2는 앞에 놓인 전체 페이지 수입니다. 35에서 그 페이지들이 차지하는 바이트 수를 빼세요.", "Two counts the full pages before this one. Subtract their total size in bytes from 35."],
+    explanation: ["35 = 2 × 16 + 3입니다. 프레임이 달라져도 페이지 안의 거리 3은 유지됩니다.", "35 = 2 × 16 + 3. The offset of 3 stays the same when the frame changes."],
+  },
+  commonMistake: {
+    values: [0, 8192],
+    hint: ["이 주소는 프레임이 시작되는 곳입니다. 가상 주소가 페이지 시작점에서 얼마나 떨어져 있나요?", "This is the start of the frame. How far is the virtual address from the beginning of its page?"],
+  },
+  hint: ["4100에서 첫 페이지 크기를 빼면 페이지 안의 위치가 나옵니다. 이 값은 주소 변환 후에도 같습니다.", "Subtract the first page's size from 4100 to find the offset. Translation preserves this offset."],
+  explanation: ["두 경우 모두 4바이트 안쪽입니다. A는 0 + 4, B는 2 × 4096 + 4가 됩니다.", "The offset stays at 4 bytes. A maps to 0 + 4 and B to 2 × 4096 + 4."],
+} satisfies PredictionTask;

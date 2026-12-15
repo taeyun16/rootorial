@@ -56,3 +56,24 @@
 @media (max-width: 900px) { .advanced-command-rail { grid-template-columns: repeat(3, 1fr); } .advanced-command-rail .advanced-reset { width: auto; } .advanced-repair-actions { grid-template-columns: 1fr; } }
 @media (max-width: 620px) { .advanced-command-rail { grid-template-columns: repeat(2, 1fr); } .advanced-decision { grid-template-columns: 1fr; } .advanced-facts { grid-template-columns: 1fr 1fr; } }
 @media (prefers-reduced-motion: reduce) { .advanced-network-figure *, .advanced-network-figure *::before, .advanced-network-figure *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+
+.network-output-check {
+  display: grid;
+  gap: .75rem;
+  padding: 1rem;
+  background: var(--paper-raised);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.network-output-check label { display: grid; gap: .5rem; min-width: 0; }
+.network-output-check input {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: .5rem;
+  font: inherit;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+}
+.network-output-check button { justify-self: start; }
+.network-output-check p { margin: 0; }

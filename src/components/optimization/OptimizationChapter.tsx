@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { ChapterStartLink } from "../ChapterStartLink";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -113,9 +114,9 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
             <ChapterStartLink href="#descent">{t("시작하기 · 학습률 결과 예측", "Start · predict the learning-rate outcome")}</ChapterStartLink>
             <p className="lesson-deck">
               {isKo ? (
-                <>모델은 틀린 정도를 하나의 <em>손실</em>로 요약하고, 그 손실이 가장 빨리 커지는 반대 방향으로 파라미터를 조금씩 옮기며 배웁니다.</>
+                <>지금 이 가중치에 대한 손실의 기울기가 양수입니다. 가중치를 아주 조금 키우면 <em>손실</em>은 어떻게 될까요? 직선의 기울기를 조금씩 바꿔 오차를 줄여 보고, 한 번에 너무 멀리 움직이면 어떤 일이 생기는지도 확인합니다.</>
               ) : (
-                <>A model learns by summarizing its errors as one <em>loss</em>, then moving its parameters a small step opposite the direction in which that loss rises fastest.</>
+                <>Suppose the loss has a positive derivative with respect to one weight. What happens to the <em>loss</em> if you increase that weight slightly? Adjust a line to reduce its error, then see what happens when a step is too large.</>
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
@@ -306,6 +307,7 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
           <section className="article-section concept-check-section" id="check">
             <div className="margin-label">09 — CHECK</div>
             <OptimizationConceptCheck onMasteryChange={setConceptsMastered} />
+            <PredictionPair task={predictionTask} />
           </section>
 
           <section className="chapter-finish">
@@ -346,3 +348,25 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
     </main>
   );
 }
+
+const predictionTask = {
+  title: ["기울기의 부호를 바꾸면?", "What changes when the gradient flips sign?"],
+  prompt: ["가중치 3에서 출발합니다. 학습률 0.5로 경사 하강을 한 번 하면 새 가중치는 얼마일까요?", "Start at weight 3. What is the new weight after one gradient descent step with a learning rate of 0.5?"],
+  scenarios: [
+    { condition: ["기울기 +2", "Gradient +2"], answer: 2 },
+    { condition: ["기울기 −2", "Gradient −2"], answer: 4 },
+  ],
+  example: {
+    question: ["가중치가 10이고 기울기는 −6입니다. 학습률이 0.5일 때 한 번 갱신하면 어떻게 될까요?", "The weight is 10, the gradient is −6 and the learning rate is 0.5. What is the weight after one step?"],
+    choices: ["13", "7"],
+    correct: 0,
+    hint: ["기울기에 학습률을 곱하면 −3입니다. 경사 하강에서는 이 값을 더할까요, 뺄까요?", "The gradient times the learning rate is −3. In gradient descent, do you add or subtract that value?"],
+    explanation: ["10 − (−3) = 13입니다. 음수를 빼면 가중치가 커집니다.", "10 − (−3) = 13. Subtracting a negative number increases the weight."],
+  },
+  commonMistake: {
+    values: [4, 2],
+    hint: ["기울기에 학습률을 곱한 값을 더했을 때 나오는 수입니다. 손실을 줄이려면 기울기를 따라갈까요, 반대로 갈까요?", "Adding the scaled gradient gives this value. To reduce the loss, should the step follow the gradient or go against it?"],
+  },
+  hint: ["현재 가중치에서 학습률과 기울기의 곱을 빼세요. 음수를 빼면 어느 쪽으로 움직일까요?", "Subtract the learning rate times the gradient from the current weight. Which way does subtracting a negative move you?"],
+  explanation: ["A는 3 − 1, B는 3 − (−1)입니다. 이동 거리는 같지만 손실을 줄이려는 방향이 바뀝니다.", "A gives 3 − 1 and B gives 3 − (−1). The steps are equally large and point in opposite directions."],
+} satisfies PredictionTask;

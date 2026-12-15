@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -182,7 +183,7 @@ export function LinuxShellChapter({ learnerCount = 0 }: { learnerCount?: number 
             </p>
             <div className="linux-runtime-compare">
               <article><span>{t("필수", "REQUIRED")}</span><strong>{t("교육용 셸", "Teaching shell")}</strong><p>{t("경로와 파일 상태를 즉시 초기화하고 정확하게 확인합니다.", "Resets paths and files instantly and checks your work exactly.")}</p></article>
-              <article><span>{t("선택", "OPTIONAL")}</span><strong>{t("실제 Linux VM", "Real Linux VM")}</strong><p>{t("BIOS, 커널, init과 프로세스가 실제로 동작하는 전체 시스템입니다.", "A complete system where BIOS, the kernel, init, and processes actually run.")}</p></article>
+              <article><span>{t("선택", "OPTIONAL")}</span><strong>{t("브라우저 속 Linux 커널", "Linux kernel in the browser")}</strong><p>{t("브라우저에서 펌웨어 단계를 건너뛰고 WebAssembly로 컴파일한 Linux 커널을 직접 시작합니다.", "The browser skips firmware and starts a Linux kernel compiled to WebAssembly directly.")}</p></article>
             </div>
             <a className="button button-secondary" href={experimentHref}>
               {t("실제 Linux 부팅 실험 열기", "Open the real Linux boot experiment")} <span aria-hidden="true">↗</span>
@@ -192,6 +193,7 @@ export function LinuxShellChapter({ learnerCount = 0 }: { learnerCount?: number 
           <section className="article-section" id="check">
             <div className="margin-label">05 — CHECK</div>
             <LinuxConceptCheck onMasteryChange={setConceptsMastered} />
+            <PredictionPair task={predictionTask} />
           </section>
 
           <section className="chapter-finish">
@@ -225,3 +227,26 @@ export function LinuxShellChapter({ learnerCount = 0 }: { learnerCount?: number 
     </main>
   );
 }
+
+const predictionTask = {
+  title: ["같은 파일 이름은 어디를 가리킬까요?", "Where does the same filename point?"],
+  prompt: ["각 디렉터리에서 ./notes.txt를 엽니다. 심볼릭 링크는 없습니다. 점(.)을 풀어 쓴 절대 경로를 적으세요.", "Open ./notes.txt from each directory. There are no symbolic links. Enter each absolute path without the dot segment."],
+  format: "path",
+  scenarios: [
+    { condition: "/work", answer: "/work/notes.txt" },
+    { condition: "/work/lab", answer: "/work/lab/notes.txt" },
+  ],
+  example: {
+    question: ["현재 디렉터리가 /home/me입니다. ./todo를 절대 경로로 풀면 무엇일까요?", "Your current directory is /home/me. Which absolute path does ./todo refer to?"],
+    choices: ["/home/me/todo", "/home/todo"],
+    correct: 0,
+    hint: ["/home은 한 단계 위에 있습니다. 점 하나와 점 두 개 중 어느 쪽이 위로 이동할까요?", "/home is one level up. Which takes you to the parent, a single dot or two dots?"],
+    explanation: ["점 하나는 현재 디렉터리를 뜻합니다. ./를 현재 디렉터리와 슬래시로 바꾸면 /home/me/todo가 됩니다.", "A single dot means the current directory. Replace ./ with the current directory and a slash to get /home/me/todo."],
+  },
+  commonMistake: {
+    values: ["/notes.txt", "/notes.txt"],
+    hint: ["이 경로는 루트 바로 아래의 파일을 가리킵니다. ./의 점을 지우기 전에 현재 디렉터리로 바꿔 보세요.", "This path points directly under the root. Replace the leading dot in ./ with the working directory before joining the path."],
+  },
+  hint: ["맨 앞의 점은 현재 디렉터리입니다. 그 자리에 각 디렉터리 이름을 넣으세요.", "The leading dot stands for the working directory. Replace it with the directory shown."],
+  explanation: ["같은 상대 경로도 출발점에 따라 달라집니다. B에서는 lab 안의 파일을 열게 됩니다.", "The same relative path starts in a different place. B opens the file inside lab."],
+} satisfies PredictionTask;

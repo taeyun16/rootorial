@@ -5,7 +5,9 @@ import {
   createVirtualMemoryMachine,
   heapIsolation,
   memoryLabEvidenceAfterAccess,
+  MEMORY_PAGE_SIZE,
   parseVirtualAddress,
+  splitVirtualAddress,
   type MemoryAccessResult,
   type MemoryLabEvidence,
   type MemoryOperation,
@@ -53,6 +55,8 @@ export function LinuxVirtualMemoryLab({
 
   useEffect(() => setInteractiveReady(true), []);
 
+  const parsedAddress = parseVirtualAddress(address);
+  const parts = parsedAddress === null ? null : splitVirtualAddress(parsedAddress);
   const inputKey = JSON.stringify({ processId, operation, address, writeValue, prediction });
   const inputLabel = `${processId} · ${operation} · VA ${address}${operation === "write" ? ` · byte ${writeValue}` : ""} · prediction ${prediction || "—"}`;
   const resultCurrent = submitted?.key === inputKey && !engineError;
@@ -99,7 +103,6 @@ export function LinuxVirtualMemoryLab({
   };
 
   const runAccess = () => {
-    const parsedAddress = parseVirtualAddress(address);
     const parsedWriteValue = Number(writeValue);
     if (parsedAddress === null) {
       setFeedback({
@@ -178,7 +181,10 @@ export function LinuxVirtualMemoryLab({
     <InteractiveLab
       kicker={t("필수 실습 · PAGE TABLE + COW", "REQUIRED LAB · PAGE TABLE + COW")}
       title={t("가상 주소 하나를 번역하고 fault를 처리하세요", "Translate one virtual address and handle its fault")}
-      description={t("예측 → CPU 접근 → PTE·프레임 변화의 순서로 같은 가상 주소와 같은 물리 저장소를 분리합니다.", "Follow prediction → CPU access → PTE and frame changes to separate equal virtual addresses from equal physical storage.")}
+      description={t(
+        "가상 주소(VA)를 페이지 번호와 그 안의 위치로 나누세요. 최근 변환 기록(TLB)에 없어도 페이지 표의 항목(PTE)에서 찾을 수 있습니다. 부모와 자식이 같은 페이지를 공유하다가 한쪽이 쓰면 어떻게 될까요?",
+        "Split the virtual address (VA) into a page number and an offset. Even if the recent translation cache (TLB) misses, a page table entry (PTE) can supply the mapping. What happens when one process writes to a page shared by parent and child?",
+      )}
       className="virtual-memory-lab"
       actions={<button type="button" className="button button-secondary" onClick={reset}>{t("실습 초기화", "Reset lab")}</button>}
     >
@@ -212,6 +218,16 @@ export function LinuxVirtualMemoryLab({
           ]} />
           <button type="button" className="button button-primary memory-run-access" onClick={runAccess}>{t("CPU 접근 실행·확인", "Run and evaluate CPU access")}</button>
         </div>
+
+        <p className="memory-address-parts" aria-live="polite">
+          {parts ? t(
+            `10진수로 보면 ${parsedAddress} = ${parts.vpn} × ${MEMORY_PAGE_SIZE} + ${parts.offset}입니다. 한 페이지의 크기로 나눈 몫이 페이지 번호(${parts.vpn}), 나머지가 페이지 안의 위치(${parts.offset}바이트)입니다.`,
+            `In decimal, ${parsedAddress} = ${parts.vpn} × ${MEMORY_PAGE_SIZE} + ${parts.offset}. Divide by the page size. The quotient is the page number (${parts.vpn}) and the remainder is the byte offset (${parts.offset}).`,
+          ) : t(
+            "0부터 65535까지의 주소를 입력하세요. 16진수는 0x4018처럼 0x로 시작합니다.",
+            "Enter an address from 0 to 65535. Start hexadecimal addresses with 0x, as in 0x4018.",
+          )}
+        </p>
 
         {submitted ? (
           <div className="memory-result-provenance lab-execution-provenance" data-evidence={resultCurrent ? "current" : "stale"} role="status" aria-live="polite">

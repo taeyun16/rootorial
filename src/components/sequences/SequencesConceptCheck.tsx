@@ -21,6 +21,11 @@ export function SequencesConceptCheck({
   const questions: Array<ConceptQuestionSpec<QuestionId>> = [
     {
       id: "hidden-shape",
+      hints: {
+        "hidden-keeps-entire-sequence": t("한 시점의 상태와 전체 기록의 축을 비교하세요.", "Compare the axes of one state and the full trace."),
+        "hidden-is-vocabulary": t("어휘를 늘리면 기억의 폭도 반드시 커질까요?", "Must memory width grow with the vocabulary?"),
+      },
+      review: { href: "#recurrence", label: t("관련 내용 복습", "Review this topic") },
       index: "01",
       prompt: t(
         "embedding 입력 [B,T,D]를 RNN에 통과시켰을 때, 모든 시점의 hidden을 모은 것과 마지막 hidden state의 shape는?",
@@ -44,6 +49,11 @@ export function SequencesConceptCheck({
     },
     {
       id: "shared-recurrence",
+      hints: {
+        "mean-first-then-cell": t("먼저 평균을 내면 순서를 어디에 보관하나요?", "Where would averaging first retain order?"),
+        "sort-before-recurrence": t("정렬하면 원래 문장의 순서를 되찾을 수 있나요?", "Could sorting retain the original word order?"),
+      },
+      review: { href: "#recurrence", label: t("관련 내용 복습", "Review this topic") },
       index: "02",
       prompt: t(
         "같은 token들의 순서만 뒤집어도 스칼라 RNN의 마지막 state가 달라질 수 있는 이유는?",
@@ -52,7 +62,7 @@ export function SequencesConceptCheck({
       options: [
         { value: "mean-first-then-cell", label: t("항상 먼저 평균을 내기 때문", "it always averages before applying the cell") },
         { value: "sort-before-recurrence", label: t("RNN이 token을 자동 정렬하기 때문", "the RNN automatically sorts tokens") },
-        { value: "same-cell-updates-ordered-state", label: t("같은 cell이 이전 state와 현재 입력을 순서대로 갱신하기 때문", "the same cell updates previous state with each current input in order") },
+        { value: "same-cell-updates-ordered-state", label: t("같은 셀이 직전 상태와 입력을 함께 쓴다", "Each step uses the prior state and current input") },
       ],
       correctAnswer: sequenceQuestions["shared-recurrence"].correctAnswer,
       answerLabel: t("정답: 같은 cell로 state를 순서대로 update한다", "Answer: a shared cell with ordered state updates"),
@@ -67,6 +77,11 @@ export function SequencesConceptCheck({
     },
     {
       id: "temporal-gradient",
+      hints: {
+        "one-direct-gradient": t("처음과 끝 사이에 거치는 갱신 횟수를 세세요.", "Count the updates between the first and last steps."),
+        "forward-zero-means-gradient-zero": t("함숫값이 0인 점에서도 기울기가 있을까요?", "Can a function equal zero and still have a slope?"),
+      },
+      review: { href: "#gradient", label: t("관련 내용 복습", "Review this topic") },
       index: "03",
       prompt: t(
         "마지막 state의 첫 token 민감도 ∂h_T/∂x₀가 긴 sequence에서 작아질 수 있는 직접적인 이유는?",
@@ -90,6 +105,11 @@ export function SequencesConceptCheck({
     },
     {
       id: "lstm-cell-update",
+      hints: {
+        "output-overwrites-cell": t("셀 안에 남길 값과 밖으로 꺼낼 값을 나누세요.", "Separate stored memory from exposed output."),
+        "input-gate-copies-raw-input": t("입력 게이트에 곱해지는 후보값이 어떻게 만들어지나요?", "How is the candidate multiplied by the input gate computed?"),
+      },
+      review: { href: "#gates", label: t("관련 내용 복습", "Review this topic") },
       index: "04",
       prompt: t(
         "이 장의 연습용 LSTM에서 cell state를 갱신하는 올바른 식은?",
@@ -113,6 +133,11 @@ export function SequencesConceptCheck({
     },
     {
       id: "causal-prefix",
+      hints: {
+        "state-reads-future-token": t("예측 시점에 다음 단어를 이미 알고 있나요?", "Is the next word known at prediction time?"),
+        "attention-needs-no-position-or-mask": t("미래를 가리는 일과 순서를 알려 주는 일을 구분하세요.", "Distinguish hiding the future from encoding order."),
+      },
+      review: { href: "#order", label: t("관련 내용 복습", "Review this topic") },
       index: "05",
       prompt: t(
         "causal next-token 모델에서 시점 t의 state와 다음 장 Attention으로의 전이를 올바르게 설명한 것은?",
@@ -121,7 +146,7 @@ export function SequencesConceptCheck({
       options: [
         { value: "state-reads-future-token", label: t("hₜ는 정답을 위해 미래 token을 미리 읽어야 한다", "h_t must read future tokens to obtain the answer") },
         { value: "attention-needs-no-position-or-mask", label: t("Attention은 위치 정보와 mask 없이도 순서와 인과를 저절로 안다", "Attention automatically knows order and causality without position or masking") },
-        { value: "state-uses-current-and-past-only", label: t("hₜ는 현재·과거 prefix만 쓰고, Attention은 먼 위치에 한 층의 가중 경로를 만든다", "h_t uses only the current and past prefix; Attention creates a one-layer weighted path to a distant position") },
+        { value: "state-uses-current-and-past-only", label: t("현재까지 읽고 먼 위치와 직접 연결", "Read through t and attend directly to earlier positions") },
       ],
       correctAnswer: sequenceQuestions["causal-prefix"].correctAnswer,
       answerLabel: t("정답: prefix-only state, 더 짧은 정보 경로", "Answer: prefix-only state and a shorter information path"),
@@ -137,7 +162,7 @@ export function SequencesConceptCheck({
   ];
 
   return (
-    <ConceptCheckRenderer
+    <ConceptCheckRenderer locale={locale}
       questions={questions}
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}

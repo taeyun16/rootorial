@@ -49,6 +49,8 @@ async function fillStoragePrediction(page: TestPage, deviceBlock = "44") {
 
 async function completeStorageLab(page: TestPage) {
   const lab = page.locator(".storage-path-lab");
+  await expect(lab.locator(".storage-evidence")).toContainText("fsync 없이 재시작한 뒤의 값 예측");
+  await expect(lab.locator(".storage-evidence")).not.toContainText(/사라짐|남음을/);
   await fillStoragePrediction(page);
   await lab.getByRole("button", { name: "path·block trace 실행" }).click();
   await expect(lab.locator(".storage-feedback")).toContainText("예측이 맞았습니다");
@@ -66,7 +68,7 @@ async function completeStorageLab(page: TestPage) {
   await expect(lab.locator(".storage-cache-strip .is-dirty")).toContainText("candidate-v2");
   await lab.getByRole("textbox", { name: "crash 뒤 남을 version marker 예측" }).fill("draft");
   await lab.getByRole("button", { name: "이 round crash 주입·확인" }).click();
-  await expect(lab.locator(".storage-feedback")).toContainText("dirty cache는 사라지고");
+  await expect(lab.locator(".storage-feedback")).toContainText("실제로는 fsync 없이도 이미 저장된 경우");
   await expect(lab.locator(".storage-evidence .is-complete")).toHaveCount(4);
 
   await lab.getByRole("button", { name: "이 round에 cache 쓰기" }).click();
@@ -197,8 +199,8 @@ test("completes path, durability, incidents, and concepts in the Korean admin dr
   await completeStorageIncidents(page);
 
   await page.getByRole("button", { name: "inode 안에 /srv/data/report.bin이라는 전체 경로와 이름이 저장돼 있다", exact: true }).click();
-  await page.getByRole("button", { name: "mount된 filesystem의 root가 보이고, 원래 내용은 지워지지 않고 가려진다", exact: true }).click();
-  await page.getByRole("button", { name: "latest.txt와 fd는 같은 데이터를 읽고, link count와 열린 fd 수가 모두 0이 되어야 회수된다", exact: true }).click();
+  await page.getByRole("button", { name: "기존 내용은 가려지고 새 루트가 보임", exact: true }).click();
+  await page.getByRole("button", { name: "두 참조 모두 유효, 마지막 참조 뒤 회수", exact: true }).click();
   await page.getByRole("button", { name: "내용을 담을 공간은 남았지만, 새 파일에 줄 inode가 남아 있지 않다", exact: true }).click();
   await page.getByRole("button", { name: "같은 directory에 임시 파일 쓰기 → 임시 파일 fsync → config로 rename → 그 directory fsync", exact: true }).click();
   await page.getByRole("button", { name: "파일시스템 판단 확인하기" }).click();
@@ -371,8 +373,8 @@ test("keeps the English storage draft keyboard-usable at 390px without heavy run
   await expect(incidentLab.locator(".storage-incident-progress strong")).toHaveText("4 / 4");
 
   await page.getByRole("button", { name: "The inode stores the full /srv/data/report.bin path and name directly", exact: true }).click();
-  await page.getByRole("button", { name: "The mounted filesystem root is visible; the old contents remain but are hidden", exact: true }).click();
-  await page.getByRole("button", { name: "latest.txt and the fd read the same data; it is reclaimed only once there are no links and no open references", exact: true }).click();
+  await page.getByRole("button", { name: "The new root hides the old contents", exact: true }).click();
+  await page.getByRole("button", { name: "Both references survive until released", exact: true }).click();
   await page.getByRole("button", { name: "There is room for contents, but no free inode is left for a new file", exact: true }).click();
   await page.getByRole("button", { name: "Write a temporary file in the same directory → fsync the file → rename it to config → fsync the directory", exact: true }).click();
   await page.getByRole("button", { name: "Check the filesystem decisions" }).click();

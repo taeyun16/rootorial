@@ -22,6 +22,10 @@ export function OptimizationConceptCheck({
   const questions: Array<ConceptQuestionSpec<QuestionId>> = [
     {
       id: "loss-role",
+      hints: {
+        "accuracy-label": t("맞힌 수가 같아도 오차 크기가 다르면요?", "What if equally accurate models make errors of different sizes?"),
+        "parameter-vector": t("한 번 평가하면 가중치 개수만큼 값이 나오나요?", "How many values does one loss evaluation return?"),
+      },
       review: { href: "#measure", label: t("관련 그림과 실습으로 복습", "Review the related visual and exercise") },
       index: "01",
       prompt: t(
@@ -46,6 +50,10 @@ export function OptimizationConceptCheck({
     },
     {
       id: "gradient-direction",
+      hints: {
+        "add-gradient": t("기울기가 양수일 때 더하면 손실은 어느 쪽으로 움직일까요?", "With a positive slope, what would adding do to loss?"),
+        "ignore-gradient": t("경사의 부호가 바뀌면 이동 방향도 바뀌어야 할까요?", "Should reversing the slope reverse the step?"),
+      },
       review: { href: "#gradient", label: t("관련 그림과 실습으로 복습", "Review the related visual and exercise") },
       index: "02",
       prompt: isKo
@@ -69,6 +77,10 @@ export function OptimizationConceptCheck({
     },
     {
       id: "learning-rate",
+      hints: {
+        "changes-minimum": t("걸음 폭을 바꾸면 그래프 자체도 달라지나요?", "Does the step size reshape the curve?"),
+        "always-faster": t("최저점을 지나쳐 반대편에 도착하면요?", "What if the step overshoots the minimum?"),
+      },
       review: { href: "#descent", label: t("관련 그림과 실습으로 복습", "Review the related visual and exercise") },
       index: "03",
       prompt: t(
@@ -77,7 +89,7 @@ export function OptimizationConceptCheck({
       ),
       options: [
         { value: "changes-minimum", label: t("손실함수의 최솟값 위치가 이동", "Move the location of the loss minimum") },
-        { value: "overshoot-diverge", label: t("최솟값을 건너뛰며 진동하거나 발산", "Overshoot the minimum and oscillate or diverge") },
+        { value: "overshoot-diverge", label: t("진동하거나 발산", "Oscillation or divergence") },
         { value: "always-faster", label: t("항상 더 빠르게 0에 도달", "Always reach zero faster") },
       ],
       correctAnswer: optimizationQuestions["learning-rate"].correctAnswer,
@@ -93,6 +105,10 @@ export function OptimizationConceptCheck({
     },
     {
       id: "gradient-shape",
+      hints: {
+        "one-scalar": t("각 가중치에 서로 다른 수정량을 줄 수 있을까요?", "Could each weight receive a different correction?"),
+        "same-as-batch": t("표본 수가 달라지면 가중치의 개수도 달라질까요?", "Does batch size change the number of weights?"),
+      },
       review: { href: "#gradient", label: t("관련 그림과 실습으로 복습", "Review the related visual and exercise") },
       index: "04",
       prompt: isKo
@@ -116,6 +132,10 @@ export function OptimizationConceptCheck({
     },
     {
       id: "sse-mse-scale",
+      hints: {
+        "multiply-by-batch-size": t("합을 평균으로 바꿀 때 쓰는 연산을 떠올리세요.", "How do you turn a sum into a mean?"),
+        "unchanged": t("같은 자료를 두 번 복사하면 합과 평균에 어떤 차이가 생기나요?", "Duplicate the data. What changes in the sum and the mean?"),
+      },
       review: { href: "#measure", label: t("관련 그림과 실습으로 복습", "Review the related visual and exercise") },
       index: "05",
       prompt: t(
@@ -141,7 +161,7 @@ export function OptimizationConceptCheck({
   ];
 
   return (
-    <ConceptCheckRenderer
+    <ConceptCheckRenderer locale={locale}
       questions={questions}
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}

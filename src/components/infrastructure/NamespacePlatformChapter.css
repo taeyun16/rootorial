@@ -248,6 +248,11 @@
   border-top: 0;
 }
 
+.namespace-platform-control-grid .lab-term-help {
+  color: var(--ink);
+  margin: 0;
+}
+
 .namespace-platform-design-workspace .infrastructure-choice-label {
   color: color-mix(in srgb, var(--code-text) 72%, transparent);
 }

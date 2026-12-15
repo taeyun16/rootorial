@@ -98,7 +98,9 @@ test("completes mini-batch training, four repairs, and concepts in the Korean ad
   await lab.getByRole("button", { name: "실습 초기화" }).click();
   await expect(lab.locator(".training-evidence .is-complete")).toHaveCount(0);
 
+  await expect(lab.locator(".training-batch-scope")).toContainText("1, 2번");
   await runBatch(lab, "batch-down-full-up");
+  await expect(lab.locator(".training-batch-scope")).toContainText("3, 4번");
   await expect(lab.locator(".training-live-summary")).toContainText("예측 확인");
   await runBatch(lab, "both-down");
   await lab.getByRole("button", {

@@ -32,8 +32,14 @@ export function ChapterResume({ chapterId }: { chapterId: string }) {
       const link = (event.target as Element | null)?.closest?.("a[href]");
       const href = link?.getAttribute("href");
       if (!href?.startsWith("#")) return;
-      const sectionId = href.slice(1);
-      if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$/.test(sectionId) || !document.getElementById(sectionId)) return;
+      const target = document.getElementById(href.slice(1));
+      if (!target) return;
+      // Retry links move focus within the current attempt. After a reload the
+      // attempt is gone, so resume at the quiz instead of a disabled submit.
+      const sectionId = target.closest("form[data-check-purpose]")
+        ? target.closest("section[id]")?.id
+        : target.id;
+      if (!sectionId || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$/.test(sectionId)) return;
       clearTimeout(timer);
       userScrollUntil = 0;
       save(sectionId);

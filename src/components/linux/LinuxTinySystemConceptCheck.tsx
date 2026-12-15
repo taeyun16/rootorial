@@ -21,6 +21,11 @@ export function LinuxTinySystemConceptCheck({
   const questions: Array<ConceptQuestionSpec<QuestionId>> = [
     {
       id: "artifact-runtime-boundary",
+      hints: {
+        "runtime-state-persisted-in-image": t("다시 부팅할 때 새로 배정되는 값은 무엇인가요?", "Which values are assigned afresh on boot?"),
+        "kernel-config-creates-binaries": t("커널 설정만으로 사용자 프로그램 파일이 생기나요?", "Does a kernel setting supply a userspace binary?"),
+      },
+      review: { href: "#artifact-runtime", label: t("관련 내용 복습", "Review this topic") },
       index: "01",
       prompt: isKo
         ? <><code>kernel</code>은 initramfs를 풀었지만 이 예시의 <code>/init</code>을 찾지 못했습니다. 만들어 두는 파일(artifact)과 실행 중에 생기는 상태를 구분한 수리는 무엇일까요?</>
@@ -29,8 +34,7 @@ export function LinuxTinySystemConceptCheck({
         {
           value: "rootfs-carries-userspace",
           label: t(
-            "initramfs manifest에 /init과 필요한 userspace 프로그램을 넣고 archive를 다시 만든다",
-            "Add /init and the required userspace binaries to the initramfs manifest, then rebuild the archive",
+            "/init과 필요한 실행 파일을 넣어 initramfs 재생성", "Rebuild the initramfs with /init and its required binaries",
           ),
         },
         {
@@ -64,6 +68,11 @@ export function LinuxTinySystemConceptCheck({
     },
     {
       id: "pid-one-service-order",
+      hints: {
+        "service-before-prerequisites": t("서비스가 읽을 파일과 주소가 먼저 준비됐나요?", "Are the service’s files and address ready yet?"),
+        "prompt-proves-service-ready": t("셸과 서비스가 같은 프로세스인가요?", "Are the shell and service the same process?"),
+      },
+      review: { href: "#pid-one-order", label: t("관련 내용 복습", "Review this topic") },
       index: "02",
       prompt: isKo
         ? <>rootfs에는 모든 파일이 있지만 <code>eth0</code>은 down이고 address·default route가 없습니다. PID 1이 <code>reportd</code>를 안정적으로 준비시키는 순서는?</>
@@ -86,8 +95,7 @@ export function LinuxTinySystemConceptCheck({
         {
           value: "mount-network-then-service",
           label: t(
-            "필요한 filesystem mount → link up, address, route 설정 → reportd를 fork/exec → bind/listen",
-            "Mount required filesystems → configure link, address, and route → fork/exec reportd → bind/listen",
+            "마운트 → 네트워크 설정 → reportd 시작", "Mount, configure networking, start reportd",
           ),
         },
       ],
@@ -107,6 +115,11 @@ export function LinuxTinySystemConceptCheck({
     },
     {
       id: "least-privilege-service",
+      hints: {
+        "chmod-world-writable": t("보고서를 쓰는 권한까지 필요할까요?", "Does reading a report require writing it?"),
+        "run-service-as-root": t("필요한 파일 하나 밖으로 권한이 넓어지나요?", "Would privileges extend beyond the one required file?"),
+      },
+      review: { href: "#service-path", label: t("관련 내용 복습", "Review this topic") },
       index: "03",
       prompt: isKo
         ? <><code>reportd</code>는 UID 1100으로 실행되고 <code>/srv/report.txt</code>는 <code>root:report(4000) 0640</code>입니다. 필요한 읽기 권한만 되살리는 최소한의 수리는?</>
@@ -150,6 +163,11 @@ export function LinuxTinySystemConceptCheck({
     },
     {
       id: "readiness-evidence",
+      hints: {
+        "prompt-proves-all": t("프롬프트만 보고 외부 요청을 처리했다고 할 수 있나요?", "Does a prompt prove an external request succeeded?"),
+        "tcp-ack-proves-app": t("수신 확인 뒤 응용 프로그램의 기록도 있나요?", "Do you have application evidence beyond the ACK?"),
+      },
+      review: { href: "#evidence", label: t("관련 내용 복습", "Review this topic") },
       index: "04",
       prompt: isKo
         ? <>shell prompt가 보이고 client의 TCP가 ACK를 받았습니다. <code>reportd</code>가 report 파일을 읽어 상대 application까지 전달했다고 말하려면 무엇을 확인해야 할까요?</>
@@ -165,8 +183,7 @@ export function LinuxTinySystemConceptCheck({
         {
           value: "probe-each-boundary",
           label: t(
-            "mount·credentials·파일 읽기 기록, ip address와 route, ss의 listener와 연결, send 기록과 상대의 recv를 단계마다 따로 확인한다",
-            "Check mounts, credentials, and the file-read trace; the IP address and route; listener and connection state; the send event; and the peer's recv, each on its own",
+            "파일 읽기부터 연결과 상대의 수신까지 단계별 검증", "Verify each stage from file read to peer recv",
           ),
         },
         {
@@ -193,6 +210,11 @@ export function LinuxTinySystemConceptCheck({
     },
     {
       id: "optional-v86-scope",
+      hints: {
+        "v86-proves-network-path": t("선택 실험에 같은 네트워크가 구성됐나요?", "Does the optional experiment use the same network?"),
+        "v86-builds-student-artifact": t("부팅한 파일이 미리 만들어진 것인지 확인하세요.", "Was the booted image built ahead of time?"),
+      },
+      review: { href: "#real-linux", label: t("관련 내용 복습", "Review this topic") },
       index: "05",
       prompt: isKo
         ? <>선택 실험에서 미리 빌드해 둔 Linux kernel을 브라우저에서 부팅했습니다. 이 관찰로 이 챕터에서 바로 알 수 있는 것은?</>
@@ -237,7 +259,7 @@ export function LinuxTinySystemConceptCheck({
   ];
 
   return (
-    <ConceptCheckRenderer
+    <ConceptCheckRenderer locale={locale}
       questions={questions}
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}

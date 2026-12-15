@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -102,8 +103,8 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
             <div className="lesson-number">09</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">{t(
-              "직전 장의 causal multi-head attention을 완성된 decoder block으로 조립합니다. 이 장은 pre-LayerNorm 구조 하나만 써서, 위치 정보, 정규화한 branch, skip path, 행마다 도는 FFN을 숫자와 shape로 끝까지 따라갑니다.",
-              "Build a complete decoder block around the previous chapter's causal multi-head attention. This chapter uses one specific architecture, pre-LayerNorm, and follows position, the normalized branches, the skip paths, and the row-wise FFN through their numbers and shapes.",
+              "같은 단어가 두 번 나오면 모델은 순서를 어떻게 구별할까요? 입력에 위치 정보를 더하고, 한 행의 값이 정규화와 두 번의 잔차 덧셈을 거쳐 어떻게 달라지는지 따라갑니다. 이 장에서는 pre-LayerNorm 구조를 씁니다.",
+              "How does a model tell two occurrences of the same word apart? Add position information and follow one row through normalization and two residual additions in a pre-LayerNorm block.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives">
@@ -289,6 +290,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
           <section className="article-section" id="check">
             <div className="margin-label">12 — CONCEPT CHECK</div>
             <TransformerBlockConceptCheck onMasteryChange={setConceptsMastered} />
+            <PredictionPair task={predictionTask} />
           </section>
 
           <section className="chapter-completion-section">
@@ -324,3 +326,25 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
     </main>
   );
 }
+
+const predictionTask = {
+  title: ["잔차 연결에 무엇이 남을까요?", "What survives the residual connection?"],
+  prompt: ["한 좌표의 입력값은 8입니다. 이 입력에 변환 결과를 더하는 잔차 연결을 지난 뒤의 값을 적으세요.", "One coordinate starts at 8. Enter its value after the residual connection adds the transformation to this input."],
+  scenarios: [
+    { condition: ["변환 결과 −3", "Transformation −3"], answer: 5 },
+    { condition: ["변환 결과 0", "Transformation 0"], answer: 8 },
+  ],
+  example: {
+    question: ["잔차 연결의 입력은 6, 변환 결과는 −2입니다. 두 경로가 합쳐지면 얼마일까요?", "The input is 6 and the transformation produces −2. What comes out of the residual addition?"],
+    choices: ["4", "−2"],
+    correct: 0,
+    hint: ["−2는 변환된 경로의 값입니다. 변환을 건너뛴 경로에는 어떤 값이 남아 있나요?", "−2 comes from the transformed path. What value travels along the path that skips the transformation?"],
+    explanation: ["원래 입력도 한 번 더해져 6 + (−2) = 4가 됩니다.", "The original input contributes once, giving 6 + (−2) = 4."],
+  },
+  commonMistake: {
+    values: [-3, 0],
+    hint: ["변환 경로의 값만 적었습니다. 이 경로를 건너뛰어 합류하는 값은 무엇인가요?", "This is the transformation alone. What value travels along the skip path to join it?"],
+  },
+  hint: ["변환 경로와 함께 입력을 그대로 전달하는 경로도 따라가세요.", "Trace the unchanged input path alongside the transformation."],
+  explanation: ["A에서는 8 + (−3)을 계산합니다. B에서는 변환이 0이어도 입력 8이 그대로 전달됩니다.", "A adds 8 + (−3). In B a zero transformation leaves the original 8 intact."],
+} satisfies PredictionTask;

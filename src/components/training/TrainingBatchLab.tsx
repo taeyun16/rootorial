@@ -24,24 +24,19 @@ const predictionOptions: TrainingPrediction[] = [
   "both-up",
 ];
 
-const predictionCopy: Record<TrainingPrediction, { ko: string; en: string }> = {
-  "batch-down-full-up": {
-    ko: "현재 batch CE ↓ · 전체 CE ↑",
-    en: "Current batch CE ↓ · full CE ↑",
-  },
-  "both-down": {
-    ko: "현재 batch CE ↓ · 전체 CE ↓",
-    en: "Current batch CE ↓ · full CE ↓",
-  },
-  "batch-up-full-down": {
-    ko: "현재 batch CE ↑ · 전체 CE ↓",
-    en: "Current batch CE ↑ · full CE ↓",
-  },
-  "both-up": {
-    ko: "현재 batch CE ↑ · 전체 CE ↑",
-    en: "Current batch CE ↑ · full CE ↑",
-  },
+const lossDirections: Record<TrainingPrediction, { batch: string; full: string }> = {
+  "batch-down-full-up": { batch: "↓", full: "↑" },
+  "both-down": { batch: "↓", full: "↓" },
+  "batch-up-full-down": { batch: "↑", full: "↓" },
+  "both-up": { batch: "↑", full: "↑" },
 };
+
+function predictionCopy(prediction: TrainingPrediction, locale: "ko" | "en") {
+  const { batch, full } = lossDirections[prediction];
+  return locale === "ko"
+    ? `현재 batch CE ${batch} · 전체 CE ${full}`
+    : `Current batch CE ${batch} · full CE ${full}`;
+}
 
 function format(value: number) {
   return value.toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
@@ -114,6 +109,7 @@ export function TrainingBatchLab({
   );
   const latest = history.at(-1) ?? null;
   const epochComplete = state.cursor >= trainingBatchPlans[batchPlan].length;
+  const nextSamples = trainingBatchPlans[batchPlan][state.cursor]?.map(index => index + 1).join(", ");
   const inspectedSnapshot = inspection
     ? history.find((snapshot) => snapshot.update === inspection.update) ?? null
     : null;
@@ -209,10 +205,10 @@ export function TrainingBatchLab({
     <InteractiveLab
       className="training-batch-lab"
       kicker={t("필수 LAB · MINI-BATCH → ADAM", "REQUIRED LAB · MINI-BATCH → ADAM")}
-      title={t("한 batch의 승리와 전체 epoch의 방향을 분리하세요", "Separate one batch's win from the epoch's direction")}
+      title={t("이번 묶음과 전체 표본의 손실을 비교하세요", "Compare loss on this batch and all samples")}
       description={t(
-        "hidden feature 7개를 2개씩 처리합니다. 실행하기 전에 CE가 어떻게 바뀔지 예측하고, 행별 softmax, 평균 CE, gradient, Adam state가 W[2,3]을 어떻게 바꾸는지 따라가세요.",
-        "Process seven hidden-feature rows two at a time. Predict the CE change, then trace row softmax, mean CE, gradients, and Adam state into W[2,3].",
+        "교차 엔트로피(CE)는 정답에 낮은 확률을 줄수록 커지는 벌점입니다. 이번 묶음의 평균과 일곱 표본 전체의 평균을 각각 예측한 뒤, 실행 전후의 두 값을 비교하세요.",
+        "Cross-entropy (CE) is a penalty that grows as the model gives the right answer less probability. Predict the change in the average for this batch and for all seven samples. Compare both averages before and after the update.",
       )}
       actions={(
         <button type="button" className="button button-ghost" onClick={() => reset()}>
@@ -243,8 +239,8 @@ export function TrainingBatchLab({
         </button>
       </div>
       <p className="training-preset-note">{t(
-        "class별 grouped 순서는 한 batch의 개선이 전체 CE를 잠시 해칠 수 있음을 드러내는 의도적인 진단 현미경입니다. 일반 훈련에서는 표본을 shuffle해 class를 섞습니다.",
-        "The class-grouped order is deliberate: it lets you see one batch improve while full CE briefly gets worse. Normal training shuffles samples so classes mix.",
+        "같은 종류끼리 묶은 순서로 먼저 풀어 보세요. 표본을 섞은 순서로 바꾸면 어떤 표본이 한 묶음에 들어가는지 비교할 수 있습니다.",
+        "Start with samples grouped by class. Switch to the interleaved order and compare which samples appear together.",
       )}</p>
 
       <div className="training-batch-planner">
@@ -276,13 +272,23 @@ export function TrainingBatchLab({
                   `Predict CE after update ${state.cursor + 1}`,
                 )}
           </legend>
+          {nextSamples && <p className="training-batch-scope">{t(
+            `이번 묶음은 ${nextSamples}번 표본입니다. 전체 평균에는 1번부터 7번까지 모두 들어갑니다. ↑는 손실 증가, ↓는 감소입니다.`,
+            `This batch uses sample numbers ${nextSamples}. The full average includes samples 1–7. ↑ means loss rises and ↓ means it falls.`,
+          )}</p>}
           <DirectChoice
-            compact
-            label={t("batch / full 방향", "Batch / full direction")}
+            label={t("손실 변화 · 이번 묶음과 전체", "Loss change · batch and all samples")}
             ariaLabel={t("다음 update 뒤 batch CE와 전체 CE가 움직일 방향", "Batch and full CE direction for the next update")}
             value={prediction}
             disabled={epochComplete}
-            options={predictionOptions.map((option) => ({ value: option, label: predictionCopy[option][locale] }))}
+            options={predictionOptions.map((option) => {
+              const { batch, full } = lossDirections[option];
+              return {
+                value: option,
+                label: t(`이번 묶음 ${batch}`, `Batch ${batch}`),
+                description: t(`전체 ${full}`, `All samples ${full}`),
+              };
+            })}
             onChange={setPrediction}
           />
           <button type="button" className="button button-primary" onClick={runNextBatch}>
@@ -296,16 +302,16 @@ export function TrainingBatchLab({
           {latest ? (
             <>
               <strong>{latestPredictionCorrect ? t("예측 확인", "Prediction confirmed") : t("예측 수정 필요", "Revise the prediction")}</strong>
-              <span>{t("실행 당시 예측", "Prediction at run")}: {predictionCopy[latest.predictionAtRun][locale]}</span>
-              <span>{t("실제", "Actual")}: {predictionCopy[latest.actualOutcome][locale]}</span>
+              <span>{t("실행 당시 예측", "Prediction at run")}: {predictionCopy(latest.predictionAtRun, locale)}</span>
+              <span>{t("실제", "Actual")}: {predictionCopy(latest.actualOutcome, locale)}</span>
               <span>
                 batch CE {format(latest.batchLossBefore)} → {format(latest.batchLossAfter)} · full CE {format(latest.fullLossBefore)} → {format(latest.fullLossAfter)}
               </span>
             </>
           ) : (
             <span>{idleFeedback || t(
-              "첫 class-0 batch는 자기 CE를 낮추면서 다른 class의 점수를 잠시 흔들 수 있습니다. 방향을 먼저 예측하세요.",
-              "The first class-0 batch can lower its own CE while briefly disturbing other classes. Predict the directions first.",
+              "이번에 학습하는 표본과 나머지 표본의 점수가 같은 방향으로 움직일까요?",
+              "Will the scores for the samples in this batch and the remaining samples move in the same direction?",
             )}</span>
           )}
         </div>

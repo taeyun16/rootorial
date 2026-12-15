@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "./interactive/PredictionPair";
 import { ChapterStartLink } from "./ChapterStartLink";
 import { Link } from "@tanstack/react-router";
 import { vectorReadiness } from "../features/vectors/vector-readiness";
@@ -248,7 +249,7 @@ export function VectorsChapter({ learnerCount = 0 }: { learnerCount?: number }) 
               <div>
                 <h2>{t("벡터 연산은 “이동하고, 비교하고, 크기를 맞추는” 규칙입니다", "Vector operations are rules for moving, comparing, and scaling")}</h2>
                 <p>
-                  {t("같은 차원의 벡터는 좌표별로 더하고 뺍니다. 스칼라를 곱하면 방향을 유지하거나 뒤집으면서 크기를 바꾸고, 노름으로 나누면 방향만 남긴 단위벡터가 됩니다.", "Vectors with the same dimensions are added and subtracted coordinate by coordinate. Multiplying by a scalar changes magnitude while preserving or reversing direction; dividing by the norm leaves a unit vector that carries only direction.")}
+                  {t("같은 차원의 벡터는 좌표별로 더하고 뺍니다. 양수를 곱하면 방향이 유지되고 음수를 곱하면 방향이 뒤집힙니다. 길이(노름)로 나누면 길이 1인 단위벡터가 됩니다. 영벡터는 길이가 0이라 이렇게 나눌 수 없습니다.", "Vectors with the same dimensions are added and subtracted coordinate by coordinate. A positive factor preserves direction and a negative factor reverses it. Dividing by the length (norm) gives a unit vector. The zero vector has length zero, so it cannot be normalized this way.")}
                 </p>
                 <p>
                   {isKo ? <>아래 실험실은 원본 노트북의 덧셈 <PythonCode>[1, 2] + [5, -4]</PythonCode>, 스칼라 배, 단위벡터 예제를 한곳에 모았습니다. 결과를 보기 전에 먼저 종이나 머릿속으로 예측해 보세요.</> : <>The lab below brings together the original notebook&apos;s addition example <PythonCode>[1, 2] + [5, -4]</PythonCode>, scalar multiplication, and unit vectors. Predict each result on paper or in your head before revealing it.</>}
@@ -261,7 +262,7 @@ export function VectorsChapter({ learnerCount = 0 }: { learnerCount?: number }) 
               <article>
                 <span>SAME SHAPE</span>
                 <h3>{t("덧셈·뺄셈", "Addition and subtraction")}</h3>
-                <p>{t("수학에서는 차원과 방향이 같은 벡터끼리 대응 원소를 계산합니다.", "In mathematics, vectors with matching dimensions and orientation are computed element by element.")}</p>
+                <p>{t("같은 좌표계에서는 두 화살표의 방향이 달라도 더하고 뺄 수 있습니다. x는 x끼리, y는 y끼리 계산하세요.", "Vectors in the same coordinate system can point in different directions. Add or subtract x from x and y from y.")}</p>
               </article>
               <article>
                 <span>SCALE</span>
@@ -280,7 +281,7 @@ export function VectorsChapter({ learnerCount = 0 }: { learnerCount?: number }) 
             <div className="margin-label">03 — ORIENTATION</div>
             <h2>{t("원소 수가 같아도 shape는 다를 수 있습니다", "The same number of elements can have different shapes")}</h2>
             <p>
-              {isKo ? <>수학의 벡터에는 행과 열 방향이 있습니다. NumPy에서는 <PythonCode>(3,)</PythonCode>, <PythonCode>(1, 3)</PythonCode>, <PythonCode>(3, 1)</PythonCode>이 서로 다릅니다. 특히 1차원 배열에 <PythonCode>.T</PythonCode>를 붙여도 shape가 바뀌지 않는 점이 자주 실수를 만듭니다.</> : <>Mathematical vectors can have row or column orientation. In NumPy, <PythonCode>(3,)</PythonCode>, <PythonCode>(1, 3)</PythonCode>, and <PythonCode>(3, 1)</PythonCode> are different. A common source of mistakes is that adding <PythonCode>.T</PythonCode> to a one-dimensional array does not change its shape.</>}
+              {isKo ? <>같은 벡터도 숫자를 가로 한 행이나 세로 한 열로 배열할 수 있습니다. NumPy에서는 <PythonCode>(3,)</PythonCode>, <PythonCode>(1, 3)</PythonCode>, <PythonCode>(3, 1)</PythonCode>이 서로 다릅니다. 특히 1차원 배열에 <PythonCode>.T</PythonCode>를 붙여도 shape가 바뀌지 않는 점이 자주 실수를 만듭니다.</> : <>Mathematical vectors can have row or column orientation. In NumPy, <PythonCode>(3,)</PythonCode>, <PythonCode>(1, 3)</PythonCode>, and <PythonCode>(3, 1)</PythonCode> are different. A common source of mistakes is that adding <PythonCode>.T</PythonCode> to a one-dimensional array does not change its shape.</>}
             </p>
             <p>
               {isKo ? <>수학에서는 전치를 <MathFormula latex={String.raw`\mathbf{v}^{\mathsf{T}}`} />, “브이 전치”라고 읽습니다. 위 첨자 T는 값을 바꾸는 것이 아니라 행과 열의 방향을 바꾸라는 표시입니다.</> : <>In mathematics, the transpose is written <MathFormula latex={String.raw`\mathbf{v}^{\mathsf{T}}`} /> and read “v transpose.” The superscript T says to swap row and column orientation, not to change the values.</>}
@@ -412,6 +413,7 @@ export function VectorsChapter({ learnerCount = 0 }: { learnerCount?: number }) 
             <Discussable scopeId="transformer-from-zero.vectors.check" subjectLabel={t("shape 이해 확인", "Shape concept check")}>
               <ConceptCheck onMasteryChange={setMastered} readinessMessage={readiness.message} />
             </Discussable>
+            <PredictionPair task={predictionTask} />
           </section>
 
           <section className="chapter-finish">
@@ -450,3 +452,25 @@ export function VectorsChapter({ learnerCount = 0 }: { learnerCount?: number }) 
     </main>
   );
 }
+
+const predictionTask = {
+  title: ["축이 늘어나면 원소는 몇 개일까요?", "How many elements after broadcasting?"],
+  prompt: ["(2, 1) 배열에 아래 배열을 더합니다. 브로드캐스팅한 결과의 전체 원소 수를 각각 적으세요.", "Add each array below to an array of shape (2, 1). How many elements does each result contain after broadcasting?"],
+  scenarios: [
+    { condition: "(1, 4)", answer: 8 },
+    { condition: "(1, 3)", answer: 6 },
+  ],
+  example: {
+    question: ["(3, 1)과 (1, 5)를 더하면 결과의 모양은 무엇일까요?", "What shape do you get when you add arrays of shape (3, 1) and (1, 5)?"],
+    choices: ["(3, 1)", "(3, 5)"],
+    correct: 1,
+    hint: ["첫 배열은 열이 하나입니다. 둘째 배열의 다섯 열에 맞추면 어떻게 될까요?", "The first array has one column. How does it expand to match the five columns in the second array?"],
+    explanation: ["첫 배열에서 행 3개, 둘째 배열에서 열 5개를 가져옵니다. 전체 원소 수는 행 수와 열 수를 곱해 구합니다.", "The first array supplies three rows and the second supplies five columns. Multiply the two counts to get the total number of elements."],
+  },
+  commonMistake: {
+    values: [4, 3],
+    hint: ["이 값은 결과의 열 수와 같습니다. 행마다 그만큼의 원소가 있다면 전체는 몇 개일까요?", "This matches the column count. How many rows contain that many elements?"],
+  },
+  hint: ["오른쪽 축부터 맞춰 보세요. 길이가 1인 축은 상대 축의 길이만큼 반복할 수 있습니다.", "Line up the axes from the right. An axis of length 1 can repeat to match the other length."],
+  explanation: ["두 경우 모두 첫 배열에서 행 2개를 가져옵니다. 열은 1개에서 각각 4개와 3개로 늘어나므로 원소는 각각 2 × 4개와 2 × 3개입니다.", "Both results keep the two rows of the first array. Its single column expands to four or three columns, giving 2 × 4 and 2 × 3 elements."],
+} satisfies PredictionTask;

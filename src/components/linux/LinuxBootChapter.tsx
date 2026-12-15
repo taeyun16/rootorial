@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -182,7 +183,7 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
 
           <section className="article-section linux-real-bridge" id="real-kernel">
             <div className="margin-label">05 — REAL KERNEL · OPTIONAL</div>
-            <h2>{t("선택 심화에서 실제 x86 Linux 부팅 표식과 비교하세요", "Optionally compare the model with markers from a real x86 Linux boot")}</h2>
+            <h2>{t("브라우저에서 직접 실행한 Linux 커널의 부팅 로그와 비교하세요", "Compare the model with a Linux kernel boot log from your browser")}</h2>
             <p>
               {t(
                 "아래 런타임은 WebAssembly로 컴파일한 실제 Linux 커널(unkernel)을 이 탭에서 부팅합니다. 커널 로그에서 initramfs를 풀고 /init을 실행하는 줄을 직접 볼 수 있습니다. 모델의 직렬 콘솔과 달리 이 커널의 콘솔은 가상 콘솔(hvc0)이며, cat /proc/cmdline에서 확인할 수 있습니다. 처음 시작할 때 이 사이트에서 커널 약 5MB를 내려받고, 최신 브라우저가 필요하므로 필수 완료 조건과 분리했습니다. 네트워크나 WebAssembly가 실패해도 앞의 두 활동과 이해 확인은 그대로 완료할 수 있습니다.",
@@ -219,6 +220,7 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
           <section className="article-section" id="check">
             <div className="margin-label">07 — CHECK</div>
             <LinuxBootConceptCheck onMasteryChange={setConceptsMastered} />
+            <PredictionPair task={predictionTask} />
           </section>
 
           <section className="chapter-finish">
@@ -264,3 +266,25 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
     </main>
   );
 }
+
+const predictionTask = {
+  title: ["어디까지 시작됐을까요?", "How far did startup get?"],
+  prompt: ["각 로그에서 확인된 마지막 단계 번호를 적으세요. 1은 커널 시작, 2는 첫 사용자 프로세스 실행, 3은 셸 프롬프트 표시입니다.", "Enter the last confirmed stage in each log. Stage 1 starts the kernel, 2 runs the first user process, and 3 displays the shell prompt."],
+  scenarios: [
+    { condition: ["Linux → /init 실행 실패", "Linux → /init failed to start"], answer: 1 },
+    { condition: ["Linux → /init 실행됨 → 셸 시작 실패", "Linux → /init running → shell failed to start"], answer: 2 },
+  ],
+  example: {
+    question: ["로그에 'kernel started → /init: permission denied'가 보입니다. 어디까지 실행됐을까요?", "The log reads ‘kernel started → /init: permission denied’. How far did startup get?"],
+    choices: [["/init 실행", "/init ran"], ["커널 시작", "Kernel started"]],
+    correct: 1,
+    hint: ["실행 권한을 거절당했다면 /init의 첫 명령까지 실행됐을까요?", "If execution was denied, could the first instruction of /init run?"],
+    explanation: ["커널은 시작됐지만 /init을 시작하려는 시도는 실패했습니다. 성공이 확인된 마지막 단계를 찾으세요.", "The kernel started, but the attempt to run /init failed. Look for the last confirmed success."],
+  },
+  commonMistake: {
+    values: [2, 3],
+    hint: ["실패 메시지가 나온 단계 번호입니다. 그 단계가 시작을 시도했다는 사실만으로 성공까지 확인할 수 있을까요?", "This is the stage that reported failure. Does attempting to start it establish that it succeeded?"],
+  },
+  hint: ["실패한 줄의 바로 앞에서 성공한 동작을 찾으세요.", "Look for the last success just before the error."],
+  explanation: ["A에서는 커널까지 시작됐습니다. B에서는 /init이 실행됐지만 아직 셸에 명령을 입력할 수 없습니다.", "A reached the kernel. B ran /init, but the shell never became ready to take commands."],
+} satisfies PredictionTask;

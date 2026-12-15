@@ -254,6 +254,9 @@ export function LinuxTinySystemAssemblyLab({
       response: t("remote recv", "remote recv"),
     }[id],
   }));
+  const nextStage = stages.find(({ id }) =>
+    latestAttempt?.stagesReached.includes(id) && !latestAttempt.inspections.includes(id),
+  );
   const selectedReceipt = latestAttempt?.stagesReached.includes(activeStage)
     ? stageReceipt(latestAttempt, activeStage, isKo)
     : null;
@@ -267,8 +270,8 @@ export function LinuxTinySystemAssemblyLab({
       kicker={t("필수 실습 · ASSEMBLE → PREDICT → PROBE", "REQUIRED LAB · ASSEMBLE → PREDICT → PROBE")}
       title={t("같은 이미지에서 처음 멈추는 곳만 세 번 고치세요", "Fix only the first failure, three times, in the same image")}
       description={t(
-        "필수 예시는 /init의 실행 bit → SYN-ACK의 응답 route → report의 group 읽기 순서로 막힙니다. 실행할 때마다 먼저 예측하고, 한 번에 값 하나만 고치고, 마지막에 probe 다섯 개를 기록해야 마칠 수 있습니다. 모든 단계는 기록에서 다시 볼 수 있습니다.",
-        "The required example stops at the /init execute bit, then the SYN-ACK return route, then report group read. To complete it, predict before each run, repair one value at a time, and record five final probes. Every step can be replayed from the journal.",
+        "현재 설정에서 가장 먼저 멈출 곳을 찾으세요. 실행 기록에서 마지막으로 성공한 단계와 그다음 단서를 비교하세요. 실행할 때마다 먼저 예측하고, 한 번에 값 하나만 고치고, 마지막에 probe 다섯 개를 기록해야 마칠 수 있습니다. 모든 단계는 기록에서 다시 볼 수 있습니다.",
+        "Where will the system stop first? Compare the last successful step with the next clue in the journal. To complete it, predict before each run, repair one value at a time, and record five final probes. Every step can be replayed from the journal.",
       )}
       actions={<button ref={firstControlRef} type="button" className="button button-secondary" onClick={resetRequired}>{t("필수 실습 초기화", "Reset required lab")}</button>}
       className="tiny-system-assembly-lab"
@@ -366,7 +369,14 @@ export function LinuxTinySystemAssemblyLab({
       <div className="tiny-system-inspection-workspace">
         <header>
           <span>{t("최종 실행 증거", "Final-run evidence")}</span>
-          <p>{t("탭을 여는 것과 probe 결과를 기록하는 것은 따로입니다. 실행이 닿지 않은 단계는 확인한 것으로 치지 않습니다.", "Opening a tab and recording a probe are separate actions. A stage the run never reached does not count.")}</p>
+          <p>{t(
+            "먼저 파일 시스템과 첫 프로세스(PID 1)로 부팅을 확인하세요. 다음은 서비스가 연결을 기다리는지, 마지막은 파일을 읽고 상대가 응답을 받았는지 확인합니다. 각 탭에서 직접 결과를 기록하세요.",
+            "Check boot with the filesystem and first process (PID 1). Then check whether the service is listening. Finally, verify that it read the file and the peer received the response. Record each result in its tab.",
+          )}</p>
+          {latestAttempt && <p aria-live="polite">
+            {t("이번 실행에서 기록한 단계", "Stages recorded this run")} {latestAttempt.inspections.length}/{stages.length}
+            {nextStage && t(` · 다음 확인 항목은 ${nextStage.label}입니다.`, ` · Next check: ${nextStage.label}.`)}
+          </p>}
         </header>
         <StepExplorer
           stages={stages}

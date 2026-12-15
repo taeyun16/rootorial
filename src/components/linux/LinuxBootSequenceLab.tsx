@@ -178,8 +178,8 @@ export function LinuxBootSequenceLab({
         "Repair the boot sequence and reach a prompt",
       )}
       description={t(
-        "이 모델은 펌웨어 뒤에 커널 이미지를 직접 넘깁니다. 한 번 실패시키고, 마지막 표식의 원인을 고쳐 다시 실행하세요.",
-        "This model supplies a kernel image directly after firmware. Observe one failure, repair the cause of its last marker, and rerun.",
+        "펌웨어가 커널을 직접 시작하는 모형입니다. 여기서는 직렬 콘솔에, 뒤의 실제 커널 실습에서는 hvc0에 로그가 뜹니다. 출력 위치와 실행 단계를 구분하세요. 한 번 실패한 뒤 마지막 표식을 보고 원인을 고쳐 다시 실행하세요.",
+        "Firmware starts the kernel directly in this model. Logs appear on a serial console here and on hvc0 in the later kernel lab. Separate where logs appear from which program ran. After a failure, use the last marker to fix the cause and run again.",
       )}
       actions={(
         <button type="button" className="button button-secondary" onClick={resetLab}>

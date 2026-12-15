@@ -390,7 +390,7 @@ export function LinuxNetworkViewFigure({
         "data-interactive-ready": "true",
         "data-mastered": mastered ? "true" : "false",
       }}
-      footer={(
+      footer={predictionCorrect ? (
         <dl className="linux-network-view-invariant">
           <div>
             <dt>{t.activeCommand}</dt>
@@ -405,7 +405,7 @@ export function LinuxNetworkViewFigure({
             <dd>{phaseCopy.invariant}</dd>
           </div>
         </dl>
-      )}
+      ) : null}
     >
       <div className="network-figure-prediction">
         <DirectChoiceGroup

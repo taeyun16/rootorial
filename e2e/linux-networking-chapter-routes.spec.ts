@@ -22,7 +22,7 @@ const chapters = [
     prediction: "What decides the path for a destination first?",
     wrongValue: "neighbor",
     correctValue: "route",
-    wrongFeedback: "That boundary does not come first.",
+    wrongFeedback: "Which field distinguishes matching entries in the routing table?",
     correctFeedback: "Prediction confirmed. Execute the evidence in order.",
     secondStep: "02 Longest prefix",
   },
@@ -33,7 +33,7 @@ const chapters = [
     prediction: "What is the final proof that the application read the bytes?",
     wrongValue: "ack",
     correctValue: "recv",
-    wrongFeedback: "That boundary does not come first.",
+    wrongFeedback: "LISTEN shows a waiting socket and ACK shows kernel receipt. Which call reports bytes read by the application?",
     correctFeedback: "Prediction confirmed. Execute the evidence in order.",
     secondStep: "02 Connect",
   },
@@ -44,7 +44,7 @@ const chapters = [
     prediction: "Which boundary follows a DNS answer in service verification?",
     wrongValue: "healthy",
     correctValue: "connect",
-    wrongFeedback: "That boundary does not come first.",
+    wrongFeedback: "The name has resolved. How can you test access to the service at that address?",
     correctFeedback: "Prediction confirmed. Execute the evidence in order.",
     secondStep: "02 DNS answer",
   },
@@ -55,7 +55,7 @@ const chapters = [
     prediction: "What should be fixed before running diagnostic commands?",
     wrongValue: "restart",
     correctValue: "scope",
-    wrongFeedback: "That boundary does not come first.",
+    wrongFeedback: "Can one log line or a restart identify which request failed on which host?",
     correctFeedback: "Prediction confirmed. Execute the evidence in order.",
     secondStep: "02 Route and neighbor",
   },
@@ -103,6 +103,12 @@ test("opens every advanced Linux Networking route and exposes immediate predicti
       await expect(figure).toHaveAttribute("data-mastered", "false");
 
       const prediction = figure.getByRole("group", { name: chapter.prediction });
+      if (chapter.testId === "subnet-path-figure") {
+        await expect(figure).toContainText("0 / 6 states observed");
+        await prediction.locator('[data-choice-value="dns"]').click();
+        await expect(figure).toContainText("DNS translates a name");
+        await expect(figure).toContainText("0 / 6 states observed");
+      }
       await prediction.locator(`button[data-choice-value="${chapter.wrongValue}"]`).click();
       await expect(figure.getByText(chapter.wrongFeedback, { exact: false })).toBeVisible();
 
@@ -118,6 +124,11 @@ test("opens every advanced Linux Networking route and exposes immediate predicti
         exact: true,
       })).toBeEnabled();
 
+      if (chapter.testId === "subnet-path-figure") {
+        await expect(figure).toContainText("1 / 6 states observed");
+        await figure.locator(".subnet-reset").click();
+        await expect(figure).toContainText("0 / 6 states observed");
+      }
       await expect(page.locator(".network-view-completion-checklist")).toContainText(
         /All executable states|Six path states/,
       );
@@ -159,4 +170,28 @@ test("keeps every advanced Linux Networking route usable at 390x844", async ({ p
   }
 
   expect(consoleErrors).toEqual([]);
+});
+
+test("diagnosis requires interpreting the client port and invalidates a changed answer", async ({ page }) => {
+  await signInAsAdmin(page);
+  await openChapter(page, chapters[4]);
+  const figure = page.getByTestId("diagnose-a-linux-network-figure");
+  await figure.locator('[data-choice-value="scope"]').click();
+  const steps = figure.locator(".advanced-command-rail button:not(.advanced-reset)");
+  for (let index = 1; index < 6; index++) await steps.nth(index).click();
+  const task = figure.locator(".network-output-check");
+  const input = task.locator("input");
+  await input.fill("8080");
+  await input.press("Enter");
+  await expect(task.getByRole("status")).toContainText("first SYN");
+  await expect(figure).toHaveAttribute("data-mastered", "false");
+  await steps.nth(2).click();
+  await expect(figure.locator(".advanced-terminal")).toContainText("10.20.0.2.49152");
+  await input.fill("49152");
+  await input.press("Enter");
+  await expect(figure).toHaveAttribute("data-mastered", "true");
+  await input.fill("8080");
+  await expect(figure).toHaveAttribute("data-mastered", "false");
+  await figure.locator(".advanced-reset").click();
+  await expect(task).toHaveCount(0);
 });

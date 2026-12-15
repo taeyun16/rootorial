@@ -257,6 +257,7 @@ test("completes the causal packet journey, incidents, and concepts in the Korean
   await expect(completion).toHaveAttribute("data-completion-ready", "false");
 
   const lab = page.locator(".network-journey-lab");
+  await expect(lab).not.toContainText(/세 개|6–8 ·|첫 gap 재전송/);
   const prematureConnect = lab.getByRole("button", { name: /3 · route · ARP · handshake/ });
   await expect(prematureConnect).toHaveAttribute("aria-disabled", "true");
   await prematureConnect.focus();
@@ -276,10 +277,10 @@ test("completes the causal packet journey, incidents, and concepts in the Korean
   await completeJourney(page);
   await completeIncidents(page);
   await page.getByRole("button", { name: "fd 번호 4가 TCP header에 들어가 원격 프로세스의 같은 번호 fd를 선택", exact: true }).click();
-  await page.getByRole("button", { name: "목적지와 일치하는 route 중 prefix가 가장 긴 /25, next hop 192.0.2.254", exact: true }).click();
+  await page.getByRole("button", { name: "/25 경유 192.0.2.254", exact: true }).click();
   await page.getByRole("button", { name: "frame은 gateway의 MAC으로, IP packet은 계속 원격 server의 IP 198.51.100.20으로", exact: true }).click();
   await page.getByRole("button", { name: "server TCP가 1099까지 끊김 없이 받았고 다음에 1100을 기다림", exact: true }).click();
-  await page.getByRole("button", { name: "fd 3은 LISTEN에 남고 fd 5가 연결을 맡으며, application에 전달됐는지는 recv(fd 5)가 payload를 돌려줄 때 확인", exact: true }).click();
+  await page.getByRole("button", { name: "fd 3 대기, fd 5에서 recv로 읽기 확인", exact: true }).click();
   await page.getByRole("button", { name: "네트워크 경로 판단 확인하기" }).click();
   await expect(page.getByText("fd, route, link hop, TCP, application을 다시 차례로 따라가 보세요", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "fd 4는 이 프로세스가 kernel의 socket을 가리키는 번호이고, send는 user buffer의 바이트를 그 socket의 send buffer로 복사", exact: true }).click();
@@ -351,10 +352,10 @@ test("keeps the English draft keyboard-usable at 390px without untranslated or h
   expect(markerMotion).toEqual(["none", "0s"]);
   await completeEnglishIncidentsWithKeyboard(page);
   await page.getByRole("button", { name: "fd 4 is this process's reference to a kernel socket, and send copies bytes from the user buffer into that socket's send buffer", exact: true }).click();
-  await page.getByRole("button", { name: "The matching route with the longest prefix: /25 via next hop 192.0.2.254", exact: true }).click();
+  await page.getByRole("button", { name: "/25 via 192.0.2.254", exact: true }).click();
   await page.getByRole("button", { name: "The frame targets the gateway's MAC while the IP packet keeps remote server IP 198.51.100.20", exact: true }).click();
   await page.getByRole("button", { name: "Server TCP received contiguous bytes through 1099 and expects 1100 next", exact: true }).click();
-  await page.getByRole("button", { name: "fd 3 remains in LISTEN, fd 5 owns the connection, and application delivery is confirmed when recv(fd 5) returns the payload", exact: true }).click();
+  await page.getByRole("button", { name: "fd 3 listens, recv on fd 5 proves the read", exact: true }).click();
   const conceptSubmit = page.getByRole("button", { name: "Check the network-path decisions" });
   await conceptSubmit.focus();
   await conceptSubmit.press("Enter");

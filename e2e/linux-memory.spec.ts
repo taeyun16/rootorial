@@ -120,6 +120,15 @@ test("completes translation, four incidents, and concepts in the Korean admin dr
 
   const lab = page.locator(".virtual-memory-lab");
   await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1, { timeout: 30_000 });
+  const address = lab.getByRole("textbox", { name: "가상 주소 입력" });
+  const parts = lab.locator(".memory-address-parts");
+  await expect(parts).toContainText("16408 = 4 × 4096 + 24");
+  await address.fill("4100");
+  await expect(parts).toContainText("4100 = 1 × 4096 + 4");
+  await address.fill("0x");
+  await expect(parts).toContainText("65535");
+  await expect(lab.locator(".memory-result-provenance")).toHaveCount(0);
+  await address.fill("0x4018");
   await lab.getByRole("group", { name: "결과 예측" })
     .getByRole("button", { name: "protection fault" }).click();
   await lab.getByRole("button", { name: "CPU 접근 실행·확인" }).click();
@@ -137,8 +146,8 @@ test("completes translation, four incidents, and concepts in the Korean admin dr
 
   for (const answer of [
     "가상 주소 전체가 frame 번호로 바뀜",
-    "각 프로세스 PTE를 봐야 하며 서로 다른 frame일 수 있음",
-    "page table walk 후 TLB를 채우고 접근 계속",
+    "페이지 표에 따라 다른 프레임 가능",
+    "페이지 표 조회 후 TLB 채움",
     "각 page가 지금 물리 RAM에 올라와 있는지",
     "그 page만 복사하고 자식의 PTE가 새 frame을 가리키게 함",
   ]) {

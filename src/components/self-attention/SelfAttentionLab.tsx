@@ -326,7 +326,7 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
     <InteractiveLab
       kicker={t("CORE LAB · 핵심 3 + 선택 2 · PREDICT → CONFIGURE → RUN → INSPECT", "CORE LAB · 3 CORE + 2 OPTIONAL · PREDICT → CONFIGURE → RUN → INSPECT")}
       title={t("Self-Attention Workbench", "Self-Attention Workbench")}
-      description={t("핵심 과제 세 개를 마치면 통과합니다. scaling과 padding 과제는 더 확인하고 싶을 때 하세요.", "Complete the three core challenges. The scaling and padding challenges are optional, for a closer look.")}
+      description={t("1번 Q·K·V 만들기, 3번 미래 가리기, 5번 헤드 합치기를 마치면 통과합니다. scaling과 padding 과제는 더 확인하고 싶을 때 하세요.", "Complete tasks 1, 3 and 5 to project Q, K and V, mask future tokens and join heads. The scaling and padding challenges are optional, for a closer look.")}
       className="self-attention-workbench"
       actions={<button ref={resetButtonRef} type="button" className="button button-ghost" aria-label={t("실습 전체 초기화 · Self-Attention 실습 전체 초기화", "Reset entire lab · Reset the entire Self-Attention lab")} onClick={resetAll}>{t("실습 전체 초기화", "Reset entire lab")}</button>}
     >
