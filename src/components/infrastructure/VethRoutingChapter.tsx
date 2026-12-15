@@ -98,7 +98,7 @@ export function VethRoutingChapter({ learnerCount = 0 }: { learnerCount?: number
         <article className="lesson-article">
           <header className="lesson-hero infrastructure-lesson-hero veth-routing-lesson-hero">
             <p className="eyebrow">
-              VETH PAIR → L2 BRIDGE / L3 ROUTER → FORWARD PATH → RETURN PATH · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
+              VETH · BRIDGE · ROUTING · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">02</div>
             <h1><BreakableTitle text={chapter.title} /></h1>

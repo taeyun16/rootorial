@@ -24,13 +24,15 @@ export function ChapterToc({ items }: { items: ChapterTocItem[] }) {
     let observer: IntersectionObserver;
     function observeReadingLine() {
       observer?.disconnect();
-      const height = document.documentElement.clientHeight;
+      // The viewport can briefly collapse during navigation. Use whole pixels
+      // and numeric negation so a margin can never become "--2px".
+      const height = Math.max(2, document.documentElement.clientHeight);
       const margin = Number.parseFloat(getComputedStyle(article).scrollMarginTop) || 0;
-      const top = Math.min(height - 2, Math.max(104, margin + 8));
+      const top = Math.min(height - 2, Math.max(104, Math.round(margin) + 8));
       observer = new IntersectionObserver(entries => {
         const current = entries.find(entry => entry.isIntersecting);
         if (current) setActiveId(current.target.id);
-      }, { rootMargin: `-${top}px 0px -${height - top - 2}px 0px` });
+      }, { rootMargin: `${-top}px 0px ${top + 2 - height}px 0px` });
       for (const section of sections) observer.observe(section);
     }
     observeReadingLine();

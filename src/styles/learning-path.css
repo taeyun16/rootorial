@@ -129,3 +129,12 @@
 @media (max-width: 640px) {
   .formula-review, .transformer-learning-guide > .chapter-terms { margin-inline: 16px; }
 }
+
+/* Keep the first exercise visible below the preview and resume controls,
+   including when the browser falls back to a wider font. */
+@media (max-width: 600px) {
+  .infrastructure-lesson-hero { padding-top: 32px; }
+  .infrastructure-lesson-hero .lesson-number { top: 26px; }
+  .infrastructure-lesson-hero h1 { font-size: clamp(30px, 8.5vw, 40px); }
+  .infrastructure-lesson-hero > .lesson-first-action { margin-top: 16px; }
+}
