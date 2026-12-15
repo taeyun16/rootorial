@@ -61,7 +61,7 @@ const PERMISSION_MATRIX = {
   "progress.functions.ts:syncMyProgress": "authenticated",
   "local-learning.functions.ts:getLocalLearningMode": "public",
   "publication.functions.ts:getPublicPublicationCatalog": "public",
-  "publication.functions.ts:getLocalContentPreviewCatalog": "public",
+  "publication.functions.ts:getPublicationPreviewCatalog": "admin",
   "publication.functions.ts:getPublicCurriculumPublication": "public",
   "publication.functions.ts:getPublicChapterPublication": "public",
   "publication.functions.ts:getAdminPublicationPreview": "admin",
@@ -101,7 +101,7 @@ test("every createServerFn export in src/ is registered in PERMISSION_MATRIX", (
   }
 });
 
-test("all 10 admin-only server functions reject anonymous and learner users without mutating D1", async () => {
+test("all 11 admin-only server functions reject anonymous and learner users without mutating D1", async () => {
   const h = createServerHarness();
   try {
     h.publishChapter(CURRICULUM, CHAPTER);
@@ -188,13 +188,15 @@ test("all 10 admin-only server functions reject anonymous and learner users with
       assert.equal(h.sqlite.prepare("SELECT state FROM discussion_questions WHERE id = ?").get(q.questionId).state, "visible");
 
       h.clearHeaders();
+      assert.equal(await publicationFn.getPublicationPreviewCatalog(), null);
       const preview = await publicationFn.getAdminPublicationPreview({ data: { curriculumSlug: CURRICULUM, chapterSlug: CHAPTER } });
       assert.equal(preview, null);
       assert.match(h.header("x-robots-tag") ?? "", /noindex/);
     }
 
-    // Verify all 10 succeed when called by an admin.
+    // Verify all 11 succeed when called by an admin.
     h.asRole("admin");
+    assert.equal((await publicationFn.getPublicationPreviewCatalog())?.accessMode, "admin");
     assert.equal((await adminFn.getOnlineLearnerCount()).ok, true);
     assert.equal((await adminFn.getAdminDashboard()).available, true);
     assert.equal((await adminFn.updateFeedbackReview({ data: { id: fb.feedbackId, status: "resolved", adminNote: "확인 완료" } })).ok, true);
@@ -389,22 +391,99 @@ test("public and role-aware functions enforce fail-closed publication, anonymous
     assert.equal((await analyticsFn.getCurriculumReach({ data: { curriculumSlug: CURRICULUM } })).chapters[CHAPTER].views, 2);
     assert.equal((await discussionFn.getDiscussion({ data: { scopeId: SCOPE } })).available, true);
 
-    // Local content preview must remain disabled in production for all roles (even admin).
+    // Full listings require a server-verified administrator. Rehearsal stays off.
     for (const role of ["anonymous", "learner", "admin"]) {
       h.asRole(role);
-      assert.equal(await publicationFn.getLocalContentPreviewCatalog(), null);
+      assert.equal(Boolean(await publicationFn.getPublicationPreviewCatalog()), role === "admin");
       assert.equal(await localLearningFn.getLocalLearningMode(), false);
     }
 
-    // Only local dev content-preview on loopback enables local learning preview.
+    // A remote anonymous viewer cannot turn on local rehearsal.
+    h.asRole("anonymous");
     h.setMetaEnv({ DEV: true, MODE: "content-preview" });
     h.setHost("rootorial.com");
     assert.equal(await localLearningFn.getLocalLearningMode(), false);
-    assert.equal(await publicationFn.getLocalContentPreviewCatalog(), null);
+    assert.equal(await publicationFn.getPublicationPreviewCatalog(), null);
 
     h.setHost("localhost:3000");
     assert.equal(await localLearningFn.getLocalLearningMode(), true);
-    assert.equal((await publicationFn.getLocalContentPreviewCatalog())?.implementedChapters, 32);
+    assert.equal((await publicationFn.getPublicationPreviewCatalog())?.implementedChapters, 32);
+  } finally {
+    h.close();
+  }
+});
+
+test("the full preview index and its lessons share one server-side access policy", async () => {
+  const h = createServerHarness();
+  try {
+    const index = () => publicationFn.getPublicationPreviewCatalog();
+    const detail = (curriculumSlug, chapterSlug) =>
+      publicationFn.getAdminPublicationPreview({ data: { curriculumSlug, chapterSlug } });
+    const draft = () => detail(CURRICULUM, "optimization");
+    h.state.env.ROOTORIAL_LOCAL_CONTENT_PREVIEW = "1";
+    for (const host of ["rootorial.com", "localhost:3000"]) {
+      h.setHost(host);
+      for (const role of ["anonymous", "learner", "other"]) {
+        h.asRole(role);
+        assert.equal(await index(), null);
+        assert.equal(await draft(), null);
+        assert.equal(h.header("cache-control"), "private, no-store");
+      }
+    }
+    h.setHost("rootorial.com");
+    h.asRole("admin");
+    const catalog = await index();
+    assert.equal(catalog?.accessMode, "admin");
+    assert.equal(h.header("x-robots-tag"), "noindex, nofollow");
+    assert.equal(catalog.implementedChapters, 32);
+    assert.equal(catalog.plannedChapters, 8);
+    for (const course of catalog.curricula) {
+      assert.equal((await detail(course.slug, null))?.accessMode, "admin");
+      for (const chapter of course.chapters) {
+        const page = await detail(course.slug, chapter.slug);
+        assert.equal(page?.accessMode ?? null, chapter.previewReady ? "admin" : null);
+      }
+    }
+    const publicSamples = ["transformer-from-zero/vectors", "linux-systems/shell-and-filesystem"];
+    for (const role of ["admin", "learner", "anonymous"]) {
+      h.asRole(role);
+      const visible = [];
+      for (const course of catalog.curricula) {
+        if (role !== "admin") assert.equal(await detail(course.slug, null), null);
+        for (const chapter of course.chapters) {
+          if (role !== "admin") assert.equal(await detail(course.slug, chapter.slug), null);
+          const data = { curriculumSlug: course.slug, chapterSlug: chapter.slug };
+          if (await publicationFn.getPublicChapterPublication({ data })) {
+            visible.push(course.slug + "/" + chapter.slug);
+          }
+        }
+      }
+      assert.deepEqual(visible.sort(), [...publicSamples].sort(), role);
+    }
+    h.asRole("admin");
+    h.state.authThrows = true;
+    assert.equal(await index(), null);
+    assert.equal(await draft(), null);
+    h.state.authThrows = false;
+    h.setDbEnabled(false);
+    assert.equal(await index(), null);
+    assert.equal(await draft(), null);
+    h.asRole("anonymous");
+    delete h.state.env.ROOTORIAL_LOCAL_CONTENT_PREVIEW;
+    h.setMetaEnv({ DEV: true, MODE: "development" });
+    assert.equal(await index(), null);
+    h.setHost("localhost:3000");
+    assert.equal((await index())?.accessMode, "local-development");
+    assert.equal((await draft())?.accessMode, "local-development");
+    assert.equal(await localLearningFn.getLocalLearningMode(), true);
+    h.state.env.ROOTORIAL_LOCAL_CONTENT_PREVIEW = "0";
+    assert.equal(await index(), null);
+    assert.equal(await draft(), null);
+    delete h.state.env.ROOTORIAL_LOCAL_CONTENT_PREVIEW;
+    assert.equal((await publicationFn.updateContentPublication({ data: {
+      resourceKey: RESOURCE_KEY, publicationStatus: "draft", listing: "hidden",
+      scheduledAt: null, expectedVersion: 0,
+    }})).ok, false);
   } finally {
     h.close();
   }

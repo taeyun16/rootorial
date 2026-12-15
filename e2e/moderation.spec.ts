@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { gotoHydrated, reloadHydrated } from "./helpers/hydration";
 import {
   cleanupLocalDiscussion,
   createTestUser,
@@ -58,8 +59,9 @@ test("lets an allowlisted admin hide and restore a question", async ({
 
   const publicContext = await browser.newContext();
   const publicPage = await publicContext.newPage();
-  await publicPage.goto("/curricula/transformer-from-zero/chapters/vectors");
+  await gotoHydrated(publicPage, "/curricula/transformer-from-zero/chapters/vectors");
   await publicPage.getByRole("button", { name: discussionToggleName }).click();
+  await expect(publicPage.getByRole("region", { name: "커뮤니티 현황" })).toBeVisible();
   await expect(publicPage.getByText(question, { exact: true })).toHaveCount(0);
 
   await adminThread.getByRole("button", { name: "질문 복구" }).click();
@@ -67,8 +69,9 @@ test("lets an allowlisted admin hide and restore a question", async ({
     .getByPlaceholder("감사 기록에 남길 사유를 입력하세요.")
     .fill("로컬 E2E 복구 검증");
   await adminThread.getByRole("button", { name: "복구 적용" }).click();
+  await expect(adminThread.getByRole("button", { name: "질문 숨기기" })).toBeVisible();
 
-  await publicPage.reload();
+  await reloadHydrated(publicPage);
   await publicPage.getByRole("button", { name: discussionToggleName }).click();
   await expect(publicPage.locator(".discussion-question", { hasText: question })
     .getByText(question, { exact: true })).toBeVisible();

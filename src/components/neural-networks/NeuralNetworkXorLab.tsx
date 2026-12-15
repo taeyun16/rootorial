@@ -219,7 +219,7 @@ export function NeuralNetworkXorLab({
             aria-live="polite"
           >
             {prediction === "three"
-              ? t(`맞았습니다. 대표 직선은 ${linearResult.correctCount}/4이고, 대각선의 두 양성을 한 half-plane에 넣으면 음성 하나도 함께 들어갑니다.`, `Correct. The representative line gets ${linearResult.correctCount}/4; one half-plane containing both diagonal positives also contains a negative.`)
+              ? t(`맞았습니다. 대표 직선은 ${linearResult.correctCount}/4이고, 두 색의 대각선은 가운데서 만납니다. 두 색을 직선 양쪽으로 완전히 나누려면 이 두 선분도 서로 만나지 않아야 해요.`, `Correct. The representative line gets ${linearResult.correctCount}/4; the two diagonals meet in the middle. If a line separated the colors, the two same-color segments could never meet.`)
               : t(`대표 직선은 ${linearResult.correctCount}/4입니다. 더 오래 최적화하는 문제가 아니라 한 직선으로 대각선 두 양성을 분리할 수 없는 표현력 문제입니다.`, `The representative line gets ${linearResult.correctCount}/4. This is not about optimizing longer; one line cannot isolate the two diagonal positives.`)}
           </p>
         ) : null}

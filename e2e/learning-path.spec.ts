@@ -64,6 +64,7 @@ test("plain-language guide and expandable glossary work in both locales", async 
     await gotoHydrated(page, route("optimization").replace("lang=en", `lang=${lang}`));
     const guide = page.locator(".transformer-learning-guide");
     await expect(guide.getByRole("link", { name: lang === "ko" ? "첫 필수 실습으로 이동" : "Go to the first required exercise" })).toBeVisible();
+    await expect(guide.locator(".chapter-terms dd:visible")).toHaveCount(2);
     await expect(guide.locator(".learning-lab-glossary")).toHaveJSProperty("open", false);
     await guide.locator("details.optional-learning-section > summary").click();
     await guide.locator(".learning-lab-glossary > summary").click();

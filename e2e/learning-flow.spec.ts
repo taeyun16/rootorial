@@ -259,3 +259,28 @@ test("retries and completes the independent vector practice without hidden choic
   await expect(practice.getByText("0 / 3", { exact: true })).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });
+
+test("incorrect guesses get specific hints and only the edited question loses its grade", async ({ page }) => {
+  await page.goto("/curricula/transformer-from-zero/chapters/vectors?lang=ko");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  const check = page.locator('[data-check-purpose="core"]');
+  const first = check.locator('[data-question-id="orientation"]');
+  for (const field of await check.locator("fieldset").all()) {
+    await field.locator(".concept-option").last().click();
+  }
+  const submit = check.locator('button[type="submit"]');
+  await submit.click();
+  await expect(check.locator(".concept-feedback")).toHaveCount(5);
+  await expect(first.locator('[data-verdict="incorrect"] > span')).toHaveText("×");
+  await expect(first.getByText("각 축의 길이가 서로 같거나 한쪽이 1인지 확인하세요.")).toBeVisible();
+  await expect(first.locator("details > strong")).toBeHidden();
+  await first.locator("summary").click();
+  await expect(first.locator("details > strong")).toContainText("(3, 3)");
+  await first.locator('[data-option-value="flat"]').click();
+  await expect(check.locator(".concept-feedback")).toHaveCount(4);
+  await submit.click();
+  await expect(first.getByText(/두 입력 모두 축이 두 개/)).toBeVisible();
+  await expect(first.locator("details > strong")).toBeHidden();
+  await first.locator(".concept-review-link").click();
+  await expect(page.locator("#orientation")).toBeInViewport();
+});

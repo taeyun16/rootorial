@@ -33,6 +33,9 @@ async function completeLearningRateRepair(
   page: TestPage,
 ) {
   const lab = page.locator(".optimization-descent-lab");
+  await expect(lab.locator(".optimization-preset-bar button")).toHaveText([
+    "η 0.02", "η 0.30", "η 1.10", /다른 시작점|Different start/,
+  ]);
   await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1, {
     timeout: 30_000,
   });
@@ -55,7 +58,7 @@ async function completeLearningRateRepair(
   await expect(lab.getByText(/시작 W 또는 업데이트 횟수가 달라 학습률 효과를 비교할 수 없습니다/)).toBeVisible();
   await expect(lab.getByText("안정적 수렴")).not.toHaveClass(/is-complete/);
 
-  await lab.getByRole("button", { name: "안정적 · η 0.30" }).click();
+  await lab.getByRole("button", { name: "η 0.30" }).click();
   await expect(runButton).toBeDisabled();
   await choose(lab, "예상 loss trace", "converging");
   await lab.getByRole("button", { name: "첫 업데이트 계산" }).click();
@@ -244,6 +247,9 @@ test("keeps the English draft keyboard-usable at 390px and its public URL closed
     timeout: 30_000,
   });
   const lab = page.locator(".optimization-descent-lab");
+  await expect(lab.locator(".optimization-preset-bar button")).toHaveText([
+    "η 0.02", "η 0.30", "η 1.10", /다른 시작점|Different start/,
+  ]);
   await choose(lab, "Predicted loss trace", "diverging");
   await lab.getByRole("button", { name: "Run 12 updates" }).click();
   await expect(lab.getByRole("img", { name: /Prediction line before and after updates/ })).toBeVisible();
@@ -257,7 +263,7 @@ test("keeps the English draft keyboard-usable at 390px and its public URL closed
   await expect(lab.getByRole("alert")).toContainText("Bias and slope must stay between -4 and 4.");
   await expect(lab.getByRole("spinbutton", { name: "Starting bias" })).toHaveValue("-2");
 
-  const usefulPreset = page.getByRole("button", { name: "Useful · η 0.30" });
+  const usefulPreset = page.getByRole("button", { name: "η 0.30" });
   await usefulPreset.focus();
   await usefulPreset.press("Enter");
   await expect(page.getByRole("slider", { name: "Learning rate" })).toHaveValue("0.3");

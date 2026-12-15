@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -102,12 +103,10 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
             <div className="lesson-number">01</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
             <ChapterStartSlot />
-            <p className="lesson-deck">
-              {t(
-                "Linux networking 과정에서는 process 하나가 socket과 route를 거쳐 packet을 보냈습니다. 이번에는 kernel 하나 안에 network view를 여러 개 만들고, process, interface, socket이 각각 어느 view에 속하는지 따져 봅니다. 격리는 바로 이 소속에서 나옵니다.",
-                "The Linux networking chapter followed one process as it sent a packet through a socket and route. Now create several network views inside one kernel and work out which view owns each process, interface, and socket. That ownership is what isolation is built from.",
-              )}
-            </p>
+            <p className="lesson-deck">{t(
+              "한 컴퓨터에서 실행 중인 두 프로그램이 같은 127.0.0.1로 접속합니다. 왜 한쪽만 성공할까요? 네트워크 네임스페이스를 나누고 각 프로그램에서 보이는 장치와 소켓을 비교합니다.",
+              "Two programs on one machine connect to 127.0.0.1. Why does only one succeed? Separate the network namespaces and compare the interfaces and sockets each program can see.",
+            )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives">
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
@@ -283,6 +282,7 @@ sudo ip netns exec app ss -lnt '( sport = :8080 )'`}</pre>
           <section className="article-section concept-check" id="check">
             <div className="margin-label">09 — CONCEPT CHECK</div>
             <NetworkNamespacesConceptCheck onMasteryChange={setConceptsMastered} />
+            <PredictionPair task={predictionTask} />
             <div className="network-completion-checklist" role="status" aria-live="polite">
               <span className={topologyLabComplete ? "is-complete" : undefined}>
                 {topologyLabComplete ? "✓" : "○"} {t("필수 namespace 경계 토폴로지 lab", "Required namespace-boundary topology lab")}
@@ -327,3 +327,25 @@ sudo ip netns exec app ss -lnt '( sport = :8080 )'`}</pre>
     </main>
   );
 }
+
+const predictionTask = {
+  title: ["같은 루프백 주소로 연결될까요?", "Can both clients reach the same loopback address?"],
+  prompt: ["서버는 네트워크 네임스페이스 blue의 127.0.0.1:8000에서만 듣습니다. 두 환경 모두 루프백이 켜져 있습니다. 같은 주소로 연결하면 성공은 1, 실패는 0을 적으세요.", "A server listens only at 127.0.0.1:8000 in network namespace blue. Both loopback devices are up. Each client connects to that address. Enter 1 for success and 0 for failure."],
+  scenarios: [
+    { condition: "blue", answer: 1 },
+    { condition: "green", answer: 0 },
+  ],
+  example: {
+    question: ["서로 다른 네트워크 네임스페이스에서 동시에 127.0.0.1:9000을 쓰면 같은 소켓에 연결될까요?", "If clients in two separate network namespaces connect to 127.0.0.1:9000, do they reach the same listening socket?"],
+    choices: [["같은 소켓", "Same socket"], ["각자 따로 찾음", "Separate lookups"]],
+    correct: 1,
+    hint: ["IP와 포트 번호가 같아도 두 환경이 같은 루프백 장치를 사용할까요?", "The address and port match. Do the two environments share a loopback device?"],
+    explanation: ["각 환경은 자기 루프백에서 소켓을 찾습니다. 서버가 어느 환경에서 듣는지 먼저 확인하세요.", "Each client looks on its own loopback. Check which namespace contains the listening server."],
+  },
+  commonMistake: {
+    values: [0, 1],
+    hint: ["접속 주소는 같아도 루프백은 환경별로 분리됩니다. 서버와 같은 네임스페이스를 쓰는 클라이언트를 찾으세요.", "Loopback is separate in each environment even with the same address. Find the client sharing the server's namespace."],
+  },
+  hint: ["각 프로그램에서 127.0.0.1이 가리키는 환경을 먼저 확인하세요.", "Identify which namespace each client's 127.0.0.1 refers to."],
+  explanation: ["blue의 클라이언트는 서버와 같은 루프백을 봅니다. green의 루프백에는 해당 포트를 듣는 서버가 없습니다.", "The blue client shares the server's loopback. No server listens on that port on green's loopback."],
+} satisfies PredictionTask;

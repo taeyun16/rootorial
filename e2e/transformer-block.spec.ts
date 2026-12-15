@@ -119,6 +119,9 @@ test("completes five block challenges, four repairs, and concepts in the Korean 
 
   const lab = page.locator(".transformer-block-workbench");
   await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1, { timeout: 30_000 });
+  await page.getByRole("link", { name: "첫 필수 실습으로 이동" }).click();
+  await expect(lab.locator('[data-transformer-block-preset="layernorm"]')).toHaveAttribute("aria-pressed", "true");
+  await lab.locator('[data-transformer-block-preset="position-input"]').click();
   const prediction = choiceGroup(lab, "Transformer block 과제 예측");
   const run = lab.getByRole("button", { name: "Transformer block 조립 실행" });
   const positionScale = lab.getByLabel("Transformer block position scale");
@@ -296,6 +299,9 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   const lab = page.locator(".transformer-block-workbench");
   await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1, { timeout: 30_000 });
   const advancedSettings = lab.locator(".challenge-advanced-settings summary");
+  await page.getByRole("link", { name: "Go to the first required exercise" }).click();
+  await expect(lab.locator('[data-transformer-block-preset="layernorm"]')).toHaveAttribute("aria-pressed", "true");
+  await lab.locator('[data-transformer-block-preset="position-input"]').click();
   const prediction = choiceGroup(lab, "Transformer block challenge prediction");
   const positionScale = lab.getByLabel("Transformer block position scale");
   const run = lab.getByRole("button", { name: "Assemble and run the Transformer block" });
@@ -356,6 +362,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   await resetLab.focus();
   await resetLab.press("Enter");
   await expect(resetLab).toBeFocused();
+  await expect(lab.locator('[data-transformer-block-preset="layernorm"]')).toHaveAttribute("aria-pressed", "true");
   await expect(prediction.locator('[aria-pressed="true"]')).toHaveCount(0);
   await expect(lab.locator(".transformer-block-evidence .is-complete")).toHaveCount(0);
 

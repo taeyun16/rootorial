@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -223,6 +224,7 @@ export function InterfacesAddressesLoopbackChapter({
           <section className="article-section concept-check" id="check">
             <div className="margin-label">08 — CONCEPT CHECK</div>
             <InterfacesAddressesLoopbackConceptCheck onMasteryChange={setConceptsMastered} />
+            <PredictionPair task={predictionTask} />
             <div className="network-view-completion-checklist" role="status" aria-live="polite">
               <span className={figureMastered ? "is-complete" : undefined}>{figureMastered ? "✓" : "○"} {t("필수 상태 변화 실습", "Required state-change lab")}</span>
               <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("네 가지 경계 장애 복구", "Four boundary repairs")}</span>
@@ -254,3 +256,25 @@ export function InterfacesAddressesLoopbackChapter({
     </main>
   );
 }
+
+const predictionTask = {
+  title: ["DOWN 두 줄의 차이는 무엇일까요?", "Why do both lines show DOWN?"],
+  prompt: ["두 인터페이스 모두 연결 신호가 없습니다. 관리자가 인터페이스를 켜 둔 경우 1, 꺼 둔 경우 0을 적으세요.", "Neither interface has carrier. Enter 1 if the interface is administratively enabled and 0 if disabled."],
+  scenarios: [
+    { condition: "eth0 <BROADCAST> state DOWN", answer: 0 },
+    { condition: "eth0 <BROADCAST,UP> state DOWN", answer: 1 },
+  ],
+  example: {
+    question: ["eth1에 <NO-CARRIER,BROADCAST,UP> state DOWN이 보입니다. 관리자가 켜 뒀다는 단서는 무엇일까요?", "eth1 shows <NO-CARRIER,BROADCAST,UP> state DOWN. What tells you the administrator enabled it?"],
+    choices: ["state DOWN", "<…UP>"],
+    correct: 1,
+    hint: ["state는 현재 동작 상태입니다. 관리자가 설정한 값은 꺾쇠 안의 플래그에서 찾으세요.", "The state describes operation. Look inside the angle brackets for the administrative flag."],
+    explanation: ["꺾쇠 안의 UP이 켜짐을 뜻합니다. 연결 신호가 없으면 동작 상태에는 DOWN이 표시될 수 있습니다.", "UP inside the brackets means enabled. Without a carrier the operational state can still be DOWN."],
+  },
+  commonMistake: {
+    values: [1, 0],
+    hint: ["뒤쪽의 DOWN은 두 줄에서 같습니다. 꺾쇠 안에 UP이 있는 쪽은 관리자가 장치를 켰다는 뜻일까요, 껐다는 뜻일까요?", "Both lines end in DOWN. Does UP inside the brackets mean that the administrator enabled or disabled the device?"],
+  },
+  hint: ["꺾쇠 안의 플래그와 뒤의 동작 상태를 따로 읽으세요.", "Read the flags inside the angle brackets separately from the operational state."],
+  explanation: ["A에는 UP 플래그가 없습니다. B는 켜져 있어도 연결 신호가 없어 동작 상태가 DOWN일 수 있습니다.", "A lacks the UP flag. B is enabled, but without carrier its operational state can still be DOWN."],
+} satisfies PredictionTask;

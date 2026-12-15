@@ -30,6 +30,9 @@ for (const width of [360, 390, 1440]) test(`route lookup commands, matching bars
     await expect(figure.locator(".advanced-terminal")).toContainText("203.0.113.20");
     await expect(candidates).toHaveCount(2);
   }
+  await expect(figure).toHaveAttribute("data-mastered", "false");
+  await figure.locator(".network-output-check input").fill("80");
+  await figure.getByRole("button", { name: "Check result" }).click();
   await expect(figure).toHaveAttribute("data-mastered", "true");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
 });

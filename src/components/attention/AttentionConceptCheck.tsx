@@ -21,6 +21,11 @@ export function AttentionConceptCheck({
   const questions: Array<ConceptQuestionSpec<QuestionId>> = [
     {
       id: "qk-roles",
+      hints: {
+        "values-rank-keys": t("값만 바꾸고 점수 표를 비교하세요.", "Change only the values and compare the scores."),
+        "keys-average-queries": t("질문이 한 개일 때도 비교 대상은 몇 개인가요?", "How many matches are possible for a single query?"),
+      },
+      review: { href: "#roles", label: t("관련 내용 복습", "Review this topic") },
       index: "01",
       prompt: t(
         "decoder query 하나가 source 행 세 개를 읽을 때 query, key, value의 역할을 올바르게 나눈 것은?",
@@ -33,7 +38,7 @@ export function AttentionConceptCheck({
         },
         {
           value: "query-compares-keys",
-          label: t("query는 필요한 정보를 표현해 key들과 비교하고, 같은 row의 value가 가중합 재료가 된다", "the query expresses the current need and compares with keys; values from the same rows become weighted-sum material"),
+          label: t("query와 key로 가중치를 정해 value를 합친다", "Query–key scores weight the values"),
         },
         {
           value: "keys-average-queries",
@@ -53,6 +58,11 @@ export function AttentionConceptCheck({
     },
     {
       id: "score-shape",
+      hints: {
+        "scores-dk-dv": t("내적을 마치면 특성 축은 어떻게 되나요?", "What happens to the feature dimension after a dot product?"),
+        "scores-nk-dv": t("점수 표를 만들 때 값 벡터의 폭이 필요한가요?", "Do scores depend on value width?"),
+      },
+      review: { href: "#routing", label: t("관련 내용 복습", "Review this topic") },
       index: "02",
       prompt: t(
         "Q의 shape가 [Nq,dₖ], K가 [Nk,dₖ]일 때 QKᵀ의 shape는?",
@@ -76,6 +86,11 @@ export function AttentionConceptCheck({
     },
     {
       id: "softmax-axis",
+      hints: {
+        "queries-within-each-key": t("한 질문이 참고할 후보를 어느 방향으로 읽나요?", "Along which axis are candidates for one query?"),
+        "all-cells-globally": t("두 번째 질문을 추가하면 첫 질문의 합도 바뀔까요?", "Should adding a query change the first row’s sum?"),
+      },
+      review: { href: "#routing", label: t("관련 내용 복습", "Review this topic") },
       index: "03",
       prompt: t(
         "여러 query가 여러 source key를 읽을 때 softmax를 적용할 축과 그 결과는?",
@@ -84,7 +99,7 @@ export function AttentionConceptCheck({
       options: [
         {
           value: "keys-within-each-query",
-          label: t("각 query 안에서 key 축으로 적용해 query별 weight 합을 1로 만든다", "apply it across keys within each query so every query's weights sum to one"),
+          label: t("각 질문마다 키 축의 합이 1이 되게 한다", "Normalize over keys per query"),
         },
         {
           value: "queries-within-each-key",
@@ -108,6 +123,11 @@ export function AttentionConceptCheck({
     },
     {
       id: "value-context",
+      hints: {
+        "weights-pick-one-value": t("두 가중치가 모두 양수라면 둘째 행의 기여는 얼마인가요?", "If both weights are positive, what does row two contribute?"),
+        "keys-become-context": t("키와 값의 폭이 다르면 결과의 폭은 무엇을 따를까요?", "When widths differ, which width does the output inherit?"),
+      },
+      review: { href: "#routing", label: t("관련 내용 복습", "Review this topic") },
       index: "04",
       prompt: t(
         "weights [Nq,Nk]와 values [Nk,dᵥ]에서 context를 만드는 올바른 규칙은?",
@@ -140,6 +160,11 @@ export function AttentionConceptCheck({
     },
     {
       id: "attention-boundary",
+      hints: {
+        "all-token-self-attention-now": t("질문과 원본 행을 만든 쪽이 같은지 보세요.", "Do the query and source rows come from the same input?"),
+        "multi-head-and-mask-now": t("현재 예제의 질문 수와 헤드 수를 먼저 세어 보세요.", "Count the queries and heads in this example."),
+      },
+      review: { href: "#transfer", label: t("관련 내용 복습", "Review this topic") },
       index: "05",
       prompt: t(
         "이 장과 다음 Self-Attention 장의 범위를 가장 정확히 나눈 설명은?",
@@ -156,7 +181,7 @@ export function AttentionConceptCheck({
         },
         {
           value: "single-query-cross-attention-first",
-          label: t("이 장은 decoder query 하나가 encoder K/V를 읽는 데까지 하고, 모든 token의 query, 학습되는 projection, scaling, mask, multi-head는 다음 장으로 미룬다", "this chapter lets one decoder query read encoder K/V, deferring all-token queries, learned projections, scaling, masks, and multiple heads"),
+          label: t("한 질문으로 읽기 → 모든 행이 질문하기", "One decoder query now, a query per token next"),
         },
       ],
       correctAnswer: attentionQuestions["attention-boundary"].correctAnswer,
@@ -173,7 +198,7 @@ export function AttentionConceptCheck({
   ];
 
   return (
-    <ConceptCheckRenderer
+    <ConceptCheckRenderer locale={locale}
       questions={questions}
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}

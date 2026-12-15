@@ -25,6 +25,11 @@ export function LinuxBootConceptCheck({
   const questions: Array<ConceptQuestionSpec<QuestionId>> = [
     {
       id: "firmware-handoff",
+      hints: {
+        "shell-history": t("명령 기록을 읽는 셸이 벌써 실행 중인가요?", "Is the shell that reads history running yet?"),
+        "pid-list": t("프로세스 번호를 관리할 주체가 언제 시작하나요?", "When does the system that manages PIDs start?"),
+      },
+      review: { href: "#handoffs", label: t("관련 내용 복습", "Review this topic") },
       index: "01",
       prompt: t(
         "펌웨어 뒤에 커널을 직접 넘기는 이 챕터의 모델에서, 다음 단계가 시작되려면 무엇이 있어야 할까요?",
@@ -32,7 +37,7 @@ export function LinuxBootConceptCheck({
       ),
       options: [
         { value: "shell-history", label: t("사용자의 셸 기록", "The user's shell history") },
-        { value: "kernel-image", label: t("실행할 커널 이미지", "A kernel image to execute") },
+        { value: "kernel-image", label: t("커널 이미지", "Kernel image") },
         { value: "pid-list", label: t("완성된 PID 목록", "A complete PID list") },
       ],
       correctAnswer: "kernel-image",
@@ -48,6 +53,11 @@ export function LinuxBootConceptCheck({
     },
     {
       id: "kernel-userspace-boundary",
+      hints: {
+        "shell-ready": t("프롬프트를 출력하는 프로그램의 시작 기록이 있나요?", "Has the program that prints the prompt started?"),
+        "firmware-only": t("커널이 직접 남긴 첫 줄을 찾아보세요.", "Find the first line printed by the kernel."),
+      },
+      review: { href: "#handoffs", label: t("관련 내용 복습", "Review this topic") },
       index: "02",
       prompt: isKo
         ? <><code>Linux version 6.x</code> 뒤에 <code>VFS: Unable to mount root fs</code>가 보입니다. 어디까지 진행된 상태일까요?</>
@@ -55,7 +65,7 @@ export function LinuxBootConceptCheck({
       options: [
         { value: "shell-ready", label: t("셸 프롬프트까지 준비됨", "The shell prompt is ready") },
         { value: "firmware-only", label: t("펌웨어도 시작되지 않음", "Firmware never started") },
-        { value: "kernel-only", label: t("커널은 실행됐지만 사용자 공간은 아직", "The kernel is running, but userspace is not") },
+        { value: "kernel-only", label: t("커널만 확인됨", "Only kernel startup is confirmed") },
       ],
       correctAnswer: "kernel-only",
       answerLabel: t("정답: 커널 실행, 사용자 공간 전", "Answer: kernel running, before userspace"),
@@ -70,13 +80,18 @@ export function LinuxBootConceptCheck({
     },
     {
       id: "shell-origin",
+      hints: {
+        "root-directory-name": t("디렉터리 이름이 프로그램을 실행할 수 있나요?", "Can a directory name launch a process?"),
+        "firmware-clock": t("시계 설정 뒤 사용자 프로그램을 시작하는 주체는 누구인가요?", "Who starts user programs after clock setup?"),
+      },
+      review: { href: "#boot-lab", label: t("관련 내용 복습", "Review this topic") },
       index: "03",
       prompt: t(
         "커널과 init이 모두 실행 중인데 콘솔 프롬프트가 없습니다. 가장 직접적으로 확인할 설정은 무엇일까요?",
         "The kernel and init are both running, but there is no console prompt. Which setting should you inspect first?",
       ),
       options: [
-        { value: "init-starts-shell", label: t("init이 직렬 콘솔 셸을 시작하는지", "Whether init starts the serial console shell") },
+        { value: "init-starts-shell", label: t("init의 콘솔 셸 실행 여부", "Whether init starts the console shell") },
         { value: "root-directory-name", label: t("/ 디렉터리 이름을 바꿨는지", "Whether the / directory was renamed") },
         { value: "firmware-clock", label: t("펌웨어 시계가 맞는지", "Whether the firmware clock is correct") },
       ],
@@ -93,6 +108,11 @@ export function LinuxBootConceptCheck({
     },
     {
       id: "pid-one",
+      hints: {
+        "firmware": t("펌웨어가 프로세스 목록에 나타날까요?", "Would firmware appear in the process list?"),
+        "kernel": t("커널이 시작한 첫 사용자 프로그램을 찾으세요.", "Locate the first userspace program started by the kernel."),
+      },
+      review: { href: "#handoffs", label: t("관련 내용 복습", "Review this topic") },
       index: "04",
       prompt: t(
         "다음 챕터에서 프로세스 트리를 볼 때 PID 1에서 시작하는 프로그램은 무엇일까요?",
@@ -116,13 +136,18 @@ export function LinuxBootConceptCheck({
     },
     {
       id: "first-failed-boundary",
+      hints: {
+        "kernel-decompression": t("이미 루트가 마운트됐다면 어디까지 성공했나요?", "What already worked if root was mounted?"),
+        "firmware-handoff": t("펌웨어 다음에 나온 성공 로그를 찾아보세요.", "Look for successful steps after firmware."),
+      },
+      review: { href: "#diagnose", label: t("관련 내용 복습", "Review this topic") },
       index: "05",
       prompt: isKo
         ? <><code>VFS: Mounted root</code> 뒤에 <code>Failed to execute /sbin/init</code>가 보입니다. 처음 실패한 경계는 어디일까요?</>
         : <><code>VFS: Mounted root</code> is followed by <code>Failed to execute /sbin/init</code>. Which boundary failed first?</>,
       options: [
         { value: "kernel-decompression", label: t("커널 이미지 압축 해제", "Kernel image decompression") },
-        { value: "init-exec", label: t("마운트된 rootfs에서 init 실행", "Executing init from the mounted rootfs") },
+        { value: "init-exec", label: t("init 실행", "Launching init") },
         { value: "firmware-handoff", label: t("펌웨어에서 커널 인계", "Firmware-to-kernel handoff") },
       ],
       correctAnswer: "init-exec",
@@ -139,7 +164,7 @@ export function LinuxBootConceptCheck({
   ];
 
   return (
-    <ConceptCheckRenderer
+    <ConceptCheckRenderer locale={locale}
       questions={questions}
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}

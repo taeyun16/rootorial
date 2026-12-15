@@ -152,8 +152,11 @@ export function NetworkPolicyLab({
       <div className="network-policy-lab-header">
         <div>
           <p className="concept-check-kicker">REQUIRED LAB · LEAST-ALLOW BOTH HOOKS</p>
-          <h3 id="network-policy-lab-title">{t("FORWARD와 INPUT chain을 최소 허용으로 조립", "Assemble least-allow FORWARD and INPUT chains")}</h3>
-          <p>{t("mode마다 ordered rule과 다섯 packet probe를 브라우저에서 실행합니다.", "Each mode executes an ordered chain and five packet probes in the browser.")}</p>
+          <h3 id="network-policy-lab-title">{t("이 패킷은 누가 받나요?", "Who receives this packet?")}</h3>
+          <p>{draft.mode === "forward"
+            ? t("목적지는 app의 8080번 포트입니다. 라우터가 다른 장치로 넘기는 패킷의 규칙(FORWARD)을 살펴보세요.", "The destination is app port 8080. Follow the rules for traffic the router passes on to another device (FORWARD).")
+            : t("목적지는 라우터 자체의 22번 포트입니다. 라우터가 직접 받는 패킷의 규칙(INPUT)을 살펴보세요.", "The destination is port 22 on the router itself. Follow the rules for traffic the router receives locally (INPUT).")}
+            {" "}{t("규칙을 위에서부터 읽고, 처음으로 허용 또는 차단을 결정한 줄에서 멈추세요.", "Read from the top and stop at the first rule that accepts or drops this packet.")}</p>
         </div>
         <strong>{Number(completed.forward) + Number(completed.input)} / 2</strong>
       </div>

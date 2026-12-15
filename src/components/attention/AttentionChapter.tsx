@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -119,13 +120,10 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
             </p>
             <div className="lesson-number">07</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
-            <p className="lesson-deck">
-              {isKo ? (
-                <>RNN이 source 전체를 마지막 state 하나에 눌러 담는 대신, decoder의 <em>현재 질문</em>이 필요한 source row를 직접 비교합니다. Query·Key·Value를 분리하고 score에서 context까지 숫자로 라우팅하세요.</>
-              ) : (
-                <>Instead of compressing the entire source into one final RNN state, the decoder's <em>current question</em> compares source rows directly. Learn what the query, the key, and the value each do, then follow the numbers from scores to context.</>
-              )}
-            </p>
+            <p className="lesson-deck">{t(
+              "같은 문장에 ‘누가?’와 ‘어디서?’라는 질문을 던지면 어떤 단어에 주목하게 될까요? 질문(Query)을 각 단어의 키(Key)와 비교하고, 그 점수에 따라 값(Value)을 얼마나 가져오는지 계산해 봅니다.",
+              "Ask “who?” and “where?” about the same sentence. Which words matter each time? Compare a query with each key, then calculate how much each value contributes.",
+            )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives">
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
@@ -258,7 +256,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
                 <span>CHANGE V ONLY</span>
                 <strong>scores = · weights = · context ≠</strong>
                 <p>{t(
-                  "Q와 K를 고정하면 score와 weight는 비트 단위로 같아야 합니다. 바뀐 value에 0이 아닌 weight가 있었다면 context만 달라지는 것이 올바른 반사실입니다.",
+                  "질문과 키가 같으면 어느 단어에 얼마나 주목할지도 같습니다. 가중치가 0이 아닌 행의 값만 바꾸면, 그 값을 섞어 만든 최종 결과가 달라집니다.",
                   "With Q and K fixed, scores and weights must stay identical. If the edited value had nonzero weight, changing only V must change context and nothing upstream.",
                 )}</p>
               </article>
@@ -364,6 +362,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
           <section className="article-section concept-check-section" id="check">
             <div className="margin-label">10 — CONCEPT CHECK</div>
             <AttentionConceptCheck onMasteryChange={setConceptsMastered} />
+            <PredictionPair task={predictionTask} />
             <div className="attention-completion-checklist" role="status" aria-live="polite">
               <span className={labComplete ? "is-complete" : undefined}>{labComplete ? "✓" : "○"} {t("필수 Attention 실습", "Required Attention lab")}</span>
               <span className={`is-optional${debuggerComplete ? " is-complete" : ""}`}>{debuggerComplete ? "✓" : t("선택", "Optional")} {t("routing 규칙 복구", "Routing-rule repairs")}</span>
@@ -402,3 +401,25 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
     </main>
   );
 }
+
+const predictionTask = {
+  title: ["가중치는 고정하고 값만 바꾸면?", "What if only the values change?"],
+  prompt: ["두 행의 가중치는 각각 0.75와 0.25입니다. 두 번째 행의 값만 바꿀 때 가중합을 구하세요.", "The rows have weights 0.75 and 0.25. Find the weighted sum as only the second value changes."],
+  scenarios: [
+    { condition: "V = [4, 8]", answer: 5 },
+    { condition: "V = [4, 16]", answer: 7 },
+  ],
+  example: {
+    question: ["값이 12이고 가중치가 0.25인 행 하나가 가중합에 보태는 양은 얼마일까요?", "A row has value 12 and weight 0.25. How much does this row contribute to the weighted sum?"],
+    choices: ["9", "3"],
+    correct: 1,
+    hint: ["9는 12의 4분의 3입니다. 이 행의 가중치를 분수로 바꿔 보세요.", "Nine is three quarters of 12. What fraction does this row’s weight represent?"],
+    explanation: ["12 × 0.25 = 3입니다. 각 행에 자기 가중치를 곱한 뒤 결과를 더하세요.", "12 × 0.25 = 3. Multiply each row by its own weight before adding the contributions."],
+  },
+  commonMistake: {
+    values: [6, 10],
+    hint: ["두 행을 똑같이 평균한 값입니다. 각 행이 차지하는 비중을 다시 확인하세요.", "This is the unweighted mean. Check how much weight each row actually gets."],
+  },
+  hint: ["각 행의 값에 그 행의 가중치를 곱하세요. 첫 행의 기여량은 두 경우에 같습니다.", "Multiply each value by its own weight. The first row contributes the same amount both times."],
+  explanation: ["첫 행은 항상 3을 보탭니다. 둘째 행의 기여량만 2에서 4로 늘어 출력은 5에서 7이 됩니다.", "The first row always contributes 3. The second contribution rises from 2 to 4, moving the output from 5 to 7."],
+} satisfies PredictionTask;

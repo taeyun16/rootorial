@@ -104,7 +104,7 @@ export function AdminDashboard({ initialData }: { initialData: Dashboard }) {
       <main className="admin-main">
         <section className="admin-title-row">
           <div><p className="eyebrow">OPERATIONS OVERVIEW</p><h1>관리자 콘솔</h1><p>학습 커뮤니티의 활동과 콘텐츠 피드백을 한곳에서 검토합니다.</p></div>
-          <div className="admin-title-aside"><Link className="admin-nav-link" to="/admin/facts">주장 장부 →</Link><time>업데이트 {new Date(data.generatedAt).toLocaleString("ko-KR")}</time></div>
+          <div className="admin-title-aside"><a className="admin-nav-link" href="/admin/preview/curricula/">전체 커리큘럼 미리보기 →</a><Link className="admin-nav-link" to="/admin/facts">주장 장부 →</Link><time>업데이트 {new Date(data.generatedAt).toLocaleString("ko-KR")}</time></div>
         </section>
 
         <AdminPublicationManager

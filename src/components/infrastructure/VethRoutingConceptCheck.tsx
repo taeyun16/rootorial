@@ -21,6 +21,11 @@ export function VethRoutingConceptCheck({
   const questions: Array<ConceptQuestionSpec<QuestionId>> = [
     {
       id: "veth-pair-contract",
+      hints: {
+        "one-interface-in-two-namespaces": t("두 끝의 인터페이스 번호를 비교하세요.", "Compare the interface indices at both ends."),
+        "bridge-created-automatically": t("쌍을 만든 직후 브리지 목록을 확인하세요.", "Check the bridge list immediately after creating the pair."),
+      },
+      review: { href: "#veth-pair", label: t("관련 내용 복습", "Review this topic") },
       index: "01",
       prompt: t(
         "veth pair를 client와 host에 나눠 놓았을 때 kernel이 관리하는 object 관계는 무엇일까요?",
@@ -28,7 +33,7 @@ export function VethRoutingConceptCheck({
       ),
       options: [
         { value: "one-interface-in-two-namespaces", label: t("한 interface가 두 namespace에 동시에 존재", "one interface exists in both namespaces") },
-        { value: "two-linked-interface-objects", label: t("서로 연결된 두 interface가 각자 하나의 namespace를 소유", "two linked interfaces each have one namespace owner") },
+        { value: "two-linked-interface-objects", label: t("각 공간에 하나씩, 연결된 두 장치", "Two linked interfaces, one per namespace") },
         { value: "bridge-created-automatically", label: t("veth를 만들면 bridge도 자동 생성", "creating veth automatically creates a bridge") },
       ],
       correctAnswer: infrastructureVethRoutingQuestions["veth-pair-contract"].correctAnswer,
@@ -44,6 +49,11 @@ export function VethRoutingConceptCheck({
     },
     {
       id: "bridge-forwarding-scope",
+      hints: {
+        "routes-between-any-cidr": t("브리지가 전달 대상을 찾을 때 쓰는 주소는 무엇인가요?", "Which address does a bridge use for forwarding?"),
+        "enables-nat-by-default": t("프레임을 넘길 때 IP가 바뀌었나요?", "Did forwarding the frame translate its IP address?"),
+      },
+      review: { href: "#bridge", label: t("관련 내용 복습", "Review this topic") },
       index: "02",
       prompt: t(
         "client와 app veth peer를 br0에 연결했지만 두 주소가 서로 다른 subnet이라면 bridge가 해 주지 않는 일은?",
@@ -67,6 +77,11 @@ export function VethRoutingConceptCheck({
     },
     {
       id: "gateway-reachability",
+      hints: {
+        "destination-must-equal-gateway": t("첫 수신자와 마지막 목적지를 나눠 보세요.", "Separate the first recipient from the final destination."),
+        "gateway-may-be-any-address": t("게이트웨이에 보낼 프레임을 어디서 전달할까요?", "How will the first frame reach the gateway?"),
+      },
+      review: { href: "#router", label: t("관련 내용 복습", "Review this topic") },
       index: "03",
       prompt: t(
         "client가 10.30.0.0/24를 via 10.99.0.1로 보내려 하지만 eth0은 10.20.0.2/24입니다. 최초 실패 조건은?",
@@ -90,6 +105,11 @@ export function VethRoutingConceptCheck({
     },
     {
       id: "router-forwarding",
+      hints: {
+        "bind-listener-on-router": t("패킷의 최종 목적지가 라우터 자신인가요?", "Is the router the final destination?"),
+        "attach-both-links-to-loopback": t("서로 다른 링크 사이의 전달을 허용한 설정을 찾으세요.", "Find the setting that permits forwarding between links."),
+      },
+      review: { href: "#router", label: t("관련 내용 복습", "Review this topic") },
       index: "04",
       prompt: t(
         "router namespace의 두 interface와 route가 맞지만 packet이 한 interface에서 다른 interface로 넘어가지 않습니다. 필요한 kernel state는?",
@@ -113,6 +133,11 @@ export function VethRoutingConceptCheck({
     },
     {
       id: "return-path",
+      hints: {
+        "forward-route-is-enough": t("응답 패킷의 출발지에서 경로를 다시 조회하세요.", "Check the route from the sender of the reply."),
+        "tcp-discovers-route-automatically": t("TCP가 연결을 맺기 전에 IP 계층에 필요한 것은 무엇인가요?", "What does IP need before TCP can connect?"),
+      },
+      review: { href: "#round-trip", label: t("관련 내용 복습", "Review this topic") },
       index: "05",
       prompt: t(
         "client → app SYN이 도착했지만 app에는 10.20.0.0/24로 돌아가는 route가 없습니다. 연결 판단은?",
@@ -137,7 +162,7 @@ export function VethRoutingConceptCheck({
   ];
 
   return (
-    <ConceptCheckRenderer
+    <ConceptCheckRenderer locale={locale}
       questions={questions}
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}

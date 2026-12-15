@@ -72,7 +72,8 @@ const copy = {
     labSteps: "실습 단계",
     labRun: "실행",
     labChoose: "고르기",
-    labChosen: "맞습니다. 실행했습니다.",
+    labExpected: "위에서부터 순서대로 실행했을 때의 예상 결과",
+    labSkipped: "앞 단계를 건너뛰었습니다. 실제 결과는 위 터미널에서 확인하세요.",
     labNetworkHint: "이 게스트는 바깥 인터넷에 연결되지 않습니다. 실습의 다른 컴퓨터는 모두 이 커널 안의 network namespace입니다. 다시 부팅하면 처음 상태로 돌아갑니다.",
     networkHint: "이 게스트에는 바깥으로 나가는 네트워크를 연결하지 않았습니다. 대신 커널 안에서는 network namespace, veth, bridge를 실제로 만들고 서로 통신시킬 수 있습니다.",
     errorHint: "커널을 내려받거나 시작하지 못했습니다. 네트워크 상태를 확인한 뒤 다시 시도하세요.",
@@ -112,7 +113,8 @@ const copy = {
     labSteps: "Lab steps",
     labRun: "Run",
     labChoose: "Choose",
-    labChosen: "Right. It has been run.",
+    labExpected: "Expected result when run in order",
+    labSkipped: "Earlier steps were skipped. Check the actual output in the terminal above.",
     labNetworkHint: "This guest is not connected to the internet. Every other machine in the lab is a network namespace inside this kernel. Rebooting returns to the starting state.",
     networkHint: "No outside network is attached to this guest. Inside the kernel you can still create real network namespaces, veth pairs and bridges and make them talk to each other.",
     errorHint: "The kernel could not be downloaded or started. Check the network and try again.",
@@ -220,6 +222,7 @@ export function RealLinuxTerminal({
   const terminalRef = useRef<HTMLPreElement>(null);
   const [status, setStatus] = useState<EmulatorStatus>("idle");
   // Steps with `choose`: which ones the learner has answered, and the reason shown for the last wrong pick.
+  const [orderedSteps, setOrderedSteps] = useState(0);
   const [chosenSteps, setChosenSteps] = useState<ReadonlySet<string>>(new Set());
   const [choiceFeedback, setChoiceFeedback] = useState<Readonly<Record<string, string>>>({});
   const [output, setOutput] = useState("");
@@ -295,6 +298,10 @@ export function RealLinuxTerminal({
       bootWatchdogRef.current = null;
     }, BOOT_TIMEOUT_MS);
     setStatus("loading");
+    setOrderedSteps(0);
+    setChosenSteps(new Set());
+    setChoiceFeedback({});
+    setCommand("");
     readyDetectedRef.current = false;
     const previous = kernelRef.current;
     kernelRef.current = null;
@@ -397,6 +404,12 @@ export function RealLinuxTerminal({
     kernel.write(`${line}\n`);
     setCommand("");
   }, [status]);
+
+  function runLabStep(key: string, line: string) {
+    setOrderedSteps((count) => labStepKeys[count]?.key === key ? count + 1 : count);
+    setChosenSteps((previous) => new Set(previous).add(key));
+    sendCommand(line);
+  }
 
   const submitCommand = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -543,9 +556,7 @@ export function RealLinuxTerminal({
                           setChoiceFeedback((previous) => ({ ...previous, [key]: option.why[locale] }));
                           return;
                         }
-                        setChosenSteps((previous) => new Set(previous).add(key));
-                        setChoiceFeedback((previous) => ({ ...previous, [key]: c.labChosen }));
-                        sendCommand(step.command);
+                        runLabStep(key, step.command);
                       }}
                     >
                       <code>{option.command}</code>
@@ -555,11 +566,15 @@ export function RealLinuxTerminal({
               </li>
             ) : (
               <li key={key}>
-                <button type="button" onClick={() => sendCommand(step.command)} disabled={status !== "ready"} aria-label={`${c.labRun} ${number}: ${step.command}`}>
+                <button type="button" onClick={() => runLabStep(key, step.command)} disabled={status !== "ready"} aria-label={`${c.labRun} ${number}: ${step.command}`}>
                   <span aria-hidden="true">{String(number).padStart(2, "0")}</span>
                   <code>{step.command}</code>
                 </button>
-                <p>{withInlineCode(step.note[locale])}</p>
+                {chosenSteps.has(key) && (
+                  number <= orderedSteps
+                    ? <p><strong>{c.labExpected}</strong> · {withInlineCode(step.note[locale])}</p>
+                    : <p role="status">{c.labSkipped}</p>
+                )}
               </li>
             ),
           )}

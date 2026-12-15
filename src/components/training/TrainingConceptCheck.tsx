@@ -22,6 +22,11 @@ export function TrainingConceptCheck({
   const questions: Array<ConceptQuestionSpec<QuestionId>> = [
     {
       id: "epoch-update-count",
+      hints: {
+        "one-update-per-epoch": t("한 묶음이 끝날 때마다 무엇이 바뀌나요?", "What changes after each batch?"),
+        "floor-drop-tail": t("마지막 한 개도 학습에 쓰는지 살펴보세요.", "Is the last single example used?"),
+      },
+      review: { href: "#batch-logits", label: t("관련 내용 복습", "Review this topic") },
       index: "01",
       prompt: t(
         "표본 7개를 batch size 2로 한 epoch 학습할 때 optimizer.step()은 몇 번이며 마지막 batch 크기는?",
@@ -45,6 +50,11 @@ export function TrainingConceptCheck({
     },
     {
       id: "softmax-axis",
+      hints: {
+        "whole-batch-global": t("다른 표본 하나를 바꾸면 내 확률이 달라져야 할까요?", "Should another example change your probabilities?"),
+        "samples-down-each-column": t("세로로 내려가면 같은 표본 안에 머물까요?", "Does going down a column stay within one example?"),
+      },
+      review: { href: "#softmax-ce", label: t("관련 내용 복습", "Review this topic") },
       index: "02",
       prompt: isKo
         ? <>logits shape가 <MathFormula latex={String.raw`[B,K]`} />일 때 각 표본의 class 확률 합을 1로 만드는 softmax 축은?</>
@@ -67,6 +77,11 @@ export function TrainingConceptCheck({
     },
     {
       id: "fused-cross-entropy",
+      hints: {
+        "probabilities-argmax-sum": t("가장 큰 점수만 남기면 정답에 준 확률을 복원할 수 있나요?", "Can the winning index recover the true class probability?"),
+        "thresholded-classes": t("0과 1로 자르기 전에 있던 확신의 크기는 어디에 남나요?", "Where would thresholding preserve confidence?"),
+      },
+      review: { href: "#softmax-ce", label: t("관련 내용 복습", "Review this topic") },
       index: "03",
       prompt: t(
         "흔히 쓰는 fused CrossEntropyLoss에 넣을 값과 batch를 하나로 줄이는 방법의 올바른 조합은?",
@@ -90,6 +105,11 @@ export function TrainingConceptCheck({
     },
     {
       id: "checkpoint-choice",
+      hints: {
+        "last-epoch-always": t("마지막보다 앞선 시점에 검증 손실이 더 작다면요?", "What if validation loss was lower earlier?"),
+        "minimum-training-loss": t("배운 예시를 기억하는 능력과 새 예시의 성능을 구분하세요.", "Distinguish memorization from performance on unseen examples."),
+      },
+      review: { href: "#generalization", label: t("관련 내용 복습", "Review this topic") },
       index: "04",
       prompt: t(
         "epoch 1→5의 train loss가 0.82→0.55→0.31→0.18→0.12이고 validation loss가 0.86→0.58→0.37→0.41→0.53이라면 어느 checkpoint를 보존해야 할까요?",
@@ -98,7 +118,7 @@ export function TrainingConceptCheck({
       options: [
         { value: "last-epoch-always", label: t("항상 마지막 epoch", "always the final epoch") },
         { value: "minimum-training-loss", label: t("epoch 5 · training minimum", "epoch 5 · training minimum") },
-        { value: "minimum-validation-loss", label: t("epoch 3 · validation minimum", "epoch 3 · validation minimum") },
+        { value: "minimum-validation-loss", label: t("epoch 3 · 검증 최저", "epoch 3 · validation low") },
       ],
       correctAnswer: trainingQuestions["checkpoint-choice"].correctAnswer,
       answerLabel: t("정답: validation loss가 최소인 epoch 3", "Answer: epoch three, where validation loss is lowest"),
@@ -113,6 +133,11 @@ export function TrainingConceptCheck({
     },
     {
       id: "dropout-mode",
+      hints: {
+        "off-in-both": t("학습 중 일부 연결의 출력을 가리는 목적은 무엇인가요?", "Why mask activations during training?"),
+        "random-in-both": t("같은 입력을 두 번 평가할 때 결과가 달라져도 될까요?", "Should repeated evaluations of one input vary?"),
+      },
+      review: { href: "#generalization", label: t("관련 내용 복습", "Review this topic") },
       index: "05",
       prompt: t(
         "inverted dropout이 activation의 기댓값을 지키면서 validation 결과도 매번 같게 만드는 모드 조합은?",
@@ -137,7 +162,7 @@ export function TrainingConceptCheck({
   ];
 
   return (
-    <ConceptCheckRenderer
+    <ConceptCheckRenderer locale={locale}
       questions={questions}
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}

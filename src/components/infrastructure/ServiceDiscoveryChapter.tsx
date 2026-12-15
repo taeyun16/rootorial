@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { withInlineCode } from "../InlineCode";
 import { useState } from "react";
@@ -86,8 +87,8 @@ export function ServiceDiscoveryChapter({ learnerCount = 0 }: { learnerCount?: n
             <div className="lesson-number">05</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">{t(
-              "앞 장까지 namespace 사이의 path와 policy를 만들었습니다. 이제 주소가 바뀌는 app endpoint를 바뀌지 않는 이름과 VIP 뒤에 둡니다. DNS cache의 수명, health 상태, L4 affinity를 서로 다른 세 가지 상태로 따로 다루면, 오래된 endpoint가 선택됐을 때 셋 중 무엇이 그렇게 만들었는지 찾을 수 있습니다.",
-              "The prior chapters built paths and policy between namespaces. Now place changing app endpoints behind a stable name and VIP, then treat DNS cache lifetime, health, and Layer 4 affinity as three separate pieces of state, so that you can find which one chose a stale endpoint.",
+              "서비스 이름은 같은데 서버 주소가 바뀌었습니다. 기존 연결과 다음 연결은 각각 어디로 갈까요? 이름 조회 결과의 유효 시간과 서버 상태를 바꿔 새 연결의 목적지를 확인합니다.",
+              "The service name stays the same but a server address changes. Where will an existing connection and the next new connection go? Vary the DNS cache lifetime and server health to find out.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives"><span>{t("학습 목표", "LEARNING OBJECTIVES")}</span><ul>
@@ -113,10 +114,14 @@ export function ServiceDiscoveryChapter({ learnerCount = 0 }: { learnerCount?: n
           <section className="article-section" id="ttl">
             <div className="margin-label">02 — DNS TTL IS A CACHE RULE</div>
             <h2>{t("authority에서 record를 바꿔도 아직 유효한 resolver cache는 지워지지 않습니다", "Changing the record at the authority does not erase a resolver cache that is still valid")}</h2>
-            <p>{withInlineCode(t(
-              "cached_at=100, TTL=60이면 record는 `now < 160` 동안 fresh입니다. 따라서 t=159에는 기존 10.40.0.10을 쓰고 t=160부터 authority의 10.40.0.20을 다시 얻습니다. 이 실습은 authority가 정상으로 응답하고 resolver의 serve-stale이 꺼져 있는 평상시의 갱신을 다룹니다. 갱신에 실패했을 때 만료된 데이터를 제한적으로 다시 쓰는 RFC 8767은 별도의 예외 정책입니다. 주소를 옮길 때는 cache가 남아 있을 수 있는 가장 긴 시간을 생각해, 기존 VIP를 적어도 t=160까지는 유지해야 합니다. TTL을 짧게 하는 것과 health check는 서로 대체할 수 없습니다.",
-              "With cached_at=100 and TTL=60, the record is fresh while `now < 160`. The resolver therefore uses the old 10.40.0.10 at t=159 and refreshes to the authority's 10.40.0.20 at t=160. This lab models a normal refresh with a reachable authority and serve-stale disabled; RFC 8767 permits limited reuse of expired data as a separate refresh-failure policy. A migration must keep the old VIP through that maximum cache lifetime. A short TTL and a health check do not replace each other.",
-            ))}</p>
+            <p>{t(
+              "예를 들어 200초에 주소를 저장했고 유효 시간(TTL)이 30초라면, 229초에는 저장한 주소를 씁니다. 230초에 다시 조회하면 원본 주소를 관리하는 DNS 서버(authority)에 새로 묻습니다. 이때까지 이전 주소로도 접속할 수 있게 두세요. 아래 실습에서는 저장 시각과 유효 시간이 달라집니다.",
+              "Suppose you cache an address at 200 seconds with a lifetime (TTL) of 30 seconds. At 229 seconds you use the cached address. A lookup at 230 seconds asks the authoritative DNS server again. Keep the old address available until the cache expires. The exercise below uses different times.",
+            )}</p>
+            <p>{t(
+              "여기서는 원본 서버가 정상으로 응답한다고 가정합니다. 갱신에 실패했을 때 만료된 주소를 제한적으로 다시 쓰는 정책(serve-stale, RFC 8767)은 꺼져 있습니다. TTL은 주소를 다시 물을 시점을 정합니다. 서비스의 상태는 따로 점검해야 합니다.",
+              "The authority is reachable in this exercise. RFC 8767 permits limited reuse of expired data when a refresh fails. This exercise leaves that option (serve-stale) off. TTL controls when to look up the address again. Service health needs a separate check.",
+            )}</p>
             <div className="service-invariant-table" role="table" aria-label={t("DNS TTL condition", "DNS TTL conditions")}><div role="row"><strong role="cell">FRESH</strong><span role="cell">now &lt; cached_at + TTL</span></div><div role="row"><strong role="cell">EXPIRED</strong><span role="cell">now ≥ cached_at + TTL → authority refresh</span></div><div role="row"><strong role="cell">MODEL</strong><span role="cell">{t("authority 응답 · serve-stale 끔", "authority reachable · serve-stale off")}</span></div><div role="row"><strong role="cell">ROLLOUT</strong><span role="cell">old VIP lifetime ≥ maximum valid cache lifetime</span></div></div>
           </section>
 
@@ -183,6 +188,7 @@ ip netns exec app-c ss -lnt '( sport = :8080 )'`}</pre>
           <section className="article-section concept-check" id="check">
             <div className="margin-label">10 — CONCEPT CHECK</div>
             <ServiceDiscoveryConceptCheck onMasteryChange={setConceptsMastered} />
+            <PredictionPair task={predictionTask} />
             <div className="network-completion-checklist" role="status" aria-live="polite">
               <span className={labCompletion.dns ? "is-complete" : undefined}>{labCompletion.dns ? "✓" : "○"} {t("DNS TTL lifecycle mode", "DNS TTL lifecycle mode")}</span>
               <span className={labCompletion.affinity ? "is-complete" : undefined}>{labCompletion.affinity ? "✓" : "○"} {t("health-aware affinity mode", "Health-aware affinity mode")}</span>
@@ -211,3 +217,25 @@ ip netns exec app-c ss -lnt '( sport = :8080 )'`}</pre>
     </main>
   );
 }
+
+const predictionTask = {
+  title: ["새 연결에 쓸 서버는 몇 대일까요?", "How many servers can take new connections?"],
+  prompt: ["서버 3대가 있습니다. 분산기는 정상 서버에만 새 연결을 보냅니다. 이름의 캐시가 아직 유효할 때 새 연결의 후보 수를 적으세요.", "There are three servers. The balancer sends new connections only to healthy ones. While the name is still cached, how many servers are eligible for a new connection?"],
+  scenarios: [
+    { condition: ["모두 정상", "All healthy"], answer: 3 },
+    { condition: ["한 대가 상태 검사에서 제외됨", "One removed by health checks"], answer: 2 },
+  ],
+  example: {
+    question: ["분산기 뒤에 서버 5대가 있고 2대가 상태 검사에서 제외됐습니다. 정상 서버만 쓴다면 새 연결의 후보는 몇 대일까요?", "Two of five servers behind a load balancer failed their health checks. How many can receive a new connection if only healthy servers qualify?"],
+    choices: ["3", "5"],
+    correct: 0,
+    hint: ["분산기 주소가 그대로여도 검사에서 빠진 서버로 새 연결을 보낼 수 있을까요?", "The balancer’s address is unchanged. Can an excluded server still receive a new connection under this rule?"],
+    explanation: ["5 − 2 = 3대입니다. 주소가 유지되는 동안에도 정상 서버의 수는 달라질 수 있습니다.", "5 − 2 = 3. The number of healthy servers can change while the address stays the same."],
+  },
+  commonMistake: {
+    values: [0, 1],
+    hint: ["이 값은 검사에서 제외된 서버의 수입니다. 전체 서버 중 새 연결을 받을 수 있는 쪽을 세어 보세요.", "This counts excluded servers. Count the servers still eligible to receive new connections."],
+  },
+  hint: ["이름이 가리키는 분산기와 분산기가 관리하는 서버 목록을 구분하세요.", "Separate the cached balancer address from its list of healthy servers."],
+  explanation: ["캐시된 분산기 주소가 그대로여도 상태 검사 결과에 따라 새 연결의 후보가 3대에서 2대로 줄어듭니다.", "The cached balancer address stays the same while the healthy pool shrinks from three servers to two."],
+} satisfies PredictionTask;

@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { LINUX_NETWORKING_CURRICULUM_SLUG, linuxNetworkingChaptersEn, linuxNetworkingChaptersKo } from "../../data/curriculum";
@@ -82,7 +83,9 @@ export function SubnetsNeighborsGatewaysChapter({ learnerCount = 0, continuation
 
           <section className="article-section" id="transfer"><div className="margin-label">06 — TRANSFER TO ROUTING AND INFRASTRUCTURE</div><h2>{t("다음에는 여러 경로 중 가장 구체적인 경로를 고릅니다", "Next, choose the most specific route among several candidates")}</h2><p>{t("이번 장은 연결된 /24와 기본 경로 하나만 사용했습니다. 다음 장에서는 여러 프리픽스와 metric을 비교하고 router를 지나는 packet path를 추적합니다.", "This chapter used one connected /24 and one default route. The next chapter compares multiple prefixes and metrics, then traces the packet path across a router.")}</p><LinuxNetworkingHandoff targetChapter="veth-bridges-and-routing" preview={preview} continuationAvailable={continuationAvailable} /></section>
 
-          <section className="article-section concept-check" id="check"><div className="margin-label">07 — CONCEPT CHECK</div><SubnetConceptCheck onMasteryChange={setConceptsMastered} /><div className="network-view-completion-checklist" role="status" aria-live="polite"><span className={labComplete ? "is-complete" : undefined}>{labComplete ? "✓" : "○"} {t("여섯 경로 상태", "Six path states")}</span><span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("네 가지 장애 복구", "Four incident repairs")}</span><span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("다섯 개념 확인", "Five concept checks")}</span></div><CompleteChapter curriculumSlug={LINUX_NETWORKING_CURRICULUM_SLUG} slug="subnets-neighbors-and-gateways" canComplete={canComplete} lockedMessage={t("여섯 경로 상태, 네 가지 장애 복구와 다섯 개념 확인을 완료하세요.", "Complete all six path states, four incident repairs, and five concept checks.")} />          </section>
+          <section className="article-section concept-check" id="check"><div className="margin-label">07 — CONCEPT CHECK</div><SubnetConceptCheck onMasteryChange={setConceptsMastered} />
+            <PredictionPair task={predictionTask} />
+            <div className="network-view-completion-checklist" role="status" aria-live="polite"><span className={labComplete ? "is-complete" : undefined}>{labComplete ? "✓" : "○"} {t("여섯 경로 상태", "Six path states")}</span><span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("네 가지 장애 복구", "Four incident repairs")}</span><span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("다섯 개념 확인", "Five concept checks")}</span></div><CompleteChapter curriculumSlug={LINUX_NETWORKING_CURRICULUM_SLUG} slug="subnets-neighbors-and-gateways" canComplete={canComplete} lockedMessage={t("여섯 경로 상태, 네 가지 장애 복구와 다섯 개념 확인을 완료하세요.", "Complete all six path states, four incident repairs, and five concept checks.")} />          </section>
 
           <CitationSection
             citations={[
@@ -98,3 +101,26 @@ export function SubnetsNeighborsGatewaysChapter({ learnerCount = 0, continuation
     </main>
   );
 }
+
+const predictionTask = {
+  title: ["ARP로 누구의 주소를 물을까요?", "Whose address does ARP look up?"],
+  prompt: ["내 주소는 10.0.0.5/24, 기본 게이트웨이는 10.0.0.1입니다. 이 두 경로만 있고 이웃 표가 비었습니다. 각 목적지로 보낼 때 ARP로 찾을 IPv4 주소를 적으세요.", "The host is 10.0.0.5/24 with default gateway 10.0.0.1. There are only connected and default routes. With an empty neighbor table, which IPv4 address does ARP query for each destination?"],
+  format: "ipv4",
+  scenarios: [
+    { condition: "10.0.0.42", answer: "10.0.0.42" },
+    { condition: "10.0.1.42", answer: "10.0.0.1" },
+  ],
+  example: {
+    question: ["내 주소는 192.0.2.5/24입니다. 같은 /24에 속하는 이웃은 누구일까요?", "Your address is 192.0.2.5/24. Which neighbor is in the same /24?"],
+    choices: ["192.0.2.80", "192.0.3.5"],
+    correct: 0,
+    hint: ["마지막 숫자가 같아도 세 번째 숫자가 다릅니다. /24가 고정하는 부분은 어디까지일까요?", "The last number matches but the third differs. Which part does /24 fix?"],
+    explanation: ["/24에서는 앞 세 숫자가 같습니다. 같은 망이면 직접 보낼 수 있고 다른 망이면 다음 홉을 찾습니다.", "A /24 fixes the first three numbers. For a local neighbor, send directly. For a remote destination, find the gateway."],
+  },
+  commonMistake: {
+    values: ["10.0.0.1", "10.0.1.42"],
+    hint: ["목적지와 게이트웨이 중 어느 주소에 물을지 다시 보세요. 내 주소와 앞 세 숫자가 같은 목적지에는 라우터가 필요한가요?", "Choose between the destination and the gateway. With this /24, do you need a router when the first three numbers match your own?"],
+  },
+  hint: ["같은 링크에서 프레임을 가장 먼저 받을 장치를 찾으세요.", "Find the first device that will receive the frame on this link."],
+  explanation: ["A는 같은 /24 안에 있어 목적지에 직접 묻습니다. B는 다른 망이므로 다음 홉인 게이트웨이의 주소를 묻습니다.", "A is on the same /24, so ARP targets the destination directly. B is remote, so ARP targets the gateway."],
+} satisfies PredictionTask;

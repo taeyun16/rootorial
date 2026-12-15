@@ -85,16 +85,16 @@ async function repairAllIncidents(page: TestPage) {
 
 async function answerAllConcepts(page: TestPage, locale: "ko" | "en" = "ko") {
   const correctAnswers = locale === "ko" ? [
-    "행이 있으니 존재, DOWN 열은 operstate, flag 목록에 UP이 없으니 admin down",
-    "주소는 인터페이스의 IPv4 식별값, /24는 네트워크 경계",
+    "eth0 존재, 관리·운용 모두 DOWN",
+    "장치의 IP와 네트워크 경계",
     "현재 호스트 안의 lo와 로컬 네트워크 스택",
-    "127.0.0.1 같은 루프백 주소로 해석되는 호스트 이름",
+    "루프백으로 풀리는 호스트 이름",
     "링크 상태, 주소, 선택된 경로를 각각 확인",
   ] : [
-    "The row shows it exists, DOWN is the operstate, and the missing UP flag means admin down",
-    "The address is the interface's IPv4 identity; /24 defines the network boundary",
+    "eth0 present, admin and link down",
+    "Interface IP and network prefix",
     "Through lo and the local stack inside the current host network view",
-    "A hostname that resolves to a loopback address such as 127.0.0.1",
+    "A hostname resolving to loopback",
     "Inspect link, address, and the selected route as separate evidence",
   ];
   for (const label of correctAnswers) {
@@ -171,7 +171,10 @@ test("completes the executable host view, four repairs, and concepts in the Kore
   await expect(figure.locator(":scope > figcaption.executable-figure-caption")).toHaveCount(1);
   await expect(figure.locator("figure")).toHaveCount(0);
 
+  const details = figure.locator(".linux-network-view-invariant");
+  await expect(details).toHaveCount(0);
   await predictDelivery(page, "ko");
+  await expect(details).toContainText("DOWN");
 
   const phaseControls = figure.locator("[data-command-id] button[data-command-trigger]");
   await expect(phaseControls).toHaveCount(6);
@@ -187,6 +190,7 @@ test("completes the executable host view, four repairs, and concepts in the Kore
   await activate(resetFigure);
   await expect(figure).toHaveAttribute("data-network-view-phase", "observe");
   await expect(figure).toHaveAttribute("data-mastered", "false");
+  await expect(details).toHaveCount(0);
   // Reset clears the prediction too, so focus returns to the first prediction choice, where the figure starts.
   await expect(figure.locator('[role="group"] button').first()).toBeFocused();
   await predictDelivery(page, "ko");

@@ -3655,7 +3655,7 @@
    ],
    "summary": true,
    "file": "src/components/infrastructure/ServicePathLab.tsx",
-   "line": 141,
+   "line": 140,
    "chapters": [
     "infrastructure-design/service-discovery-and-load-balancing"
    ],
@@ -4077,7 +4077,7 @@
    ],
    "summary": false,
    "file": "src/features/linux-networking/advanced-networking.ts",
-   "line": 134,
+   "line": 135,
    "chapters": [
     "linux-networking/diagnose-a-linux-network",
     "linux-networking/dns-and-service-reachability",
@@ -4099,7 +4099,7 @@
    ],
    "summary": false,
    "file": "src/features/linux-networking/advanced-networking.ts",
-   "line": 135,
+   "line": 136,
    "chapters": [
     "linux-networking/diagnose-a-linux-network",
     "linux-networking/dns-and-service-reachability",
@@ -4121,7 +4121,7 @@
    ],
    "summary": false,
    "file": "src/features/linux-networking/advanced-networking.ts",
-   "line": 136,
+   "line": 137,
    "chapters": [
     "linux-networking/diagnose-a-linux-network",
     "linux-networking/dns-and-service-reachability",
@@ -4144,7 +4144,7 @@
    ],
    "summary": false,
    "file": "src/features/linux-networking/advanced-networking.ts",
-   "line": 137,
+   "line": 138,
    "chapters": [
     "linux-networking/diagnose-a-linux-network",
     "linux-networking/dns-and-service-reachability",
@@ -4168,7 +4168,7 @@
    ],
    "summary": false,
    "file": "src/features/linux-networking/advanced-networking.ts",
-   "line": 138,
+   "line": 139,
    "chapters": [
     "linux-networking/diagnose-a-linux-network",
     "linux-networking/dns-and-service-reachability",
@@ -4192,7 +4192,7 @@
    ],
    "summary": false,
    "file": "src/features/linux-networking/advanced-networking.ts",
-   "line": 139,
+   "line": 140,
    "chapters": [
     "linux-networking/diagnose-a-linux-network",
     "linux-networking/dns-and-service-reachability",
@@ -4214,7 +4214,7 @@
    ],
    "summary": false,
    "file": "src/features/linux-networking/advanced-networking.ts",
-   "line": 173,
+   "line": 174,
    "chapters": [
     "linux-networking/diagnose-a-linux-network",
     "linux-networking/dns-and-service-reachability",
@@ -4236,7 +4236,7 @@
    ],
    "summary": false,
    "file": "src/features/linux-networking/advanced-networking.ts",
-   "line": 177,
+   "line": 178,
    "chapters": [
     "linux-networking/diagnose-a-linux-network",
     "linux-networking/dns-and-service-reachability",
@@ -4261,7 +4261,7 @@
    ],
    "summary": false,
    "file": "src/features/linux-networking/advanced-networking.ts",
-   "line": 211,
+   "line": 212,
    "chapters": [
     "linux-networking/diagnose-a-linux-network",
     "linux-networking/dns-and-service-reachability",
@@ -4283,7 +4283,7 @@
    ],
    "summary": false,
    "file": "src/features/linux-networking/advanced-networking.ts",
-   "line": 212,
+   "line": 213,
    "chapters": [
     "linux-networking/diagnose-a-linux-network",
     "linux-networking/dns-and-service-reachability",
@@ -4306,7 +4306,7 @@
    ],
    "summary": false,
    "file": "src/features/linux-networking/advanced-networking.ts",
-   "line": 213,
+   "line": 214,
    "chapters": [
     "linux-networking/diagnose-a-linux-network",
     "linux-networking/dns-and-service-reachability",
@@ -4328,7 +4328,7 @@
    ],
    "summary": false,
    "file": "src/features/linux-networking/advanced-networking.ts",
-   "line": 214,
+   "line": 215,
    "chapters": [
     "linux-networking/diagnose-a-linux-network",
     "linux-networking/dns-and-service-reachability",
@@ -4350,7 +4350,7 @@
    ],
    "summary": false,
    "file": "src/features/linux-networking/advanced-networking.ts",
-   "line": 215,
+   "line": 216,
    "chapters": [
     "linux-networking/diagnose-a-linux-network",
     "linux-networking/dns-and-service-reachability",
@@ -4373,7 +4373,7 @@
    ],
    "summary": false,
    "file": "src/features/linux-networking/advanced-networking.ts",
-   "line": 216,
+   "line": 217,
    "chapters": [
     "linux-networking/diagnose-a-linux-network",
     "linux-networking/dns-and-service-reachability",
@@ -4396,7 +4396,7 @@
    ],
    "summary": false,
    "file": "src/features/linux-networking/advanced-networking.ts",
-   "line": 250,
+   "line": 251,
    "chapters": [
     "linux-networking/diagnose-a-linux-network",
     "linux-networking/dns-and-service-reachability",
@@ -4419,7 +4419,7 @@
    ],
    "summary": false,
    "file": "src/features/linux-networking/advanced-networking.ts",
-   "line": 251,
+   "line": 252,
    "chapters": [
     "linux-networking/diagnose-a-linux-network",
     "linux-networking/dns-and-service-reachability",
@@ -4443,7 +4443,7 @@
    ],
    "summary": false,
    "file": "src/features/linux-networking/advanced-networking.ts",
-   "line": 252,
+   "line": 253,
    "chapters": [
     "linux-networking/diagnose-a-linux-network",
     "linux-networking/dns-and-service-reachability",
@@ -4466,7 +4466,7 @@
    ],
    "summary": false,
    "file": "src/features/linux-networking/advanced-networking.ts",
-   "line": 253,
+   "line": 254,
    "chapters": [
     "linux-networking/diagnose-a-linux-network",
     "linux-networking/dns-and-service-reachability",
@@ -4490,7 +4490,7 @@
    ],
    "summary": false,
    "file": "src/features/linux-networking/advanced-networking.ts",
-   "line": 254,
+   "line": 255,
    "chapters": [
     "linux-networking/diagnose-a-linux-network",
     "linux-networking/dns-and-service-reachability",
@@ -4513,7 +4513,7 @@
    ],
    "summary": false,
    "file": "src/features/linux-networking/advanced-networking.ts",
-   "line": 255,
+   "line": 256,
    "chapters": [
     "linux-networking/diagnose-a-linux-network",
     "linux-networking/dns-and-service-reachability",
@@ -4714,7 +4714,7 @@
     },
     {
      "file": "src/components/infrastructure/AvailabilityFailureDomainsChapter.tsx",
-     "line": 36,
+     "line": 40,
      "said": "99.6",
      "agrees": true,
      "chapters": [
@@ -4743,27 +4743,8 @@
     "observation": "cb16e3596bf32381",
     "value": "160"
    },
-   "mentions": [
-    {
-     "file": "src/components/infrastructure/ServiceDiscoveryChapter.tsx",
-     "line": 117,
-     "said": "160",
-     "agrees": true,
-     "chapters": [
-      "infrastructure-design/service-discovery-and-load-balancing"
-     ]
-    },
-    {
-     "file": "src/components/infrastructure/ServiceDiscoveryChapter.tsx",
-     "line": 118,
-     "said": "160",
-     "agrees": true,
-     "chapters": [
-      "infrastructure-design/service-discovery-and-load-balancing"
-     ]
-    }
-   ],
-   "mentionCount": 2
+   "mentions": [],
+   "mentionCount": 0
   },
   {
    "id": "linux/interface-name-length",
@@ -4787,7 +4768,7 @@
    "mentions": [
     {
      "file": "src/components/infrastructure/VethRoutingChapter.tsx",
-     "line": 144,
+     "line": 145,
      "said": "veth-cli-host (13)",
      "agrees": true,
      "chapters": [
@@ -4796,7 +4777,7 @@
     },
     {
      "file": "src/components/infrastructure/VethRoutingChapter.tsx",
-     "line": 144,
+     "line": 145,
      "said": "veth-app-host (13)",
      "agrees": true,
      "chapters": [
@@ -4935,7 +4916,7 @@
    "mentions": [
     {
      "file": "src/components/linux/LinuxNetworkingChapter.tsx",
-     "line": 108,
+     "line": 112,
      "said": "1460",
      "agrees": true,
      "chapters": [
@@ -4944,7 +4925,7 @@
     },
     {
      "file": "src/components/linux/LinuxNetworkingChapter.tsx",
-     "line": 108,
+     "line": 112,
      "said": "1460",
      "agrees": true,
      "chapters": [
@@ -4998,7 +4979,7 @@
    "mentions": [
     {
      "file": "src/components/linux/LinuxMemoryChapter.tsx",
-     "line": 170,
+     "line": 171,
      "said": "0x7018",
      "agrees": true,
      "chapters": [
@@ -5007,7 +4988,7 @@
     },
     {
      "file": "src/components/linux/LinuxMemoryChapter.tsx",
-     "line": 170,
+     "line": 171,
      "said": "0x7018",
      "agrees": true,
      "chapters": [
@@ -5077,7 +5058,7 @@
    "mentions": [
     {
      "file": "src/components/linux/LinuxNetworkingChapter.tsx",
-     "line": 101,
+     "line": 105,
      "said": "10.0.0.42",
      "agrees": true,
      "chapters": [
@@ -5086,7 +5067,7 @@
     },
     {
      "file": "src/components/linux/LinuxPacketJourneyLab.tsx",
-     "line": 307,
+     "line": 310,
      "said": "10.0.0.42",
      "agrees": true,
      "chapters": [
@@ -5095,7 +5076,7 @@
     },
     {
      "file": "src/components/linux/LinuxPacketJourneyLab.tsx",
-     "line": 307,
+     "line": 310,
      "said": "10.0.0.42",
      "agrees": true,
      "chapters": [
@@ -5168,7 +5149,7 @@
    "mentions": [
     {
      "file": "src/components/transformer-block/TransformerBlockChapter.tsx",
-     "line": 224,
+     "line": 225,
      "said": "1.25",
      "agrees": true,
      "chapters": [
@@ -5177,7 +5158,7 @@
     },
     {
      "file": "src/components/transformer-block/TransformerBlockChapter.tsx",
-     "line": 225,
+     "line": 226,
      "said": "1.25",
      "agrees": true,
      "chapters": [
@@ -5209,7 +5190,7 @@
    "mentions": [
     {
      "file": "src/components/transformer-block/TransformerBlockChapter.tsx",
-     "line": 224,
+     "line": 225,
      "said": "0.1875",
      "agrees": true,
      "chapters": [
@@ -5218,7 +5199,7 @@
     },
     {
      "file": "src/components/transformer-block/TransformerBlockChapter.tsx",
-     "line": 225,
+     "line": 226,
      "said": "0.1875",
      "agrees": true,
      "chapters": [
@@ -5250,7 +5231,7 @@
    "mentions": [
     {
      "file": "src/components/sequences/SequencesChapter.tsx",
-     "line": 248,
+     "line": 249,
      "said": "0.761594",
      "agrees": true,
      "chapters": [
@@ -5259,7 +5240,7 @@
     },
     {
      "file": "src/components/sequences/SequencesChapter.tsx",
-     "line": 248,
+     "line": 249,
      "said": "0.761594",
      "agrees": true,
      "chapters": [
@@ -5300,7 +5281,7 @@
    "mentions": [
     {
      "file": "src/components/sequences/SequencesChapter.tsx",
-     "line": 248,
+     "line": 249,
      "said": "−0.674144",
      "agrees": true,
      "chapters": [
@@ -5309,7 +5290,7 @@
     },
     {
      "file": "src/components/sequences/SequencesChapter.tsx",
-     "line": 248,
+     "line": 249,
      "said": "−0.674144",
      "agrees": true,
      "chapters": [

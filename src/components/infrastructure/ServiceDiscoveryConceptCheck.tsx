@@ -20,6 +20,11 @@ export function ServiceDiscoveryConceptCheck({
   const questions: Array<ConceptQuestionSpec<QuestionId>> = [
     {
       id: "dns-ttl-lifecycle",
+      hints: {
+        "refresh-on-authority-change": t("권한 서버가 캐시에 갱신 사실을 바로 통지하나요?", "Does the authoritative server notify this cache immediately?"),
+        "cache-forever": t("남은 유효 시간이 0이 되면 어떻게 되나요?", "What happens when the cached lifetime reaches zero?"),
+      },
+      review: { href: "#ttl", label: t("관련 내용 복습", "Review this topic") },
       index: "01",
       prompt: t(
         "authority가 새 VIP를 게시했지만 resolver cache의 TTL이 아직 남아 있습니다. 올바른 동작은?",
@@ -37,10 +42,15 @@ export function ServiceDiscoveryConceptCheck({
     },
     {
       id: "dns-health-boundary",
+      hints: {
+        "dns-ttl-is-health-probe": t("주소를 재사용할 수 있는 시간이 건강 상태를 측정하나요?", "Does cache lifetime measure server health?"),
+        "dns-removes-failed-process": t("이름 조회가 프로세스의 실행 상태도 관리하나요?", "Does name resolution manage running processes?"),
+      },
+      review: { href: "#stable-name", label: t("관련 내용 복습", "Review this topic") },
       index: "02",
       prompt: t("api.internal이 주소를 반환했습니다. 이 증거만으로 알 수 없는 것은?", "api.internal returned an address. What does that answer not tell you?"),
       options: [
-        { value: "dns-answer-is-address-not-readiness", label: t("backend가 request를 받을 준비가 됐는지", "whether a backend is ready to receive requests") },
+        { value: "dns-answer-is-address-not-readiness", label: t("서버의 요청 처리 가능 여부", "Server readiness") },
         { value: "dns-ttl-is-health-probe", label: t("query한 이름과 answer 주소", "the queried name and answer address") },
         { value: "dns-removes-failed-process", label: t("record의 남은 TTL", "the record's remaining TTL") },
       ],
@@ -51,12 +61,17 @@ export function ServiceDiscoveryConceptCheck({
     },
     {
       id: "health-eligibility",
+      hints: {
+        "all-registered-backends": t("등록된 서버 중 새 연결을 받지 않는 대상을 찾으세요.", "Find registered servers that cannot take new connections."),
+        "affinity-overrides-health": t("이전 대상이 실패했다면 계속 보낼 수 있을까요?", "Can the previous target still serve after it fails?"),
+      },
+      review: { href: "#health", label: t("관련 내용 복습", "Review this topic") },
       index: "03",
       prompt: t("registered이지만 probe가 실패한 app-b에 신규 connection을 보내야 할까요?", "Should a new connection be sent to app-b when it is registered but its probe is failing?"),
       options: [
         { value: "all-registered-backends", label: t("registered이면 항상 후보", "registration always makes it eligible") },
         { value: "affinity-overrides-health", label: t("affinity가 있으면 health보다 우선", "affinity overrides health") },
-        { value: "new-connections-use-healthy-nondraining-backends", label: t("healthy하고 draining이 아닌 후보만 사용", "use only healthy, non-draining candidates") },
+        { value: "new-connections-use-healthy-nondraining-backends", label: t("정상이며 연결을 받는 대상", "Healthy, non-draining targets") },
       ],
       correctAnswer: infrastructureServiceDiscoveryQuestions["health-eligibility"].correctAnswer,
       answerLabel: t("정답: registration과 eligibility는 다릅니다", "Answer: registration and eligibility differ"),
@@ -65,6 +80,11 @@ export function ServiceDiscoveryConceptCheck({
     },
     {
       id: "l4-selection-unit",
+      hints: {
+        "l4-balancer-selects-every-http-request": t("요청 두 개가 같은 TCP 연결을 공유한다면요?", "What if two requests share one TCP connection?"),
+        "dns-selects-every-packet": t("한 연결 안에서 패킷마다 이름을 조회하나요?", "Does each packet in one connection trigger a DNS query?"),
+      },
+      review: { href: "#vip", label: t("관련 내용 복습", "Review this topic") },
       index: "04",
       prompt: t("이 챕터의 L4 load balancer가 backend를 선택하는 단위는?", "At what unit does this chapter's Layer 4 load balancer select a backend?"),
       options: [
@@ -79,6 +99,11 @@ export function ServiceDiscoveryConceptCheck({
     },
     {
       id: "affinity-failure",
+      hints: {
+        "keep-target-until-ttl": t("캐시 유효 시간이 남아도 서버가 실패할 수 있나요?", "Could a server fail before the cached record expires?"),
+        "send-to-all-backends": t("한 연결을 여러 서버에 동시에 보내면 상태는 누가 유지하나요?", "Who would maintain one connection spread over every server?"),
+      },
+      review: { href: "#affinity", label: t("관련 내용 복습", "Review this topic") },
       index: "05",
       prompt: t("sticky target이 unhealthy로 바뀌었습니다. 다음 신규 connection은?", "A sticky target became unhealthy. What should happen to the next new connection?"),
       options: [
@@ -94,7 +119,7 @@ export function ServiceDiscoveryConceptCheck({
   ];
 
   return (
-    <ConceptCheckRenderer
+    <ConceptCheckRenderer locale={locale}
       questions={questions}
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}

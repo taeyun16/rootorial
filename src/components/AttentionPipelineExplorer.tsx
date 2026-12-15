@@ -382,8 +382,8 @@ export function AttentionPipelineExplorer({
       kicker={t("필수 LAB · PREDICT → ROUTE → INSPECT", "REQUIRED LAB · PREDICT → ROUTE → INSPECT")}
       title={t("decoder query 하나가 source memory를 읽는 길", "How one decoder query reads source memory")}
       description={t(
-        "top row를 결과 전에 예측하고, qKᵀ·key축 softmax·αV를 직접 추적한 뒤 value-only 반사실을 실행하세요.",
-        "Predict the top row before revealing it, trace qK transpose, key-axis softmax, and alpha V, then run a value-only counterfactual.",
+        "어느 단어에 가장 주목할지 예측한 뒤 점수와 가중치를 확인하세요. 다음에는 질문(Q)과 키(K)를 고정하고 가져올 값(V)만 바꿔 봅니다.",
+        "Predict which word gets the most attention, then check the scores and weights. Keep the query (Q) and keys (K) fixed and change only the value (V).",
       )}
       actions={(
         <button type="button" className="button button-ghost attention-lab-reset" onClick={resetLab}>
@@ -528,7 +528,7 @@ export function AttentionPipelineExplorer({
             <MathFormula latex={String.raw`c=\sum_j\alpha_jv_j=\alpha V`} display className="attention-stage-formula" />
             <MatrixGrid values={copyMatrix(run.contexts)} label="CONTEXT · [1,3]" rowLabels={["c(q)"]} columnLabels={["c0", "c1", "c2"]} tone="forest" />
             {counterfactualContext ? (
-              <MatrixGrid values={[[...counterfactualContext]]} label="VALUE-ONLY COUNTERFACTUAL · [1,3]" rowLabels={["c'(q)"]} columnLabels={["c0", "c1", "c2"]} tone="terra" />
+              <MatrixGrid values={[[...counterfactualContext]]} label="CHANGE V ONLY · [1,3]" rowLabels={["c'(q)"]} columnLabels={["c0", "c1", "c2"]} tone="terra" />
             ) : null}
           </div>
         )}
@@ -537,17 +537,17 @@ export function AttentionPipelineExplorer({
       {run ? (
         <section className="attention-counterfactual" aria-labelledby="attention-counterfactual-title">
           <div>
-            <span>VALUE-ONLY COUNTERFACTUAL</span>
-            <h4 id="attention-counterfactual-title">{t("선택한 row의 value만 바꾸면 무엇이 변할까요?", "What changes if only the selected row's value changes?")}</h4>
+            <span>CHANGE V ONLY</span>
+            <h4 id="attention-counterfactual-title">{t("선택한 행의 값(V)만 바꾸면 무엇이 변할까요?", "What changes if only the selected row's value changes?")}</h4>
             <p>{t(
-              "query와 모든 key는 고정하고 선택한 value vector만 반대로 바꿉니다. 실행 전에 규칙을 예측하세요.",
-              "Keep the query and every key fixed, then flip only the selected value vector. Predict the rule before running.",
+              "질문(Q)과 모든 키(K)는 고정합니다. 선택한 행의 값(V)만 하나씩 1에서 뺍니다. 예를 들어 0.2는 0.8로 바뀝니다. 가중치와 최종 결과에 어떤 변화가 생길까요?",
+              "Keep the query (Q) and every key (K) fixed. Subtract each number in the selected value row (V) from 1. For example, 0.2 becomes 0.8. What happens to the weights and output?",
             )}</p>
           </div>
           <DirectChoice
             compact
             label={t("변화 예측", "Change prediction")}
-            ariaLabel={t("value만 바꿨을 때의 결과 예측", "Value-only counterfactual prediction")}
+            ariaLabel={t("값(V)만 바꿨을 때의 결과 예측", "Predict the effect of changing only V")}
             value={counterfactualPrediction}
             disabled={counterfactualRevealed}
             options={counterfactualOrder.map((candidate) => ({
@@ -561,7 +561,7 @@ export function AttentionPipelineExplorer({
             onChange={setCounterfactualPrediction}
           />
           <button type="button" className="button button-secondary attention-counterfactual-run" onClick={runValueCounterfactual}>
-            {t("value-only 반사실 실행", "Run value-only counterfactual")}
+            {t("값(V)만 바꿔 실행", "Run with only V changed")}
           </button>
         </section>
       ) : null}
@@ -575,7 +575,7 @@ export function AttentionPipelineExplorer({
           {mastery.inspectedSlotIds.length >= 2 ? "✓" : "○"} {t(`value 기여 검사 ${mastery.inspectedSlotIds.length}/2`, `Value contributions inspected ${mastery.inspectedSlotIds.length}/2`)}
         </span>
         <span className={hasValidCounterfactual ? "is-complete" : undefined}>
-          {hasValidCounterfactual ? "✓" : "○"} {t("value-only 반사실", "Value-only counterfactual")}
+          {hasValidCounterfactual ? "✓" : "○"} {t("값(V)만 바꿔 비교", "Compare after changing only V")}
         </span>
       </div>
 

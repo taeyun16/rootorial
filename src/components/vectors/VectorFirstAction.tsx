@@ -15,6 +15,10 @@ export function VectorFirstAction() {
     </fieldset>
     <button type="button" className="button button-secondary" disabled={!prediction} onClick={() => setChecked(true)}>{t("예측 확인", "Check prediction")}</button>
     {checked && <p role="status">{t("예측", "Prediction")}: {prediction} · {t("실제", "Actual")}: [6, 4]. {t("좌표마다 2를 곱해 크기는 두 배, 방향은 같습니다.", "Each coordinate doubles: twice the magnitude, same direction.")}</p>}
+    {checked && <p className="vector-shape-bridge">{t(
+      "숫자가 두 개여도 [6, 4]는 한 줄이라 축이 하나예요. 배열의 모양은 (2,)입니다. 원래 벡터와 새 벡터를 행으로 쌓은 [[3, 2], [6, 4]]는 2행 2열이라 모양이 (2, 2)예요.",
+      "The two numbers in [6, 4] lie along one axis. Its shape is (2,). Stack the original and new vectors as rows in [[3, 2], [6, 4]]. Now there are two rows and two columns, so the shape is (2, 2).",
+    )}</p>}
     <nav><a href="#basics">{t("숫자를 바꿔 더 실험하기", "Experiment with other values")}</a><a href="#orientation">{t("첫 필수 실습 · 배열 구조 맞히기", "First required exercise · array shapes")}</a></nav>
     <small>{t("이 첫 조작은 완료 조건이 아닙니다. 필수 경로는 배열 구조 → 축 조립 → 이해 확인입니다.", "This warm-up does not count toward completion. The required path is array shapes → axis assembly → concept check.")}</small>
   </section>;

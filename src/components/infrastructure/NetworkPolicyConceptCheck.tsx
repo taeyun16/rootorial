@@ -21,15 +21,20 @@ export function NetworkPolicyConceptCheck({
   const questions: Array<ConceptQuestionSpec<QuestionId>> = [
     {
       id: "filter-hook-scope",
+      hints: {
+        "router-local-input-uses-forward": t("패킷이 이 장치에서 끝나는지 먼저 판단하세요.", "First decide whether delivery ends on this router."),
+        "all-ingress-uses-input": t("패킷을 처음 만든 주체가 라우터의 로컬 프로세스인가요?", "Did a local process on the router originate this packet?"),
+      },
+      review: { href: "#hooks", label: t("관련 내용 복습", "Review this topic") },
       index: "01",
       prompt: t(
         "client에서 app으로 지나가며 router 자체 주소가 목적지가 아닌 packet은 어느 filter hook을 통과할까요?",
         "Which filter hook sees a client-to-app packet whose destination is not the router itself?",
       ),
       options: [
-        { value: "router-local-input-uses-forward", label: t("router-local packet처럼 INPUT", "INPUT, like router-local traffic") },
-        { value: "transit-packet-uses-forward-hook", label: t("transit packet이므로 FORWARD", "FORWARD, because the packet is in transit") },
-        { value: "all-ingress-uses-input", label: t("들어오는 모든 packet은 INPUT", "all arriving packets use INPUT") },
+        { value: "router-local-input-uses-forward", label: t("INPUT", "INPUT") },
+        { value: "transit-packet-uses-forward-hook", label: t("FORWARD", "FORWARD") },
+        { value: "all-ingress-uses-input", label: t("OUTPUT", "OUTPUT") },
       ],
       correctAnswer: infrastructureNetworkPolicyQuestions["filter-hook-scope"].correctAnswer,
       answerLabel: t("정답: transit packet은 FORWARD hook", "Answer: transit packets use the FORWARD hook"),
@@ -44,6 +49,11 @@ export function NetworkPolicyConceptCheck({
     },
     {
       id: "default-deny-contract",
+      hints: {
+        "accept-then-deny-known-ports": t("새 포트에 대한 규칙이 없으면 어떤 처리로 끝날까요?", "What happens on a new port with no matching rule?"),
+        "nat-implies-deny": t("주소 변환 규칙과 허용 결정을 따로 보세요.", "Separate address translation from the filtering decision."),
+      },
+      review: { href: "#default-deny", label: t("관련 내용 복습", "Review this topic") },
       index: "02",
       prompt: t(
         "default-deny 정책의 가장 작은 규칙은 무엇일까요?",
@@ -67,6 +77,11 @@ export function NetworkPolicyConceptCheck({
     },
     {
       id: "terminal-verdict-order",
+      hints: {
+        "rule-order-only-affects-counters": t("평가를 끝내는 판정 뒤에도 다음 규칙을 방문하나요?", "Does evaluation continue after a terminal verdict?"),
+        "last-rule-always-wins": t("마지막 규칙까지 실제로 도달하는지 확인하세요.", "Does the packet reach the last rule?"),
+      },
+      review: { href: "#rule-order", label: t("관련 내용 복습", "Review this topic") },
       index: "03",
       prompt: t(
         "specific allow보다 앞선 counter drop이 packet과 match하면 뒤의 allow는 어떻게 될까요?",
@@ -75,7 +90,7 @@ export function NetworkPolicyConceptCheck({
       options: [
         { value: "rule-order-only-affects-counters", label: t("counter 값만 달라지고 verdict는 같음", "only counters change; the verdict is unchanged") },
         { value: "last-rule-always-wins", label: t("항상 마지막 allow가 승리", "the last allow always wins") },
-        { value: "first-matching-terminal-verdict-controls-chain", label: t("먼저 match한 terminal drop에서 chain 평가 종료", "the first matching terminal drop ends chain evaluation") },
+        { value: "first-matching-terminal-verdict-controls-chain", label: t("첫 drop에서 중단", "Stop at the first matching drop") },
       ],
       correctAnswer: infrastructureNetworkPolicyQuestions["terminal-verdict-order"].correctAnswer,
       answerLabel: t("정답: 먼저 match한 terminal verdict", "Answer: the first matching terminal verdict"),
@@ -90,6 +105,11 @@ export function NetworkPolicyConceptCheck({
     },
     {
       id: "stateful-reply-rule",
+      hints: {
+        "reply-is-new-to-opposite-port": t("방향이 바뀌어도 기존 연결 기록에 일치하나요?", "Could the reverse direction match an existing connection?"),
+        "allow-all-ephemeral-ports": t("관련 없는 연결까지 열리지 않는지 확인하세요.", "Would unrelated connections be allowed too?"),
+      },
+      review: { href: "#stateful-return", label: t("관련 내용 복습", "Review this topic") },
       index: "04",
       prompt: t(
         "허용된 client → app 연결의 reply를 최소 권한으로 여는 규칙은?",
@@ -113,6 +133,11 @@ export function NetworkPolicyConceptCheck({
     },
     {
       id: "firewall-vs-reachability",
+      hints: {
+        "drop-policy-creates-return-route": t("필터가 경로 표에 어떤 항목을 추가했나요?", "Did the filter add a route?"),
+        "accept-policy-enables-forwarding": t("허용 규칙과 커널의 전달 설정을 각각 확인하세요.", "Inspect the allow rule and forwarding switch separately."),
+      },
+      review: { href: "#reachability-first", label: t("관련 내용 복습", "Review this topic") },
       index: "05",
       prompt: t(
         "return route가 없고 forwarding도 꺼진 topology에 policy accept를 적용하면 무엇이 수리될까요?",
@@ -137,7 +162,7 @@ export function NetworkPolicyConceptCheck({
   ];
 
   return (
-    <ConceptCheckRenderer
+    <ConceptCheckRenderer locale={locale}
       questions={questions}
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}

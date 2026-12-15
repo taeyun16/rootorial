@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -120,9 +121,9 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
             <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">
               {isKo ? (
-                <>forward pass logits를 <em>학습 가능한 loop</em>로 바꿉니다. 한 batch의 gradient와 Adam 기억을 분리하고, train loss가 아니라 validation으로 멈출 지점을 고릅니다.</>
+                <>표본 7개를 두 개씩 묶어 모델을 고칩니다. 마지막 한 개까지 쓰면 <em>몇 번 갱신할까요?</em> 학습에 쓰지 않은 표본으로 어느 시점의 모델이 가장 좋은지도 확인합니다.</>
               ) : (
-                <>Turn a forward pass that produces logits into a <em>loop that trains</em>. Keep the gradient of one batch apart from the state Adam carries between batches, and decide when to stop from validation loss, not training loss.</>
+                <>Train on seven examples, two at a time. <em>How many updates</em> will you make if you include the last example? Use separate validation examples to decide which version of the model to keep.</>
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
@@ -415,6 +416,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
           <section className="article-section concept-check-section" id="check">
             <div className="margin-label">10 — CHECK</div>
             <TrainingConceptCheck onMasteryChange={setConceptsMastered} />
+            <PredictionPair task={predictionTask} />
           </section>
 
           <section className="chapter-finish">
@@ -458,3 +460,25 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
     </main>
   );
 }
+
+const predictionTask = {
+  title: ["마지막 묶음도 갱신에 쓰일까요?", "Does the last batch count?"],
+  prompt: ["표본 11개를 한 번씩 읽고 묶음마다 한 번 갱신합니다. 남은 표본도 사용하면 총 몇 번 갱신할까요?", "Read 11 samples once. Update once per batch and keep any partial batch. How many updates are there?"],
+  scenarios: [
+    { condition: ["한 묶음에 3개", "Batch size 3"], answer: 4 },
+    { condition: ["한 묶음에 5개", "Batch size 5"], answer: 3 },
+  ],
+  example: {
+    question: ["표본 7개를 4개씩 묶습니다. 남은 표본도 쓴다면 두 번째 묶음의 크기는 얼마일까요?", "Group seven samples into batches of four. If you use every sample, how large is the second batch?"],
+    choices: ["4", "3"],
+    correct: 1,
+    hint: ["첫 묶음에 4개를 넣고 남은 표본을 세세요. 표본을 더 만들지는 않습니다.", "Count what remains after taking four samples. No extra samples are added."],
+    explanation: ["7 − 4 = 3입니다. 크기가 작은 마지막 묶음도 한 번의 갱신으로 셉니다.", "7 − 4 = 3. The smaller final batch still counts as one update."],
+  },
+  commonMistake: {
+    values: [3, 2],
+    hint: ["가득 찬 묶음만 센 값입니다. 묶고 남은 표본은 몇 개이며, 그 표본은 언제 학습에 쓸까요?", "This counts only full batches. How many samples are left, and when will you train on them?"],
+  },
+  hint: ["가득 찬 묶음을 그린 다음 남은 표본으로 마지막 묶음을 만드세요.", "Draw the full batches, then group any leftover samples together."],
+  explanation: ["A는 3 + 3 + 3 + 2, B는 5 + 5 + 1입니다. 마지막에 한 개만 남아도 한 번 더 갱신합니다.", "The groups are 3 + 3 + 3 + 2 and 5 + 5 + 1. Even a single remaining sample adds one update."],
+} satisfies PredictionTask;

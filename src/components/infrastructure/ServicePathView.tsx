@@ -16,7 +16,6 @@ import {
 } from "./InfrastructureInteractionPrimitives";
 
 export function ServicePathView({
-  preview,
   evaluation,
   draft,
   onResolverPolicyChange,
@@ -26,7 +25,6 @@ export function ServicePathView({
   onAlgorithmChange,
   onAffinityFailurePolicyChange,
 }: {
-  preview: ServicePathEvaluation;
   evaluation: ServicePathEvaluation | null;
   draft: ServicePathDraft;
   onResolverPolicyChange: (value: ResolverPolicy) => void;
@@ -41,8 +39,8 @@ export function ServicePathView({
   const t = (ko: string, en: string) => isKo ? ko : en;
   const id = useId().replace(/:/g, "");
   const visual = useMemo(
-    () => buildServicePathVisualState(preview, evaluation ? (evaluation.passed ? "passed" : "failed") : "not-run"),
-    [evaluation, preview],
+    () => evaluation && buildServicePathVisualState(evaluation, evaluation.passed ? "passed" : "failed"),
+    [evaluation],
   );
   const titleId = `${id}-service-path-title`;
   const descriptionId = `${id}-service-path-description`;
@@ -59,39 +57,49 @@ export function ServicePathView({
     "ineligible-affinity-retained": { ko: "실패 target affinity 유지", en: "FAILED AFFINITY RETAINED" },
     "listener-missing": { ko: "backend listener 없음", en: "BACKEND LISTENER MISSING" },
   };
-  const reason = reasonCopy[visual.displayedReason][locale];
-  const before = preview.dns.beforeExpiry;
-  const after = preview.dns.atExpiry;
-  const selectedBackend = preview.balancing.afterFailure.backendId;
-  const description = visual.mode === "dns-lifecycle"
-    ? t(
-        `client가 api.internal을 조회합니다. t=${before.atSeconds}에는 ${before.source}에서 ${before.address}, t=${after.atSeconds}에는 ${after.source}에서 ${after.address}를 얻습니다. 현재 실행 상태는 ${reason}입니다.`,
-        `The client resolves api.internal. At t=${before.atSeconds} it receives ${before.address} from ${before.source}; at t=${after.atSeconds} it receives ${after.address} from ${after.source}. The current execution state is ${reason}.`,
-      )
-    : t(
-        `client-a connection이 VIP와 L4 balancer를 지나 ${selectedBackend ?? "선택된 backend 없음"}으로 향합니다. app-b는 unhealthy이며 현재 실행 상태는 ${reason}입니다.`,
-        `The client-a connection crosses the VIP and Layer 4 balancer toward ${selectedBackend ?? "no selected backend"}. app-b is unhealthy. The current execution state is ${reason}.`,
+  const reason = reasonCopy[visual?.displayedReason ?? "not-run"][locale];
+  const selectedBackend = draft.mode === "health-affinity" ? evaluation?.balancing.afterFailure.backendId : null;
+  function describePath() {
+    if (draft.mode === "dns-lifecycle") {
+      if (!evaluation) return t(
+        `client가 api.internal을 조회합니다. ${draft.cacheStoredAtSeconds}초에 주소를 저장했고 유효 시간은 ${draft.ttlSeconds}초입니다. 두 시점의 결과를 예측하고 실행하세요.`,
+        `The client resolves api.internal. The address was cached at ${draft.cacheStoredAtSeconds}s with a TTL of ${draft.ttlSeconds}s. Predict both lookups and run the exercise.`,
       );
+      const { beforeExpiry: before, atExpiry: after } = evaluation.dns;
+      return t(
+        `client가 api.internal을 조회합니다. ${before.atSeconds}초에는 ${before.source}에서 ${before.address}, ${after.atSeconds}초에는 ${after.source}에서 ${after.address}를 얻습니다. ${reason}`,
+        `The client resolves api.internal. At t=${before.atSeconds} it receives ${before.address} from ${before.source}. At t=${after.atSeconds} it receives ${after.address} from ${after.source}. ${reason}.`,
+      );
+    }
+    if (!evaluation) return t(
+      "app-b가 응답하지 않습니다. 같은 클라이언트가 두 번 연결한 뒤 선택된 서버에 장애가 나면 어떻게 될까요?",
+      "app-b is unhealthy. Predict two connections from the same client and what happens when the selected server fails.",
+    );
+    return t(
+      `장애 이후 client-a의 연결 대상은 ${selectedBackend ?? "없음"}입니다. ${reason}`,
+      `After the failure, the target for client-a is ${selectedBackend ?? "unavailable"}. ${reason}.`,
+    );
+  }
 
   return (
     <section
       className="service-path-visualization"
       data-testid="service-path-visualization"
-      data-service-mode={visual.mode}
-      data-topology-state={visual.topologyState}
-      data-cache-state={visual.cacheState}
-      data-resolution-state={visual.resolutionState}
-      data-selection-state={visual.selectionState}
-      data-grade-state={visual.gradeState}
-      data-path-state={visual.pathState}
+      data-service-mode={draft.mode}
+      data-topology-state={visual?.topologyState ?? "not-run"}
+      data-cache-state={visual?.cacheState ?? "not-run"}
+      data-resolution-state={visual?.resolutionState ?? "not-run"}
+      data-selection-state={visual?.selectionState ?? "not-run"}
+      data-grade-state={visual?.gradeState ?? "not-run"}
+      data-path-state={visual?.pathState ?? "not-run"}
     >
       <div className="service-visual-heading">
-        <div><span>LIVE SERVICE PATH</span><strong id={titleId}>{visual.mode === "dns-lifecycle" ? "DNS TTL HANDOFF" : "HEALTH + AFFINITY"}</strong></div>
-        <span className={`service-state-badge is-${visual.pathState}`}>{reason}</span>
+        <div><span>LIVE SERVICE PATH</span><strong id={titleId}>{draft.mode === "dns-lifecycle" ? "DNS TTL HANDOFF" : "HEALTH + AFFINITY"}</strong></div>
+        <span className={`service-state-badge is-${visual?.pathState ?? "not-run"}`}>{reason}</span>
       </div>
 
       <div className="service-map" role="group" aria-labelledby={`${titleId} ${descriptionId}`}>
-        <p className="sr-only" id={descriptionId}>{description}</p>
+        <p className="sr-only" id={descriptionId}>{describePath()}</p>
         <svg className="service-map-connectors" viewBox="0 0 1000 180" preserveAspectRatio="none" aria-hidden="true">
           <defs><marker id={`${id}-arrow`} markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" /></marker></defs>
           <path d="M125 90H315" markerEnd={`url(#${id}-arrow)`} />
@@ -100,11 +108,11 @@ export function ServicePathView({
           <path className="service-control-edge" d="M625 145C720 205 805 205 900 145" />
         </svg>
         <article className="service-boundary-card" data-boundary-id="client"><span>01 · SOURCE</span><strong>client netns</strong><code>client-a</code><small>{t("새 connection", "new connection")}</small></article>
-        <article className="service-boundary-card" data-boundary-id="resolver"><span>02 · DISCOVERY</span><strong>resolver cache</strong><code>api.internal</code><small>{visual.mode === "dns-lifecycle" ? `TTL 60s · ${t("만료", "expires")} t=${preview.dns.beforeExpiry.cacheExpiresAtSeconds}` : t("fresh VIP answer", "fresh VIP answer")}</small></article>
+        <article className="service-boundary-card" data-boundary-id="resolver"><span>02 · DISCOVERY</span><strong>resolver cache</strong><code>api.internal</code><small>{draft.mode === "dns-lifecycle" ? `TTL ${draft.ttlSeconds}s` : t("fresh VIP answer", "fresh VIP answer")}</small></article>
         <article className="service-boundary-card" data-boundary-id="edge"><span>03 · ENTRY</span><strong>L4 VIP</strong><code>10.40.0.20:8080</code><small>{t("connection selector", "connection selector")}</small></article>
         <div className="service-backend-pool" data-boundary-id="backend-pool">
           <span>04 · BACKEND POOL</span>
-          {visual.backends.map((backend) => {
+          {(visual?.backends ?? draft.backends).map((backend) => {
             const selected = selectedBackend === backend.id;
             return (
               <article
@@ -121,34 +129,40 @@ export function ServicePathView({
         </div>
       </div>
 
-      {visual.mode === "dns-lifecycle" ? (
+      {draft.mode === "dns-lifecycle" ? (
         <div className="service-direct-controls">
           <div className="service-ttl-timeline" aria-label={t("DNS TTL handoff timeline", "DNS TTL handoff timeline")}>
-            <div data-time-state="cached"><span>t=100</span><strong>{t("cache 저장", "CACHE STORED")}</strong><code>10.40.0.10</code></div>
-            <div data-time-state={before.source}><span>t=159</span><strong>{before.source.toUpperCase()}</strong><code>{before.address}</code></div>
-            <div data-time-state={after.source}><span>t=160</span><strong>{t("TTL 만료", "TTL EXPIRES")}</strong><code>{after.address}</code></div>
+            <div data-time-state="cached"><span>t={draft.cacheStoredAtSeconds}</span><strong>{t("주소 저장", "CACHE STORED")}</strong><code>{draft.cachedAddress}</code></div>
+            {[draft.beforeExpirySeconds, draft.atExpirySeconds].map((at, index) => {
+              const result = index === 0 ? evaluation?.dns.beforeExpiry : evaluation?.dns.atExpiry;
+              return <div key={at} data-time-state={result?.source ?? "not-run"}>
+                <span>t={at}</span>
+                <strong>{result ? result.source.toUpperCase() : t("실행 후 확인", "RUN TO REVEAL")}</strong>
+                {result && <code>{result.address}</code>}
+              </div>;
+            })}
           </div>
           <InfrastructureChoiceRail
             compact
             controlId="resolver-policy"
-            label={t("timeline에서 resolver가 answer를 바꾸는 시점", "When the resolver changes answers on the timeline")}
+            label={t("저장한 주소를 다시 조회하는 규칙", "When the resolver changes answers on the timeline")}
             value={draft.resolverPolicy}
             options={[
-              { value: "cache-forever", label: t("계속 cache", "Keep cache"), detail: "t=159 · 160 cache" },
-              { value: "refresh-early", label: t("즉시 refresh", "Refresh early"), detail: "t=159 · 160 authority" },
-              { value: "honor-ttl", label: t("TTL 준수", "Honor TTL"), detail: "t=159 cache → t=160 authority" },
+              { value: "cache-forever", label: t("계속 보관", "Keep cache") },
+              { value: "refresh-early", label: t("즉시 갱신", "Refresh early") },
+              { value: "honor-ttl", label: t("TTL 준수", "Honor TTL") },
             ]}
             onChange={onResolverPolicyChange}
           />
           <InfrastructureChoiceRail
             compact
             controlId="old-vip-retirement"
-            label={t("기존 VIP를 timeline에서 제거할 시점", "When to remove the old VIP from the timeline")}
+            label={t("기존 서비스 주소(VIP)를 내릴 시점", "When to remove the old VIP from the timeline")}
             value={draft.oldVipRetirementSeconds}
             options={[
-              { value: 150, label: "t=150", detail: t("TTL 전 종료", "before TTL") },
-              { value: 160, label: "t=160", detail: t("TTL 경계", "at TTL") },
-              { value: 220, label: "t=220", detail: t("TTL 후 유지", "after TTL") },
+              { value: 150, label: "t=150" },
+              { value: 160, label: "t=160" },
+              { value: 220, label: "t=220" },
             ]}
             onChange={onOldVipRetirementChange}
           />
@@ -164,11 +178,11 @@ export function ServicePathView({
         </div>
       ) : (
         <div className="service-direct-controls">
-          <div className="service-affinity-trace" aria-label={t("affinity failure trace", "Affinity failure trace")}>
-            <span>client-a #1 → <strong>{preview.balancing.first.backendId ?? "none"}</strong></span>
-            <span>client-a #2 → <strong>{preview.balancing.repeated.backendId ?? "none"}</strong></span>
-            <span>{preview.balancing.failedBackendId ?? "target"} DOWN → <strong>{preview.balancing.afterFailure.backendId ?? "none"}</strong></span>
-          </div>
+          {evaluation && <div className="service-affinity-trace" aria-label={t("affinity failure trace", "Affinity failure trace")}>
+            <span>client-a #1 → <strong>{evaluation.balancing.first.backendId ?? "none"}</strong></span>
+            <span>client-a #2 → <strong>{evaluation.balancing.repeated.backendId ?? "none"}</strong></span>
+            <span>{evaluation.balancing.failedBackendId ?? "target"} DOWN → <strong>{evaluation.balancing.afterFailure.backendId ?? "none"}</strong></span>
+          </div>}
           <InfrastructureChoiceRail
             compact
             controlId="backend-membership"
@@ -205,9 +219,9 @@ export function ServicePathView({
         </div>
       )}
 
-      <ol className="service-path-stages" aria-label={t("실행된 service path 단계", "Executed service path stages")}>
+      {visual && <ol className="service-path-stages" aria-label={t("실행된 service path 단계", "Executed service path stages")}>
         {visual.path.map((stage) => <li key={stage.id} data-path-stage={stage.id} data-hop-status={stage.status}><span aria-hidden="true">{stage.status === "passed" ? "✓" : stage.status === "blocked" ? "×" : "○"}</span><code>{stage.label}</code><small>{stage.status.toUpperCase()}</small></li>)}
-      </ol>
+      </ol>}
       <div className="service-edge-legend" aria-label={t("edge 의미", "Edge meanings")}><span><i aria-hidden="true" />FLOW</span><span><i className="is-control" aria-hidden="true" />HEALTH CONTROL</span></div>
     </section>
   );

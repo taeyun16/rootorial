@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -119,8 +120,8 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
             <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">
               {t(
-                "query 하나가 바깥 memory를 읽던 Attention을, 같은 token sequence의 모든 행이 서로를 읽는 계산으로 넓힙니다. projection, scaling, mask, head를 한꺼번에 뭉뚱그리지 말고 단계마다 실행해 확인하세요.",
-                "In the previous chapter one query read an external memory. Now every row of a token sequence reads that same sequence. You will run projection, scaling, masking, and the split into heads one step at a time instead of hiding them in a single call.",
+                "‘나는 오늘’ 다음에 올 말을 예측할 때 뒤에 적힌 답을 읽어도 될까요? 각 토큰이 같은 문장에서 어떤 위치를 읽는지 살펴보고, 미래 위치를 가리면 계산이 어떻게 달라지는지 확인합니다.",
+                "When predicting the word after ‘Today I’, should the model see the answer ahead? Trace which positions each token reads in the same sentence, then mask future positions and compare the results.",
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
@@ -340,6 +341,7 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
           <section className="article-section concept-check-section" id="check">
             <div className="margin-label">11 — CONCEPT CHECK</div>
             <SelfAttentionConceptCheck onMasteryChange={setConceptsMastered} />
+            <PredictionPair task={predictionTask} />
             <div className="self-attention-completion-checklist" role="status" aria-live="polite">
               <span className={labComplete ? "is-complete" : undefined}>{labComplete ? "✓" : "○"} {t("핵심 과제 3개", "Three core challenges")}</span>
               <span className={`is-optional${debuggerComplete ? " is-complete" : ""}`}>{debuggerComplete ? "✓" : t("선택", "Optional")} {t("causal multi-head 바로잡기", "Causal multi-head repairs")}</span>
@@ -371,3 +373,25 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
     </main>
   );
 }
+
+const predictionTask = {
+  title: ["미래 토큰이 앞 행을 바꿀까요?", "Can a future token change an earlier row?"],
+  prompt: ["두 번째 토큰은 인과 마스크 덕분에 자신과 첫 번째 토큰만 읽습니다. 두 가중치가 각각 0.5라면 두 번째 행의 출력은 얼마일까요?", "With a causal mask, the second token sees only itself and the first token. Each has weight 0.5. Find the output of row two."],
+  scenarios: [
+    { condition: "V = [2, 6, 8]", answer: 4 },
+    { condition: "V = [2, 6, 80]", answer: 4 },
+  ],
+  example: {
+    question: ["인과 마스크를 쓴 첫 토큰이 읽는 값은 [7, 9] 중 무엇일까요?", "With a causal mask, which values in [7, 9] can the first token read?"],
+    choices: ["7", "7, 9"],
+    correct: 0,
+    hint: ["두 번째 위치의 값은 첫 번째 토큰 기준으로 과거일까요, 미래일까요?", "Is the second value in the past or the future relative to the first token?"],
+    explanation: ["첫 토큰은 자신만 읽습니다. 위치가 한 칸씩 뒤로 갈 때마다 읽을 수 있는 범위도 한 칸씩 늘어납니다.", "The first token can read only itself. Each step to the right brings one more position into view."],
+  },
+  commonMistake: {
+    values: [8, 44],
+    hint: ["세 값 모두에 0.5를 곱해 더하면 이 값이 나옵니다. 미래 위치를 가린 뒤 남은 두 값은 무엇인가요?", "This is what you get by weighting all three values by 0.5. Which two remain after masking the future?"],
+  },
+  hint: ["두 번째 행에서 읽을 수 있는 값에만 밑줄을 그어 보세요. 두 답이 같아도 됩니다.", "Underline only the values visible to row two. The answers may be equal."],
+  explanation: ["두 경우 모두 (2 + 6) ÷ 2입니다. 바뀐 값은 미래 위치에 있어 가중치가 0입니다.", "Both cases give (2 + 6) ÷ 2. The changed value sits in the future and gets zero weight."],
+} satisfies PredictionTask;

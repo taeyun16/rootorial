@@ -315,10 +315,10 @@ export function SequenceMemoryLab({
     <InteractiveLab
       className="sequences-memory-lab"
       kicker={t("필수 LAB · ORDER → STATE → MEMORY", "REQUIRED LAB · ORDER → STATE → MEMORY")}
-      title={t("같은 입력도 순서와 recurrence에 따라 다른 기억이 됩니다", "The same inputs form different memories under order and recurrence")}
+      title={t("같은 숫자를 다른 순서로 읽으면 무엇이 남을까요?", "What changes when you read the same numbers in a different order?")}
       description={t(
-        "결과를 보기 전에 마지막 state를 예측하고, 단순 RNN에서 신호가 줄어드는 모습과 LSTM cell의 경로를 시점별 수치로 따라가세요.",
-        "Predict final state before revealing it, then trace vanilla-RNN decay and the LSTM cell path through numerical timesteps.",
+        "마지막에 남을 값을 먼저 예측하세요. 단순 RNN은 이전의 기억을 다음 단계로 넘깁니다. LSTM을 고르면 저장한 값 c와 그중 밖으로 보여 주는 값 h를 따로 읽어 보세요.",
+        "Predict the final value first. A simple RNN passes its previous state to the next step. For the LSTM, compare the stored value c with the visible output h at each step.",
       )}
       actions={(
         <button type="button" className="button button-ghost" onClick={resetLab}>

@@ -34,6 +34,10 @@ export function ConceptCheck({ onMasteryChange, readinessMessage }: ConceptCheck
   const questions: Array<ConceptQuestionSpec<QuestionId>> = [
     {
       id: "orientation",
+      hints: {
+        "flat": t("두 입력 모두 축이 두 개예요. 더할 때 어느 축이 사라질까요?", "Both inputs have two axes. Which operation would remove an axis?"),
+        "error": t("각 축의 길이가 서로 같거나 한쪽이 1인지 확인하세요.", "Check each axis. Are the lengths equal or is one of them 1?"),
+      },
       review: { href: "#orientation", label: t("관련 그림과 실습으로 복습", "Review the related visual and exercise") },
       index: "01",
       prompt: isKo
@@ -47,11 +51,15 @@ export function ConceptCheck({ onMasteryChange, readinessMessage }: ConceptCheck
       correctAnswer: questionContracts.orientation.correctAnswer,
       answerLabel: <>{t("정답:", "Answer:")} <code>(3, 3)</code></>,
       correctFeedback: t("맞았습니다. 두 축으로 브로드캐스팅되어 3 × 3 행렬이 됩니다.", "Right. Broadcasting expands both axes into a 3 × 3 matrix."),
-      incorrectFeedback: t("(1, 3)과 (3, 1)은 각 축이 확장되어 결과가 (3, 3)이 됩니다.", "The (1, 3) and (3, 1) shapes expand along their missing axes, producing (3, 3)."),
+      incorrectFeedback: t("(1, 3)과 (3, 1)은 각 축이 확장되어 결과가 (3, 3)이 됩니다.", "The (1, 3) and (3, 1) shapes expand along their length-one axes, producing (3, 3)."),
       visual: <ConceptVisualExplanation kind="orientation" />,
     },
     {
       id: "normalization",
+      hints: {
+        "zero": t("그대로 두면 길이가 1이 될까요?", "Would leaving it unchanged give a length of one?"),
+        "one": t("[1, 1]의 길이와 원래 벡터를 나눌 값을 각각 구해 보세요.", "Find the length of [1, 1] and the divisor you would use on the original vector."),
+      },
       review: { href: "#basics", label: t("관련 그림과 실습으로 복습", "Review the related visual and exercise") },
       index: "02",
       prompt: isKo
@@ -74,6 +82,10 @@ export function ConceptCheck({ onMasteryChange, readinessMessage }: ConceptCheck
     },
     {
       id: "tensor-shape",
+      hints: {
+        "4-8": t("두 문장을 구별할 축이 어디 있나요?", "Which axis distinguishes the two sentences?"),
+        "8-4-2": t("맨 앞 축이 문장 수라면 첫 숫자는 몇이어야 할까요?", "If the first axis counts sentences, which number belongs there?"),
+      },
       review: { href: "#tensor-shape", label: t("관련 그림과 실습으로 복습", "Review the related visual and exercise") },
       index: "03",
       prompt: t("두 문장에 각각 토큰 4개가 있고 임베딩 차원이 8이라면 입력 shape는?", "What is the input shape for two sentences with four tokens each and embedding dimension 8?"),
@@ -90,6 +102,10 @@ export function ConceptCheck({ onMasteryChange, readinessMessage }: ConceptCheck
     },
     {
       id: "broadcast-shape",
+      hints: {
+        "shape-expanded": t("뒤에서 두 번째 축끼리 맞춰 보세요. 두 값이 같은가요?", "Align the second axes from the right. Are their lengths equal?"),
+        "cannot-add": t("오른쪽 두 축을 맞추고 비어 있는 맨 앞자리에 길이 1을 넣어 보세요.", "Align from the right and supply 1 for the missing leading dimension."),
+      },
       review: { href: "#tensor-shape", label: t("관련 그림과 실습으로 복습", "Review the related visual and exercise") },
       index: "04",
       prompt: isKo
@@ -108,9 +124,13 @@ export function ConceptCheck({ onMasteryChange, readinessMessage }: ConceptCheck
     },
     {
       id: "dot-product",
+      hints: {
+        "one": t("같은 방향과 직각을 비교해 보세요. 두 경우의 각도는 어떻게 다른가요?", "Compare parallel and perpendicular arrows. Which angle does each form?"),
+        "negative": t("내적이 음수가 되려면 두 화살표 사이 각도가 직각보다 커야 할까요?", "Would a negative dot product require an angle greater than a right angle?"),
+      },
       review: { href: "#dot-product", label: t("관련 그림과 실습으로 복습", "Review the related visual and exercise") },
       index: "05",
-      prompt: t("두 벡터가 직교하면 내적과 코사인 유사도는?", "When two vectors are perpendicular, what are their dot product and cosine similarity?"),
+      prompt: t("길이가 0이 아닌 두 벡터가 직교하면 내적과 코사인 유사도는?", "When two nonzero vectors are perpendicular, what are their dot product and cosine similarity?"),
       options: questionOptions(questionContracts["dot-product"].answers, {
         zero: t("둘 다 0", "Both are 0"),
         one: t("둘 다 1", "Both are 1"),
@@ -129,7 +149,7 @@ export function ConceptCheck({ onMasteryChange, readinessMessage }: ConceptCheck
   ];
 
   return (
-    <ConceptCheckRenderer
+    <ConceptCheckRenderer locale={locale}
       questions={questions}
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}

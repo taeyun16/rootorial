@@ -21,6 +21,11 @@ export function TransformerBlockConceptCheck({
   const questions: Array<ConceptQuestionSpec<QuestionId>> = [
     {
       id: "position-input",
+      hints: {
+        "mask-alone-encodes-position": t("가려지는 영역과 위치 신호가 더해지는 곳을 구분하세요.", "Separate the mask from the place where positions are added."),
+        "add-position-after-logits": t("첫 블록이 계산할 때 이미 순서를 알아야 할까요?", "Does the first block need position information?"),
+      },
+      review: { href: "#position", label: t("관련 내용 복습", "Review this topic") },
       index: "01",
       prompt: t(
         "이 장의 absolute sinusoidal 예시에서 같은 token embedding의 순서를 구분하려면 위치 신호를 어디에 더해야 할까요?",
@@ -33,7 +38,7 @@ export function TransformerBlockConceptCheck({
         },
         {
           value: "add-sinusoidal-once-before-first-block",
-          label: t("첫 블록에 들어가기 전 token embedding에 sinusoidal 신호를 한 번 더한다", "add the sinusoidal signal once to token embeddings before the first block"),
+          label: t("첫 블록 직전 임베딩에 한 번", "Once, before the first block"),
         },
         {
           value: "add-position-after-logits",
@@ -53,6 +58,11 @@ export function TransformerBlockConceptCheck({
     },
     {
       id: "prenorm-residual",
+      hints: {
+        "add-before-sublayer": t("정규화를 거치지 않고 이어지는 선을 따라가세요.", "Trace the branch that bypasses normalization."),
+        "normalize-token-axis": t("한 행을 고정하고 어느 축에서 평균을 내는지 보세요.", "Keep one row fixed and find the mean axis."),
+      },
+      review: { href: "#prenorm", label: t("관련 내용 복습", "Review this topic") },
       index: "02",
       prompt: t(
         "pre-LayerNorm Self-Attention sublayer의 올바른 계산 순서는?",
@@ -65,7 +75,7 @@ export function TransformerBlockConceptCheck({
         },
         {
           value: "normalize-run-add-original",
-          label: t("LN(x)로 Attention을 실행하고, 결과를 원래 x에 같은 자리끼리 더한다", "run attention on LN(x), then add the result element-wise to the original x"),
+          label: t("x + Attention(LN(x))", "x + Attention(LN(x))"),
         },
         {
           value: "normalize-token-axis",
@@ -85,6 +95,11 @@ export function TransformerBlockConceptCheck({
     },
     {
       id: "layernorm-axis",
+      hints: {
+        "tokens-within-feature": t("두 번째 토큰을 바꾸면 첫 행의 평균도 변할까요?", "Should changing the second token affect the first row’s mean?"),
+        "all-cells-global": t("문장 전체에 평균이 하나인지 행마다 있는지 세세요.", "Count means per sequence and per row."),
+      },
+      review: { href: "#layernorm", label: t("관련 내용 복습", "Review this topic") },
       index: "03",
       prompt: t(
         "X shape가 [T,d_model]일 때 LayerNorm이 평균과 분산을 계산하는 축은?",
@@ -97,7 +112,7 @@ export function TransformerBlockConceptCheck({
         },
         {
           value: "features-within-token",
-          label: t("token 행 하나 안의 feature d_model개를 묶는다", "group the d_model features within each token row"),
+          label: t("한 토큰의 특성 축", "One token’s features"),
         },
         {
           value: "all-cells-global",
@@ -117,6 +132,11 @@ export function TransformerBlockConceptCheck({
     },
     {
       id: "positionwise-ffn",
+      hints: {
+        "mix-token-rows": t("토큰끼리 섞는 역할을 맡은 앞 단계를 떠올리세요.", "Which earlier step mixes information across tokens?"),
+        "one-linear-no-activation": t("두 선형 변환 사이의 활성화 함수를 찾으세요.", "Look between the two linear transformations."),
+      },
+      review: { href: "#ffn", label: t("관련 내용 복습", "Review this topic") },
       index: "04",
       prompt: t(
         "Transformer block의 position-wise FFN은 token 행을 어떻게 처리할까요?",
@@ -125,7 +145,7 @@ export function TransformerBlockConceptCheck({
       options: [
         {
           value: "shared-mlp-each-token-row",
-          label: t("모든 row에 같은 d_model→d_ff→d_model MLP를 독립 적용한다", "apply the same d_model to d_ff to d_model MLP independently to every row"),
+          label: t("행마다 같은 MLP를 독립 적용", "Apply the same MLP to each row"),
         },
         {
           value: "mix-token-rows",
@@ -149,6 +169,11 @@ export function TransformerBlockConceptCheck({
     },
     {
       id: "block-handoff",
+      hints: {
+        "flatten-token-axis": t("다음 블록도 토큰 하나에 행 하나를 받을 수 있나요?", "Would the next block still receive one row per token?"),
+        "block-emits-vocabulary-probabilities": t("어휘 크기로 바꾸는 층이 블록 안에 있나요?", "Where does the vocabulary projection happen?"),
+      },
+      review: { href: "#boundary", label: t("관련 내용 복습", "Review this topic") },
       index: "05",
       prompt: t(
         "한 Transformer block이 mini-transformer의 다음 단계로 넘기는 출력 규칙은?",
@@ -182,7 +207,7 @@ export function TransformerBlockConceptCheck({
   ];
 
   return (
-    <ConceptCheckRenderer
+    <ConceptCheckRenderer locale={locale}
       questions={questions}
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}

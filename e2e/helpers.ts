@@ -32,6 +32,11 @@ export async function signInTestUser(page: Page, email: string) {
   await clerk.signIn({ page, emailAddress: email });
   await page.reload();
   await clerk.loaded({ page });
+  await page.locator(".cl-userButtonTrigger").first().waitFor({ state: "attached" });
+  if (email === process.env.E2E_ADMIN_EMAIL) {
+    // AdminLink appears only after getAdminAccess confirms the session server-side.
+    await page.locator('a.admin-nav-link[href="/admin"]').first().waitFor({ state: "attached" });
+  }
 }
 
 export async function setupDiscussionProfile(

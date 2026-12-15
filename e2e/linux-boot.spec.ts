@@ -100,11 +100,11 @@ test("completes both boot activities in the admin draft preview without saving p
   await expect(page.locator(".boot-failure-progress strong")).toHaveText("4 / 4");
 
   for (const answer of [
-    "실행할 커널 이미지",
-    "커널은 실행됐지만 사용자 공간은 아직",
-    "init이 직렬 콘솔 셸을 시작하는지",
+    "커널 이미지",
+    "커널만 확인됨",
+    "init의 콘솔 셸 실행 여부",
     "init",
-    "마운트된 rootfs에서 init 실행",
+    "init 실행",
   ]) {
     await page.getByRole("button", { name: answer, exact: true }).click();
   }

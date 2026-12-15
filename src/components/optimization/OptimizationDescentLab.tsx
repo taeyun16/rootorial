@@ -22,13 +22,6 @@ const outcomeCopy: Record<DescentOutcome, { ko: string; en: string }> = {
 
 type PresetId = keyof typeof descentPresets;
 
-const presetCopy: Record<PresetId, { ko: string; en: string }> = {
-  "too-small": { ko: "너무 작음 · η 0.02", en: "Too small · η 0.02" },
-  useful: { ko: "안정적 · η 0.30", en: "Useful · η 0.30" },
-  "too-large": { ko: "너무 큼 · η 1.10", en: "Too large · η 1.10" },
-  "near-solution": { ko: "근처에서 시작", en: "Start nearby" },
-};
-
 function formatNumber(value: number) {
   if (!Number.isFinite(value)) return "∞";
   if (Math.abs(value) >= 10_000) return value.toExponential(2);
@@ -241,10 +234,10 @@ export function OptimizationDescentLab({
   return (
     <InteractiveLab
       kicker={t("필수 실습 · LEARNING-RATE REPAIR", "REQUIRED LAB · LEARNING-RATE REPAIR")}
-      title={t("발산하는 학습률을 고쳐 손실을 줄이세요", "Repair a diverging learning rate and reduce the loss")}
+      title={t("학습률에 따라 손실이 어떻게 달라질까요?", "How does the learning rate affect loss?")}
       description={t(
-        "세 점을 설명하는 W=[bias, slope]를 경사하강법으로 업데이트합니다. 먼저 전체 trace를 예측하고, 실패를 관찰한 뒤 학습률을 바꿔 수렴시키세요.",
-        "Update W=[bias, slope] for a three-point line with gradient descent. Predict the full trace, observe a failure, then change the learning rate to make it converge.",
+        "세 점에 맞출 직선의 절편과 기울기를 조정합니다. 먼저 손실의 변화를 예측하고 실행하세요. 잘 줄지 않는 경우를 찾으면 시작점과 횟수를 그대로 두고 학습률(η)만 바꿔 보세요.",
+        "Fit a line to three points by updating its intercept and slope. Predict how the loss will change and run the experiment. Find a rate that works poorly, then change only the rate (η), keeping the starting point and step count fixed.",
       )}
       actions={<button type="button" className="button button-secondary" onClick={resetLab}>{t("실습 초기화", "Reset lab")}</button>}
       className="optimization-descent-lab"
@@ -262,7 +255,7 @@ export function OptimizationDescentLab({
             onClick={() => applyPreset(id)}
             key={id}
           >
-            {presetCopy[id][locale]}
+            {id === "near-solution" ? t(`다른 시작점 · ${descentPresets[id].steps}회`, `Different start · ${descentPresets[id].steps} steps`) : `η ${descentPresets[id].learningRate.toFixed(2)}`}
           </button>
         ))}
       </div>

@@ -110,6 +110,8 @@ async function completeAssembly(
       name: isKo ? "probe 실행·증거 기록" : "Run probe and record evidence",
     });
     await activate(record, useKeyboard);
+    await expect(lab.locator(".tiny-system-inspection-workspace header [aria-live]"))
+      .toContainText(`${index + 1}/5`);
     await expect(panel.getByRole("button", {
       name: isKo ? "이 실행에 기록됨" : "Recorded for this run",
     })).toBeDisabled();
@@ -200,8 +202,8 @@ async function completeConceptChecks(
   const isKo = locale === "ko";
   const questions = page.locator(".concept-question");
   const correctAnswers = isKo
-    ? [/initramfs manifest에 \/init/, /필요한 filesystem mount/, /reportd의 egid/, /mount·credentials/, /고정된 guest의 실제 kernel/]
-    : [/Add \/init and the required userspace/, /Mount required filesystems/, /Give reportd GID 4000/, /Check mounts, credentials/, /It lets you compare real kernel/];
+    ? [/\/init과 필요한 실행 파일/, /마운트 → 네트워크 설정/, /reportd의 egid/, /파일 읽기부터 연결과 상대의 수신까지/, /고정된 guest의 실제 kernel/]
+    : [/Rebuild the initramfs with \/init/, /Mount, configure networking/, /Give reportd GID 4000/, /Verify each stage from file read/, /It lets you compare real kernel/];
   for (let index = 0; index < correctAnswers.length; index += 1) {
     await questions.nth(index).getByRole("button", { name: correctAnswers[index] }).click();
   }
@@ -263,9 +265,9 @@ test("completes assembly, incidents, and concepts in the Korean admin draft prev
   await completeIncidents(page, "ko");
   const conceptQuestions = page.locator(".concept-question");
   await conceptQuestions.nth(0).getByRole("button", { name: /kernel config에서 init/ }).click();
-  await conceptQuestions.nth(1).getByRole("button", { name: /필요한 filesystem mount/ }).click();
+  await conceptQuestions.nth(1).getByRole("button", { name: /마운트 → 네트워크 설정/ }).click();
   await conceptQuestions.nth(2).getByRole("button", { name: /reportd의 egid/ }).click();
-  await conceptQuestions.nth(3).getByRole("button", { name: /mount·credentials/ }).click();
+  await conceptQuestions.nth(3).getByRole("button", { name: /파일 읽기부터 연결과 상대의 수신까지/ }).click();
   await conceptQuestions.nth(4).getByRole("button", { name: /고정된 guest의 실제 kernel/ }).click();
   await page.getByRole("button", { name: "작은 Linux 규칙 확인하기" }).click();
   await expect(conceptQuestions.nth(0)).toContainText("만드는 파일, PID 1, 권한, 준비 확인을 다시 나눠 보세요");

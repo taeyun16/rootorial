@@ -25,6 +25,11 @@ export function LinuxConceptCheck({
   const questions: Array<ConceptQuestionSpec<QuestionId>> = [
     {
       id: "absolute-path",
+      hints: {
+        "tilde": t("사용자가 바뀌면 ~가 가리키는 곳도 바뀔 수 있어요.", "A different user may have a different home directory."),
+        "dot": t("cd로 이동하고 나서도 점 하나가 같은 곳을 가리킬까요?", "After cd, does the dot still point to the same directory?"),
+      },
+      review: { href: "#paths", label: t("관련 내용 복습", "Review this topic") },
       index: "01",
       prompt: t(
         "현재 위치와 관계없이 같은 파일을 가리키는 절대 경로는 어떤 문자로 시작할까요?",
@@ -48,6 +53,11 @@ export function LinuxConceptCheck({
     },
     {
       id: "relative-path",
+      hints: {
+        "etc-directory": t("설정 파일이 있던 디렉터리로 이동했는지 pwd로 확인하세요.", "Use pwd to check if you changed into the configuration directory."),
+        "root-directory": t("파일 이름 앞에 루트에서 시작한다는 표시가 있나요?", "Does the filename start with a root marker?"),
+      },
+      review: { href: "#paths", label: t("관련 내용 복습", "Review this topic") },
       index: "02",
       prompt: isKo
         ? <>현재 위치가 <code>/home/student</code>일 때 <code>cat readme.txt</code>는 어느 파일을 읽을까요?</>
@@ -70,6 +80,11 @@ export function LinuxConceptCheck({
     },
     {
       id: "permission-error",
+      hints: {
+        "missing-file": t("같은 파일을 cat으로 읽을 수 있었나요?", "Could you read the same file with cat?"),
+        "invalid-echo": t("내 디렉터리에서 같은 echo를 실행하면 어떻게 될까요?", "What happens if you repeat the echo command in your own directory?"),
+      },
+      review: { href: "#mental-model", label: t("관련 내용 복습", "Review this topic") },
       index: "03",
       prompt: isKo
         ? <><code>echo "change" &gt; /etc/os-release</code>가 권한 오류로 실패한 가장 직접적인 이유는 무엇일까요?</>
@@ -92,6 +107,11 @@ export function LinuxConceptCheck({
     },
     {
       id: "path-after-cd",
+      hints: {
+        "filesystem-root": t("boot.log 앞에 /가 있는지 확인하세요.", "Does boot.log have a leading slash?"),
+        "previous-directory": t("cd 직후 pwd로 확인한 위치에서 시작하세요.", "Start where pwd points immediately after cd."),
+      },
+      review: { href: "#paths", label: t("관련 내용 복습", "Review this topic") },
       index: "04",
       prompt: isKo
         ? <><code>cd /var/log</code> 다음에 <code>cat boot.log</code>를 실행하면 상대 경로는 어디에서 시작할까요?</>
@@ -114,6 +134,11 @@ export function LinuxConceptCheck({
     },
     {
       id: "error-evidence-scope",
+      hints: {
+        "file-is-corrupt": t("거부된 동작만으로 파일의 내용까지 알 수 있나요?", "Does denial of one operation tell you anything about the file contents?"),
+        "command-never-ran": t("명령 처리 도중 어느 단계에서 거부 메시지가 나왔나요?", "At which point did the command report the denial?"),
+      },
+      review: { href: "#mental-model", label: t("관련 내용 복습", "Review this topic") },
       index: "05",
       prompt: t(
         "Permission denied가 직접 증명하는 범위를 가장 정확히 고르세요.",
@@ -138,7 +163,7 @@ export function LinuxConceptCheck({
   ];
 
   return (
-    <ConceptCheckRenderer
+    <ConceptCheckRenderer locale={locale}
       questions={questions}
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}

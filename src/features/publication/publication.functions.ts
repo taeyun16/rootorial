@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequestHost, setResponseHeader } from "@tanstack/react-start/server";
+import { setResponseHeader } from "@tanstack/react-start/server";
+import { localContentPreviewEnabled } from "./preview-access.server";
 import { env } from "cloudflare:workers";
 import { getCurriculum } from "../../data/curriculum";
 import { currentAdmin, privateResponse } from "../admin/admin-auth.server";
@@ -12,10 +13,7 @@ import {
   validateResetPublicationInput,
   validateUpdatePublicationInput,
 } from "./publication";
-import {
-  buildLocalContentPreviewCatalog,
-  isLocalContentPreviewAllowed,
-} from "./local-content-preview";
+import { buildLocalContentPreviewCatalog } from "./local-content-preview";
 import {
   loadPublicationCatalog,
   loadPublicCurriculumPage,
@@ -26,24 +24,23 @@ import {
 
 type PublicationBindings = {
   DB?: D1Database;
-  ROOTORIAL_LOCAL_CONTENT_PREVIEW?: string;
 };
 
 function bindings() {
   return env as unknown as PublicationBindings;
 }
 
-function localContentPreviewEnabled() {
-  const modeEnabled = import.meta.env.MODE === "content-preview";
-  return isLocalContentPreviewAllowed({
-    development: import.meta.env.DEV,
-    enabledValue:
-      modeEnabled
-        ? "1"
-        : bindings().ROOTORIAL_LOCAL_CONTENT_PREVIEW ??
-          process.env.ROOTORIAL_LOCAL_CONTENT_PREVIEW,
-    host: getRequestHost(),
-  });
+async function previewAccess() {
+  privateResponse();
+  setResponseHeader("X-Robots-Tag", "noindex, nofollow");
+  if (localContentPreviewEnabled()) {
+    const catalog = (await loadPublicationCatalog(bindings().DB)) ?? resolvePublicationCatalog([]);
+    return { accessMode: "local-development" as const, catalog };
+  }
+  const viewer = await currentAdmin();
+  if (!viewer.userId || !viewer.isAdmin) return null;
+  const catalog = await loadPublicationCatalog(bindings().DB);
+  return catalog ? { accessMode: "admin" as const, catalog } : null;
 }
 
 function publicDynamicResponse() {
@@ -84,15 +81,11 @@ export const getPublicPublicationCatalog = createServerFn({ method: "GET" })
     return loadPublicPlatformCatalog(bindings().DB);
   });
 
-export const getLocalContentPreviewCatalog = createServerFn({ method: "GET" })
+export const getPublicationPreviewCatalog = createServerFn({ method: "GET" })
   .handler(async () => {
-    privateResponse();
-    setResponseHeader("X-Robots-Tag", "noindex, nofollow");
-    if (!localContentPreviewEnabled()) return null;
-    const catalog =
-      (await loadPublicationCatalog(bindings().DB)) ??
-      resolvePublicationCatalog([]);
-    return buildLocalContentPreviewCatalog(catalog);
+    const access = await previewAccess();
+    if (!access) return null;
+    return { ...buildLocalContentPreviewCatalog(access.catalog), accessMode: access.accessMode };
   });
 
 export const getPublicCurriculumPublication = createServerFn({ method: "GET" })
@@ -196,18 +189,10 @@ export const getAdminPublicationPreview = createServerFn({ method: "GET" })
     };
   })
   .handler(async ({ data }) => {
-    privateResponse();
-    setResponseHeader("X-Robots-Tag", "noindex, nofollow");
-    const localDevelopment = localContentPreviewEnabled();
-    if (!localDevelopment) {
-      const viewer = await currentAdmin();
-      if (!viewer.userId || !viewer.isAdmin) return null;
-    }
     if (!data.curriculumSlug || data.chapterSlug === undefined) return null;
-    const catalog =
-      (await loadPublicationCatalog(bindings().DB)) ??
-      (localDevelopment ? resolvePublicationCatalog([]) : null);
-    if (!catalog) return null;
+    const access = await previewAccess();
+    if (!access) return null;
+    const { catalog, accessMode } = access;
     const resourceKey = data.chapterSlug
       ? chapterPublicationKey(data.curriculumSlug, data.chapterSlug)
       : curriculumPublicationKey(data.curriculumSlug);
@@ -226,7 +211,7 @@ export const getAdminPublicationPreview = createServerFn({ method: "GET" })
       catalog,
       curriculum,
       resource,
-      accessMode: localDevelopment ? "local-development" as const : "admin" as const,
+      accessMode,
     };
   });
 

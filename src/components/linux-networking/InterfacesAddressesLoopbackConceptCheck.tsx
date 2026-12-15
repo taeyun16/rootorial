@@ -25,6 +25,11 @@ export function InterfacesAddressesLoopbackConceptCheck({
   const questions: Array<ConceptQuestionSpec<QuestionId>> = [
     {
       id: "interface-link-state",
+      hints: {
+        "interface-does-not-exist": t("장치가 없다면 eth0 행이 표시될까요?", "Would a missing device have an eth0 row?"),
+        "address-is-unreachable": t("링크 한 줄만으로 원격 경로까지 알 수 있나요?", "Can one link row establish remote reachability?"),
+      },
+      review: { href: "#identity-state", label: t("관련 내용 복습", "Review this topic") },
       index: "01",
       prompt: isKo ? (
         <><code>eth0 DOWN ... &lt;BROADCAST,MULTICAST&gt;</code>가 출력됐습니다. 무엇을 분리해 읽어야 할까요?</>
@@ -42,16 +47,21 @@ export function InterfacesAddressesLoopbackConceptCheck({
         },
         {
           value: "interface-exists-while-link-down",
-          label: t("행이 있으니 존재, DOWN 열은 operstate, flag 목록에 UP이 없으니 admin down", "The row shows it exists, DOWN is the operstate, and the missing UP flag means admin down"),
+          label: t("eth0 존재, 관리·운용 모두 DOWN", "eth0 present, admin and link down"),
         },
       ],
       correctAnswer: "interface-exists-while-link-down",
       answerLabel: t("정답: 존재, operstate, admin flag는 따로 읽음", "Answer: read existence, operstate, and the admin flag separately"),
       correctFeedback: t("맞았습니다. brief 출력의 DOWN 열은 operstate이고, admin은 flag 목록의 UP 유무로 읽습니다.", "Right. DOWN in brief output is operstate; admin comes from the presence or absence of the UP flag."),
-      incorrectFeedback: t("존재하지 않는 인터페이스는 행 자체가 없습니다. DOWN 열과 &lt;...&gt; flag 목록도 같은 상태로 합치지 마세요.", "A missing interface has no row. Do not collapse the DOWN column and the <...> flag list into one state."),
+      incorrectFeedback: t("존재하지 않는 인터페이스는 행 자체가 없습니다. DOWN 열과 <...> 안의 플래그를 따로 읽어 보세요.", "A missing interface has no row. Do not collapse the DOWN column and the <...> flag list into one state."),
     },
     {
       id: "address-prefix",
+      hints: {
+        "prefix-turns-link-up": t("주소를 붙이는 일과 링크를 켜는 일을 구분하세요.", "Separate assigning an address from enabling a link."),
+        "address-is-mac-prefix-is-port": t("슬래시 뒤 숫자는 몇 비트의 공통 부분을 나타내나요?", "How many network bits does the slash length describe?"),
+      },
+      review: { href: "#address-prefix", label: t("관련 내용 복습", "Review this topic") },
       index: "02",
       prompt: isKo ? (
         <><code>10.0.0.2/24</code>에서 주소와 프리픽스는 각각 무엇을 설명할까요?</>
@@ -65,7 +75,7 @@ export function InterfacesAddressesLoopbackConceptCheck({
         },
         {
           value: "address-on-interface-prefix-defines-network",
-          label: t("주소는 인터페이스의 IPv4 식별값, /24는 네트워크 경계", "The address is the interface's IPv4 identity; /24 defines the network boundary"),
+          label: t("장치의 IP와 네트워크 경계", "Interface IP and network prefix"),
         },
         {
           value: "address-is-mac-prefix-is-port",
@@ -79,6 +89,11 @@ export function InterfacesAddressesLoopbackConceptCheck({
     },
     {
       id: "loopback-scope",
+      hints: {
+        "ethernet-default-gateway": t("같은 환경으로 돌아오는 데 물리 장치가 필요할까요?", "Does local delivery require a physical interface?"),
+        "all-hosts-loopback": t("다른 컴퓨터도 같은 번호를 쓴다면 어디에 도착할까요?", "Where would the same loopback address lead on another machine?"),
+      },
+      review: { href: "#network-view", label: t("관련 내용 복습", "Review this topic") },
       index: "03",
       prompt: t("127.0.0.1로 향한 패킷 경로는 어디까지 나갈까요?", "How far does a packet path to 127.0.0.1 travel?"),
       options: [
@@ -102,6 +117,11 @@ export function InterfacesAddressesLoopbackConceptCheck({
     },
     {
       id: "localhost-resolution",
+      hints: {
+        "localhost-is-gateway": t("이 이름이 풀리는 주소를 먼저 살펴보세요.", "Look up the address this name resolves to."),
+        "localhost-is-interface": t("이름 조회 결과와 장치 목록을 비교하세요.", "Compare name resolution with the interface list."),
+      },
+      review: { href: "#network-view", label: t("관련 내용 복습", "Review this topic") },
       index: "04",
       prompt: t("localhost는 인터페이스 이름일까요, 호스트 이름일까요?", "Is localhost an interface name or a hostname?"),
       options: [
@@ -115,7 +135,7 @@ export function InterfacesAddressesLoopbackConceptCheck({
         },
         {
           value: "localhost-resolves-to-loopback",
-          label: t("127.0.0.1 같은 루프백 주소로 해석되는 호스트 이름", "A hostname that resolves to a loopback address such as 127.0.0.1"),
+          label: t("루프백으로 풀리는 호스트 이름", "A hostname resolving to loopback"),
         },
       ],
       correctAnswer: "localhost-resolves-to-loopback",
@@ -125,6 +145,11 @@ export function InterfacesAddressesLoopbackConceptCheck({
     },
     {
       id: "observation-scope",
+      hints: {
+        "change-dns-first": t("이름 없이 IP만 써도 실패하는지 확인하세요.", "Does access by numeric IP also fail?"),
+        "ping-only": t("한 번의 응답으로 링크와 경로를 따로 판단할 수 있나요?", "Can one echo reply isolate link and route state?"),
+      },
+      review: { href: "#required-figure", label: t("관련 내용 복습", "Review this topic") },
       index: "05",
       prompt: t("인터페이스가 보이지만 통신이 되지 않을 때 어떤 관찰 순서가 가장 정확할까요?", "An interface exists, but communication fails. Which observation sequence is most precise?"),
       options: [
@@ -149,7 +174,7 @@ export function InterfacesAddressesLoopbackConceptCheck({
   ];
 
   return (
-    <ConceptCheckRenderer
+    <ConceptCheckRenderer locale={locale}
       questions={questions}
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}

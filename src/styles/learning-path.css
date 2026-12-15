@@ -101,3 +101,21 @@
 .vector-first-action, #descent, #xor-lab, #namespace-topology-lab {
   scroll-margin-top: calc(var(--chapter-sticky-header-height, 80px) + var(--chapter-sticky-toc-height, 0px) + 16px);
 }
+
+.chapter-terms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px 24px;
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.chapter-terms dt { color: var(--forest); font-weight: 750; }
+.chapter-terms dt span { font-weight: 500; }
+.chapter-terms dd { margin: 3px 0 0; }
+.transformer-learning-guide > .chapter-terms { margin: 0 28px 20px; }
+@media (max-width: 640px) {
+  .transformer-learning-guide > .chapter-terms { margin-inline: 16px; }
+}

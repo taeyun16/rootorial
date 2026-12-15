@@ -21,6 +21,11 @@ export function EmbeddingsConceptCheck({
   const questions: Array<ConceptQuestionSpec<QuestionId>> = [
     {
       id: "tokenizer-contract",
+      hints: {
+        "one-word-one-token": t("kitten을 두 조각으로 읽는 예를 확인하세요.", "Inspect how kitten splits into two pieces."),
+        "ids-measure-meaning": t("어휘 표에서 행 번호가 바뀌면 의미도 바뀔까요?", "Does renumbering vocabulary rows change meaning?"),
+      },
+      review: { href: "#tokenizer", label: t("관련 내용 복습", "Review this topic") },
       index: "01",
       prompt: t(
         "문자열 kitten이 어떤 모델에서는 token 하나이고, 이 장의 subword tokenizer에서는 kit + ##ten인 이유는?",
@@ -28,7 +33,7 @@ export function EmbeddingsConceptCheck({
       ),
       options: [
         { value: "one-word-one-token", label: t("모든 단어는 항상 token 하나다", "Every word is always exactly one token") },
-        { value: "tokens-depend-on-tokenizer", label: t("token을 어디서 자르고 어떤 ID를 붙일지는 tokenizer의 vocab과 규칙에 달려 있다", "Token boundaries and IDs depend on tokenizer vocabulary and rules") },
+        { value: "tokens-depend-on-tokenizer", label: t("분할 규칙과 어휘가 다르다", "Their tokenizers use different rules") },
         { value: "ids-measure-meaning", label: t("더 큰 ID가 더 긴 의미를 뜻한다", "A larger ID means a longer meaning") },
       ],
       correctAnswer: embeddingQuestions["tokenizer-contract"].correctAnswer,
@@ -44,6 +49,11 @@ export function EmbeddingsConceptCheck({
     },
     {
       id: "lookup-shape",
+      hints: {
+        "ids-bt-to-one-vector-d": t("각 위치에서 읽은 행을 어디에 담아야 할까요?", "Where would each position keep its row?"),
+        "ids-bt-to-vocabulary-btv": t("어휘 크기와 한 행의 폭을 구분하세요.", "Compare vocabulary size with row width."),
+      },
+      review: { href: "#lookup", label: t("관련 내용 복습", "Review this topic") },
       index: "02",
       prompt: t(
         "shape가 [B,T]인 token ID로 embedding table E[V,D]를 lookup하면 출력의 shape는?",
@@ -67,13 +77,18 @@ export function EmbeddingsConceptCheck({
     },
     {
       id: "repeated-gradient",
+      hints: {
+        "duplicates-are-deduplicated": t("같은 행을 두 번 읽었다면 돌아오는 경로는 몇 개인가요?", "How many paths lead back to a row used twice?"),
+        "all-rows-receive-gradient": t("한 번도 꺼내지 않은 행으로 연결된 경로가 있나요?", "Is there a path back to an unused row?"),
+      },
+      review: { href: "#gradient", label: t("관련 내용 복습", "Review this topic") },
       index: "03",
       prompt: t(
         "weight decay가 없을 때 한 batch에 token 2가 두 번, token 5가 한 번 나왔다면, 데이터에서 오는 embedding gradient는?",
         "With no weight decay, token 2 appears twice and token 5 once in a batch. What happens to embedding data gradients?",
       ),
       options: [
-        { value: "referenced-rows-sum-contributions", label: t("row 2에 두 기여가 더해지고 row 5에 한 기여가 생긴다", "Two contributions add into row 2; one reaches row 5") },
+        { value: "referenced-rows-sum-contributions", label: t("2번에 두 번, 5번에 한 번 누적", "Two additions to row 2, one to row 5") },
         { value: "duplicates-are-deduplicated", label: t("반복 token은 자동으로 한 번만 센다", "Repeated tokens are automatically deduplicated") },
         { value: "all-rows-receive-gradient", label: t("vocab의 모든 행이 같은 gradient를 받는다", "Every vocabulary row receives the same gradient") },
       ],
@@ -90,6 +105,11 @@ export function EmbeddingsConceptCheck({
     },
     {
       id: "cosine-contract",
+      hints: {
+        "larger-id-more-similar": t("ID를 식별자로 쓸 때 각도는 어느 값으로 구하나요?", "Which values determine the angle when IDs are merely keys?"),
+        "zero-vector-cosine-zero": t("벡터의 길이가 0이면 분모는 얼마인가요?", "What is the denominator for a zero-length vector?"),
+      },
+      review: { href: "#geometry", label: t("관련 내용 복습", "Review this topic") },
       index: "04",
       prompt: t(
         "후보 vector를 양의 상수 7배로 키웠을 때 cosine similarity에 대한 올바른 설명은?",
@@ -113,6 +133,11 @@ export function EmbeddingsConceptCheck({
     },
     {
       id: "pooling-order",
+      hints: {
+        "pad-must-enter-denominator": t("뒤에 빈 칸만 추가하면 평균이 달라져야 할까요?", "Should adding padding change the mean?"),
+        "mean-preserves-order": t("두 항의 덧셈 순서를 바꿔 보세요.", "Swap the order of two summands."),
+      },
+      review: { href: "#pooling", label: t("관련 내용 복습", "Review this topic") },
       index: "05",
       prompt: t(
         "PAD를 mask하고 단순 평균을 내는 pooling이 할 수 있는 것과 없는 것은?",
@@ -120,7 +145,7 @@ export function EmbeddingsConceptCheck({
       ),
       options: [
         { value: "pad-must-enter-denominator", label: t("PAD도 평균 분모에 반드시 포함해야 한다", "PAD must always enter the mean denominator") },
-        { value: "masked-mean-drops-pad-and-order", label: t("PAD의 영향은 없애지만, 같은 token들을 순서만 바꾼 문장은 구분하지 못한다", "It removes PAD influence but loses order for the same token multiset") },
+        { value: "masked-mean-drops-pad-and-order", label: t("PAD는 제외, 순서는 소실", "Ignores PAD and loses order") },
         { value: "mean-preserves-order", label: t("평균만으로 모든 token 순서를 보존한다", "A mean alone preserves every token order") },
       ],
       correctAnswer: embeddingQuestions["pooling-order"].correctAnswer,
@@ -137,7 +162,7 @@ export function EmbeddingsConceptCheck({
   ];
 
   return (
-    <ConceptCheckRenderer
+    <ConceptCheckRenderer locale={locale}
       questions={questions}
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}

@@ -281,6 +281,11 @@
 
 .service-direct-controls .infrastructure-state-switch {
   max-width: 360px;
+  flex-wrap: wrap;
+}
+.service-direct-controls .infrastructure-state-switch b {
+  flex: none;
+  white-space: nowrap;
 }
 
 .service-ttl-timeline > div,

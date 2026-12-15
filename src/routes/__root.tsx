@@ -52,8 +52,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   useEffect(() => { setHydrated(true); }, []);
   const search = useRouterState({ select: (state) => state.location.searchStr });
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const localLearning = Route.useLoaderData()?.localLearning ?? false;
+  const localPreview = Route.useLoaderData()?.localLearning ?? false;
   const preview = pathname.startsWith("/admin/preview/");
+  const localLearning = localPreview && (preview || import.meta.env.MODE === "content-preview");
   const documentLocale = localeFromSearch(search) ?? "ko";
   const showContentFeedback = shouldRenderContentFeedback({
     pathname,
@@ -70,7 +71,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           <LocalLearningContext.Provider value={localLearning}>
           <ClerkBoundary disabled={localLearning || preview}>
             <ProgressProvider isolated={localLearning || preview}>
-              <LocalLearningTools />
+              <LocalLearningTools showEntry={localPreview && pathname === "/"} />
               {children}
               {showContentFeedback && <ContentFeedback />}
             </ProgressProvider>

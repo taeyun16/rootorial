@@ -154,8 +154,8 @@ test("completes process lifecycle, state incidents, and concepts in the Korean a
 
   for (const answer of [
     "프로그램 파일마다 영구 PID 하나",
-    "프로그램 이미지는 교체되지만 PID 73은 유지",
-    "stdout은 out.log, stderr는 terminal",
+    "새 프로그램, 같은 PID 73",
+    "stdout만 out.log로",
     "SIGTERM을 보내고 관찰한 뒤, 무응답일 때만 SIGKILL",
     "CPU 작업은 끝났고 부모가 종료 정보를 회수할 때까지 행이 남음",
   ]) {
@@ -164,7 +164,7 @@ test("completes process lifecycle, state incidents, and concepts in the Korean a
   await page.getByRole("button", { name: "프로세스 수명주기 확인하기" }).click();
   await expect(page.locator(".concept-check-summary")).toContainText("아직 섞인 경계가 있습니다");
   await expect(page.locator(".concept-feedback-incorrect")).toContainText("PID는 실행 파일에 붙은 영구 번호가 아닙니다");
-  await page.getByRole("button", { name: "같은 프로그램 이미지지만 서로 다른 PID의 두 프로세스", exact: true }).click();
+  await page.getByRole("button", { name: "두 프로세스, 서로 다른 PID", exact: true }).click();
   await page.getByRole("button", { name: "프로세스 수명주기 확인하기" }).click();
   await expect(page.getByText("이해 확인 완료 — 두 활동의 완료 상태를 확인하세요.")).toBeVisible();
 

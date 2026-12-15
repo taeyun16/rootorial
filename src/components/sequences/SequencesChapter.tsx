@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -114,9 +115,9 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
             <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">
               {isKo ? (
-                <>같은 embedding row라도 <em>언제</em> 읽었는지가 결과를 바꿉니다. 공유 cell을 시간축으로 펼쳐 hidden state가 prefix를 압축하는 방법, 먼 신호의 gradient가 약해지는 이유, gated carry가 기억 경로를 바꾸는 방법을 직접 실행합니다.</>
+                <>숫자 1과 3을 읽을 때 1을 먼저 읽는 경우와 3을 먼저 읽는 경우를 비교합니다. 같은 두 값을 <em>다른 순서</em>로 읽으면 마지막에 남는 기억도 달라질까요?</>
               ) : (
-                <>The same embedding row can mean something different depending on <em>when</em> it is read. Unroll one shared cell through time, see how the hidden state compresses the prefix it has read, see why gradients from distant tokens fade, and change the memory path with gates.</>
+                <>Compare reading 1 followed by 3 with reading 3 followed by 1. If the same two values arrive in a <em>different order</em>, will the final memory change?</>
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
@@ -331,6 +332,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
           <section className="article-section" id="check">
             <div className="margin-label">10 — CONCEPT CHECK</div>
             <SequencesConceptCheck onMasteryChange={setConceptsMastered} />
+            <PredictionPair task={predictionTask} />
             <div className="sequences-completion-checklist" aria-label={t("챕터 완료 조건", "Chapter completion requirements")}>
               <span className={memoryLabComplete ? "is-complete" : undefined}>{memoryLabComplete ? "✓" : "○"} {t("필수 sequence 기억 실습", "Required sequence memory lab")}</span>
               <span className={`is-optional${debuggerComplete ? " is-complete" : ""}`}>{debuggerComplete ? "✓" : t("선택", "Optional")} {t("시퀀스 규칙 복구 4개", "Four sequence-rule repairs")}</span>
@@ -365,3 +367,25 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
     </main>
   );
 }
+
+const predictionTask = {
+  title: ["순서만 바꿔도 마지막 값이 달라질까요?", "Does order affect the final state?"],
+  prompt: ["여기서는 순서의 효과만 보도록 계산 규칙을 단순화합니다. 처음 기억값은 0입니다. 숫자를 읽을 때마다 이전 값의 두 배에 새 숫자를 더합니다. 마지막 값은 얼마일까요?", "Use a simplified rule to isolate the effect of order. Start with a memory of 0. Each step doubles the previous state and adds the new number. What is the final state?"],
+  scenarios: [
+    { condition: "1 → 3", answer: 5 },
+    { condition: "3 → 1", answer: 7 },
+  ],
+  example: {
+    question: ["현재 기억값이 4입니다. 이전 값의 두 배에 새 숫자 5를 더하면 얼마일까요?", "The stored value is 4. Double the stored value, then add the new digit 5. What do you get?"],
+    choices: ["13", "14"],
+    correct: 0,
+    hint: ["두 배로 만드는 대상이 이전 값인지 새 숫자인지 확인하세요.", "Which value gets doubled, the stored value or the new digit?"],
+    explanation: ["2 × 4 + 5 = 13입니다. 다음 숫자가 오면 이번 결과가 이전 값이 됩니다.", "2 × 4 + 5 = 13. This result becomes the stored value for the next step."],
+  },
+  commonMistake: {
+    values: [4, 4],
+    hint: ["두 숫자를 그냥 더하면 이 값이 나옵니다. 두 번째 숫자를 읽기 직전의 기억에 어떤 연산을 해야 하나요?", "This is the plain sum. What operation applies to the stored value before adding the second number?"],
+  },
+  hint: ["첫 숫자를 읽은 직후의 값을 먼저 적으세요. 다음 단계에서 어느 수가 두 배가 되나요?", "Write down the state just after the first number. Which number doubles in the next step?"],
+  explanation: ["A는 0 → 1 → 5, B는 0 → 3 → 7입니다. 처음 읽은 수에만 두 배의 가중치가 붙습니다.", "A follows 0 → 1 → 5 and B follows 0 → 3 → 7. Only the first number gets doubled."],
+} satisfies PredictionTask;

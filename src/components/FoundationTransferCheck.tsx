@@ -27,6 +27,10 @@ export function FoundationTransferCheck({ chapterSlug }: { chapterSlug: Foundati
   const questions: Record<FoundationChapter, ConceptQuestionSpec<string>> = {
     vectors: {
       id: "transfer-vector-update", index: "01",
+      hints: {
+        "add": t("첫 좌표의 기울기는 음수입니다. 이 값을 빼면 첫 좌표가 어느 쪽으로 움직일까요?", "The first gradient is negative. Which way does the first coordinate move when you subtract it?"),
+        "scale-only": t("지금 구한 값에 출발점 W가 반영됐나요? 각 좌표에서 이동량과 도착점을 구분하세요.", "Did you include the starting W? Distinguish the step from the new position in each coordinate."),
+      },
       prompt: t("W=[0.4, −0.2], gradient=[−2, 1], η=0.1입니다. W − η·gradient의 결과를 먼저 예측하세요.", "W=[0.4, −0.2], gradient=[−2, 1], η=0.1. Predict W − η·gradient first."),
       options: [{ value: "subtract", label: vectorLabel(update.result) }, { value: "add", label: "[0.2, −0.1]" }, { value: "scale-only", label: "[−0.2, 0.1]" }],
       correctAnswer: "subtract", answerLabel: vectorLabel(update.result),
@@ -37,6 +41,10 @@ export function FoundationTransferCheck({ chapterSlug }: { chapterSlug: Foundati
     },
     optimization: {
       id: "transfer-neuron-update", index: "01",
+      hints: {
+        "uphill": t("두 기울기가 모두 음수입니다. 각각을 현재 값에서 빼면 결과의 부호는 어떻게 될까요?", "Both gradients are negative. What sign will each result have after subtracting them from zero?"),
+        "swapped": t("입력 x가 곱해지는 쪽은 w와 b 중 어느 쪽인가요? 답의 순서도 확인하세요.", "Which gradient includes the input x, the one for w or for b? Check the order of your answer."),
+      },
       prompt: t("뉴런에 x=2, w=0, b=0, 정답 y=1, η=0.1을 넣습니다. p=0.5, δ=p−y=−0.5, ∂L/∂w=δx, ∂L/∂b=δ일 때 새 [w,b]는?", "A neuron has x=2, w=0, b=0, target y=1, η=0.1. With p=0.5, δ=p−y=−0.5, ∂L/∂w=δx and ∂L/∂b=δ, predict the new [w,b]."),
       options: [{ value: "subtract", label: vectorLabel(neuronUpdate.result) }, { value: "uphill", label: "[−0.1, −0.05]" }, { value: "swapped", label: "[0.05, 0.1]" }],
       correctAnswer: "subtract", answerLabel: vectorLabel(neuronUpdate.result),
@@ -53,6 +61,10 @@ export function FoundationTransferCheck({ chapterSlug }: { chapterSlug: Foundati
     },
     "neural-networks": {
       id: "transfer-class-shape", index: "01",
+      hints: {
+        "swap-axes": t("행 하나가 표본 하나입니다. 은닉층을 지난 뒤에도 표본 수가 놓이는 축을 찾아보세요.", "Each row represents one sample. Which axis still counts samples after the hidden layer?"),
+        "keep-binary": t("한 표본에 대해 세 클래스를 비교하려면 출력 점수가 몇 개 필요할까요?", "How many output scores does one sample need to compare three classes?"),
+      },
       prompt: t("다른 모델에 적용해 보세요: X[5,2], hidden 폭 4, 출력 class 3개입니다. XW¹ → H → HW² → logits에서 [H, W², logits]의 shape는?", "Apply the rule to a new model: X[5,2], hidden width 4, and 3 output classes. For XW¹ → H → HW² → logits, predict the shapes [H, W², logits]."),
       options: [{ value: "preserve-rows", label: "[5,4] · [4,3] · [5,3]" }, { value: "swap-axes", label: "[4,5] · [5,3] · [4,3]" }, { value: "keep-binary", label: "[5,4] · [4,1] · [5,1]" }],
       correctAnswer: "preserve-rows", answerLabel: "H[5,4] · W²[4,3] · logits[5,3]",
@@ -66,7 +78,7 @@ export function FoundationTransferCheck({ chapterSlug }: { chapterSlug: Foundati
   };
   const next = "#check";
   return <section className="foundation-transfer-check" aria-label={t("다음 문제에 적용", "Apply to the next problem")}>
-    <ConceptCheckRenderer purpose="transfer" questions={[questions[chapterSlug]]} onMasteryChange={setPassed} copy={{
+    <ConceptCheckRenderer locale={locale} purpose="transfer" questions={[questions[chapterSlug]]} onMasteryChange={setPassed} copy={{
       kicker: t("선택 · 다음 문제에 적용", "OPTIONAL · APPLY TO THE NEXT PROBLEM"),
       title: t("새 입력으로 먼저 예측하세요", "Predict with fresh inputs"),
       description: t("예측 → 제출 → 그림과 해설 → 이해 확인 순서입니다. 이 선택 문제는 챕터 완료 조건에 추가되지 않습니다. 복귀하면 답을 다시 확인합니다.", "Predict → submit → visual explanation → concept check. This optional question adds no chapter completion requirement. Answers are checked again when you return."),

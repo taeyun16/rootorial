@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   cloneServicePathDraft,
   evaluateServicePath,
@@ -49,7 +49,6 @@ export function ServicePathLab({
   const [completed, setCompleted] = useState<Completion>({ dns: false, affinity: false });
   const [feedback, setFeedback] = useState<LocalizedMessage>(initialMessage);
   const [interactiveReady, setInteractiveReady] = useState(false);
-  const preview = useMemo(() => evaluateServicePath(draft), [draft]);
 
   useEffect(() => setInteractiveReady(true), []);
 
@@ -160,7 +159,6 @@ export function ServicePathLab({
         label={t("service path 직접 조작 작업 공간", "Direct service-path workspace")}
         stage={(
           <ServicePathView
-            preview={preview}
             evaluation={evaluation}
             draft={draft}
             onResolverPolicyChange={(value) => setField("resolverPolicy", value)}
@@ -184,12 +182,14 @@ export function ServicePathLab({
       <div className="service-run-row">
         <InfrastructureChoiceRail<Exclude<Prediction, "">>
           controlId="service-path-prediction"
-          label={t("실행 전 결과 예측", "Predict the result before execution")}
+          label={draft.mode === "dns-lifecycle"
+            ? t("159초와 160초에는 각각 어디서 답을 얻을까요?", "Where will the answers come from at 159s and 160s?")
+            : t("실행 전 결과 예측", "Predict the result before execution")}
           value={prediction}
           options={draft.mode === "dns-lifecycle" ? [
-            { value: "cache-then-authority", label: "t=159 cache → t=160 authority" },
-            { value: "authority-both", label: "t=159 · 160 authority" },
-            { value: "cache-both", label: "t=159 · 160 cache" },
+            { value: "cache-then-authority", label: t("159초에는 저장된 답, 160초에는 새로 조회", "Cached at 159s, fresh lookup at 160s") },
+            { value: "authority-both", label: t("두 번 모두 새로 조회", "Fresh lookup both times") },
+            { value: "cache-both", label: t("두 번 모두 저장된 답", "Cached both times") },
           ] : [
             { value: "stable-then-remap", label: t("같은 target → healthy target 재매핑", "same target → remap to a healthy target") },
             { value: "round-robin", label: t("매 connection마다 순환", "rotate every connection") },

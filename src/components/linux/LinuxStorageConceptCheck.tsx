@@ -21,6 +21,11 @@ export function LinuxStorageConceptCheck({
   const questions: Array<ConceptQuestionSpec<QuestionId>> = [
     {
       id: "path-resolution",
+      hints: {
+        "path-points-directly-to-block": t("같은 이름이 마운트에 따라 달라지는 경우를 생각하세요.", "What if a mount changes what the same name resolves to?"),
+        "inode-stores-name-and-path": t("한 inode를 두 이름으로 가리킬 수 있나요?", "Can two names refer to one inode?"),
+      },
+      review: { href: "#namespace", label: t("관련 내용 복습", "Review this topic") },
       index: "01",
       prompt: isKo
         ? <><code>/srv/data</code>에 다른 파일시스템이 마운트되어 있습니다. 프로세스가 <code>/srv/data/report.bin</code>의 바이트를 읽을 때 올바른 탐색 순서는?</>
@@ -64,6 +69,11 @@ export function LinuxStorageConceptCheck({
     },
     {
       id: "mount-namespace",
+      hints: {
+        "mount-deletes-underlay": t("마운트를 해제하면 어떤 내용이 다시 보이나요?", "What reappears after unmounting?"),
+        "mount-merges-directories": t("새 파일시스템의 루트에서 원래 이름도 보이나요?", "Are the original names visible under the mounted root?"),
+      },
+      review: { href: "#mounts", label: t("관련 내용 복습", "Review this topic") },
       index: "02",
       prompt: isKo
         ? <>root 파일시스템의 <code>/srv/data</code> 안에 <code>README.local</code>이 있는데, 다른 파일시스템을 그 경로에 마운트했습니다. 이제 <code>/srv/data</code>를 조회하면?</>
@@ -72,8 +82,7 @@ export function LinuxStorageConceptCheck({
         {
           value: "mounted-root-shadows-underlay",
           label: t(
-            "mount된 filesystem의 root가 보이고, 원래 내용은 지워지지 않고 가려진다",
-            "The mounted filesystem root is visible; the old contents remain but are hidden",
+            "기존 내용은 가려지고 새 루트가 보임", "The new root hides the old contents",
           ),
         },
         {
@@ -107,6 +116,11 @@ export function LinuxStorageConceptCheck({
     },
     {
       id: "link-lifetime",
+      hints: {
+        "hard-link-copies-blocks": t("두 경로의 inode 번호를 비교하세요.", "Compare inode numbers for both paths."),
+        "first-unlink-reclaims-data": t("남은 링크와 아직 열려 있는 파일을 세세요.", "Count remaining names and open references."),
+      },
+      review: { href: "#lifetime", label: t("관련 내용 복습", "Review this topic") },
       index: "03",
       prompt: isKo
         ? <><code>report.txt</code>와 <code>latest.txt</code>가 같은 inode를 가리키는 hard link입니다. <code>report.txt</code>를 unlink한 뒤에도 <code>latest.txt</code>와 열린 fd가 남아 있다면?</>
@@ -129,8 +143,7 @@ export function LinuxStorageConceptCheck({
         {
           value: "same-inode-reclaim-after-zero-links-and-opens",
           label: t(
-            "latest.txt와 fd는 같은 데이터를 읽고, link count와 열린 fd 수가 모두 0이 되어야 회수된다",
-            "latest.txt and the fd read the same data; it is reclaimed only once there are no links and no open references",
+            "두 참조 모두 유효, 마지막 참조 뒤 회수", "Both references survive until released",
           ),
         },
       ],
@@ -150,6 +163,11 @@ export function LinuxStorageConceptCheck({
     },
     {
       id: "inode-capacity",
+      hints: {
+        "touch-needs-data-block-first": t("빈 파일도 새로 받아야 하는 번호는 무엇인가요?", "Which identifier does even an empty file need?"),
+        "page-cache-needs-emptying": t("디스크의 메타데이터와 메모리 캐시를 구분하세요.", "Separate on-disk metadata from the memory cache."),
+      },
+      review: { href: "#blocks", label: t("관련 내용 복습", "Review this topic") },
       index: "04",
       prompt: isKo
         ? <><code>df -h</code>에는 data block 여유가 있지만 빈 파일을 만드는 <code>touch</code>가 <code>ENOSPC</code>로 실패하고 <code>df -i</code>는 inode 100% 사용을 보입니다. 원인은?</>
@@ -193,6 +211,11 @@ export function LinuxStorageConceptCheck({
     },
     {
       id: "crash-durability",
+      hints: {
+        "write-visible-means-durable": t("방금 읽은 바이트가 캐시에만 있다면요?", "Could the bytes you read still be in cache?"),
+        "rename-alone-persists-everything": t("이름 변경과 전원 손실 뒤의 보존은 어떤 차이가 있나요?", "Distinguish an atomic rename from persistence after power loss."),
+      },
+      review: { href: "#durability", label: t("관련 내용 복습", "Review this topic") },
       index: "05",
       prompt: isKo
         ? <>전원이 나가도 <code>config</code>에 온전한 새 내용이나 온전한 이전 내용 중 하나가 남게 하려 합니다. 임시 파일은 <code>config</code>와 같은 directory에 만들고, page cache에 있는 새 파일은 이미 읽힐 수 있습니다. 올바른 교체 순서는?</>
@@ -237,7 +260,7 @@ export function LinuxStorageConceptCheck({
   ];
 
   return (
-    <ConceptCheckRenderer
+    <ConceptCheckRenderer locale={locale}
       questions={questions}
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}

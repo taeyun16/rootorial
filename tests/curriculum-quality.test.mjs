@@ -59,7 +59,7 @@ test("keeps the core learning path visible, supported, and within its interactio
 
   assert.deepEqual(
     transformerChapters.map(({ terminologySupportCount }) => terminologySupportCount),
-    [5, 5, 6, 5, 5, 5, 5, 5, 5, 5],
+    [5, 5, 6, 5, 5, 5, 5, 5, 5, 6],
   );
   assert.ok(report.chapters.every(({ visibleClarificationAccess }) => visibleClarificationAccess));
   assert.deepEqual(
@@ -159,6 +159,6 @@ test("renders a reviewable Markdown report with score and draft state", () => {
   assert.match(markdown, /\| Max code lines \| Native selects \| Questions \| Terms \| Help \| Required groups \| Actions min\/max \| Quality \|/);
   assert.match(markdown, /벡터와 텐서.*\| 5 \| yes \| 3 \| 17\/18 \| 45\/45/);
   assert.match(markdown, /분류와 신경망.*\| 6 \| yes \| 3 \| 16\/18 \| 45\/45/);
-  assert.match(markdown, /Mini Transformer.*\| 5 \| yes \| 2 \| 15\/16 \| 45\/45/);
+  assert.match(markdown, /Mini Transformer.*\| 6 \| yes \| 2 \| 15\/16 \| 45\/45/);
   assert.match(markdown, /Structural contract issues: 0/);
 });
