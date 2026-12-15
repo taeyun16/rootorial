@@ -41,9 +41,13 @@ function createD1Adapter(sqlite) {
       },
       async raw() {
         const prepared = sqlite.prepare(sql);
-        prepared.setReturnArrays(true);
         const normalized = args.map((value) => (value === undefined ? null : value));
-        return prepared.all(...normalized);
+        if (typeof prepared.setReturnArrays === "function") {
+          prepared.setReturnArrays(true);
+          return prepared.all(...normalized);
+        }
+        // Node 22.13 in CI returns objects. These queries use distinct column names.
+        return prepared.all(...normalized).map((row) => Object.values(row));
       },
       async run() {
         return execBound(sql, args);
