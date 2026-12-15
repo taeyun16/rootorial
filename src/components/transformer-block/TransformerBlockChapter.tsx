@@ -112,7 +112,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
               <ul>
                 <li>{t("token embedding에 absolute sinusoidal position을 한 번 더해, 같은 token도 순서로 구분할 수 있다.", "Add an absolute sinusoidal position once to token embeddings so identical tokens can be distinguished by order.")}</li>
-                <li>{t("x₁=x₀+MHA(LN(x₀))와 y=x₁+FFN(LN(x₁))에서 정규화한 branch와 residual로 더하는 기준을 따라갈 수 있다.", "Trace the normalized branch and residual base in x1=x0+MHA(LN(x0)) and y=x1+FFN(LN(x1)).")}</li>
+                <li>{t("한 단어의 원래 숫자 네 개를 남겨 두고, 정규화와 행별 변환을 거친 결과를 같은 자리끼리 더한다.", "Keep the four original values of one token. Normalize and transform the row, then add each update back in its matching position.")}</li>
                 <li>{t("LayerNorm이 token마다 feature 축에서 평균과 분산을 구한다는 것을 수치로 확인할 수 있다.", "Verify numerically that LayerNorm computes mean and variance over each token's feature axis.")}</li>
                 <li>{t("모든 token이 함께 쓰는 d_model→d_ff→d_model ReLU FFN을 token 행마다 따로 실행하고, token끼리 섞는 계산과 구분할 수 있다.", "Run a shared d_model-to-d_ff-to-d_model ReLU FFN independently per token row and distinguish it from token mixing.")}</li>
                 <li>{t("residual 두 번 뒤에도 [T,d_model]을 지켜, 다음 block이나 LM head 앞 단계로 넘길 수 있다.", "Preserve [T,d_model] through both residuals for the next block or the stage before the language-model head.")}</li>

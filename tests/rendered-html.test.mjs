@@ -1220,7 +1220,9 @@ test("SSR-renders the bilingual namespace platform capstone with test-only publi
   const html = await response.text();
   assert.match(html, /외부 요청은 한 곳으로만 받고 내부 데이터는 지켜야 합니다/);
   assert.match(html, /06 — REQUIRED NAMESPACE PLATFORM STUDIO/);
-  assert.match(html, /Ch1–7 기준 검사기 직접 재실행/);
+  assert.match(html, /1~7장 기본 동작 확인/);
+  assert.match(html, /7개 검사기 실행/);
+  assert.match(html, /선택한 상황 실행/);
   assert.match(html, /07 — REPAIR FOUR ARCHITECTURE INCIDENTS/);
   assert.match(html, /data-testid="namespace-platform-visualization"/);
   assert.match(html, /data-evidence-state="not-run"/);

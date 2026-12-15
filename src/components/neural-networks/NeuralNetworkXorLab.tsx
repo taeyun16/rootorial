@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   brokenXorConfig,
+  xorDataset,
   collapsedXorConfig,
   evaluateXorMastery,
   runLinearXorBoundary,
@@ -55,6 +56,9 @@ export function NeuralNetworkXorLab({
   const { locale } = useLocale();
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
+  const [marked, setMarked] = useState<string[]>([]);
+  const wrongPoint = xorDataset.find(({ input, label }) => !label && marked.includes(input.join("")));
+  const matched = !wrongPoint && xorDataset.every(({ input, label }) => !label || marked.includes(input.join("")));
   const [prediction, setPrediction] = useState<LinearPrediction | "">("");
   const [linearResult, setLinearResult] = useState<ReturnType<typeof runLinearXorBoundary> | null>(null);
   const [config, setConfig] = useState<XorNetworkConfig>(brokenXorConfig);
@@ -84,6 +88,7 @@ export function NeuralNetworkXorLab({
   };
 
   function resetLab() {
+    setMarked([]);
     setPrediction("");
     setLinearResult(null);
     setConfig(brokenXorConfig);
@@ -184,14 +189,35 @@ export function NeuralNetworkXorLab({
   return (
     <InteractiveLab
       kicker={t("필수 LAB · XOR FORWARD PASS", "REQUIRED LAB · XOR FORWARD PASS")}
-      title={t("직선의 한계를 관찰하고 두 hidden feature로 XOR을 조립하세요", "Observe a line's limit, then assemble XOR from two hidden features")}
+      title={t("직선 하나로 네 점을 나눌 수 있을까요?", "Can one line separate all four points?")}
       description={t(
-        "먼저 단일 sigmoid 경계의 결과를 예측·실행합니다. 그 실패를 본 뒤 activation, 두 hidden detector와 출력 결합을 바꿔 네 행의 실제 확률과 BCE로 검증하세요.",
-        "Predict and run one sigmoid boundary first. Once you see it fail, change the activation, the two hidden detectors, and the output combination, then check all four rows by their probabilities and BCE.",
+        "두 숫자가 다르면 1, 같으면 0입니다. 먼저 1인 점을 모두 눌러 보세요. 다시 누르면 선택이 풀립니다. 이 연습은 건너뛰어도 됩니다.",
+        "XOR gives 1 for different bits and 0 for matching bits. Select every point that gives 1. Press again to undo. You can skip this warm-up.",
       )}
       actions={<button type="button" className="button button-secondary" onClick={resetLab}>{t("전체 초기화", "Reset lab")}</button>}
       className="neural-xor-lab"
     >
+      <div className="xor-warmup">
+        <fieldset aria-label={t("XOR 결과가 1인 점", "Points where XOR is 1")}>
+          {xorDataset.map(({ input }) => {
+            const point = input.join("");
+            return (
+              <button type="button" key={point} aria-pressed={marked.includes(point)}
+                onClick={() => setMarked(current => current.includes(point)
+                  ? current.filter(item => item !== point) : [...current, point])}>
+                ({input.join(", ")}) <span aria-hidden="true">{marked.includes(point) ? "✓" : "○"}</span>
+              </button>
+            );
+          })}
+        </fieldset>
+        <p aria-live="polite">{wrongPoint
+          ? t(`(${wrongPoint.input.join(", ")})은 두 숫자가 같아서 0입니다. 이 점의 선택을 풀어 보세요.`, `The two bits at (${wrongPoint.input.join(", ")}) match, so XOR gives 0. Deselect this point.`)
+          : matched
+            ? t("맞아요. 선택한 두 점이 대각선으로 마주 봅니다. 아래에서 직선 하나로 최대 몇 점을 맞힐지 예측하세요.", "Correct. Your two points sit diagonally opposite each other. Predict the best score for one straight line below.")
+            : marked.length
+              ? t("하나 찾았습니다. 두 숫자의 순서를 바꾸면 어느 점이 될까요?", "You found one. Which point has those bits in reverse order?")
+              : t("예를 들어 (0, 0)은 두 숫자가 같아서 0입니다.", "For example, (0, 0) gives 0 because the bits match.")}</p>
+      </div>
       <p className="lab-term-help">{t("affine은 가중합+편향입니다. 예: 2x₁+x₂−1. sigmoid는 이 점수를 확률로 바꾸며, half-plane은 경계 직선의 한쪽 영역입니다. 먼저 최대 개수 하나만 판단하세요.", "An affine map is a weighted sum plus bias, e.g. 2x₁+x₂−1. Sigmoid maps its score to probability; a half-plane is one side of a boundary line. For now, decide only the largest number of points it can classify correctly.")}</p>
       <fieldset className="neural-prediction-step">
         <legend>{t("1 · 단일 직선 경계 예측", "1 · Predict one linear boundary")}</legend>

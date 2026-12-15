@@ -123,20 +123,20 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
             <ChapterStartLink href="#xor-lab">{t("시작하기 · 직선 경계 예측", "Start · predict a linear boundary")}</ChapterStartLink>
             <p className="lesson-deck">
               {isKo ? (
-                <>네 점 중 같은 색 두 점이 대각선에 놓여 있습니다. 직선 하나로 두 색을 가를 수 있을까요? 최대 몇 점을 맞힐지 예측하고 예시 직선의 결과를 확인한 뒤, <em>은닉층</em>의 뉴런들이 경계를 만드는 과정을 살펴봅니다.</>
+                <>두 숫자가 다르면 1, 같으면 0입니다. 이 규칙을 XOR이라고 합니다. 직선 하나로 1인 점과 0인 점을 가를 수 있을까요? 최대 몇 점을 맞힐지 예측하고 예시 직선의 결과를 확인한 뒤, <em>은닉층</em>의 뉴런들이 경계를 만드는 과정을 살펴봅니다.</>
               ) : (
-                <>Four points form a square, with matching colors on opposite corners. Can one line separate the colors? Predict the best possible score and test an example line. Then see how neurons in a <em>hidden layer</em> build a boundary.</>
+                <>XOR gives 1 when two bits differ and 0 when they match. Can one line separate the 1s from the 0s? Predict the best possible score and test an example line. Then see how neurons in a <em>hidden layer</em> build a boundary.</>
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives">
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
               <ul>
-                <li>{t("z=Xw+b로 구한 logit(확률이 되기 전의 점수, 예: z=0 → p=0.5), sigmoid가 낸 확률, threshold로 정한 class를 구분할 수 있다.", "Distinguish logits from z=Xw+b, sigmoid probabilities, and thresholded classes.")}</li>
-                <li>{t("BCE가 정답 class에 배정한 확률을 읽고 확신한 오답을 더 크게 벌점 주는 이유를 설명할 수 있다.", "Explain why BCE reads probability assigned to the true class and penalizes confident wrong predictions most.")}</li>
-                <li>{t("단일 affine+sigmoid와 activation 없는 연속 affine이 XOR을 표현하지 못함을 예측할 수 있다.", "Predict why one affine+sigmoid—or stacked affine maps without activation—cannot represent XOR.")}</li>
-                <li>{t("X[4,2]→hidden[4,2]→logit[4,1]의 값과 shape를 추적하고 두 hidden feature로 XOR을 조립할 수 있다.", "Trace values and shapes through X[4,2]→hidden[4,2]→logit[4,1] and assemble XOR from two hidden features.")}</li>
-                <li>{t("BCE에서 출력 logit과 hidden activation을 거쳐 W¹까지 chain rule을 따라가고, 파라미터와 같은 shape의 gradient로 한 update가 loss를 줄이는지 확인할 수 있다.", "Trace the chain rule from BCE through the output logit and hidden activation to W¹, then verify a loss-reducing update with parameter-shaped gradients.")}</li>
+                <li>{t("점수에서 확률을 구하고, 기준선을 넘었는지에 따라 0과 1로 나눈다.", "Turn a score into a probability and use a threshold to choose 0 or 1.")}</li>
+                <li>{t("정답에 낮은 확률을 줄수록 벌점(BCE)이 커지는 이유를 설명한다.", "Explain why the penalty (BCE) grows when the correct answer gets a lower probability.")}</li>
+                <li>{t("직선을 한 번 긋거나 선형 계산만 여러 번 반복해도 네 점을 모두 구분할 수 없는 이유를 설명한다.", "Explain why a single line cannot separate the points, even after stacking linear steps.")}</li>
+                <li>{t("입력 네 쌍을 은닉층에 넣고, 중간 결과 두 개를 점수 하나로 합쳐 XOR을 만든다.", "Pass four input pairs through a hidden layer and combine two intermediate values into one score for XOR.")}</li>
+                <li>{t("오차가 첫 번째 층의 가중치와 어떻게 연결되는지 거꾸로 따라가고, 가중치를 한 번 바꾼 뒤 오차를 비교한다.", "Trace the loss back to the first layer and compare it before and after one weight update.")}</li>
               </ul>
             </div>
           </header>

@@ -156,6 +156,12 @@ test("completes five traces, four repairs, and concepts in the Korean draft prev
   await inspectProjection.click();
   await expect(lab.locator(".self-attention-evidence .is-complete")).toHaveCount(1);
 
+  const next = lab.getByRole("button", { name: /다음 필수 과제 · 3/ });
+  await next.press("Enter");
+  await expect(lab.locator('[data-self-attention-preset="causal-mask"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(lab.locator(".self-attention-evidence .is-complete")).toHaveCount(1);
+  await expect(next).toHaveCount(0);
+
   const scalingPreset = lab.locator('[data-self-attention-preset="scaling"]');
   await scalingPreset.click();
   await expect(scalingPreset).toHaveAttribute("aria-pressed", "true");
@@ -316,6 +322,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   await inspectProjection.press("Enter");
   await expect(lab.locator(".self-attention-evidence .is-complete")).toHaveCount(1);
 
+  await expect(lab.getByRole("button", { name: /Next core task · 3/ })).toBeVisible();
   await scalingPreset.focus();
   await scalingPreset.press("Enter");
   await expect(scalingPreset).toHaveAttribute("aria-pressed", "true");
