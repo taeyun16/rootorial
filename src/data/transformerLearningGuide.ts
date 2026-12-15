@@ -183,7 +183,7 @@ export const transformerLearningGuides: Record<TransformerLearningGuideSlug, Tra
       "One token matrix creates Q, K, and V, then applies causal masking and multiple heads—the decoder block's core mixing operation.",
     ),
     coreActions: [
-      { href: "#self-attention-lab", label: text("① Q·K·V 만들기, ③ 미래 가리기, ⑤ 헤드 합치기", "1 Project Q, K, V · 3 Mask future tokens · 5 Join heads") },
+      { href: "#self-attention-lab", label: text("① Q·K·V 만들기, ③ 미래 가리기, ⑤ 헤드 합치기 · ② 점수 조절과 ④ 빈칸 가리기는 선택", "1 Project Q, K, V · 3 Mask future tokens · 5 Join heads. Tasks 2 (scaling) and 4 (padding) are optional.") },
       { href: "#check", label: text("핵심 확인 5문제", "Five core questions") },
     ],
     optionalPath: text("선택 표시가 있는 과제 2개, 오류 찾기, NumPy 재현은 완료 조건에 포함되지 않습니다.", "The two exercises marked optional, the debugging, and the NumPy reproductions do not count toward completion."),
@@ -202,7 +202,7 @@ export const transformerLearningGuides: Record<TransformerLearningGuideSlug, Tra
       "Position, LayerNorm, residual paths, and an FFN wrap Self-Attention into one shape-preserving decoder block.",
     ),
     coreActions: [
-      { href: "#transformer-block-lab", label: text("② LayerNorm, ④ 행별 FFN, ⑤ 다음 블록에 전달", "2 LayerNorm · 4 Row-wise FFN · 5 Block handoff") },
+      { href: "#transformer-block-lab", label: text("② 한 행의 값 맞추기(LayerNorm), ④ 행별 변환(FFN), ⑤ 원래 행에 더해 전달", "2 Normalize one row (LayerNorm) · 4 Transform each row (FFN) · 5 Add the update back") },
       { href: "#check", label: text("핵심 확인 5문제", "Five core questions") },
     ],
     optionalPath: text("선택 표시가 있는 과제 2개, 오류 찾기, NumPy 계산 기록은 완료 조건에 포함되지 않습니다.", "The two exercises marked optional, the debugging, and the NumPy reproductions do not count toward completion."),

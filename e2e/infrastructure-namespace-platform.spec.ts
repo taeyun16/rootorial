@@ -97,7 +97,7 @@ async function runScenario(
     await expect(feedback).toContainText(locale === "ko" ? "아직 실행되지 않았습니다" : "has not run yet");
   }
   await lab.getByRole("button", {
-    name: locale === "ko" ? "현재 scenario 실행" : "Run current scenario",
+    name: locale === "ko" ? "선택한 상황 실행" : "Run current scenario",
   }).click();
   await expect(visual).toHaveAttribute("data-grade-state", "passed");
   await expect(visual.locator('[data-edge-state="configured"]')).toHaveCount(4);
@@ -111,9 +111,9 @@ async function runScenario(
 
 async function runAllScenarios(lab: Locator, locale: "ko" | "en") {
   await runScenario(lab, locale, locale === "ko" ? /^정상 요청/ : /^Normal request/, "normal-request");
-  await runScenario(lab, locale, locale === "ko" ? /^사설 egress/ : /^Private egress/, "private-egress");
-  await runScenario(lab, locale, locale === "ko" ? /^zone A 장애/ : /^Zone A failure/, "zone-a-failure");
-  await runScenario(lab, locale, /^900 rps peak/, "peak-load");
+  await runScenario(lab, locale, locale === "ko" ? /^사설망에서 외부로/ : /^Private egress/, "private-egress");
+  await runScenario(lab, locale, locale === "ko" ? /^A 구역 장애/ : /^Zone A failure/, "zone-a-failure");
+  await runScenario(lab, locale, locale === "ko" ? /^초당 요청 900건/ : /^900 rps peak/, "peak-load");
 }
 
 async function repairIncidents(page: TestPage, locale: "ko" | "en") {
@@ -237,8 +237,11 @@ test("completes the Korean namespace-platform capstone while the public chapter 
   await expect(visual.locator('[data-capacity-resource="edge-queue"]')).toContainText("63%");
   await expect(visual.locator('[data-capacity-resource="app-connections"]')).toContainText("60%");
   await expect(lab.locator(".namespace-platform-lab-header > strong")).toHaveText("5 / 5");
-
+  const checks = lab.locator(".namespace-platform-scenario-toolbar small");
+  await expect(checks).toHaveText(Array(4).fill("✓ 통과"));
   await choose(lab, "platform-app-exposure", "public");
+  await expect(checks).toHaveText(Array(4).fill("실행 전"));
+  await expect(lab.locator("#platform-checks header strong")).toHaveText("7 / 7");
   await expect(visual).toHaveAttribute("data-grade-state", "not-run");
   await expect(completion).toHaveAttribute("data-completion-ready", "false");
   await choose(lab, "platform-app-exposure", "private");
