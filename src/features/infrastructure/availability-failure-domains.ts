@@ -2,7 +2,10 @@ export type AvailabilityMode = "domain-placement" | "dependency-recovery";
 export type DomainPlacement = "split-zones" | "same-zone-a";
 export type DatabasePlacement = "cross-zone-standby" | "same-zone-standby";
 export type OptionalDependencyPolicy = "degraded-mode" | "required";
-export type RecoveryTime = 20 | 90;
+// The recovery slider supplies whole seconds from 20 to 90.
+export type RecoveryTime = number;
+const requestsPerSecond = 2;
+const lossBudget = 50;
 
 export type AvailabilityDraft = {
   mode: AvailabilityMode;
@@ -66,7 +69,7 @@ function firstFailure(draft: AvailabilityDraft): AvailabilityFailureReason {
   if (draft.replicaPlacement !== "split-zones") return "replica-correlated";
   if (draft.databasePlacement !== "cross-zone-standby") return "standby-correlated";
   if (draft.optionalDependencyPolicy !== "degraded-mode") return "optional-dependency-cascade";
-  if (draft.recoverySeconds > 20) return "recovery-budget-exceeded";
+  if (draft.recoverySeconds * requestsPerSecond > lossBudget) return "recovery-budget-exceeded";
   return "ready";
 }
 
@@ -81,8 +84,8 @@ function checksFor(reason: AvailabilityFailureReason): AvailabilityCheck[] {
 
 export function evaluateAvailability(draft: AvailabilityDraft): AvailabilityEvaluation {
   const reason = firstFailure(draft);
-  const lostRequests = reason === "ready" ? 40
-    : reason === "recovery-budget-exceeded" ? 180
+  const lostRequests = reason === "ready" || reason === "recovery-budget-exceeded"
+    ? draft.recoverySeconds * requestsPerSecond
       : reason === "optional-dependency-cascade" ? 750
         : 5_000;
   const servedRequests = 10_000 - lostRequests;

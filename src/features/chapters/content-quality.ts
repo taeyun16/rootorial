@@ -402,7 +402,7 @@ export const transformerContentQualityContracts = {
       crossChapterConnection: 5,
     },
     learningExperience: {
-      terminologySupportCount: 5,
+      terminologySupportCount: 6,
       visibleClarificationAccess: true,
       requiredCheckpointGroups: 2,
       estimatedMinimumSuccessfulActions: 15,

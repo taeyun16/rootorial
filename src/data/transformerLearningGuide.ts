@@ -1,3 +1,4 @@
+import { term, type ChapterTerm } from "./chapterTerms.ts";
 import type { Locale } from "./curriculum";
 
 export const transformerLearningGuideSlugs = [
@@ -17,11 +18,7 @@ export type TransformerLearningGuideSlug = typeof transformerLearningGuideSlugs[
 
 type LocalizedText = Record<Locale, string>;
 
-export type TransformerKeyTerm = {
-  label: LocalizedText;
-  english: string;
-  definition: LocalizedText;
-};
+export type TransformerKeyTerm = ChapterTerm;
 
 export type TransformerLearningGuide = {
   phaseIndex: number;
@@ -39,17 +36,6 @@ export const transformerLearningPhases = [
 ] as const;
 
 const text = (ko: string, en: string): LocalizedText => ({ ko, en });
-const term = (
-  ko: string,
-  english: string,
-  definitionKo: string,
-  definitionEn: string,
-): TransformerKeyTerm => ({
-  label: text(ko, english),
-  english,
-  definition: text(definitionKo, definitionEn),
-});
-
 export const transformerLearningGuides: Record<TransformerLearningGuideSlug, TransformerLearningGuide> = {
   vectors: {
     phaseIndex: 0,
@@ -68,8 +54,8 @@ export const transformerLearningGuides: Record<TransformerLearningGuideSlug, Tra
     ),
     terms: [
       term("벡터", "vector", "순서가 있는 숫자 묶음으로 하나의 상태나 방향을 표현합니다.", "An ordered group of numbers representing one state or direction."),
-      term("차원", "dimension", "벡터를 구성하는 숫자의 개수입니다.", "The number of values that make up a vector."),
       term("배열 구조", "shape", "각 축에 몇 개의 항목이 있는지 적은 배열의 구조입니다.", "The structure of an array, written as the size of each axis."),
+      term("차원", "dimension", "벡터를 구성하는 숫자의 개수입니다.", "The number of values that make up a vector."),
       term("축", "axis", "배열을 읽거나 합치거나 줄일 때 기준이 되는 방향입니다.", "A direction used to read, combine, or reduce an array."),
       term("내적", "dot product", "두 벡터의 대응 값을 곱해 더한 값으로 정렬 정도를 요약합니다.", "A sum of pairwise products that summarizes vector alignment."),
     ],
@@ -86,10 +72,10 @@ export const transformerLearningGuides: Record<TransformerLearningGuideSlug, Tra
     ],
     optionalPath: text("잘못된 업데이트의 원인 찾기와 Python 재현은 필요할 때 펼쳐 보는 선택 실습입니다.", "Diagnosing broken updates and reproducing them in Python are optional exercises to open when needed."),
     terms: [
+      term("기울기", "gradient", "가중치를 어느 쪽으로 바꾸면 손실이 가장 빨리 커지는지 알려 줍니다.", "The direction in which loss rises fastest as parameters move."),
+      term("학습률", "learning rate", "기울기를 이용해 가중치를 한 번에 얼마나 바꿀지 정하는 값입니다.", "The step size applied to the gradient in one update."),
       term("잔차", "residual", "예측값에서 정답을 뺀 오차입니다.", "The error obtained by subtracting the target from a prediction."),
       term("평균제곱오차", "MSE", "잔차를 제곱해 평균낸 하나의 loss입니다.", "One loss value formed by averaging squared residuals."),
-      term("기울기", "gradient", "각 파라미터를 움직일 때 loss가 가장 빨리 커지는 방향입니다.", "The direction in which loss rises fastest as parameters move."),
-      term("학습률", "learning rate", "한 update에서 gradient를 얼마나 따라갈지 정하는 보폭입니다.", "The step size applied to the gradient in one update."),
       term("변화 기록", "trace", "업데이트가 진행되며 파라미터와 손실이 바뀌는 기록입니다.", "A record of how parameters and loss change across updates."),
     ],
   },
@@ -106,8 +92,8 @@ export const transformerLearningGuides: Record<TransformerLearningGuideSlug, Tra
     ],
     optionalPath: text("신경망의 잘못된 연결 찾기와 Python 재구성은 선택 실습입니다.", "Diagnosing broken network connections and rebuilding them in Python are optional exercises."),
     terms: [
-      term("Logit", "logit", "확률로 바꾸기 전 모델이 만든 제한 없는 점수입니다.", "An unrestricted model score before conversion to a probability."),
-      term("Sigmoid", "sigmoid", "하나의 logit을 0과 1 사이 확률로 누르는 함수입니다.", "A function that squashes one logit into a probability between zero and one."),
+      term("분류 점수", "logit", "확률로 바꾸기 전 모델이 만든 점수입니다.", "An unrestricted model score before conversion to a probability."),
+      term("시그모이드", "sigmoid", "분류 점수 하나를 0과 1 사이의 확률로 바꾸는 함수입니다.", "A function that squashes one logit into a probability between zero and one."),
       term("이진 교차 엔트로피", "BCE", "이진 정답에 낮은 확률을 준 정도를 벌점으로 만드는 loss입니다.", "A loss that penalizes low probability assigned to the binary target."),
       term("Affine 변환", "affine transform", "입력에 가중치를 곱하고 bias를 더하는 계산입니다.", "A weighted input followed by an added bias."),
       term("은닉층 특징", "hidden feature", "다음 층이 더 쉽게 판단하도록 중간 층이 만든 표현입니다.", "An intermediate representation that makes the next decision easier."),
@@ -126,10 +112,10 @@ export const transformerLearningGuides: Record<TransformerLearningGuideSlug, Tra
     ],
     optionalPath: text("훈련 규칙의 오류 찾기, NumPy로 재현하기, 일반화 비교는 선택 실습입니다.", "Diagnosing training-rule errors, NumPy reproductions, and generalization comparisons are optional."),
     terms: [
-      term("Mini-batch", "mini-batch", "한 번의 update에서 함께 계산하는 작은 데이터 묶음입니다.", "A small group of examples processed together for one update."),
+      term("작은 학습 묶음", "mini-batch", "가중치를 한 번 바꿀 때 함께 쓰는 표본들입니다.", "A small group of examples processed together for one update."),
+      term("교차 엔트로피", "cross entropy", "정답에 낮은 확률을 줄수록 커지는 벌점입니다.", "A rule that turns target-class probability into a loss."),
       term("Epoch", "epoch", "훈련 데이터 전체를 한 번 사용한 단위입니다.", "One complete pass over the training data."),
       term("Stable Softmax", "stable softmax", "가장 큰 logit을 먼저 빼 overflow 없이 확률을 만드는 방법입니다.", "Softmax after subtracting the largest logit to avoid overflow."),
-      term("교차 엔트로피", "cross entropy", "정답 class에 준 확률을 loss로 바꾸는 규칙입니다.", "A rule that turns target-class probability into a loss."),
       term("Adam", "Adam", "gradient의 이동 평균을 기억해 파라미터별 보폭을 조정하는 optimizer입니다.", "An optimizer that keeps gradient moving averages to adapt each parameter's step."),
     ],
   },
@@ -145,8 +131,8 @@ export const transformerLearningGuides: Record<TransformerLearningGuideSlug, Tra
     ],
     optionalPath: text("임베딩 계산의 오류 찾기와 Python 검증은 선택 실습입니다.", "Diagnosing embedding errors and checking them in Python are optional exercises."),
     terms: [
-      term("Token", "token", "모델이 한 단위로 읽도록 문자열을 나눈 조각입니다.", "A piece of text treated as one model input unit."),
-      term("Token ID", "token ID", "Vocabulary 안에서 token을 가리키는 정수 번호입니다.", "An integer index that identifies a token in the vocabulary."),
+      term("토큰", "token", "모델이 한 단위로 읽도록 문자열을 나눈 조각입니다.", "A piece of text treated as one model input unit."),
+      term("토큰 번호", "token ID", "각 조각이 단어 목록의 어느 행에 있는지 알려 주는 번호입니다.", "An integer index that identifies a token in the vocabulary."),
       term("행 가져오기", "lookup", "토큰 번호로 임베딩 표의 한 행을 가져오는 연산입니다.", "Fetching one row of an embedding table by token ID."),
       term("Scatter-add", "scatter-add", "같은 token이 반복되면 해당 행의 gradient를 모아 더하는 연산입니다.", "Accumulating gradients into the same row when a token repeats."),
       term("Masked mean", "masked mean", "PAD 위치를 빼고 실제 token 벡터만 평균내는 pooling입니다.", "Pooling that averages real token vectors while excluding PAD positions."),
@@ -165,7 +151,7 @@ export const transformerLearningGuides: Record<TransformerLearningGuideSlug, Tra
     optionalPath: text("시간별 기울기, LSTM의 기억 조절, 오류 찾기, Python 재현은 선택 심화입니다.", "Temporal gradients, LSTM gates, debugging, and Python are optional deep dives."),
     terms: [
       term("은닉 상태", "hidden state", "지금까지 읽은 입력을 고정 폭 벡터로 요약한 기억입니다.", "A fixed-width memory summarizing the prefix read so far."),
-      term("Prefix", "prefix", "현재 위치까지 이미 나타난 token들의 앞부분입니다.", "The tokens that have appeared up to the current position."),
+      term("지금까지 읽은 부분", "prefix", "문장 처음부터 현재 위치까지의 토큰을 뜻합니다.", "The tokens that have appeared up to the current position."),
       term("Unroll", "unroll", "같은 recurrent 계산을 시간 순서대로 펼쳐 그린 것입니다.", "The same recurrent computation drawn out across time steps."),
       term("Recurrent path", "recurrent path", "과거 정보가 현재까지 state를 거쳐 이동하는 연속 경로입니다.", "The chain through which past information travels to the present state."),
       term("LSTM gate", "LSTM gate", "기억을 쓰고, 지우고, 읽는 양을 조절하는 값입니다.", "A value controlling how much memory is written, erased, or read."),
@@ -183,8 +169,8 @@ export const transformerLearningGuides: Record<TransformerLearningGuideSlug, Tra
     ],
     optionalPath: text("정보 선택의 오류 찾기, 원인과 결과 비교, Python 재현은 선택 실습입니다.", "Diagnosing routing errors, comparing causes and effects, and reproducing results in Python are optional."),
     terms: [
-      term("Query", "query", "지금 어떤 정보를 찾는지 나타내는 벡터입니다.", "A vector describing what information is being requested."),
-      term("Key", "key", "각 source 항목이 무엇을 제공할 수 있는지 비교하는 벡터입니다.", "A vector used to compare what each source item can offer."),
+      term("질문", "query", "지금 어떤 정보를 찾는지 나타내는 벡터입니다.", "A vector describing what information is being requested."),
+      term("키", "key", "질문과 비교해 어느 단어에 주목할지 정할 때 쓰는 벡터입니다.", "A vector used to compare what each source item can offer."),
       term("Value", "value", "선택된 정도만큼 실제로 가져와 섞을 내용 벡터입니다.", "The content vector actually retrieved and mixed by the learned weights."),
       term("Attention score", "attention score", "Query와 Key의 관련성을 나타내는 원시 점수입니다.", "A raw relevance score between a query and a key."),
       term("Context", "context", "Attention weight로 Value들을 가중합한 결과입니다.", "The weighted sum of values produced by attention weights."),
@@ -197,15 +183,15 @@ export const transformerLearningGuides: Record<TransformerLearningGuideSlug, Tra
       "One token matrix creates Q, K, and V, then applies causal masking and multiple heads—the decoder block's core mixing operation.",
     ),
     coreActions: [
-      { href: "#self-attention-lab", label: text("핵심 표시가 있는 실습 과제 3개", "Three exercises marked Core") },
+      { href: "#self-attention-lab", label: text("① Q·K·V 만들기, ③ 미래 가리기, ⑤ 헤드 합치기", "1 Project Q, K, V · 3 Mask future tokens · 5 Join heads") },
       { href: "#check", label: text("핵심 확인 5문제", "Five core questions") },
     ],
     optionalPath: text("선택 표시가 있는 과제 2개, 오류 찾기, NumPy 재현은 완료 조건에 포함되지 않습니다.", "The two exercises marked optional, the debugging, and the NumPy reproductions do not count toward completion."),
     terms: [
-      term("Self-Attention", "self-attention", "같은 sequence가 Query, Key, Value의 출처가 되는 Attention입니다.", "Attention where the same sequence supplies queries, keys, and values."),
+      term("문장 안의 관계 읽기", "self-attention", "같은 문장에서 질문과 키, 값을 만들어 각 토큰이 어디에 주목할지 계산합니다.", "Attention where the same sequence supplies queries, keys, and values."),
+      term("미래 가리기", "causal mask", "현재 토큰이 뒤에 나올 답을 미리 읽지 못하도록 가리는 규칙입니다.", "A rule that blocks each token from reading future positions."),
       term("Projection", "projection", "입력 X에 서로 다른 가중치를 곱해 Q·K·V를 만드는 변환입니다.", "A learned transform that maps X into distinct Q, K, and V matrices."),
       term("Scaling", "scaling", "내적을 √d_k로 나눠 Softmax가 너무 뾰족해지는 것을 막습니다.", "Dividing scores by the square root of d_k to prevent overly sharp softmax."),
-      term("Causal mask", "causal mask", "현재 token이 미래 위치를 읽지 못하게 점수를 가리는 규칙입니다.", "A rule that blocks each token from reading future positions."),
       term("Head", "attention head", "서로 다른 투영 공간에서 관계를 읽는 병렬 Attention 한 갈래입니다.", "One parallel attention branch reading relationships in its own projected space."),
     ],
   },
@@ -216,16 +202,16 @@ export const transformerLearningGuides: Record<TransformerLearningGuideSlug, Tra
       "Position, LayerNorm, residual paths, and an FFN wrap Self-Attention into one shape-preserving decoder block.",
     ),
     coreActions: [
-      { href: "#transformer-block-lab", label: text("핵심 표시가 있는 실습 과제 3개", "Three exercises marked Core") },
+      { href: "#transformer-block-lab", label: text("② LayerNorm, ④ 행별 FFN, ⑤ 다음 블록에 전달", "2 LayerNorm · 4 Row-wise FFN · 5 Block handoff") },
       { href: "#check", label: text("핵심 확인 5문제", "Five core questions") },
     ],
     optionalPath: text("선택 표시가 있는 과제 2개, 오류 찾기, NumPy 계산 기록은 완료 조건에 포함되지 않습니다.", "The two exercises marked optional, the debugging, and the NumPy reproductions do not count toward completion."),
     terms: [
+      term("행 안에서 정규화", "LayerNorm", "토큰 하나를 나타내는 한 줄 안에서 평균과 퍼짐을 구해 값의 크기를 맞춥니다.", "Normalization across one token's features to stabilize scale."),
+      term("행별 변환", "position-wise FFN", "각 토큰의 행에 같은 신경망을 따로 적용합니다.", "The same two-layer MLP applied independently to every token row."),
       term("Position signal", "position signal", "Token 순서를 embedding과 같은 폭의 값으로 더한 정보입니다.", "Order information added with the same width as token embeddings."),
       term("Pre-norm", "pre-norm", "각 sublayer를 실행하기 전에 입력을 LayerNorm하는 배치입니다.", "A layout that applies LayerNorm before each sublayer."),
       term("Residual path", "residual path", "Sublayer 출력에 원래 stream을 더해 정보와 gradient 경로를 보존합니다.", "A skip path that adds the original stream back to preserve information and gradients."),
-      term("LayerNorm", "LayerNorm", "Token 한 행의 feature들을 평균 0에 가깝고 안정된 크기로 맞춥니다.", "Normalization across one token's features to stabilize scale."),
-      term("Position-wise FFN", "position-wise FFN", "모든 token 행에 같은 두 층 MLP를 독립적으로 적용합니다.", "The same two-layer MLP applied independently to every token row."),
     ],
   },
   "mini-transformer": {
@@ -235,15 +221,16 @@ export const transformerLearningGuides: Record<TransformerLearningGuideSlug, Tra
       "Every previous component closes into one runnable path from tokenization to next-token loss and autoregressive decoding.",
     ),
     coreActions: [
-      { href: "#mini-transformer-lab", label: text("핵심 표시가 있는 실습 과제 3개", "Three exercises marked Core") },
+      { href: "#mini-transformer-lab", label: text("③ 인과 블록, ④ 어휘 점수 계산, ⑤ 토큰 생성", "3 Causal block · 4 Vocabulary scores · 5 Generate tokens") },
       { href: "#check", label: text("핵심 확인 5문제", "Five core questions") },
     ],
     optionalPath: text("선택 표시가 있는 과제 2개, 오류 찾기, Python 단계별 검증은 완료 조건에 포함되지 않습니다.", "The two exercises marked optional, the debugging, and the Python checks do not count toward completion."),
     terms: [
+      term("인과 블록", "causal block", "각 자리가 그 자리까지 나온 토큰만 읽도록 미래를 가리는 계산 단계입니다.", "A block that hides future tokens so each position can only read up to itself."),
+      term("다음 토큰 점수 계산", "language-model head", "지금까지 읽은 내용을 바탕으로 다음 토큰 후보마다 점수를 매깁니다.", "The final projection from hidden states to vocabulary-sized logits."),
       term("BOS / EOS", "BOS / EOS", "문장의 시작과 끝을 명시하는 특별 token입니다.", "Special tokens that mark the beginning and end of a sequence."),
       term("Shifted target", "shifted target", "각 입력 위치의 정답을 바로 다음 token으로 한 칸 옮긴 배열입니다.", "Targets shifted so each input position predicts the next token."),
       term("Teacher forcing", "teacher forcing", "훈련 중 실제 이전 token을 입력으로 주고 다음 token loss를 병렬 계산합니다.", "Training with the true previous tokens so next-token losses can be computed in parallel."),
-      term("LM head", "language-model head", "hidden state를 vocab 크기의 logits로 바꾸는 마지막 projection입니다.", "The final projection from hidden states to vocabulary-sized logits."),
       term("Autoregressive decode", "autoregressive decoding", "방금 생성한 token을 prefix에 붙여 다음 token을 반복 생성합니다.", "Repeatedly appending the generated token to the prefix to produce the next one."),
     ],
   },

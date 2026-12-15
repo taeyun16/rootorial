@@ -501,7 +501,7 @@ export function CurriculumHome({
             {firstOpenChapter ? preview ? (
               <a
                 className="button button-primary"
-                href={`/admin/preview/curricula/${curriculum.slug}/chapters/${firstOpenChapter.slug}`}
+                href={`/admin/preview/curricula/${curriculum.slug}/chapters/${firstOpenChapter.slug}${locale === "en" ? "?lang=en" : ""}`}
               >
                 {presentation.start} <span aria-hidden="true">→</span>
               </a>
@@ -701,7 +701,7 @@ export function CurriculumHome({
               preview ? (
                 <a
                   className="chapter-row chapter-row-active"
-                  href={`/admin/preview/curricula/${curriculum.slug}/chapters/${chapter.slug}`}
+                  href={`/admin/preview/curricula/${curriculum.slug}/chapters/${chapter.slug}${locale === "en" ? "?lang=en" : ""}`}
                   key={chapter.slug}
                 >
                   {content}

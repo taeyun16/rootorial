@@ -51,8 +51,8 @@ async function repairIncidents(page: TestPage) {
 async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = false) {
   const questions = page.locator(".concept-question");
   const answers = locale === "ko"
-    ? [/replica가 서로 다른 failure domain/, /front door가 한꺼번에 실패하는 지점/, /recovery 시간과 request loss/, /없어도 되는 dependency에 degraded mode/, /served \/ total = 99\.6%/]
-    : [/replicas must span failure domains/, /front door remains one correlated failure/, /explicitly bound recovery time/, /give the optional dependency a degraded mode/, /served \/ total = 99\.6%/];
+    ? [/replica가 서로 다른 failure domain/, /진입점 동시 장애/, /recovery 시간과 request loss/, /추천 없이 핵심 응답 제공/, /served \/ total = 99\.6%/]
+    : [/replicas must span failure domains/, /Shared gateway failure/, /explicitly bound recovery time/, /Serve without recommendations/, /served \/ total = 99\.6%/];
   for (let index = 0; index < answers.length; index += 1) {
     await questions.nth(index).getByRole("button", { name: answers[index] }).click();
   }
@@ -117,6 +117,11 @@ test("completes the Korean draft availability lab, incidents, and concepts", asy
   await expect(lab.locator(".availability-lab-header > strong")).toHaveText("1 / 2");
   await expect(lab.locator(".availability-feedback")).not.toHaveClass(/is-success/);
   await expect(lab.locator(".availability-feedback")).toContainText("예측이 바뀌었습니다.");
+  await expect(lab.locator(".availability-recovery-control output")).toHaveText("20s · 초당 요청 2건");
+  await lab.getByRole("button", { name: "10,000 request failure trace 실행" }).click();
+  await expect(lab.locator(".availability-feedback")).toContainText("99.60%로 목표를 달성했습니다. 예측과 결과가 달랐습니다.");
+  await expect(lab.locator(".availability-feedback")).not.toContainText("ready");
+  await expect(lab.locator(".availability-lab-header > strong")).toHaveText("1 / 2");
   await expect(completion).toHaveAttribute("data-completion-ready", "false");
 
   await choose(lab, "availability-prediction", "target-met");

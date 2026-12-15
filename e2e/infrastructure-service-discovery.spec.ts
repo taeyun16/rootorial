@@ -52,11 +52,25 @@ async function completeDns(lab: Locator, locale: "ko" | "en") {
   await choose(lab, "service-path-prediction", "cache-then-authority");
   const visual = lab.getByTestId("service-path-visualization");
   await expect(visual).toHaveAttribute("data-service-mode", "dns-lifecycle");
-  await expect(visual).toHaveAttribute("data-cache-state", "fresh-then-expired");
+  await expect(visual).toHaveAttribute("data-cache-state", "not-run");
+  await expect(visual.locator('[data-time-state="not-run"]')).toHaveCount(2);
+  await expect(visual.locator(".service-map .sr-only")).not.toContainText(/10\.40\.|authority/);
+  await expect(visual.locator(".service-path-stages")).toHaveCount(0);
+  await expect(visual.locator('[data-control-id="resolver-policy"]')).not.toContainText(/159|160/);
   await expect(visual).toHaveAttribute("data-grade-state", "not-run");
   await lab.getByRole("button", { name: isKo ? "DNS·connection path 실행" : "Run DNS and connection path" }).click();
   await expect(visual).toHaveAttribute("data-grade-state", "passed");
   await expect(visual).toHaveAttribute("data-path-state", "reachable");
+  await expect(visual).toHaveAttribute("data-cache-state", "fresh-then-expired");
+  await expect(visual.locator('[data-time-state="cache"]')).toContainText("10.40.0.10");
+  await expect(visual.locator('[data-time-state="authority"]')).toContainText("10.40.0.20");
+  await expect(visual.locator(".service-map .sr-only")).toContainText("10.40.0.20");
+  await choose(lab, "service-path-prediction", "cache-both");
+  await expect(visual.locator('[data-time-state="not-run"]')).toHaveCount(2);
+  await expect(visual.locator(".service-map .sr-only")).not.toContainText("10.40.0.20");
+  await choose(lab, "service-path-prediction", "cache-then-authority");
+  await lab.getByRole("button", { name: isKo ? "DNS·connection path 실행" : "Run DNS and connection path" }).click();
+  await expect(visual).toHaveAttribute("data-grade-state", "passed");
 }
 
 async function completeAffinity(lab: Locator, locale: "ko" | "en") {
@@ -68,9 +82,12 @@ async function completeAffinity(lab: Locator, locale: "ko" | "en") {
   await choose(lab, "service-path-prediction", "stable-then-remap");
   const visual = lab.getByTestId("service-path-visualization");
   await expect(visual).toHaveAttribute("data-service-mode", "health-affinity");
-  await expect(visual).toHaveAttribute("data-selection-state", "healthy-remap");
+  await expect(visual).toHaveAttribute("data-selection-state", "not-run");
+  await expect(visual.locator(".service-affinity-trace, .service-backend-node.is-selected")).toHaveCount(0);
   await lab.getByRole("button", { name: isKo ? "DNS·connection path 실행" : "Run DNS and connection path" }).click();
   await expect(visual).toHaveAttribute("data-grade-state", "passed");
+  await expect(visual).toHaveAttribute("data-selection-state", "healthy-remap");
+  await expect(visual.locator(".service-affinity-trace")).toBeVisible();
   await expect(visual.locator('[data-endpoint-id="app-b"]')).toHaveAttribute("data-health-state", "unhealthy");
   await expect(visual.locator('[data-endpoint-id="app-b"]')).toHaveAttribute("data-eligibility-state", "ineligible");
 }
@@ -98,15 +115,15 @@ async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = 
   const answers = isKo
     ? [
         "만료 전에는 cache, 만료 경계부터 authority",
-        "backend가 request를 받을 준비가 됐는지",
-        "healthy하고 draining이 아닌 후보만 사용",
+        "서버의 요청 처리 가능 여부",
+        "정상이며 연결을 받는 대상",
         "transport connection flow",
         "현재 healthy set에서 다시 매핑",
       ]
     : [
         "use the cache until it expires, then ask the authority",
-        "whether a backend is ready to receive requests",
-        "use only healthy, non-draining candidates",
+        "Server readiness",
+        "Healthy, non-draining targets",
         "a transport connection flow",
         "remap against the current healthy set",
       ];
@@ -161,14 +178,14 @@ test("completes DNS, affinity, incidents, and concepts in the Korean draft previ
   await expect(visual.getByRole("group", { name: /client가 api.internal을 조회합니다/ })).toBeVisible();
   await expect(visual.locator("select, input[type=checkbox]")).toHaveCount(0);
   await expect(visual).toHaveAttribute("data-service-mode", "dns-lifecycle");
-  await expect(visual).toHaveAttribute("data-cache-state", "stale-after-expiry");
+  await expect(visual).toHaveAttribute("data-cache-state", "not-run");
   await expect(visual).toHaveAttribute("data-grade-state", "not-run");
 
   await completeDns(lab, "ko");
   await completeAffinity(lab, "ko");
   await expect(lab.locator(".service-lab-header > strong")).toHaveText("2 / 2");
   await choose(lab, "backend-membership", "all-registered");
-  await expect(visual).toHaveAttribute("data-selection-state", "unhealthy-member");
+  await expect(visual).toHaveAttribute("data-selection-state", "not-run");
   await expect(visual).toHaveAttribute("data-grade-state", "not-run");
   await expect(lab.locator(".service-lab-header > strong")).toHaveText("1 / 2");
   await choose(lab, "backend-membership", "healthy-only");

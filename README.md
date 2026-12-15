@@ -48,17 +48,26 @@ fallback 아바타를 idempotent하게 추가해 커뮤니티 UI를 바로 확�
 Clerk 키가 없어도 모든 공개 학습 콘텐츠와 브라우저 Python 실습은 동작하며,
 헤더에는 `로그인 준비 중`이 표시됩니다.
 
-로컬에서 아직 공개되지 않은 구현 완료 커리큘럼과 챕터까지 검수할 때는 전용
-로컬 학습 모드를 사용합니다. 홈 상단의 **로컬 학습 · 전체 커리큘럼**에서 시작하고, 필수 실습과 완료 과정을 끝까지 연습할 수 있습니다. 진도는 `rootorial-progress:rehearsal:v1`에 분리되며 계정·익명 진도와 합쳐지지 않습니다. **연습 진도 초기화**는 이 연습 공간만 지웁니다.
+### 미발행 학습 콘텐츠 열기
 
-```bash
-npm run dev:content
-```
+`npm run dev`를 실행한 뒤 [로컬 홈](http://localhost:3000/)의 **로컬 학습 · 전체 커리큘럼**을
+선택하거나 [전체 미리보기](http://localhost:3000/admin/preview/curricula/)를 엽니다.
+일반 개발 서버의 공개 경로에서는 기존 발행 상태와 Clerk 로그인을 확인할 수 있습니다.
+미리보기에서는 계정 없이 구현된 모든 장을 연습할 수 있습니다. 계획 단계의 장은 목록에만 표시합니다.
+연습 진도는 `rootorial-progress:rehearsal:v1`에 분리되고 **연습 진도 초기화**는 이 공간만 지웁니다.
+일반 개발 서버에서 로컬 미리보기를 끄려면 `ROOTORIAL_LOCAL_CONTENT_PREVIEW=0`을 설정합니다.
 
-`/admin/preview/curricula/`에서 구현 및 계획 상태를 구분한 전체 감사 인덱스를
-열고, 미리보기 준비가 끝난 커리큘럼과 챕터를 탐색할 수 있습니다.
-이 모드는 Vite의 명시적 `content-preview` 개발 모드와 `localhost`/loopback 요청이 모두 맞을 때만
-활성화됩니다. Clerk 연결과 서버 쓰기는 차단되고 토론·분석은 비활성화됩니다. 운영 공개 상태와 관리자 미리보기의 읽기 전용 동작은 유지합니다.
+`npm run dev:content`는 로컬 전체를 연습 모드로 엽니다. Clerk와 서버 쓰기를 차단하고
+토론·분석을 비활성화합니다. 두 개발 모드에서 로그인 없이 초안을 여는 기능은
+localhost와 루프백 호스트에서만 작동합니다. 로컬에서도 관리자 콘솔이나 다른 계정의
+데이터에 대한 권한은 별도로 검사합니다.
+
+배포본에서는 공개된 장만 일반 주소로 열립니다. 기본 공개 장은 벡터와 Linux 셸 첫 장입니다.
+미발행 장은 **관리자 콘솔 → 전체 커리큘럼 미리보기**에서 읽기 전용으로 엽니다.
+`/admin`에 Cloudflare Access가 적용된 경우 그 인증을 통과한 뒤에도 Clerk 사용자 ID가 서버의
+`ROOTORIAL_ADMIN_USER_IDS`에 포함돼야 합니다. 일반 계정과 비로그인 요청에 대해 앱은
+목록·과정·장 미리보기에서 404를 반환합니다. 관리자도 공개 URL에서는 같은 발행 상태를 봅니다.
+관리자 미리보기에는 공개 진도 저장·토론·분석이 없습니다. 테스트로 공개 상태를 바꿀 필요가 없습니다.
 
 벡터 챕터의 코드 셀은 하나의 브라우저 Python 커널을 공유합니다. Jupyter처럼
 셀을 직접 수정해 실행할 수 있고, 텍스트 출력과 Matplotlib 차트가 셀 바로 아래에
@@ -67,7 +76,7 @@ npm run dev:content
 ## Clerk 연결
 
 Clerk 대시보드의 `rootorial` 애플리케이션에서 Google, GitHub, 이메일 OTP를
-활성화하고 API 키 두 개를 로컬 `.env`에 넣습니다.
+활성화하고 API 키 두 개를 로컬 `.env.local`에 넣습니다.
 
 ```bash
 cp .env.example .env
@@ -189,7 +198,7 @@ npm run check      # TypeScript 검사
 npm run build      # 프로덕션 client/SSR Worker 빌드
 npm test           # 빌드 후 홈·챕터 SSR 계약 테스트
 npm run deploy:check # 업로드 없이 Worker 배포 번들과 binding 검증
-npm run test:e2e   # Clerk 테스트 가입 + 로컬 D1 질문 저장 브라우저 E2E
+npm run test:e2e -- e2e/preview-access.spec.ts e2e/local-auth-discussion.spec.ts e2e/social-discussion.spec.ts e2e/moderation.spec.ts e2e/citations.spec.ts
 npm run db:migrate:local # 로컬 D1 migration 적용
 npm run db:seed:local    # 커뮤니티 UI 확인용 로컬 데모 데이터 적용
 npm run db:migrate:e2e   # 격리된 E2E D1 migration 적용

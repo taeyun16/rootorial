@@ -17,6 +17,11 @@ export function NamespacePlatformConceptCheck({
   const questions: Array<ConceptQuestionSpec<QuestionId>> = [
     {
       id: "evidence-reexecution",
+      hints: {
+        "trust-stored-verdict": t("이전 실행 뒤 설정이 바뀌었는지 확인하세요.", "Could configuration have changed since the saved run?"),
+        "accept-any-newer-timestamp": t("시각만으로 입력이 같은지 증명할 수 있나요?", "Can a timestamp prove the inputs match?"),
+      },
+      review: { href: "#evidence", label: t("관련 내용 복습", "Review this topic") },
       index: "01",
       prompt: t("Ch3 기록에 passed가 저장돼 있습니다. 현재 capstone에서 가장 강한 검증은 무엇일까요?", "A Chapter 3 record stores passed. What is the strongest validation in the current capstone?"),
       options: [
@@ -31,6 +36,11 @@ export function NamespacePlatformConceptCheck({
     },
     {
       id: "public-ingress-boundary",
+      hints: {
+        "edge-and-app-443": t("외부에서 보이는 입구를 세어 보세요.", "Count the public entry points."),
+        "app-443-only": t("외부 요청을 처음 받아야 할 계층은 어디인가요?", "Which layer should receive the external request first?"),
+      },
+      review: { href: "#boundaries", label: t("관련 내용 복습", "Review this topic") },
       index: "02",
       prompt: t("요구사항이 'public ingress는 edge:443만'이라면 어떤 listener 집합이 최소 허용일까요?", "If the requirement says 'public ingress only at edge:443,' which listener set is least-allow?"),
       options: [
@@ -45,6 +55,11 @@ export function NamespacePlatformConceptCheck({
     },
     {
       id: "private-egress-state",
+      hints: {
+        "assign-app-public-address": t("앱 주소를 비공개로 유지한다는 조건을 다시 확인하세요.", "Check the requirement to keep the app address private."),
+        "edge-snat-without-state": t("응답을 원래 연결로 되돌릴 기록이 어디에 있나요?", "Which record associates the reply with the original flow?"),
+      },
+      review: { href: "#paths", label: t("관련 내용 복습", "Review this topic") },
       index: "03",
       prompt: t("private app이 외부 update service에 요청하고 reply를 받아야 합니다. 어떤 경로가 전체 규칙을 충족할까요?", "A private app must call an external update service and receive the reply. Which path satisfies the full requirement?"),
       options: [
@@ -59,11 +74,16 @@ export function NamespacePlatformConceptCheck({
     },
     {
       id: "zone-failure-survival",
+      hints: {
+        "more-zone-a-replicas": t("구역 전체가 사라지면 그 안의 사본은 몇 개 남나요?", "How many replicas remain inside a lost zone?"),
+        "larger-zone-a-edge": t("남은 구역만으로 경로가 이어지는지 살펴보세요.", "Trace a path using the surviving zone alone."),
+      },
+      review: { href: "#failure-capacity", label: t("관련 내용 복습", "Review this topic") },
       index: "04",
       prompt: t("zone A가 사라져도 service path가 살아 있으려면 어떤 배치가 필요한가요?", "Which placement is required for the service path to survive loss of Zone A?"),
       options: [
         { value: "more-zone-a-replicas", label: t("zone A에 replica 수만 증가", "Only add replicas in Zone A") },
-        { value: "independent-zone-b-path", label: t("edge·app·data가 zone B에도 따로 하나씩 있게 함", "Give edge, app, and data an independent path in Zone B") },
+        { value: "independent-zone-b-path", label: t("B에도 세 계층을 배치", "All three tiers in B") },
         { value: "larger-zone-a-edge", label: t("zone A edge 크기만 확대", "Only enlarge the Zone A edge") },
       ],
       correctAnswer: infrastructureNamespacePlatformQuestions["zone-failure-survival"].correctAnswer,
@@ -73,8 +93,13 @@ export function NamespacePlatformConceptCheck({
     },
     {
       id: "capacity-headroom-contract",
+      hints: {
+        "average-ratio-only": t("한 자원의 초과를 다른 자원의 여유로 메울 수 있나요?", "Can spare capacity on one resource offset an overload on another?"),
+        "highest-capacity-number": t("각 자원의 단위가 다를 때 무엇을 기준으로 비교할까요?", "How would you compare resources measured in different units?"),
+      },
+      review: { href: "#failure-capacity", label: t("관련 내용 복습", "Review this topic") },
       index: "05",
-      prompt: t("900 rps에서 bandwidth 54%, queue 62.5%, connections 60%입니다. 30% headroom 규칙에 비추어 본 결과는?", "At 900 rps, bandwidth is 54%, queue 62.5%, and connections 60%. What is the 30% headroom result?"),
+      prompt: t("새 설계의 대역폭 사용률은 58%, 대기열은 70%, 동시 연결은 65%입니다. 30% headroom 규칙에 비추어 본 결과는?", "In a new design, bandwidth is at 58%, queue at 70%, and connections at 65%. What is the 30% headroom result?"),
       options: [
         { value: "all-resource-ratios-at-most-0-7", label: t("모든 resource가 70% 이하이므로 통과", "Pass because every resource is at or below 70%") },
         { value: "average-ratio-only", label: t("세 비율 평균만 70% 이하면 통과", "Pass if only the average of the three ratios is below 70%") },
@@ -88,7 +113,7 @@ export function NamespacePlatformConceptCheck({
   ];
 
   return (
-    <ConceptCheckRenderer
+    <ConceptCheckRenderer locale={locale}
       questions={questions}
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}

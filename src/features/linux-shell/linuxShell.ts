@@ -23,6 +23,7 @@ export type LinuxShellState = Readonly<{
 }>;
 
 export type LinuxCommandEvidence =
+  | Readonly<{ kind: "ensure-directory" | "write-file"; path: string; relative: boolean }>
   | Readonly<{ kind: "printed-working-directory"; path: string }>
   | Readonly<{ kind: "read-file"; path: string }>
   | Readonly<{ kind: "write-denied"; path: string }>;
@@ -648,6 +649,11 @@ function executeMkdir(
   let changed = false;
   const diagnostics: string[] = [];
 
+  const evidence: LinuxCommandEvidence[] = [];
+  const recordDirectory = (path: string, operand: string) => {
+    const relative = !expandHome(operand, state.home).startsWith("/");
+    evidence.push(Object.freeze({ kind: "ensure-directory", path, relative }));
+  };
   operandLoop: for (const operand of operands) {
     let path: string;
     try {
@@ -662,7 +668,10 @@ function executeMkdir(
     }
     const existing = filesystem[path];
     if (existing) {
-      if (createParents && existing.type === "directory") continue;
+      if (createParents && existing.type === "directory") {
+        recordDirectory(path, operand);
+        continue;
+      }
       diagnostics.push(
         `mkdir: cannot create directory '${operand}': File exists`,
       );
@@ -692,6 +701,7 @@ function executeMkdir(
           changed = true;
         }
       }
+      recordDirectory(path, operand);
       continue;
     }
 
@@ -715,6 +725,7 @@ function executeMkdir(
       continue;
     }
     filesystem[path] = directoryEntry(state.username);
+    recordDirectory(path, operand);
     changed = true;
   }
 
@@ -722,6 +733,8 @@ function executeMkdir(
     stateAfterFilesystemChanges(state, filesystem, changed),
     diagnostics,
     diagnostics.length > 0,
+    "\n",
+    evidence,
   );
 }
 
@@ -879,7 +892,10 @@ function executeEcho(
       : fileEntry(content, state.username),
   };
 
-  return result(replaceFilesystem(state, filesystem));
+  const relative = !expandHome(operand, state.home).startsWith("/");
+  return result(replaceFilesystem(state, filesystem), "", 0, false, [
+    Object.freeze({ kind: "write-file", path, relative }),
+  ]);
 }
 
 function pathContains(parent: string, child: string): boolean {

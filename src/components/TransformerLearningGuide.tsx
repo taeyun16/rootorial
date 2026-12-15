@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { ChapterTerms } from "./ChapterTerms";
 import { ChapterStartLink } from "./ChapterStartLink";
 import { LearningDisclosure } from "./OptionalLearningSection";
 import { LearningLabGlossary } from "./LearningLabGlossary";
@@ -72,6 +73,7 @@ export function TransformerLearningGuide({
         </aside>
       </div>
 
+      <ChapterTerms terms={guide.terms.slice(0, 2)} />
       <LearningDisclosure title={t("학습 위치·선수개념·용어 자세히 보기", "Learning context, prerequisites, and terms")}>
       <ol className="transformer-learning-phases" aria-label={t("Transformer 학습 단계", "Transformer learning phases")}>
         {transformerLearningPhases.map((phase, index) => (
@@ -102,13 +104,13 @@ export function TransformerLearningGuide({
       <div className="transformer-key-terms">
         <div className="transformer-key-terms-heading">
           <div>
-            <span>{t("먼저 읽는 핵심 용어", "KEY TERMS TO READ FIRST")}</span>
-            <h3>{t("클릭 없이 뜻부터 확인하세요", "Read the meaning without another click")}</h3>
+            <span>{t("더 알아볼 용어", "MORE TERMS")}</span>
+            <h3>{t("실습에서 만나는 용어", "Terms in this exercise")}</h3>
           </div>
           <p>{t("아래 용어 읽기와 의견 보내기는 진도에 포함되지 않습니다.", "Reading terms or sending feedback does not affect progress.")}</p>
         </div>
         <dl>
-          {guide.terms.map((item) => (
+          {guide.terms.slice(2).map((item) => (
             <div key={item.english}>
               <dt>
                 <strong>{item.label[locale]}</strong>

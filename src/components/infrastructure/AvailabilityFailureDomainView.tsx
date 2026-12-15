@@ -64,13 +64,13 @@ export function AvailabilityFailureDomainView({
             type="range"
             min="20"
             max="90"
-            step="70"
+            step="1"
             value={draft.recoverySeconds}
             data-control-id="recovery-seconds"
             aria-label={t("zone failover recovery seconds", "Zone failover recovery seconds")}
-            onInput={(event) => onRecoverySecondsChange(Number(event.currentTarget.value) as RecoveryTime)}
+            onInput={(event) => onRecoverySecondsChange(Number(event.currentTarget.value))}
           />
-          <output>{draft.recoverySeconds}s · {draft.recoverySeconds === 20 ? t("40 request loss", "40 request loss") : t("budget 초과", "over budget")}</output>
+          <output>{draft.recoverySeconds}s · {t("초당 요청 2건", "2 requests per second")}</output>
         </label>
       </div>
       <div className="availability-meter" data-availability-state={evaluation ? evaluation.passed ? "target-met" : "target-missed" : "not-run"}><div><span>{t("served request", "Served requests")}</span><strong>{visual.servedRequests === null ? "NOT RUN" : `${visual.servedRequests.toLocaleString()} / 10,000`}</strong></div><div><span>{t("가용성", "Availability")}</span><strong>{visual.availability === null ? "—" : `${visual.availability.toFixed(2)}%`}</strong></div><div><span>{t("목표", "Target")}</span><strong>≥ 99.50%</strong></div></div>

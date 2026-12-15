@@ -57,7 +57,7 @@ for (const width of [1440, 390]) {
     await lab.locator(".optimization-trace-explorer").screenshot({ path: test.info().outputPath(`optimization-trace-${width}.png`) });
 
     // Selecting a calculated step does not change mastery; changing input does.
-    await lab.getByRole("button", { name: /Useful/ }).click();
+    await lab.getByRole("button", { name: "η 0.30" }).click();
     await expect(lab.locator(".optimization-trace-explorer")).toHaveCount(0);
     await expect(run).toBeDisabled();
     await predict("converging");

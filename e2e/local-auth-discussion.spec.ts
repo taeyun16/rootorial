@@ -42,7 +42,15 @@ test("signs up a local test user and persists a discussion question in D1", asyn
 
   await page.locator("input[name=emailAddress]").fill(createdEmail);
   await page.locator("input[name=password]").fill("RzLocal-E2E-2026!Test");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  // The verification input can render before Clerk has sent the test code.
+  const [prepared] = await Promise.all([
+    page.waitForResponse((response) =>
+      response.request().method() === "POST" &&
+      /\/sign_ups\/[^/]+\/prepare_verification\/?$/.test(new URL(response.url()).pathname),
+    ),
+    page.getByRole("button", { name: "Continue", exact: true }).click(),
+  ]);
+  expect(prepared.ok()).toBe(true);
 
   const verificationCode = page.getByRole("textbox", {
     name: /Enter verification code/,

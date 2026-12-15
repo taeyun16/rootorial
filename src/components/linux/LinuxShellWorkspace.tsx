@@ -112,7 +112,7 @@ const copy = {
   },
 } as const;
 
-const exampleCommands = [
+const experimentCommands = [
   "pwd",
   "ls -la",
   "cat /etc/os-release",
@@ -142,6 +142,9 @@ export function LinuxShellWorkspace({
 }: LinuxShellWorkspaceProps) {
   const { locale } = useLocale();
   const c = copy[locale];
+  const exampleCommands = variant === "chapter"
+    ? ["pwd", "ls -la", "cat /etc/os-release", c.chapterTaskItems[2][1], c.chapterTaskItems[3][1], "tree /home/student"]
+    : experimentCommands;
   const [shellState, setShellState] = useState(() => createLinuxShellState(locale));
   const [observations, setObservations] = useState(emptyLinuxShellObservations);
   const [transcript, setTranscript] = useState<TranscriptEntry[]>([]);
@@ -338,6 +341,12 @@ export function LinuxShellWorkspace({
         <aside className="linux-task-card">
           <div><p className="section-index">{variant === "chapter" ? c.chapterTasks : c.tasks}</p><strong role="status" aria-live="polite" aria-atomic="true" aria-label={`${taskState.filter(Boolean).length}/${taskState.length} ${c.taskProgress}`}>{taskState.filter(Boolean).length}/{taskState.length}</strong></div>
           <p>{variant === "chapter" ? c.chapterTaskSummary : c.taskSummary}</p>
+          {variant === "chapter" && (
+            (filesystem["/home/student/lab"] && !observations.relativeDirectory) ||
+            (filesystem["/home/student/lab/notes.txt"] && !observations.relativeWrite)
+          ) && <p role="status">{locale === "ko"
+            ? "경로가 이미 있어도 다시 연습할 수 있어요. cd ~ 로 홈에 돌아와 lab으로 시작하는 상대 경로로 남은 과제를 실행하세요."
+            : "You can retry even if the path exists. Return home with cd ~ and run the remaining tasks with paths starting at lab."}</p>}
           <ol>
             {taskItems.map(([title, commandText], index) => (
               <li className={taskState[index] ? "is-complete" : undefined} key={title}>

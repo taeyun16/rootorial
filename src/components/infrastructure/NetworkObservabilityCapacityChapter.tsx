@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { withInlineCode } from "../InlineCode";
 import { useState } from "react";
@@ -103,8 +104,8 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
             <div className="lesson-number">07</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">{t(
-              "앞의 장들에서 namespace 서비스 경계, 연결, egress, policy, discovery와 failure domain을 설계했습니다. 이제 장애 증상 하나하나를 packet path 하나, flow 하나, 시간 구간 하나에 맞춰 봅니다. 그리고 bandwidth, queue, connection 한도 가운데 무엇이 가장 먼저 여유를 다 쓰는지 숫자로 계산합니다.",
-              "The earlier chapters designed namespace service boundaries, connectivity, egress, policy, discovery, and failure domains. Now tie each symptom to one packet path, one flow, and one time window. Then calculate which limit is reached first: bandwidth, queue, or connections.",
+              "요청이 느려졌습니다. 어느 장치에서 어떤 시간 구간을 봐야 원인을 찾을 수 있을까요? 같은 요청의 흔적을 모아 대역폭, 대기열, 동시 연결 중 먼저 한계에 닿는 자원을 찾습니다.",
+              "Requests have slowed down. Which interface and time window should you inspect? Trace a single flow and find which resource reaches its limit first among bandwidth, queue space, and concurrent connections.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives">
@@ -229,6 +230,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
           <section className="article-section concept-check" id="check">
             <div className="margin-label">10 — CONCEPT CHECK</div>
             <NetworkObservabilityCapacityConceptCheck onMasteryChange={setConceptsMastered} />
+            <PredictionPair task={predictionTask} />
             <div className="network-observability-completion-checklist" role="status" aria-live="polite">
               <span className={labCompletion.evidence ? "is-complete" : undefined}>{labCompletion.evidence ? "✓" : "○"} {t("증거 기록 4개 정렬", "Four evidence records aligned")}</span>
               <span className={labCompletion.bandwidth ? "is-complete" : undefined}>{labCompletion.bandwidth ? "✓" : "○"} bandwidth</span>
@@ -270,3 +272,25 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
     </main>
   );
 }
+
+const predictionTask = {
+  title: ["응답 크기를 두 배로 늘리면?", "What if response size doubles?"],
+  prompt: ["매초 응답 200개를 보냅니다. 헤더를 제외하고 초당 전송할 데이터양을 MB 단위로 적으세요. 1000 kB가 1 MB입니다.", "Send 200 responses per second. Enter the payload rate in MB per second, excluding headers. Use 1000 kB per MB."],
+  scenarios: [
+    { condition: "10 kB", answer: 2 },
+    { condition: "20 kB", answer: 4 },
+  ],
+  example: {
+    question: ["초당 응답 500개를 보내고 한 응답이 6 kB입니다. 1000 kB가 1 MB일 때 초당 몇 MB를 보낼까요?", "You send 500 responses per second at 6 kB each. With 1000 kB per MB, how many MB do you send per second?"],
+    choices: ["3000", "3"],
+    correct: 1,
+    hint: ["500 × 6의 단위는 kB입니다. MB로 바꿀 때 1000으로 나누었나요?", "500 × 6 gives kB per second. Did you divide by 1000 to convert to MB per second?"],
+    explanation: ["초당 3000 kB를 보내므로 3000 ÷ 1000 = 3 MB/s입니다.", "The total is 3000 kB per second. Dividing by 1000 gives 3 MB/s."],
+  },
+  commonMistake: {
+    values: [2000, 4000],
+    hint: ["초당 kB 단위로 계산한 값입니다. 이 문제에서 1 MB에 해당하는 kB 수를 확인하세요.", "This is the rate in kB per second. How many kB make one MB in this exercise?"],
+  },
+  hint: ["응답 하나의 크기를 초당 응답 수와 곱한 뒤 단위를 바꾸세요.", "Multiply each payload size by the response count per second, then convert units."],
+  explanation: ["초당 2000 kB와 4000 kB입니다. 요청 빈도가 그대로여도 응답 크기가 두 배면 필요한 전송량도 두 배입니다.", "The rates are 2000 and 4000 kB per second. Doubling response size doubles the required throughput at this fixed rate."],
+} satisfies PredictionTask;

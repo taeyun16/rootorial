@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { ChapterStartLink } from "../ChapterStartLink";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -122,9 +123,9 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
             <ChapterStartLink href="#xor-lab">{t("시작하기 · 직선 경계 예측", "Start · predict a linear boundary")}</ChapterStartLink>
             <p className="lesson-deck">
               {isKo ? (
-                <>직선 하나가 표현하지 못하는 규칙은 더 오래 학습한다고 생기지 않습니다. 뉴런은 affine(가중합+편향, 예: 2x+1) 점수를 <em>활성화</em>해 중간 feature를 만들고, loss 신호는 같은 경로를 거꾸로 돌아 두 층의 weight를 바꿉니다.</>
+                <>네 점 중 같은 색 두 점이 대각선에 놓여 있습니다. 직선 하나로 두 색을 가를 수 있을까요? 최대 몇 점을 맞힐지 예측하고 예시 직선의 결과를 확인한 뒤, <em>은닉층</em>의 뉴런들이 경계를 만드는 과정을 살펴봅니다.</>
               ) : (
-                <>Training for longer cannot produce a rule that a single line is unable to represent. A neuron applies an <em>activation</em> to an affine score and produces an intermediate feature. The loss signal then travels back along the same path and changes the weights of both layers.</>
+                <>Four points form a square, with matching colors on opposite corners. Can one line separate the colors? Predict the best possible score and test an example line. Then see how neurons in a <em>hidden layer</em> build a boundary.</>
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
@@ -374,6 +375,7 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
           <section className="article-section concept-check-section" id="check">
             <div className="margin-label">11 — CHECK</div>
             <NeuralNetworksConceptCheck onMasteryChange={setConceptsMastered} />
+            <PredictionPair task={predictionTask} />
           </section>
 
           <section className="chapter-finish">
@@ -415,3 +417,25 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
     </main>
   );
 }
+
+const predictionTask = {
+  title: ["어느 입력에서 뉴런이 켜질까요?", "Which input activates the neuron?"],
+  prompt: ["뉴런의 점수는 2x − 3입니다. ReLU를 통과한 뒤의 출력값을 적으세요.", "A neuron scores each input as 2x − 3. Enter its output after ReLU."],
+  scenarios: [
+    { condition: "x = 1", answer: 0 },
+    { condition: "x = 3", answer: 3 },
+  ],
+  example: {
+    question: ["점수가 −5인 뉴런에 ReLU를 적용하면 출력은 얼마일까요?", "A neuron has a score of −5. What does ReLU output?"],
+    choices: ["0", "5"],
+    correct: 0,
+    hint: ["절댓값을 취하면 5가 됩니다. ReLU는 점수와 0 중 큰 값을 고릅니다.", "Taking the absolute value gives 5. ReLU picks the larger of the score and zero."],
+    explanation: ["−5보다 0이 큽니다. 먼저 점수를 계산하고 그 값이 음수일 때만 0으로 바꾸세요.", "Zero is greater than −5. Compute the score first, then replace it with zero only if it is negative."],
+  },
+  commonMistake: {
+    values: [-1, 6],
+    hint: ["두 단계를 차례대로 확인하세요. 먼저 2x에서 3을 뺀 뒤, 음수인 점수는 ReLU에서 어떻게 바뀌나요?", "Check both steps. Subtract 3 from 2x, then check what ReLU does to a negative score."],
+  },
+  hint: ["먼저 두 점수를 구하세요. ReLU는 음수를 어떻게 처리하나요?", "Compute the two scores first. What does ReLU do to negative values?"],
+  explanation: ["점수는 −1과 3입니다. ReLU는 음수만 0으로 바꾸고 양수는 그대로 통과시킵니다.", "The scores are −1 and 3. ReLU clips the negative score to zero and passes the positive score through."],
+} satisfies PredictionTask;

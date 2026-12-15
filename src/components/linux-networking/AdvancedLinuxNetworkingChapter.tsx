@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { LINUX_NETWORKING_CURRICULUM_SLUG, linuxNetworkingChaptersEn, linuxNetworkingChaptersKo } from "../../data/curriculum";
@@ -74,12 +75,101 @@ export function AdvancedLinuxNetworkingChapter({ slug, learnerCount = 0, continu
 
       <section className="article-section" id="foundation"><div className="margin-label">01 — CORE MECHANISM</div><h2>{config.foundation.title[locale]}</h2><p>{notes.prerequisite[locale]}</p><p>{config.foundation.body[locale]}</p>{notes.foundation.map((paragraph) => <p key={paragraph.en}>{paragraph[locale]}</p>)}</section>
       <section className="article-section" id="boundary"><div className="margin-label">02 — EVIDENCE BOUNDARY</div><h2>{config.boundary.title[locale]}</h2><p>{config.boundary.body[locale]}</p>{notes.boundary.map((paragraph) => <p key={paragraph.en}>{paragraph[locale]}</p>)}<div className="concept-callout misconception-callout"><span className="callout-mark">!</span><div><strong>{text("증거 범위를 넘지 마세요", "Stay inside the evidence boundary")}</strong><p>{config.boundary.warning[locale]}</p></div></div></section>
-      <section className="article-section" id="required-figure"><div className="margin-label">03 — REQUIRED EXECUTABLE FIGURE</div><h2>{activityCopy.figure}</h2><p>{config.figure.description[locale]}</p><AdvancedNetworkJourneyFigure config={config} onMasteryChange={setFigureComplete} /></section>
+      <section className="article-section" id="required-figure"><div className="margin-label">03 — REQUIRED EXECUTABLE FIGURE</div><h2>{activityCopy.figure}</h2><p>{config.figure.description[locale]}</p><AdvancedNetworkJourneyFigure key={slug} config={config} onMasteryChange={setFigureComplete} /></section>
       <section className="article-section" id="incidents"><div className="margin-label">04 — EVIDENCE-BOUND REPAIR</div><h2>{activityCopy.incident}</h2><p>{text("사례마다 출력이 직접 증명하는 첫 실패 경계를 찾고, 전체 초기화 없이 해당 상태만 복구합니다.", "For each incident, find the first boundary that the output shows has failed, and repair only that state. Do not reset everything.")}</p><AdvancedNetworkIncidentLab config={config} onCompletionChange={setIncidentsComplete} /></section>
       <section className="article-section" id="real-linux"><div className="margin-label">05 — OPTIONAL REAL KERNEL LAB</div><h2>{text("실제 커널에서 같은 증거 순서를 확인하세요", "Check the same evidence order on a real kernel")}</h2><p>{text("아래 실습은 이 브라우저에서 실제 Linux 커널을 부팅하고, 위 그림과 같은 주소의 네트워크를 namespace로 만들어 둡니다. 각 출력이 직접 증명하는 사실과 아직 증명하지 못한 사실을 구분하세요. 챕터 완료 조건에는 들어가지 않습니다.", "The lab below boots a real Linux kernel in this browser and builds the network from the figure above, with the same addresses, out of namespaces. Separate what each output directly proves from what it leaves unproven. It is not required for chapter completion.")}</p><div className="linux-kernel-section network-kernel-lab"><RealLinuxTerminal locale={locale} lab={kernelLabs[slug]} fallbackHref="#incidents" /></div></section>
       <section className="article-section" id="transfer"><div className="margin-label">06 — TRANSFER THE EVIDENCE</div><h2>{config.transfer.title[locale]}</h2><p>{config.transfer.body[locale]}</p><LinuxNetworkingHandoff targetChapter={config.transfer.infrastructureChapter} preview={preview} continuationAvailable={continuationAvailable} /></section>
-      <section className="article-section concept-check" id="check"><div className="margin-label">07 — CONCEPT CHECK</div><AdvancedNetworkConceptCheck config={config} onMasteryChange={setConceptsMastered} /><div className="network-view-completion-checklist" role="status" aria-live="polite"><span className={figureComplete ? "is-complete" : undefined}>{figureComplete ? "✓" : "○"} {text("모든 실행 상태", "All executable states")}</span><span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {text("모든 장애 복구", "All incident repairs")}</span><span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {text("다섯 개념 확인", "Five concept checks")}</span></div><CompleteChapter curriculumSlug={LINUX_NETWORKING_CURRICULUM_SLUG} slug={slug} canComplete={canComplete} lockedMessage={text("실행 그림의 모든 상태, 장애 복구와 다섯 개념 확인을 완료하세요.", "Complete every figure state, incident repair, and five concept checks.")} />      </section>
+      <section className="article-section concept-check" id="check"><div className="margin-label">07 — CONCEPT CHECK</div><AdvancedNetworkConceptCheck config={config} onMasteryChange={setConceptsMastered} />
+        <PredictionPair key={slug} task={predictionTasks[slug]} />
+        <div className="network-view-completion-checklist" role="status" aria-live="polite"><span className={figureComplete ? "is-complete" : undefined}>{figureComplete ? "✓" : "○"} {text("모든 단계 실행 및 출력 해석", "All executable states and output interpretation")}</span><span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {text("모든 장애 복구", "All incident repairs")}</span><span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {text("다섯 개념 확인", "Five concept checks")}</span></div><CompleteChapter curriculumSlug={LINUX_NETWORKING_CURRICULUM_SLUG} slug={slug} canComplete={canComplete} lockedMessage={text("실행 그림에서 여섯 단계와 출력 해석을 마치고 장애 복구와 다섯 개념 확인을 완료하세요.", "Run all six steps, interpret the output, repair the incidents and finish the five checks.")} />      </section>
       <CitationSection citations={[{title:"TCP/IP Illustrated (Stevens, Fall & Stevens)",url:"https://www.oreilly.com/library/view/tcpip-illustrated-volume/9780132808200/"}]} />
     </article></div>
   </main>;
 }
+
+const predictionTasks = {
+  "routes-and-packet-paths": {
+    title: ["비용이 더 큰 경로가 선택될까요?", "Can a higher metric still win?"],
+    prompt: ["같은 표에 경로 1은 10.0.0.0/16, 비용 10이고 경로 2는 10.0.8.0/24, 비용 90입니다. 목적지마다 선택할 경로 번호를 적으세요.", "In one table, route 1 is 10.0.0.0/16 with metric 10. Route 2 is 10.0.8.0/24 with metric 90. Enter the selected route number for each destination."],
+    scenarios: [
+      { condition: "10.0.8.7", answer: 2 },
+      { condition: "10.0.9.7", answer: 1 },
+    ],
+    example: {
+      question: ["목적지 10.2.3.7에 두 경로가 모두 맞습니다. 한 라우팅 표에서 어떤 경로가 우선일까요?", "Two routes in the same table match 10.2.3.7. Which takes priority?"],
+      choices: ["10.2.0.0/16 · metric 5", "10.2.3.0/24 · metric 50"],
+      correct: 1,
+      hint: ["비용부터 비교하기 전에, 목적지의 앞부분과 더 길게 일치하는 경로를 찾으세요.", "Before comparing costs, find the route matching more leading bits of the destination."],
+      explanation: ["24비트가 일치하는 경로가 16비트만 일치하는 경로보다 구체적이므로 우선합니다.", "The 24-bit match is more specific than the 16-bit match and takes priority."],
+    },
+    commonMistake: {
+      values: [1, 2],
+      hint: ["10.0.8.0/24가 포함하는 주소는 세 번째 숫자가 8인 주소뿐입니다. 지금 목적지가 이 범위에 들어가나요?", "The 10.0.8.0/24 route only covers addresses whose third number is 8. Is this destination in that range?"],
+    },
+    hint: ["먼저 일치하는 경로 중 가장 긴 프리픽스를 찾으세요.", "Find the longest matching prefix first."],
+    explanation: ["A에는 두 경로가 모두 맞지만 /24가 더 구체적입니다. B에는 /16만 맞습니다.", "Both routes match A and the /24 is more specific. Only the /16 matches B."],
+  },
+  "sockets-ports-and-tcp": {
+    title: ["프로그램이 읽고 나서 몇 바이트가 남을까요?", "How many bytes remain after a read?"],
+    prompt: ["수신 큐에 9바이트가 있고 새 데이터는 오지 않습니다. 일반 recv 호출이 아래 값을 반환한 뒤 큐에 남는 바이트 수를 적으세요.", "The receive queue holds 9 bytes and no new data arrives. How many bytes remain after a normal recv call returns the value shown?"],
+    scenarios: [
+      { condition: "recv(8) → 4", answer: 5 },
+      { condition: "recv(8) → 8", answer: 1 },
+    ],
+    example: {
+      question: ["수신 큐에 12바이트가 있습니다. 일반 recv(10) → 3으로 큐에서 꺼낸 양은 몇 바이트일까요?", "A receive queue holds 12 bytes. With a normal recv(10) → 3, how many bytes were taken out?"],
+      choices: ["3", "10"],
+      correct: 0,
+      hint: ["괄호 안은 요청한 최대 크기입니다. 실제 읽은 크기는 어디에 표시되나요?", "The argument gives the maximum requested size. Where do you see the actual number read?"],
+      explanation: ["반환값 3만큼 꺼냈습니다. 남은 양은 처음 큐에 있던 양에서 실제로 읽은 양을 빼면 됩니다.", "The return value shows that 3 bytes were read. Subtract the actual read count from the starting queue size."],
+    },
+    commonMistake: {
+      values: [4, 8],
+      hint: ["이 값은 프로그램이 읽어 간 바이트 수입니다. 읽기 전 큐에 있던 양에서 어느 값을 빼야 할까요?", "This is the amount the program read. What should you subtract from the original queue size to find what remains?"],
+    },
+    hint: ["요청한 최대 크기와 실제로 읽은 크기를 구분하세요.", "Distinguish the requested limit from the number actually read."],
+    explanation: ["A는 9 − 4, B는 9 − 8입니다. 같은 크기를 요청해도 실제 반환값에 따라 큐에 남는 양이 달라집니다.", "A leaves 9 − 4 and B leaves 9 − 8. The requested limit is the same, while the returned counts differ."],
+  },
+  "dns-and-service-reachability": {
+    title: ["이름이 풀린 뒤 어디까지 성공했을까요?", "How far did the request get after DNS?"],
+    prompt: ["성공한 마지막 단계 번호를 적으세요. 1은 DNS 응답, 2는 TCP 연결, 3은 HTTP 응답 수신입니다. HTTP 오류 응답도 수신한 것으로 셉니다.", "Enter the last completed stage. Stage 1 gets a DNS answer, 2 connects TCP, and 3 receives an HTTP response. An HTTP error response counts as received."],
+    scenarios: [
+      { condition: "DNS OK → connection refused", answer: 1 },
+      { condition: "DNS OK → connected → HTTP 503", answer: 3 },
+    ],
+    example: {
+      question: ["서버에서 HTTP 404를 받았습니다. 마지막으로 확인된 일은 무엇일까요?", "The server returned HTTP 404. What is the last confirmed event?"],
+      choices: [["HTTP 응답 수신", "HTTP response received"], ["TCP 연결만 성공", "Only TCP connected"]],
+      correct: 0,
+      hint: ["404라는 상태 코드는 어떤 프로토콜의 응답에 담겨 올까요?", "Which protocol carries the 404 status code in its response?"],
+      explanation: ["찾는 자원이 없어도 HTTP 응답은 도착했습니다. 응답 수신 여부와 요청이 성공했는지를 따로 확인하세요.", "An HTTP response arrived even though the resource was missing. Check response delivery separately from request success."],
+    },
+    commonMistake: {
+      values: [2, 2],
+      hint: ["연결을 시도한 것과 연결된 것을 구분하세요. 응답 코드까지 보인 경우에는 그다음 단계도 확인됐습니다.", "Distinguish a connection attempt from a successful connection. Receiving a status code also confirms the next stage."],
+    },
+    hint: ["서버의 오류 코드를 읽을 수 있었다면 어떤 단계들을 이미 지나왔을까요?", "Which steps must have worked for you to read an HTTP status code?"],
+    explanation: ["A는 연결이 거절됐습니다. B는 서비스가 요청을 처리하지 못했지만 HTTP 응답까지 받았습니다.", "A was refused at connection time. B received an HTTP response even though the service could not handle the request."],
+  },
+  "diagnose-a-linux-network": {
+    title: ["증거가 처음 끊기는 곳은 어디일까요?", "Where does the evidence first break?"],
+    prompt: ["1번은 경로 조회, 2번은 이웃 주소 확인, 3번은 TCP 연결입니다. 가장 먼저 실패한 검사 번호를 적으세요.", "Check 1 looks up a route, 2 resolves a neighbor, and 3 connects TCP. Enter the first failed check."],
+    scenarios: [
+      { condition: "route OK → neighbor FAILED", answer: 2 },
+      { condition: "route OK → neighbor OK → TCP timeout", answer: 3 },
+    ],
+    example: {
+      question: ["기록이 'route OK → neighbor timeout → TCP skipped'입니다. 먼저 실패한 검사는 무엇일까요?", "The log reads ‘route OK → neighbor timeout → TCP skipped’. Which check failed first?"],
+      choices: [["TCP 연결", "TCP connection"], ["이웃 주소 확인", "Neighbor lookup"]],
+      correct: 1,
+      hint: ["TCP는 아직 시도하지 않았습니다. 어느 검사에서 기다리던 응답을 받지 못했나요?", "TCP was never attempted. Which check timed out waiting for a reply?"],
+      explanation: ["이웃 주소를 확인하지 못해 다음 검사를 건너뛰었습니다. 마지막 줄보다 먼저 나온 실패를 찾으세요.", "The neighbor lookup timed out, so the next check was skipped. Find the first failure even if later checks appear in the log."],
+    },
+    commonMistake: {
+      values: [1, 2],
+      hint: ["이 검사는 OK로 끝났습니다. 바로 뒤에서 실패한 검사가 확인하려던 것은 무엇인가요?", "This check ended in OK. What was the very next check trying to establish?"],
+    },
+    hint: ["마지막으로 성공한 항목의 다음 줄부터 보세요.", "Read the line immediately after the last successful check."],
+    explanation: ["A는 다음 홉의 링크 주소를 얻지 못했습니다. B는 이웃 확인을 통과했습니다. 시간 초과만으로 서버 장애까지 단정할 수는 없습니다.", "A could not resolve the next hop's link address. B passed that check. The timeout alone cannot identify the root cause."],
+  },
+} satisfies Record<AdvancedLinuxNetworkingSlug, PredictionTask>;

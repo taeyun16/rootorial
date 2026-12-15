@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { LINUX_CURRICULUM_SLUG, linuxChaptersEn, linuxChaptersKo } from "../../data/curriculum";
@@ -74,7 +75,10 @@ export function LinuxNetworkingChapter({ learnerCount = 0 }: { learnerCount?: nu
           <header className="lesson-hero linux-lesson-hero linux-networking-hero">
             <p className="eyebrow">FD → SOCKET/TCP → IP ROUTE → ETHERNET FRAME → PEER TCP → RECV · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">07</div><h1><BreakableTitle text={chapter.title} /></h1>
-            <p className="lesson-deck">{isKo ? <>지난 장의 regular-file fd에서 읽은 바이트는 user buffer를 거쳐 <em>socket fd</em>에 도착했습니다. 이제 그 작은 정수 뒤의 kernel socket, route, link frame과 TCP 상태를 따라 원격 프로세스가 recv를 호출할 때까지 갑니다.</> : <>In the previous chapter, bytes read from a file descriptor passed through a user buffer and were written to a <em>socket fd</em>. Now follow what lies behind that small integer: the kernel socket, the route, the frame on the link, and TCP state, until the remote process calls recv.</>}</p>
+            <p className="lesson-deck">{t(
+              "한 프로그램이 파일에서 읽은 바이트를 보냈습니다. 상대 프로그램이 읽었다고 말하려면 어디까지 확인해야 할까요? 소켓에 쓴 데이터가 경로를 따라 상대의 수신 대기열에 도착하고 프로그램으로 넘어가는 과정을 살펴봅니다.",
+              "A program sends bytes it read from a file. What proves the other program read them? Follow a write through a socket, along the network path, into the receive queue and finally to the receiving process.",
+            )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives"><span>{t("학습 목표", "LEARNING OBJECTIVES")}</span><ul>
               <li>{t("프로세스 안에서만 쓰는 fd, kernel의 socket, 양쪽 endpoint를 구분하고, fd 번호가 packet header에 실리지 않는 이유를 설명할 수 있다.", "Distinguish a process-local fd from a kernel socket and its local and remote endpoints, explaining why an fd number never appears in a packet header.")}</li>
@@ -124,7 +128,9 @@ export function LinuxNetworkingChapter({ learnerCount = 0 }: { learnerCount?: nu
 
           <section className="article-section" id="transfer"><div className="margin-label">08 — TRANSFER TO TINY LINUX</div><h2>{t("마지막 장에서는 이 경로를 직접 부팅한 시스템에 조립합니다", "The final chapter assembles this path into a system you boot")}</h2><div className="network-transfer-task"><strong>{t("전이 과제", "TRANSFER TASK")}</strong><p>{t("eth0은 있지만 down이고 address도 default route도 없는 작은 Linux에서, 다음 상태를 순서대로 조립하세요: driver와 interface가 있음 → PID 1이 link up, 10.0.0.20/24 address, default via 10.0.0.1을 설정 → reportd 시작 → 0.0.0.0:8080에 bind/listen → accept → report 파일 read → 연결된 fd로 send. driver, link, address는 ip address로, route는 ip route get으로, listener는 ss -lnt로, 받아들인 연결은 ss -tn으로, 파일 읽기와 send는 reportd의 이벤트 기록으로 확인하세요.", "On a tiny Linux system where eth0 exists but is down and has no address or default route, assemble these states in order: driver/interface exists → PID 1 configures link up, address 10.0.0.20/24, and default via 10.0.0.1 → start reportd → bind/listen on 0.0.0.0:8080 → accept → read the report file → send through the connected fd. Verify driver, link, and address with ip address; the route with ip route get; the listener with ss -lnt; the accepted connection with ss -tn; and file read plus send with the reportd event trace.")}</p></div></section>
 
-          <section className="article-section concept-check" id="check"><div className="margin-label">09 — CONCEPT CHECK</div><LinuxNetworkingConceptCheck onMasteryChange={setConceptsMastered} /><div className="network-completion-checklist" role="status" aria-live="polite"><span className={journeyComplete ? "is-complete" : undefined}>{journeyComplete ? "✓" : "○"} {t("필수 패킷 여정 실습", "Required packet journey lab")}</span><span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("네트워크 사례 진단", "Network incident diagnosis")}</span><span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("개념 확인", "Concept check")}</span></div><CompleteChapter curriculumSlug={LINUX_CURRICULUM_SLUG} slug="networking-from-a-packet" canComplete={canComplete} lockedMessage={t("필수 패킷 여정, 사례 진단과 다섯 개념 확인을 모두 완료하세요.", "Complete the required packet journey, incident diagnosis, and all five concept checks.")} />          </section>
+          <section className="article-section concept-check" id="check"><div className="margin-label">09 — CONCEPT CHECK</div><LinuxNetworkingConceptCheck onMasteryChange={setConceptsMastered} />
+            <PredictionPair task={predictionTask} />
+            <div className="network-completion-checklist" role="status" aria-live="polite"><span className={journeyComplete ? "is-complete" : undefined}>{journeyComplete ? "✓" : "○"} {t("필수 패킷 여정 실습", "Required packet journey lab")}</span><span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("네트워크 사례 진단", "Network incident diagnosis")}</span><span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("개념 확인", "Concept check")}</span></div><CompleteChapter curriculumSlug={LINUX_CURRICULUM_SLUG} slug="networking-from-a-packet" canComplete={canComplete} lockedMessage={t("필수 패킷 여정, 사례 진단과 다섯 개념 확인을 모두 완료하세요.", "Complete the required packet journey, incident diagnosis, and all five concept checks.")} />          </section>
 
           <CitationSection
             citations={[
@@ -148,3 +154,25 @@ export function LinuxNetworkingChapter({ learnerCount = 0 }: { learnerCount?: nu
     </main>
   );
 }
+
+const predictionTask = {
+  title: ["서버는 어느 번호로 데이터를 읽을까요?", "Which descriptor does the server read?"],
+  prompt: ["서버의 듣기 소켓은 fd 3입니다. 각 실행에서 연결을 수락한 뒤 해당 클라이언트의 데이터를 읽을 때 쓸 서버 쪽 fd 번호를 적으세요.", "The server listens on fd 3. After accepting a connection, which server fd reads that client's data in each run?"],
+  scenarios: [
+    { condition: "client fd 7 · accept(3) → 4", answer: 4 },
+    { condition: "client fd 7 · accept(3) → 6", answer: 6 },
+  ],
+  example: {
+    question: ["서버에서 accept(9) → 12를 확인했습니다. 다음 연결을 수락할 때 다시 쓸 fd는 무엇일까요?", "The server sees accept(9) → 12. Which fd should it use to accept the next connection?"],
+    choices: ["9", "12"],
+    correct: 0,
+    hint: ["12는 방금 연결된 상대와 통신할 때 씁니다. 새 연결을 기다리던 소켓은 어느 쪽인가요?", "Use 12 to exchange data with the connected peer. Which socket was listening for new connections?"],
+    explanation: ["9는 계속 연결을 기다리고 12는 이번 연결의 데이터를 주고받습니다. 원래 문제에서는 데이터를 읽는 쪽을 찾으세요.", "9 keeps listening while 12 carries data for this connection. For the original question, find the data socket."],
+  },
+  commonMistake: {
+    values: [3, 3],
+    hint: ["이 번호는 서버가 새 연결을 기다리는 소켓입니다. 이미 연결된 상대와 통신할 번호는 accept의 어느 쪽에 표시되나요?", "This socket waits for new connections. Where does the accept call show the descriptor for the established connection?"],
+  },
+  hint: ["각 프로세스는 자기 번호표를 씁니다. 서버에서 연결마다 새로 반환된 값을 찾으세요.", "Each process has its own descriptor table. Find the new value returned per connection on the server."],
+  explanation: ["3은 다음 연결을 받기 위해 남습니다. 서버는 accept가 반환한 4 또는 6으로 연결 데이터를 읽습니다.", "Descriptor 3 keeps listening. The server reads the connection through 4 or 6, returned by accept."],
+} satisfies PredictionTask;

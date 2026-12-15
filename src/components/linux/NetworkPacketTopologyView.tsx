@@ -318,7 +318,7 @@ export function NetworkPacketTopologyView({ machine, locale }: Props) {
             {visual.segments.length === 0 ? (
               <g className="network-ack-empty">
                 <rect x={TIMELINE_X} y="82" width={TIMELINE_WIDTH} height="60" rx="6" />
-                <text x="450" y="117" textAnchor="middle">{t("send(3000)을 하면 sequence 범위 세 개가 나타납니다", "Three sequence ranges appear after send(3000)")}</text>
+                <text x="450" y="117" textAnchor="middle">{t("send(3000) 후 조각별 바이트 범위가 나타납니다", "Byte ranges appear after send(3000)")}</text>
               </g>
             ) : visual.segments.map((segment) => {
               const x = timelineX(segment.sequenceStart);

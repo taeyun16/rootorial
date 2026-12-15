@@ -245,7 +245,7 @@ export function LinuxStoragePathLab({
       setFeedback({
         correct: result.ok,
         text: result.ok
-          ? t("fsync가 cache의 현재 값을 디스크의 파일 data로 옮겼습니다. crash 뒤에도 이 값이 남는다고 예측해 확인하세요.", "fsync wrote the current cache value to the file on disk. Predict that the same value survives a crash, then check.")
+          ? t("fsync가 끝났습니다. 캐시와 디스크의 값을 비교하고 재시작 후 읽힐 값을 예측하세요.", "fsync finished. Compare the cache and disk values and predict what you will read after restart.")
           : t(`fsync를 실행하지 못했습니다: ${result.error}.`, `Could not fsync: ${result.error}.`),
       });
     } catch {
@@ -267,7 +267,7 @@ export function LinuxStoragePathLab({
       }
       const phase = target.inode.dirty ? "dirty" : "synced";
       if (phase === "synced" && !evidence.dirtyCrashPredicted) {
-        setFeedback({ correct: false, text: t("먼저 fsync하지 않은 write를 crash시켜 내용이 사라지는 것을 확인하세요.", "First crash before fsync and confirm that the unsynced write is lost.") });
+        setFeedback({ correct: false, text: t("먼저 새 값을 쓴 다음 fsync 없이 재시작해 값을 확인하세요.", "First write a new value and check it after a restart without fsync.") });
         return;
       }
       const nextMachine = crashStorageMachine(machine);
@@ -286,7 +286,7 @@ export function LinuxStoragePathLab({
         text: attemptCorrect
           ? gainedEvidence
             ? phase === "dirty"
-              ? t(`예측이 맞았습니다. dirty cache는 사라지고 디스크에 있던 값 “${actual}”로 돌아갔습니다. 이제 다른 값을 write → fsync → crash 순서로 해 보세요.`, `Prediction correct. The dirty cache was lost and the file reverted to the on-disk value “${actual}”. Now write a different value, fsync it, and crash again.`)
+              ? t(`예측이 맞았습니다. 이 실험은 자동으로 저장되기 전에 전원이 꺼져 디스크 값 “${actual}”로 돌아갔습니다. 실제로는 fsync 없이도 이미 저장된 경우가 있습니다. 이제 다른 값을 write → fsync → crash 순서로 해 보세요.`, `Prediction correct. Power failed before background writeback, so the file reverted to “${actual}”. On a real system the write may have reached disk even without fsync. Now write a different value, fsync it, and crash again.`)
               : t(`예측이 맞았습니다. fsync한 “${actual}”가 crash 뒤에도 남았습니다. 필수 저장 실습을 마쳤습니다.`, `Prediction correct. The fsynced value “${actual}” survived the crash, completing the required storage lab.`)
             : phase === "dirty"
               ? t(`예측대로 디스크에 있던 값 “${actual}”로 돌아갔지만, 두 번째 round에서도 fsync를 빠뜨렸습니다. 새 값을 다시 쓰고 fsync한 뒤 crash하세요.`, `As you predicted, the file reverted to the on-disk value “${actual}”, but you skipped fsync again in the second round. Write a new value, fsync it, then crash.`)
@@ -312,8 +312,8 @@ export function LinuxStoragePathLab({
     [evidence.pathPredictionCorrect, t("mount·inode·block 주소 예측", "Predict mount, inode, and block address")],
     [evidence.hardLinkIdentityVerified, t("hard link가 같은 inode를 가리킴", "Hard link points to the same inode")],
     [evidence.unlinkLifetimeVerified, t("unlink 뒤 남은 이름으로 파일이 유지됨", "File survives unlink under its other name")],
-    [evidence.dirtyCrashPredicted, t("fsync 안 한 write가 사라짐을 예측", "Predict that the unsynced write is lost")],
-    [evidence.syncedCrashPredicted, t("fsync한 write가 남음을 예측", "Predict that the fsynced write survives")],
+    [evidence.dirtyCrashPredicted, t("1차 · fsync 없이 재시작한 뒤의 값 예측", "Round 1 · Predict the value after restart without fsync")],
+    [evidence.syncedCrashPredicted, t("2차 · fsync 후 재시작한 뒤의 값 예측", "Round 2 · Predict the value after restart with fsync")],
   ] as const;
 
   return (

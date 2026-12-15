@@ -21,6 +21,11 @@ export function LinuxNetworkingConceptCheck({
   const questions: Array<ConceptQuestionSpec<QuestionId>> = [
     {
       id: "socket-boundary",
+      hints: {
+        "fd-number-crosses-network": t("다른 프로세스에서도 4가 같은 대상을 뜻할까요?", "Does descriptor 4 mean the same thing in another process?"),
+        "socket-is-remote-file": t("상대가 연결을 받기 전에도 소켓을 만들 수 있나요?", "Can a socket exist before the peer accepts?"),
+      },
+      review: { href: "#socket-boundary", label: t("관련 내용 복습", "Review this topic") },
       index: "01",
       prompt: isKo
         ? <><code>socket()</code>이 프로세스에 <code>fd 4</code>를 반환했습니다. 이어서 <code>send(fd 4, buffer)</code>를 호출할 때 fd와 byte의 경계를 올바르게 설명한 것은?</>
@@ -64,6 +69,11 @@ export function LinuxNetworkingConceptCheck({
     },
     {
       id: "longest-prefix-route",
+      hints: {
+        "default-route-wins": t("더 구체적으로 일치하는 항목을 먼저 찾아보세요.", "Look for a more specific match."),
+        "first-listed-route": t("표시 순서를 바꾸면 일치하는 비트 수도 달라지나요?", "Would changing display order change the matching bits?"),
+      },
+      review: { href: "#routing", label: t("관련 내용 복습", "Review this topic") },
       index: "02",
       prompt: isKo
         ? <>목적지가 <code>198.51.100.140</code>이고 route table에 <code>198.51.100.0/24 via 192.0.2.1</code>, <code>198.51.100.128/25 via 192.0.2.254</code>, default route가 있다면 어느 route를 선택해야 할까요?</>
@@ -79,8 +89,7 @@ export function LinuxNetworkingConceptCheck({
         {
           value: "most-specific-prefix",
           label: t(
-            "목적지와 일치하는 route 중 prefix가 가장 긴 /25, next hop 192.0.2.254",
-            "The matching route with the longest prefix: /25 via next hop 192.0.2.254",
+            "/25 경유 192.0.2.254", "/25 via 192.0.2.254",
           ),
         },
         {
@@ -107,6 +116,11 @@ export function LinuxNetworkingConceptCheck({
     },
     {
       id: "next-hop-addressing",
+      hints: {
+        "remote-mac-directly": t("현재 링크에서 직접 만날 수 있는 장치는 무엇인가요?", "Which device is directly reachable on this link?"),
+        "gateway-ip-replaces-destination": t("라우터가 다음 목적지를 판단할 때 어떤 IP가 필요할까요?", "Which destination IP must the router still see?"),
+      },
+      review: { href: "#routing", label: t("관련 내용 복습", "Review this topic") },
       index: "03",
       prompt: isKo
         ? <>client <code>192.0.2.10/24</code>가 gateway <code>192.0.2.1</code>을 거쳐 다른 subnet의 server <code>198.51.100.20</code>으로 보냅니다. client가 내보내는 첫 frame과 그 안의 IP packet은 누구를 목적지로 삼을까요?</>
@@ -150,6 +164,11 @@ export function LinuxNetworkingConceptCheck({
     },
     {
       id: "cumulative-ack",
+      hints: {
+        "ack-means-application-read": t("상대의 수신 대기열에 데이터가 남아 있다면요?", "Could the data still be in the peer’s receive queue?"),
+        "ack-is-packet-count": t("같은 바이트를 두 패킷으로 나눠 보내면요?", "What if the same bytes arrive in two packets?"),
+      },
+      review: { href: "#transport", label: t("관련 내용 복습", "Review this topic") },
       index: "04",
       prompt: isKo
         ? <>server TCP가 client에게 <code>ACK 1100</code>을 보냈습니다. 이 예시에서 client가 sequence 1000부터 byte를 보냈다면 ACK가 직접 보장하는 것은?</>
@@ -193,6 +212,11 @@ export function LinuxNetworkingConceptCheck({
     },
     {
       id: "listener-delivery",
+      hints: {
+        "send-return-proves-application": t("내 컴퓨터가 받아들인 데이터가 어디까지 갔다고 말할 수 있나요?", "How far does a successful local send prove delivery?"),
+        "listener-becomes-connected": t("다음 연결을 기다릴 소켓이 남아 있는지 보세요.", "Which socket stays ready for the next connection?"),
+      },
+      review: { href: "#delivery", label: t("관련 내용 복습", "Review this topic") },
       index: "05",
       prompt: isKo
         ? <>server의 <code>fd 3</code>이 <code>LISTEN</code> 중이고 handshake 뒤 <code>accept()</code>가 <code>fd 5</code>를 반환했습니다. client의 send와 TCP ACK까지 끝났지만 server process는 아직 <code>recv()</code>를 호출하지 않았습니다. 올바른 상태 설명은?</>
@@ -201,8 +225,7 @@ export function LinuxNetworkingConceptCheck({
         {
           value: "accept-new-fd-recv-confirms-delivery",
           label: t(
-            "fd 3은 LISTEN에 남고 fd 5가 연결을 맡으며, application에 전달됐는지는 recv(fd 5)가 payload를 돌려줄 때 확인",
-            "fd 3 remains in LISTEN, fd 5 owns the connection, and application delivery is confirmed when recv(fd 5) returns the payload",
+            "fd 3 대기, fd 5에서 recv로 읽기 확인", "fd 3 listens, recv on fd 5 proves the read",
           ),
         },
         {
@@ -237,7 +260,7 @@ export function LinuxNetworkingConceptCheck({
   ];
 
   return (
-    <ConceptCheckRenderer
+    <ConceptCheckRenderer locale={locale}
       questions={questions}
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}

@@ -21,6 +21,11 @@ export function LinuxPermissionsConceptCheck({
   const questions: Array<ConceptQuestionSpec<QuestionId>> = [
     {
       id: "process-credentials",
+      hints: {
+        "process-id": t("같은 사용자의 두 프로세스는 번호가 달라도 권한이 같을 수 있나요?", "Can processes with distinct PIDs have identical permissions?"),
+        "terminal-owner": t("터미널이 없는 서비스는 어떤 자격으로 접근할까요?", "Which credentials would a service without a terminal use?"),
+      },
+      review: { href: "#credentials", label: t("관련 내용 복습", "Review this topic") },
       index: "01",
       prompt: isKo
         ? <><code>cat /srv/release/plan.txt</code>를 실행한 프로세스가 파일 읽기를 요청합니다. 이 챕터의 권한 모델에서 커널이 파일 메타데이터와 비교할 주체는 무엇일까요?</>
@@ -64,6 +69,11 @@ export function LinuxPermissionsConceptCheck({
     },
     {
       id: "permission-class",
+      hints: {
+        "combine-all-classes": t("여러 클래스가 맞을 때 검사 순서를 보세요.", "Follow the selection order when several classes match."),
+        "fallback-after-denial": t("소유자가 맞으면 그룹으로 다시 내려가나요?", "Does a matching owner get another try as a group member?"),
+      },
+      review: { href: "#class-selection", label: t("관련 내용 복습", "Review this topic") },
       index: "02",
       prompt: t(
         "프로세스 UID가 파일 owner와 일치합니다. owner 비트에는 r이 없지만, 프로세스가 속한 파일 group 비트에는 r이 있습니다. 기본 rwx 판단은?",
@@ -80,8 +90,7 @@ export function LinuxPermissionsConceptCheck({
         {
           value: "owner-then-group-then-other",
           label: t(
-            "owner 클래스만 선택되므로 읽기 거부",
-            "The owner class alone is selected, so read is denied",
+            "소유자 비트로 거부", "Denied by the owner bits",
           ),
         },
         {
@@ -108,6 +117,11 @@ export function LinuxPermissionsConceptCheck({
     },
     {
       id: "directory-search",
+      hints: {
+        "file-write-opens-parent": t("파일을 고치기 전에 상위 폴더를 통과할 수 있나요?", "Can the parent directory be traversed before editing the file?"),
+        "read-alone-opens-path": t("이름 목록을 읽는 일과 그 이름에 접근하는 일을 구분하세요.", "Separate listing names from traversing a path."),
+      },
+      review: { href: "#path", label: t("관련 내용 복습", "Review this topic") },
       index: "03",
       prompt: isKo
         ? <><code>plan.txt</code> 자체에는 Joon이 사용할 r이 있지만 부모 <code>/srv/release</code> 디렉터리에는 Joon이 사용할 x가 없습니다. 파일 경로를 열 수 있게 하는 디렉터리 권한은?</>
@@ -151,6 +165,11 @@ export function LinuxPermissionsConceptCheck({
     },
     {
       id: "delete-boundary",
+      hints: {
+        "target-file-read": t("지워지는 이름이 어느 디렉터리에 들어 있나요?", "Which directory contains the name being removed?"),
+        "target-file-write": t("파일 내용과 디렉터리 항목 중 무엇이 바뀌나요?", "Does deletion edit file contents or a directory entry?"),
+      },
+      review: { href: "#path", label: t("관련 내용 복습", "Review this topic") },
       index: "04",
       prompt: isKo
         ? <>sticky bit·ACL 같은 추가 규칙이 없는 기본 모델에서 <code>/srv/release/old.txt</code>의 이름을 삭제하려면 어느 권한이 핵심일까요?</>
@@ -159,8 +178,7 @@ export function LinuxPermissionsConceptCheck({
         {
           value: "parent-write-and-search",
           label: t(
-            "부모 디렉터리 /srv/release의 w+x",
-            "w+x on the parent directory /srv/release",
+            "상위 폴더 w+x", "Parent w+x",
           ),
         },
         {
@@ -194,6 +212,11 @@ export function LinuxPermissionsConceptCheck({
     },
     {
       id: "least-privilege",
+      hints: {
+        "chmod-777": t("요청받지 않은 쓰기 권한도 생기나요?", "Would that grant unrequested write access?"),
+        "allow-then-audit-later": t("변경 직후부터 막아야 하는 동작을 확인하세요.", "Which actions must remain blocked immediately?"),
+      },
+      review: { href: "#policy-lab", label: t("관련 내용 복습", "Review this topic") },
       index: "05",
       prompt: t(
         "reviewers는 release 디렉터리를 탐색·목록화하고 plan.txt를 읽어야 하지만, 파일 수정·생성·삭제는 하면 안 됩니다. 가장 좋은 정책 선택 원칙은?",
@@ -239,7 +262,7 @@ export function LinuxPermissionsConceptCheck({
   ];
 
   return (
-    <ConceptCheckRenderer
+    <ConceptCheckRenderer locale={locale}
       questions={questions}
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}

@@ -129,8 +129,8 @@ async function repairAllIncidents(page: TestPage) {
 async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = false) {
   const questions = page.locator(".concept-question");
   const answers = locale === "ko"
-    ? [/interface · route · neighbor · socket/, /호출 프로세스의 현재 namespace loopback/, /socket을 만든 시점의 network namespace/, /정확히 한 network namespace에만 존재/, /ip netns exec app ss -lnt/]
-    : [/interfaces · routes · neighbors · sockets/, /caller's current namespace/, /network namespace active when the socket was created/, /exactly one network namespace at a time/, /ip netns exec app ss -lnt/];
+    ? [/interface · route · neighbor · socket/, /호출자의 현재 네임스페이스 안/, /생성 당시 네임스페이스/, /정확히 한 network namespace에만 존재/, /ip netns exec app ss -lnt/]
+    : [/interfaces · routes · neighbors · sockets/, /caller’s current namespace/, /The namespace at creation/, /exactly one network namespace at a time/, /ip netns exec app ss -lnt/];
   for (let index = 0; index < answers.length; index += 1) {
     await questions.nth(index).getByRole("button", { name: answers[index] }).click();
   }
@@ -257,7 +257,7 @@ test("completes the namespace topology, four incidents, and concepts in the Kore
 
   const topology = page.locator(".namespace-topology-lab");
   await expect(topology).toHaveAttribute("data-interactive-ready", "true");
-  await expect(topology.getByRole("heading", { name: "namespace별 local health와 격리 행렬 설계" })).toBeVisible();
+  await expect(topology.getByRole("heading", { name: "두 곳에서 같은 주소로 접속하기" })).toBeVisible();
   await expect(topology.locator("select")).toHaveCount(0);
   await expect(topology.locator('input[type="checkbox"]')).toHaveCount(0);
   const visual = topology.getByTestId("network-namespace-visualization");

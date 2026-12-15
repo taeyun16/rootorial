@@ -22,6 +22,10 @@ export function NeuralNetworksConceptCheck({
   const questions: Array<ConceptQuestionSpec<QuestionId>> = [
     {
       id: "logit-to-probability",
+      hints: {
+        "bce-creates-logit": t("손실을 구하려면 어떤 점수가 이미 있어야 할까요?", "Which score must exist before computing the loss?"),
+        "threshold-creates-probability": t("임계값을 적용하면 가능한 값은 몇 개인가요?", "How many outputs remain after thresholding?"),
+      },
       review: { href: "#logit", label: t("관련 그림과 실습으로 복습", "Review the related visual and exercise") },
       index: "01",
       prompt: isKo
@@ -45,6 +49,10 @@ export function NeuralNetworksConceptCheck({
     },
     {
       id: "bce-penalty",
+      hints: {
+        "same-accuracy-same-loss": t("정답에 준 확률이 달라도 손실이 같을까요?", "Do different probabilities for the true label cost the same?"),
+        "near-threshold-costs-most": t("정답 확률이 0에 가까워질 때 로그를 살펴보세요.", "Follow the log as the true label probability approaches zero."),
+      },
       review: { href: "#bce", label: t("관련 그림과 실습으로 복습", "Review the related visual and exercise") },
       index: "02",
       prompt: t(
@@ -69,6 +77,10 @@ export function NeuralNetworksConceptCheck({
     },
     {
       id: "activation-purpose",
+      hints: {
+        "depth-alone-solves-xor": t("직선 변환만 두 번 합성하면 경계가 휘나요?", "Can two affine layers alone bend the boundary?"),
+        "activation-only-changes-speed": t("학습 속도를 고정하고 경계의 모양을 비교하세요.", "Hold the speed fixed and compare boundary shapes."),
+      },
       review: { href: "#linear-limit", label: t("관련 그림과 실습으로 복습", "Review the related visual and exercise") },
       index: "03",
       prompt: t(
@@ -78,7 +90,7 @@ export function NeuralNetworksConceptCheck({
       options: [
         { value: "depth-alone-solves-xor", label: t("층 수만으로 XOR 해결", "Depth alone solves XOR") },
         { value: "activation-only-changes-speed", label: t("표현력은 같고 속도만 변함", "Only speed changes, not expressiveness") },
-        { value: "nonlinearity-bends-boundaries", label: t("비선형성이 사라져 두 affine이 하나의 직선 경계로 축약", "Without nonlinearity, two affine maps collapse into one linear boundary") },
+        { value: "nonlinearity-bends-boundaries", label: t("직선 경계로 축약", "A single linear boundary") },
       ],
       correctAnswer: neuralNetworkQuestions["activation-purpose"].correctAnswer,
       answerLabel: t("정답: activation이 경계를 비선형으로 만듦", "Answer: activation makes the boundary nonlinear"),
@@ -93,6 +105,10 @@ export function NeuralNetworksConceptCheck({
     },
     {
       id: "xor-hidden-features",
+      hints: {
+        "average-labels": t("레이블을 평균내면 네 점의 위치가 남나요?", "Does averaging labels retain the four locations?"),
+        "copy-first-input": t("첫 입력이 같은 두 점의 정답을 비교하세요.", "Compare labels for two points with the same first input."),
+      },
       review: { href: "#xor-lab", label: t("관련 그림과 실습으로 복습", "Review the related visual and exercise") },
       index: "04",
       prompt: t(
@@ -117,6 +133,10 @@ export function NeuralNetworksConceptCheck({
     },
     {
       id: "layer-shapes",
+      hints: {
+        "hidden-activation-gradient": t("수정할 대상은 은닉층 출력인가요, 가중치인가요?", "Are you updating activations or weights?"),
+        "output-delta-shape": t("마지막 층의 오차를 첫 가중치에 바로 더할 수 있나요?", "Can the output error be added directly to the first weights?"),
+      },
       review: { href: "#backprop-lab", label: t("관련 그림과 실습으로 복습", "Review the related visual and exercise") },
       index: "05",
       prompt: isKo
@@ -141,7 +161,7 @@ export function NeuralNetworksConceptCheck({
   ];
 
   return (
-    <ConceptCheckRenderer
+    <ConceptCheckRenderer locale={locale}
       questions={questions}
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}

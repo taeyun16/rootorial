@@ -146,8 +146,9 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
   await expect(placeContribution).toHaveAttribute("aria-pressed", "true");
   await expect(lab.locator(".attention-evidence .is-complete")).toHaveCount(1);
 
-  await choose(lab, "value만 바꿨을 때의 결과 예측", "scores-and-weights-stay-context-changes");
-  const runCounterfactual = lab.getByRole("button", { name: "value-only 반사실 실행" });
+  await expect(lab.locator(".attention-counterfactual")).toContainText("0.2는 0.8");
+  await choose(lab, "값(V)만 바꿨을 때의 결과 예측", "scores-and-weights-stay-context-changes");
+  const runCounterfactual = lab.getByRole("button", { name: "값(V)만 바꿔 실행" });
   await runCounterfactual.click();
   await expect(runCounterfactual).toBeFocused();
   await expect(lab.locator(".attention-live-feedback")).toContainText("score·weight는 같고");
@@ -297,8 +298,8 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   expect(await attentionOverflow(page)).toEqual([]);
   expect(await documentOverflow()).toBeLessThanOrEqual(1);
 
-  await choose(lab, "Value-only counterfactual prediction", "scores-change");
-  await lab.getByRole("button", { name: "Run value-only counterfactual" }).click();
+  await choose(lab, "Predict the effect of changing only V", "scores-change");
+  await lab.getByRole("button", { name: "Run with only V changed" }).click();
   await expect(lab.locator(".attention-live-feedback")).toContainText("choose an unrevealed preset or reset the entire lab");
 
   const resetLab = lab.getByRole("button", { name: "Reset the Attention lab", exact: true });

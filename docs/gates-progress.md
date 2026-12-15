@@ -258,3 +258,110 @@ MCP 는 세션이 있을 때만 돈다. 그래서 Worker 의 binding 으로 한�
 - 로컬 Chrome 으로 익명 목록 46개 파일 전부: 181/181(2 workers, 14.5분).
 - `node tools/gates.mjs --base origin/main`: 1·2·4·5·6 PASS(`npm test` 674, `test_gates` 28, Worker gzip 2295.5 → 2295.87 KiB +0.02%), 3·7 NOT_TRIGGERED. 판정은 "게이트는 통과, 보호 경로가 바뀌어 사람이 본다"(#74·#75 의 `tools/lint.allow`).
 - 못 본 것: 실제 운영(rootorial.com)에서의 전후. 배포 뒤 같은 관찰로 볼 수 있다.
+
+## 2026-12-14 미발행 학습 콘텐츠 접근 범위
+
+기준 `dd1b807`과 로컬 작업 트리를 Node 22.23.5에서 비교했다. 발행 상태와 운영 D1은 변경하지 않았다.
+
+- `node tools/gates.mjs --base HEAD` 종료 0, GREEN. 타입 검사 3개, `npm test` 683개 통과(실패·건너뜀 0), 커리큘럼 상호작용 검사 통과. 구조 위반 0개, 린트 오류 0개와 기존 경고 533개. 마이그레이션과 D1 배포 순서 검사는 변경 대상이 없어 발동하지 않았다.
+- Worker 크기는 gzip 2,296.17 → 2,295.87 KiB, 압축 전 10,100.44 → 10,096.39 KiB였다. Wrangler dry-run만 실행했다.
+- `node --experimental-strip-types --test tests/server-permissions.test.mjs`에서 변경 전 관리자 전체 목록이 없어 4개 통과, 1개 실패를 재현했다. 변경 뒤 5개 모두 통과했다. 서버 함수 34개의 권한 분류 중 관리자 전용은 11개다. 익명·학습자·관리자의 공개 경로는 모두 기본 공개 장 2개만 허용했다. 미리보기에서는 관리자에게 구현된 32개 장을 허용하고 계획 단계 8개 장을 거부했다. Clerk와 D1 장애도 검사했다. 이 검사는 모의 신원과 마이그레이션을 적용한 메모리 SQLite를 사용한다.
+- `npm run test:runtime` 종료 0. 로컬 workerd와 D1에서 진도 저장·읽기·재시작·사용자 분리, 연습 모드 쓰기 제한, 빌드된 앱의 테스트 신원 거부를 확인했다.
+- `node_modules/.bin/playwright test -c outputs/review-20261214/access.config.ts` 종료 0. 브라우저 231개 중 최초 통과 229개, 재시도 통과 2개(`attention.spec.ts:62`의 실행 전 피드백, `chapter-hydration.spec.ts:11`의 Transformer 블록 이동 중단), 최종 실패·건너뜀 0개. 일반 개발 모드에서는 별도로 `node_modules/.bin/playwright test -c outputs/review-20261214/dev-check.config.ts` 종료 0, 과정 5개와 장 32개가 모두 200이었다.
+- 별도 로컬 복사본과 새 D1에서 `node_modules/.bin/playwright test`로 모의 신원 5개 시나리오를 실행해 최종 5개 통과, 실패 0개를 확인했다. 실제 Clerk 가입·로그인은 개발 키가 없어 확인하지 못했다. 운영 URL의 익명 조회는 첫 장 2개가 200, 미발행 최적화 장이 404, 미리보기 목록과 상세가 Cloudflare Access 로그인 화면이었다. 운영 관리자 세션으로는 확인하지 않았다.
+
+### 별도 Clerk 개발 앱 연동 후 재검사
+
+`Rootorial E2E` 개발 인스턴스와 로컬 E2E D1에서 `node e2e/run-local-e2e.mjs --config outputs/review-20261214/auth.config.ts`를 실행했다. 첫 실행은 6/8, 두 번째는 7/8이었다. 테스트가 관리자 권한 확인, 토론 화면 초기화와 복구 반영, 인증 코드 발송 응답을 기다리도록 보완했다. 최종 실행은 종료 0, **8개 통과(재시도·실패·건너뜀 0개)**였다. `npm run check:e2e`, `npx --no-install tsc --noEmit`, `npm run check:runtime`도 각각 종료 0이었다.
+
+실제 Clerk 개발용 계정과 테스트 이메일 인증 코드를 사용했다. 종료 후 Clerk MCP의 사용자 수와 로컬 D1 발행 변경 건수는 모두 0이었다. 외부 메일함 배달과 운영 로그인은 검사하지 않았다. 운영 배포는 수행하지 않았다.
+
+## 2026-12-14 학습 콘텐츠와 실습 판정 개선
+
+기준 커밋 `dd1b807`과 로컬 작업 트리를 Node 22.23.5에서 비교했다. 크기에는 앞서 작업한 접근 범위 변경도 포함된다. 퀴즈 비교의 기준은 같은 날 개선 전에 기록한 32장의 렌더링 결과다.
+
+- `node tools/gates.mjs --base HEAD` 최종 종료 0, GREEN. 타입 검사 3개, `npm test` 685개 통과, 실패 0개. 커리큘럼 상호작용 검사 통과. 구조 위반 0개, 린트 오류 0개, 기존 경고 533개. 마이그레이션과 D1 배포 순서 검사는 해당 변경이 없어 발동하지 않았다. Worker dry-run은 gzip 2,296.17 → 2,319.05 KiB(+1.00%), 압축 전 10,100.44 → 10,164.34 KiB(+0.63%)였다.
+- 첫 실행은 종료 1, 676/685였다. `tests/rendered-html.test.mjs`의 양언어 SSR 검사 중 Transformer Block, network namespace, veth and routing, egress NAT, service discovery, network policy, availability, network observability and capacity, namespace platform capstone의 이전 문구 기대값을 새 도입과 안내에 맞췄다. SSR 재검사 29/29. 이후 브라우저 검사를 추가할 때 린트가 경고 534개로 한 번 더 실패했다. 문항 ID의 존재를 명시적으로 검사해 경고를 없앴다.
+- `npm run check:facts`가 수정한 파일의 소스 위치 차이를 보고했다. `npm run generate:facts`로 장부를 갱신한 뒤 재검사 종료 0. 관찰 396개, 출력 주장 62개 모두 근거 있음, 주장 14개, 발견 0개.
+- 작업 중 `node_modules/.bin/playwright test -c outputs/learning-fixes/browser.config.ts`로 익명 Chromium 234개를 실행했다. 첫 시도 233개 통과, `attention.spec.ts:210` 영어 390px 화면은 페이지 로드 시간 초과 후 재시도 통과, 최종 실패·건너뜀 0개. 최초 실행용 zsh 스크립트는 Playwright 결과 저장 후 읽기 전용 변수에 대입해 종료 1이었다. 이후 종료 코드 전달을 수정했다. 이 실행의 로컬 미리보기에는 발행 목록 DB 오류 로그가 있어 발행 상태 검증 근거로 쓰지 않았다.
+- 보기와 힌트를 다듬은 뒤 `node_modules/.bin/playwright test -c outputs/learning-fixes/final.config.ts` 종료 1, 71/72. `infrastructure-network-policy.spec.ts:164`의 한국어 검사에서 바뀐 INPUT 보기를 찾지 못해 선택자를 고쳤다. 별도의 마이그레이션된 로컬 D1에서 `/bin/zsh outputs/learning-fixes/regress.sh`로 `node_modules/.bin/playwright test -c outputs/learning-fixes/regress.config.ts --grep 'each wrong option|FORWARD, INPUT|English draft keyboard-usable'` 실행, 종료 0. 방화벽 2개와 과정·언어별 오답 피드백 8개가 재시도 없이 모두 통과했다. 검사 범위가 겹치므로 실행별 건수는 합산하지 않았다.
+- 390×844에서 4개 과정 32장의 한국어와 영어 화면 64개를 확인했다. 가장 긴 보기만 골라 맞힌 수는 한국어 119 → 57개, 영어 104 → 53개(각 160문항)였다. 같은 길이면 앞의 보기를 골랐다. 이 방법만으로 만점인 장은 각각 8 → 0개, 6 → 0개였다. 양쪽 언어의 모든 문항에 두 오답별로 다른 힌트와 유효한 본문 복습 대상이 있었다. 답 하나를 바꾸면 나머지 네 문항의 피드백이 유지됐다. 퀴즈만으로 완료되는 장은 없었다.
+- 네트워킹 3~6장 양쪽 언어에서 출력 해석 문항을 비우거나 틀리면 완료가 잠기고, 정답을 제출하면 열리고, 수정하면 다시 잠겼다. 실제 커널 실습은 예상 결과 표시와 명령 순서를 검사했다. 임의의 콘솔 출력이 성공인지 자동 판독하지 않는다. 계획 단계 8장과 실제 학습자의 이해도는 평가하지 않았다. 운영 배포나 발행 변경은 하지 않았다.
+
+로컬 비교 화면과 원자료는 `outputs/learning-fixes/index.html`, `chapters.csv`, `compare.jsonl`에 있다. 임시 실행 설정과 결과는 Git에서 제외한다. 전 과정의 오답·힌트·복습 링크 검사는 `e2e/learning-audit-improvements.spec.ts`에 남겼다.
+
+## 2026-12-14 두 조건을 비교하는 선택 실습
+
+기준 `dd1b807`과 로컬 작업 트리 전체를 Node 22.23.5에서 비교했다. 4개 과정 32장의 이해 확인 뒤에 각 장에 맞는 직접 입력 문제를 추가했다. 기존 필수 실습, 완료 판정과 진도 저장에는 연결하지 않았다.
+
+- `node tools/gates.mjs --base HEAD` 최초 종료 1, 684/685. Self-Attention 도입 문구 변경으로 `tests/rendered-html.test.mjs`의 양언어 SSR 검사에서 이전 문장을 찾지 못했다. 양쪽 기대 문구를 새 질문에 맞춘 뒤 최종 종료 0, GREEN. 타입 검사 3개와 `npm test` 685개 통과, 실패 0개. 커리큘럼 상호작용 검사 통과, 구조 위반 0개, 린트 오류 0개와 기존 경고 533개. 마이그레이션과 D1 배포 순서 검사는 해당 변경이 없어 발동하지 않았다.
+- Worker dry-run은 gzip 2,296.17 → 2,331.59 KiB(+1.54%), 압축 전 10,100.44 → 10,204.79 KiB(+1.03%)다. 직전 작업 트리의 gzip 2,319.05 KiB와 비교하면 12.54 KiB 늘었다. `npm run generate:facts`로 소스 위치를 갱신했다. `npm run check:facts` 종료 0. 관찰 396개, 출력 주장 62개 전부 근거 있음, 주장 14개, 발견 0개.
+- `/bin/zsh outputs/paired-practice/pairs.sh` 첫 실행은 6/8이었다. 인프라 한국어의 가용성 장과 영어의 네트워크 정책 장에서 클릭 대상이 안정되기를 기다리다 시간 초과됐다. 별도 화면 검사 5개에서 셸 실습의 긴 경로가 입력칸에서 잘리는 현상을 발견했다. `/bin/zsh outputs/paired-practice/repro.sh`는 기존 Vite 실행 중 중복 실행 제한으로 시작되지 않아 종료 후 재검사했다. `compare two cases · linux-systems · ko`의 첫 장에서 입력칸 너비 검사가 실패했다. 문제의 작업 디렉터리를 /work와 /work/lab으로 짧게 하고 풀이의 두 경로가 자연스럽게 줄바꿈되도록 했다.
+- 빌드와 분리해 `/bin/zsh outputs/paired-practice/final.sh`로 `node_modules/.bin/playwright test -c outputs/paired-practice/final.config.ts` 실행. 종료 0, 13개 통과, 실패·재시도·건너뜀 0개. 360px Chromium에서 32장 × 2개 언어의 빈 답 제한, 일부 오답, 힌트와 풀이, 수정 후 재채점, 입력칸과 문서 너비, 완료 제한, 초기화와 포커스 이동을 확인했다. 별도 5개 장의 화면을 360·390·1280px 중 한 너비에서 확인했다. 로컬 화면 기록은 `outputs/paired-practice/index.html`에 남겼다. 실제 학습자의 이해도 변화는 측정하지 않았고 배포하지 않았다.
+
+## 2026-12-14 오답 복습과 재도전
+
+기준 커밋 `dd1b807`과 로컬 작업 트리를 Node 22.23.5에서 비교했다. 익명 Chromium과 마이그레이션한 로컬 D1을 사용했다. 실행 설정과 캡처는 `outputs/retry-practice`에 두고, 반복 검사 코드는 `e2e/learning-audit-improvements.spec.ts`에 추가했다.
+
+- `/bin/zsh outputs/retry-practice/before.sh` 종료 1, 0/4. 한국어 360px와 영어 1440px에서 `review loop returns to the missed question`은 오답 링크가 2개여야 하는데 0개였다. `review loop retries just the incorrect prediction`은 오답만 다시 푸는 버튼이 없었다. 구현 후 `/bin/zsh outputs/retry-practice/focus.sh` 종료 0, 4/4.
+- `/bin/zsh outputs/retry-practice/all.sh`로 `node_modules/.bin/playwright test -c outputs/retry-practice/all.config.ts` 실행. 종료 0, 19개 통과, 재시도·실패·건너뜀 0개. 32장 × 두 언어 × 5문항의 각 보기 세 개를 제출하고, 채점 결과에서 오답 목록의 대상과 순서를 대조했다. 320문항에서 오답별 힌트 두 개와 복습 대상이 존재했다. 문항마다 한 번씩 본문에 갔다가 해당 문항으로 돌아와 포커스와 임시 링크 제거를 확인했다. 이 반복 검사에는 DOM 클릭을 사용했다. 별도로 벡터 장에서 키보드와 포인터로 오답 목록에서 복습, 복귀, 다음 오답 이동, 재채점과 이어보기 위치를 확인했다. 기존 세 전이 문제의 키보드·이어보기 검사는 360·390·1440px에서 통과했다.
+- 전체 초기화를 ‘두 답 모두 지우기’로 명확히 구분하고 힌트를 해당 입력칸의 접근성 설명으로 연결했다. `/bin/zsh outputs/retry-practice/final.sh`로 `node_modules/.bin/playwright test -c outputs/retry-practice/final.config.ts` 실행. 종료 0, 13개 통과, 재시도·실패·건너뜀 0개. 전체 64개 화면에서 비교 과제의 채점과 초기화를 검사했다. 한국어 모바일과 영어 데스크톱의 벡터 장에서 오답만 다시 풀 때 정답 유지, 오답 칸으로 포커스 이동, 힌트의 접근성 설명, 두 오답과 전체 초기화도 확인했다. 앞선 검사와 중복이 있어 통과 개수를 합산하지 않았다. 390px 화면 기록은 로컬 `outputs/retry-practice/index.html`에 있다.
+- `node tools/gates.mjs --base HEAD` 최초 종료 1. `ConceptCheckRenderer.tsx`에서 DOM의 prepend와 Worker의 동명 메서드가 충돌해 TS2345가 발생했다. 같은 오류로 `npm test`도 빌드 단계에서 멈췄다. 복귀 링크를 넣을 때 `insertBefore`를 쓰도록 변경했다. 이후 `/bin/zsh outputs/retry-practice/confirm.sh`로 한국어·영어 복습과 복귀를 재검사해 종료 0, 2/2를 확인했다.
+- 두 번째 전체 검사는 종료 1, 684/685. `tests/foundation-path.test.mjs`의 `an unsubmitted concept check includes choices but no answer, explanation, or review hint`에서 단일 컴포넌트를 변환하던 테스트 로더가 ChapterStartLink를 읽지 못했다. 실제 링크 컴포넌트도 변환하고 정적 HTML 검사에서는 스타일시트를 제외했다. 제출 전 오답 이동 링크가 없는지도 검사한다. `node --experimental-strip-types --test tests/foundation-path.test.mjs` 종료 0, 3/3.
+- 최종 `node tools/gates.mjs --base HEAD` 종료 0, GREEN. 타입 검사 3개, `npm test` 685개 통과, 실패 0개. 커리큘럼 상호작용 검사 통과. 구조 위반과 린트 오류는 각각 0개, 기존 경고 533개. 마이그레이션과 D1 배포 순서 검사는 해당 변경이 없어 발동하지 않았다. Worker dry-run은 gzip 2,296.17 → 2,332.84 KiB(+1.60%), 압축 전 10,100.44 → 10,210.33 KiB(+1.09%)다. 앞선 선택 실습 작업 트리보다 gzip 1.25 KiB 늘었다. `npm run check:facts`에서 관찰 396개, 출력 주장 62개 전부 근거 있음, 주장 14개, 발견 0개를 확인했다.
+- 사용자 답안을 새로 저장하지 않는다. 이어보기는 현재 시도의 문항·채점 버튼 대신 퀴즈가 있는 절을 기억한다. 실제 보조기기 사용과 학습자의 이해도는 확인하지 않았다. 운영 배포와 발행 변경은 하지 않았다.
+
+## 2026-12-14 비교 실습의 입력 형식과 오답별 힌트
+
+기준 커밋 `dd1b807`과 로컬 작업 트리를 Node 22.23.5에서 비교했다. 브라우저 검사는 마이그레이션한 로컬 D1과 익명 Chromium으로 진행했다. 확인한 화면 네 장과 과정별 예시를 `outputs/prediction-feedback/index.html`에 모았다.
+
+- `node --experimental-strip-types --test tests/prediction-input.test.mjs`는 구현 전 종료 1로 `ERR_MODULE_NOT_FOUND`가 발생했다. 구현 후 종료 0, 4개 통과, 실패 0개. 정수의 전각 숫자와 천 단위 쉼표, 숫자로 해석할 수 없는 입력, IPv4 범위, 절대 경로 형식과 대소문자를 검사했다.
+- `/bin/zsh outputs/prediction-feedback/before.sh` 종료 1, 0/2. `prediction input distinguishes format, reasoning and a corrected answer`에서 한국어와 영어 모두 입력값 ８과 6x에 정수 입력 안내 대신 두 칸의 개념 힌트를 표시했다.
+- 구현 후 `/bin/zsh outputs/prediction-feedback/final.sh`로 `node_modules/.bin/playwright test -c outputs/prediction-feedback/final.config.ts` 실행. 종료 0, 13개 통과, 실패·재시도·건너뜀 0개. 360px에서 32장 × 2개 언어의 입력 형식 오류와 포커스, 각 조건의 예시 오답, 그 외 오답, 풀이, 정답 수정, 초기화와 가로 넘침을 확인했다. 벡터 장에서는 한국어 360px와 영어 1280·1440px에서 오답 재도전 시 정답과 힌트가 유지되는지도 확인했다. 390px에서 두 종류의 힌트가 동시에 나오는 경우 각 칸의 접근성 설명을 검사했다.
+- `node tools/gates.mjs --base HEAD` 종료 0, GREEN. 타입 검사 3개, `npm test` 689개 통과, 실패 0개. `npm run check:curriculum-interactions` 통과, `npm run check:facts` 관찰 396개, 출력 주장 62개 모두 근거 있음, 주장 14개, 발견 0개. 구조 위반 0개, 린트 오류 0개, 기존 경고 533개. 마이그레이션과 D1 배포 순서는 해당 변경이 없어 검사 대상에서 제외됐다.
+- Worker dry-run은 gzip 2,296.17 → 2,338.08 KiB(+1.83%), 압축 전 10,100.44 → 10,221.64 KiB(+1.20%)다. 직전 오답 복습 작업 트리와 비교하면 gzip 2,332.84 → 2,338.08 KiB(+5.24 KiB)다.
+- 두 오답의 개별 힌트와 공유 힌트가 각 입력칸의 접근성 설명에 정확히 연결되는지 회귀 검사에 추가했다. `npm run check:e2e` 종료 0. `/bin/zsh outputs/prediction-feedback/combined.sh`로 `node_modules/.bin/playwright test -c outputs/prediction-feedback/combined.config.ts --grep 'prediction input'` 실행. 종료 0, 한국어와 영어 2개 통과, 실패·재시도·건너뜀 0개.
+- 64개 예시 오답은 수업 내용에 맞춰 선정했다. 사용자 답안을 추가로 저장하지 않는다. 실제 오답 빈도, 학습 효과와 보조기기 사용은 확인하지 않았다. 운영 배포와 콘텐츠 발행은 변경하지 않았다.
+
+## 2026-12-14 비교 실습에서 다른 예제로 연습하기
+
+기준 커밋 `dd1b807`과 로컬 작업 트리를 Node 22.23.5에서 비교했다. 기존 마이그레이션을 적용한 로컬 D1과 익명 Chromium을 사용했다. 반복 검사는 `e2e/learning-audit-improvements.spec.ts`에 두고, 예제 미리보기와 실제 화면은 `outputs/practice-scaffold/index.html`에 모았다.
+
+- `/bin/zsh outputs/practice-scaffold/before.sh` 종료 1, 0/2. `practice example returns to the missed answer without revealing the solution`은 한국어·영어 모두 오답 뒤 다른 예제를 펼칠 요소가 없어 실패했다. 구현 후 `/bin/zsh outputs/practice-scaffold/focus.sh` 종료 0, 6/6. 한국어 360px와 영어 1280px에서 키보드 선택, 오답 힌트와 정답 해설, 원래 답안 유지, 틀린 입력칸으로 복귀, 재도전과 초기화를 검사했다. 네 과정에서 한 장씩 예제 화면을 확인했다.
+- `node tools/lint_gate.mjs --allow tools/lint.allow` 처음 종료 1, 기존 경고 533개에서 535개로 증가했다. `useSemanticElements`와 `noArrayIndexKey`가 각각 1건 늘어 예제에 fieldset과 legend를 적용하고 보기 문구를 키로 사용했다. 재검사 종료 0, 533개. `npm run check:e2e` 종료 0.
+- 모바일 화면을 검토한 뒤 오답을 고른 보기의 배경을 오답 안내와 같은 색으로 구분했다. `/bin/zsh outputs/practice-scaffold/header.sh` 종료 1, 0/1. `chapter header keeps its name and progress on one line on small screens`에서 360px의 Rootorial 이름이 2줄로 갈라졌다. 좁은 화면에서는 장 번호를 남기고 작은 진도 막대를 숨겼다. 로그인 등으로 공간이 더 좁아지면 홈 아이콘을 유지하고 이름을 숨긴다.
+- `/bin/zsh outputs/practice-scaffold/final.sh`로 `node_modules/.bin/playwright test -c outputs/practice-scaffold/final.config.ts` 실행. 종료 0, 19개 통과, 실패·재시도·건너뜀 0개. 32장 × 한국어·영어 × 두 보기를 검사했다. 입력 형식 오류와 개념 오답을 구분하고, 오답 힌트와 정답 해설, 원래 입력값 유지, 정답 미리 노출 방지, 키보드 복귀와 재채점, 완료 조건 유지와 가로 넘침을 검사했다. 익명 벡터 장 상단은 320·360·390·430·480px에서 이름과 장 번호가 각각 한 줄에 표시됐다.
+- `python3 outputs/practice-scaffold/report.py`와 `python3 outputs/practice-scaffold/verify.py` 종료 0. 별도 HTML 미리보기의 32개 장에 대해 원본과 문구 및 정답을 대조하고 64개 문항 묶음, 128개 선택지, 5개 내부 링크 대상, 5개 화면 캡처를 확인했다. 브라우저 동작 검사는 앱에서 진행했다.
+- `node tools/gates.mjs --base HEAD` 종료 0, GREEN. 타입 검사 3개와 `npm run check:curriculum-interactions` 통과. `npm test` 689개 통과, 실패 0개. 구조 위반 0개, 린트 오류 0개, 기존 경고 533개. 마이그레이션과 D1 배포 순서는 관련 변경이 없어 검사 대상에서 제외됐다. Worker dry-run은 gzip 2,296.17 → 2,348.06 KiB(+2.26%), 압축 전 10,100.44 → 10,246.80 KiB(+1.45%)다. 직전 작업 트리의 gzip 2,338.08 KiB에서 9.98 KiB 늘었다.
+- 예제의 선택은 화면에서만 유지하며 기존 장 완료 판정에 반영하지 않는다. 실제 학습 효과와 보조기기 사용, 로그인한 상태의 상단 레이아웃은 확인하지 않았다. 운영 배포나 발행은 변경하지 않았다.
+
+## 2026-12-15 모바일 계정 메뉴와 오답 재도전
+
+기준 커밋 `dd1b807`과 로컬 작업 트리를 Node 22.23.5에서 비교했다. `Rootorial E2E` Clerk 개발 인스턴스, 로컬 E2E D1과 Chromium의 터치 입력을 사용했다. 상단 메뉴를 수정하기 전과 후의 측정치와 화면을 `outputs/mobile-practice/index.html`에 정리했다.
+
+- `/bin/zsh outputs/mobile-practice/auth.sh before`에서 `node e2e/run-local-e2e.mjs --config outputs/mobile-practice/auth.config.ts` 실행. 종료 1, Clerk 설정 1개 통과, `headers guest`, `headers learner`, `headers admin` 3개 실패. 760px 이하 장 상단에서 로그인과 가입을 모두 숨기고, 홈과 과정에서는 관리자 링크도 숨겼다. 320px 영문 벡터 장에서는 관리자 링크가 한국어 세 줄로 갈라졌다. 프로필 버튼은 28 × 28px였다.
+- `npm run check:e2e` 종료 0. `node tools/lint_gate.mjs --allow tools/lint.allow` 최초 종료 1, `noNonNullAssertion` 경고가 1건 늘었다. `e2e/mobile-account.spec.ts`가 빠진 요소 이름을 명시해 실패하도록 변경했다. 재검사 종료 0, 기존 경고 533개.
+- `/bin/zsh outputs/mobile-practice/auth.sh after` 종료 0, 8개 통과, 실패·재시도·건너뜀 0개. Clerk 설정 1개, 상태별 화면 측정 3개, `e2e/mobile-account.spec.ts` 3개, `e2e/preview-access.spec.ts` 1개다. 320px에서 로그인·가입 창 열기와 관리자 미리보기 진입, 360px에서 학습자 메뉴 열기, 비교 실습 중 언어 전환과 오답 재도전을 확인했다. 일반 계정은 미발행 장과 미리보기에 접근하지 못했다. 허용된 관리자 계정에서 구현한 32장이 미리보기에 표시됐다.
+- `python3 outputs/mobile-practice/summary.py` 종료 0. 홈, Transformer 과정, 벡터와 셸 장 × 한국어·영어 × 320~1280px의 13개 너비 × 비로그인·학습자·관리자, 총 312개 조건을 변경 전후에 비교했다. 역할별 104건에서 로그인 숨김은 72 → 0건, 가입 숨김은 36 → 0건, 관리자 링크 숨김은 36 → 0건이다. 프로필의 터치 영역이 가로나 세로로 44px 미만인 경우는 학습자·관리자 합계 208 → 0건이다. 변경 후 문서 가로 넘침은 0건이었다.
+- Clerk 플러그인에서 개발 인스턴스 사용자는 실행 전후 각각 0명이고 임시 Worker 설정 파일은 제거됐다. 로컬 E2E D1 발행 변경은 0건이다. 실기기와 운영 환경의 동작은 확인하지 않았다. 운영 배포와 발행 변경은 하지 않았다.
+- `node tools/gates.mjs --base HEAD` 종료 0, GREEN. 타입 검사 3개와 커리큘럼 상호작용 검사 통과. `npm test` 689개 통과, 실패 0개. 구조 위반 0개, 린트 오류 0개, 기존 경고 533개. 마이그레이션과 D1 배포 순서는 관련 변경이 없어 검사 대상에서 제외됐다. Worker dry-run은 gzip 2,296.17 → 2,347.94 KiB(+2.25%), 압축 전 10,100.44 → 10,246.86 KiB(+1.45%)다. 직전 작업 트리의 gzip 2,348.06 KiB보다 0.12 KiB 작다.
+
+## 2026-12-15 학습자 검토 후 8개 장 수정과 32개 장 용어 풀이
+
+기준 커밋 `dd1b807`, Node 22.23.5. 기존 로컬 작업을 포함한 작업 트리에서 측정했다. 수정 전 관찰은 `outputs/learner-review-20261215/index.html`, 수정 전후 화면은 `outputs/learner-fixes/index.html`에 정리했다.
+
+- `npm run check:curriculum-quality` 첫 실행에서 Mini Transformer 용어 수와 다른 세 과정의 22개 장 용어 제공 기준이 맞지 않았다. 인과 블록 추가에 따라 Mini Transformer를 5개에서 6개로 갱신했다. Linux 시스템, 네트워킹, 인프라 설계 22장은 용어 3개를 바로 보여 주고 2개를 펼쳐 본다. 한국어와 영어 정의를 모두 검사하는 회귀 테스트를 추가했다. 재검사 종료 0, 32장 유효.
+- `node tools/gates.mjs --base HEAD` 첫 실행 종료 1. 사실 장부의 본문 위치와 예시가 달라 `npm run generate:facts`로 갱신했다. 재실행에서 685건 통과, 5건 실패. Mini Transformer 용어 수와 보고서 검증 두 건, RFC 8767 설명, 학습 용어 검사, 루프백 프록시의 포트 열기 제한이었다. 용어 수 기댓값과 세 문구를 수정하고 로컬 포트가 허용된 환경에서 최종 실행했다.
+- 같은 명령 최종 종료 0, GREEN. `npm test` 690건 통과, 실패 0건. 타입 검사 3개, 상호작용 검사 통과. 출력 주장 62개 모두 관찰에 대응하고 발견 0건. 구조 위반 0건, 린트 오류 0건과 기존 경고 533건. Worker dry-run은 gzip 2,296.17 → 2,355.71 KiB(+2.59%), 압축 전 10,100.44 → 10,269.95 KiB(+1.68%)다. 마이그레이션과 D1 배포 순서는 검사 대상 변경이 없었다.
+- `/bin/zsh outputs/learner-fixes/browser.sh browser` 첫 실행은 80건 통과, 13건 실패. 공개 페이지 주소가 기본 3100 포트를 가리켜 연결되지 않았다. 공개 3358, 미리보기 3359로 맞춘 뒤 `/bin/zsh outputs/learner-fixes/browser.sh after` 종료 0. Chromium 실습과 학습 흐름 29건, 360px에서 32장 한영 용어와 가로 넘침 64건, 총 93건 통과. 첫 필수 과제와 초기화, 미리 보이던 상태와 결과, 서브넷 오답 힌트와 진행률을 확인했다.
+- `/bin/zsh outputs/learner-fixes/browser.sh verify --grep 'verify local review|networking-from-a-packet|network-policy-and-firewalls|service-discovery'` 종료 0. 최종 문구를 바꾼 3개 장의 한영 화면 6건, 서비스 탐색 실습 2건, 보고서 360px와 1280px 너비 및 이미지 14개 검사 1건 통과. 운영 배포, 발행, 로그인 계정은 변경하지 않았다. 실제 기기와 화면 낭독기 음성, 초보자 대상 학습 효과는 확인하지 않았다.
+
+## 2026-12-15 학습자 검토 후 두 번째 수정 15개 장
+
+`dd1b807f6479` 대비 기존 로컬 작업을 포함한 작업 트리에서 Node 22.23.5로 측정했다. Transformer, Linux 시스템, 인프라 설계에서 각 5장씩 한국어와 영어 안내·실습을 수정했다. 장별 관찰과 화면은 `outputs/p2-learning/index.html`에 있다.
+
+- `npm run check` 최초 실패. 종합 실습의 용량 피드백이 선행 증거 평가에도 들어가 타입이 맞지 않아 시나리오 실행에만 남겼다. `npm run check && npm run check:e2e` 재검사 종료 0. `npm run generate:facts` 종료 0, 관찰 396건, 출력 주장 62건 모두 대응, 발견 0건. `npm run check:curriculum-quality` 종료 0, 32장 통과.
+- `node tools/gates.mjs --base HEAD` 첫 실행 종료 1. 689건 통과, 1건 실패. `SSR-renders the bilingual network namespace chapter with test-only publication overrides`가 변경 전 영어 제목을 확인해 새 제목으로 수정했다. 같은 명령 최종 종료 0, GREEN. 타입 검사 3개, Python 자산과 커리큘럼 상호작용 검사 통과. `npm test` 690건 통과, 실패 0건. 구조 위반 0건, 린트 오류 0건, 기존 경고 533건. Worker dry-run은 gzip 2,296.17 → 2,359.33 KiB(+2.75%), 압축 전 10,100.44 → 10,280.28 KiB(+1.78%). 마이그레이션과 D1 배포 순서 검사 대상 변경은 없었다.
+- `/bin/zsh outputs/p2-learning/browser.sh after` 종료 1. 76건 통과, 8건 실패. `infrastructure-namespace-platform` 한영 2건과 `linux-result-provenance` 저장장치 3건(360·390·1440px)이 이전 버튼·피드백을 확인했다. `optimization-trace` 2건(390·1440px)은 3101 포트로 접속해 미리보기 3359로 맞췄다. `linux-assembly` 한국어 1건은 화면 초기화 시간 초과였다.
+- `/bin/zsh outputs/p2-learning/browser.sh verify --workers=2` 종료 0. 재시도 없이 Chromium 84건 통과, 실패와 건너뜀 0건. 실습과 학습 흐름 54건, 360px 한영 30건에서 용어와 가로 넘침을 확인했다. 영문 390px 종합 실습은 예시로 4/5, 대기열 100/128개 초과 사용, 설계 변경 후 1/5, 다른 안에서 동시 연결 180/240개 초과 사용, 적정 용량 선택과 네 상황 재실행 후 5/5를 확인했다. 각 자원은 한도의 70%까지 사용하도록 설정돼 있다.
+- `python3 outputs/p2-learning/report.py`와 `/bin/zsh outputs/p2-learning/confirm.sh` 종료 0. 한영 종합 실습 화면 2건을 다시 촬영하고 360·1280px에서 보고서 15개 장과 이미지 14개, 가로 넘침 0px를 확인했다. 로컬 미리보기와 공개 경로로 검증했다. 실제 초보자 이해도 측정, 운영 배포와 발행 변경은 하지 않았다.

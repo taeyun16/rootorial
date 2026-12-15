@@ -56,7 +56,7 @@ for (const width of [360, 390, 1440]) {
     await lab.getByRole("button", { name: "Crash this round and evaluate" }).click();
     await lab.getByRole("button", { name: "Write cache this round" }).click();
     await lab.getByRole("button", { name: "Second round: fsync file" }).click();
-    await expect(lab.locator(".storage-feedback")).toContainText("fsync wrote");
+    await expect(lab.locator(".storage-feedback")).toContainText("fsync finished");
     await lab.getByRole("textbox", { name: "Storage path to trace" }).fill("/missing");
     await expect(proof).toContainText("current inputs and state have not been traced");
     await expect(proof).toContainText("Submitted inputs: /srv/data/report.bin");

@@ -145,14 +145,14 @@ async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = 
   await expect(questions).toHaveCount(5);
   const answers = locale === "ko"
     ? [
-        "서로 연결된 두 interface가 각자 하나의 namespace를 소유",
+        "각 공간에 하나씩, 연결된 두 장치",
         "서로 다른 CIDR 사이의 IP routing",
         "gateway가 선택한 egress link에서 on-link가 아님",
         "net.ipv4.ip_forward=1",
         "reply path가 없어 왕복 연결 실패",
       ]
     : [
-        "two linked interfaces each have one namespace owner",
+        "Two linked interfaces, one per namespace",
         "IP routing between different CIDRs",
         "the gateway is not on-link through the selected egress",
         "net.ipv4.ip_forward=1",

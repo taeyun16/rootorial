@@ -71,3 +71,13 @@ test("requires both modes, incidents, and concepts", () => {
   assert.equal(canCompleteAvailabilityChapter(complete), true);
   for (const key of Object.keys(complete)) assert.equal(canCompleteAvailabilityChapter({ ...complete, [key]: false }), false);
 });
+
+test("at two requests per second, 25 seconds exhausts the budget and 26 exceeds it", () => {
+  const working = availabilityPresets["dependency-recovery-working"];
+  for (const [recoverySeconds, lost, availability, passed] of [
+    [24, 48, 99.52, true], [25, 50, 99.5, true], [26, 52, 99.48, false], [90, 180, 98.2, false],
+  ]) {
+    const result = evaluateAvailability({ ...working, recoverySeconds });
+    assert.deepEqual([result.lostRequests, result.availabilityPercent, result.passed], [lost, availability, passed]);
+  }
+});

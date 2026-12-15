@@ -18,6 +18,9 @@ for (const width of [360, 390, 1440]) test(`TCP and DNS display outcomes only af
   await expect(tcp.locator('[data-node-id="server-app"] .journey-node-detail')).toContainText("accepted fd 4");
   await expect(tcp.locator(".boundary-sequence-lens li.is-current small")).toContainText("fd 4");
   for (const name of [/04\s*Send bytes/, /05\s*Observe ACK/, /06\s*Application recv/]) await tcp.getByRole("button", { name }).click();
+  await expect(tcp).toHaveAttribute("data-mastered", "false");
+  await tcp.locator(".network-output-check input").fill("3");
+  await tcp.getByRole("button", { name: "Check result" }).click();
   await expect(tcp).toHaveAttribute("data-mastered", "true");
   await expect(tcp.locator(".boundary-sequence-lens li.is-pending")).toHaveCount(0);
   await expect(tcp.locator(".boundary-sequence-lens li.is-current small")).toHaveText("5 · 0");
@@ -45,6 +48,9 @@ for (const width of [360, 390, 1440]) test(`TCP and DNS display outcomes only af
   await dns.getByRole("button", { name: /06\s*Verify response/ }).click();
   await expect(service).toHaveText("HTTP 200");
   await expect(milestones).toHaveCount(5);
+  await expect(dns).toHaveAttribute("data-mastered", "false");
+  await dns.locator(".network-output-check input").fill("11");
+  await dns.getByRole("button", { name: "Check result" }).click();
   await expect(dns).toHaveAttribute("data-mastered", "true");
   await dns.getByRole("button", { name: "Reset lab", exact: true }).click();
   await expect(dns.locator(".state-timeline-lens")).toHaveCount(0);

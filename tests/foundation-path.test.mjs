@@ -25,20 +25,32 @@ test("foundation prerequisites and all fifteen remediation links target existing
   }
 });
 
-test("an unsubmitted concept check includes choices but no answer, explanation, or review hint", () => {
-  const compiled = ts.transpileModule(source("interactive/ConceptCheckRenderer.tsx"), {
+function loadComponent(name) {
+  const compiled = ts.transpileModule(source(name), {
     compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   });
   const module = { exports: {} };
-  Function("require", "module", "exports", compiled.outputText)(createRequire(import.meta.url), module, module.exports);
-  const html = renderToStaticMarkup(createElement(module.exports.ConceptCheckRenderer, {
+  const require = createRequire(import.meta.url);
+  const localRequire = (specifier) => {
+    if (specifier.endsWith(".css")) return {};
+    if (specifier === "../ChapterStartLink") return loadComponent("ChapterStartLink.tsx");
+    return require(specifier);
+  };
+  Function("require", "module", "exports", compiled.outputText)(localRequire, module, module.exports);
+  return module.exports;
+}
+
+test("an unsubmitted concept check includes choices but no answer, explanation, or review hint", () => {
+  const { ConceptCheckRenderer } = loadComponent("interactive/ConceptCheckRenderer.tsx");
+  const html = renderToStaticMarkup(createElement(ConceptCheckRenderer, {
+    locale: "en",
     questions: [{ id: "probe", index: "01", prompt: "Choose a direction", options: [{ value: "left", label: "Left" }, { value: "right", label: "Right" }], correctAnswer: "right", answerLabel: "SECRET ANSWER", correctFeedback: "SECRET EXPLANATION", incorrectFeedback: "SECRET HINT", visual: createElement("span", null, "SECRET VISUAL"), review: { href: "#review", label: "SECRET REVIEW" } }],
     copy: { kicker: "CHECK", title: "Predict", description: "Choose first", correct: "Correct", incorrect: "Retry", checkAnswers: "Submit", completed: "Done", retry: "Try again", idle: "Waiting" },
     onMasteryChange() {},
   }));
   assert.match(html, /Left/);
   assert.match(html, /Right/);
-  assert.doesNotMatch(html, /SECRET|concept-feedback|concept-review-link/);
+  assert.doesNotMatch(html, /SECRET|concept-feedback|concept-review-link|concept-retry-list|concept-retry-next|concept-return/);
   assert.match(html, /disabled=""/);
 });
 

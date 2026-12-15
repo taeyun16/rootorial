@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -101,9 +102,9 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
             <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">
               {isKo ? (
-                <>프롬프트에서 실행한 명령은 파일 이름으로 끝나지 않습니다. 셸이 만든 <em>프로세스</em>가 PID와 연결을 물려받고, signal에 반응하고, 부모가 종료 정보를 거둘 때까지 상태를 바꿉니다.</>
+                <>셸(PID 42)이 만든 자식 <em>프로세스</em>는 새 번호(PID 73)를 받고 부모 번호(PPID)에 42를 기록합니다. 열린 파일 연결은 물려받습니다. 자식이 exec로 다른 프로그램을 실행하면 PID는 어떻게 될까요?</>
               ) : (
-                <>Launching a command involves more than a filename. The shell creates a <em>process</em> that inherits an identity and open connections, responds to signals, and changes state until its parent collects its termination status.</>
+                <>The shell (PID 42) creates a child <em>process</em> with a new PID, 73. Its parent ID (PPID) is 42. The child inherits open file descriptors. What happens to its PID when it runs another program with exec?</>
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
@@ -225,6 +226,7 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
           <section className="article-section concept-check-section" id="check">
             <div className="margin-label">09 — CHECK</div>
             <LinuxProcessesConceptCheck onMasteryChange={setConceptsMastered} />
+            <PredictionPair task={predictionTask} />
           </section>
 
           <section className="chapter-finish">
@@ -265,3 +267,25 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
     </main>
   );
 }
+
+const predictionTask = {
+  title: ["종료한 자식의 행은 언제 사라질까요?", "When does the child's row disappear?"],
+  prompt: ["부모 40이 자식 41 하나를 만들었습니다. 자식이 종료되면 좀비로 남는 설정입니다. 두 PID 중 프로세스 표에 몇 행이 남을까요?", "Parent 40 created one child, 41. The child becomes a zombie on exit. How many of these two PIDs appear in the process table?"],
+  scenarios: [
+    { condition: ["자식 종료 직후, 부모는 아직 대기 전", "Child exited, parent has not called wait"], answer: 2 },
+    { condition: ["부모가 wait로 종료 상태를 수거한 직후", "Parent just collected the exit status with wait"], answer: 1 },
+  ],
+  example: {
+    question: ["자식 둘이 종료되어 모두 좀비가 됐습니다. 부모가 하나의 종료 상태만 수거하면 좀비는 몇 개 남을까요?", "Two children exited and became zombies. The parent reaps just one. How many zombies remain?"],
+    choices: ["0", "1"],
+    correct: 1,
+    hint: ["한 자식의 상태를 수거할 때 다른 자식의 상태도 함께 사라질까요?", "Does reaping one child also remove the other child’s exit status?"],
+    explanation: ["수거한 자식의 행만 사라집니다. 다른 자식은 좀비로 남고 부모도 계속 실행할 수 있습니다.", "Only the reaped child’s entry disappears. The other remains a zombie, and the parent can continue running."],
+  },
+  commonMistake: {
+    values: [1, 0],
+    hint: ["이 값은 자식만 세거나 종료와 동시에 행을 지우면 나올 수 있습니다. 부모의 행과 수거 전 자식의 행을 따로 표시하세요.", "Count the parent's row separately. Then check whether the child's exit status is still waiting to be collected."],
+  },
+  hint: ["실행이 끝나도 부모가 읽어야 할 종료 상태가 남아 있습니다.", "Even after execution ends, the parent still needs the exit status."],
+  explanation: ["A에는 부모와 좀비 자식이 모두 보입니다. B에서는 종료 상태를 수거해 부모의 행만 남습니다.", "A lists both the parent and its zombie child. In B the parent has reaped the child, leaving only its own row."],
+} satisfies PredictionTask;

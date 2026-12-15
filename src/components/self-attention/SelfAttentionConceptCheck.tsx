@@ -21,6 +21,11 @@ export function SelfAttentionConceptCheck({
   const questions: Array<ConceptQuestionSpec<QuestionId>> = [
     {
       id: "qkv-source",
+      hints: {
+        "separate-sequences-supply-qkv": t("세 행렬 곱에서 왼쪽 입력을 비교하세요.", "Compare the left input in all three products."),
+        "qkv-are-identical": t("입력이 같아도 투영 행렬이 다르면 어떻게 되나요?", "What if the projection matrices differ?"),
+      },
+      review: { href: "#projections", label: t("관련 내용 복습", "Review this topic") },
       index: "01",
       prompt: t(
         "Self-Attention에서 X[N,d_model] 하나로 Q, K, V를 만들 때 가장 정확한 설명은?",
@@ -33,7 +38,7 @@ export function SelfAttentionConceptCheck({
         },
         {
           value: "same-x-separate-projections",
-          label: t("같은 token row X에 서로 다른 W_Q, W_K, W_V를 적용한다", "apply separate W_Q, W_K, and W_V projections to the same token rows X"),
+          label: t("같은 X에 세 투영 행렬을 적용한다", "Three projections of the same X"),
         },
         {
           value: "qkv-are-identical",
@@ -53,6 +58,11 @@ export function SelfAttentionConceptCheck({
     },
     {
       id: "scaled-score",
+      hints: {
+        "divide-by-sequence-length": t("문장 길이가 늘면 내적에 쓰는 항의 수도 늘까요?", "Does a longer sequence add terms to one dot product?"),
+        "divide-by-model-width": t("모델 전체와 헤드 하나의 폭을 비교하세요.", "Compare model width with one head’s width."),
+      },
+      review: { href: "#scaling", label: t("관련 내용 복습", "Review this topic") },
       index: "02",
       prompt: t(
         "head 하나의 score가 QKᵀ이고 key와 query의 폭이 d_h일 때, Softmax 전에 적용할 scaling은?",
@@ -85,6 +95,11 @@ export function SelfAttentionConceptCheck({
     },
     {
       id: "causal-mask",
+      hints: {
+        "zero-future-context-after-merge": t("값을 섞은 뒤에 미래 정보만 골라낼 수 있나요?", "Can future contributions be isolated after mixing?"),
+        "mask-past-and-self": t("지금까지 읽은 위치 중 어느 곳을 남겨야 할까요?", "Which positions already seen should remain visible?"),
+      },
+      review: { href: "#mask", label: t("관련 내용 복습", "Review this topic") },
       index: "03",
       prompt: t(
         "앞에서부터 하나씩 생성하는(autoregressive) Self-Attention에서 query i가 미래 key j>i를 읽지 못하게 하는 올바른 규칙은?",
@@ -93,7 +108,7 @@ export function SelfAttentionConceptCheck({
       options: [
         {
           value: "block-future-logits-before-softmax",
-          label: t("미래 logit을 Softmax 전에 막아 미래 weight를 0으로 만든다", "block future logits before softmax so their weights become zero"),
+          label: t("Softmax 전에 미래 점수를 −∞로 둔다", "Mask future scores before softmax"),
         },
         {
           value: "zero-future-context-after-merge",
@@ -117,6 +132,11 @@ export function SelfAttentionConceptCheck({
     },
     {
       id: "multi-head-contract",
+      hints: {
+        "average-token-axis-before-attention": t("먼저 평균을 내면 토큰별 출력이 남나요?", "Would averaging first preserve separate token outputs?"),
+        "share-one-weight-row-all-heads": t("헤드별로 키가 다를 때 점수를 비교하세요.", "Compare scores when each head has different keys."),
+      },
+      review: { href: "#heads", label: t("관련 내용 복습", "Review this topic") },
       index: "04",
       prompt: t(
         "d_model=H·d_h인 multi-head Self-Attention에서 나누고 합치는 순서는?",
@@ -129,7 +149,7 @@ export function SelfAttentionConceptCheck({
         },
         {
           value: "split-features-run-heads-concat",
-          label: t("feature를 head H개로 나눠 각각 실행한 뒤 head feature를 이어 붙인다", "split features into H heads, run each head, then concatenate head features"),
+          label: t("특성 분할 → 헤드별 계산 → 연결", "Split features, run heads, concatenate"),
         },
         {
           value: "share-one-weight-row-all-heads",
@@ -149,6 +169,11 @@ export function SelfAttentionConceptCheck({
     },
     {
       id: "position-boundary",
+      hints: {
+        "causal-mask-fully-encodes-position": t("같은 과거 영역 안의 순서는 어떻게 표시될까요?", "How is order represented within the visible past?"),
+        "attention-output-needs-no-position": t("같은 토큰이 두 번 나오면 무엇이 둘을 구별하나요?", "What distinguishes repeated tokens?"),
+      },
+      review: { href: "#boundary", label: t("관련 내용 복습", "Review this topic") },
       index: "05",
       prompt: t(
         "causal mask와 다음 Transformer block의 위치 정보 경계를 가장 정확히 설명한 것은?",
@@ -182,7 +207,7 @@ export function SelfAttentionConceptCheck({
   ];
 
   return (
-    <ConceptCheckRenderer
+    <ConceptCheckRenderer locale={locale}
       questions={questions}
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}

@@ -44,17 +44,21 @@ function formatValue(value: number) {
   return value.toFixed(3);
 }
 
+const firstChallenge = transformerBlockCoreChallengeIds[0];
+const firstDefaults = transformerBlockChallengeDefaults[firstChallenge];
+const firstStage = transformerBlockChallengeRequirements[firstChallenge].requiredInspection.stage;
+
 export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange: (complete: boolean) => void }) {
   const { locale } = useLocale();
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
-  const [challengeId, setChallengeId] = useState<TransformerBlockChallengeId>("position-input");
-  const [configState, setConfigState] = useState(() => configCopy(transformerBlockChallengeDefaults["position-input"]));
-  const [positionScaleInput, setPositionScaleInput] = useState("0");
-  const [epsilonInput, setEpsilonInput] = useState(String(TRANSFORMER_BLOCK_LAYER_NORM_EPSILON));
+  const [challengeId, setChallengeId] = useState<TransformerBlockChallengeId>(firstChallenge);
+  const [configState, setConfigState] = useState(() => configCopy(firstDefaults));
+  const [positionScaleInput, setPositionScaleInput] = useState(String(firstDefaults.positionScale));
+  const [epsilonInput, setEpsilonInput] = useState(String(firstDefaults.layerNormEpsilon));
   const [prediction, setPrediction] = useState<TransformerBlockPrediction | "">("");
   const [trace, setTrace] = useState<TransformerBlockTrace | null>(null);
-  const [activeStage, setActiveStage] = useState<TransformerBlockInspectStage>("position-input");
+  const [activeStage, setActiveStage] = useState<TransformerBlockInspectStage>(firstStage);
   const [selectedCell, setSelectedCell] = useState<{ row: number; column: number } | null>(null);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [runtimeFailure, setRuntimeFailure] = useState(false);
@@ -76,7 +80,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
 
   const challengeCopy = {
     "position-input": {
-      label: t("1 · position input", "1 · Position input"),
+      label: t("1 · 위치 정보 입력", "1 · Position input"),
       prompt: t("sinusoidal P가 언제, 어떤 shape로 더해지는지 예측하고 위치 배율을 되살리세요.", "Predict when and at what shape sinusoidal P is added, then repair the position scale."),
       predictions: [
         ["position-omitted", t("causal mask만으로 충분해 P는 생략한다", "omit P because the causal mask is enough")],
@@ -85,7 +89,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
       ],
     },
     layernorm: {
-      label: t("2 · feature-axis LN", "2 · Feature-axis LN"),
+      label: t("2 · LayerNorm", "2 · Feature-axis LN"),
       prompt: t("token 행마다 feature의 평균과 분산, epsilon 규칙을 예측하고 pre-norm을 되살리세요.", "Predict each token row's feature mean, variance, and epsilon rule, then repair pre-norm."),
       predictions: [
         ["token-axis-normalized", t("feature마다 token 축으로 정규화한다", "normalize the token axis for each feature")],
@@ -94,7 +98,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
       ],
     },
     "attention-residual": {
-      label: t("3 · Attention residual", "3 · Attention residual"),
+      label: t("3 · Attention 잔차 연결", "3 · Attention residual"),
       prompt: t("Attention branch가 어느 state에 더해지는지 예측하고 첫 skip path를 되살리세요.", "Predict which state receives the attention branch, then repair the first skip path."),
       predictions: [
         ["attention-replaces-x0", t("Attention 출력이 x₀를 대신한다", "the attention output replaces x0")],
@@ -103,7 +107,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
       ],
     },
     "positionwise-ffn": {
-      label: t("4 · row-wise FFN", "4 · Row-wise FFN"),
+      label: t("4 · 행별 FFN", "4 · Row-wise FFN"),
       prompt: t("FFN parameter를 모든 token이 함께 쓰는지, token끼리 독립인지 예측하고 공유 ReLU FFN을 되살리세요.", "Predict FFN parameter sharing and token independence, then repair the shared ReLU FFN."),
       predictions: [
         ["one-ffn-per-position", t("위치마다 다른 FFN parameter를 쓴다", "use separate FFN parameters at every position")],
@@ -112,7 +116,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
       ],
     },
     "block-handoff": {
-      label: t("5 · second skip · handoff", "5 · Second skip · handoff"),
+      label: t("5 · 다음 블록에 전달", "5 · Second skip · handoff"),
       prompt: t("두 번째 residual 뒤 출력의 shape와 다음 단계로 넘어가는 지점을 예측하고 skip을 되살리세요.", "Predict the output shape and next-stage boundary after the second residual, then repair the skip."),
       predictions: [
         ["ffn-output-replaces-stream", t("FFN 출력이 stream을 대신한다", "the FFN output replaces the stream")],
@@ -272,17 +276,17 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
   const resetCurrent = () => chooseChallenge(challengeId);
 
   const resetAll = () => {
-    const defaults = transformerBlockChallengeDefaults["position-input"];
+    const defaults = firstDefaults;
     eventCounter.current = 0;
     attemptCounter.current = 0;
     setEvidence(emptyTransformerBlockLabEvidence);
-    setChallengeId("position-input");
+    setChallengeId(firstChallenge);
     setConfigState(configCopy(defaults));
     setPositionScaleInput(String(defaults.positionScale));
     setEpsilonInput(String(defaults.layerNormEpsilon));
     setPrediction("");
     setTrace(null);
-    setActiveStage("position-input");
+    setActiveStage(firstStage);
     setSelectedCell(null);
     setFeedback(null);
     setRuntimeFailure(false);
@@ -342,7 +346,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
     <InteractiveLab
       kicker={t("CORE LAB · 핵심 3 + 선택 2 · PREDICT → CONFIGURE → ASSEMBLE → INSPECT", "CORE LAB · 3 CORE + 2 OPTIONAL · PREDICT → CONFIGURE → ASSEMBLE → INSPECT")}
       title={t("Pre-Norm Block Assembly Workbench", "Pre-Norm Block Assembly Workbench")}
-      description={t("LayerNorm, FFN, 다음 block으로 넘기기, 이 세 핵심 과제를 마치면 통과합니다. 나머지 두 과제는 선택입니다.", "Complete the three core challenges: LayerNorm, FFN, and block handoff. The other two are optional.")}
+      description={t("② LayerNorm, ④ 행별 FFN, ⑤ 다음 블록에 전달을 마치면 통과합니다. ①과 ③은 선택 복습입니다.", "Complete the three core challenges: LayerNorm, FFN, and block handoff. The other two are optional.")}
       className="transformer-block-workbench"
       actions={<button ref={resetButtonRef} type="button" className="button button-ghost" aria-label={t("실습 전체 초기화 · Transformer block 실습 전체 초기화", "Reset entire lab · Reset the entire Transformer block lab")} onClick={resetAll}>{t("실습 전체 초기화", "Reset entire lab")}</button>}
     >

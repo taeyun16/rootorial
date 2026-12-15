@@ -23,8 +23,8 @@ test("keeps completed observations when clear only erases the visible transcript
   for (const command of [
     "pwd",
     "cat /etc/os-release",
-    "mkdir -p /home/student/lab",
-    'echo "absolute paths start at /" > /home/student/lab/notes.txt',
+    "mkdir -p lab",
+    'echo "absolute paths start at /" > lab/notes.txt',
     'echo "change" > /etc/os-release',
   ]) {
     const result = run(state, command);
@@ -443,4 +443,26 @@ test("renders a tree and signals terminal clearing without filesystem changes", 
   assert.equal(cleared.exitCode, 0);
   assert.equal(cleared.clearScreen, true);
   assert.strictEqual(cleared.state, state);
+});
+
+test("chapter tasks require relative operands for both target paths, including retries", () => {
+  let state = createLinuxShellState();
+  let observations = emptyLinuxShellObservations;
+  function execute(command) {
+    const result = run(state, command);
+    state = result.state;
+    observations = recordLinuxShellObservations(observations, result);
+    return linuxShellTaskState(observations, snapshotFilesystem(state), true).slice(2, 4);
+  }
+  const write = 'echo "absolute paths start at /" > ';
+  execute("mkdir -p /home/student/lab");
+  assert.deepEqual(execute(write + "/home/student/lab/notes.txt"), [false, false]);
+  assert.deepEqual(linuxShellTaskState(observations, snapshotFilesystem(state), false).slice(2), [true, true]);
+  execute("mkdir -p ~/lab");
+  assert.deepEqual(execute(write + "~/lab/notes.txt"), [false, false]);
+  assert.deepEqual(execute("mkdir -p other ./lab"), [true, false]);
+  execute("cd lab");
+  assert.deepEqual(execute(write + "notes.txt"), [true, true]);
+  assert.deepEqual(execute("echo bad > notes.txt"), [true, false]);
+  assert.deepEqual(execute(write + "/home/student/lab/notes.txt"), [true, false]);
 });

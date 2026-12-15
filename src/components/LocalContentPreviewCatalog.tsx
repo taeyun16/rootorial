@@ -4,7 +4,7 @@ import { PublicationPreviewBanner } from "./PublicationPreview";
 import { useLocale } from "../features/localization/localization";
 import type { buildLocalContentPreviewCatalog } from "../features/publication/local-content-preview";
 
-type Catalog = ReturnType<typeof buildLocalContentPreviewCatalog>;
+type Catalog = ReturnType<typeof buildLocalContentPreviewCatalog> & { accessMode: "local-development" | "admin" };
 
 function previewHref(curriculumSlug: string, chapterSlug?: string, english = false) {
   const chapterPath = chapterSlug ? `/chapters/${chapterSlug}` : "";
@@ -13,6 +13,7 @@ function previewHref(curriculumSlug: string, chapterSlug?: string, english = fal
 
 export function LocalContentPreviewCatalog({ catalog }: { catalog: Catalog }) {
   const { locale } = useLocale();
+  const local = catalog.accessMode === "local-development";
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
 
@@ -21,23 +22,23 @@ export function LocalContentPreviewCatalog({ catalog }: { catalog: Catalog }) {
       <PageMetadataSync
         metadata={{
           ko: {
-            title: "로컬 커리큘럼 감사 · Rootorial",
-            description: "Rootorial의 구현 및 계획 커리큘럼을 로컬에서 검수합니다.",
+            title: "전체 커리큘럼 미리보기 · Rootorial",
+            description: "Rootorial의 구현 및 계획 커리큘럼을 검수합니다.",
           },
           en: {
-            title: "Local curriculum audit · Rootorial",
-            description: "Review implemented and planned Rootorial curricula locally.",
+            title: "Curriculum preview · Rootorial",
+            description: "Review implemented and planned Rootorial curricula.",
           },
         }}
       />
       <PublicationPreviewBanner
         title={t("전체 커리큘럼 감사", "All-curriculum audit")}
-        localDevelopment
+        localDevelopment={local}
       />
       <main className="local-preview-index">
         <header className="local-preview-index-header">
           <div>
-            <p className="eyebrow">LOCAL CONTENT AUDIT · READ ONLY</p>
+            <p className="eyebrow">{local ? "LOCAL CONTENT AUDIT" : "ADMIN PREVIEW"} · READ ONLY</p>
             <h1>{t("모든 학습 경로를 한곳에서 검수하세요", "Audit every learning path from one place")}</h1>
             <p>
               {t(

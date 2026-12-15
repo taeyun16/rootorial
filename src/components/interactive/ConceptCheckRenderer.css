@@ -1,0 +1,43 @@
+.concept-question[id], .concept-check-submit[id] { scroll-margin-top: 160px; }
+.concept-question[id]:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: -3px;
+}
+.concept-retry-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding: 14px clamp(16px, 4vw, 30px);
+  background: var(--paper-subtle);
+}
+.concept-retry-list strong { color: var(--ink); font-size: 15px; margin-right: 8px; }
+.concept-retry-list .concept-retry-link,
+.concept-question .concept-retry-next,
+.lesson-article .concept-return {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  border: 1px solid var(--success-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 700;
+  text-decoration: none;
+}
+.concept-question .concept-retry-next { margin-top: 12px; }
+.lesson-article .concept-return {
+  grid-column: 1 / -1;
+  margin-bottom: 12px;
+  justify-self: start;
+}
+.lesson-article :is(.concept-retry-link, .concept-retry-next, .concept-return):hover {
+  background: var(--accent);
+  color: var(--white);
+}

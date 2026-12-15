@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { withInlineCode } from "../InlineCode";
 import { useState } from "react";
@@ -101,8 +102,8 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
             <div className="lesson-number">08</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">{t(
-              "마지막 장은 앞의 lab을 되풀이하지 않습니다. client, edge, app, data namespace를 하나의 플랫폼으로 조립하고, 요구사항마다 그것을 증명하는 관찰을 짝지어 둡니다. 정상 요청만 성공하는 그림으로 끝내지 않고, private egress, zone A를 잃은 상황, 900 rps peak까지 실제로 돌려 볼 수 있는 architecture를 만듭니다.",
-              "The final chapter does not copy the earlier labs. It assembles client, edge, app, and data namespaces into one platform, then ties each requirement to the observation that proves it. The result is an architecture you can run through private egress, the loss of Zone A, and a 900-rps peak, not just a diagram in which the normal request works.",
+              "외부 요청은 한 곳으로만 받고 내부 데이터는 지켜야 합니다. 한 구역이 멈추거나 요청이 몰려도 서비스가 유지될까요? 앞에서 만든 네트워크를 연결하고 정상·외부 접속·장애·최대 부하 조건에서 각각 검증합니다.",
+              "Expose one public entry point while keeping the data service private. Can the platform survive a zone failure or a surge in traffic? Assemble the network and test normal operation, outbound access, zone loss, and peak load separately.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives"><span>{t("학습 목표", "LEARNING OBJECTIVES")}</span><ul>
@@ -192,8 +193,8 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
             <div className="margin-label">05 — FAILURE AND CAPACITY ARE FIRST-CLASS SCENARIOS</div>
             <h2>{t("정상 요청 성공 뒤에 zone 상관관계와 포화를 숨기지 않습니다", "Do not hide zone correlation and saturation behind happy-path success")}</h2>
             <p>{withInlineCode(t(
-              "zone A 장애 scenario는 zone A의 node를 모두 한꺼번에 없애고, zone B에 edge, app, data standby가 다 있는지 확인합니다. peak-load scenario는 7장과 같은 용량 계산을 씁니다. 900 rps, 요청당 12 KB, 연결 유지 200 ms일 때 결과는 bandwidth 54%, burst queue 62.5%, app connections 60%이며 세 값 모두 70% 이하입니다.",
-              "The Zone A failure scenario removes every Zone A node at once and checks for edge, app, and data standby capacity in Zone B. The peak-load scenario uses the same capacity calculation as Chapter 7. At 900 rps, 12 KB per transaction, and 200-ms connections, utilization is 54% bandwidth, 62.5% burst queue, and 60% app connections—all at or below 70%.",
+              "zone A 장애 scenario는 zone A의 node를 모두 한꺼번에 없애고, zone B에 edge, app, data standby가 다 있는지 확인합니다. peak-load scenario는 7장과 같은 용량 계산을 씁니다. 초당 900건, 요청당 12 KB, 연결 유지 200 ms일 때 대역폭, 순간 대기열, 동시 연결 중 어느 자원에 여유가 가장 적을까요? 실행 후 각 사용률을 70%와 비교하세요.",
+              "The Zone A failure scenario removes every Zone A node at once and checks for edge, app, and data standby capacity in Zone B. The peak-load scenario uses the same capacity calculation as Chapter 7. At 900 rps, 12 KB per transaction, and 200-ms connections, which has the least headroom among bandwidth, burst queue, and app connections? Run the scenario and compare each utilization with 70%.",
             ))}</p>
           </section>
 
@@ -248,6 +249,7 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
           <section className="article-section concept-check" id="check">
             <div className="margin-label">10 — FINAL CONCEPT CHECK</div>
             <NamespacePlatformConceptCheck onMasteryChange={setConceptsMastered} />
+            <PredictionPair task={predictionTask} />
             <div className="namespace-platform-completion-checklist" role="status" aria-live="polite" data-completion-ready={canComplete ? "true" : "false"}>
               <span className={labCompletion.evidence ? "is-complete" : undefined}>{labCompletion.evidence ? "✓" : "○"} {t("Ch1–7 evidence", "Chapter 1–7 evidence")}</span>
               <span className={labCompletion.normal ? "is-complete" : undefined}>{labCompletion.normal ? "✓" : "○"} {t("정상 요청", "Normal request")}</span>
@@ -283,3 +285,25 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
     </main>
   );
 }
+
+const predictionTask = {
+  title: ["서버 한 대가 멈추면 무엇이 먼저 한계에 닿을까요?", "Which limit comes first after losing one server?"],
+  prompt: ["서버 한 대는 초당 400건, 공유 링크는 초당 1000건을 처리합니다. 부하는 균등합니다. 다른 제약이 없다면 전체가 초당 처리할 수 있는 최대 요청 수를 적으세요.", "Each server handles 400 requests per second. The shared link handles 1000 per second. Load is balanced evenly. With no other limits, enter the maximum requests per second for the whole system."],
+  scenarios: [
+    { condition: ["정상 서버 3대", "3 healthy servers"], answer: 1000 },
+    { condition: ["정상 서버 2대", "2 healthy servers"], answer: 800 },
+  ],
+  example: {
+    question: ["모든 요청이 공유 링크와 서버를 모두 거칩니다. 초당 링크는 600건, 서버 전체는 900건을 처리할 수 있다면 어디가 먼저 한계에 닿을까요?", "All requests cross a shared link and reach the servers. The link handles 600 requests per second and the servers handle 900 together. Which saturates first?"],
+    choices: [["공유 링크", "Shared link"], ["서버 전체", "Server pool"]],
+    correct: 0,
+    hint: ["초당 700건을 보내려 할 때 처리할 수 없는 쪽을 찾아보세요.", "Which part cannot keep up with 700 requests per second?"],
+    explanation: ["링크가 초당 600건에서 먼저 포화됩니다. 모든 요청이 두 곳을 거치므로 더 작은 용량이 전체 한계를 정합니다.", "The link saturates first at 600 requests per second. Since each request uses both resources, the lower capacity sets the limit."],
+  },
+  commonMistake: {
+    values: [1200, 1000],
+    hint: ["서버 합계와 공유 링크 중 더 큰 용량을 고른 값입니다. 모든 요청이 두 곳을 모두 통과한다면 어느 쪽이 먼저 포화될까요?", "This is the larger of the server and link capacities. If every request needs both, which one fills up first?"],
+  },
+  hint: ["서버 전체의 처리량을 먼저 합산하세요. 모든 응답이 같은 링크를 지나야 합니다.", "Add up server capacity first. Every reply also needs to cross the same link."],
+  explanation: ["A는 서버가 1200건까지 처리해도 링크가 1000건으로 제한합니다. B는 서버 합계가 800건이어서 서버가 먼저 한계에 닿습니다.", "In A the servers can handle 1200 but the link caps the rate at 1000. In B server capacity falls to 800 and becomes the limiting factor."],
+} satisfies PredictionTask;

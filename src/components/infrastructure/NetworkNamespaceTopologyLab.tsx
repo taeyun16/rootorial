@@ -51,7 +51,7 @@ const initialDraft: NamespaceTopologyDraft = {
   ...namespaceTopologyPresets.collapsed,
 };
 const initialMessage: LocalizedMessage = {
-  ko: "예측을 고르고 process, listener, loopback 배치를 설계한 뒤 실행하세요.",
+  ko: "접속 결과를 예측하고, 서비스를 실행할 곳과 접속을 시험할 곳을 각각 고르세요.",
   en: "Choose a prediction, design process, listener, and loopback placement, then run it.",
 };
 
@@ -224,10 +224,10 @@ export function NetworkNamespaceTopologyLab({
       <div className="namespace-lab-header">
         <div>
           <p className="concept-check-kicker">REQUIRED LAB · DESIGN THE BOUNDARY</p>
-          <h3 id="namespace-topology-title">{t("namespace별 local health와 격리 행렬 설계", "Design namespace-local health and the isolation matrix")}</h3>
+          <h3 id="namespace-topology-title">{t("두 곳에서 같은 주소로 접속하기", "Try the same address from two places")}</h3>
           <p>{t(
-            "app:8080과 data:5432는 각자의 health probe에만 열고, host와 service 사이에는 아직 veth path를 만들지 마세요.",
-            "Expose app:8080 and data:5432 only to their local health probes; do not create a veth path from the host or between services yet.",
+            "app과 host에서 각각 127.0.0.1:8080에 접속하면 같은 서비스가 응답할까요? 연결을 기다리는 쪽이 listener, 접속을 시험하는 쪽이 probe입니다. app의 8080번과 data의 5432번은 각자 자기 공간에서만 접속할 수 있게 배치하세요.",
+            "Will 127.0.0.1:8080 reach the same service from app and host? A listener waits for connections. A probe tries to connect. Arrange app port 8080 and data port 5432 so each is reachable only from its own namespace.",
           )}</p>
         </div>
         <strong>{complete ? t("설계 통과", "DESIGN PASSED") : t("설계 중", "DESIGNING")}</strong>

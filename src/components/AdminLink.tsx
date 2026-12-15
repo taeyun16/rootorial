@@ -1,7 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useLocale } from "../features/localization/localization";
 
 export function AdminLink() {
+  const { locale } = useLocale();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -14,5 +16,5 @@ export function AdminLink() {
   }, []);
 
   if (!visible) return null;
-  return <Link className="admin-nav-link" to="/admin">관리자</Link>;
+  return <Link className="admin-nav-link" to="/admin">{locale === "ko" ? "관리자" : "Admin"}</Link>;
 }

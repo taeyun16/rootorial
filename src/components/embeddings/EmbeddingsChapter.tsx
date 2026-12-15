@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -129,9 +130,9 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
             <h1><BreakableTitle text={chapter.title} /></h1>
             <p className="lesson-deck">
               {isKo ? (
-                <>문자열을 바로 계산하지 않습니다. tokenizer가 만든 <em>row 주소</em>로 table을 읽고, 반복 row의 gradient와 vector geometry를 추적한 뒤 평균이 순서를 잃는 지점까지 확인합니다.</>
+                <>같은 토큰이 두 번 나오면 어디를 두 번 읽을까요? 토큰 번호로 <em>임베딩 표</em>에서 행을 찾고, 같은 행을 반복해 읽으면 학습할 때 어떤 변화가 쌓이는지 추적합니다.</>
               ) : (
-                <>We do not compute on raw strings. Use tokenizer outputs as <em>row addresses</em>, trace repeated-row gradients and vector geometry, then find where a mean loses order.</>
+                <>When a token appears twice, what is read twice? Use token IDs to find rows in an <em>embedding table</em>, then trace how repeated uses contribute to learning.</>
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
@@ -396,6 +397,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
           <section className="article-section concept-check-section" id="check">
             <div className="margin-label">11 — CHECK</div>
             <EmbeddingsConceptCheck onMasteryChange={setConceptsMastered} />
+            <PredictionPair task={predictionTask} />
           </section>
 
           <section className="chapter-finish">
@@ -439,3 +441,25 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
     </main>
   );
 }
+
+const predictionTask = {
+  title: ["같은 행을 여러 번 읽으면?", "What if the same row appears twice?"],
+  prompt: ["토큰 하나를 읽을 때마다 해당 행의 첫 좌표에 기울기 3이 더해집니다. 각 목록에서 2번 행의 첫 좌표에 더해지는 합은 얼마일까요?", "Each token contributes a gradient of 3 to the first coordinate of its row. What total reaches the first coordinate of row 2 in each list?"],
+  scenarios: [
+    { condition: "[2, 2, 5]", answer: 6 },
+    { condition: "[2, 5, 5]", answer: 3 },
+  ],
+  example: {
+    question: ["토큰 [1, 4, 1]을 읽습니다. 읽을 때마다 해당 행에 5를 더하면 1번 행에는 총 얼마가 더해질까요?", "Read tokens [1, 4, 1]. Each occurrence adds 5 to its row. How much is added to row 1 in total?"],
+    choices: ["15", "10"],
+    correct: 1,
+    hint: ["가운데 토큰은 어느 행으로 갈까요? 1번 행에 도착하는 항만 세세요.", "Which row receives the middle token? Count only contributions to row 1."],
+    explanation: ["첫 토큰과 마지막 토큰이 같은 행을 가리켜 5 + 5가 쌓입니다.", "The first and last tokens point to the same row, so it accumulates 5 + 5."],
+  },
+  commonMistake: {
+    values: [2, 1],
+    hint: ["이 값은 2번 행을 읽은 횟수입니다. 한 번 읽을 때마다 그 행의 첫 좌표에 얼마나 더해지나요?", "This counts visits to row 2. How much does each visit contribute to the first coordinate?"],
+  },
+  hint: ["번호 2가 가리키는 행은 하나입니다. 각 목록에서 몇 번 사용했나요?", "ID 2 always points to the same row. Count its uses in each list."],
+  explanation: ["A에서는 2번 행에 3 + 3이 쌓입니다. B의 마지막 두 항은 모두 5번 행으로 가므로 2번 행에는 3만 남습니다.", "In A, row 2 gets 3 + 3. In B, the last two contributions both go to row 5, leaving just 3 for row 2."],
+} satisfies PredictionTask;

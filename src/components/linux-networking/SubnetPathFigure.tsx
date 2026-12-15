@@ -23,7 +23,7 @@ export function SubnetPathFigure({ onMasteryChange }: { onMasteryChange?: (maste
   const { locale } = useLocale();
   const t = (ko: string, en: string) => locale === "ko" ? ko : en;
   const [phase, setPhase] = useState<SubnetPhaseId>("inspect-prefix");
-  const [visited, setVisited] = useState<Set<SubnetPhaseId>>(() => new Set(["inspect-prefix"]));
+  const [visited, setVisited] = useState<Set<SubnetPhaseId>>(() => new Set());
   const [prediction, setPrediction] = useState("");
   const snapshot = subnetPhaseSnapshot(phase);
   const decision = snapshot.decision;
@@ -42,7 +42,7 @@ export function SubnetPathFigure({ onMasteryChange }: { onMasteryChange?: (maste
 
   function reset() {
     setPhase("inspect-prefix");
-    setVisited(new Set(["inspect-prefix"]));
+    setVisited(new Set());
     setPrediction("");
   }
 
@@ -65,18 +65,23 @@ export function SubnetPathFigure({ onMasteryChange }: { onMasteryChange?: (maste
             { value: "remote", label: t("원격 목적지 203.0.113.20", "The remote destination 203.0.113.20") },
             { value: "dns", label: t("DNS resolver 주소", "The DNS resolver address") },
           ]}
-          onChange={setPrediction}
+          onChange={(value) => {
+            setPrediction(value);
+            if (value === "gateway" && !visited.size) setVisited(new Set(["inspect-prefix"]));
+          }}
           controlId="subnet-next-hop-prediction"
         />
         <p role="status">{prediction === ""
           ? t("다음 홉을 예측하면 경로 실행이 열립니다.", "Predict the next hop to unlock path execution.")
           : predictionCorrect
             ? t("예측이 맞았습니다. 상태를 순서대로 실행하세요.", "Prediction confirmed. Execute each state in order.")
-            : t("원격 주소는 현재 링크에 없습니다. 현재 링크에서 도달 가능한 대상을 다시 고르세요.", "The remote address is not on this link. Choose the reachable target on the current link.")}</p>
+            : prediction === "dns"
+              ? t("DNS는 이름을 IP 주소로 바꿉니다. 목적지 IP는 이미 알고 있어요. 같은 링크에서 프레임을 먼저 받을 장치는 무엇일까요?", "DNS translates a name into an IP address. You already have the destination IP. Which device on this link should receive the frame first?")
+              : t("원격 주소는 현재 링크에 없습니다. 현재 링크에서 도달 가능한 대상을 다시 고르세요.", "The remote address is not on this link. Choose the reachable target on the current link.")}</p>
       </div>
       <div className="subnet-command-rail" role="toolbar" aria-label={t("패킷 경로 명령", "Packet path commands")}>
         {subnetPhaseIds.map((id, index) => (
-          <button key={id} type="button" className={phase === id ? "is-active" : visited.has(id) ? "is-visited" : undefined} aria-current={phase === id ? "step" : undefined} disabled={!canExecuteSequentialPhase({ phaseIndex: index, visitedCount: visited.size, predictionCorrect })} onClick={() => choose(id)}>
+          <button key={id} type="button" className={predictionCorrect && phase === id ? "is-active" : visited.has(id) ? "is-visited" : undefined} aria-current={predictionCorrect && phase === id ? "step" : undefined} disabled={!canExecuteSequentialPhase({ phaseIndex: index, visitedCount: visited.size, predictionCorrect })} onClick={() => choose(id)}>
             <span>{String(index + 1).padStart(2, "0")}</span>{labels[locale][index]}
           </button>
         ))}

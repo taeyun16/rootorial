@@ -46,11 +46,9 @@ export function PublicationPreviewBanner({
         </span>
       </div>
       <nav aria-label={isKo ? "미리보기 도구" : "Preview tools"}>
-        {localDevelopment ? (
-          <a href={`/admin/preview/curricula/${isKo ? "" : "?lang=en"}`}>
-            {isKo ? "전체 감사 인덱스" : "All-curriculum audit"}
-          </a>
-        ) : null}
+        <a href={`/admin/preview/curricula/${isKo ? "" : "?lang=en"}`}>
+          {isKo ? "전체 감사 인덱스" : "All-curriculum audit"}
+        </a>
         {publicHref ? <a href={publicHref}>{isKo ? "공개 URL 확인" : "Check public URL"}</a> : null}
         {localDevelopment ? null : (
           <Link to="/admin">{isKo ? "관리자 콘솔로 돌아가기" : "Back to admin console"}</Link>

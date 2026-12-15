@@ -21,6 +21,11 @@ export function NetworkNamespacesConceptCheck({
   const questions: Array<ConceptQuestionSpec<QuestionId>> = [
     {
       id: "namespace-network-view",
+      hints: {
+        "kernel-and-memory": t("커널을 새로 부팅한 적이 있는지 떠올리세요.", "Did you boot another kernel?"),
+        "filesystem-and-users": t("여기서 분리한 것은 어느 종류의 네임스페이스인가요?", "Which type of namespace did you separate?"),
+      },
+      review: { href: "#network-view", label: t("관련 내용 복습", "Review this topic") },
       index: "01",
       prompt: t(
         "network namespace를 새로 만들 때 host와 독립되는 network view의 핵심 묶음은 무엇일까요?",
@@ -44,6 +49,11 @@ export function NetworkNamespacesConceptCheck({
     },
     {
       id: "loopback-scope",
+      hints: {
+        "host-loopback-always": t("호출한 프로그램이 속한 공간부터 확인하세요.", "Locate the calling process first."),
+        "all-namespaces-loopback": t("두 공간에서 같은 포트를 동시에 쓸 수 있나요?", "Can two namespaces use the same port simultaneously?"),
+      },
+      review: { href: "#localhost", label: t("관련 내용 복습", "Review this topic") },
       index: "02",
       prompt: t(
         "host의 curl이 127.0.0.1:8080에 접속할 때 app namespace의 listener에 도달하지 못하는 이유는?",
@@ -52,7 +62,7 @@ export function NetworkNamespacesConceptCheck({
       options: [
         { value: "host-loopback-always", label: t("127.0.0.1은 항상 host의 listener를 전역 검색", "127.0.0.1 always searches host listeners globally") },
         { value: "all-namespaces-loopback", label: t("모든 namespace가 하나의 loopback을 공유", "all namespaces share one loopback") },
-        { value: "current-namespace-loopback", label: t("127.0.0.1은 호출 프로세스의 현재 namespace loopback", "127.0.0.1 is loopback in the caller's current namespace") },
+        { value: "current-namespace-loopback", label: t("호출자의 현재 네임스페이스 안", "The caller’s current namespace") },
       ],
       correctAnswer: infrastructureNamespaceQuestions["loopback-scope"].correctAnswer,
       answerLabel: t("정답: 현재 namespace의 loopback", "Answer: loopback in the current namespace"),
@@ -67,13 +77,18 @@ export function NetworkNamespacesConceptCheck({
     },
     {
       id: "socket-ownership",
+      hints: {
+        "port-number-namespace": t("같은 포트가 여러 공간에 있으면 어떻게 구별하나요?", "How would you distinguish identical ports in different namespaces?"),
+        "host-owns-all-sockets": t("소켓을 만든 위치와 호스트의 목록을 비교하세요.", "Compare the creation context with the host’s socket list."),
+      },
+      review: { href: "#ownership", label: t("관련 내용 복습", "Review this topic") },
       index: "03",
       prompt: t(
         "app process가 app namespace에 들어가기 전에 host에서 만든 listening socket은 어느 socket table에 남을까요?",
         "An app process created a listening socket on the host before entering the app namespace. Which socket table retains it?",
       ),
       options: [
-        { value: "creation-network-namespace", label: t("socket을 만든 시점의 network namespace", "the network namespace active when the socket was created") },
+        { value: "creation-network-namespace", label: t("생성 당시 네임스페이스", "The namespace at creation") },
         { value: "port-number-namespace", label: t("port 번호가 자동으로 고른 namespace", "a namespace automatically selected by the port number") },
         { value: "host-owns-all-sockets", label: t("항상 host socket table", "always the host socket table") },
       ],
@@ -90,6 +105,11 @@ export function NetworkNamespacesConceptCheck({
     },
     {
       id: "interface-ownership",
+      hints: {
+        "copied-into-every-namespace": t("이동 후 원래 장치 목록을 다시 확인하세요.", "Inspect the original interface list after the move."),
+        "process-namespace-only": t("프로세스를 움직이지 않고 장치만 옮겨 보세요.", "Move the interface while leaving the process in place."),
+      },
+      review: { href: "#ownership", label: t("관련 내용 복습", "Review this topic") },
       index: "04",
       prompt: t(
         "eth-app interface를 host에서 app namespace로 이동하면 올바른 상태는?",
@@ -113,6 +133,11 @@ export function NetworkNamespacesConceptCheck({
     },
     {
       id: "observation-scope",
+      hints: {
+        "host-ss-shows-everything": t("어느 공간에서 소켓을 열었는지 확인하세요.", "Which namespace opened the socket?"),
+        "ping-proves-listener": t("ICMP 응답에서 TCP 포트까지 알 수 있나요?", "Does an ICMP reply identify an open TCP port?"),
+      },
+      review: { href: "#evidence", label: t("관련 내용 복습", "Review this topic") },
       index: "05",
       prompt: t(
         "app namespace의 127.0.0.1:8080 listener를 증명하는 가장 직접적인 관찰은?",
@@ -137,7 +162,7 @@ export function NetworkNamespacesConceptCheck({
   ];
 
   return (
-    <ConceptCheckRenderer
+    <ConceptCheckRenderer locale={locale}
       questions={questions}
       onMasteryChange={onMasteryChange}
       onSubmitAttempt={recordAnswers}

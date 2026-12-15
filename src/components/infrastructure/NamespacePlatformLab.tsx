@@ -48,6 +48,19 @@ const scenarioCompletionKey: Record<
   "peak-load": "peak",
 };
 
+// Each plan trades off the same three limits under an identical workload.
+const exampleCapacity = {
+  ...namespacePlatformPresets.working.peakCapacity,
+  linkMegabitsPerSecond: 200,
+  queueLimitPackets: 128,
+};
+const capacityPlans = [
+  { id: "a", limits: namespacePlatformPresets.scaffold.peakCapacity },
+  { id: "b", limits: exampleCapacity },
+  { id: "c", limits: namespacePlatformPresets.working.peakCapacity },
+  { id: "d", limits: { ...namespacePlatformPresets.working.peakCapacity, connectionLimit: 240, queueLimitPackets: 200 } },
+];
+
 export function NamespacePlatformLab({
   onCompletionChange,
 }: {
@@ -89,14 +102,16 @@ export function NamespacePlatformLab({
     setCompletion((current) => ({ ...current, normal: false, egress: false, failure: false, peak: false }));
   }
 
-  function loadPreset(preset: "scaffold" | "working") {
-    setDraft(cloneNamespacePlatformDraft(namespacePlatformPresets[preset]));
+  function loadPreset(preset: "scaffold" | "network") {
+    const next = cloneNamespacePlatformDraft(namespacePlatformPresets[preset === "network" ? "working" : "scaffold"]);
+    if (preset === "network") next.peakCapacity = { ...exampleCapacity };
+    setDraft(next);
     clearScenarioResults();
     setRuntimeFailed(false);
     setFeedback({
       tone: "idle",
-      ko: preset === "working" ? "검증 가능한 설계 초안을 불러왔습니다. 네 scenario를 각각 실행하세요." : "미완성 설계를 불러왔습니다. 경계 규칙을 고치세요.",
-      en: preset === "working" ? "Loaded the verifiable design draft. Run each of the four scenarios." : "Loaded the unfinished design. Fix its boundary rules.",
+      ko: preset === "network" ? "네트워크 예시를 불러왔습니다. 900 rps 부하를 실행하고 여유가 부족한 자원을 찾아 용량을 조정하세요." : "미완성 설계를 불러왔습니다. 경계 규칙을 고치세요.",
+      en: preset === "network" ? "Network example loaded. Run the 900 rps test, find the resource with too little headroom and adjust the capacity." : "Loaded the unfinished design. Fix its boundary rules.",
     });
   }
 
@@ -207,14 +222,6 @@ export function NamespacePlatformLab({
             : working.placements.map((item) => ({ ...item, zone: "zone-a" })),
         };
       }
-      if (kind === "capacity") {
-        return {
-          ...current,
-          peakCapacity: value === "headroom"
-            ? { ...working.peakCapacity }
-            : { ...namespacePlatformPresets.scaffold.peakCapacity },
-        };
-      }
       return current;
     });
   }
@@ -259,11 +266,10 @@ export function NamespacePlatformLab({
       : "edge-without-conntrack";
   const placementsSplit = ["edge", "app", "data"].every((namespaceId) =>
     draft.placements.some((item) => item.namespaceId === namespaceId && item.zone === "zone-b" && item.healthy));
-  const capacityChoice = draft.peakCapacity.linkMegabitsPerSecond >= 160
-    && draft.peakCapacity.connectionLimit >= 300
-    && draft.peakCapacity.queueLimitPackets >= 160
-    ? "headroom"
-    : "undersized";
+  const capacityChoice = capacityPlans.find(({ limits }) =>
+    limits.linkMegabitsPerSecond === draft.peakCapacity.linkMegabitsPerSecond
+    && limits.connectionLimit === draft.peakCapacity.connectionLimit
+    && limits.queueLimitPackets === draft.peakCapacity.queueLimitPackets);
   const contractReadiness = [
     {
       id: "public-ingress",
@@ -282,8 +288,8 @@ export function NamespacePlatformLab({
     },
     {
       id: "failure-capacity-budget",
-      label: t("장애·용량 예산", "Failure and capacity budget"),
-      ready: readiness["zone-a-survival"] && readiness["capacity-headroom"],
+      label: t("영역 장애 대비", "Zone redundancy"),
+      ready: readiness["zone-a-survival"],
     },
   ] as const;
 
@@ -321,6 +327,22 @@ export function NamespacePlatformLab({
       const result = evaluateNamespacePlatformScenario(draft, activeScenario);
       setScenarioResults((current) => ({ ...current, [activeScenario]: result }));
       updateCompletion({ [scenarioCompletionKey[activeScenario]]: result.passed });
+      if (result.reason === "capacity-headroom-exceeded" && result.capacity) {
+        const label = {
+          "edge-bandwidth": ["대역폭", "bandwidth"],
+          "edge-queue": ["대기열", "queue"],
+          "app-connections": ["동시 연결", "connections"],
+        };
+        const exceeded = result.capacity.metrics.filter(metric => metric.utilization > 0.7)
+          .map(metric => ({ names: label[metric.resource], ratio: `${metric.demand} / ${metric.capacity} (${Math.round(metric.utilization * 100)}%)` }));
+        const usage = (index: number) => exceeded.map(({ names, ratio }) => `${names[index]} ${ratio}`).join(", ");
+        setFeedback({
+          tone: "error",
+          ko: `사용률 70%를 넘긴 자원은 ${usage(0)}입니다. 이 자원의 한도를 높이면서 다른 두 자원도 30%씩 비워 둘 수 있는 안을 고르세요.`,
+          en: `Above 70% utilization — ${usage(1)}. Raise the limit for each overloaded resource while leaving 30% free on the others.`,
+        });
+        return;
+      }
       setFeedback(result.passed
         ? { tone: "success", ko: `${scenarioTitle(activeScenario, true)} scenario가 모든 경계를 통과했습니다.`, en: `${scenarioTitle(activeScenario, false)} passed every check.` }
         : { tone: "error", ko: `Scenario 차단: ${result.reason}. 최초 blocked stage를 수리하세요.`, en: `Scenario blocked: ${result.reason}. Repair the first blocked stage.` });
@@ -328,7 +350,7 @@ export function NamespacePlatformLab({
       setRuntimeFailed(true);
       setScenarioResults((current) => ({ ...current, [activeScenario]: undefined }));
       updateCompletion({ [scenarioCompletionKey[activeScenario]]: false });
-      setFeedback({ tone: "error", ko: "platform 예시를 실행하지 못했습니다. 동작하는 설계를 다시 불러오세요.", en: "The platform scenario could not run. Reload the working blueprint." });
+      setFeedback({ tone: "error", ko: "platform 예시를 실행하지 못했습니다. 네트워크 예시를 다시 불러오세요.", en: "The platform scenario could not run. Reload the network example." });
     }
   }
 
@@ -358,7 +380,7 @@ export function NamespacePlatformLab({
         <div>
           <p className="concept-check-kicker">REQUIRED STUDIO · VERIFY → ASSEMBLE → RUN</p>
           <h3 id="namespace-platform-lab-title">{t("증거를 재실행하고 네 namespace platform을 검증", "Re-run evidence and verify a four-namespace platform")}</h3>
-          <p>{t("고정 screenshot이 아니라 실제 Ch1–7 검사기와 Ch7 capacity 계산을 실행합니다.", "This runs the actual Chapter 1–7 checkers and Chapter 7 capacity calculation rather than trusting a screenshot.")}</p>
+          <p>{t("직접 조립하거나 네트워크 예시에서 시작하세요. 두 경우 모두 900 rps에 맞게 용량을 고르고 네 상황을 각각 검증해야 합니다.", "Start from scratch or use the network example. In either case, choose capacity for 900 rps and test all four scenarios.")}</p>
         </div>
         <strong>{Object.values(completion).filter(Boolean).length} / 5</strong>
       </header>
@@ -378,7 +400,7 @@ export function NamespacePlatformLab({
         <header><div><span>02 · PLATFORM REQUIREMENTS</span><h4 id="namespace-platform-design-title">{t("public edge와 private app·data를 나눠 조립", "Assemble a public edge with private app and data")}</h4></div><span>client → edge → app → data</span></header>
         <div className="namespace-platform-preset-row" role="group" aria-label={t("platform 설계 예시", "Platform design examples") }>
           <button type="button" className="button button-ghost" onClick={() => loadPreset("scaffold")}>{t("미완성 설계", "Unfinished design")}</button>
-          <button type="button" className="button button-secondary" onClick={() => loadPreset("working")}>{t("검증 가능한 blueprint", "Verifiable blueprint")}</button>
+          <button type="button" className="button button-secondary" onClick={() => loadPreset("network")}>{t("네트워크 예시 불러오기", "Load network example")}</button>
         </div>
         <InfrastructureWorkspace
           label={t("namespace platform 아키텍처 작업 공간", "Namespace platform architecture workspace")}
@@ -548,16 +570,29 @@ export function NamespacePlatformLab({
                     ]}
                     onChange={(value) => applyDesignChoice("placement", value)}
                   />
+                  <p className="lab-term-help">{t(
+                    "요청당 12 kB, 연결당 0.2초입니다. 0.5초 동안 초당 1,200개가 들어오고 1,000개가 빠져나갑니다. 대기열에 쌓이는 양은 두 속도의 차이에 시간을 곱해 구하세요.",
+                    "Each request transfers 12 kB and holds a connection for 0.2 s. For 0.5 s, 1,200 packets/s arrive and 1,000/s leave. Multiply the difference in rates by the duration to find the queue demand.",
+                  )}</p>
                   <InfrastructureChoiceRail
                     compact
                     controlId="platform-capacity"
-                    label={t("900 rps peak capacity", "900 rps peak capacity")}
-                    value={capacityChoice}
-                    options={[
-                      { value: "headroom", label: "30% headroom", detail: t("모든 utilization ≤ 70%", "Every utilization ≤ 70%") },
-                      { value: "undersized", label: "undersized", detail: t("한 resource 이상 초과", "At least one resource exceeds budget") },
-                    ]}
-                    onChange={(value) => applyDesignChoice("capacity", value)}
+                    label={t("900 rps 용량 선택 · 각 자원을 30% 이상 비우세요", "Capacity for 900 rps · leave at least 30% free on each resource")}
+                    value={capacityChoice?.id ?? ""}
+                    options={capacityPlans.map(({ id, limits }) => ({
+                      value: id,
+                      label: `${id.toUpperCase()} · ${limits.linkMegabitsPerSecond} Mbps`,
+                      detail: t(
+                        `대기열 ${limits.queueLimitPackets}개 · 동시 연결 ${limits.connectionLimit}개`,
+                        `Queue ${limits.queueLimitPackets} packets · ${limits.connectionLimit} connections`,
+                      ),
+                    }))}
+                    onChange={(id) => {
+                      const plan = capacityPlans.find(item => item.id === id);
+                      if (plan && plan !== capacityChoice) {
+                        applyConcreteChange(current => ({ ...current, peakCapacity: { ...plan.limits } }));
+                      }
+                    }}
                   />
                 </div>
               </div>
@@ -565,8 +600,8 @@ export function NamespacePlatformLab({
           )}
           inspector={(
             <div className="namespace-platform-contract-inspector">
-              <span>LIVE REQUIREMENTS</span>
-              <strong>{Object.values(readiness).filter(Boolean).length} / {Object.keys(readiness).length}</strong>
+              <span>{t("네트워크 설정", "NETWORK SETTINGS")}</span>
+              <strong>{contractReadiness.filter(item => item.ready).length} / {contractReadiness.length}</strong>
               <ul aria-live="polite">
                 {contractReadiness.map(({ id, label, ready }) => {
                   const status = ready ? t("준비됨", "ready") : t("준비되지 않음", "not ready");
@@ -578,7 +613,7 @@ export function NamespacePlatformLab({
                   );
                 })}
               </ul>
-              <p>{t("카드를 누르면 아키텍처 규칙과 시각 상태가 즉시 다시 계산됩니다.", "Each card immediately recalculates the architecture requirement and visual state.")}</p>
+              <p>{t("네트워크 설정은 바로 확인합니다. 용량은 900 rps 실행 결과에서 확인하세요.", "Network checks update immediately. Run 900 rps to check capacity.")}</p>
             </div>
           )}
         />

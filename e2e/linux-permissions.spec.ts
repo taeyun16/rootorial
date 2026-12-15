@@ -137,9 +137,9 @@ test("completes permission policy, four incidents, and concepts in the Korean ad
 
   for (const answer of [
     "프로세스의 PID 숫자",
-    "owner 클래스만 선택되므로 읽기 거부",
+    "소유자 비트로 거부",
     "디렉터리 x가 경로 탐색을 허용",
-    "부모 디렉터리 /srv/release의 w+x",
+    "상위 폴더 w+x",
     "필요한 주체·객체·동작에만 최소 비트를 부여하고 결과를 검증",
   ]) {
     await page.getByRole("button", { name: answer, exact: true }).click();

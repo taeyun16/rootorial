@@ -48,18 +48,21 @@ function formatValue(value: number) {
   return value.toFixed(3);
 }
 
+const firstChallenge = miniTransformerCoreChallengeIds[0];
+const firstDefaults = miniTransformerChallengeDefaults[firstChallenge];
+
 export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange: (complete: boolean) => void }) {
   const { locale } = useLocale();
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
-  const [challengeId, setChallengeId] = useState<MiniTransformerChallengeId>("tokenize");
-  const [configState, setConfigState] = useState(() => copyConfig(miniTransformerChallengeDefaults.tokenize));
-  const [positionScaleInput, setPositionScaleInput] = useState(String(miniTransformerChallengeDefaults.tokenize.positionScale));
+  const [challengeId, setChallengeId] = useState<MiniTransformerChallengeId>(firstChallenge);
+  const [configState, setConfigState] = useState(() => copyConfig(firstDefaults));
+  const [positionScaleInput, setPositionScaleInput] = useState(String(firstDefaults.positionScale));
   const [prediction, setPrediction] = useState<MiniTransformerPrediction | "">("");
   const [trace, setTrace] = useState<MiniTransformerForwardTrace | null>(null);
   const [training, setTraining] = useState<MiniTransformerLmHeadUpdateTrace | null>(null);
   const [generation, setGeneration] = useState<MiniTransformerGenerationTrace | null>(null);
-  const [activeStage, setActiveStage] = useState<MiniTransformerInspectStage>("tokenize");
+  const [activeStage, setActiveStage] = useState<MiniTransformerInspectStage>(firstChallenge);
   const [selectedCell, setSelectedCell] = useState<{ row: number; column: number } | null>(null);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [runtimeFailure, setRuntimeFailure] = useState(false);
@@ -81,7 +84,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
 
   const challengeCopy = {
     tokenize: {
-      label: t("1 · tokenize + BOS", "1 · Tokenize + BOS"),
+      label: t("1 · 토큰 분리와 시작 표시", "1 · Tokenize + BOS"),
       prompt: t("고정 vocab과 BOS가 어떻게 들어가는지 예측하고 token ID 열을 바로잡으세요.", "Predict how the fixed vocabulary and BOS shape the token IDs, then fix the ID sequence."),
       predictions: [
         ["characters-without-vocabulary", t("문자 코드값(codepoint)을 token ID로 쓴다", "use character codepoints as token IDs")],
@@ -90,7 +93,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
       ],
     },
     "embed-position": {
-      label: t("2 · embedding + position", "2 · Embedding + position"),
+      label: t("2 · 임베딩과 위치", "2 · Embedding + position"),
       prompt: t("lookup으로 꺼낸 행과 sinusoidal position을 첫 block 전에 한 번 더하세요.", "Add the lookup rows and sinusoidal position once, before the first block."),
       predictions: [
         ["position-after-logits", t("vocab logits 뒤에 position을 더한다", "add position after vocabulary logits")],
@@ -99,7 +102,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
       ],
     },
     "causal-block": {
-      label: t("3 · causal block", "3 · Causal block"),
+      label: t("3 · 인과 블록", "3 · Causal block"),
       prompt: t("미래 weight가 0인 pre-LN block과, [T,d_model]로 넘기는 출력을 바로잡으세요.", "Fix the pre-LN block so future weights are zero and it hands off [T,d_model]."),
       predictions: [
         ["future-token-mixing", t("학습용 문장에서는 Attention이 미래 token을 읽어도 된다", "attention may read future tokens during training")],
@@ -108,7 +111,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
       ],
     },
     "vocab-projection": {
-      label: t("4 · logits + loss + update", "4 · Logits + loss + update"),
+      label: t("4 · 어휘 점수와 손실 계산", "4 · Logits + loss + update"),
       prompt: t("final norm, vocab projection, 행마다 Softmax, 한 칸 민 CE, LM head만 update하기를 이으세요.", "Connect final norm, vocabulary projection, row softmax, shifted CE, and a head-only update."),
       predictions: [
         ["softmax-over-sequence", t("token sequence 축으로 Softmax한다", "apply softmax over the token sequence axis")],
@@ -117,7 +120,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
       ],
     },
     "autoregressive-decode": {
-      label: t("5 · autoregressive decode", "5 · Autoregressive decode"),
+      label: t("5 · 토큰 생성", "5 · Autoregressive decode"),
       prompt: t("마지막 행에서 token 하나를 골라 덧붙이고, prefix를 다시 실행하고, EOS나 한도에서 멈추게 하세요.", "Choose one token from the last row, append it, rerun the prefix, and restore EOS/max stopping."),
       predictions: [
         ["reuse-first-prefix-state", t("첫 prefix의 hidden을 모든 step에서 다시 쓴다", "reuse the first prefix hidden state at every step")],
@@ -274,15 +277,15 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
   }
 
   function resetAll() {
-    const defaults = miniTransformerChallengeDefaults.tokenize;
+    const defaults = firstDefaults;
     eventCounter.current = 0;
     attemptCounter.current = 0;
     setEvidence(emptyMiniTransformerLabEvidence);
-    setChallengeId("tokenize");
+    setChallengeId(firstChallenge);
     setConfigState(copyConfig(defaults));
     setPositionScaleInput(String(defaults.positionScale));
     setPrediction("");
-    setActiveStage("tokenize");
+    setActiveStage(firstChallenge);
     invalidateRun();
     requestAnimationFrame(() => resetButtonRef.current?.focus());
   }
@@ -314,7 +317,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
     <InteractiveLab
       kicker={t("CORE LAB · 핵심 3 + 선택 2 · PREDICT → CONFIGURE → RUN → INSPECT", "CORE LAB · 3 CORE + 2 OPTIONAL · PREDICT → CONFIGURE → RUN → INSPECT")}
       title={t("Mini Transformer End-to-End Workbench", "Mini Transformer End-to-End Workbench")}
-      description={t("causal block, LM head, 생성, 이 세 핵심 과제를 마치면 통과합니다. tokenize와 position 과제는 선택 복습입니다.", "Complete the three core challenges: causal block, LM head, and generation. Tokenization and position are optional review.")}
+      description={t("③ 인과 블록, ④ 어휘 점수와 손실 계산, ⑤ 토큰 생성을 마치면 통과합니다. ①과 ②는 선택 복습입니다.", "Complete the three core challenges: causal block, LM head, and generation. Tokenization and position are optional review.")}
       className="mini-transformer-workbench"
       actions={<button ref={resetButtonRef} type="button" className="button button-ghost" aria-label={t("실습 전체 초기화 · Mini Transformer 실습 전체 초기화", "Reset entire lab · Reset the entire Mini Transformer lab")} onClick={resetAll}>{t("실습 전체 초기화", "Reset entire lab")}</button>}
     >

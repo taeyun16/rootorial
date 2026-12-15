@@ -1,3 +1,4 @@
+import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { INFRASTRUCTURE_CURRICULUM_SLUG, infrastructureChaptersEn, infrastructureChaptersKo } from "../../data/curriculum";
@@ -74,7 +75,10 @@ export function EgressNatChapter({ learnerCount = 0 }: { learnerCount?: number }
           <header className="lesson-hero infrastructure-lesson-hero egress-nat-lesson-hero">
             <p className="eyebrow">ROUTE → POSTROUTING → SOURCE TRANSLATION → CONNTRACK REPLY · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">03</div><h1><BreakableTitle text={chapter.title} /></h1>
-            <p className="lesson-deck">{t("앞 장에서 만든 왕복 route 위에 source 주소 변환을 한 겹 얹습니다. packet의 original, translated, reply, restored tuple을 차례로 따라가며 두 가지를 확인합니다. NAT는 route를 대신하지 못하고, reply는 연결 상태를 가진 바로 그 router를 지나야 합니다.", "Add one source-translation layer to the round-trip route from the prior chapter. Follow the original, translated, reply, and restored tuples to see that NAT does not replace routing and that replies must pass the same router that holds the connection state.")}</p>
+            <p className="lesson-deck">{t(
+              "내부 주소로 보낸 요청에 외부 서버가 답할 때, 응답은 어떻게 원래 프로그램까지 돌아올까요? 주소 변환(NAT) 전후의 주소와 포트를 비교하고 연결 기록을 따라갑니다.",
+              "When an internal client contacts an external server, how does the reply find its way back? Compare addresses and ports before and after NAT, then follow the connection tracking entry.",
+            )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives"><span>{t("학습 목표", "LEARNING OBJECTIVES")}</span><ul><li>{t("route lookup, forwarding, source NAT가 어떤 순서로 일어나는지 구분한다.", "Put route lookup, forwarding, and source NAT in the order they happen.")}</li><li>{t("주소가 고정된 egress에는 SNAT, 주소가 바뀌는 egress에는 MASQUERADE를 고른다.", "Choose SNAT for an egress with a fixed address and MASQUERADE for one whose address changes.")}</li><li>{t("conntrack의 original tuple과 reply tuple로 주소가 어떻게 되돌려지는지 설명한다.", "Explain how the address is translated back, using conntrack's original and reply tuples.")}</li><li>{t("asymmetric return과 stale address 사례를 최초 실패 경계에서 진단한다.", "Diagnose asymmetric-return and stale-address incidents at the first condition that fails.")}</li></ul></div>
           </header>
@@ -96,7 +100,9 @@ export function EgressNatChapter({ learnerCount = 0 }: { learnerCount?: number }
 
           <section className="article-section" id="transfer"><div className="margin-label">08 — TRANSFER TO LEAST-ALLOW POLICY</div><h2>{t("이어지는 route와 NAT 위에 firewall policy를 더합니다", "Add firewall policy on top of working routes and NAT")}</h2><div className="network-transfer-task"><strong>{t("전이 과제", "TRANSFER TASK")}</strong><p>{t("지금의 왕복 flow는 그대로 두고, client가 443으로 나가는 것만 허용하며 router 자신의 listener는 열지 않는다고 합시다. 세 가지를 따로 적으세요. 지나가는 packet을 보는 hook, 이미 맺어진 연결의 reply를 받아들이는 rule, 그 밖의 packet에 적용되는 기본 처리입니다.", "Keep this round-trip flow while allowing only client egress to port 443 without opening a router-local listener. Name three things separately: the hook that sees transit packets, the rule that admits replies of established connections, and what happens to everything else.")}</p></div></section>
 
-          <section className="article-section concept-check" id="check"><div className="margin-label">09 — CONCEPT CHECK</div><EgressNatConceptCheck onMasteryChange={setConceptsMastered} /><div className="network-completion-checklist" role="status" aria-live="polite"><span className={modeCompletion.snat ? "is-complete" : undefined}>{modeCompletion.snat ? "✓" : "○"} {t("static SNAT mode", "Static SNAT mode")}</span><span className={modeCompletion.masquerade ? "is-complete" : undefined}>{modeCompletion.masquerade ? "✓" : "○"} {t("dynamic MASQUERADE mode", "Dynamic masquerade mode")}</span><span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("네 egress 사례", "Four egress incidents")}</span><span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("다섯 개념", "Five concepts")}</span></div><CompleteChapter curriculumSlug={INFRASTRUCTURE_CURRICULUM_SLUG} slug="egress-nat-and-conntrack" canComplete={canComplete} lockedMessage={t("두 NAT mode, 네 사례와 다섯 개념 확인을 모두 완료하세요.", "Complete both NAT modes, four incidents, and all five concept checks.")} />          </section>
+          <section className="article-section concept-check" id="check"><div className="margin-label">09 — CONCEPT CHECK</div><EgressNatConceptCheck onMasteryChange={setConceptsMastered} />
+            <PredictionPair task={predictionTask} />
+            <div className="network-completion-checklist" role="status" aria-live="polite"><span className={modeCompletion.snat ? "is-complete" : undefined}>{modeCompletion.snat ? "✓" : "○"} {t("static SNAT mode", "Static SNAT mode")}</span><span className={modeCompletion.masquerade ? "is-complete" : undefined}>{modeCompletion.masquerade ? "✓" : "○"} {t("dynamic MASQUERADE mode", "Dynamic masquerade mode")}</span><span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("네 egress 사례", "Four egress incidents")}</span><span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("다섯 개념", "Five concepts")}</span></div><CompleteChapter curriculumSlug={INFRASTRUCTURE_CURRICULUM_SLUG} slug="egress-nat-and-conntrack" canComplete={canComplete} lockedMessage={t("두 NAT mode, 네 사례와 다섯 개념 확인을 모두 완료하세요.", "Complete both NAT modes, four incidents, and all five concept checks.")} />          </section>
 
           <CitationSection
             citations={[
@@ -113,3 +119,25 @@ export function EgressNatChapter({ learnerCount = 0 }: { learnerCount?: number }
     </main>
   );
 }
+
+const predictionTask = {
+  title: ["응답을 어느 포트로 돌려보낼까요?", "Which port receives the restored reply?"],
+  prompt: ["두 연결의 내부 출발지 포트가 각각 4100과 4200이고 외부로 나갈 때 5100과 5200으로 바뀝니다. 아래 응답의 목적지 포트가 내부에서 얼마로 복원될까요?", "Two internal source ports, 4100 and 4200, are translated to 5100 and 5200 respectively. Enter the restored internal destination port for each reply."],
+  scenarios: [
+    { condition: "→ 5200", answer: 4200 },
+    { condition: "→ 5100", answer: 4100 },
+  ],
+  example: {
+    question: ["외부로 나갈 때 출발지 포트 3200이 7400으로 바뀌었습니다. 외부 서버가 응답을 보낼 목적지 포트는 무엇일까요?", "The source port changes from 3200 to 7400 on the way out. Which destination port does the external server reply to?"],
+    choices: ["3200", "7400"],
+    correct: 1,
+    hint: ["외부 서버가 본 요청은 변환 전의 요청일까요, 변환 뒤의 요청일까요?", "Does the external server see the request before or after translation?"],
+    explanation: ["서버가 본 출발지 포트는 7400입니다. 응답이 변환 장비를 지나 내부로 돌아오면 목적지 포트가 3200으로 복원됩니다.", "The server saw source port 7400. On the way back through the translator, the reply’s destination port is restored to 3200."],
+  },
+  commonMistake: {
+    values: [5200, 5100],
+    hint: ["응답 패킷에 찍힌 외부 포트입니다. 이 포트에 대응하는 변환 전 출발지 포트를 찾으세요.", "This is the external port on the reply. Which original source port was translated to that number?"],
+  },
+  hint: ["나갈 때의 변환 쌍을 거꾸로 따라가세요.", "Trace each outbound mapping in reverse."],
+  explanation: ["응답의 목적지 5200은 원래 출발지 4200으로, 5100은 4100으로 돌아갑니다.", "Reply destination 5200 maps back to the original source port 4200, and 5100 maps back to 4100."],
+} satisfies PredictionTask;

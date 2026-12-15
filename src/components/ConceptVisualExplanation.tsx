@@ -20,7 +20,7 @@ export function ConceptVisualExplanation({ kind }: ConceptVisualExplanationProps
   if (kind === "orientation") {
     return (
       <figure className="answer-visual" role="img" aria-label={t("행벡터 1, 2, 3과 열벡터 10, 20, 30이 두 축으로 펼쳐져 11부터 33까지의 3행 3열 행렬이 되는 브로드캐스팅 그림", "Broadcasting diagram where row vector 1, 2, 3 and column vector 10, 20, 30 expand into a 3 by 3 matrix from 11 to 33")}>
-        <figcaption><span>{t("그림으로 확인", "SEE IT VISUALLY")}</span> {t("서로 비어 있는 축이 각각 3칸으로 펼쳐집니다.", "Each missing axis expands to three positions.")}</figcaption>
+        <figcaption><span>{t("그림으로 확인", "SEE IT VISUALLY")}</span> {t("길이가 1인 축을 각각 3칸으로 늘려 같은 값을 반복합니다.", "Each axis of length one expands to three positions by repeating its values.")}</figcaption>
         <div className="answer-visual-equation" aria-hidden="true">
           <MatrixGlyph rows={1} columns={3} label="(1, 3)" values={[1, 2, 3]} />
           <strong>+</strong>
