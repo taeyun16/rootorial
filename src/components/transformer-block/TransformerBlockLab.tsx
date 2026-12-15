@@ -319,6 +319,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
     ? `x₁ + FFN(${ffnInputLabel})`
     : t(`FFN(${ffnInputLabel})이 x₁을 교체`, `FFN(${ffnInputLabel}) replaces x₁`);
 
+  const { row, column } = selectedCell ?? { row: 2, column: 0 };
   const targetGrid = (
     values: readonly (readonly number[])[],
     label: string,
@@ -405,12 +406,31 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
           </> : null}
           {trace && activeStage === "ffn" ? <>
             <header><span>{trace.config.sharedFfn ? "SHARED POSITION-WISE RELU FFN" : "POSITION-SPECIFIC RELU FFN · BROKEN SHARING"}</span><strong>{t("token 2, d1에서 계산된 FFN 출력과 행끼리의 독립을 살펴보세요", "Inspect the executed FFN output at token 2, d1 and row independence")}</strong><p>{trace.config.sharedFfn ? t(`[4,4]→[4,6]→[4,4]이고, 모든 행이 같은 parameter 0번을 씁니다. 입력은 ${ffnInputLabel}입니다.`, `[4,4] to [4,6] to [4,4] uses parameter set 0 for every row. Its input is ${ffnInputLabel}.`) : t(`position마다 다른 parameter set을 사용한 결함 실행입니다. 입력은 ${ffnInputLabel}입니다.`, `This broken execution uses a different parameter set per position. Its input is ${ffnInputLabel}.`)}</p></header>
+            <p className="lab-term-help">{t(
+              "한 단어의 행을 가로로 읽어 보세요. 숫자 4개가 중간에 6개로 늘었다가 다시 4개로 줄어듭니다. 그래야 원래 행과 같은 자리끼리 더할 수 있습니다.",
+              "Follow one word across a row. Its four numbers expand to six, then return to four so each value can be added to its original counterpart.",
+            )}</p>
             <div className="transformer-block-matrix-stack"><MatrixGrid values={trace.ffn.input as number[][]} label={`${ffnInputLabel} · executed FFN input [4,4]`} rowLabels={rowLabels} columnLabels={featureLabels} tone="terra" formatValue={formatValue} /><MatrixGrid values={trace.ffn.hidden as number[][]} label="ReLU hidden [4,6]" rowLabels={rowLabels} columnLabels={hiddenLabels} tone="forest" formatValue={formatValue} />{targetGrid(trace.ffn.output, "target FFN output [4,4]", "ffn")}</div>
             <div className="transformer-block-stat-grid"><span><strong>{t("순열 오차", "Permutation error")}</strong>{formatValue(ffnContract?.permutationError ?? 0)}</span><span><strong>{t("다른 행으로 새어 나간 값", "Other-row leak")}</strong>{formatValue(ffnContract?.isolationLeak ?? 0)}</span></div>
           </> : null}
           {trace && activeStage === "output" ? <>
             <header><span>EXECUTED SECOND SKIP + BLOCK HANDOFF</span><strong>{secondResidualEquation}</strong><p>{trace.config.secondResidual ? t("이 hidden state는 logits가 아니며, 다음 block이나 final norm으로 갑니다.", "This hidden state is not logits; it goes to the next block or final normalization.") : t("두 번째 skip이 꺼져 FFN 출력이 x₁을 대신한, 잘못된 state입니다.", "With the second skip disabled, the FFN output replaced x1, producing a broken state.")}</p></header>
             <div className="transformer-block-matrix-stack"><MatrixGrid values={trace.residual1 as number[][]} label={trace.config.secondResidual ? "residual base x₁ [4,4]" : "discarded x₁ · second skip off [4,4]"} rowLabels={rowLabels} columnLabels={featureLabels} tone="terra" formatValue={formatValue} /><MatrixGrid values={trace.ffn.output as number[][]} label={`FFN(${ffnInputLabel}) [4,4]`} rowLabels={rowLabels} columnLabels={featureLabels} tone="forest" formatValue={formatValue} />{targetGrid(trace.output, "target block output y [4,4]", "output")}</div>
+            <div className="block-cell-sum lab-term-help" aria-live="polite">
+              <strong>{rowLabels[row]} · {featureLabels[column]}</strong>
+              {trace.config.secondResidual ? (
+                <>
+                  <p>{t("원래 값 + 행별 변환 결과 ≈ 다음 블록으로 넘길 값", "Original + row update ≈ value sent to the next block")}</p>
+                  <code>{formatValue(trace.residual1[row][column])} + ({formatValue(trace.ffn.output[row][column])}) ≈ {formatValue(trace.output[row][column])}</code>
+                </>
+              ) : (
+                <p>{t(
+                  `덧셈이 꺼져 원래 값 ${formatValue(trace.residual1[row][column])}이 빠졌습니다. 변환 결과 ${formatValue(trace.output[row][column])}만 전달됩니다.`,
+                  `Addition is off, so the original value ${formatValue(trace.residual1[row][column])} drops out. Only the update ${formatValue(trace.output[row][column])} passes through.`,
+                )}</p>
+              )}
+              <small>{t("표시한 값은 반올림했습니다. 바로 위 표에서 다른 칸을 눌러 비교해 보세요.", "Values are rounded. Select another cell in the grid above to compare.")}</small>
+            </div>
             <div className="transformer-block-handoff-note"><strong>[{trace.handoff.outputShape.join(",")}]</strong><span>{t("token 축 그대로 · model 폭 그대로 · 다음: mini-transformer", "token axis preserved · model width preserved · next: mini-transformer")}</span></div>
           </> : null}
         </div>

@@ -186,6 +186,14 @@ test("completes five block challenges, four repairs, and concepts in the Korean 
     requiredCell: /^target block output y \[4,4\], sat, d0:/,
     completedCount: 5,
   });
+  const sum = lab.locator(".block-cell-sum");
+  await expect(sum).toContainText("sat · d0");
+  await lab.getByRole("button", { name: /^target block output y \[4,4\], cat, d1:/ }).click();
+  await expect(sum).toContainText("cat · d1");
+  const values = (await sum.locator("code").textContent())?.match(/-?\d+\.\d+/g)?.map(Number) ?? [];
+  expect(values).toHaveLength(3);
+  const [base, update, result] = values;
+  expect(Math.abs(base + update - result)).toBeLessThan(0.002);
   await expect(lab.locator(".transformer-block-evidence")).toHaveAttribute("data-mastered", "true");
 
   await openOptionalDepth(page, "debug");
@@ -357,6 +365,23 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   }
   expect(await transformerBlockOverflow(page)).toEqual([]);
   expect(await documentOverflow()).toBeLessThanOrEqual(1);
+
+  await lab.locator('[data-transformer-block-preset="block-handoff"]').click();
+  await choose(lab, "Transformer block challenge prediction", "second-skip-preserves-tokens-and-width");
+  await run.click();
+  await expect(lab.locator(".block-cell-sum")).toContainText("Addition is off");
+  await choose(lab, "Transformer block second residual", "1");
+  await run.click();
+  await expect(lab.locator(".block-cell-sum code")).toBeVisible();
+  const wrapped = await lab.locator(".transformer-block-matrix-stack td button").evaluateAll(cells =>
+    cells.filter(cell => {
+      const range = document.createRange();
+      range.selectNodeContents(cell);
+      return range.getClientRects().length > 1 || cell.scrollWidth > cell.clientWidth + 1;
+    }).map(cell => cell.textContent),
+  );
+  expect(wrapped).toEqual([]);
+  expect(await transformerBlockOverflow(page)).toEqual([]);
 
   const resetLab = lab.getByRole("button", { name: "Reset entire lab · Reset the entire Transformer block lab", exact: true });
   await resetLab.focus();

@@ -50,7 +50,6 @@
 }
 
 .namespace-platform-contract-code,
-.namespace-platform-evidence-workspace pre,
 .namespace-platform-incident-grid pre {
   max-width: 100%;
   white-space: pre-wrap;
@@ -202,9 +201,20 @@
   box-shadow: none;
 }
 
-.namespace-platform-evidence-workspace pre {
-  max-height: 12rem;
+.platform-records {
   margin: 0.9rem 0 0;
+  padding-inline-start: 1.5rem;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.platform-records li {
+  padding-block: 0.55rem;
+  border-bottom: 1px solid var(--line);
+}
+.platform-records code {
+  display: block;
+  font: 0.8rem/1.65 var(--mono);
+  color: var(--muted);
 }
 
 .namespace-platform-design-workspace .infrastructure-workspace {

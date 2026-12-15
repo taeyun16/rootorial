@@ -76,6 +76,7 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
   const recoveryButtonRef = useRef<HTMLButtonElement>(null);
 
   const mastery = useMemo(() => evaluateSelfAttentionLabMastery(evidence), [evidence]);
+  const nextCore = selfAttentionCoreChallengeIds.find(id => !mastery.completedChallengeIds.includes(id));
   useEffect(() => setInteractiveReady(true), []);
   useEffect(() => onCompletionChange(mastery.mastered), [mastery.mastered, onCompletionChange]);
   useEffect(() => {
@@ -84,8 +85,8 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
 
   const challengeCopy = {
     projection: {
-      label: t("1 · 같은 X, 다른 역할", "1 · One X, distinct roles"),
-      prompt: t("token 행이 모두 같은 X에서 왔을 때 Q·K·V 값이 어떤 관계일지 예측하세요.", "Predict how Q, K, and V relate when their token rows come from the same X."),
+      label: t("1 · 같은 입력에서 Q·K·V 만들기", "1 · One X, distinct roles"),
+      prompt: t("한 단어에서 질문(Q), 열쇠(K), 값(V)을 만듭니다. 같은 단어에 서로 다른 계산을 적용하면 세 결과도 같을까요?", "Make a query (Q), key (K) and value (V) from one word. Will different calculations on the same input give identical results?"),
       predictions: [
         ["qkv-identical", t("Q=K=V로 모두 같다", "Q=K=V everywhere")],
         ["same-x-separate-qkv", t("같은 X지만 projection이 달라 값이 다르다", "one X, but separate projections produce different values")],
@@ -93,7 +94,7 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
       ],
     },
     scaling: {
-      label: t("2 · score scaling", "2 · Score scaling"),
+      label: t("2 · 점수 크기 조절", "2 · Score scaling"),
       prompt: t("√d_h scaling이 가장 큰 key와 분포의 entropy를 어떻게 바꿀지 예측하고 scaling을 되살리세요.", "Predict how sqrt(d_h) scaling affects the top key and entropy, then repair scaling."),
       predictions: [
         ["top-changes", t("가장 큰 key가 바뀐다", "the top key changes")],
@@ -102,8 +103,8 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
       ],
     },
     "causal-mask": {
-      label: t("3 · causal visibility", "3 · Causal visibility"),
-      prompt: t("query 1에서 미래 key 2·3을 막은 뒤의 weight 행을 예측하고 mask를 되살리세요.", "Predict query 1's weights after blocking future keys 2 and 3, then repair the mask."),
+      label: t("3 · 미래 가리기", "3 · Causal visibility"),
+      prompt: t("두 번째 단어(행 1)는 뒤의 칸 2와 3을 읽어도 될까요? 미래를 가리는 설정을 켜고 실행한 뒤, 행 1의 마지막 두 비율을 확인하세요.", "Can the second word (row 1) read positions 2 and 3? Enable causal masking, run the model, then check the last two weights in row 1."),
       predictions: [
         ["future-small-positive", t("미래 weight가 작지만 양수로 남는다", "future weights remain small and positive")],
         ["future-zero-row-renormalized", t("미래는 0이고 허용 key 합은 1이다", "future weights are zero and allowed keys renormalize to one")],
@@ -111,7 +112,7 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
       ],
     },
     "padding-key": {
-      label: t("4 · padding key를 보이게 하면", "4 · Padding-key counterfactual"),
+      label: t("4 · 빈칸을 보이게 하면", "4 · Padding-key counterfactual"),
       prompt: t("padding key를 일부러 보이게 하면, 실제 query와 padding 위치의 query가 각각 어떻게 달라질지 예측하세요.", "Predict what changes when the padding key is deliberately exposed while its padding query stays inactive."),
       predictions: [
         ["padding-query-activates", t("padding 위치의 query도 함께 살아난다", "the padding query activates too")],
@@ -120,7 +121,7 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
       ],
     },
     "multi-head": {
-      label: t("5 · head merge", "5 · Head merge"),
+      label: t("5 · 헤드 합치기", "5 · Head merge"),
       prompt: t("[T,2] head context 두 개를 합쳐 다음 장으로 넘길 shape를 예측하세요.", "Predict the handoff shape made from two [T,2] head contexts."),
       predictions: [
         ["average-heads-to-two", t("head를 평균 내 [T,2]", "average heads into [T,2]")],
@@ -406,6 +407,11 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
             return <span className={`${core ? "is-core" : "is-optional"}${complete ? " is-complete" : ""}`} key={id}>{complete ? "✓" : core ? "○" : t("선택", "Optional")} {challengeCopy[id].label}</span>;
           })}
         </div>
+        {nextCore && mastery.completedChallengeIds.includes(challengeId) && (
+          <button type="button" className="button button-secondary next-core-task" onClick={() => chooseChallenge(nextCore)}>
+            {t("다음 필수 과제", "Next core task")} · {challengeCopy[nextCore].label}
+          </button>
+        )}
       </div>
     </InteractiveLab>
   );

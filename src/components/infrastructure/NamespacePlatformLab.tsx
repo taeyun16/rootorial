@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import { infrastructureChaptersEn, infrastructureChaptersKo } from "../../data/curriculum";
 import {
   cloneNamespacePlatformDraft,
   evaluateNamespacePlatformDraftChecks,
@@ -88,10 +89,7 @@ export function NamespacePlatformLab({
   useEffect(() => onCompletionChange(completion), [completion, onCompletionChange]);
 
   const activeResult = scenarioResults[activeScenario] ?? null;
-  const receiptSummary = useMemo(
-    () => receipts.map(({ chapterId, adapterRevision }) => `${chapterId}@${adapterRevision}`).join("\n"),
-    [receipts],
-  );
+  const chapters = isKo ? infrastructureChaptersKo : infrastructureChaptersEn;
 
   function updateCompletion(change: Partial<NamespacePlatformLabCompletion>) {
     setCompletion((current) => ({ ...current, ...change }));
@@ -121,7 +119,7 @@ export function NamespacePlatformLab({
     setRuntimeFailed(false);
     setFeedback({
       tone: "idle",
-      ko: "설계 결정이 바뀌었습니다. 영향받는 네 scenario를 다시 실행하세요.",
+      ko: "설계가 바뀌었습니다. 새 설정으로 네 상황을 다시 실행하세요.",
       en: "The design changed. Re-run the four affected scenarios.",
     });
   }
@@ -302,7 +300,7 @@ export function NamespacePlatformLab({
       setEvidence(result);
       updateCompletion({ evidence: result.passed });
       setFeedback(result.passed
-        ? { tone: "success", ko: "Ch1–7 기준 검사기가 모두 통과해 versioned 기록 7개를 만들었습니다.", en: "All Chapter 1–7 reference checkers passed and produced seven versioned records." }
+        ? { tone: "success", ko: "일곱 기본 검사를 통과했습니다. 장마다 검사기 버전과 비교값을 기록했습니다.", en: "All Chapter 1–7 reference checkers passed and produced seven versioned records." }
         : { tone: "error", ko: `증거를 받아들이지 않았습니다: ${result.reason}`, en: `Evidence not accepted: ${result.reason}` });
     } catch {
       setRuntimeFailed(true);
@@ -379,8 +377,8 @@ export function NamespacePlatformLab({
       <header className="namespace-platform-lab-header">
         <div>
           <p className="concept-check-kicker">REQUIRED STUDIO · VERIFY → ASSEMBLE → RUN</p>
-          <h3 id="namespace-platform-lab-title">{t("증거를 재실행하고 네 namespace platform을 검증", "Re-run evidence and verify a four-namespace platform")}</h3>
-          <p>{t("직접 조립하거나 네트워크 예시에서 시작하세요. 두 경우 모두 900 rps에 맞게 용량을 고르고 네 상황을 각각 검증해야 합니다.", "Start from scratch or use the network example. In either case, choose capacity for 900 rps and test all four scenarios.")}</p>
+          <h3 id="namespace-platform-lab-title">{t("네 구역으로 나눈 네트워크를 조립하고 시험하세요", "Re-run evidence and verify a four-namespace platform")}</h3>
+          <p>{t("직접 조립하거나 네트워크 예시에서 시작하세요. 초당 요청 900건을 처리할 용량을 고르고 네 상황을 각각 시험합니다.", "Start from scratch or use the network example. In either case, choose capacity for 900 rps and test all four scenarios.")}</p>
         </div>
         <strong>{Object.values(completion).filter(Boolean).length} / 5</strong>
       </header>
@@ -388,12 +386,25 @@ export function NamespacePlatformLab({
       {runtimeFailed ? <div className="namespace-platform-runtime-alert" role="alert">{t("브라우저 platform 모델 실행이 중단됐습니다. 현재 작업 공간을 초기화하세요.", "The browser platform model stopped. Reset the current workspace.")}</div> : null}
 
       <section id="platform-checks" className="namespace-platform-evidence-workspace practice-start" aria-labelledby="namespace-platform-evidence-title">
-        <header><div><span>01 · VERSIONED EVIDENCE</span><h4 id="namespace-platform-evidence-title">{t("Ch1–7 기준 검사기 직접 재실행", "Directly re-run the Chapter 1–7 reference checkers")}</h4></div><strong>{receipts.length} / 7</strong></header>
+        <header><div><span>01 · VERSIONED EVIDENCE</span><h4 id="namespace-platform-evidence-title">{t("1~7장 기본 동작 확인", "Directly re-run the Chapter 1–7 reference checkers")}</h4></div><strong>{receipts.length} / 7</strong></header>
         <div className="namespace-platform-action-row">
           <button type="button" className="button button-primary" onClick={assembleEvidence}>{t("7개 검사기 실행", "Run seven checkers")}</button>
           <button type="button" className="button button-ghost" onClick={resetEvidence}>{t("증거 초기화", "Reset evidence")}</button>
         </div>
-        <pre aria-label={t("생성된 증거 기록 revision", "Generated evidence record revisions")}>{receiptSummary || t("아직 기록이 없습니다.", "No records yet.")}</pre>
+        <p className="lab-term-help">{t(
+          "먼저 앞선 일곱 장의 기본 동작을 확인하세요. 장마다 검사기 버전(v1 등)과 기록의 비교값(fnv1a32)을 보여 줍니다. 비교값이 달라지면 검사 내용이나 결과가 바뀐 것입니다.",
+          "Check the seven earlier chapters first. Each record shows a checker version (such as v1) and a fingerprint (fnv1a32). A different fingerprint means the check or its results changed.",
+        )}</p>
+        {receipts.length > 0 && (
+          <ol className="platform-records" aria-label={t("장별 검사 기록", "Check records by chapter")}>
+            {receipts.map(({ chapterId, adapterRevision, fingerprint }) => (
+              <li key={chapterId}>
+                <span>{chapters.find(chapter => chapter.slug === chapterId)?.title ?? chapterId}</span>
+                <code>{adapterRevision.replace(`${chapterId}/`, "")} · {fingerprint}</code>
+              </li>
+            ))}
+          </ol>
+        )}
       </section>
 
       <section className="namespace-platform-design-workspace" aria-labelledby="namespace-platform-design-title">
@@ -620,14 +631,18 @@ export function NamespacePlatformLab({
       </section>
 
       <section className="namespace-platform-scenario-workspace" aria-labelledby="namespace-platform-scenario-title">
-        <header><div><span>03 · FOUR EXECUTABLE SCENARIOS</span><h4 id="namespace-platform-scenario-title">{t("정상·egress·zone 장애·peak 부하를 분리 실행", "Run normal, egress, zone-failure, and peak-load paths separately")}</h4></div><strong>{Number(completion.normal) + Number(completion.egress) + Number(completion.failure) + Number(completion.peak)} / 4</strong></header>
+        <header><div><span>03 · FOUR EXECUTABLE SCENARIOS</span><h4 id="namespace-platform-scenario-title">{t("정상 요청부터 최대 부하까지 한 가지씩 시험하기", "Run normal, egress, zone-failure, and peak-load paths separately")}</h4></div><strong>{Number(completion.normal) + Number(completion.egress) + Number(completion.failure) + Number(completion.peak)} / 4</strong></header>
+        <p className="lab-term-help">{t(
+          "대역폭이나 대기열 크기를 바꾸면 이전 부하 시험 결과는 새 설계에 맞지 않습니다. 설계를 바꿀 때마다 기본 검사 기록은 그대로 두고 네 상황을 다시 실행하세요.",
+          "After a bandwidth or queue change, the earlier load test describes the old settings. The seven reference checks stay on file. Run all four scenarios again for the new design.",
+        )}</p>
         <div className="namespace-platform-scenario-toolbar" role="group" aria-label={t("platform scenario", "Platform scenarios") }>
           {namespacePlatformScenarioIds.map((scenarioId) => (
             <button type="button" className="button button-ghost" aria-pressed={activeScenario === scenarioId} onClick={() => selectScenario(scenarioId)} key={scenarioId}>
-              {scenarioTitle(scenarioId, isKo)} {completion[scenarioCompletionKey[scenarioId]] ? "✓" : ""}
+              {scenarioTitle(scenarioId, isKo)} <small>{completion[scenarioCompletionKey[scenarioId]] ? t("✓ 통과", "✓ Passed") : scenarioResults[scenarioId] ? t("수정 필요", "Needs work") : t("실행 전", "Not run")}</small>
             </button>
           ))}
-          <button type="button" className="button button-primary" onClick={runActiveScenario}>{t("현재 scenario 실행", "Run current scenario")}</button>
+          <button type="button" className="button button-primary" onClick={runActiveScenario}>{t("선택한 상황 실행", "Run current scenario")}</button>
         </div>
       </section>
 
@@ -641,8 +656,8 @@ export function NamespacePlatformLab({
 function scenarioTitle(scenarioId: NamespacePlatformScenarioId, isKo: boolean): string {
   return ({
     "normal-request": isKo ? "정상 요청" : "Normal request",
-    "private-egress": isKo ? "사설 egress" : "Private egress",
-    "zone-a-failure": isKo ? "zone A 장애" : "Zone A failure",
-    "peak-load": isKo ? "900 rps peak" : "900 rps peak",
+    "private-egress": isKo ? "사설망에서 외부로" : "Private egress",
+    "zone-a-failure": isKo ? "A 구역 장애" : "Zone A failure",
+    "peak-load": isKo ? "초당 요청 900건" : "900 rps peak",
   } as const)[scenarioId];
 }

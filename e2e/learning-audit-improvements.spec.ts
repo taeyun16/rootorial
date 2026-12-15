@@ -902,3 +902,66 @@ for (const locale of ["ko", "en"]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   });
 }
+
+for (const locale of ["ko", "en"]) {
+  test(`copy on write follows the actual writer and preserves the other byte · ${locale}`, async ({page}) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await gotoHydrated(page, route("linux-systems", "memory-and-virtual-addresses") + "?lang=" + locale);
+    const lab = page.locator(".virtual-memory-lab");
+    await lab.getByRole("button", { name: /^2\. COW/ }).click();
+    await lab.getByRole("button", { name: /^(부모|Parent) PID 420/ }).click();
+    await lab.getByRole("button", { name: "COW copy + resume", exact: true }).click();
+    await lab.locator(".memory-run-access").click();
+    await expect(lab.locator(".memory-live-feedback")).toContainText(locale === "ko" ? "부모 전용 프레임" : "private parent frame");
+    const proof = lab.locator(".memory-isolation-proof");
+    await expect(proof).toContainText("0x4018");
+    await expect(proof.locator("span").first()).toContainText(/F7 · 41 → F12 · 99/);
+    await expect(proof.locator("span").last()).toContainText(/F7 · 41 → F7 · 41/);
+    await lab.locator(".interactive-lab-header button").first().click();
+    await expect(proof).not.toContainText("F12");
+    await expect(lab.locator(".memory-write-question")).toHaveCount(0);
+    await lab.getByRole("button", { name: /^2\. COW/ }).click();
+    await expect(lab.locator(".memory-write-question")).toContainText("99");
+    await lab.getByRole("spinbutton").fill("87");
+    await expect(lab.locator(".memory-write-question")).toContainText("87");
+    await lab.getByRole("button", { name: "COW copy + resume", exact: true }).click();
+    await lab.locator(".memory-run-access").click();
+    await expect(proof.locator("span").last()).toContainText("F7 · 41 → F12 · 87");
+    await expect(lab.locator(".memory-write-question")).toHaveCount(0);
+  });
+
+  test(`seven checker records show their fingerprints alongside versions · ${locale}`, async ({page}) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await gotoHydrated(page, `${route("infrastructure-design", "assemble-a-namespace-platform")}?lang=${locale}`);
+    const checks = page.locator("#platform-checks");
+    await checks.locator(".button-primary").click();
+    const records = checks.locator(".platform-records li code");
+    await expect(records).toHaveCount(7);
+    for (const record of await records.all()) await expect(record).toHaveText(/^v[0-9]+ · fnv1a32:[0-9a-f]{8}$/);
+    expect(await checks.evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+    await checks.locator(".button-ghost").click();
+    await expect(records).toHaveCount(0);
+  });
+}
+
+for (const locale of ["ko", "en"]) {
+  test(`XOR warm-up gives point-specific feedback without grading the lab · ${locale}`, async ({page}) => {
+    await page.setViewportSize({ width: 320, height: 740 });
+    await gotoHydrated(page, route("transformer-from-zero", "neural-networks") + "?lang=" + locale);
+    await page.locator(".lesson-first-action").first().press("Enter");
+    const lab = page.locator(".neural-xor-lab");
+    const points = lab.locator(".xor-warmup");
+    const point = (pair: string) => points.getByRole("button", { name: pair });
+    await point("(1, 1)").press("Space");
+    await expect(points.locator("p")).toContainText("(1, 1)");
+    await point("(1, 1)").press("Space");
+    await point("(0, 1)").press("Enter");
+    await expect(points.locator("p")).toContainText(locale === "ko" ? "순서" : "reverse");
+    await point("(1, 0)").click();
+    await expect(points.locator("p")).toContainText(locale === "ko" ? "대각선" : "diagonally");
+    await expect(lab.locator(".neural-prediction-step > button")).toBeDisabled();
+    await lab.locator(".interactive-lab-header button").first().click();
+    await expect(points.locator('[aria-pressed=true]')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  });
+}

@@ -47,7 +47,7 @@ export function LinuxVirtualMemoryLab({
   const [writeValue, setWriteValue] = useState("99");
   const [prediction, setPrediction] = useState<MemoryPrediction | "">("");
   const [result, setResult] = useState<MemoryAccessResult | null>(null);
-  const [submitted, setSubmitted] = useState<{ key: string; label: string } | null>(null);
+  const [submitted, setSubmitted] = useState<{ key: string; label: string; before: ReturnType<typeof heapIsolation> } | null>(null);
   const [evidence, setEvidence] = useState(emptyEvidence);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [interactiveReady, setInteractiveReady] = useState(false);
@@ -144,7 +144,7 @@ export function LinuxVirtualMemoryLab({
     );
     setMachine(access.machine);
     setResult(access);
-    setSubmitted({ key: inputKey, label: inputLabel });
+    setSubmitted({ key: inputKey, label: inputLabel, before: heapIsolation(machine) });
     setEvidence(nextEvidence);
     const mastered = canMasterVirtualMemoryLab(access.machine, nextEvidence);
     onCompletionChange(mastered);
@@ -152,7 +152,10 @@ export function LinuxVirtualMemoryLab({
     const outcome = access.prediction === "mapped"
       ? t("PTE의 권한으로 접근했고 같은 page offset을 유지해 물리 주소를 만들었습니다.", "The PTE allowed access, and translation kept the same page offset in the physical address.")
       : access.prediction === "cow-copy"
-        ? t("쓰기 보호 fault를 커널이 COW로 처리해 자식 전용 프레임을 만든 뒤 명령을 재개했습니다.", "The kernel handled the write-protection fault with COW, created a private child frame, then resumed the instruction.")
+        ? t(
+          `쓰기 요청을 받은 커널이 페이지를 복사했습니다. ${access.processId === "child" ? "자식" : "부모"} 전용 프레임 F${access.frame}에 값을 썼습니다.`,
+          `The kernel copied the page on write. The new value went into private ${access.processId} frame F${access.frame}.`,
+        )
         : access.prediction === "demand-zero"
           ? access.operation === "read"
             ? t("page가 없어 난 read fault를 kernel이 공용 읽기 전용 zero page를 mapping해 처리하고, 명령을 다시 실행했습니다.", "The kernel handled the not-present read fault by mapping a shared read-only zero page, then resumed the instruction.")
@@ -169,6 +172,8 @@ export function LinuxVirtualMemoryLab({
   };
 
   const isolation = heapIsolation(machine);
+  const before = submitted?.before;
+  const showWriteQuestion = parsedAddress === 0x4018 && operation === "write" && isolation.sharedCow;
   const evidenceRows = [
     [evidence.sharedReadPredicted, t("공유 COW page 읽기 예측", "Predict shared COW-page read")],
     [evidence.offsetPreserved, t("page offset 보존 확인", "Verify preserved page offset")],
@@ -209,6 +214,14 @@ export function LinuxVirtualMemoryLab({
             <span>{t("쓸 값", "Write value")}</span>
             <input aria-label={t("쓸 byte 값", "Byte value to write")} type="number" min="0" max="255" value={writeValue} onChange={(event) => setWriteValue(event.target.value)} disabled={operation !== "write"} />
           </label>
+          {showWriteQuestion && (
+            <p className="memory-write-question lab-term-help">
+              {t(
+                `지금 부모와 자식은 같은 저장 칸(프레임 F${isolation.parentFrame})을 읽습니다. 현재 값은 ${isolation.parentValue}입니다. ${processId === "child" ? "자식" : "부모"} 쪽의 새 값은 ${writeValue || "?"}입니다. 쓰기 후 다른 쪽은 무엇을 읽을까요? 실행 뒤 두 프레임 번호와 값을 비교하세요.`,
+                `Both processes read ${isolation.parentValue} from the same frame, F${isolation.parentFrame}. If the ${processId} writes ${writeValue || "a new value"}, what will the other process read? Compare both frame numbers and values after the run.`,
+              )}
+            </p>
+          )}
           <ChoiceField className="memory-prediction-control" label={t("결과 예측", "Predict result")} value={prediction} onValueChange={setPrediction} options={[
             { value: "mapped", label: "mapped" },
             { value: "cow-copy", label: "COW copy + resume" },
@@ -255,17 +268,20 @@ export function LinuxVirtualMemoryLab({
           </div>
         ) : null}
 
-        <VirtualMemoryStateView machine={machine} locale={locale} />
-
         <div className="memory-isolation-proof" role="group" aria-label={t("COW 격리 증거", "COW isolation check")}>
-          <span>{t("부모 heap", "Parent heap")}: F{isolation.parentFrame ?? "—"} · {t("값", "value")} {isolation.parentValue ?? "—"}</span>
-          <span>{t("자식 heap", "Child heap")}: F{isolation.childFrame ?? "—"} · {t("값", "value")} {isolation.childValue ?? "—"}</span>
+          <b>0x4018 · {t("프레임과 값", "Frame and value")} {before && t("· 직전 실행 전 → 후", "· before → after last run")}</b>
+          <span>{t("부모", "Parent")}　{before && `F${before.parentFrame} · ${before.parentValue} → `}F{isolation.parentFrame} · {isolation.parentValue}</span>
+          <span>{t("자식", "Child")}　{before && `F${before.childFrame} · ${before.childValue} → `}F{isolation.childFrame} · {isolation.childValue}</span>
           <strong>{isolation.isolated
             ? t("격리 증명", "ISOLATION PROVED")
             : isolation.separated
-              ? t("frame 분리 · 다른 값을 써서 증명", "FRAMES SEPARATED · WRITE A DIFFERENT VALUE TO PROVE")
+              ? isolation.parentValue !== 41
+                ? t("부모 값이 바뀌었습니다. 초기화 후 자식만 써 보세요.", "Parent value changed. Reset and write only in the child.")
+                : t("저장 칸이 나뉘었습니다. 자식에 다른 값을 써 보세요.", "Separate frames. Write a different value in the child.")
               : t("아직 공유 중", "STILL SHARED")}</strong>
         </div>
+
+        <VirtualMemoryStateView machine={machine} locale={locale} />
 
         <div className="memory-evidence" role="status" aria-live="polite">
           {evidenceRows.map(([complete, label]) => (

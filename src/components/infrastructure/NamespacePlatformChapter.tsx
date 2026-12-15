@@ -112,7 +112,7 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
               <li>{t("public edge와 private app·data의 exposure 경계를 최소 허용으로 설계할 수 있다.", "Design least-allow exposure boundaries for a public edge and private app/data services.")}</li>
               <li>{t("ingress, 내부 service path와 stateful private egress를 서로 다른 규칙으로 검증할 수 있다.", "Verify ingress, internal service paths, and stateful private egress as separate requirements.")}</li>
               <li>{t("zone 장애와 peak capacity를 정상 요청 성공과 독립적으로 실행할 수 있다.", "Execute zone-failure and peak-capacity scenarios independently of happy-path success.")}</li>
-              <li>{t("stale·변조된 증거를 거부하고 현재 기준 검사기를 재실행할 수 있다.", "Reject stale or tampered evidence and re-run current reference checkers.")}</li>
+              <li>{t("검사기가 바뀌어 더는 쓸 수 없는 기록(stale)을 찾아 새 버전으로 다시 검사한다.", "Reject stale or tampered evidence and re-run current reference checkers.")}</li>
             </ul></div>
           </header>
           <ChapterCompassSlot />
@@ -157,7 +157,7 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
               "An observation proves only its own claim. A capacity calculation that passes does not show that data is private, and a correct firewall does not create a route. The capstone therefore asks for all seven, and then runs four scenarios on the assembled platform.",
             )}</p>
             <p>{t(
-              "실습은 다시 실행한 결과 옆에 fingerprint를 보여 줍니다. 이 FNV-1a fingerprint는 우발적인 변경을 알아채기 위한 비암호학적 checksum입니다. 서명도, 출처 인증도, 보안 경계도 아닙니다.",
+              "각 검사 기록을 짧은 값으로 요약한 것을 지문(fingerprint)이라고 합니다. 여기서 쓰는 FNV-1a는 실수로 바뀐 내용을 찾을 때 쓰는 비교 방법입니다. 이 값만으로는 누가 기록을 만들었는지, 누가 일부러 고쳤는지 알 수 없습니다.",
               "The studio shows a fingerprint beside each result it ran again. This FNV-1a fingerprint is a non-cryptographic checksum for noticing accidental change. It is not a signature, origin authentication, or security boundary.",
             )}</p>
           </section>
