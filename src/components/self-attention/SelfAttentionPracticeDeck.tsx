@@ -25,8 +25,8 @@ import {
   type PracticeAttempt,
   type PracticeCheck,
 } from "../../features/practice/practice";
-import { DirectChoice } from "../interactive/DirectChoice";
 import {
+  PracticeChoice,
   PracticeDeck,
   PracticeResultChecks,
 } from "../interactive/PracticeDeck";
@@ -194,6 +194,7 @@ export function SelfAttentionPracticeDeck() {
     updateAttempt("reproduce-row-equivariance", [
       {
         id: "equivariance-prediction",
+        retryControls: ["prediction"],
         label: t(
           "token-row 순열 결과 예측",
           "Predict a token-row permutation",
@@ -225,6 +226,7 @@ export function SelfAttentionPracticeDeck() {
       },
       {
         id: "visible-equivariance",
+        retryControls: ["rule"],
         label: t(
           "공개 T=3 순열 · [2,0,1]",
           "Visible T=3 permutation · [2,0,1]",
@@ -238,12 +240,13 @@ export function SelfAttentionPracticeDeck() {
         expected: `max|Y'−P·Y|=0.000000 · row0=${vectorText(visible.expectedContexts[0])}`,
         actual: `max|Y'−P·Y|=${format(maximumError(visible.permuted.contexts, visible.expectedContexts))} · row0=${vectorText(visible.permuted.contexts[0])}`,
         explanation: t(
-          "X의 순서를 한 번 바꾼 뒤 Q/K/V를 모두 다시 만들면, query, key, value의 같은 행이 함께 움직입니다.",
-          "Permuting X once before rebuilding Q, K, and V moves query, key, and value row identity together.",
+          "입력 X에서 두 행을 바꾼 뒤 질문, 키, 값을 모두 다시 만들어 보세요. 같은 단어에서 나온 세 행이 함께 움직여야 합니다.",
+          "Swap two rows in input X, then rebuild queries, keys and values. All three rows belonging to a word must move together.",
         ),
       },
       {
         id: "second-equivariance",
+        retryControls: ["rule"],
         label: t(
           "두 번째 T=4 순열 · [1,3,0,2]",
           "Second T=4 permutation · [1,3,0,2]",
@@ -277,6 +280,7 @@ export function SelfAttentionPracticeDeck() {
     updateAttempt("diagnose-position-free-duplicates", [
       {
         id: "duplicate-prediction",
+        retryControls: ["prediction"],
         label: t(
           "똑같은 token 행의 context 예측",
           "Predict contexts for identical token rows",
@@ -309,6 +313,7 @@ export function SelfAttentionPracticeDeck() {
       },
       {
         id: "visible-duplicates",
+        retryControls: ["rule"],
         label: t(
           "공개 중복된 rows · 0 ↔ 2",
           "Visible duplicate rows · 0 ↔ 2",
@@ -322,12 +327,13 @@ export function SelfAttentionPracticeDeck() {
         expected: `c0=c2=${vectorText(visible.firstContext)}`,
         actual: `c0=${vectorText(visible.firstContext)} · c2=${vectorText(visible.secondContext)}`,
         explanation: t(
-          "행 번호를 query에 몰래 더하거나 causal mask를 적용하면 두 위치가 구별되어 이 규칙이 깨집니다.",
-          "Secretly adding row index to queries or applying a causal prefix distinguishes the two positions and breaks this rule.",
+          "같은 입력을 두 자리에 넣고 두 곳에서 같은 단어들을 보게 합니다. 결과가 다르다면 행 번호를 더했거나 한쪽에서만 일부 단어를 가렸는지 살펴보세요.",
+          "Give two identical rows the same visible words. If the results differ, check for an added row number or words hidden from just one position.",
         ),
       },
       {
         id: "second-duplicates",
+        retryControls: ["rule"],
         label: t(
           "두 번째 중복된 rows · 1 ↔ 3",
           "Second duplicate rows · 1 ↔ 3",
@@ -361,6 +367,7 @@ export function SelfAttentionPracticeDeck() {
     updateAttempt("transfer-causal-visibility", [
       {
         id: "causal-prediction",
+        retryControls: ["prediction"],
         label: t(
           "causal mask가 있을 때 순서를 바꾸면 어떻게 될지 예측",
           "Predict what a permutation does under a causal mask",
@@ -392,6 +399,7 @@ export function SelfAttentionPracticeDeck() {
       },
       {
         id: "visible-causal-transfer",
+        retryControls: ["rule"],
         label: t(
           "공개 causal T=3 · X와 M relabel",
           "Visible causal T=3 · relabel X and M",
@@ -405,12 +413,13 @@ export function SelfAttentionPracticeDeck() {
         expected: `max|Y'−P·Y|=0.000000 · row0=${vectorText(visible.expectedContexts[0])}`,
         actual: `max|Y'−P·Y|=${format(maximumError(visible.transferred.contexts, visible.expectedContexts))} · row0=${vectorText(visible.transferred.contexts[0])}`,
         explanation: t(
-          "token 행과 mask의 query·key 두 축을 함께 옮기면, 허용된 연결이 새 번호 아래에서도 그대로 남습니다.",
-          "Moving token rows and both query/key axes of the mask preserves the same allowed edges under new labels.",
+          "허용 표에서 행은 질문이고 열은 키입니다. 두 단어의 번호를 맞바꿨다면 표의 행뿐 아니라 열도 같은 순서로 바꿔야 연결이 유지됩니다.",
+          "The visibility table has queries in rows and keys in columns. When you swap two token positions, move both rows and columns to preserve the connections.",
         ),
       },
       {
         id: "second-causal-transfer",
+        retryControls: ["rule"],
         label: t(
           "두 번째 causal T=4 · X와 M relabel",
           "Second causal T=4 · relabel X and M",
@@ -539,20 +548,14 @@ second:  T=4, P=[1,3,0,2]`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t(
                 "token-row 순열 출력 예측",
                 "Predict token-row permutation output",
               )}
               value={equivariancePrediction}
               options={[
-                {
-                  value: "outputs-follow-token-permutation",
-                  label: t(
-                    "출력 row가 같은 순열 P를 따름",
-                    "Output rows follow the same permutation P",
-                  ),
-                },
                 {
                   value: "outputs-stay-in-original-order",
                   label: t(
@@ -567,13 +570,21 @@ second:  T=4, P=[1,3,0,2]`}</code></pre>
                     "Token axis becomes feature axis",
                   ),
                 },
+                {
+                  value: "outputs-follow-token-permutation",
+                  label: t(
+                    "출력 row가 같은 순열 P를 따름",
+                    "Output rows follow the same permutation P",
+                  ),
+                },
               ]}
               onChange={(value) => {
                 setEquivariancePrediction(value);
                 invalidate(activeId);
               }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rule"
               label="learnerPermute"
               value={equivariancePolicy}
               options={[
@@ -648,7 +659,8 @@ second:  X[1] == X[3]`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t(
                 "똑같은 token 행의 context 예측",
                 "Predict contexts for identical token rows",
@@ -682,17 +694,18 @@ second:  X[1] == X[3]`}</code></pre>
                 invalidate(activeId);
               }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rule"
               label="learnerBoundary"
               value={duplicatePolicy}
               options={[
                 {
-                  value: "no-position-signal",
-                  label: "visibility=all · no position signal",
-                },
-                {
                   value: "inject-query-row-index",
                   label: "Q[row] += rowIndex",
+                },
+                {
+                  value: "no-position-signal",
+                  label: "visibility=all · no position signal",
                 },
                 {
                   value: "use-causal-prefix",
@@ -759,7 +772,8 @@ M'[r,c] = M[P[r], P[c]]`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t(
                 "causal mask가 있을 때 순서를 바꾸면 어떻게 될지 예측",
                 "Predict what a permutation does under a causal mask",
@@ -767,17 +781,17 @@ M'[r,c] = M[P[r], P[c]]`}</code></pre>
               value={causalPrediction}
               options={[
                 {
-                  value: "token-only-changes-joint-relabel-restores",
-                  label: t(
-                    "token만 이동하면 prefix 변경 · X와 M 함께 이동하면 복구",
-                    "Token-only changes prefix · moving X and M together restores",
-                  ),
-                },
-                {
                   value: "token-only-preserves-equivariance",
                   label: t(
                     "token만 이동해도 항상 복구",
                     "Token-only always restores",
+                  ),
+                },
+                {
+                  value: "token-only-changes-joint-relabel-restores",
+                  label: t(
+                    "token만 이동하면 prefix 변경 · X와 M 함께 이동하면 복구",
+                    "Token-only changes prefix · moving X and M together restores",
                   ),
                 },
                 {
@@ -793,14 +807,11 @@ M'[r,c] = M[P[r], P[c]]`}</code></pre>
                 invalidate(activeId);
               }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rule"
               label="learnerRelabel"
               value={causalPolicy}
               options={[
-                {
-                  value: "permute-input-and-visibility",
-                  label: "X'=P@X · M'=P@M@Pᵀ",
-                },
                 {
                   value: "permute-input-keep-causal",
                   label: "X'=P@X · M'=causal(T)",
@@ -808,6 +819,10 @@ M'[r,c] = M[P[r], P[c]]`}</code></pre>
                 {
                   value: "permute-visibility-only",
                   label: "X'=X · M'=P@M@Pᵀ",
+                },
+                {
+                  value: "permute-input-and-visibility",
+                  label: "X'=P@X · M'=P@M@Pᵀ",
                 },
               ]}
               onChange={(value) => {

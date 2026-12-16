@@ -23,8 +23,8 @@ import {
   type OutputSignalFormula,
   type XnorTransferPrediction,
 } from "../../features/neural-networks/neural-networks-practice";
-import { DirectChoice } from "../interactive/DirectChoice";
 import {
+  PracticeChoice,
   PracticeDeck,
   PracticeResultChecks,
 } from "../interactive/PracticeDeck";
@@ -161,6 +161,7 @@ export function NeuralNetworksPracticeDeck() {
     updateAttempt("reproduce-output-signal", [
       {
         id: "loss-prediction",
+        retryControls: ["prediction"],
         label: t("두 예시 loss 방향 예측", "Predict both loss directions"),
         passed: lossPrediction === "both-decrease",
         expected: t("둘 다 감소", "both decrease"),
@@ -176,6 +177,7 @@ export function NeuralNetworksPracticeDeck() {
       },
       {
         id: "visible-fixture",
+        retryControls: ["rule"],
         label: t("공개 예시 · y=1", "Visible example · y=1"),
         passed:
           outputFormula === "p-minus-y"
@@ -185,12 +187,13 @@ export function NeuralNetworksPracticeDeck() {
           `δ²=${formatNumber(visible.outputSignal)} · loss `
           + `${formatNumber(visible.before.loss)} → ${formatNumber(visible.after.loss)}`,
         explanation: t(
-          "sigmoid 출력과 BCE를 함께 미분하면 출력 logit의 신호는 p−y로 간단해집니다.",
-          "Differentiating sigmoid output and BCE together simplifies the output-logit signal to p−y.",
+          "정답 y가 1일 때 예측 확률 p를 높여야 합니다. p가 0.2라면 p−y는 −0.8입니다. 이 음수를 빼면 점수가 올라가는지 확인하세요.",
+          "When the target y is 1, the probability p should rise. If p is 0.2, p−y is −0.8. Check that subtracting this negative number raises the score.",
         ),
       },
       {
         id: "second-fixture",
+        retryControls: ["rule"],
         label: t("두 번째 예시 · y=0", "Second example · y=0"),
         passed:
           outputFormula === "p-minus-y"
@@ -214,6 +217,7 @@ export function NeuralNetworksPracticeDeck() {
     updateAttempt("diagnose-hidden-gradient", [
       {
         id: "check-prediction",
+        retryControls: ["prediction"],
         label: t("식으로 구한 값과 수치로 잰 값이 맞을지 예측", "Predict whether analytic and numeric values agree"),
         passed: gradientPrediction === "both-match",
         expected: t("두 예시 모두 일치", "both examples match"),
@@ -229,6 +233,7 @@ export function NeuralNetworksPracticeDeck() {
       },
       {
         id: "visible-gradient",
+        retryControls: ["rule"],
         label: t("공개 예시 gradient", "Visible-example gradient"),
         passed: hiddenPath === "complete-chain" && visible.matches,
         expected: `analytic ≈ numeric ${formatNumber(visible.numerical)}`,
@@ -236,12 +241,13 @@ export function NeuralNetworksPracticeDeck() {
           `${formatNumber(visible.analytic)} vs `
           + `${formatNumber(visible.numerical)}`,
         explanation: t(
-          "hidden logit까지 돌아오려면 출력 weight W²와 sigmoid의 국소 미분 H(1−H)를 모두 지나야 합니다.",
-          "Returning to the hidden logit requires both output weight W² and sigmoid local derivative H(1−H).",
+          "출력에서 은닉층으로 한 칸씩 거슬러 가세요. 연결을 지날 때 가중치 W²를, 시그모이드를 지날 때 H(1−H)를 곱합니다. 빠진 항이 있나요?",
+          "Trace back from the output. Multiply by W² at the connection and by H(1−H) at the sigmoid. Which factor is missing?",
         ),
       },
       {
         id: "second-gradient",
+        retryControls: ["rule"],
         label: t("두 번째 예시 gradient", "Second-example gradient"),
         passed: hiddenPath === "complete-chain" && second.matches,
         expected: `analytic ≈ numeric ${formatNumber(second.numerical)}`,
@@ -263,6 +269,7 @@ export function NeuralNetworksPracticeDeck() {
     updateAttempt("transfer-xnor-head", [
       {
         id: "rule-prediction",
+        retryControls: ["prediction"],
         label: t("새 truth table 예측", "Predict the new truth table"),
         passed: xnorPrediction === "invert-labels",
         expected: "XNOR = 1 − XOR",
@@ -277,6 +284,7 @@ export function NeuralNetworksPracticeDeck() {
       },
       {
         id: "visible-transfer",
+        retryControls: ["rule"],
         label: t("공개 logit 예시", "Visible logit example"),
         passed:
           xnorTransform === "negate-logit"
@@ -284,12 +292,13 @@ export function NeuralNetworksPracticeDeck() {
         expected: labelsText(xnorLabels),
         actual: labelsText(visible),
         explanation: t(
-          "sigmoid(−z)=1−sigmoid(z)이므로 hidden 표현을 다시 학습하지 않고 output 결정만 뒤집습니다.",
-          "Because sigmoid(−z)=1−sigmoid(z), the output decision flips without relearning the hidden representation.",
+          "XNOR은 XOR의 0과 1을 맞바꿉니다. 마지막 점수 z의 부호를 뒤집으면 시그모이드 확률 p가 1−p로 바뀝니다. 은닉층은 그대로 두세요.",
+          "XNOR swaps the 0s and 1s of XOR. Reversing the sign of the final score z turns sigmoid probability p into 1−p. Leave the hidden layer alone.",
         ),
       },
       {
         id: "second-transfer",
+        retryControls: ["rule"],
         label: t("낮은 margin 예시", "Lower-margin example"),
         passed:
           xnorTransform === "negate-logit"
@@ -405,23 +414,25 @@ second:  x=-1.25, y=0`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t(
                 "update 한 번 뒤 loss가 어느 쪽으로 갈지 예측",
                 "Predict loss direction after one update",
               )}
               value={lossPrediction}
               options={[
-                { value: "both-decrease", label: t("둘 다 감소", "Both decrease") },
                 { value: "visible-only", label: t("공개 예시만 감소", "Visible only") },
                 { value: "both-increase", label: t("둘 다 증가", "Both increase") },
+                { value: "both-decrease", label: t("둘 다 감소", "Both decrease") },
               ]}
               onChange={(value) => {
                 setLossPrediction(value);
                 invalidate(activeId);
               }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rule"
               label="learnerSignal"
               value={outputFormula}
               options={[
@@ -479,15 +490,16 @@ analytic = x * (p - y) * learnerHiddenPath`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("진단 영역", "DIAGNOSIS REGION")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t(
                 "식으로 구한 값과 수치로 잰 값 예측",
                 "Predict analytic-to-numeric results",
               )}
               value={gradientPrediction}
               options={[
-                { value: "both-match", label: t("둘 다 일치", "Both match") },
                 { value: "visible-only", label: t("공개 예시만 일치", "Visible only") },
+                { value: "both-match", label: t("둘 다 일치", "Both match") },
                 { value: "neither-match", label: t("둘 다 불일치", "Neither matches") },
               ]}
               onChange={(value) => {
@@ -495,7 +507,8 @@ analytic = x * (p - y) * learnerHiddenPath`}</code></pre>
                 invalidate(activeId);
               }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rule"
               label="learnerHiddenPath"
               value={hiddenPath}
               options={[
@@ -561,17 +574,18 @@ XNOR logits = learnerTransform(XOR logits)`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("전이 영역", "TRANSFER REGION")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t("XNOR truth table 예측", "Predict the XNOR truth table")}
               value={xnorPrediction}
               options={[
                 {
-                  value: "invert-labels",
-                  label: "XNOR = 1 − XOR",
-                },
-                {
                   value: "keep-labels",
                   label: "XNOR = XOR",
+                },
+                {
+                  value: "invert-labels",
+                  label: "XNOR = 1 − XOR",
                 },
               ]}
               onChange={(value) => {
@@ -579,13 +593,14 @@ XNOR logits = learnerTransform(XOR logits)`}</code></pre>
                 invalidate(activeId);
               }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rule"
               label="learnerTransform"
               value={xnorTransform}
               options={[
-                { value: "negate-logit", label: "zₓₙₒᵣ = −zₓₒᵣ" },
                 { value: "reuse-logit", label: "zₓₙₒᵣ = zₓₒᵣ" },
                 { value: "absolute-logit", label: "zₓₙₒᵣ = |zₓₒᵣ|" },
+                { value: "negate-logit", label: "zₓₙₒᵣ = −zₓₒᵣ" },
               ]}
               onChange={(value) => {
                 setXnorTransform(value);

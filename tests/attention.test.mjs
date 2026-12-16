@@ -15,6 +15,7 @@ import {
   attentionMemorySlots,
   attentionPresetIds,
   attentionPresets,
+  calculateAttentionRows,
   canCompleteAttentionChapter,
   compareAttentionValueCounterfactual,
   emptyAttentionLabEvidence,
@@ -24,6 +25,20 @@ import {
   inputForAttentionPresets,
   runCrossAttention,
 } from "../src/features/attention/attention-model.ts";
+
+test("the worked example mixes unrounded weights even when the displayed shares have three decimals", () => {
+  const { contexts, weights } = calculateAttentionRows({
+    queries: [[1, 0], [0, 0]],
+    keys: [[1.5, 0], [0, 1], [-0.5, 0.5]],
+    values: [[1, 0, 0.2], [0, 1, 0.1], [0.2, 0.8, 1]],
+  });
+  const total = Math.exp(1.5) + 1 + Math.exp(-0.5);
+  const third = (0.2 * Math.exp(1.5) + 0.1 + Math.exp(-0.5)) / total;
+  approximatelyEqual([contexts[0][2]], [third]);
+  assert.equal(contexts[0][2].toFixed(3), "0.263");
+  approximatelyEqual(weights[1], [1 / 3, 1 / 3, 1 / 3]);
+  approximatelyEqual(contexts[1], [0.4, 0.6, 1.3 / 3]);
+});
 
 const EPSILON = 1e-12;
 

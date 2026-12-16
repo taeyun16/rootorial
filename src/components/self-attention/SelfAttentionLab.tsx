@@ -86,16 +86,16 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
   const challengeCopy = {
     projection: {
       label: t("1 · 같은 입력에서 Q·K·V 만들기", "1 · One X, distinct roles"),
-      prompt: t("한 단어에서 질문(Q), 열쇠(K), 값(V)을 만듭니다. 같은 단어에 서로 다른 계산을 적용하면 세 결과도 같을까요?", "Make a query (Q), key (K) and value (V) from one word. Will different calculations on the same input give identical results?"),
+      prompt: t("한 단어에서 질문(Q), 찾을 단서(K), 가져올 값(V)을 만듭니다. 같은 입력을 서로 다른 표로 계산하면 결과도 모두 같을까요?", "One word supplies a query (Q), a key to match (K) and a value to read (V). Will the same input give identical numbers with three different sets of weights?"),
       predictions: [
         ["qkv-identical", t("Q=K=V로 모두 같다", "Q=K=V everywhere")],
-        ["same-x-separate-qkv", t("같은 X지만 projection이 달라 값이 다르다", "one X, but separate projections produce different values")],
+        ["same-x-separate-qkv", t("같은 입력에 서로 다른 가중치를 곱해 결과가 다르다", "different weights applied to the same input give different results")],
         ["only-v-differs", t("Q=K이고 V만 다르다", "Q=K, and only V differs")],
       ],
     },
     scaling: {
       label: t("2 · 점수 크기 조절", "2 · Score scaling"),
-      prompt: t("√d_h scaling이 가장 큰 key와 분포의 entropy를 어떻게 바꿀지 예측하고 scaling을 되살리세요.", "Predict how sqrt(d_h) scaling affects the top key and entropy, then repair scaling."),
+      prompt: t("모든 점수를 같은 양수(여기서는 √2)로 나누면 1등의 순위와 1등이 차지하는 비율은 각각 어떻게 될까요?", "Divide every score by the same positive number, √2 here. What happens to the winner’s rank and its share of the total weight?"),
       predictions: [
         ["top-changes", t("가장 큰 key가 바뀐다", "the top key changes")],
         ["scaled-is-sharper", t("scaling한 분포가 더 뾰족하다", "the scaled distribution is sharper")],
@@ -104,7 +104,7 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
     },
     "causal-mask": {
       label: t("3 · 미래 가리기", "3 · Causal visibility"),
-      prompt: t("두 번째 단어(행 1)는 뒤의 칸 2와 3을 읽어도 될까요? 미래를 가리는 설정을 켜고 실행한 뒤, 행 1의 마지막 두 비율을 확인하세요.", "Can the second word (row 1) read positions 2 and 3? Enable causal masking, run the model, then check the last two weights in row 1."),
+      prompt: t("두 번째 단어가 자기 뒤의 단어를 읽지 못하게 하세요. 현재 위치와 미래 위치의 비중은 각각 얼마가 될까요?", "Keep the second word from reading ahead. Which positions, including the current one, will still receive weight?"),
       predictions: [
         ["future-small-positive", t("미래 weight가 작지만 양수로 남는다", "future weights remain small and positive")],
         ["future-zero-row-renormalized", t("미래는 0이고 허용 key 합은 1이다", "future weights are zero and allowed keys renormalize to one")],
@@ -113,7 +113,7 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
     },
     "padding-key": {
       label: t("4 · 빈칸을 보이게 하면", "4 · Padding-key counterfactual"),
-      prompt: t("padding key를 일부러 보이게 하면, 실제 query와 padding 위치의 query가 각각 어떻게 달라질지 예측하세요.", "Predict what changes when the padding key is deliberately exposed while its padding query stays inactive."),
+      prompt: t("문장 길이를 맞춘 빈칸도 단서로 보이게 해 보세요. 다른 단어가 빈칸을 읽는 것과 빈칸이 직접 질문하는 것은 어떻게 다를까요?", "Make a padding key visible. Can a word read that blank, and can the blank itself ask a question?"),
       predictions: [
         ["padding-query-activates", t("padding 위치의 query도 함께 살아난다", "the padding query activates too")],
         ["nothing-changes", t("어떤 weight도 바뀌지 않는다", "no weight changes")],
@@ -122,7 +122,7 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
     },
     "multi-head": {
       label: t("5 · 헤드 합치기", "5 · Head merge"),
-      prompt: t("[T,2] head context 두 개를 합쳐 다음 장으로 넘길 shape를 예측하세요.", "Predict the handoff shape made from two [T,2] head contexts."),
+      prompt: t("한 단어에 대해 두 헤드가 숫자를 두 개씩 내놓습니다. 두 결과를 나란히 놓으면 단어 수와 한 단어의 숫자 수가 어떻게 바뀔까요?", "Two heads each return two numbers per word. Place the results side by side. What happens to the number of words and the width of each row?"),
       predictions: [
         ["average-heads-to-two", t("head를 평균 내 [T,2]", "average heads into [T,2]")],
         ["concat-preserves-token-shape", t("token마다 feature를 concat해 [T,4]", "concatenate features per token into [T,4]")],
@@ -184,8 +184,22 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
       ];
       setEvidence((current) => ({ events: Object.freeze([...current.events, ...events]) }));
       setTrace(nextTrace);
+      setActiveStage(requiredInspection[challengeId]);
+      setSelectedCell(null);
       setRuntimeFailure(false);
       setSuccessfulAttempt(grade.correct ? { attemptId, challengeId, config } : null);
+      const predictionHint: Partial<Record<SelfAttentionPrediction, string>> = {
+        "qkv-identical": t("같은 입력도 곱하는 표가 다르면 결과가 달라질 수 있습니다. Q와 K에서 같은 행, 같은 열의 숫자를 비교한 뒤 예측을 다시 고르세요.", "The same input can give different results with different weights. Compare the same row and column in Q and K, then predict again."),
+        "only-v-differs": t("질문 Q와 단서 K도 서로 다른 표를 사용합니다. Q와 K의 첫 행을 나란히 비교하세요.", "Q and K also use different weights. Compare their first rows side by side."),
+        "top-changes": t("8과 4를 각각 2로 나눠 보세요. 양쪽을 같은 양수로 나누면 어느 쪽이 더 큰지 바뀔까요?", "Divide 8 and 4 by 2. Does dividing both by the same positive number change which is larger?"),
+        "scaled-is-sharper": t("8과 4를 반으로 줄이면 차이도 4에서 2로 줄어듭니다. 두 점수가 가까워지면 비율은 더 쏠릴까요?", "Halving 8 and 4 shrinks their gap from 4 to 2. Would closer scores concentrate the weights more?"),
+        "future-small-positive": t("미래 위치는 비율을 구하기 전에 후보에서 뺍니다. 후보에 없는 단어가 몫을 받을 수 있을까요?", "Future positions leave the candidate set before weights are calculated. Can an excluded word receive any share?"),
+        "current-also-blocked": t("현재 행은 자기 자신까지 읽을 수 있습니다. 행 1에서 열 1과 그 뒤의 열을 구분하세요.", "A row can read itself. In row 1, distinguish column 1 from the columns after it."),
+        "padding-query-activates": t("빈칸을 읽을 수 있게 바꾼 것은 열입니다. 질문하는 쪽인 마지막 행도 바꿨는지 확인하세요.", "You exposed a column. Check whether that also enabled the final row, which asks the question."),
+        "nothing-changes": t("빈칸도 후보가 되면 나눠 가질 몫이 생깁니다. 실제 단어가 있는 첫 행의 마지막 열을 확인하세요.", "A visible padding key competes for a share. Inspect the last column of the first real word’s row."),
+        "average-heads-to-two": t("두 쌍을 평균 내면 두 숫자만 남습니다. 두 쌍을 모두 보존하려면 어떻게 나란히 놓아야 할까요?", "Averaging two pairs leaves two numbers. How can you keep both pairs side by side?"),
+        "concat-weight-tables": t("비율 표는 어느 단어를 얼마나 읽을지 알려 줍니다. 합칠 대상은 각 헤드가 읽어 온 값입니다. 한 행에 몇 개씩 있는지 세어 보세요.", "Weights tell you how much to read. Count the values returned by each head in one row before joining them."),
+      };
       const configHint = challengeId === "scaling" && !config.scaleScores
         ? t("√d_h scaling을 켠 뒤 다시 실행하세요.", "Turn on sqrt(d_h) scaling and run again.")
         : challengeId === "causal-mask" && !config.causal
@@ -202,7 +216,7 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
       } : {
         correct: false,
         title: grade.predictionCorrect ? t("설정 규칙이 아직 깨져 있습니다", "The setup rule is still broken") : t("예측과 실행 결과가 다릅니다", "The prediction differs from the executed result"),
-        message: configHint,
+        message: grade.predictionCorrect ? configHint : predictionHint[prediction] ?? configHint,
       });
       requestAnimationFrame(() => focusChoiceGroup(predictionRef.current));
     } catch {
@@ -326,14 +340,14 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
   return (
     <InteractiveLab
       kicker={t("CORE LAB · 핵심 3 + 선택 2 · PREDICT → CONFIGURE → RUN → INSPECT", "CORE LAB · 3 CORE + 2 OPTIONAL · PREDICT → CONFIGURE → RUN → INSPECT")}
-      title={t("Self-Attention Workbench", "Self-Attention Workbench")}
-      description={t("1번 Q·K·V 만들기, 3번 미래 가리기, 5번 헤드 합치기를 마치면 통과합니다. scaling과 padding 과제는 더 확인하고 싶을 때 하세요.", "Complete tasks 1, 3 and 5 to project Q, K and V, mask future tokens and join heads. The scaling and padding challenges are optional, for a closer look.")}
+      title={t("한 문장에서 질문과 단서를 만들어 보세요", "Build queries and keys from one sentence")}
+      description={t("1번 Q·K·V 만들기, 3번 미래 가리기, 5번 헤드 합치기를 마치면 통과합니다. 점수 조절과 빈칸 가리기는 선택입니다.", "Complete tasks 1, 3 and 5 to project Q, K and V, mask future tokens and join heads. The scaling and padding challenges are optional, for a closer look.")}
       className="self-attention-workbench"
       actions={<button ref={resetButtonRef} type="button" className="button button-ghost" aria-label={t("실습 전체 초기화 · Self-Attention 실습 전체 초기화", "Reset entire lab · Reset the entire Self-Attention lab")} onClick={resetAll}>{t("실습 전체 초기화", "Reset entire lab")}</button>}
     >
       <div data-interactive-ready={interactiveReady ? "true" : "false"}>
         <div className="self-attention-preset-row" role="group" aria-label={t("Self-Attention challenge preset", "Self-Attention challenges")}>
-          <span>{t("CHALLENGE PRESETS", "CHALLENGE PRESETS")}</span>
+          <span>{t("과제 선택", "Choose a task")}</span>
           {selfAttentionChallengeIds.map((id) => {
             const core = selfAttentionCoreChallengeIds.some((coreId) => coreId === id);
             return <button type="button" data-self-attention-preset={id} data-core-challenge={core ? "true" : "false"} aria-pressed={challengeId === id} onClick={() => chooseChallenge(id)} key={id}>{core ? t("핵심", "Core") : t("선택", "Optional")} · {challengeCopy[id].label}</button>;
@@ -341,12 +355,12 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
         </div>
 
         <div className="self-attention-control-panel">
-          <p className="challenge-control-summary">{t("이 과제에서 바꾸는 설정만 보여 줍니다. 나머지 조건은 기준 값으로 고정됩니다.", "Only the setting this challenge changes is shown; every other condition stays at its reference value.")}</p>
+          <p className="challenge-control-summary">{challengeCopy[challengeId].prompt}</p>
           {challengeId === "scaling" ? <DirectChoice compact label={t("Self-Attention score scaling", "Self-Attention score scaling")} value={configState.scaleScores ? 1 : 0} options={[{ value: 0, label: t("나누지 않음", "unscaled") }, { value: 1, label: "÷ √d_h" }]} onChange={(value) => updateConfig({ scaleScores: value === 1 })} /> : null}
           {challengeId === "causal-mask" ? <DirectChoice compact label={t("Self-Attention causal mask", "Self-Attention causal mask")} value={configState.causal ? 1 : 0} options={[{ value: 0, label: t("양방향", "bidirectional") }, { value: 1, label: "causal · j≤i" }]} onChange={(value) => updateConfig({ causal: value === 1 })} /> : null}
           {challengeId === "padding-key" ? <DirectChoice compact label={t("Self-Attention padding key visibility", "Self-Attention padding key visibility")} value={configState.exposePaddingKey ? 1 : 0} options={[{ value: 0, label: t("차단", "masked") }, { value: 1, label: t("일부러 보이게", "exposed on purpose") }]} onChange={(value) => updateConfig({ exposePaddingKey: value === 1 })} /> : null}
-          {challengeId === "projection" ? <div className="challenge-locked-invariant"><strong>Q/K/V</strong><span>{t("같은 X에서 서로 다른 projection을 계산", "Separate projections are computed from the same X")}</span></div> : null}
-          {challengeId === "multi-head" ? <div className="challenge-locked-invariant"><strong>[T, d_model]</strong><span>{t("head feature를 concat한 뒤 Wₒ를 거쳐 넘김", "Concatenate head features, then hand off through W_O")}</span></div> : null}
+          {challengeId === "projection" ? <div className="challenge-locked-invariant"><strong>Q/K/V</strong><span>{t("같은 입력 X로 질문, 단서, 값을 계산합니다", "Separate projections are computed from the same X")}</span></div> : null}
+          {challengeId === "multi-head" ? <div className="challenge-locked-invariant"><strong>[T, d_model]</strong><span>{t("T는 단어 자리 수, d_model은 한 행의 숫자 수입니다", "T counts token positions and d_model counts numbers per row")}</span></div> : null}
           <details className="challenge-advanced-settings">
             <summary>{t("고급 검사 설정", "Advanced inspection settings")}</summary>
             <div>
@@ -355,7 +369,7 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
               <label><span>{t("입력 gain · 극단값 시험", "Input gain · stress test")}</span><input aria-label={t("Self-Attention 입력 gain", "Self-Attention input gain")} type="number" inputMode="decimal" min="0.25" max="4" step="0.25" value={gainInput} onChange={(event) => { setGainInput(event.currentTarget.value); invalidateRun(); }} /></label>
             </div>
           </details>
-          <DirectChoice className="direct-choice-prediction" groupRef={predictionRef} label={t("실행 전 예측", "Prediction before running")} ariaLabel={t("Self-Attention 과제 예측", "Self-Attention challenge prediction")} value={prediction} options={challengeCopy[challengeId].predictions.map(([value, label]) => ({ value, label }))} onChange={(value) => { setPrediction(value as SelfAttentionPrediction); invalidateRun(); }} />
+          <DirectChoice className="direct-choice-prediction" groupRef={predictionRef} label={t("실행 전 예측", "Prediction before running")} ariaLabel={t("Self-Attention 과제 예측", "Self-Attention challenge prediction")} value={prediction} options={challengeCopy[challengeId].predictions.map(([value, label]) => ({ value, label }))} onChange={(value) => { if (value === prediction) return; setPrediction(value as SelfAttentionPrediction); invalidateRun(); }} />
           <div className="self-attention-run-actions">
             <button type="button" className="button button-primary" disabled={!prediction} aria-label={t("예측 고정 · 실행 · Self-Attention 계산 실행", "Lock prediction · run pipeline · Run the Self-Attention pipeline")} onClick={runChallenge}>{t("예측 고정 · 실행", "Lock prediction · run pipeline")}</button>
             <button type="button" className="button button-secondary" aria-label={t("현재 설정 초기화 · 현재 Self-Attention 과제 설정 초기화", "Reset current setup · Reset the current Self-Attention challenge setup")} onClick={resetCurrent}>{t("현재 설정 초기화", "Reset current setup")}</button>
@@ -363,8 +377,10 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
         </div>
 
         <div className={`self-attention-live-feedback${feedback ? feedback.correct ? " is-correct" : " is-incorrect" : ""}`} role="status" aria-live="polite" aria-atomic="true">
-          <strong>{feedback?.title ?? t("실행 전 예측과 설정을 고정하세요", "Lock a prediction and setup before running")}</strong>
-          <span>{feedback?.message ?? challengeCopy[challengeId].prompt}</span>
+          <strong>{feedback?.title ?? (prediction ? t("예측을 골랐습니다", "Prediction selected") : t("먼저 결과를 예상해 보세요", "Make a prediction first"))}</strong>
+          <span>{feedback?.message ?? (prediction
+            ? t("실행한 뒤 예측과 결과를 비교하세요. 맞으면 안내된 수치를 직접 확인해야 과제가 완료됩니다.", "Run the model and compare the result with your prediction. If they match, inspect the requested value to finish the task.")
+            : t("위의 보기에서 하나를 고르면 실행 버튼이 켜집니다.", "Choose one prediction above to enable the run button."))}</span>
         </div>
 
         {runtimeFailure ? <div className="self-attention-runtime-fallback" role="alert"><strong>{t("브라우저에서 Self-Attention을 계산하지 못했습니다", "Self-Attention failed to compute in the browser")}</strong><p>{t("입력 gain이나 계산한 값이 유한한 범위를 벗어났습니다. 이미 기록한 완료 증거는 그대로이고, 이 과제의 시작 설정으로 되돌릴 수 있습니다.", "The input gain or a value computed from it is no longer finite. Your completed work is unchanged, and you can return to this challenge's starting setup.")}</p><button ref={recoveryButtonRef} type="button" className="button button-secondary" onClick={recoverRuntime}>{t("이 과제의 시작 설정으로 되돌리기", "Return to this challenge's starting setup")}</button></div> : null}

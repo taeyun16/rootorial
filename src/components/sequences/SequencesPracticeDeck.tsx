@@ -24,8 +24,8 @@ import {
   type TemporalGradientPolicy,
   type TemporalGradientPrediction,
 } from "../../features/sequences/sequences-practice";
-import { DirectChoice } from "../interactive/DirectChoice";
 import {
+  PracticeChoice,
   PracticeDeck,
   PracticeResultChecks,
 } from "../interactive/PracticeDeck";
@@ -185,6 +185,7 @@ export function SequencesPracticeDeck() {
     updateAttempt("reproduce-shared-recurrence", [
       {
         id: "trace-shape",
+        retryControls: ["prediction"],
         label: t("두 sequence의 시점별 state shape 예측", "Predict both state-trace shapes"),
         passed: recurrencePrediction === "state-per-timestep",
         expected: t("각 timestep마다 state 하나", "one state per timestep"),
@@ -200,6 +201,7 @@ export function SequencesPracticeDeck() {
       },
       {
         id: "visible-recurrence",
+        retryControls: ["rule"],
         label: t("공개 sequence · T=3", "Visible sequence · T=3"),
         passed:
           recurrencePolicy === "shared-recurrence"
@@ -207,12 +209,13 @@ export function SequencesPracticeDeck() {
         expected: `[3, 1] · ${stateText(expectedVisible.states)}`,
         actual: `[${visible.outputShape.join(", ")}] · ${stateText(visible.states)}`,
         explanation: t(
-          "입력 x[t]를 읽고 이전 기억 h[t]를 반영해 h[t+1]을 만듭니다.",
-          "Each h[t+1] uses the current input x[t] and the previous state h[t].",
+          "한 칸씩 진행하면서 지금 입력 x[t]와 바로 전 기억 h[t]를 함께 써서 h[t+1]을 만듭니다. 둘째 칸부터 앞의 기억이 들어가는지 보세요.",
+          "Use both the current input x[t] and the previous memory h[t] to get h[t+1]. At the second step, check that you use the first step’s memory.",
         ),
       },
       {
         id: "second-recurrence",
+        retryControls: ["rule"],
         label: t("두 번째 sequence · T=4", "Second sequence · T=4"),
         passed:
           recurrencePolicy === "shared-recurrence"
@@ -240,6 +243,7 @@ export function SequencesPracticeDeck() {
     updateAttempt("diagnose-temporal-gradient", [
       {
         id: "gradient-path",
+        retryControls: ["prediction"],
         label: t("첫 입력까지 가는 gradient 경로 예측", "Predict the gradient path to the first input"),
         passed: gradientPrediction === "all-local-edges",
         expected: t("첫 국소 미분 × 모든 recurrent edge", "first local derivative × every recurrent edge"),
@@ -255,6 +259,7 @@ export function SequencesPracticeDeck() {
       },
       {
         id: "visible-gradient",
+        retryControls: ["rule"],
         label: t("보이는 경로 · recurrent edge 3개", "Visible path · 3 recurrent edges"),
         passed:
           gradientPolicy === "include-recurrent-gains"
@@ -262,12 +267,13 @@ export function SequencesPracticeDeck() {
         expected: `analytic ≈ numeric ${format(visible.numerical)}`,
         actual: `${format(visible.analytic)} vs ${format(visible.numerical)}`,
         explanation: t(
-          "각 h[t−1]→h[t] edge는 r(1−h[t]²)를 한 번씩 곱합니다.",
-          "Every h[t−1]→h[t] edge contributes one r(1−h[t]²) factor.",
+          "처음 변화가 다음 기억으로 건너갈 때마다 r과 1−h[t]²를 함께 곱합니다. 네 시점에서 첫 기억부터 마지막까지 건너가는 구간은 세 개입니다.",
+          "Each link between states multiplies a change by both r and 1−h[t]². With four steps there are three links from the first state to the last.",
         ),
       },
       {
         id: "second-gradient",
+        retryControls: ["rule"],
         label: t("두 번째 경로 · recurrent edge 4개", "Second path · 4 recurrent edges"),
         passed:
           gradientPolicy === "include-recurrent-gains"
@@ -297,6 +303,7 @@ export function SequencesPracticeDeck() {
     updateAttempt("transfer-gated-carry", [
       {
         id: "closed-output",
+        retryControls: ["prediction"],
         label: t("o=0일 때 cell·hidden 예측", "Predict cell and hidden when o=0"),
         passed: carryPrediction === "cell-survives-closed-output",
         expected: t("cell 유지 · hidden 0", "cell retained · hidden zero"),
@@ -312,30 +319,30 @@ export function SequencesPracticeDeck() {
       },
       {
         id: "visible-carry",
+        retryControls: ["rule"],
         label: t("보이는 gate · carry만", "Visible gates · carry only"),
         passed:
-          carryPolicy === "carry-write-reveal"
-          && close(visible.cell, expectedVisible.cell)
+          close(visible.cell, expectedVisible.cell)
           && close(visible.hidden, expectedVisible.hidden),
         expected: `c=${format(expectedVisible.cell)} · h=${format(expectedVisible.hidden)}`,
         actual: `c=${format(visible.cell)} · h=${format(visible.hidden)}`,
         explanation: t(
-          "f=1, i=0은 이전 cell 0.75를 보존하고 o=0은 hidden만 닫습니다.",
-          "f=1 and i=0 keep the prior cell value 0.75, while o=0 closes only the hidden output.",
+          "기억 c는 1×0.75+0×(−0.6)=0.75입니다. 마지막에 출력 비율 o=0을 곱하는 곳은 h뿐입니다. 기억까지 0으로 바꾸지 않았는지 보세요.",
+          "Memory c is 1×0.75+0×(−0.6)=0.75. Only h gets multiplied by the output gate o=0 at the end. Did you also erase the memory?",
         ),
       },
       {
         id: "second-carry",
+        retryControls: ["rule"],
         label: t("두 번째 gate · carry + write + reveal", "Second gates · carry + write + reveal"),
         passed:
-          carryPolicy === "carry-write-reveal"
-          && close(second.cell, expectedSecond.cell)
+          close(second.cell, expectedSecond.cell)
           && close(second.hidden, expectedSecond.hidden),
         expected: `c=${format(expectedSecond.cell)} · h=${format(expectedSecond.hidden)}`,
         actual: `c=${format(second.cell)} · h=${format(second.hidden)}`,
         explanation: t(
-          "새 gate 값에서도 f·이전 cell과 i·후보를 더한 뒤 o로 hidden을 드러냅니다.",
-          "With new gate values, f·old cell and i·candidate are still added before o reveals the hidden state.",
+          "이전 기억의 80%와 새 후보의 25%를 더하면 −0.4+0.2=−0.2입니다. 여기서는 출력 문이 열려 있어 o=0일 때만 생기는 실수는 드러나지 않습니다.",
+          "Keep 80% of the old memory and add 25% of the candidate, giving −0.4+0.2=−0.2. The output gate is open, so a bug specific to o=0 cannot show up here.",
         ),
       },
     ]);
@@ -429,7 +436,8 @@ second:  x=[-0.3,0.7,0,-0.1], r=0.4`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t("두 sequence의 시점별 state 예측", "Predict the state trace for both sequences")}
               value={recurrencePrediction}
               options={[
@@ -439,13 +447,14 @@ second:  x=[-0.3,0.7,0,-0.1], r=0.4`}</code></pre>
               ]}
               onChange={(value) => { setRecurrencePrediction(value); invalidate(activeId); }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rule"
               label="learnerRecurrence"
               value={recurrencePolicy}
               options={[
-                { value: "shared-recurrence", label: "tanh(x[t] + r·h[t])" },
                 { value: "input-only", label: "tanh(x[t])" },
                 { value: "sum-then-tanh", label: "tanh(sum(sequence))" },
+                { value: "shared-recurrence", label: "tanh(x[t] + r·h[t])" },
               ]}
               onChange={(value) => { setRecurrencePolicy(value); invalidate(activeId); }}
             />
@@ -475,22 +484,24 @@ second:  T=5, r=0.7`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("진단 영역", "DIAGNOSIS REGION")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t("x0→hT gradient 경로 예측", "Predict the x0→hT gradient path")}
               value={gradientPrediction}
               options={[
-                { value: "all-local-edges", label: t("모든 국소 edge의 곱", "Multiply every local edge") },
                 { value: "first-step-only", label: t("첫 step만", "Use only the first step") },
+                { value: "all-local-edges", label: t("모든 국소 edge의 곱", "Multiply every local edge") },
                 { value: "final-step-only", label: t("마지막 step만", "Use only the final step") },
               ]}
               onChange={(value) => { setGradientPrediction(value); invalidate(activeId); }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rule"
               label="learnerTemporalPath"
               value={gradientPolicy}
               options={[
-                { value: "include-recurrent-gains", label: "(1−h1²) · Π r(1−ht²)" },
                 { value: "omit-recurrent-gains", label: "(1−h1²) · Π (1−ht²)" },
+                { value: "include-recurrent-gains", label: "(1−h1²) · Π r(1−ht²)" },
                 { value: "last-local-derivative", label: "1−hT²" },
               ]}
               onChange={(value) => { setGradientPolicy(value); invalidate(activeId); }}
@@ -515,23 +526,25 @@ second:  T=5, r=0.7`}</code></pre>
             <pre><code>{`c = learnerCell(f, oldCell, i, candidate)
 h = learnerReveal(o, c)
 
-visible: old=0.75, f=1, i=0, o=0
+visible: old=0.75, g=-0.6, f=1, i=0, o=0
 second:  old=-0.5, g=0.8, f=0.8, i=0.25, o=0.7`}</code></pre>
             <p>{t("cell·후보와 세 gate 값은 고정됩니다.", "Cell, candidate, and all three gate values stay fixed.")}</p>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("전이 영역", "TRANSFER REGION")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t("o=0일 때 cell과 hidden 예측", "Predict cell and hidden when o=0")}
               value={carryPrediction}
               options={[
-                { value: "cell-survives-closed-output", label: t("cell 유지 · hidden 0", "Cell retained · hidden zero") },
                 { value: "closed-output-erases-both", label: t("cell·hidden 모두 0", "Both cell and hidden zero") },
                 { value: "hidden-always-equals-cell", label: "hidden = cell" },
+                { value: "cell-survives-closed-output", label: t("cell 유지 · hidden 0", "Cell retained · hidden zero") },
               ]}
               onChange={(value) => { setCarryPrediction(value); invalidate(activeId); }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rule"
               label="learnerCellReveal"
               value={carryPolicy}
               options={[

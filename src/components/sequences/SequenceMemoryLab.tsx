@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   evaluateSequenceLabMastery,
   gradeSequencePrediction,
+  RETAINED_GRADIENT_THRESHOLD,
   runSequenceTrace,
   sequencePresetIds,
   sequencePresets,
@@ -66,8 +67,8 @@ const presetCopy: Record<SequencePresetId, { ko: string; en: string }> = {
 };
 
 const predictionCopy: Record<SequencePrediction, { ko: string; en: string }> = {
-  retained: { ko: "초기 신호가 유지된다", en: "The early signal is retained" },
-  faded: { ko: "초기 신호가 거의 사라진다", en: "The early signal fades near zero" },
+  retained: { ko: "+1 신호의 영향이 남는다", en: "The +1 signal still has an effect" },
+  faded: { ko: "+1 신호의 영향이 거의 사라진다", en: "The effect of the +1 signal fades near zero" },
   reversed: { ko: "최종 상태의 방향이 뒤집힌다", en: "The final state reverses direction" },
 };
 
@@ -96,21 +97,29 @@ function feedbackText(feedback: LabFeedback, locale: "ko" | "en") {
   const isKo = locale === "ko";
   if (feedback.kind === "preset") {
     return isKo
-      ? `${presetCopy[feedback.preset].ko} 예시를 불러왔습니다. 실행하기 전에 마지막 state를 예측하세요.`
-      : `${presetCopy[feedback.preset].en} preset loaded. Predict the final state before running it.`;
+      ? `${presetCopy[feedback.preset].ko} 예시를 불러왔습니다. 실행하기 전에 아래에서 예측을 고르세요.`
+      : `${presetCopy[feedback.preset].en} preset loaded. Predict before running it.`;
   }
   if (feedback.kind === "cell") {
     return isKo
-      ? `${feedback.cellKind === "rnn" ? "단순 RNN" : "LSTM"} recurrence를 선택했습니다. 같은 sequence에서 기억 경로가 어떻게 달라질지 예측하세요.`
+      ? `${feedback.cellKind === "rnn" ? "단순 RNN" : "LSTM"} 방식을 선택했습니다. 같은 입력에서 기억이 어떻게 달라질지 예측하세요.`
       : `${feedback.cellKind === "rnn" ? "Vanilla RNN" : "LSTM"} recurrence selected. Predict how its memory path changes on the same sequence.`;
   }
   if (feedback.kind === "missing-prediction") {
     return isKo
-      ? "실행하기 전에 마지막 state를 예측해 고르세요. 결과를 본 뒤에 고른 답은 증거가 되지 않습니다."
-      : "Choose a final-state prediction before running. An answer chosen after seeing the trace does not count as evidence.";
+      ? "먼저 예측을 고르세요. 결과를 보기 전에 고른 답만 진도에 반영됩니다."
+      : "Choose a prediction first. Only predictions made before seeing the result count toward progress.";
   }
   if (feedback.kind === "prediction") {
     const outcome = predictionCopy[feedback.actual][locale];
+    const reason = feedback.actual === "reversed"
+      ? (isKo ? "짧은 간격과 순서만 바꿔 마지막 h의 부호가 바뀝니다." : "Reversing the short sequence changes the sign of the final h.")
+      : (isKo
+        ? `마지막 h의 민감도 ${format(feedback.signalGradient)}은 기준 ${RETAINED_GRADIENT_THRESHOLD} ${feedback.actual === "retained" ? "이상" : "미만"}입니다.`
+        : `Final h sensitivity is ${format(feedback.signalGradient)}, ${feedback.actual === "retained" ? "at or above" : "below"} the cutoff of ${RETAINED_GRADIENT_THRESHOLD}.`);
+    const retry = feedback.signalCellGradient === null
+      ? (isKo ? "현재 실행을 지운 뒤 RNN의 gain을 바꿔 새로 예측하세요." : "Retry the current setup and change the RNN gain for a new prediction.")
+      : (isKo ? "아직 보지 않은 간격을 고르세요. 두 간격을 다 봤다면 ‘실습 전체 초기화’로 기록을 지우고 새로 시작할 수 있습니다." : "Try an unseen gap. If you have seen both, Reset lab clears your progress and lets you start over.");
     const sensitivities = feedback.signalCellGradient === null
       ? `∂h_final/∂x_signal=${format(feedback.signalGradient)}`
       : `∂c_final/∂x_signal=${format(feedback.signalCellGradient)}, ∂h_final/∂x_signal=${format(feedback.signalGradient)}`;
@@ -118,16 +127,16 @@ function feedbackText(feedback: LabFeedback, locale: "ko" | "en") {
     if (feedback.correct) {
       if (!feedback.evidenceEligible) {
         return isKo
-          ? `예측 확인: ${outcome}. ${numbers}. 하지만 이미 결과를 본 동일 설정이라 연습 기록입니다. gain·preset·cell 중 하나를 바꾼 전이 예측으로 증거를 만드세요.`
-          : `Prediction confirmed: ${outcome}. ${numbers}. This exact setup was already revealed, so it is practice only. Change the gain, preset, or cell and make a transfer prediction for evidence.`;
+          ? `예측 확인: ${outcome}. ${numbers}. 이미 본 설정이라 연습 기록입니다. ${retry}`
+          : `Prediction confirmed: ${outcome}. ${numbers}. This exact setup was already revealed, so it is practice only. ${retry}`;
       }
       return isKo
         ? `예측 확인: ${outcome}. ${numbers}. 이제 서로 다른 timestep 두 개를 골라 기억 경로를 비교하세요.`
         : `Prediction confirmed: ${outcome}. ${numbers}. Now choose two different timesteps and compare the memory path.`;
     }
     return isKo
-      ? `예측 수정 필요: 실제로는 “${outcome}”입니다. ${numbers}. 이 설정의 결과는 공개되어 연습용이 되었습니다. 수치를 비교한 뒤 변수를 바꿔 전이 예측하세요.`
-      : `Prediction needs revision: the actual outcome is “${outcome}.” ${numbers}. This setup is now revealed and practice-only. Compare the values, then change a variable for a transfer prediction.`;
+      ? `예측 수정 필요: 실제로는 “${outcome}”입니다. ${reason} 이 설정은 이제 연습용입니다. ${retry}`
+      : `Prediction needs revision: the actual outcome is “${outcome}.” ${reason} This setup is now practice-only. ${retry}`;
   }
   if (feedback.kind === "step") {
     const gradients = feedback.cellGradient === null
@@ -144,17 +153,17 @@ function feedbackText(feedback: LabFeedback, locale: "ko" | "en") {
   }
   if (feedback.kind === "retry") {
     return isKo
-      ? "현재 실행만 지웠습니다. 이미 공개된 동일 설정은 연습용입니다. gain·preset·cell 중 하나를 바꾸면 새 전이 예측 증거가 됩니다."
-      : "Cleared only the current run. An already revealed setup is practice-only; change the gain, preset, or cell for new transfer evidence.";
+      ? "현재 실행만 지웠습니다. 같은 설정은 연습용입니다. 새 예측을 기록하려면 아직 보지 않은 간격이나 기억 방식을 고르세요."
+      : "Cleared this run only. The same setup is for practice. Choose a gap or memory type you have not tried to record a new prediction.";
   }
   if (feedback.kind === "reset") {
     return isKo
-      ? "lab 증거를 초기화했습니다. 이미 공개된 정확한 설정은 계속 연습용이므로 변수를 바꿔 다시 예측하세요."
-      : "Lab evidence reset. Exact setups already revealed remain practice-only, so change a variable before predicting again.";
+      ? "완료 기록과 이미 본 예시를 모두 지웠습니다. 긴 간격부터 새로 예측해 보세요."
+      : "Cleared the lab progress and all previously seen examples. Start a new prediction with the long gap.";
   }
   return isKo
-    ? "간격이 길 때 단순 RNN과 LSTM의 마지막 state를 각각 예측하고, 시점마다 기억이 어떻게 이어지는지 보세요."
-    : "Predict final state for both vanilla RNN and LSTM across a long gap, then inspect a timestep memory path.";
+    ? "긴 간격에서 첫 입력의 영향이 남을지 단순 RNN과 LSTM 각각에 대해 예측하고, 단계별로 기억을 비교하세요."
+    : "Predict whether the first input still matters after a long gap for both the simple RNN and LSTM. Compare their memories step by step.";
 }
 
 export function SequenceMemoryLab({
@@ -182,6 +191,7 @@ export function SequenceMemoryLab({
   const mastery = useMemo(() => evaluateSequenceLabMastery(evidence), [evidence]);
   const selected = trace && selectedStep !== null ? trace.steps[selectedStep] ?? null : null;
   const presetTokens = sequencePresets[preset].tokens;
+  const signalIndex = presetTokens.findIndex(({ id }) => id === "signal");
 
   useEffect(() => setInteractiveReady(true), []);
 
@@ -221,6 +231,7 @@ export function SequenceMemoryLab({
   }
 
   function resetLab() {
+    revealedSetups.current.clear();
     setPreset("long-gap");
     setCellKind("rnn");
     setRecurrentGain("0.5");
@@ -317,8 +328,8 @@ export function SequenceMemoryLab({
       kicker={t("필수 LAB · ORDER → STATE → MEMORY", "REQUIRED LAB · ORDER → STATE → MEMORY")}
       title={t("같은 숫자를 다른 순서로 읽으면 무엇이 남을까요?", "What changes when you read the same numbers in a different order?")}
       description={t(
-        "마지막에 남을 값을 먼저 예측하세요. 단순 RNN은 이전의 기억을 다음 단계로 넘깁니다. LSTM을 고르면 저장한 값 c와 그중 밖으로 보여 주는 값 h를 따로 읽어 보세요.",
-        "Predict the final value first. A simple RNN passes its previous state to the next step. For the LSTM, compare the stored value c with the visible output h at each step.",
+        "긴 간격에서는 첫 입력을 살짝 바꿀 때 마지막 기억이 얼마나 달라질지 예측하세요. 단순 RNN은 이전의 기억을 다음 단계로 넘깁니다. LSTM을 고르면 저장한 값 c와 그중 밖으로 보여 주는 값 h를 따로 읽어 보세요.",
+        "For the long gap, predict how much a tiny change to the first input affects the final memory. A simple RNN passes its previous state to the next step. For the LSTM, compare the stored value c with the visible output h at each step.",
       )}
       actions={(
         <button type="button" className="button button-ghost" onClick={resetLab}>
@@ -357,7 +368,7 @@ export function SequenceMemoryLab({
 
       <div className="sequences-run-grid">
         <fieldset className="sequences-cell-picker">
-          <legend>{t("recurrence 선택", "Choose a recurrence")}</legend>
+          <legend>{t("기억을 갱신하는 방법", "How to update memory")}</legend>
           {(["rnn", "lstm"] as const).map((candidate) => (
             <label key={candidate}>
               <input
@@ -384,19 +395,24 @@ export function SequenceMemoryLab({
               aria-label={t("RNN recurrent gain", "RNN recurrent gain")}
             />
             <small>{t(
-              "gain을 낮추면 먼 신호의 hidden·gradient가 더 빨리 감쇠합니다. 규칙 밖 값은 안전 fallback을 엽니다.",
-              "A lower gain makes distant hidden state and gradients decay faster. A value outside the allowed range is rejected with a message.",
+              "gain은 이전 기억을 다음 단계로 넘기는 비율입니다. 낮출수록 오래전 입력의 영향이 더 빨리 줄어듭니다.",
+              "Gain scales the previous memory passed to the next step. A smaller gain makes earlier inputs lose influence faster.",
             )}</small>
           </label>
         </fieldset>
 
         <fieldset className="sequences-prediction-fieldset">
-          <legend>{t("실행 전에 마지막 state 예측", "Predict the final state before running")}</legend>
+          <legend>{t("실행 전 예측", "Predict before running")}</legend>
           <DirectChoice
             compact
             groupRef={predictionRef}
-            label={t("초기 신호의 결과", "Outcome of the early signal")}
-            ariaLabel={t("마지막 state 예측", "Final-state prediction")}
+            label={preset === "reversed"
+              ? t("짧은 간격과 비교해 마지막 h의 부호가 바뀔까요?", "Will the sign of the final h change compared with the short gap?")
+              : t(
+                `첫 입력 +1의 변화에 마지막 기억 h가 얼마나 반응하는지를 민감도라고 합니다. 이 실습에서는 민감도가 ${RETAINED_GRADIENT_THRESHOLD} 이상이면 영향이 남았다고 봅니다.`,
+                `Sensitivity measures how strongly the final memory h responds to a small change in +1. In this lab a sensitivity of at least ${RETAINED_GRADIENT_THRESHOLD} counts as retention.`,
+              )}
+            ariaLabel={t("마지막 기억 예측", "Final-state prediction")}
             value={prediction}
             disabled={Boolean(trace)}
             options={predictionOrder.map((candidate) => ({ value: candidate, label: predictionCopy[candidate][locale] }))}
@@ -408,7 +424,7 @@ export function SequenceMemoryLab({
               className="button button-primary"
               onClick={runSequence}
             >
-              {t("sequence recurrence 실행", "Run sequence recurrence")}
+              {t("기억 변화 계산하기", "Calculate memory changes")}
             </button>
             <button type="button" className="button button-ghost" onClick={resetRun}>
               {t("현재 실행 다시 예측", "Retry current setup")}
@@ -434,6 +450,10 @@ export function SequenceMemoryLab({
           </button>
         </div>
       ) : null}
+
+      <p className="sequences-live-feedback" role="status" aria-live="polite" aria-atomic="true">
+        {feedbackText(feedback, locale)}
+      </p>
 
       {trace ? (
         <section className="sequences-trace-workspace" aria-labelledby="sequences-trace-title">
@@ -474,9 +494,11 @@ export function SequenceMemoryLab({
                 <span>{t("선택한 입력", "SELECTED INPUT")}</span>
                 <strong>{tokenLabel(selected.tokenId, selected.input, locale)}</strong>
                 <p>{t(
-                  `입력 t${selected.index}을 읽은 뒤의 기억은 h[${selected.index + 1}]입니다. 다른 입력도 하나 선택해 아래 수치가 어떻게 변하는지 비교하세요.`,
-                  `The state after input t${selected.index} is h[${selected.index + 1}]. Select one other input and compare the values below.`,
-                )}</p>
+                  `입력 t${selected.index}을 읽은 뒤의 기억은 h[${selected.index + 1}]입니다. `,
+                  `The state after input t${selected.index} is h[${selected.index + 1}]. `,
+                )}{selected.index < signalIndex
+                  ? t(`아직 x[${signalIndex}]의 +1을 읽기 전이라 민감도는 0입니다.`, `Sensitivity is zero because the +1 at x[${signalIndex}] has not been read yet.`)
+                  : t(`x[${signalIndex}]의 +1을 조금 바꾸면 이 기억이 얼마나 달라질지 다른 시점과 비교하세요.`, `Compare how a small change to the +1 at x[${signalIndex}] affects this state at different steps.`)}</p>
               </div>
               <dl>
                 <div><dt>candidate</dt><dd>{format(selected.candidate)}</dd></div>
@@ -484,14 +506,14 @@ export function SequenceMemoryLab({
                 {cellKind === "lstm" ? <div><dt>cell c</dt><dd>{format(selected.cell)}</dd></div> : null}
                 {selected.cellGradientToSignal === null ? null : (
                   <div>
-                    <dt>{t("cell에 남은 신호의 민감도 ∂cₜ/∂x_signal", "cell-carry sensitivity ∂c_t/∂x_signal")}</dt>
+                    <dt>{t("cell에 남은 신호의 민감도", "cell-carry sensitivity")} ∂c[{selected.index + 1}]/∂x[{signalIndex}]</dt>
                     <dd>{format(selected.cellGradientToSignal)}</dd>
                   </div>
                 )}
                 <div>
                   <dt>{selected.cellGradientToSignal === null
-                    ? t("hidden 민감도 ∂hₜ/∂x_signal", "hidden sensitivity ∂h_t/∂x_signal")
-                    : t("hidden에 드러난 신호의 민감도 ∂hₜ/∂x_signal", "hidden-reveal sensitivity ∂h_t/∂x_signal")}</dt>
+                    ? t("hidden 민감도", "hidden sensitivity")
+                    : t("hidden에 드러난 신호의 민감도", "hidden-reveal sensitivity")} ∂h[{selected.index + 1}]/∂x[{signalIndex}]</dt>
                   <dd>{format(selected.gradientToSignal)}</dd>
                 </div>
                 {selected.inputGate === null ? null : <div><dt>input gate i</dt><dd>{format(selected.inputGate)}</dd></div>}
@@ -513,10 +535,6 @@ export function SequenceMemoryLab({
           )}
         </section>
       ) : null}
-
-      <p className="sequences-live-feedback" role="status" aria-live="polite" aria-atomic="true">
-        {feedbackText(feedback, locale)}
-      </p>
 
       <div className="sequences-evidence" aria-label={t("필수 sequence 실습의 완료 증거", "Required sequence-lab progress")}>
         <span className={evidence.correctOrderPrediction ? "is-complete" : undefined}>{evidence.correctOrderPrediction ? "✓" : "○"} {t("순서 반전 예측", "reverse-order prediction")}</span>

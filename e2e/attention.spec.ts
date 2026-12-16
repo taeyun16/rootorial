@@ -93,7 +93,7 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
 
   const lab = page.locator(".attention-routing-lab");
   await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1, { timeout: 30_000 });
-  const prediction = choiceGroup(lab, "가장 많이 읽을 source 행 예측");
+  const prediction = choiceGroup(lab, "가장 큰 비중을 받을 단서 예측");
   const run = lab.getByRole("button", { name: "Attention 실행" });
   const query0 = lab.getByLabel("query 성분 q0");
   const query1 = lab.getByLabel("query 성분 q1");
@@ -105,7 +105,7 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
 
   await query0.fill("1.79e308");
   await query1.fill("1.79e308");
-  await choose(lab, "가장 많이 읽을 source 행 예측", "subject");
+  await choose(lab, "가장 큰 비중을 받을 단서 예측", "subject");
   await run.click();
   await expect(lab.locator(".attention-runtime-fallback")).toContainText("브라우저에서 Attention을 실행하지 못했습니다");
   const recover = lab.getByRole("button", { name: "고정 예시로 되돌리기" });
@@ -115,24 +115,27 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
   await expect(query1).toHaveValue("0.1");
   await expect(lab.locator(".attention-runtime-fallback")).toHaveCount(0);
 
-  await choose(lab, "가장 많이 읽을 source 행 예측", "place");
+  await choose(lab, "가장 큰 비중을 받을 단서 예측", "place");
   await run.click();
   await expect(run).toBeFocused();
   await expect(lab.locator(".attention-live-feedback")).toContainText("실제 top은 주체 단서");
+  await expect(lab.locator(".attention-live-feedback")).toContainText("0.100");
+  await expect(lab.locator(".attention-live-feedback")).toContainText("1.400");
   await expect(lab.locator(".attention-evidence .is-complete")).toHaveCount(0);
   await expect(lab.locator(".attention-evidence")).toHaveAttribute("data-mastered", "false");
 
   await lab.getByRole("button", { name: "현재 설정 다시 예측" }).click();
-  await choose(lab, "가장 많이 읽을 source 행 예측", "subject");
+  await choose(lab, "가장 큰 비중을 받을 단서 예측", "subject");
   await run.click();
   await expect(lab.locator(".attention-live-feedback")).toContainText("예측이 맞았습니다");
+  await expect(lab.locator(".attention-live-feedback")).toContainText("연습용");
   await expect(lab.locator(".attention-evidence .is-complete")).toHaveCount(0);
   await expect(lab.locator(".attention-evidence")).toHaveAttribute("data-mastered", "false");
 
   const placePreset = lab.locator('[data-attention-preset="find-place"]');
   await placePreset.click();
   await expect(placePreset).toHaveAttribute("aria-pressed", "true");
-  await choose(lab, "가장 많이 읽을 source 행 예측", "place");
+  await choose(lab, "가장 큰 비중을 받을 단서 예측", "place");
   await run.click();
   await expect(lab.locator(".attention-live-feedback")).toContainText("예측이 맞았습니다");
   await expect(lab.locator(".attention-evidence .is-complete")).toHaveCount(0);
@@ -157,7 +160,7 @@ test("completes routing evidence, four repairs, and concepts in the Korean draft
 
   const actionPreset = lab.locator('[data-attention-preset="find-action"]');
   await actionPreset.click();
-  await choose(lab, "가장 많이 읽을 source 행 예측", "action");
+  await choose(lab, "가장 큰 비중을 받을 단서 예측", "action");
   await run.click();
   await expect(lab.locator(".attention-live-feedback")).toContainText("예측이 맞았습니다");
   await expect(lab.locator(".attention-evidence")).toHaveAttribute("data-mastered", "true");
@@ -266,10 +269,12 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   const prediction = choiceGroup(lab, "Top source row prediction");
   await choose(lab, "Top source row prediction", "action");
   const run = lab.getByRole("button", { name: "Run Attention" });
+  await run.evaluate(button => button.scrollIntoView({ block: "center" }));
   await run.focus();
   await run.press("Enter");
   await expect(run).toBeFocused();
   await expect(lab.locator(".attention-live-feedback")).toContainText("Correct");
+  await expect(lab.locator(".attention-live-feedback")).toBeInViewport({ ratio: 1 });
 
   const contributionStage = lab.getByRole("tab", { name: /αⱼvⱼ contributions/ });
   await contributionStage.focus();

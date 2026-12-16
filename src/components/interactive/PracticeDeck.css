@@ -1,0 +1,40 @@
+.practice-learner-controls .direct-choice button {
+  min-height: 48px;
+}
+.practice-learner-controls .direct-choice :is(legend, button strong) {
+  font-size: 13px;
+}
+.practice-corrections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 18px 16px;
+  background: var(--paper-subtle);
+}
+.practice-corrections p {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.practice-corrections .practice-retry {
+  min-height: 48px;
+  padding: 8px 14px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid currentColor;
+  border-radius: 6px;
+}
+.practice-retry:is(:hover, :focus-visible) {
+  background: var(--accent);
+  color: var(--white);
+}
+.practice-workspace .practice-check-list :is(dd, p, article > span) {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}

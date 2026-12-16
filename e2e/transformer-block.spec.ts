@@ -158,7 +158,7 @@ test("completes five block challenges, four repairs, and concepts in the Korean 
     lab,
     id: "layernorm",
     prediction: "feature-axis-centered-with-epsilon",
-    configure: async () => choose(lab, "Transformer block pre-norm", "1"),
+    configure: async () => choose(lab, "먼저 정규화할지 선택하세요", "1"),
     requiredCell: /^target LN\(x₀\) \[4,4\], cat, d2:/,
     completedCount: 2,
   });
@@ -335,11 +335,11 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   await choose(lab, "Transformer block challenge prediction", "feature-axis-centered-with-epsilon");
   await run.focus();
   await run.press("Enter");
-  await expect(lab.locator(".transformer-block-live-feedback")).toContainText("assembly setup is still broken");
+  await expect(lab.locator(".transformer-block-live-feedback")).toContainText("Choose “Normalize first”");
   await expect(lab.locator(".transformer-block-stage-panel")).toContainText("LAYERNORM BYPASSED IN EXECUTED BRANCH");
   await expect(lab.locator(".transformer-block-stage-panel")).toContainText("REFERENCE LN STATS · NOT APPLIED");
   await expect(lab.getByRole("button", { name: /^executed Attention input x₀ · LN bypassed \[4,4\], cat, d2:/ })).toBeVisible();
-  const preNormChoice = await choose(lab, "Transformer block pre-norm", "1");
+  const preNormChoice = await choose(lab, "Choose whether to normalize first", "1");
   const correctPrediction = await choose(lab, "Transformer block challenge prediction", "feature-axis-centered-with-epsilon");
   await run.focus();
   await run.press("Enter");
@@ -539,10 +539,9 @@ test("retries and completes independent Transformer Block practice on fresh exam
     name: "Reset all three challenges",
   }).click();
   await expect(practice.locator(".practice-deck-header > strong")).toHaveText("0 / 3");
-  await expect(
-    choiceGroup(practice, "Predict the two-residual state flow")
-      .locator('[data-choice-value="both-branches-update-shared-stream"]'),
-  ).toBeFocused();
+  const firstGroup = choiceGroup(practice, "Predict the two-residual state flow");
+  await expect(firstGroup.getByRole("button").first()).toBeFocused();
+  await expect(firstGroup.locator('[aria-pressed="true"]')).toHaveCount(0);
   expect(await transformerBlockOverflow(page)).toEqual([]);
   expect(consoleErrors).toEqual([]);
 });

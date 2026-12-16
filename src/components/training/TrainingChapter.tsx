@@ -1,3 +1,5 @@
+import { AppliedTransferCheck } from "../AppliedTransferCheck";
+import { NumberExample, NumberExampleLink, NumberOptions } from "../formula-explorers/NumberExample";
 import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -15,20 +17,21 @@ import { useLocale } from "../../features/localization/localization";
 import {
   canCompleteTrainingChapter,
   softmaxRows,
+  crossEntropyFromLogits,
+  meanCrossEntropy,
 } from "../../features/training/training-simulator";
 import { AuthControls } from "../AuthControls";
 import { ChapterToc } from "../ChapterToc";
 import { CitationSection } from "../CitationSection";
 import { CompleteChapter } from "../CompleteChapter";
 import { ArrayDiagram } from "../interactive/ArrayDiagram";
-import { MatrixGrid } from "../interactive/MatrixGrid";
 import { LanguageSwitcher } from "../LanguageSwitcher";
 import { MathFormula } from "../MathFormula";
 import { NotebookCell } from "../NotebookCell";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { PythonCode } from "../PythonCode";
 import { RootorialMark } from "../RootorialMark";
-import { TransformerLearningGuide, TransformerStartLink } from "../TransformerLearningGuide";
+import { LabRecall, TransformerLearningGuide, TransformerStartLink } from "../TransformerLearningGuide";
 import { TrainingBatchLab } from "./TrainingBatchLab";
 import { TrainingConceptCheck } from "./TrainingConceptCheck";
 import { TrainingLoopDebugger } from "./TrainingLoopDebugger";
@@ -38,9 +41,9 @@ import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
-    { id: "batch-logits", label: "batch×class logits" },
-    { id: "softmax-ce", label: "Softmax와 CE" },
-    { id: "loop", label: "훈련 loop와 Adam" },
+    { id: "batch-logits", label: "표본별 점수" },
+    { id: "softmax-ce", label: "점수에서 벌점까지" },
+    { id: "loop", label: "한 묶음씩 훈련하기" },
     { id: "batch-lab", label: "필수 mini-batch 실습" },
     { id: "numpy-bridge", label: "선택 · NumPy로 재현" },
     { id: "generalization", label: "검증과 Dropout" },
@@ -63,8 +66,68 @@ const tocItems = {
   ],
 } as const;
 
-const exampleLogits = [[3, 1, 0], [0, 2, 1]];
-const exampleProbabilities = softmaxRows(exampleLogits);
+function BatchPenaltyExample() {
+  const { locale } = useLocale();
+  const t = (ko: string, en: string) => locale === "ko" ? ko : en;
+  const [score, setScore] = useState(3);
+  const logits = [[score, 1, 0], [0, 2, 1]];
+  const labels = [0, 1];
+  const probabilities = softmaxRows(logits);
+  const losses = logits.map((scores, i) => crossEntropyFromLogits(scores, labels[i]));
+  const mean = meanCrossEntropy(logits, labels);
+  const shifted = logits[0].map(value => value - Math.max(...logits[0]));
+  const exponents = shifted.map(value => Math.exp(value));
+  return (
+    <NumberExample
+      question={t("A의 점수를 바꾸면 B의 벌점도 바뀔까요?", "Does changing a score for A affect the penalty for B?")}
+      lab="#batch-lab"
+      practice={t(
+        `두 표본의 평균 손실은 ${mean.toFixed(3)}입니다. 실습에서는 두 표본으로 한 번 학습한 뒤, 이 둘과 전체 일곱 개의 평균이 각각 오를지 내릴지 예측하세요.`,
+        `The mean of ${mean.toFixed(3)} covers two examples. In the lab, predict how one update on two examples will affect their mean loss and the mean over all seven.`,
+      )}
+      calculation={<>
+        <p>{t("A의 세 점수에서 가장 큰 수를 각각 뺍니다. 그다음 e(약 2.718)를 각 결과만큼 거듭제곱합니다. 최댓값을 먼저 빼면 확률은 같고 계산할 수는 작아집니다.", "Subtract A’s largest score from each score, then raise e (about 2.718) to each result. This keeps the numbers small without changing the probabilities.")}</p>
+        <code>[{logits[0].join(", ")}] → [{shifted.join(", ")}]<br />→ [{exponents.map(v => v.toFixed(3)).join(", ")}]</code>
+        <p>{t("첫 값을 세 값의 합으로 나누면 정답 0번의 확률입니다. 그 확률의 자연로그(ln)에 음수를 붙이면 벌점입니다.", "Divide the first value by the sum of all three for the probability of class 0. Its negative natural log (ln) gives the penalty.")}</p>
+        <code>{exponents[0].toFixed(3)} ÷ {exponents.reduce((a, b) => a + b, 0).toFixed(3)} ≈ {probabilities[0][0].toFixed(3)}<br />
+          −ln({probabilities[0][0].toFixed(3)}) ≈ {losses[0].toFixed(3)}</code>
+        <p>{t("두 벌점을 더해 2로 나눕니다. 화면에만 반올림한 값을 표시합니다.", "Add the two penalties and divide by two. Only the display is rounded.")}</p>
+        <code>({losses[0].toFixed(3)} + {losses[1].toFixed(3)}) ÷ 2 ≈ {mean.toFixed(3)}</code>
+      </>}
+    >
+      <p>{t("한 묶음에 표본 A와 B가 있습니다. 세 후보 중 A의 정답은 0번, B의 정답은 1번입니다. A의 정답 점수를 3에서 0으로 낮춰 보세요.", "One batch contains A and B. Of the three classes, A belongs to class 0 and B to class 1. Lower the score for A’s correct class from 3 to 0.")}</p>
+      <NumberOptions label={t("A의 0번 점수", "Class 0 score for A")} selected={score} onSelect={setScore}
+        options={[3, 1, 0].map(value => ({ value, label: String(value) }))} />
+      <table>
+        <thead><tr><th>{t("표본", "Sample")}</th><th>{t("점수", "Scores")}</th><th>{t("정답 확률", "Target p")}</th><th>{t("벌점", "Loss")}</th></tr></thead>
+        <tbody>{["A", "B"].map((name, i) => (
+          <tr key={name} data-highlight={i === 0}>
+            <th scope="row">{name}</th><td>[{logits[i].join(", ")}]</td>
+            <td>{probabilities[i][labels[i]].toFixed(3)}</td><td>{losses[i].toFixed(3)}</td>
+          </tr>
+        ))}</tbody>
+      </table>
+      <p role="status">
+        <strong>{t("평균 벌점", "Mean loss")} {mean.toFixed(3)}</strong><br />
+        {score === 1
+          ? t("A의 0번과 1번 점수가 같아서 확률도 같습니다.", "A gives classes 0 and 1 equal scores, so they get equal probabilities.")
+          : score === 0
+            ? t("A는 정답보다 1번에 더 높은 확률을 줘서 벌점이 커졌습니다.", "A favors class 1 over the target, increasing the penalty.")
+            : t("A는 정답인 0번에 가장 높은 확률을 줍니다.", "A gives its highest probability to the target, class 0.")}
+        {" "}{t("확률은 한 행 안에서 구하므로 B의 벌점은 그대로입니다.", "Each row sets its own probabilities, so B’s penalty stays fixed.")}
+      </p>
+      <table>
+        <caption>{t("후보별 확률 · 각 행의 합은 반올림 전 1", "Class probabilities · each row sums to 1 before rounding")}</caption>
+        <thead><tr><th>{t("표본", "Sample")}</th>{[0, 1, 2].map(id => <th key={id}>{id}</th>)}</tr></thead>
+        <tbody>{["A", "B"].map((name, i) => (
+          <tr key={name}><th scope="row">{name}</th>{[0, 1, 2].map(id => (
+            <td key={id}>{id === labels[i] ? <strong>{probabilities[i][id].toFixed(3)}</strong> : probabilities[i][id].toFixed(3)}</td>
+          ))}</tr>
+        ))}</tbody>
+      </table>
+    </NumberExample>
+  );
+}
 
 export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number }) {
   const { locale } = useLocale();
@@ -115,11 +178,11 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
         <article className="lesson-article">
           <header className="lesson-hero training-lesson-hero">
             <p className="eyebrow">
-              LOGITS → SOFTMAX/CE → BACKWARD → ADAM → VALIDATION · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
+              {t("일부를 학습한 뒤 전체와 비교하기", "One batch and the full dataset")} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">04</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
-            <TransformerStartLink chapterSlug="training" ko="이번 묶음과 전체의 평균을 비교하세요" en="Compare batch and full-set averages" />
+            <TransformerStartLink chapterSlug="training" ko="이번 묶음과 전체의 평균 손실을 비교하세요" en="Compare mean loss for the batch and the full set" />
             <p className="lesson-deck">
               {isKo ? (
                 <>표본 7개를 두 개씩 묶어 모델을 고칩니다. 마지막 한 개까지 쓰면 <em>몇 번 갱신할까요?</em> 학습에 쓰지 않은 표본으로 어느 시점의 모델이 가장 좋은지도 확인합니다.</>
@@ -127,15 +190,16 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
                 <>Train on seven examples, two at a time. <em>How many updates</em> will you make if you include the last example? Use separate validation examples to decide which version of the model to keep.</>
               )}
             </p>
+            <NumberExampleLink href="#softmax-ce" />
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives">
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
               <ul>
-                <li>{t("X[B,F]→H[B,D]→logits[B,K] shape를 추적하고 stable softmax와 cross entropy를 각 행에 적용할 수 있다.", "Trace X[B,F]→H[B,D]→logits[B,K] and apply stable softmax and cross entropy to each row.")}</li>
-                <li>{t("N개 표본을 mini-batch로 나누고 epoch와 update를 구분해 ceil(N/B)를 계산할 수 있다.", "Partition N samples into mini-batches, distinguish epochs from updates, and compute ceil(N/B).")}</li>
-                <li>{t("gradient 비우기→forward→평균 loss→backward→Adam step을 차례로 실행하며 gradient와 optimizer state를 구분할 수 있다.", "Execute zero gradient→forward→mean loss→backward→Adam step while separating gradients from optimizer state.")}</li>
-                <li>{t("train/validation 곡선과 dropout의 train/eval 동작으로 최적화 실패, underfit, overfit을 구분할 수 있다.", "Use train/validation curves and dropout train/eval behavior to distinguish optimization failure, underfitting, and overfitting.")}</li>
-                <li>{t("같은 loop를 embedding lookup에 적용해, 어느 embedding 행에 데이터에서 오는 gradient가 생길지 예측할 수 있다.", "Apply the same loop to an embedding lookup and predict which embedding rows receive gradient from the data.")}</li>
+                <li>{t("한 표본의 후보별 점수를 합이 1인 확률로 바꿉니다.", "Turn one sample’s scores into probabilities that sum to one.")}</li>
+                <li>{t("정답에 준 확률로 벌점을 구하고 한 묶음의 평균을 냅니다.", "Use the probability of each target to calculate a penalty, then average the penalties.")}</li>
+                <li>{t("일곱 표본을 두 개씩 나눠 몇 번 가중치를 바꾸는지 셉니다.", "Count updates when seven samples are processed two at a time.")}</li>
+                <li>{t("이번 묶음에서 계산한 기울기와 다음 묶음까지 남는 기록을 구분합니다.", "Distinguish the current gradients from the information kept for the next update.")}</li>
+                <li>{t("훈련에 쓴 표본과 따로 남겨 둔 표본의 손실을 비교합니다.", "Compare loss on training examples with loss on held-out examples.")}</li>
               </ul>
             </div>
           </header>
@@ -144,18 +208,18 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
 
           <section className="article-section" id="batch-logits">
             <div className="margin-label">01 — BATCH × CLASS</div>
-            <h2>{t("지난 장의 출력 하나를 class마다 하나씩, K개의 logit으로 넓힙니다", "Widen last chapter's single output into one logit per class")}</h2>
+            <h2>{t("선택지가 세 개라면 점수도 세 개가 필요합니다", "Widen last chapter's single output into one logit per class")}</h2>
             <p>{t(
-              "신경망의 affine→activation→affine 뼈대는 그대로입니다. 달라지는 것은 한 행이 K개의 제한 없는 점수를 낸다는 점입니다. batch 축 B는 표본을 모으고, class 축 K는 한 표본이 고를 후보를 모읍니다.",
-              "The structure affine → activation → affine does not change. The difference is that each row emits K unbounded scores. The batch axis B collects samples; the class axis K collects candidates for one sample.",
+              "앞 장은 점수 하나로 0과 1을 구분했습니다. 이번에는 표본마다 세 후보의 점수(로짓)를 각각 구합니다. 표본을 묶은 것을 배치라고 부릅니다. 표에서 한 행은 표본 하나, 한 열은 후보 하나입니다.",
+              "Last time, one score separated 0 from 1. Now each sample gets three scores (logits), one per class. A group of samples is a batch. Each row represents a sample and each column represents a class.",
             )}</p>
             <div className="concept-callout training-prerequisite">
               <span className="callout-mark">↩</span>
               <div>
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
                 <p>{t(
-                  "벡터 장의 행렬 shape, 최적화 장의 loss와 learning rate, 신경망 장의 logit과 hidden feature, δ²→δ¹→parameter gradient 경로를 그대로 씁니다.",
-                  "Reuse matrix shapes from vectors; loss and learning rate from optimization; and logits, hidden features, and the δ²→δ¹→parameter-gradient path from neural networks.",
+                  "앞 장에서 중간에 은닉층을 두는 방법을 배웠습니다. 아래 그림은 은닉층을 둔 경우입니다. 필수 실습에서는 가중치 변화를 쉽게 추적하도록 입력 두 개에서 점수 세 개를 바로 계산합니다.",
+                  "The diagram shows a network with a hidden layer, as in the previous chapter. To make weight changes easy to follow, the required lab computes three scores directly from two inputs.",
                 )}</p>
                 <PreviousChapterLink />
               </div>
@@ -182,32 +246,10 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
           <section className="article-section" id="softmax-ce">
             <div className="margin-label">02 — SOFTMAX + CE</div>
             <h2>{t("정답에 준 확률로 표본마다 벌점을 계산합니다", "Use the probability of the correct class to score each sample")}</h2>
+            <BatchPenaltyExample />
             <p>{t(
-              "표본 A의 점수 [3, 1, 0]에서 가장 큰 값 3을 각각 빼면 [0, −2, −3]입니다. 각 수를 e의 지수로 올리면 약 [1, 0.135, 0.050]입니다. 각각을 세 값의 합으로 나누면 아래 표의 확률이 됩니다. 최댓값을 먼저 빼도 확률은 같고, 계산 중 수가 너무 커지는 일을 피할 수 있습니다.",
-              "Start with sample A’s scores [3, 1, 0]. Subtract the largest score, 3, to get [0, −2, −3]. Raising e to each power gives about [1, 0.135, 0.050]. Divide each value by their sum to get the probabilities below. Subtracting the maximum keeps the probabilities unchanged and avoids very large exponentials.",
-            )}</p>
-            <div className="training-softmax-grid">
-              <MatrixGrid
-                values={exampleLogits}
-                label={t("두 표본의 logits", "Logits for two samples")}
-                rowLabels={[t("표본 A", "sample A"), t("표본 B", "sample B")]}
-                columnLabels={["class 0", "class 1", "class 2"]}
-                tone="indigo"
-                formatValue={(value) => value.toFixed(2)}
-              />
-              <span className="formula-transition">{t("행마다 소프트맥스", "row softmax")}</span>
-              <MatrixGrid
-                values={exampleProbabilities}
-                label={t("행별 class 확률", "Class probabilities by row")}
-                rowLabels={[t("표본 A", "sample A"), t("표본 B", "sample B")]}
-                columnLabels={["class 0", "class 1", "class 2"]}
-                tone="forest"
-                formatValue={(value) => value.toFixed(3)}
-              />
-            </div>
-            <p>{t(
-              "표본 A의 정답이 0번이라면 첫 칸의 확률 0.844를 골라 −log(0.844) ≈ 0.17의 벌점을 줍니다. 정답에 준 확률이 작을수록 벌점은 커집니다. 아래 식에서 Σ는 각 표본의 벌점을 더하라는 뜻이고, B는 묶음의 표본 수입니다. 두 표본이면 두 벌점의 합을 2로 나눕니다.",
-              "If sample A belongs to class 0, take its first probability, 0.844. Its penalty is −log(0.844) ≈ 0.17. Lower probability for the true class means a larger penalty. In the loss formula, Σ adds the penalties and B counts the samples. For two samples, divide the sum by two.",
+              "점수를 행마다 합이 1인 확률로 바꾸는 계산이 소프트맥스입니다. 정답에 준 확률로 구한 벌점을 교차 엔트로피(CE)라고 합니다. 아래 식에서 i는 표본, yᵢ는 그 표본의 정답 번호입니다. Σ는 벌점을 모두 더하라는 뜻이고 B는 표본 수입니다.",
+              "Softmax turns each row of scores into probabilities that sum to one. The penalty from the probability of the correct class is cross entropy (CE). In the loss formula i identifies a sample and yᵢ is its target class. Σ adds the penalties and B counts the samples.",
             )}</p>
             <div className="training-formula-grid">
               <article>
@@ -222,9 +264,9 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
             <div className="concept-callout misconception-callout">
               <span className="callout-mark">!</span>
               <div>
-                <strong>{t("fused CrossEntropyLoss에는 softmax 전의 logits를 그대로 넣습니다", "Pass raw logits to fused CrossEntropyLoss")}</strong>
+                <strong>{t("CrossEntropyLoss에는 확률로 바꾸기 전 점수를 넣으세요", "Pass raw logits to fused CrossEntropyLoss")}</strong>
                 <p>{t(
-                  "흔히 쓰는 fused loss에는 stable log-softmax가 이미 들어 있습니다. softmax를 거친 확률을 넣으면 softmax가 두 번 걸려 loss와 gradient가 틀어집니다.",
+                  "이 함수는 안에서 이미 점수를 확률로 바꾸고 로그를 구하는 계산을 합니다. 밖에서 소프트맥스를 먼저 적용하면 같은 변환을 두 번 해 벌점과 기울기가 달라집니다.",
                   "A typical fused loss already includes a stable log-softmax. Passing probabilities into it applies softmax twice and distorts both loss and gradients.",
                 )}</p>
               </div>
@@ -233,10 +275,10 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
 
           <section className="article-section" id="loop">
             <div className="margin-label">03 — TRAINING LOOP</div>
-            <h2>{t("backward는 gradient를 계산하고 Adam step이 파라미터를 바꿉니다", "Backward computes gradients; the Adam step changes parameters")}</h2>
+            <h2>{t("한 묶음을 계산할 때마다 가중치를 갱신합니다", "Backward computes gradients; the Adam step changes parameters")}</h2>
             <p>{t(
-              "epoch 하나는 모든 표본을 한 번씩 도는 것입니다. 지난 장에서 XOR 네 행 전체로 한 dZ²→dH→dZ¹→parameter gradient 계산을 이제 mini-batch마다 되풀이하고, Adam이 그 gradient로 파라미터를 바꿉니다. 그래서 epoch 하나에 optimizer step이 여러 번 들어갈 수 있습니다.",
-              "An epoch is one pass over every sample. Each mini-batch repeats the dZ²→dH→dZ¹→parameter-gradient path from XOR. Adam takes those gradients and updates parameters. One epoch can therefore contain many optimizer steps.",
+              "표본 전체를 한 번씩 읽는 것을 한 에포크(epoch)라고 합니다. 일곱 개를 두 개씩 묶으면 2 + 2 + 2 + 1입니다. 마지막 한 개까지 사용하면 한 에포크에 네 번 갱신합니다. 각 묶음에서 손실의 변화율인 기울기를 구하고, Adam이라는 방법으로 가중치를 조절합니다.",
+              "An epoch is one pass over all samples. Seven samples in batches of two give 2 + 2 + 2 + 1. Including the last sample means four updates per epoch. For each batch, compute how loss changes with the weights and use an optimizer called Adam to update them.",
             )}</p>
             <ol className="training-loop-steps">
               <li><span>01</span><div><strong>{t("mini-batch 선택", "Choose mini-batch")}</strong><p>{t("epoch마다 순서를 섞고 마지막 짧은 batch도 처리", "Shuffle each epoch and keep the short tail batch")}</p></div></li>
@@ -258,7 +300,15 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
             </div>
           </section>
 
-          <div id="batch-lab">
+          <div id="batch-lab" className="lab-entry">
+            <LabRecall
+              question={t("두 표본에 점수가 왜 여섯 개일까요?", "Why do two examples need six scores?")}
+              explanation={t(
+                "XOR에서는 점수 하나로 두 선택지를 구분했습니다. 여기서는 표본마다 세 후보에 점수를 주므로 2 × 3 = 6칸입니다. 각 행에서 정답의 확률로 벌점을 구하세요. 두 행의 평균과 전체 일곱 행의 평균을 따로 비교합니다.",
+                "XOR used one score to choose between two outcomes. Here each example gets three candidate scores, so two rows have 2 × 3 = 6 entries. Use the target probability in each row to find its penalty. Compare the mean over those two rows with the mean over all seven.",
+              )}
+              example="#softmax-ce"
+            />
             <TrainingBatchLab onCompletionChange={setBatchLabComplete} />
           </div>
 
@@ -381,16 +431,13 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
 
           <section className="article-section" id="transfer">
             <div className="margin-label">09 — TRANSFER</div>
-            <h2>{t("다음 장의 embedding table도 같은 gradient loop로 학습됩니다", "The next chapter's embedding table learns through the same gradient loop")}</h2>
-            <p>{t(
-              "Embedding lookup은 token ID가 가리키는 table의 행을 꺼냅니다. 데이터에서 오는 gradient는 forward에서 꺼낸 행에만 생기고, 같은 token이 여러 번 나오면 그 행에 기여가 더해집니다. 기여끼리 상쇄될 수는 있지만, batch에 나오지 않은 행은 그 batch에서 데이터로 인한 gradient가 0입니다.",
-              "An embedding lookup retrieves table rows referenced by token IDs. Only rows used in the forward pass receive gradient from the data, and repeated tokens add their contributions into the same row. Contributions can cancel, but a row absent from the batch gets zero data gradient from that batch.",
-            )}</p>
+            <h2>{t("문장 속에서 같은 토큰을 두 번 만나면 어디를 고칠까요?", "Which row gets updated when a token appears twice?")}</h2>
+            <p>{t("모델이 읽는 글의 조각을 토큰이라고 합니다. 토큰에 번호를 붙이고 번호마다 숫자 한 줄을 둔 것이 임베딩 표입니다. 아래에서 문장 A의 처음과 끝은 모두 2번이라서 표의 같은 행을 읽습니다.", "Each piece of text the model reads is a token. An embedding table gives each token ID a row of numbers. Sentence A starts and ends with ID 2, so both positions read the same row.")}</p>
             <div className="training-embedding-transfer">
               <ArrayDiagram
                 values={[[2, 5, 2], [1, 5, 4]]}
                 shape={[2, 3]}
-                label={t("token ID batch", "Token-ID batch")}
+                label={t("토큰 번호 묶음", "Token-ID batch")}
                 rowLabels={[t("문장 A", "sentence A"), t("문장 B", "sentence B")]}
                 columnLabels={["t₁", "t₂", "t₃"]}
                 tone="indigo"
@@ -398,24 +445,19 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
               />
               <span className="formula-transition">{t("행 가져오기", "lookup")}</span>
               <div>
-                <strong>E[V,2] → [2,3,2] → mean [2,2] → logits [2,3]</strong>
-                <p>{t("gradient가 생기는 행: 1, 2, 4, 5 · token 2와 5는 기여가 두 번", "gradient rows: 1, 2, 4, 5 · tokens 2 and 5 receive two contributions")}</p>
+                <strong>[2, 3] → [2, 3, 2]</strong>
+                <p>{t("문장 두 개에서 토큰 세 개씩을 읽고 각 토큰을 숫자 두 개로 바꿉니다. 2번과 5번은 각각 두 번 등장합니다.", "Each of two sentences has three tokens. Each token becomes two numbers. IDs 2 and 5 each occur twice.")}</p>
               </div>
             </div>
             <div className="concept-callout">
               <span className="callout-mark">→</span>
               <div>
-                <strong>{t("전이 과제", "Transfer task")}</strong>
-                <p>{t(
-                  "동료가 위 batch에서 token 0과 3의 embedding 행도 바뀌어야 한다고 말합니다. weight decay가 없을 때 forward가 꺼내지 않은 두 행의 gradient가 왜 0인지 shape와 index로 설명해 보세요.",
-                  "A teammate claims the embedding rows for tokens 0 and 3 must change. Assuming no weight decay and looking only at gradients from the data, use shapes and indices to explain why rows that are never looked up get zero gradient.",
-                )}</p>
+                <strong>{t("생각해 보기", "Try it")}</strong>
+                <p>{t("0번과 3번은 어느 문장에도 없습니다. 이 두 문장만 읽어서 생기는 기울기는 두 행에서 모두 0입니다. 반면 2번 행에는 두 위치에서 온 기울기가 더해져요. 두 값이 서로 상쇄될 수도 있습니다.", "Neither sentence contains ID 0 or 3, so the data gradient from these sentences is zero for both rows. Row 2 receives two contributions. They add together and can even cancel.")}</p>
               </div>
             </div>
-            <p>{t(
-              "다음 장은 one-hot×E와 직접 lookup이 같은 행을 고른다는 데서 출발해, token을 계산할 수 있는 공간에 놓습니다.",
-              "The next chapter starts from the equivalence of one-hot×E and direct lookup, placing tokens into a space we can compute with.",
-            )}</p>
+            <p>{t("다음 장에서는 cat cat runs를 읽으며 두 cat이 같은 행을 가리키는지 확인하세요.", "In the next chapter, read cat cat runs and check whether both occurrences of cat select the same row.")}</p>
+            <AppliedTransferCheck chapterSlug="training" />
           </section>
 
           <section className="article-section concept-check-section" id="check">
@@ -426,10 +468,10 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
 
           <section className="chapter-finish">
             <p className="eyebrow">CHECKPOINT</p>
-            <h2>{t("이제 forward pass를 훈련 loop 안에서 돌리고 일반화까지 살필 수 있습니다", "You can now run a forward pass inside a training loop and watch generalization")}</h2>
+            <h2>{t("한 묶음에서 더 잘 맞히면 전체에서도 좋아질까요?", "Does improving one batch improve the whole set?")}</h2>
             <p>{t(
-              "한 batch의 loss와 전체 loss가 다르게 움직이는 것을 예측하고 관찰하고, Adam이 기억하는 값을 파라미터 칸까지 따라가고, 다섯 개념을 연결하면 핵심 목표에 닿습니다. 훈련 사례는 선택 보강입니다.",
-              "You reach the core goal once you have compared batch and full loss movement, traced Adam state into a parameter cell, and connected all five concepts. The training incidents are optional extra practice.",
+              "한 묶음의 평균 벌점과 전체 평균 벌점이 다르게 움직였던 순간을 찾아보세요. 가중치 한 칸을 골라 이전 기울기가 다음 갱신에 어떻게 쓰이는지 설명해 보세요.",
+              "Find a step where the mean penalty for the batch and the full set moved in different directions. Choose one weight and explain how an earlier gradient affects its next update.",
             )}</p>
             <div className="training-completion-checklist" role="status" aria-live="polite">
               <span className={batchLabComplete ? "is-complete" : undefined}>{batchLabComplete ? "✓" : "○"} {t("필수 mini-batch·Adam 실습", "Required mini-batch and Adam lab")}</span>

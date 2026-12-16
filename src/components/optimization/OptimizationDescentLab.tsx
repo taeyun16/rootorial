@@ -16,6 +16,7 @@ import { OptimizationTraceCharts } from "./OptimizationTraceCharts";
 
 const outcomeCopy: Record<DescentOutcome, { ko: string; en: string }> = {
   slow: { ko: "줄지만 너무 느림", en: "Decreases, but too slowly" },
+  stalled: { ko: "손실이 줄지 않고 정체", en: "Loss levels off" },
   converging: { ko: "안정적으로 수렴", en: "Converges steadily" },
   diverging: { ko: "손실이 커지며 발산", en: "Loss grows and diverges" },
 };
@@ -47,8 +48,8 @@ function predictionMessage(
       : `Prediction matched: ${outcomeCopy[actual].en}. The actual loss trace confirms what this learning rate does.`;
   }
   return locale === "ko"
-    ? `예측: '${outcomeCopy[predicted].ko}', 실제: '${outcomeCopy[actual].ko}'입니다. 첫 loss와 마지막 loss의 크기를 비교하세요.`
-    : `You predicted '${outcomeCopy[predicted].en}', but the run '${outcomeCopy[actual].en}'. Compare the first and final losses.`;
+    ? `예측: '${outcomeCopy[predicted].ko}', 실제: '${outcomeCopy[actual].ko}'입니다.`
+    : `You predicted '${outcomeCopy[predicted].en}'. The result was '${outcomeCopy[actual].en}'.`;
 }
 
 export function OptimizationDescentLab({
@@ -201,6 +202,27 @@ export function OptimizationDescentLab({
       "필수 실습 완료 — 실패한 학습률을 근거로 고쳐 손실을 안정적으로 줄였습니다.",
       "Required lab complete — you fixed a bad learning rate from its trace and reduced the loss steadily.",
     );
+    const message = predictionMessage(prediction as DescentOutcome, simulation.outcome, locale);
+    if (simulation.initialLoss === 0) return t(
+      "이미 세 점을 모두 지나는 직선입니다. 손실과 기울기가 0이라 직선이 움직이지 않습니다. 학습률을 비교하려면 다른 시작점을 고르세요.",
+      "The starting line already fits all three points. Loss and gradient are zero, so the line stays put. Choose another start to compare learning rates.",
+    );
+    if (simulation.outcome === "stalled") {
+      const biases = simulation.snapshots.slice(-3).map(row => formatNumber(row.weights.bias)).join(" → ");
+      return message + t(
+        ` 마지막 세 단계의 절편은 ${biases}입니다. 목표 절편 1에서 얼마나 떨어져 있는지 비교하고 학습률을 낮춰 보세요.`,
+        ` The last three intercepts are ${biases}. Compare their distances from 1, then try a lower learning rate.`,
+      );
+    }
+    if (simulation.outcome === "diverging") {
+      const last = simulation.snapshots.slice(-2).map(row => formatNumber(row.loss)).join(" → ");
+      const trend = simulation.snapshots[1].loss < simulation.initialLoss
+        ? t(` 첫 한 번은 손실이 줄었지만 마지막에는 ${last}로 다시 커집니다.`, ` Loss fell on the first step but rose again at the end (${last}).`)
+        : t(` 마지막 두 단계에서 손실이 ${last}로 커졌습니다.`, ` Loss rose in the last two steps (${last}).`);
+      return message + trend + (prediction === "diverging"
+        ? t(" 이제 학습률만 낮춰 보세요.", " Now try a lower learning rate without changing anything else.")
+        : t(" 설정은 그대로 두고 예측만 바꿔 다시 실행하세요.", " Keep the settings and change only your prediction, then run again."));
+    }
     if (prediction === simulation.outcome && simulation.outcome === "converging") {
       if (!badRunConfig) return t(
         "수렴은 확인했지만 아직 비교할 실패 trace가 없습니다. 너무 작거나 큰 학습률을 정확히 예측·실행한 뒤 복구하세요.",
@@ -219,7 +241,14 @@ export function OptimizationDescentLab({
         "This W starts too close to the answer to show meaningful loss reduction. Return to the failed trace's starting W.",
       );
     }
-    return predictionMessage(prediction as DescentOutcome, simulation.outcome, locale);
+    if (prediction !== simulation.outcome) {
+      const change = [simulation.initialLoss, simulation.finalLoss].map(formatNumber).join(" → ");
+      return message + t(
+        ` 처음과 마지막 손실은 ${change}입니다. 같은 설정에서 예측만 바꿔 다시 실행하세요.`,
+        ` Compare the initial and final losses (${change}). Change only your prediction and run again.`,
+      );
+    }
+    return message;
   }, [
     badRunConfig,
     locale,
@@ -262,11 +291,11 @@ export function OptimizationDescentLab({
 
       <div className="optimization-config-grid">
         <label>
-          <span>{t("시작 bias", "Starting bias")}</span>
+          <span>{t("시작 절편(bias)", "Starting bias")}</span>
           <input type="number" min="-4" max="4" step="0.5" value={config.initialWeights.bias} onChange={(event) => changeNumber("bias", event.currentTarget.valueAsNumber)} />
         </label>
         <label>
-          <span>{t("시작 slope", "Starting slope")}</span>
+          <span>{t("시작 기울기(slope)", "Starting slope")}</span>
           <input type="number" min="-4" max="4" step="0.5" value={config.initialWeights.slope} onChange={(event) => changeNumber("slope", event.currentTarget.valueAsNumber)} />
         </label>
         <label className="optimization-rate-control">
@@ -284,7 +313,7 @@ export function OptimizationDescentLab({
           label={t("실행 전 예측", "Prediction before running")}
           ariaLabel={t("예상 loss trace", "Predicted loss trace")}
           value={prediction}
-          options={(["slow", "converging", "diverging"] as const).map((outcome) => ({ value: outcome, label: outcomeCopy[outcome][locale] }))}
+          options={(["slow", "converging", "diverging", "stalled"] as const).map((outcome) => ({ value: outcome, label: outcomeCopy[outcome][locale] }))}
           onChange={(outcome) => {
             setPrediction(outcome);
             setSimulation(null);

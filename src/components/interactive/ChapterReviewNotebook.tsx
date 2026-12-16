@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRecordReview, useReviews } from "../../features/progress/ReviewContext";
 import type { ConceptQuestionSpec } from "./ConceptCheckRenderer";
 import { ConceptReviewLink } from "./ConceptReviewLink";
+import { ConceptHintExample } from "./ConceptHintExample";
 import "./ReviewNotebook.css";
 
 type Question = ConceptQuestionSpec<string>;
@@ -40,6 +41,7 @@ function RetryQuestion({ question, ko, next, last }: { question: Question; ko: b
           {question.hints?.[answer]}
         </>)}
       </div>
+      {checked && !correct && question.hintExample && <ConceptHintExample example={question.hintExample} ko={ko} />}
       {checked && !correct && question.review && (
         <ConceptReviewLink review={question.review} returnTo="#review-retry"
           returnLabel={ko ? "오답 노트로 돌아가기" : "Return to the review notebook"} />

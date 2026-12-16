@@ -81,3 +81,27 @@ for (const width of [1440, 390]) {
     expect(errors).toEqual([]);
   });
 }
+
+test("shows the flat loss when the intercept oscillates across the target", async ({ page }) => {
+  await page.goto(rehearsal + path);
+  const lab = page.locator(".optimization-descent-lab");
+  await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1);
+  await lab.getByLabel("Starting bias").fill("0");
+  await lab.getByLabel("Starting slope").fill("2");
+  await lab.getByRole("slider", { name: "Learning rate" }).fill("1");
+  await lab.locator('[data-choice-value="4"]').click();
+  await lab.locator('[data-choice-value="slow"]').click();
+  await lab.getByRole("button", { name: "Run 4 updates" }).click();
+  const summary = lab.locator(".optimization-live-summary");
+  await expect(summary.locator("strong")).toHaveText("Loss levels off");
+  await expect(summary).toContainText("0 → 2 → 0");
+  await expect(lab.locator(".optimization-evidence .is-complete")).toHaveCount(0);
+  await lab.locator('[data-choice-value="stalled"]').click();
+  await lab.getByRole("button", { name: "Run 4 updates" }).click();
+  await expect(lab.locator(".optimization-evidence .is-complete")).toHaveCount(1);
+  await lab.getByRole("slider", { name: "Learning rate" }).fill("0.5");
+  await lab.locator('[data-choice-value="converging"]').click();
+  await lab.getByRole("button", { name: "Run 4 updates" }).click();
+  await expect(lab.locator(".optimization-trace-summary")).toContainText("Final loss0");
+  await expect(lab.locator(".optimization-evidence .is-complete")).toHaveCount(3);
+});

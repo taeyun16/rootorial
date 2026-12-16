@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "../../features/localization/localization";
 import {
   advanceTrainingStep,
@@ -99,6 +99,7 @@ export function TrainingBatchLab({
   const [state, setState] = useState(() => createTrainingState("grouped"));
   const [history, setHistory] = useState<TrainingStepSnapshot[]>([]);
   const [prediction, setPrediction] = useState<TrainingPrediction | "">("");
+  const predictionRef = useRef<HTMLDivElement>(null);
   const [inspection, setInspection] = useState<ParameterInspection>(null);
   const [runtimeError, setRuntimeError] = useState("");
   const [idleFeedback, setIdleFeedback] = useState("");
@@ -181,6 +182,7 @@ export function TrainingBatchLab({
   const latestPredictionCorrect = latest
     ? latest.predictionAtRun === latest.actualOutcome
     : false;
+  const retryFirstBatch = batchPlan === "grouped" && history.length === 1 && !latestPredictionCorrect;
   const evidence = {
     firstPrediction: history[0]?.predictionAtRun === "batch-down-full-up"
       && history[0]?.actualOutcome === "batch-down-full-up",
@@ -228,14 +230,14 @@ export function TrainingBatchLab({
           aria-pressed={batchPlan === "grouped"}
           onClick={() => choosePlan("grouped")}
         >
-          {t("필수 진단 · class별 묶음", "Required diagnostic · grouped classes")}
+          {t("필수 진단 · 같은 정답끼리 묶기", "Required diagnostic · grouped classes")}
         </button>
         <button
           type="button"
           aria-pressed={batchPlan === "interleaved"}
           onClick={() => choosePlan("interleaved")}
         >
-          {t("탐색 · class 섞기", "Explore · interleaved")}
+          {t("탐색 · 서로 다른 정답 섞기", "Explore · interleaved")}
         </button>
       </div>
       <p className="training-preset-note">{t(
@@ -268,7 +270,7 @@ export function TrainingBatchLab({
             {epochComplete
               ? t("한 epoch 완료 · 증거를 검사하거나 순서를 초기화하세요", "Epoch complete · review the results or reset the order")
               : t(
-                  `update ${state.cursor + 1} 실행 뒤 CE를 예측하세요`,
+                  `${state.cursor + 1}번째 학습 뒤 평균 손실의 변화를 예측하세요`,
                   `Predict CE after update ${state.cursor + 1}`,
                 )}
           </legend>
@@ -277,6 +279,7 @@ export function TrainingBatchLab({
             `This batch uses sample numbers ${nextSamples}. The full average includes samples 1–7. ↑ means loss rises and ↓ means it falls.`,
           )}</p>}
           <DirectChoice
+            groupRef={predictionRef}
             label={t("손실 변화 · 이번 묶음과 전체", "Loss change · batch and all samples")}
             ariaLabel={t("다음 update 뒤 batch CE와 전체 CE가 움직일 방향", "Batch and full CE direction for the next update")}
             value={prediction}
@@ -294,7 +297,7 @@ export function TrainingBatchLab({
           <button type="button" className="button button-primary" onClick={runNextBatch}>
             {epochComplete
               ? t("epoch 완료 · 결과 설명 보기", "Epoch complete · review result")
-              : t("다음 mini-batch forward → Adam", "Next mini-batch forward → Adam")}
+              : t("다음 묶음 학습하기", "Next mini-batch forward → Adam")}
           </button>
         </fieldset>
 
@@ -307,14 +310,24 @@ export function TrainingBatchLab({
               <span>
                 batch CE {format(latest.batchLossBefore)} → {format(latest.batchLossAfter)} · full CE {format(latest.fullLossBefore)} → {format(latest.fullLossAfter)}
               </span>
+              {retryFirstBatch && <p>{t(
+                "첫 두 표본의 손실은 줄었지만 나머지 다섯 표본의 손실 합이 더 많이 늘어 전체 평균은 올랐습니다. 첫 묶음을 다시 예측해 보세요.",
+                "The rise in loss across the other five samples outweighed the drop on the first two. That raised the overall average. Try the first batch again.",
+              )}</p>}
             </>
           ) : (
             <span>{idleFeedback || t(
-              "이번에 학습하는 표본과 나머지 표본의 점수가 같은 방향으로 움직일까요?",
-              "Will the scores for the samples in this batch and the remaining samples move in the same direction?",
+              "이번 두 표본의 평균 손실과 전체 일곱 표본의 평균 손실이 같은 방향으로 움직일까요?",
+              "Will the average loss for these two samples change in the same direction as the average for all seven?",
             )}</span>
           )}
         </div>
+        {retryFirstBatch && (
+          <button type="button" className="button button-secondary training-first-retry" onClick={() => {
+            reset("grouped");
+            predictionRef.current?.querySelector("button")?.focus();
+          }}>{t("첫 묶음 다시 예측", "Retry the first batch")}</button>
+        )}
       </div>
 
       {idleFeedback && latest ? <p className="training-idle-feedback" role="status">{idleFeedback}</p> : null}

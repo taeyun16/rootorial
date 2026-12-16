@@ -165,7 +165,9 @@ function assertSlotIds(slotIds: readonly AttentionMemorySlotId[]) {
   }
 }
 
-function assertCrossAttentionInput(input: CrossAttentionInput) {
+type AttentionMatrices = Omit<CrossAttentionInput, "slotIds">;
+
+function assertAttentionMatrices(input: AttentionMatrices) {
   if (!input || typeof input !== "object") throw new Error("Cross-attention input is required");
   assertMatrix(
     input.queries,
@@ -175,6 +177,10 @@ function assertCrossAttentionInput(input: CrossAttentionInput) {
   );
   assertMatrix(input.keys, "keys", ATTENTION_MEMORY_SLOT_COUNT, ATTENTION_KEY_DIMENSION);
   assertMatrix(input.values, "values", ATTENTION_MEMORY_SLOT_COUNT, ATTENTION_VALUE_DIMENSION);
+}
+
+function assertCrossAttentionInput(input: CrossAttentionInput) {
+  assertAttentionMatrices(input);
   assertSlotIds(input.slotIds);
 }
 
@@ -219,12 +225,11 @@ export function inputForAttentionPresets(
   });
 }
 
-export function runCrossAttention(input: CrossAttentionInput): CrossAttentionTrace {
-  assertCrossAttentionInput(input);
+export function calculateAttentionRows(input: AttentionMatrices) {
+  assertAttentionMatrices(input);
   const queries = freezeMatrix(input.queries);
   const keys = freezeMatrix(input.keys);
   const values = freezeMatrix(input.values);
-  const slotIds = Object.freeze([...input.slotIds]);
   const scores = freezeMatrix(queries.map((query) => keys.map((key) => dot(query, key))));
   const weights = freezeMatrix(scores.map(stableSoftmax));
   const valueContributions = freezeTensor(weights.map((queryWeights) => (
@@ -235,19 +240,15 @@ export function runCrossAttention(input: CrossAttentionInput): CrossAttentionTra
       queryContributions.reduce((sum, contribution) => sum + contribution[dimension], 0)
     ))
   )));
-  const topSlotIds = Object.freeze(weights.map((row) => slotIds[argmax(row)]));
+  return Object.freeze({ queries, keys, values, scores, weights, valueContributions, contexts });
+}
 
-  return Object.freeze({
-    queries,
-    keys,
-    values,
-    slotIds,
-    scores,
-    weights,
-    valueContributions,
-    contexts,
-    topSlotIds,
-  });
+export function runCrossAttention(input: CrossAttentionInput): CrossAttentionTrace {
+  const rows = calculateAttentionRows(input);
+  assertSlotIds(input.slotIds);
+  const slotIds = Object.freeze([...input.slotIds]);
+  const topSlotIds = Object.freeze(rows.weights.map((row) => slotIds[argmax(row)]));
+  return Object.freeze({ ...rows, slotIds, topSlotIds });
 }
 
 export type AttentionPredictionGrade = {

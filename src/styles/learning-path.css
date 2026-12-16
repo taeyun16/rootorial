@@ -72,6 +72,42 @@
 
 .foundation-transfer-check { margin-block: 24px; }
 .foundation-transfer-check .concept-check { margin-block: 16px; }
+/* The link to the concept check is a touch target on phones. */
+.foundation-transfer-check > .learning-guide-start {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  color: var(--forest);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.transfer-explain {
+  margin-block: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.transfer-explain label { display: block; margin-top: 8px; }
+.transfer-explain textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 84px;
+  margin-block: 8px;
+  padding: 10px;
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--forest);
+  border-radius: 8px;
+  resize: vertical;
+}
+.transfer-explain summary { cursor: pointer; min-height: 44px; padding-block: 10px; color: var(--forest); }
+.transfer-explain :is(textarea, summary):focus-visible { outline: 2px solid var(--forest); outline-offset: 3px; }
 .foundation-transfer-shapes { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-block: 16px; }
 .foundation-transfer-result table { width: 100%; border-collapse: collapse; }
 .foundation-transfer-result th, .foundation-transfer-result td { padding: 8px; text-align: left; border-bottom: 1px solid var(--line); }
@@ -108,7 +144,7 @@
 .completed-return-link:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 3px; }
 
 /* Keep the newly linked task titles below the existing sticky chapter controls. */
-.vector-first-action, .practice-start, #nat-client-settings, #descent, #xor-lab, #namespace-topology-lab {
+.vector-first-action, #vector-length, .practice-start, #nat-client-settings, #descent, #xor-lab, #namespace-topology-lab {
   scroll-margin-top: calc(var(--chapter-sticky-header-height, 80px) + var(--chapter-sticky-toc-height, 0px) + 16px);
 }
 
@@ -173,4 +209,45 @@
   inline-size: max-content;
   padding-inline: 1px;
   white-space: nowrap;
+}
+
+.lab-entry {
+  margin-top: 36px;
+  scroll-margin-top: calc(var(--chapter-sticky-header-height, 80px) + var(--chapter-sticky-toc-height, 0px) + 16px);
+}
+.lab-recall {
+  margin-inline: 56px;
+  padding-inline: 16px;
+  border-left: 3px solid var(--forest);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font: 15px/1.65 var(--sans);
+  overflow-wrap: anywhere;
+}
+.lab-recall summary {
+  min-height: 48px;
+  padding-block: 12px;
+  color: var(--forest);
+  cursor: pointer;
+  font-weight: 650;
+}
+.lab-entry .lab-recall p { margin: 0; font: inherit; }
+.lab-recall-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: 4px;
+  color: var(--forest);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.lab-recall :is(summary, a):focus-visible { outline: 2px solid var(--terracotta); outline-offset: 2px; }
+.lab-entry .lab-recall + .interactive-lab { margin-top: 12px; }
+@media (max-width: 900px) {
+  .lab-recall { margin-inline: 8px; }
+}
+.lab-entry .interactive-lab-header > div:first-child > span {
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.7;
 }

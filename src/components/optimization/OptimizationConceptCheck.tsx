@@ -26,53 +26,59 @@ export function OptimizationConceptCheck({
         "accuracy-label": t("맞힌 수가 같아도 오차 크기가 다르면요?", "What if equally accurate models make errors of different sizes?"),
         "parameter-vector": t("한 번 평가하면 가중치 개수만큼 값이 나오나요?", "How many values does one loss evaluation return?"),
       },
+      hintExample: t(
+        "오차가 −1과 3이면 제곱한 값은 1과 9입니다. 둘의 평균을 구하고 결과가 몇 개인지 세어 보세요.",
+        "For errors of −1 and 3, the squares are 1 and 9. Take their mean. How many numbers do you get?",
+      ),
       review: { href: "#measure", label: t("관련 그림과 실습으로 복습", "Review the related visual and exercise") },
       index: "01",
       prompt: t(
-        "세 데이터 점의 잔차가 [0, -3, -6]일 때 MSE 손실이 하는 일은 무엇일까요?",
-        "When the residuals for three data points are [0, -3, -6], what does MSE loss do?",
+        "세 점에서 예측값과 실제 값의 차이(잔차)가 [0, −3, −6]입니다. 이 값들로 손실 MSE를 어떻게 구할까요?",
+        "For three points, the differences between predictions and actual values (residuals) are [0, −3, −6]. How do you compute the MSE loss?",
       ),
       options: [
-        { value: "scalar-summary", label: t("여러 오차를 비교 가능한 스칼라 하나로 요약", "Summarize many errors as one comparable scalar") },
-        { value: "accuracy-label", label: t("각 점을 정답/오답으로만 분류", "Mark each point simply correct or incorrect") },
-        { value: "parameter-vector", label: t("잔차를 새 파라미터 벡터로 사용", "Use the residuals as a new parameter vector") },
+        { value: "scalar-summary", label: t("오차를 각각 제곱하고 평균을 낸다", "Square each error and take the mean") },
+        { value: "accuracy-label", label: t("맞은 점과 틀린 점의 개수를 센다", "Count correct and incorrect predictions") },
+        { value: "parameter-vector", label: t("세 오차를 그대로 새 가중치로 쓴다", "Use the three errors as the new weights") },
       ],
       correctAnswer: optimizationQuestions["loss-role"].correctAnswer,
-      answerLabel: t("정답: 스칼라 손실", "Answer: a scalar loss"),
       correctFeedback: t(
-        "맞았습니다. 제곱한 잔차의 평균은 파라미터 후보들을 같은 기준으로 비교할 수 있는 숫자 하나가 됩니다.",
-        "Right. The mean of squared residuals becomes one number for comparing parameter candidates on the same scale.",
+        "오차 −6은 −3보다 두 배 크지만 제곱하면 36과 9로 네 배 차이가 납니다. 이처럼 큰 실수가 평균에 더 큰 영향을 줍니다.",
+        "The error −6 has twice the magnitude of −3. Squaring gives 36 and 9, so it contributes four times as much to the average.",
       ),
       incorrectFeedback: t(
-        "MSE는 파라미터도 accuracy도 아닙니다. 잔차 벡터를 제곱·평균해 하나의 연속적인 비용으로 압축합니다.",
-        "MSE is neither a parameter nor accuracy. It squares and averages the residual vector into one continuous cost.",
+        "오차를 각각 제곱하면 0, 9, 36입니다. 평균은 (0+9+36)÷3 = 15입니다. 이 숫자 하나로 예측이 얼마나 빗나갔는지 비교합니다.",
+        "Squaring the errors gives 0, 9 and 36. Their mean is (0+9+36)÷3 = 15. That single number lets you compare how far predictions missed.",
       ),
     },
     {
       id: "gradient-direction",
       hints: {
-        "add-gradient": t("기울기가 양수일 때 더하면 손실은 어느 쪽으로 움직일까요?", "With a positive slope, what would adding do to loss?"),
-        "ignore-gradient": t("경사의 부호가 바뀌면 이동 방향도 바뀌어야 할까요?", "Should reversing the slope reverse the step?"),
+        "add-gradient": t("기울기 −6을 그대로 더하면 첫 값이 작아집니다. 기울기가 음수인 지점에서 첫 값을 조금 줄이면 손실은 어떻게 될까요?", "Adding a negative slope moves the first parameter left. At a slope of −6, what happens to loss if that parameter decreases slightly?"),
+        "ignore-gradient": t("현재 두 기울기 중 0인 값이 있나요? 두 값을 그대로 두면 손실은 변할까요?", "Is either slope zero? Can the loss change if you leave both parameters untouched?"),
       },
+      hintExample: t(
+        "첫 기울기 −6은 첫 값을 조금 키우면 손실이 줄어든다는 뜻입니다. 지금 값이 0이라면 0 + 0.1×(−6)과 0 − 0.1×(−6) 중 어느 쪽이 커지나요?",
+        "A slope of −6 means a small increase in the first parameter lowers the loss. Starting at 0, which moves right, 0 + 0.1×(−6) or 0 − 0.1×(−6)?",
+      ),
       review: { href: "#gradient", label: t("관련 그림과 실습으로 복습", "Review the related visual and exercise") },
       index: "02",
       prompt: isKo
-        ? <>현재 gradient가 <MathFormula latex={String.raw`\nabla L(\mathbf{W})=[-6,-4]`} />입니다. 손실을 줄이는 기본 업데이트는?</>
-        : <>The current gradient is <MathFormula latex={String.raw`\nabla L(\mathbf{W})=[-6,-4]`} />. Which basic update aims to lower loss?</>,
+        ? <>현재 손실의 기울기가 <MathFormula latex={String.raw`\nabla L(\mathbf{W})=[-6,-4]`} />입니다. 학습률을 η라고 할 때 손실을 줄이려면 W를 어떻게 바꿀까요?</>
+        : <>The current gradient is <MathFormula latex={String.raw`\nabla L(\mathbf{W})=[-6,-4]`} />. With learning rate η, how should W change to reduce the loss?</>,
       options: [
         { value: "add-gradient", label: "W ← W + η∇L" },
         { value: "ignore-gradient", label: t("W를 바꾸지 않음", "Leave W unchanged") },
         { value: "subtract-gradient", label: "W ← W − η∇L" },
       ],
       correctAnswer: optimizationQuestions["gradient-direction"].correctAnswer,
-      answerLabel: t("정답: gradient를 뺀다", "Answer: subtract the gradient"),
       correctFeedback: t(
-        "맞았습니다. gradient는 가장 빠른 증가 방향이므로 음의 방향으로 이동합니다. 음수 성분을 빼면 해당 파라미터는 증가합니다.",
-        "Right. The gradient points toward fastest increase, so the update goes in the negative direction. Subtracting a negative component increases that parameter.",
+        "기울기는 손실이 가장 빠르게 커지는 방향입니다. 반대쪽으로 조금 움직이려면 기울기에 학습률 η를 곱한 만큼 뺍니다. 여기서는 두 수가 음수라 둘 다 빼면 커집니다.",
+        "The gradient points toward the steepest rise in loss. Subtract a small multiple of it to move downhill. Both entries here are negative, so both parameters increase.",
       ),
       incorrectFeedback: t(
-        "gradient 자체는 내리막이 아니라 오르막 방향입니다. 학습률을 곱한 gradient를 현재 W에서 빼야 합니다.",
-        "The gradient itself points uphill, not downhill. Multiply it by the learning rate and subtract it from W.",
+        "기울기는 손실이 가장 빠르게 커지는 방향을 가리킵니다. 학습률이 0.1이면 W에서 0.1×[−6, −4]를 빼므로 두 값은 각각 0.6과 0.4만큼 커집니다.",
+        "The gradient points toward the steepest increase in loss. At a learning rate of 0.1, subtracting 0.1×[−6, −4] from W increases its entries by 0.6 and 0.4.",
       ),
     },
     {
@@ -81,26 +87,29 @@ export function OptimizationConceptCheck({
         "changes-minimum": t("걸음 폭을 바꾸면 그래프 자체도 달라지나요?", "Does the step size reshape the curve?"),
         "always-faster": t("최저점을 지나쳐 반대편에 도착하면요?", "What if the step overshoots the minimum?"),
       },
+      hintExample: t(
+        "바닥이 0인 골짜기에서 2부터 왼쪽으로 갑니다. 한 칸 가면 1, 다섯 칸 가면 −3입니다. 어느 쪽이 바닥에서 더 먼가요?",
+        "Start at 2 with the bottom of the valley at 0. One step left lands at 1 and five steps land at −3. Which is farther from the bottom?",
+      ),
       review: { href: "#descent", label: t("관련 그림과 실습으로 복습", "Review the related visual and exercise") },
       index: "03",
       prompt: t(
-        "업데이트 방향은 맞지만 학습률이 지나치게 크면 loss trace에 어떤 일이 생길 수 있을까요?",
-        "If the update direction is correct but the learning rate is too large, what can happen to the loss trace?",
+        "손실이 줄어드는 쪽으로 출발해도 한 번에 너무 멀리 가면(학습률이 너무 크면) 손실은 어떻게 될 수 있을까요?",
+        "What can happen to loss if the step starts downhill but the learning rate makes it too large?",
       ),
       options: [
-        { value: "changes-minimum", label: t("손실함수의 최솟값 위치가 이동", "Move the location of the loss minimum") },
-        { value: "overshoot-diverge", label: t("진동하거나 발산", "Oscillation or divergence") },
-        { value: "always-faster", label: t("항상 더 빠르게 0에 도달", "Always reach zero faster") },
+        { value: "changes-minimum", label: t("손실이 가장 작은 지점이 옮겨 간다", "The minimum itself moves") },
+        { value: "overshoot-diverge", label: t("최저점을 오가거나 점점 멀어진다", "Steps may overshoot or diverge") },
+        { value: "always-faster", label: t("손실이 항상 더 빨리 0에 도달한다", "Loss always reaches zero faster") },
       ],
       correctAnswer: optimizationQuestions["learning-rate"].correctAnswer,
-      answerLabel: t("정답: overshoot·발산", "Answer: overshoot and divergence"),
       correctFeedback: t(
-        "맞았습니다. 학습률은 곡면을 바꾸지 않지만 한 번에 움직이는 거리를 키워 최솟값을 계속 건너뛸 수 있습니다.",
-        "Right. The learning rate does not change the surface, but it can make each step large enough to keep crossing the minimum.",
+        "손실이 x²이면 x가 0일 때 가장 작습니다. 1에서 한 걸음에 −2까지 가면 손실은 1에서 4로 커집니다. 한 번에 너무 멀리 간 셈입니다.",
+        "Suppose the loss is the square of the distance from zero. A step from 1 to −2 raises the loss from 1 to 4. The step went too far.",
       ),
       incorrectFeedback: t(
-        "같은 loss 곡면에서도 보폭이 너무 크면 이전보다 높은 곳에 도착할 수 있습니다. 큰 값이 항상 빠른 것은 아닙니다.",
-        "On the same loss surface, an oversized step can land higher than before. Larger is not always faster.",
+        "학습률은 한 번에 움직이는 거리를 조절합니다. 너무 멀리 가면 최저점을 지나칠 수 있고, 다음 걸음에서도 반대쪽으로 지나칠 수 있습니다.",
+        "The learning rate controls step size. A large step can take you past the minimum, and the next step can carry you back past it in the other direction.",
       ),
     },
     {
@@ -109,25 +118,28 @@ export function OptimizationConceptCheck({
         "one-scalar": t("각 가중치에 서로 다른 수정량을 줄 수 있을까요?", "Could each weight receive a different correction?"),
         "same-as-batch": t("표본 수가 달라지면 가중치의 개수도 달라질까요?", "Does batch size change the number of weights?"),
       },
+      hintExample: t(
+        "b만 살짝 바꾼 결과와 w만 살짝 바꾼 결과를 따로 기록합니다. 각 변화율을 한 칸에 적으면 몇 칸이 필요한가요?",
+        "Nudge b alone, then w alone. If you write down one rate of change per parameter, how many slots do you need?",
+      ),
       review: { href: "#gradient", label: t("관련 그림과 실습으로 복습", "Review the related visual and exercise") },
       index: "04",
       prompt: isKo
-        ? <>파라미터가 <MathFormula latex={String.raw`\mathbf{W}=[b,w]`} />인 선형 모델에서 <MathFormula latex={String.raw`\nabla L(\mathbf{W})`} />의 shape는?</>
+        ? <>파라미터가 <MathFormula latex={String.raw`\mathbf{W}=[b,w]`} />인 선형 모델에서 <MathFormula latex={String.raw`\nabla L(\mathbf{W})`} />의 성분은 몇 개일까요?</>
         : <>For a linear model with parameters <MathFormula latex={String.raw`\mathbf{W}=[b,w]`} />, what is the shape of <MathFormula latex={String.raw`\nabla L(\mathbf{W})`} />?</>,
       options: [
-        { value: "same-as-weights", label: t("W와 같은 2성분 벡터", "A two-component vector matching W") },
-        { value: "one-scalar", label: t("loss와 같은 스칼라 하나", "One scalar like the loss") },
-        { value: "same-as-batch", label: t("데이터 점 수와 같은 3성분 벡터", "A three-component vector matching the data points") },
+        { value: "same-as-weights", label: t("b와 w에 하나씩, 총 2개", "Two entries, one for b and one for w") },
+        { value: "one-scalar", label: t("손실처럼 숫자 한 개", "One number, like the loss") },
+        { value: "same-as-batch", label: t("데이터 세 점에 하나씩, 총 3개", "Three entries, one per data point") },
       ],
       correctAnswer: optimizationQuestions["gradient-shape"].correctAnswer,
-      answerLabel: t("정답: W와 같은 shape", "Answer: the same shape as W"),
       correctFeedback: t(
-        "맞았습니다. bias와 slope마다 편미분 하나가 필요하므로 gradient는 W와 같은 두 성분을 가집니다.",
-        "Right. Bias and slope each need one partial derivative, so the gradient has the same two components as W.",
+        "b를 조금 바꿀 때와 w를 조금 바꿀 때 손실의 변화가 다를 수 있습니다. 두 기울기를 W와 같은 순서로 적습니다.",
+        "Changing b and changing w can affect loss differently. Record one derivative for each, in the same order as W.",
       ),
       incorrectFeedback: t(
-        "loss는 스칼라이지만 각 파라미터를 얼마나 움직일지는 따로 필요합니다. 따라서 gradient shape는 파라미터 shape와 같습니다.",
-        "Loss is a scalar, but each parameter needs its own movement signal. The gradient therefore matches the parameter shape.",
+        "손실은 숫자 하나여도 조절할 값은 b와 w 두 개입니다. 각 값을 얼마나 움직일지 정하려면 기울기도 두 개가 필요합니다.",
+        "The loss is one number, but there are two parameters to adjust. Each needs its own gradient entry.",
       ),
     },
     {
@@ -136,26 +148,29 @@ export function OptimizationConceptCheck({
         "multiply-by-batch-size": t("합을 평균으로 바꿀 때 쓰는 연산을 떠올리세요.", "How do you turn a sum into a mean?"),
         "unchanged": t("같은 자료를 두 번 복사하면 합과 평균에 어떤 차이가 생기나요?", "Duplicate the data. What changes in the sum and the mean?"),
       },
+      hintExample: t(
+        "표본 두 개의 손실 기울기가 각각 2와 6이라면 합은 8입니다. 두 값의 평균은 합의 몇 배인가요?",
+        "Suppose two examples contribute slopes of 2 and 6. Their sum is 8. What fraction of that sum is their mean?",
+      ),
       review: { href: "#measure", label: t("관련 그림과 실습으로 복습", "Review the related visual and exercise") },
       index: "05",
       prompt: t(
-        "표본 n개의 squared error를 더한 SSE에서 평균을 낸 MSE로 바꾸면 같은 W에서 gradient는 어떻게 달라질까요?",
-        "When a sum of squared errors over n samples is changed from SSE to its mean, MSE, how does the gradient at the same W change?",
+        "표본 n개의 오차를 제곱해 더한 값이 SSE입니다. 합 대신 평균(MSE)을 쓰면 같은 가중치 W에서 기울기는 어떻게 달라질까요?",
+        "SSE adds up the squared errors of n samples. If you use their average (MSE) instead, how does the gradient at the same weights W change?",
       ),
       options: [
-        { value: "multiply-by-batch-size", label: t("SSE gradient에 표본 수 n을 곱한다", "Multiply the SSE gradient by the sample count n") },
-        { value: "unchanged", label: t("최솟값이 같으므로 gradient도 그대로다", "It stays unchanged because the minimum is the same") },
-        { value: "divide-by-batch-size", label: t("SSE gradient를 표본 수 n으로 나눈다", "Divide the SSE gradient by the sample count n") },
+        { value: "multiply-by-batch-size", label: t("원래 기울기에 n을 곱한다", "Multiply the original gradient by n") },
+        { value: "unchanged", label: t("원래 기울기를 그대로 쓴다", "Keep the original gradient") },
+        { value: "divide-by-batch-size", label: t("원래 기울기를 n으로 나눈다", "Divide the original gradient by n") },
       ],
       correctAnswer: optimizationQuestions["sse-mse-scale"].correctAnswer,
-      answerLabel: t("정답: n으로 나눈다", "Answer: divide by n"),
       correctFeedback: t(
-        "맞았습니다. MSE = SSE / n이므로 gradient도 같은 1/n 배율을 받습니다. 최솟값 위치는 같지만 update 보폭은 달라집니다.",
-        "Right. Because MSE = SSE / n, its gradient receives the same 1/n factor. The minimum stays put, but the update step scale changes.",
+        "예를 들어 표본이 3개이고 합의 기울기가 12이면 평균의 기울기는 4입니다. 학습률이 같아도 한 걸음의 크기는 3분의 1로 줄어듭니다.",
+        "With three samples, a gradient of 12 for the sum becomes 4 for the mean. At the same learning rate, the step is one third as large.",
       ),
       incorrectFeedback: t(
-        "평균은 loss 전체에 1/n을 곱합니다. 미분해도 그 상수는 남으므로 MSE gradient는 SSE gradient의 1/n입니다.",
-        "Taking a mean multiplies the entire loss by 1/n. That constant survives differentiation, so the MSE gradient is 1/n of the SSE gradient.",
+        "표본 수 n은 가중치가 변해도 일정합니다. 손실을 n으로 나누면 손실이 변하는 속도인 기울기도 똑같이 n으로 나뉩니다.",
+        "The sample count n stays fixed when the weights change. Dividing the loss by n also divides its rate of change, the gradient, by n.",
       ),
     },
   ];
@@ -167,13 +182,12 @@ export function OptimizationConceptCheck({
       onSubmitAttempt={recordAnswers}
       copy={{
         kicker: "READ THE UPDATE",
-        title: t("손실·gradient·학습률을 하나의 학습 루프로 연결하세요", "Connect loss, gradient, and learning rate into one learning loop"),
+        title: t("손실과 기울기를 보고 한 번에 얼마나 움직일지 정해 보세요", "Use the loss and gradient to decide how far to step"),
         description: t("다섯 문제와 필수 학습률 복구 실습을 마치면 챕터를 완료할 수 있습니다.", "Finish all five questions and the required learning-rate repair lab to complete the chapter."),
-        correct: t("학습 흐름을 정확히 읽었습니다", "You read the training loop correctly"),
-        incorrect: t("업데이트 근거를 다시 확인하세요", "Check the update again"),
+        correct: t("정답이에요", "Correct"),
+        incorrect: t("힌트를 보고 다시 풀어 보세요", "Use the hint and try again"),
         checkAnswers: t("최적화 흐름 확인하기", "Check the optimization loop"),
         completed: t("이해 확인 완료 — 필수 학습률 복구 실습도 끝났는지 확인하세요.", "Concept check complete — now make sure the required learning-rate repair lab is done."),
-        retry: t("아직 섞인 역할이 있습니다. loss는 값, gradient는 방향, η는 보폭입니다.", "Some roles are still mixed up: loss is a value, the gradient gives direction, and η sets step size."),
         idle: t("다섯 답을 고른 뒤 학습 루프를 확인하세요.", "Choose all five answers, then check the learning loop."),
       }}
     />

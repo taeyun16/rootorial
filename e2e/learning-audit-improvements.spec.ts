@@ -140,6 +140,7 @@ for (const curriculum of curricula) {
           const fields = form.locator("[data-question-id]");
           await expect(fields).toHaveCount(5);
           const hints = new Map<string, Set<string>>();
+          const feedbackLabels = new Map<string, Set<string>>();
           for (let position = 0; position < 3; position++) {
             await fields.evaluateAll((rows, index) => {
               for (const row of rows) row.querySelectorAll<HTMLButtonElement>(".concept-option")[index].click();
@@ -149,13 +150,20 @@ for (const curriculum of curricula) {
             const results = await fields.evaluateAll((rows) => rows.map((row) => {
               const wrong = row.querySelector(".concept-feedback-incorrect");
               const link = wrong?.querySelector<HTMLAnchorElement>(".concept-review-link");
+              const example = wrong?.querySelector<HTMLDetailsElement>(".concept-hint-example");
+              const step = example?.querySelector("p");
+              const collapsed = example && !example.open;
+              example?.querySelector("summary")?.click();
               return {
                 id: row.getAttribute("data-question-id") ?? "",
                 anchor: row.id,
                 correct: !!row.querySelector(".concept-feedback-correct"),
+                choice: row.querySelector('[aria-pressed="true"] code')?.textContent?.trim(),
+                answer: row.querySelector(".concept-feedback-header span, details > strong")?.textContent?.trim(),
                 hint: wrong?.querySelector(":scope > p")?.textContent?.trim() ?? "",
+                example: collapsed && step?.getClientRects().length ? step.textContent?.trim() : "",
                 review: !!link?.hash && !!document.getElementById(link.hash.slice(1)),
-                hidden: !!wrong?.querySelector("details:not([open])"),
+                hidden: !!wrong?.querySelector("details:not([open]) > strong"),
               };
             }));
             const recorded = await page.locator(".review-notebook [data-review]").evaluateAll(items =>
@@ -171,9 +179,19 @@ for (const curriculum of curricula) {
             expect(retryTargets).toEqual(results.filter((item) => !item.correct).map((item) => "#" + item.anchor));
             for (const result of results) {
               expect(result.id).not.toBe("");
+              if (curriculum.slug === "transformer-from-zero") {
+                const labels = feedbackLabels.get(result.id) ?? new Set<string>();
+                const answer = result.answer ?? "";
+                if (result.correct) expect(answer).toBe(String.fromCharCode(65 + position) + " · " + result.choice);
+                feedbackLabels.set(result.id, labels.add(answer));
+              }
               if (result.correct) continue;
               expect(result.review && result.hidden, result.id).toBe(true);
               expect(result.hint, result.id).not.toBe("");
+              if (curriculum.slug === "transformer-from-zero") {
+                expect(result.example, result.id).toMatch(locale === "ko" ? /[가-힣]/ : /[a-z]/i);
+                expect(result.example, result.id).not.toBe(result.hint);
+              }
               const seen = hints.get(result.id) ?? new Set<string>();
               if (!seen.size) {
                 const field = form.locator(`[data-question-id="${result.id}"]`);
@@ -189,6 +207,7 @@ for (const curriculum of curricula) {
               hints.set(result.id, seen.add(result.hint));
             }
           }
+          for (const [id, labels] of feedbackLabels) expect(labels.size, id).toBe(1);
           expect(hints.size).toBe(5);
           for (const [id, unique] of hints) expect(unique.size, id).toBe(2);
           await expect(page.locator(".complete-button")).toHaveAttribute("data-completion-ready", "false");
@@ -437,6 +456,9 @@ for (const [locale, width] of [["ko", 360], ["en", 1440]] as const) {
     await expect(misses).toContainText("03");
     await misses.getByRole("link").first().press("Enter");
     await expect(fields.first()).toBeFocused();
+    const example = fields.first().locator(".concept-hint-example");
+    await example.locator("summary").press("Enter");
+    await expect(example.locator("p")).toBeVisible();
     await fields.first().locator(".concept-review-link").press("Enter");
     const back = page.locator("#orientation .concept-return");
     await expect(back).toBeInViewport();
@@ -444,10 +466,13 @@ for (const [locale, width] of [["ko", 360], ["en", 1440]] as const) {
     await back.press("Enter");
     await expect(fields.first()).toBeFocused();
     await expect(fields.first().locator('[aria-pressed="true"]')).toHaveAttribute("data-option-value", "flat");
+    await expect(example.locator("p")).toBeVisible();
+    await expect(fields.first().locator("details > strong")).toBeHidden();
     await expect(back).toHaveCount(0);
     await page.keyboard.press("Tab");
     await expect(fields.first().locator('[data-option-value="row-column"]')).toBeFocused();
     await page.keyboard.press("Space");
+    await expect(example).toHaveCount(0);
     await expect(misses.getByRole("link")).toHaveCount(1);
     await fields.first().locator(".concept-retry-next").click();
     await expect(fields.nth(2)).toBeFocused();
@@ -791,12 +816,18 @@ for (const locale of ["ko", "en"]) {
     await expect(form).toBeFocused();
     await form.locator('[value="flat"]').check();
     await form.locator('[type="submit"]').click();
+    const example = form.locator(".concept-hint-example");
+    await expect(example.locator("summary")).toHaveText(locale === "ko" ? "예제로 한 걸음 더" : "Try a small example");
+    await example.locator("summary").press("Space");
+    await expect(example.locator("p")).toContainText("10+1");
     await form.locator(".concept-review-link").press("Enter");
     await page.locator("#orientation .concept-return").press("Enter");
     await expect(form).toBeFocused();
+    await expect(example.locator("p")).toBeVisible();
     await expect(page.locator('.chapter-resume a[href="#check"]')).toBeVisible();
     await expect(items.first()).toContainText(locale === "ko" ? "오답 3회" : "Missed 3×");
     await form.locator('[value="row-column"]').check();
+    await expect(example).toHaveCount(0);
     await form.locator('[type="submit"]').click();
     await expect(form.locator('[data-correct="true"]')).toBeVisible();
     await expect(items).toHaveCount(1);
@@ -963,5 +994,76 @@ for (const locale of ["ko", "en"]) {
     await lab.locator(".interactive-lab-header button").first().click();
     await expect(points.locator('[aria-pressed=true]')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  });
+}
+
+for (const locale of ["ko", "en"] as const) {
+  test(`independent practice directs each mistake to its own choice · ${locale}`, async ({ page }) => {
+    test.setTimeout(180_000);
+    await page.setViewportSize({ width: 320, height: 820 });
+    const course = curricula.find(({ slug }) => slug === "transformer-from-zero");
+    const chapters = course?.chapters[locale].filter(({ status }) => status === "available") ?? [];
+    expect(chapters).toHaveLength(10);
+    for (const chapter of chapters) {
+      await test.step(chapter.slug, async () => {
+        await gotoHydrated(page, route("transformer-from-zero", chapter.slug) + "?lang=" + locale);
+        const deck = page.locator(".practice-deck");
+        await deck.evaluate(el => {
+          for (let p = el.parentElement; p; p = p.parentElement) {
+            if (p instanceof HTMLDetailsElement) p.open = true;
+          }
+        });
+        const tabs = deck.locator("[data-practice-complete]");
+        await expect(tabs).toHaveCount(3);
+        const positions: number[] = [];
+        for (const tab of await tabs.all()) {
+          await tab.click();
+          // Try all combinations without reading a solution key. A retry should
+          // focus exactly the fields that differ from the one passing submission.
+          const runs = await deck.evaluate(async root => {
+            const groups = [...root.querySelectorAll(".practice-learner-controls fieldset")];
+            const choices = groups.map(group => [...group.querySelectorAll("button")]);
+            const combinations = choices.reduce<number[][]>((rows, options) =>
+              rows.flatMap(row => options.map((_, index) => [...row, index])), [[]]);
+            const run = root.querySelector<HTMLButtonElement>(".practice-workspace .button-primary");
+            if (!run || !groups.length) throw new Error("Missing practice controls");
+            const results = [];
+            for (const picks of combinations) {
+              picks.forEach((pick, index) => { choices[index][pick].click(); });
+              await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+              if (run.disabled) throw new Error("Cannot run a complete selection");
+              run.click();
+              await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+              const result = root.querySelector(".practice-result");
+              if (!result?.querySelector("article")) throw new Error("Missing practice result");
+              const targets = [...result.querySelectorAll<HTMLButtonElement>(".practice-retry")].map(button => {
+                button.click();
+                return choices.findIndex((options, i) => options[picks[i]] === document.activeElement);
+              });
+              const identical = [...result.querySelectorAll("article.is-failed")].some(card => {
+                const [expected, actual] = card.querySelectorAll("dd");
+                return expected.textContent === actual.textContent;
+              });
+              results.push({ picks, targets, identical, passed: result.classList.contains("is-passed") });
+            }
+            return results;
+          });
+          const passed = runs.filter(run => run.passed);
+          expect(passed).toHaveLength(1);
+          const correct = passed[0].picks;
+          positions.push(...correct);
+          for (const run of runs) {
+            const changes = run.picks.flatMap((pick, i) => pick === correct[i] ? [] : [i]);
+            expect(run.identical, JSON.stringify(run.picks)).toBe(false);
+            expect(run.targets, JSON.stringify(run.picks)).toEqual(changes);
+          }
+          expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+        }
+        // A learner who always picks the same position should miss at least half the inputs.
+        for (const position of new Set(positions)) {
+          expect(positions.filter(i => i === position).length).toBeLessThanOrEqual(positions.length / 2);
+        }
+      });
+    }
   });
 }

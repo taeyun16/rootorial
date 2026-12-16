@@ -150,3 +150,21 @@ export function TransformerLearningGuide({
     </section>
   );
 }
+
+/** Also available when the learner jumps straight from the chapter title to the lab. */
+export function LabRecall({ question, explanation, example }: {
+  question: string;
+  explanation: string;
+  example: string;
+}) {
+  const { locale } = useLocale();
+  return (
+    <details className="lab-recall">
+      <summary>{locale === "ko" ? "짧은 복습" : "Quick review"} · {question}</summary>
+      <p>{explanation}</p>
+      <ChapterStartLink className="lab-recall-link" href={example}>
+        {locale === "ko" ? "이 장의 숫자 예제로 연습하기" : "Try this chapter’s number example"} →
+      </ChapterStartLink>
+    </details>
+  );
+}

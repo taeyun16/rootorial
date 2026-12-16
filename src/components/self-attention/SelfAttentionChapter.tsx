@@ -1,3 +1,5 @@
+import { AppliedTransferCheck } from "../AppliedTransferCheck";
+import { NumberExample, NumberExampleLink, NumberOptions } from "../formula-explorers/NumberExample";
 import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -12,7 +14,12 @@ import {
   selfAttentionMaskRepairCode,
   selfAttentionMaskRepairSupportCode,
 } from "../../data/selfAttentionNotebook";
-import { canCompleteSelfAttentionChapter } from "../../features/self-attention/self-attention-model";
+import {
+  canCompleteSelfAttentionChapter,
+  canonicalSelfAttentionConfig,
+  runSelfAttention,
+  selfAttentionTokens,
+} from "../../features/self-attention/self-attention-model";
 import { useLocale } from "../../features/localization/localization";
 import { AuthControls } from "../AuthControls";
 import { ChapterToc } from "../ChapterToc";
@@ -23,7 +30,7 @@ import { MathFormula } from "../MathFormula";
 import { NotebookCell } from "../NotebookCell";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
-import { TransformerLearningGuide, TransformerStartLink } from "../TransformerLearningGuide";
+import { LabRecall, TransformerLearningGuide, TransformerStartLink } from "../TransformerLearningGuide";
 import { SelfAttentionConceptCheck } from "./SelfAttentionConceptCheck";
 import { SelfAttentionDebuggerLab } from "./SelfAttentionDebuggerLab";
 import { SelfAttentionLab } from "./SelfAttentionLab";
@@ -34,10 +41,10 @@ import { BreakableTitle } from "../BreakableTitle";
 const tocItems = {
   ko: [
     { id: "boundary", label: "Attention에서 Self-Attention으로" },
-    { id: "projections", label: "같은 X, 다른 Q·K·V" },
-    { id: "scaling", label: "Scaled dot-product" },
-    { id: "mask", label: "미래를 막는 causal mask" },
-    { id: "heads", label: "Multi-head split · concat" },
+    { id: "projections", label: "한 단어의 세 역할" },
+    { id: "scaling", label: "점수 조절하기" },
+    { id: "mask", label: "미래 단어 가리기" },
+    { id: "heads", label: "묶음별 결과 이어 붙이기" },
     { id: "worked-trace", label: "sat query 수치 추적" },
     { id: "self-attention-lab", label: "핵심 과제 3개" },
     { id: "numpy-bridge", label: "선택 · NumPy로 재현" },
@@ -65,6 +72,60 @@ const tocItems = {
 const maskCells = Array.from({ length: 4 }, (_, queryIndex) => (
   Array.from({ length: 4 }, (_, keyIndex) => keyIndex <= queryIndex)
 ));
+
+function FutureMaskExample() {
+  const { locale } = useLocale();
+  const t = (ko: string, en: string) => locale === "ko" ? ko : en;
+  const [row, setRow] = useState(1);
+  const [causal, setCausal] = useState(true);
+  const { input, projected, heads } = runSelfAttention({ ...canonicalSelfAttentionConfig, causal });
+  const head = heads[1];
+  const words = selfAttentionTokens.filter((_, i) => head.rowSums[i] > 0);
+  const shares = head.weights[row].map(weight => (weight * 100).toFixed(1) + "%");
+  const visible = words.filter((_, i) => head.allowed[row][i]);
+  return (
+    <NumberExample
+      question={t("cat까지 읽었는데 sat가 보인다면?", "Can you see “sat” while still at “cat”?")}
+      lab="#self-attention-lab"
+      practice={t(
+        `지금 ‘${words[row]}’ 행에서 보이는 범위는 ‘${visible.join(" ")}’입니다. 실습 ①에서는 단어 하나로 만든 질문(Q), 단서(K), 값(V)을 비교합니다. ③에서 다시 미래를 가려 보세요.`,
+        `The row for “${words[row]}” can read “${visible.join(" ")}”. In task 1, compare the query (Q), key (K) and value (V) made from one word. Revisit future words in task 3.`,
+      )}
+      calculation={<>
+        <p>{t("한 단어의 숫자 네 개를 세 가지 순서로 읽는 예입니다. Q는 질문, K는 비교할 단서, V는 가져올 값입니다.", "This example reads four numbers in three orders. Q asks a question, K gives a clue, and V holds the content.")}</p>
+        <code>{words[row]} = [{input[row].join(", ")}]<br />
+          Q = [{projected.q[row].join(", ")}]<br />
+          K = [{projected.k[row].join(", ")}]<br />
+          V = [{projected.v[row].join(", ")}]</code>
+        <p>{t("표에는 뒤 두 숫자를 쓰는 두 번째 묶음(헤드)의 결과를 표시했습니다. sat의 키와 비교한 점수를 따라가세요.", "The table shows the second group (head), which uses the last two numbers. Follow the score against the key for “sat”.")}</p>
+        <code>{head.q[row][0]} × {head.k[2][0]} + {head.q[row][1]} × {head.k[2][1]} = {head.rawScores[row][2]}</code>
+        <p>{t("각 점수를 √2로 나누고 읽을 수 있는 단어끼리만 소프트맥스로 비율을 구합니다. 합은 100%이지만 표시할 때 반올림해 조금 달라 보일 수 있습니다.", "Divide each score by √2 and apply softmax only to the visible words. The shares sum to 100% before rounding.")}</p>
+      </>}
+    >
+      <p>{t("the cat sat에서 cat을 고르고 ‘보이기’를 누르세요. 다음 단어인 sat의 비율이 얼마나 될까요?", "In “the cat sat”, select “cat” and reveal the future. How much weight does the next word, “sat”, get?")}</p>
+      <NumberOptions label={t("지금 읽는 단어", "Current word")} selected={row} onSelect={setRow}
+        options={words.map((label, value) => ({ value, label }))} />
+      <NumberOptions label={t("미래 단어", "Future words")} selected={Number(causal)} onSelect={value => setCausal(value === 1)}
+        options={[{ value: 1, label: t("가리기", "Hide") }, { value: 0, label: t("보이기", "Reveal") }]} />
+      <table>
+        <thead><tr><th>{t("단어", "Word")}</th><th>{t("원점수", "Raw score")}</th><th>{t("읽기", "Visible")}</th><th>{t("비율", "Weight")}</th></tr></thead>
+        <tbody>{words.map((word, i) => (
+          <tr key={word} data-highlight={i === row}>
+            <th scope="row">{word}</th><td>{head.rawScores[row][i]}</td>
+            <td>{head.allowed[row][i] ? t("허용", "Yes") : t("차단", "No")}</td><td>{shares[i]}</td>
+          </tr>
+        ))}</tbody>
+      </table>
+      <p role="status">{t("읽는 범위", "Visible words")} · {visible.join(" ")}.{" "}
+        {row === words.length - 1
+          ? t("sat 뒤에는 실제 단어가 없어 가려도 비율이 같습니다.", "No real word follows “sat”, so masking changes nothing.")
+          : causal
+            ? t("현재 단어까지 읽습니다. 뒤에 있는 sat의 비율은 0%입니다.", "You can read through the current word. The future word “sat” gets 0%.")
+            : t(`미래의 sat가 ${shares[2]}를 차지합니다. 다음 단어를 예측할 때는 미래를 가려야 합니다.`, `The future word “sat” gets ${shares[2]}. Hide future words for next-token prediction.`)}
+      </p>
+    </NumberExample>
+  );
+}
 
 export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: number }) {
   const { locale } = useLocale();
@@ -114,26 +175,27 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
         <article className="lesson-article">
           <header className="lesson-hero self-attention-lesson-hero">
             <p className="eyebrow">
-              X → Q/K/V → SCALED SCORES → MASK → HEAD CONTEXTS → CONCAT · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
+              {t("한 문장 안에서 서로 참고하는 단어들", "How words read one another")} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">08</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
-            <TransformerStartLink chapterSlug="self-attention" ko="① 한 단어로 Q·K·V를 만드세요" en="1 · Build Q, K and V for one token" />
+            <TransformerStartLink chapterSlug="self-attention" ko="① 한 단어의 세 역할을 비교하세요" en="1 · Compare three roles of one word" />
             <p className="lesson-deck">
               {t(
-                "‘나는 오늘’ 다음에 올 말을 예측할 때 뒤에 적힌 답을 읽어도 될까요? 각 토큰이 같은 문장에서 어떤 위치를 읽는지 살펴보고, 미래 위치를 가리면 계산이 어떻게 달라지는지 확인합니다.",
-                "When predicting the word after ‘Today I’, should the model see the answer ahead? Trace which positions each token reads in the same sentence, then mask future positions and compare the results.",
+                "the cat 다음에 올 말을 맞힐 때 뒤에 적힌 sat를 볼 수 있다면 어떨까요? 같은 문장의 단어들이 서로를 얼마나 참고하는지, 뒤에 있는 단어를 가리면 그 비율이 어떻게 달라지는지 확인하세요.",
+                "What if you could see “sat” while predicting the word after “the cat”? See how much each word draws on the others and how hiding future words changes those shares.",
               )}
             </p>
+            <NumberExampleLink href="#projections" />
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives">
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
               <ul>
-                <li>{t("X[T,d_model] 하나에서 서로 다른 WQ·WK·WV로 Q·K·V를 만들고, Self-Attention이 무엇을 읽는지 설명할 수 있다.", "Create Q, K, and V from one X[T,d_model] with distinct WQ, WK, and WV, then explain where the \"self\" in self-attention comes from.")}</li>
-                <li>{t("head마다 QKᵀ/√d_h를 계산하고, scaling 전과 후에 가장 큰 key와 분포가 얼마나 한쪽으로 쏠리는지 비교할 수 있다.", "Compute QK transpose divided by sqrt(d_h) per head and compare top keys and distribution saturation before and after scaling.")}</li>
-                <li>{t("미래 key의 logit을 Softmax 전에 막고, 미래 weight가 0인지, 허용된 행의 합이 1인지, 현재 token은 보이는지 확인할 수 있다.", "Block future-key logits before softmax and verify zero future weight, unit mass over allowed keys, and visibility of the current token.")}</li>
-                <li>{t("[H,T,d_h] head를 따로 실행하고 feature 축으로 concat해 [T,d_model]로 되돌릴 수 있다.", "Run [H,T,d_h] heads independently and concatenate their features back to [T,d_model].")}</li>
-                <li>{t("mask는 무엇이 보이는지만 정하고, position, residual, LayerNorm, FFN은 다음 장 Transformer block의 규칙임을 구분할 수 있다.", "Distinguish a visibility mask from position, residual, LayerNorm, and FFN rules reserved for the next Transformer block.")}</li>
+                <li>{t("한 단어의 숫자에서 질문, 비교할 단서, 가져올 값을 만듭니다.", "Turn one token into a query, a clue to match, and a value to retrieve.")}</li>
+                <li>{t("점수를 작게 조절하면 한 단어에 쏠리던 비율이 어떻게 달라지는지 봅니다.", "See how scaling scores down spreads attention across words.")}</li>
+                <li>{t("미래 단어를 가리고 남은 비율의 합이 1인지 확인합니다.", "Hide future words and check that the remaining weights sum to one.")}</li>
+                <li>{t("여러 묶음에서 따로 구한 결과를 같은 단어끼리 이어 붙입니다.", "Join the results from separate groups for the same word.")}</li>
+                <li>{t("미래를 가리는 일과 단어의 위치를 알려 주는 일을 구분합니다.", "Distinguish hiding the future from telling the model the position of a word.")}</li>
               </ul>
             </div>
           </header>
@@ -144,8 +206,8 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
             <div className="margin-label">01 — SAME SEQUENCE, ALL QUERY ROWS</div>
             <h2>{t("Self-Attention의 self는 자기 자신만 읽는다는 뜻이 아닙니다", "Self in Self-Attention does not mean reading only oneself")}</h2>
             <p>{t(
-              "직전 장에서는 decoder query 하나가 encoder의 K/V를 읽었습니다. 이제 query, key, value가 모두 같은 token 행렬 X에서 나옵니다. token마다 query 행이 되어 자신을 포함해 볼 수 있는 key 행들과 비교하고, 저마다 context 행을 만듭니다.",
-              "The previous chapter used one decoder query to read encoder-source K/V. Now query, key, and value all originate from the same token matrix X. Every token becomes a query row, compares with allowed key rows including itself, and produces its own context row.",
+              "앞 장에서는 번역을 쓰는 쪽이 질문하고 원문에서 단서와 값을 찾았습니다. 셀프 어텐션에서는 한 문장 안의 각 단어가 질문도 하고 다른 단어가 참고할 단서와 값도 제공합니다. self는 세 역할이 같은 문장에서 나온다는 뜻입니다.",
+              "In the previous chapter, a query from the translation looked for clues and values in the source. In self-attention, each word in one sentence supplies a query, a key, and a value. “Self” refers to their shared source.",
             )}</p>
             <div className="self-attention-boundary-grid" role="group" aria-label={t("Attention과 Self-Attention이 읽는 곳 비교", "Where Attention and Self-Attention read from")}>
               <article><span>CROSS-ATTENTION</span><strong>Q<sub>decoder</sub> · K/V<sub>source</sub></strong><p>{t("서로 다른 두 정보원", "two different sources")}</p></article>
@@ -156,8 +218,8 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
               <div>
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
                 <p>{t(
-                  "내적, transpose, 행렬 shape, 행마다의 stable Softmax, 순서대로 꺼낸 embedding 행, 미래를 보지 않는 앞부분(causal prefix), 그리고 직전 장의 Q/K/V, QKᵀ, αV 규칙을 그대로 씁니다.",
-                  "Reuse dot products, transpose and matrix shapes, stable row softmax, ordered embedding rows, causal prefixes, and the prior chapter's Q/K/V, QK transpose, and alpha V rules.",
+                  "앞 장처럼 질문과 단서의 같은 자리끼리 곱해 더하면 점수가 나옵니다. 점수를 비율로 바꾸고 그 비율에 따라 값을 섞습니다. 이번에는 이 계산을 각 단어에서 반복합니다.",
+                  "As before, multiply matching entries of the query and key and add them to get a score. Turn scores into shares and mix values accordingly. Now repeat for each word.",
                 )}</p>
                 <PreviousChapterLink />
               </div>
@@ -167,9 +229,10 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
           <section className="article-section" id="projections">
             <div className="margin-label">02 — ONE X, THREE LEARNED ROLES</div>
             <h2>{t("한 줄에서 질문, 키, 값을 만듭니다", "Make a query, key and value from one row")}</h2>
+            <FutureMaskExample />
             <p>{t(
-              "한 토큰의 숫자 한 줄에서 세 가지를 만듭니다. Q는 찾을 정보(질문), K는 비교할 단서(키), V는 가져올 내용(값)입니다. 입력 표 X에 역할별 가중치 표 W를 곱합니다. 예를 들어 입력 한 줄이 [2, 1]이고 W의 첫 열이 [3, 4]라면 결과의 첫 칸은 2×3 + 1×4 = 10입니다. 각 역할에 다른 가중치를 쓸 수 있습니다.",
-              "Each token row has three jobs. Q asks what to find, K supplies a clue to match, and V holds the content to retrieve. Multiply the input table X by a weight table W for each job. If one row is [2, 1] and the first column of W is [3, 4], the first output entry is 2×3 + 1×4 = 10. Each job can use different weights.",
+              "실습에서는 각 역할의 가중치 표에 0과 1을 써서 숫자를 고르고 순서를 바꿉니다. 일반적으로는 입력 표 X에 서로 다른 가중치 표 W를 곱해 숫자를 섞습니다. 이런 변환을 투영이라고 합니다.",
+              "The lab uses zeros and ones in each weight table to select and reorder numbers. More generally, each role mixes the numbers by multiplying the input X by its own weight table W. This transformation is called a projection.",
             )}</p>
             <div className="self-attention-formula-stack">
               <MathFormula latex={String.raw`Q=XW_Q,\qquad K=XW_K,\qquad V=XW_V`} display />
@@ -184,10 +247,10 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
 
           <section className="article-section" id="scaling">
             <div className="margin-label">03 — SCALED DOT-PRODUCT</div>
-            <h2>{t("head 폭이 커져도 내적 때문에 Softmax가 한쪽으로 너무 쏠리지 않게 합니다", "Keep wider-head dot products from saturating softmax")}</h2>
+            <h2>{t("점수를 조절해 한 단어에 너무 쏠리지 않게 합니다", "Keep wider-head dot products from saturating softmax")}</h2>
             <p>{t(
-              "한 토큰의 숫자를 여러 묶음으로 나눠 병렬로 비교합니다. 각 묶음을 헤드라고 부릅니다. 예를 들어 숫자 8개를 헤드 2개에 똑같이 나누면 한 헤드의 폭 dₕ는 4입니다. 이때 점수 6을 √4 = 2로 나누면 3이 됩니다. 점수 순서는 같지만 소프트맥스가 가장 큰 점수에 지나치게 쏠리는 현상이 줄어듭니다.",
-              "Split each token’s features into groups that compare tokens in parallel. Each group is a head. With eight features split across two heads, each head has width dₕ = 4. Divide a score of 6 by √4 = 2 to get 3. This preserves the ordering and helps keep softmax from concentrating too much weight on the top score.",
+              "한 토큰의 숫자를 여러 묶음으로 나눠 병렬로 비교합니다. 각 묶음을 헤드라고 부릅니다. 위 실험은 숫자 4개를 헤드 2개로 나누므로 한 헤드의 폭 dₕ는 2입니다. sat에서 the를 볼 때 두 번째 헤드의 점수 2를 √2로 나누면 약 1.414입니다. 점수 순서는 같지만 소프트맥스가 가장 큰 점수에 지나치게 쏠리는 현상이 줄어듭니다.",
+              "Split each token’s features into groups that compare tokens in parallel. Each group is a head. Here four numbers split across two heads give each head width dₕ = 2. In the second head, “sat” looking at “the” scores 2. Dividing by √2 gives about 1.414. This preserves the ordering and helps keep softmax from concentrating too much weight on the top score.",
             )}</p>
             <div className="self-attention-formula-stack">
               <MathFormula latex={String.raw`S^{(h)}=\frac{Q^{(h)}K^{(h)\mathsf T}}{\sqrt{d_h}}\in\mathbb{R}^{T\times T}`} display />
@@ -197,10 +260,10 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
 
           <section className="article-section" id="mask">
             <div className="margin-label">04 — MASK BEFORE SOFTMAX</div>
-            <h2>{t("생성 시점 i가 아직 오지 않은 j>i를 읽지 못하게 합니다", "Prevent generation step i from reading a future j greater than i")}</h2>
+            <h2>{t("다음 단어를 맞힐 때는 미래를 가립니다", "Prevent generation step i from reading a future j greater than i")}</h2>
             <p>{t(
-              "causal mask는 미래 logit을 Softmax 전에 막습니다. 허용된 key끼리만 정규화하므로 실제 query 행의 합은 1이고, padding key도 같은 방법으로 뺄 수 있습니다. Softmax를 한 뒤에 weight를 0으로 바꾸기만 하면 행의 합이 1이 아니게 됩니다.",
-              "A causal mask blocks future logits before softmax. Allowed keys are then renormalized so every active query row sums to one; padding keys can be excluded by the same mechanism. Setting weights to zero after softmax leaves rows that no longer sum to one.",
+              "미래 가리기(causal mask)는 현재 위치 i보다 뒤에 있는 위치 j의 점수를 소프트맥스 계산에서 뺍니다. 현재 단어는 그대로 보입니다. 비율을 먼저 구한 뒤 미래의 몫만 지우면 남은 비율의 합이 1보다 작아질 수 있습니다. 아래 표는 네 위치가 모두 실제 단어인 경우입니다. 실습의 마지막 빈칸은 별도로 가립니다.",
+              "A causal mask excludes positions j after the current position i before softmax. The current word stays visible. Erasing future weights after softmax can leave a sum below one. The table assumes four real tokens. The lab also hides its final padding slot.",
             )}</p>
             <div className="self-attention-mask-table-wrap">
               <table className="self-attention-mask-table">
@@ -272,7 +335,17 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
             </div>
           </section>
 
-          <div id="self-attention-lab"><SelfAttentionLab onCompletionChange={setLabComplete} /></div>
+          <div id="self-attention-lab" className="lab-entry">
+            <LabRecall
+              question={t("세 단어인데 표에는 왜 네 줄이 있을까요?", "Why are there four rows for three words?")}
+              explanation={t(
+                "예제의 the cat sat 세 단어에 실습에서는 길이를 맞추는 빈칸 <pad>가 붙습니다. 그래서 표가 네 줄이에요. 앞 장의 질문(Q), 단서(K), 값(V)을 이번에는 각 단어에서 만듭니다. 기본 설정에서는 빈칸의 정보를 가져오지 않아요.",
+                "The lab adds one placeholder, <pad>, to the three words in “the cat sat” to fill four rows. Each word now supplies a query (Q), key (K) and value (V). The default settings exclude the placeholder when reading values.",
+              )}
+              example="#projections"
+            />
+            <SelfAttentionLab onCompletionChange={setLabComplete} />
+          </div>
 
           <section className="article-section self-attention-python-bridge" id="numpy-bridge">
             <div className="margin-label">07 — NUMPY BRIDGE · OPTIONAL</div>
@@ -328,15 +401,13 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
 
           <section className="article-section" id="transfer">
             <div className="margin-label">10 — TRANSFER TO A TRANSFORMER BLOCK</div>
-            <h2>{t("[T,d_model] 출력은 완성된 Transformer block이 아니라 다음 조립 지점입니다", "A [T,d_model] output is the next assembly point, not a complete Transformer block")}</h2>
+            <h2>{t("다른 단어에서 읽은 정보를 원래 입력에 어떻게 더할까요?", "How do we add the information we read back to the input?")}</h2>
             <div className="self-attention-transfer-task">
-              <strong>{t("전이 과제", "TRANSFER TASK")}</strong>
-              <p>{t(
-                "위치 정보도 causal mask도 없는 Self-Attention에, token 행의 순서만 바꾼 두 입력을 넣는다고 생각하세요. Q/K/V와 출력 행이 똑같이 자리를 바꾸는 이유를 설명하고, 다음 장에서 위치 정보를 더하면서도 residual을 위해 [T,d_model] shape를 지켜야 하는 이유를 적어 보세요.",
-                "Consider two inputs that differ only by token-row order in non-causal Self-Attention with no positional signal. Explain why Q/K/V and output rows move by the same permutation, then state why the next chapter must add position while preserving [T,d_model] for a residual path.",
-              )}</p>
+              <strong>{t("생각해 보기", "Try it")}</strong>
+              <p>{t("the cat sat에서 단어마다 숫자가 네 개라면 입력은 3행 4열입니다. 여러 갈래에서 읽어 온 결과도 3행 4열로 맞추면 같은 자리끼리 더할 수 있어요. 실습처럼 빈칸 한 줄을 붙이면 4행 4열입니다. 다음 장에서는 각 행에 그 단어의 위치를 나타내는 숫자 네 개도 더합니다.", "If each word in “the cat sat” has four numbers, the input has three rows and four columns. Combining the heads into the same shape lets us add corresponding entries. Adding a padding row as in the lab gives four rows and four columns. Next you will also add four numbers to each row to indicate the token’s position.")}</p>
             </div>
-            <div className="concept-callout misconception-callout"><span className="callout-mark">!</span><div><strong>{t("heatmap은 계산 과정을 보여 줄 뿐, 언어학적 설명이라는 보장은 없습니다", "A heatmap is a computation trace, not a guaranteed linguistic explanation")}</strong><p>{t("head마다 weight를 들여다볼 수는 있지만, 그것만으로 그 head의 역할이나 정답 여부를 알 수 있거나 모델을 충실히 설명한다고 보장되지는 않습니다.", "You can inspect per-head weights, but they do not automatically guarantee a head's role, correctness, or faithfulness as an explanation.")}</p></div></div>
+            <div className="concept-callout misconception-callout"><span className="callout-mark">!</span><div><strong>{t("색이 진한 칸 읽기", "Reading a heatmap")}</strong><p>{t("색이 진한 칸은 한 갈래에서 그 단어에 높은 비율을 주었다는 뜻입니다. 이 그림만 보고 모델이 정답을 골랐는지 판단하기는 어렵습니다.", "A dark cell shows a large weight in one head. By itself that tells us little about whether the model chose the correct answer.")}</p></div></div>
+            <AppliedTransferCheck chapterSlug="self-attention" />
           </section>
 
           <section className="article-section concept-check-section" id="check">

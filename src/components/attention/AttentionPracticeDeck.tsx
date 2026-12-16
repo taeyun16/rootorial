@@ -24,8 +24,8 @@ import {
   type PracticeAttempt,
   type PracticeCheck,
 } from "../../features/practice/practice";
-import { DirectChoice } from "../interactive/DirectChoice";
 import {
+  PracticeChoice,
   PracticeDeck,
   PracticeResultChecks,
 } from "../interactive/PracticeDeck";
@@ -179,6 +179,7 @@ export function AttentionPracticeDeck() {
     updateAttempt("reproduce-fresh-routing", [
       {
         id: "routing-boundary",
+        retryControls: ["prediction"],
         label: t("출력이 무엇인지 예측", "Predict what routing outputs"),
         passed:
           routingPrediction === "weights-per-key-context-in-value-space",
@@ -201,6 +202,7 @@ export function AttentionPracticeDeck() {
       },
       {
         id: "visible-routing",
+        retryControls: ["rule"],
         label: t("공개 memory · red top", "Visible memory · red top"),
         passed:
           routingPolicy === "stable-softmax-values"
@@ -209,12 +211,13 @@ export function AttentionPracticeDeck() {
         expected: `top=${expectedVisible.topSlotId} · α=${vectorText(expectedVisible.weights)} · c=${vectorText(expectedVisible.context)}`,
         actual: `top=${visible.topSlotId} · α=${vectorText(visible.weights)} · c=${vectorText(visible.context)}`,
         explanation: t(
-          "score를 안정적으로 정규화한 뒤, 같은 행의 value를 weight대로 섞어야 합니다.",
-          "Normalize scores stably, then combine values from the matching rows with those weights.",
+          "질문과 키(K)를 비교한 점수를 소프트맥스로 비율로 바꿉니다. 그 비율은 각 행의 내용인 값(V)에 곱합니다. 마지막 곱셈에 어떤 표를 썼나요?",
+          "Softmax turns query–key scores into weights. Multiply each weight by the value (V) in that row. Which table did you use in the final multiplication?",
         ),
       },
       {
         id: "second-routing",
+        retryControls: ["rule"],
         label: t("두 번째 memory · harbor top", "Second memory · harbor top"),
         passed:
           routingPolicy === "stable-softmax-values"
@@ -237,6 +240,7 @@ export function AttentionPracticeDeck() {
     updateAttempt("diagnose-row-pairing", [
       {
         id: "pairing-invariance",
+        retryControls: ["prediction"],
         label: t("짝지은 행을 함께 섞었을 때의 결과 예측", "Predict the result of permuting paired rows"),
         passed:
           pairingPrediction === "context-and-top-label-stable",
@@ -259,6 +263,7 @@ export function AttentionPracticeDeck() {
       },
       {
         id: "visible-pairing",
+        retryControls: ["rule"],
         label: t("공개 순열 · [2,0,1]", "Visible permutation · [2,0,1]"),
         passed:
           pairingPolicy === "reorder-paired-rows"
@@ -270,12 +275,13 @@ export function AttentionPracticeDeck() {
         expected: `top=${visible.baseline.topSlotId} · c=${vectorText(visible.baseline.context)}`,
         actual: `top=${visible.reordered.topSlotId} · c=${vectorText(visible.reordered.context)}`,
         explanation: t(
-          "세 배열을 함께 순열하면 score와 weight 위치만 이동하고 동일한 value 기여가 다시 합쳐집니다.",
-          "Permuting all three arrays only moves score and weight positions; the same value contributions recombine.",
+          "책을 옮겨도 제목과 본문은 한 쌍입니다. 행 번호를 바꿀 때도 이름표, 키, 값을 함께 옮기면 같은 내용에 같은 비중이 붙습니다.",
+          "A book’s title and pages move together. Move each label, key and value as one row so the same content keeps the same weight.",
         ),
       },
       {
         id: "second-pairing",
+        retryControls: ["rule"],
         label: t("두 번째 순열 · [1,2,0]", "Second permutation · [1,2,0]"),
         passed:
           pairingPolicy === "reorder-paired-rows"
@@ -307,6 +313,7 @@ export function AttentionPracticeDeck() {
     updateAttempt("transfer-score-shift", [
       {
         id: "shift-invariance",
+        retryControls: ["prediction"],
         label: t("모든 score에 같은 값을 더했을 때의 결과 예측", "Predict the effect of a shared score offset"),
         passed: shiftPrediction === "weights-context-invariant",
         expected: t("weight와 context 그대로", "weights and context unchanged"),
@@ -331,6 +338,7 @@ export function AttentionPracticeDeck() {
       },
       {
         id: "positive-shift",
+        retryControls: ["rule"],
         label: t("+1000 score offset", "+1000 score offset"),
         passed:
           shiftPolicy === "subtract-row-max"
@@ -345,12 +353,13 @@ export function AttentionPracticeDeck() {
         expected: `α=${vectorText(visible.baselineWeights)} · c=${vectorText(visible.baselineContext)}`,
         actual: `α'=${vectorText(visible.shiftedWeights)} · c'=${vectorText(visible.shiftedContext)}`,
         explanation: t(
-          "row 최댓값을 먼저 빼면 exp(1002) overflow 없이 동일한 분포를 계산합니다.",
-          "Subtracting the row maximum computes the same distribution without overflowing at exp(1002).",
+          "1002처럼 큰 점수를 그대로 지수 함수에 넣으면 수가 너무 커집니다. 모든 점수에서 같은 최댓값을 먼저 빼면 가장 큰 점수가 0이 되고 점수 차이는 유지됩니다.",
+          "A score like 1002 makes the exponential too large. Subtract the row maximum first. The largest score becomes 0 and all differences stay the same.",
         ),
       },
       {
         id: "negative-shift",
+        retryControls: ["rule"],
         label: t("−800 score offset", "−800 score offset"),
         passed:
           shiftPolicy === "subtract-row-max"
@@ -471,7 +480,8 @@ second:  q=[-0.5,1.1], rows=3, d_v=3`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t(
                 "출력의 shape와 뜻 예측",
                 "Predict routing output shape and meaning",
@@ -479,15 +489,15 @@ second:  q=[-0.5,1.1], rows=3, d_v=3`}</code></pre>
               value={routingPrediction}
               options={[
                 {
+                  value: "single-hard-row",
+                  label: t("top value row 하나", "One hard top-value row"),
+                },
+                {
                   value: "weights-per-key-context-in-value-space",
                   label: t(
                     "key마다 weight · value 공간 context",
                     "One weight per key · context in value space",
                   ),
-                },
-                {
-                  value: "single-hard-row",
-                  label: t("top value row 하나", "One hard top-value row"),
                 },
                 {
                   value: "context-in-key-space",
@@ -499,17 +509,18 @@ second:  q=[-0.5,1.1], rows=3, d_v=3`}</code></pre>
                 invalidate(activeId);
               }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rule"
               label="learnerNormalize + learnerRead"
               value={routingPolicy}
               options={[
                 {
-                  value: "stable-softmax-values",
-                  label: "softmax(scores−max) · weights @ V",
-                },
-                {
                   value: "normalize-score-sum-values",
                   label: "scores / sum(scores) · weights @ V",
+                },
+                {
+                  value: "stable-softmax-values",
+                  label: "softmax(scores−max) · weights @ V",
                 },
                 {
                   value: "stable-softmax-keys",
@@ -568,20 +579,14 @@ second permutation:  [1,2,0]`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("진단 영역", "DIAGNOSIS REGION")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t(
                 "paired row 순열 결과 예측",
                 "Predict the paired-row permutation result",
               )}
               value={pairingPrediction}
               options={[
-                {
-                  value: "context-and-top-label-stable",
-                  label: t(
-                    "context와 가장 큰 label 그대로",
-                    "Context and top label stay stable",
-                  ),
-                },
                 {
                   value: "context-changes",
                   label: t("context 변경", "Context changes"),
@@ -590,13 +595,21 @@ second permutation:  [1,2,0]`}</code></pre>
                   value: "top-label-changes",
                   label: t("top label 변경", "Top label changes"),
                 },
+                {
+                  value: "context-and-top-label-stable",
+                  label: t(
+                    "context와 가장 큰 label 그대로",
+                    "Context and top label stay stable",
+                  ),
+                },
               ]}
               onChange={(value) => {
                 setPairingPrediction(value);
                 invalidate(activeId);
               }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rule"
               label="learnerReorder"
               value={pairingPolicy}
               options={[
@@ -672,7 +685,8 @@ second offset:  -800`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("전이 영역", "TRANSFER REGION")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t(
                 "공통 score offset 결과 예측",
                 "Predict the shared score-offset result",
@@ -706,14 +720,11 @@ second offset:  -800`}</code></pre>
                 invalidate(activeId);
               }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rule"
               label="learnerSoftmax"
               value={shiftPolicy}
               options={[
-                {
-                  value: "subtract-row-max",
-                  label: "exp(s−max(s)) / Σexp(s−max(s))",
-                },
                 {
                   value: "raw-exponentials",
                   label: "exp(s) / Σexp(s)",
@@ -721,6 +732,10 @@ second offset:  -800`}</code></pre>
                 {
                   value: "divide-score-sum",
                   label: "s / Σs",
+                },
+                {
+                  value: "subtract-row-max",
+                  label: "exp(s−max(s)) / Σexp(s−max(s))",
                 },
               ]}
               onChange={(value) => {

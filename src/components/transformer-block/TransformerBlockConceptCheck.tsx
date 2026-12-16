@@ -25,72 +25,78 @@ export function TransformerBlockConceptCheck({
         "mask-alone-encodes-position": t("가려지는 영역과 위치 신호가 더해지는 곳을 구분하세요.", "Separate the mask from the place where positions are added."),
         "add-position-after-logits": t("첫 블록이 계산할 때 이미 순서를 알아야 할까요?", "Does the first block need position information?"),
       },
+      hintExample: t(
+        "같은 단어가 두 번 나와 처음 두 행이 같습니다. 첫 블록이 두 행을 읽는 순간부터 구별하려면 언제 각 행에 다른 수를 더해야 할까요?",
+        "A repeated word starts with two identical rows. When must you add different numbers to those rows so the first block can tell them apart as it reads them?",
+      ),
       review: { href: "#position", label: t("관련 내용 복습", "Review this topic") },
       index: "01",
       prompt: t(
-        "이 장의 absolute sinusoidal 예시에서 같은 token embedding의 순서를 구분하려면 위치 신호를 어디에 더해야 할까요?",
-        "In this chapter's absolute sinusoidal example, where should the positional signal be added so identical token embeddings can be distinguished by order?",
+        "같은 토큰이 문장에 두 번 나타나 두 행의 임베딩이 같습니다. 이 장의 사인·코사인 예시에서는 두 위치를 구분하는 신호를 어디에 더할까요?",
+        "The same token appears twice, so both rows have identical embeddings. In this chapter’s sine and cosine example, where do you add the signal that distinguishes their positions?",
       ),
       options: [
         {
           value: "mask-alone-encodes-position",
-          label: t("causal mask가 모든 위치를 표현하므로 더하지 않는다", "do not add one because the causal mask represents every position"),
+          label: t("미래만 가리면 되므로 위치 신호를 더하지 않는다", "Use only the mask and skip the position signal"),
         },
         {
           value: "add-position-after-logits",
-          label: t("vocabulary logits를 만든 뒤 더한다", "add it after vocabulary logits are produced"),
+          label: t("다음 단어 후보의 점수를 계산한 뒤 더한다", "Add it after computing the next-word scores"),
         },
         {
           value: "add-sinusoidal-once-before-first-block",
-          label: t("첫 블록 직전 임베딩에 한 번", "Once, before the first block"),
+          label: t("첫 블록에 들어가기 직전에 한 번 더한다", "Add it once just before the first block"),
         },
       ],
       correctAnswer: transformerBlockQuestions["position-input"].correctAnswer,
-      answerLabel: t("정답: embedding + position → block", "Answer: embedding plus position, then the block"),
       correctFeedback: t(
-        "맞았습니다. causal mask는 미래 visibility를 제한하고, 위치 신호는 입력 row가 어느 순서에 놓였는지를 표현합니다.",
-        "Right. The causal mask limits future visibility; the positional signal represents where each input row occurs in the sequence.",
+        "두 번째와 다섯 번째 토큰이 같은 단어여도 서로 다른 위치 값을 더하면 첫 블록이 받는 두 행이 달라집니다. 이 예에서는 다음 블록마다 다시 더할 필요가 없습니다.",
+        "Even if the second and fifth words are identical, adding different position signals makes their rows distinct for the first block. This example adds the signals only once.",
       ),
       incorrectFeedback: t(
-        "무엇이 보이는지와 위치를 나눠 생각하세요. 이 장의 위치 값은 계산으로 정해지며, 첫 block 입력에서 embedding과 같은 [T,d_model] shape로 더해집니다.",
-        "Separate visibility from position. This chapter's fixed sinusoidal position is added at the first block input, with the same [T,d_model] shape as the embeddings.",
+        "첫 블록에서 이미 단어 순서를 구분해야 합니다. 각 단어를 나타내는 숫자와 그 위치를 나타내는 숫자를 같은 칸끼리 더해 첫 블록에 넣습니다.",
+        "The first block needs the word order. Add each word’s position signal to its embedding one coordinate at a time before the first block.",
       ),
     },
     {
       id: "prenorm-residual",
       hints: {
-        "add-before-sublayer": t("정규화를 거치지 않고 이어지는 선을 따라가세요.", "Trace the branch that bypasses normalization."),
+        "add-before-sublayer": t("입력을 두 갈래로 보낸 뒤 한쪽만 정규화합니다. 두 갈래가 만나는 곳은 Attention 앞인가요, 뒤인가요?", "Only one of the two paths normalizes its input. Do the paths meet before or after attention?"),
         "normalize-token-axis": t("한 행을 고정하고 어느 축에서 평균을 내는지 보세요.", "Keep one row fixed and find the mean axis."),
       },
+      hintExample: t(
+        "입력 5를 두 갈래로 보냅니다. 한쪽은 그대로 두고, 다른 쪽은 정규화와 Attention을 거쳐 2가 됐습니다. 두 길이 다시 만날 때 더할 수는 무엇인가요?",
+        "Send an input of 5 down two paths. One keeps it intact. The other returns 2 after normalization and attention. Which numbers meet at the addition?",
+      ),
       review: { href: "#prenorm", label: t("관련 내용 복습", "Review this topic") },
       index: "02",
       prompt: t(
-        "pre-LayerNorm Self-Attention sublayer의 올바른 계산 순서는?",
-        "What is the correct order for a pre-LayerNorm self-attention sublayer?",
+        "이 장의 블록은 입력 x를 두 갈래로 보냅니다. 한쪽은 먼저 층 정규화(LN)를 합니다. 셀프 어텐션을 거쳐 두 갈래를 어떻게 합칠까요?",
+        "This block sends input x along two paths. One path starts with layer normalization (LN). How do the paths combine around self-attention?",
       ),
       options: [
         {
           value: "add-before-sublayer",
-          label: t("입력을 자기 자신과 먼저 더한 뒤 Attention을 실행한다", "add the input to itself before running attention"),
+          label: t("x와 x를 먼저 더하고 어텐션을 적용한다", "Add x to itself before applying attention"),
         },
         {
           value: "normalize-token-axis",
-          label: t("token축 전체를 정규화하고 residual 없이 교체한다", "normalize across the token axis and replace the input without a residual"),
+          label: t("여러 토큰을 함께 정규화하고 원래 x를 버린다", "Normalize across tokens and discard the original x"),
         },
         {
           value: "normalize-run-add-original",
-          label: t("x + Attention(LN(x))", "x + Attention(LN(x))"),
+          label: t("정규화 후 어텐션을 적용하고 x를 더한다", "Apply attention after LN, then add x"),
         },
       ],
       correctAnswer: transformerBlockQuestions["prenorm-residual"].correctAnswer,
-      answerLabel: t("정답: x + Attention(LN(x))", "Answer: x plus Attention(LN(x))"),
       correctFeedback: t(
-        "맞았습니다. sublayer는 정규화된 branch를 변환하지만 skip path는 원래 [T,d_model] 입력을 그대로 덧셈 지점까지 운반합니다.",
-        "Right. The sublayer transforms the normalized branch while the skip path carries the original [T,d_model] input to the addition point.",
+        "한쪽에서 새로 얻은 결과에 다른 쪽으로 보낸 원래 입력을 더합니다. 이렇게 원래 값을 그대로 전달하는 길을 잔차 연결이라고 합니다. 식으로는 x + Attention(LN(x))입니다.",
+        "One path supplies the new result. The other carries the original input straight to the addition. This residual connection gives x + Attention(LN(x)).",
       ),
       incorrectFeedback: t(
-        "정규화하는 branch와 그대로 지나가는 skip path를 따로 따라가 보세요. pre-norm에서 residual로 더하는 기준은 LN(x)가 아니라 원래 x입니다.",
-        "Track the normalized branch separately from the preserved skip path. In pre-norm, the residual base is the original x, not LN(x).",
+        "한 길은 입력 x를 그대로 전달하고 다른 길은 x를 정규화한 뒤 Attention을 적용합니다. 마지막에 두 결과를 더하므로 x + Attention(LN(x))입니다. 예제에서는 5+2=7입니다.",
+        "One path carries x unchanged. The other normalizes x and applies attention. Add the two results to get x + Attention(LN(x)). In the example that is 5+2=7.",
       ),
     },
     {
@@ -99,35 +105,38 @@ export function TransformerBlockConceptCheck({
         "tokens-within-feature": t("두 번째 토큰을 바꾸면 첫 행의 평균도 변할까요?", "Should changing the second token affect the first row’s mean?"),
         "all-cells-global": t("문장 전체에 평균이 하나인지 행마다 있는지 세세요.", "Count means per sequence and per row."),
       },
+      hintExample: t(
+        "첫 토큰은 [2, 4], 둘째는 [10, 20]입니다. 첫 토큰만 정리할 때 중심으로 쓸 평균을 구하세요. 어떤 수를 더했나요?",
+        "The first token has [2, 4] and the second has [10, 20]. Find the mean used to center the first token alone. Which numbers did you add?",
+      ),
       review: { href: "#layernorm", label: t("관련 내용 복습", "Review this topic") },
       index: "03",
       prompt: t(
-        "X shape가 [T,d_model]일 때 LayerNorm이 평균과 분산을 계산하는 축은?",
-        "For X shaped [T,d_model], along which axis does LayerNorm compute mean and variance?",
+        "입력 X[T,d_model]에는 토큰 T개가 한 행씩 있고 각 행에는 숫자 d_model개가 있습니다. 층 정규화(LayerNorm)는 어느 축을 따라 평균과 분산을 구할까요?",
+        "X[T,d_model] has T token rows with d_model numbers each. Along which axis does layer normalization (LayerNorm) compute the mean and variance?",
       ),
       options: [
         {
           value: "tokens-within-feature",
-          label: t("각 feature마다 T개 token을 묶는다", "group all T tokens for each feature"),
+          label: t("같은 열에 있는 토큰 T개의 값", "The T entries down one column"),
         },
         {
           value: "features-within-token",
-          label: t("한 토큰의 특성 축", "One token’s features"),
+          label: t("한 행에 있는 숫자 d_model개", "The d_model entries across one row"),
         },
         {
           value: "all-cells-global",
-          label: t("[T,d_model]의 모든 셀을 한 번에 묶는다", "group every cell in [T,d_model] globally"),
+          label: t("입력 표 전체의 숫자 T × d_model개", "All T × d_model entries in the table"),
         },
       ],
       correctAnswer: transformerBlockQuestions["layernorm-axis"].correctAnswer,
-      answerLabel: t("정답: token별 feature축", "Answer: the feature axis within each token"),
       correctFeedback: t(
-        "맞았습니다. 이 예시의 γ=1, β=0에서는 token row마다 mean≈0, variance≈1이며 다른 token row의 값은 통계에 섞지 않습니다.",
-        "Right. With this example's gamma=1 and beta=0, each token row gets mean near zero and variance near one without mixing statistics from other token rows.",
+        "첫 행이 [2, 4]이면 그 행의 평균은 3입니다. 두 수가 평균에서 각각 1만큼 떨어져 있으므로 분산은 (1² + 1²) ÷ 2 = 1입니다. 이 계산에 다른 행은 쓰지 않습니다.",
+        "For the row [2, 4], the mean is 3. Both entries are one unit from the mean, so the variance is (1² + 1²) ÷ 2 = 1. No other row enters this calculation.",
       ),
       incorrectFeedback: t(
-        "LayerNorm은 BatchNorm도, token을 모으는 pooling도 아닙니다. token 하나가 가진 feature vector 하나를 정규화합니다.",
-        "LayerNorm is neither BatchNorm nor token pooling. It normalizes one token's feature vector at a time.",
+        "각 토큰의 행 안에서 평균과 분산을 따로 구합니다. 예제에서는 첫 행의 평균이 (2+4)÷2=3이고 둘째 행은 (10+20)÷2=15입니다. 둘째 행이 바뀌어도 첫 행의 평균은 3입니다.",
+        "Each row gets its own mean and variance. The first mean is (2+4)÷2=3 and the second is (10+20)÷2=15. Changing the second row leaves the first mean at 3.",
       ),
     },
     {
@@ -136,35 +145,38 @@ export function TransformerBlockConceptCheck({
         "mix-token-rows": t("토큰끼리 섞는 역할을 맡은 앞 단계를 떠올리세요.", "Which earlier step mixes information across tokens?"),
         "one-linear-no-activation": t("두 선형 변환 사이의 활성화 함수를 찾으세요.", "Look between the two linear transformations."),
       },
+      hintExample: t(
+        "두 행에 똑같은 계산 규칙을 따로 적용합니다. 첫 행을 그대로 두고 둘째 행만 바꾸면 첫 행의 계산에 들어가는 수가 달라질까요?",
+        "Apply the same calculation separately to two rows. If you change only the second row, do any inputs to the first row’s calculation change?",
+      ),
       review: { href: "#ffn", label: t("관련 내용 복습", "Review this topic") },
       index: "04",
       prompt: t(
-        "Transformer block의 position-wise FFN은 token 행을 어떻게 처리할까요?",
-        "How does a Transformer block's position-wise FFN process token rows?",
+        "트랜스포머 블록의 피드포워드 신경망(FFN)은 여러 토큰의 행을 어떻게 처리할까요?",
+        "How does the feed-forward network (FFN) inside a Transformer block process the token rows?",
       ),
       options: [
         {
           value: "shared-mlp-each-token-row",
-          label: t("행마다 같은 MLP를 독립 적용", "Apply the same MLP to each row"),
+          label: t("같은 신경망을 각 행에 따로 적용한다", "Apply the same network to each row independently"),
         },
         {
           value: "mix-token-rows",
-          label: t("FFN이 token축을 곱해 이웃 token 정보를 섞는다", "the FFN multiplies across the token axis to mix neighboring tokens"),
+          label: t("이웃한 행끼리 정보를 섞어 한 행을 만든다", "Mix neighboring rows to build each new row"),
         },
         {
           value: "one-linear-no-activation",
-          label: t("activation 없는 하나의 선형층만 사용한다", "use one linear layer with no activation"),
+          label: t("활성화 함수 없이 선형층 하나만 쓴다", "Use a single linear layer without activation"),
         },
       ],
       correctAnswer: transformerBlockQuestions["positionwise-ffn"].correctAnswer,
-      answerLabel: t("정답: 모든 행이 함께 쓰는 MLP를 행마다 적용", "Answer: a shared row-wise MLP"),
       correctFeedback: t(
-        "맞았습니다. token 사이에서 정보를 옮기는 일은 Attention이 맡고, FFN은 같은 가중치로 token마다 feature를 비선형으로 바꿉니다.",
-        "Right. Attention handles routing between tokens; the FFN uses shared weights to transform each token's features nonlinearly.",
+        "첫 행과 둘째 행은 같은 가중치를 쓰지만 각자 자기 행의 숫자만 바꿉니다. 다른 토큰에서 정보를 가져오는 일은 앞의 어텐션 단계가 맡습니다.",
+        "The first and second rows use the same weights, but each transforms only its own numbers. The earlier attention step brings in information from other tokens.",
       ),
       incorrectFeedback: t(
-        "token을 섞는 단계와 feature를 변환하는 단계를 구분하세요. FFN은 row마다 독립이며 중간 ReLU가 두 선형층 사이에 있습니다.",
-        "Separate token mixing from feature transformation. The FFN is row-independent, with a ReLU between its two linear layers.",
+        "이 예에서는 한 행을 첫 선형층에 넣고 음수는 0으로 바꾸는 함수(ReLU)를 거친 뒤 둘째 선형층에 넣습니다. 다음 행에도 같은 계산을 따로 합니다.",
+        "In this example each row passes through a linear layer, then ReLU, which sets negative values to zero, then a second linear layer. Repeat the same steps separately for each row.",
       ),
     },
     {
@@ -173,35 +185,38 @@ export function TransformerBlockConceptCheck({
         "flatten-token-axis": t("다음 블록도 토큰 하나에 행 하나를 받을 수 있나요?", "Would the next block still receive one row per token?"),
         "block-emits-vocabulary-probabilities": t("어휘 크기로 바꾸는 층이 블록 안에 있나요?", "Where does the vocabulary projection happen?"),
       },
+      hintExample: t(
+        "숫자 네 개씩 담긴 세 행을 읽는 블록을 두 개 쌓습니다. 둘째 블록도 같은 모양을 받으려면 첫 블록이 몇 행 몇 열을 건네야 할까요?",
+        "Stack two blocks that each read three rows of four numbers. What shape must the first hand to the second so both can take the same input shape?",
+      ),
       review: { href: "#boundary", label: t("관련 내용 복습", "Review this topic") },
       index: "05",
       prompt: t(
-        "한 Transformer block이 mini-transformer의 다음 단계로 넘기는 출력 규칙은?",
-        "What output rule does one Transformer block hand to the next stage of the mini-transformer?",
+        "토큰 T개를 한 행씩, 한 행에 숫자 d_model개씩 블록에 넣었습니다. 이 블록은 다음 단계에 어떤 결과를 넘길까요?",
+        "The block takes T token rows with d_model numbers each. What does it send to the next stage?",
       ),
       options: [
         {
           value: "flatten-token-axis",
-          label: t("token축을 평탄화한 [T·d_model] vector", "a [T times d_model] vector with the token axis flattened"),
+          label: t("모든 행을 한 줄로 편 [T × d_model] 배열", "A single list of T × d_model numbers"),
         },
         {
           value: "hidden-state-same-token-model-shape",
-          label: t("token 행 수와 d_model 폭이 그대로인 [T,d_model] state", "a [T,d_model] state that preserves token rows and model width"),
+          label: t("입력과 크기가 같은 [T,d_model] 표", "A [T,d_model] table with the original row and column counts"),
         },
         {
           value: "block-emits-vocabulary-probabilities",
-          label: t("블록이 직접 만든 vocabulary 확률", "vocabulary probabilities produced directly by the block"),
+          label: t("다음 단어 후보마다 계산을 마친 확률", "Final probabilities for the next word"),
         },
       ],
       correctAnswer: transformerBlockQuestions["block-handoff"].correctAnswer,
-      answerLabel: t("정답: [T,d_model] hidden state", "Answer: a [T,d_model] hidden state"),
       correctFeedback: t(
-        "맞았습니다. residual 덧셈은 shape를 바꾸지 않습니다. 다음 장은 block 하나를 final norm, vocab projection, loss에 잇고, block을 더 쌓는 것은 같은 shape 규칙을 되풀이하는 전이 과제로 다룹니다.",
-        "Right. Residual additions preserve shape. The next chapter connects one block to final normalization, vocabulary projection, and loss, then treats a deeper stack as a transfer exercise that repeats the same shape rule.",
+        "3행 4열로 시작하면 블록 안에서 값은 달라져도 결과는 다시 3행 4열입니다. 같은 크기의 표를 받는 블록을 뒤에 하나 더 붙일 수 있습니다.",
+        "Start with three rows and four columns. The entries change, but the output still has three rows and four columns. Another block can accept that same shape.",
       ),
       incorrectFeedback: t(
-        "block과 language-model head가 맡는 일을 나누세요. 이 장은 [T,d_model] state를 만들 뿐, tokenizer를 돌리거나 vocab 확률을 계산하지 않습니다.",
-        "Separate the block from the language-model head. This chapter produces a [T,d_model] state; it does not run tokenization or vocabulary probabilities.",
+        "원래 입력과 새 결과를 같은 칸끼리 더하려면 두 표의 크기가 맞아야 합니다. 후보마다 점수를 만드는 일은 뒤에 붙는 출력층이 맡습니다.",
+        "Adding each entry back to its matching input requires the tables to have the same shape. A later output layer produces the scores for word choices.",
       ),
     },
   ];
@@ -213,16 +228,15 @@ export function TransformerBlockConceptCheck({
       onSubmitAttempt={recordAnswers}
       copy={{
         kicker: "TRACE THE PRE-NORM BLOCK",
-        title: t("위치 더하기부터 residual, FFN, 다음 block으로 넘기기까지 따라가세요", "Trace from position through the residual FFN handoff"),
+        title: t("위치를 표시한 입력이 블록을 통과하는 과정을 따라가세요", "Follow the input through a block after adding position signals"),
         description: t(
           "다섯 문제와 핵심 과제 세 개를 모두 마치면 챕터를 완료할 수 있습니다.",
           "Finish all five questions and the three core challenges to complete the chapter.",
         ),
-        correct: t("Transformer block 규칙을 정확히 따라갔습니다", "Transformer block rules traced correctly"),
-        incorrect: t("위치, pre-norm, residual, FFN을 다시 차례로 따라가 보세요", "Trace position, pre-norm, residuals, and the FFN again"),
+        correct: t("정답이에요", "Correct"),
+        incorrect: t("힌트를 보고 다시 풀어 보세요", "Use the hint and try again"),
         checkAnswers: t("Transformer block 규칙 확인하기", "Check the Transformer block rule"),
         completed: t("이해 확인 완료 — 핵심 과제 세 개도 끝났는지 확인하세요.", "Concept check complete — now make sure all three core challenges are done."),
-        retry: t("LayerNorm의 축, residual로 더하는 기준, FFN이 token을 섞는지 가운데 아직 헷갈리는 것이 있습니다.", "The LayerNorm axis, the residual base, or whether the FFN mixes tokens is still mixed up."),
         idle: t("다섯 답을 고른 뒤 Transformer block 규칙을 확인하세요.", "Choose all five answers, then check the Transformer block rule."),
       }}
     />

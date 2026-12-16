@@ -1,3 +1,5 @@
+import { AppliedTransferCheck } from "../AppliedTransferCheck";
+import { NumberExample, NumberExampleLink, NumberOptions } from "../formula-explorers/NumberExample";
 import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -15,6 +17,9 @@ import {
   canCompleteEmbeddingsChapter,
   cosineSimilarity,
   embeddingVocabulary,
+  lookupEmbeddings,
+  multiplyOneHotByTable,
+  oneHotVector,
   meanPool,
 } from "../../features/embeddings/embedding-model";
 import { useLocale } from "../../features/localization/localization";
@@ -22,8 +27,6 @@ import { AuthControls } from "../AuthControls";
 import { ChapterToc } from "../ChapterToc";
 import { CitationSection } from "../CitationSection";
 import { CompleteChapter } from "../CompleteChapter";
-import { ArrayDiagram } from "../interactive/ArrayDiagram";
-import { MatrixGrid } from "../interactive/MatrixGrid";
 import { LanguageSwitcher } from "../LanguageSwitcher";
 import { MathFormula } from "../MathFormula";
 import { OptionalLearningSection } from "../OptionalLearningSection";
@@ -31,7 +34,7 @@ import { CosineExplorer } from "../formula-explorers/FormulaExplorers";
 import { NotebookCell } from "../NotebookCell";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
-import { TransformerLearningGuide, TransformerStartLink } from "../TransformerLearningGuide";
+import { LabRecall, TransformerLearningGuide, TransformerStartLink } from "../TransformerLearningGuide";
 import { EmbeddingDebuggerLab } from "./EmbeddingDebuggerLab";
 import { EmbeddingLookupLab } from "./EmbeddingLookupLab";
 import { EmbeddingsConceptCheck } from "./EmbeddingsConceptCheck";
@@ -41,12 +44,12 @@ import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
-    { id: "tokenizer", label: "문자열에서 token ID로" },
-    { id: "lookup", label: "one-hot과 lookup" },
-    { id: "lookup-lab", label: "필수 embedding 실습" },
-    { id: "gradient", label: "row gradient" },
-    { id: "geometry", label: "cosine geometry" },
-    { id: "pooling", label: "masked mean" },
+    { id: "tokenizer", label: "문장에서 토큰 번호로" },
+    { id: "lookup", label: "토큰 번호로 행 읽기" },
+    { id: "lookup-lab", label: "필수 임베딩 실습" },
+    { id: "gradient", label: "같은 행에 변화 쌓기" },
+    { id: "geometry", label: "벡터의 방향 비교" },
+    { id: "pooling", label: "빈칸을 뺀 평균" },
     { id: "numpy-bridge", label: "NumPy로 다시 증명" },
     { id: "debug", label: "선택 · 규칙 디버깅" },
     { id: "practice", label: "선택 · 독립 연습" },
@@ -55,7 +58,7 @@ const tocItems = {
   ],
   en: [
     { id: "tokenizer", label: "Text to token IDs" },
-    { id: "lookup", label: "One-hot and lookup" },
+    { id: "lookup", label: "Read a row by ID" },
     { id: "lookup-lab", label: "Required embedding lab" },
     { id: "gradient", label: "Row gradients" },
     { id: "geometry", label: "Cosine geometry" },
@@ -68,12 +71,60 @@ const tocItems = {
   ],
 } as const;
 
-const displayRows = [2, 3, 4, 5, 7, 8];
-const displayTable = displayRows.map((id) => [...baseEmbeddingTable[id]]);
 const catDogCosine = cosineSimilarity(baseEmbeddingTable[2], baseEmbeddingTable[3]) ?? 0;
 const catDogPool = meanPool([2, 3]);
 const forwardPool = meanPool([3, 5, 2]);
 const reversePool = meanPool([2, 5, 3]);
+
+function LookupExample() {
+  const { locale } = useLocale();
+  const t = (ko: string, en: string) => locale === "ko" ? ko : en;
+  const [id, setId] = useState(2);
+  const positions = ["first", "middle", "last"];
+  const ids = [2, id, 5];
+  const rows = lookupEmbeddings(ids);
+  const oneHot = oneHotVector(id);
+  return (
+    <NumberExample
+      question={t("가운데 토큰을 바꾸면 어느 줄이 달라질까요?", "Which row changes when you replace the middle token?")}
+      lab="#lookup-lab"
+      practice={t(
+        `지금 가운데 단어는 ‘${embeddingVocabulary[id].token}’입니다. 실습에서는 ‘kitten sleeps’의 조각 수와 한 행의 숫자 수를 예측하세요. 그런 다음 ‘반복 토큰’을 눌러 두 cat이 읽은 행을 비교하세요.`,
+        `Your middle word is “${embeddingVocabulary[id].token}”. For “kitten sleeps”, predict the number of pieces and the number of values per row. Then choose “Repeated token” and compare the rows read by the two cats.`,
+      )}
+      calculation={<>
+        <p>{t("윗줄은 0부터 센 표의 행 번호입니다. 아랫줄에서 가운데 토큰의 번호에만 1이 있습니다.", "The top row lists IDs starting at zero. Only the middle token’s ID has a 1 below it.")}</p>
+        <table className="number-mask" aria-label={t("행 번호와 원핫 표시", "Row IDs and one-hot markers")}>
+          <thead><tr>{embeddingVocabulary.map(token => (
+            <th scope="col" key={token.id}>{token.id}</th>
+          ))}</tr></thead>
+          <tbody><tr>{embeddingVocabulary.map(token => (
+            <td key={token.id} data-active={token.id === id}>{oneHot[token.id]}</td>
+          ))}</tr></tbody>
+        </table>
+        <p>{t("이 표시를 원핫(one-hot)이라고 합니다. 각 행에 표시한 수를 곱해 더하면 1을 곱한 행만 남습니다.", "This is a one-hot vector. Multiply each row by its marker and add. Only the row marked 1 remains.")}</p>
+        <code>one_hot({id})ᵀ E<br />= E[{id}, :] = [{multiplyOneHotByTable(oneHot).join(", ")}]</code>
+        <p>{t("문장 1개에 토큰 3개, 각 위치에 숫자 2개가 생깁니다.", "One sequence of three tokens now has two numbers per position.")} [1,3] → [1,3,2]</p>
+      </>}
+    >
+      <p>{t("토큰 번호는 임베딩 표에서 한 줄을 찾는 주소입니다. 가운데 번호를 2에서 5로 바꿔 같은 숫자 쌍이 어디에 나타나는지 보세요.", "Each token ID points to a row in the embedding table. Switch the middle ID from 2 to 5 and look for a repeated pair of numbers.")}</p>
+      <NumberOptions label={t("가운데 토큰 번호", "Middle token ID")} selected={id} onSelect={setId}
+        options={[2, 3, 5].map(value => ({ value, label: `${value} · ${embeddingVocabulary[value].token}` }))} />
+      <table>
+        <thead><tr><th>{t("위치", "Position")}</th><th>{t("번호", "ID")}</th><th>{t("읽은 숫자", "Row read")}</th></tr></thead>
+        <tbody>{rows.map((row, i) => (
+          <tr key={positions[i]} data-highlight={positions[i] === "middle"}>
+            <th scope="row">{i + 1}</th><td>{ids[i]} · {embeddingVocabulary[ids[i]].token}</td><td>[{row.join(", ")}]</td>
+          </tr>
+        ))}</tbody>
+      </table>
+      <p role="status">[{ids.join(", ")}] · {id === 3
+        ? t("세 번호가 달라 서로 다른 행을 읽습니다.", "Three different IDs read three different rows.")
+        : id === 2 ? t("첫째와 둘째 위치에서 2번 행을 두 번 읽습니다.", "Positions 1 and 2 both read row 2.")
+        : t("둘째와 셋째 위치에서 5번 행을 두 번 읽습니다.", "Positions 2 and 3 both read row 5.")}</p>
+    </NumberExample>
+  );
+}
 
 export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number }) {
   const { locale } = useLocale();
@@ -124,27 +175,28 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
         <article className="lesson-article">
           <header className="lesson-hero embeddings-lesson-hero">
             <p className="eyebrow">
-              TEXT → PIECES → IDS → LOOKUP → COSINE → POOL · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
+              {t("단어 조각을 숫자로 나타내기", "From pieces of text to numbers")} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">05</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
-            <TransformerStartLink chapterSlug="embeddings" ko="토큰 번호로 표의 행을 찾으세요" en="Find a row by token ID" />
+            <TransformerStartLink chapterSlug="embeddings" ko="문장이 몇 조각이 될지 예측하세요" en="Predict the number of tokens" />
             <p className="lesson-deck">
               {isKo ? (
-                <>같은 토큰이 두 번 나오면 어디를 두 번 읽을까요? 토큰 번호로 <em>임베딩 표</em>에서 행을 찾고, 같은 행을 반복해 읽으면 학습할 때 어떤 변화가 쌓이는지 추적합니다.</>
+                <>글을 나눈 조각을 토큰이라고 합니다. 토큰마다 숫자 한 줄을 둔 것이 <em>임베딩 표</em>입니다. 같은 조각이 두 번 나오면 어느 줄을 읽을까요?</>
               ) : (
-                <>When a token appears twice, what is read twice? Use token IDs to find rows in an <em>embedding table</em>, then trace how repeated uses contribute to learning.</>
+                <>A token is a piece of text. An <em>embedding table</em> stores one row of numbers per token. Which row do you read when the same piece appears twice?</>
               )}
             </p>
+            <NumberExampleLink href="#lookup" />
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives">
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
               <ul>
-                <li>{t("늘 같은 결과를 내는 subword tokenizer로 문자열을 piece와 ID로 나누고, 단어, token, ID, [UNK]를 구분할 수 있다.", "Use a fixed subword tokenizer to split text into pieces and IDs, and tell words, tokens, IDs, and [UNK] apart.")}</li>
-                <li>{t("one_hot(id)[V]×E[V,D]=E[id][D]를 계산하고 [B,T]→[B,T,D] lookup shape를 추적할 수 있다.", "Compute one_hot(id)[V]×E[V,D]=E[id][D] and trace lookup shape [B,T]→[B,T,D].")}</li>
-                <li>{t("반복된 token에서 온 gradient가 같은 행에 더해지고, 읽지 않은 행은 그대로라는 것을 실행해서 보일 수 있다.", "Show by running it that gradient contributions from a repeated token add into one row while unread rows stay unchanged.")}</li>
-                <li>{t("cosine이 크기를 바꿔도 그대로인 이유와 zero vector에서 정의되지 않는 이유를 설명하고, PAD를 뺀 mean pooling을 계산할 수 있다.", "Explain why cosine ignores scale and why it is undefined for a zero vector, then compute mean pooling with PAD excluded.")}</li>
-                <li>{t("lookup으로 꺼낸 행들은 순서를 지키지만 단순 평균은 순서를 잃는다는 것을 보고, 순서를 기억하는 상태가 왜 필요한지 설명할 수 있다.", "Observe that lookup rows retain order while a plain mean loses order for the same multiset, motivating sequence state.")}</li>
+                <li>{t("문장을 작은 조각인 토큰으로 나누고 각 토큰의 번호를 찾습니다.", "Split text into pieces called tokens and find their IDs.")}</li>
+                <li>{t("토큰 번호로 표에서 숫자 한 줄을 가져옵니다.", "Use a token ID to look up a row of numbers.")}</li>
+                <li>{t("같은 토큰이 두 번 나오면 그 행에 두 번의 변화가 어떻게 쌓이는지 봅니다.", "Trace how two uses of a token contribute to one row during training.")}</li>
+                <li>{t("숫자 두 줄이 비슷한 방향을 가리키는지 비교합니다.", "Compare the directions of two rows of numbers.")}</li>
+                <li>{t("빈칸을 빼고 평균을 내면 어떤 순서 정보가 사라지는지 확인합니다.", "Leave out padding and see what averaging loses about word order.")}</li>
               </ul>
             </div>
           </header>
@@ -153,18 +205,18 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
 
           <section className="article-section" id="tokenizer">
             <div className="margin-label">01 — TOKENIZER RULE</div>
-            <h2>{t("token은 자연어의 보편 단위가 아니라 모델의 입력 규칙입니다", "A token is a model input rule, not a universal language unit")}</h2>
+            <h2>{t("한 단어가 여러 토큰으로 나뉠 수 있습니다", "One word can become several tokens")}</h2>
             <p>{t(
-              "tokenizer는 문자열을 vocab에 있는 piece로 나누고 piece마다 정수 ID를 붙입니다. 같은 kitten도 vocab과 나누는 규칙에 따라 token 하나, kit+##ten, 또는 [UNK]가 될 수 있습니다.",
-              "A tokenizer splits a string into vocabulary pieces and assigns an integer ID to each. The same kitten may become one token, kit+##ten, or [UNK], depending on vocabulary and split rules.",
+              "문장을 작은 조각으로 나누는 도구를 토크나이저라고 합니다. 조각 하나가 토큰이고, 각 토큰에는 사전의 번호(ID)가 붙습니다. 아래 예시에서 kitten은 kit와 ##ten으로 나뉩니다. ##은 앞 조각에 이어진다는 표시입니다. 다른 사전이나 규칙을 쓰면 kitten 하나로 읽거나 모르는 조각을 뜻하는 [UNK]로 처리할 수도 있습니다.",
+              "A tokenizer splits text into pieces called tokens. Each gets a vocabulary number (ID). Here kitten becomes kit and ##ten. The ## marks a continuation. Other rules or vocabularies could keep kitten whole or use [UNK] for an unknown piece.",
             )}</p>
             <div className="concept-callout embeddings-prerequisite">
               <span className="callout-mark">↩</span>
               <div>
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
                 <p>{t(
-                  "벡터 장의 shape, 내적, norm과 신경망 장의 학습되는 행렬, 훈련 장의 backward와 행별 gradient를 그대로 씁니다.",
-                  "Reuse shapes, dot products, and norms from vectors; trainable matrices from neural networks; and backward row gradients from training.",
+                  "표에서 한 줄을 읽으면 벡터가 됩니다. 벡터 장에서 다룬 길이와 내적으로 두 줄을 비교하고, 훈련 장에서 배운 기울기로 각 행을 바꿉니다.",
+                  "Each row is a vector. Use lengths and dot products to compare rows, then use gradients from the training chapter to update them.",
                 )}</p>
                 <PreviousChapterLink />
               </div>
@@ -181,8 +233,8 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
               <div>
                 <strong>{t("ID 사이의 숫자 거리는 의미 거리가 아닙니다", "Numeric distance between IDs is not semantic distance")}</strong>
                 <p>{t(
-                  "ID 8이 ID 7보다 크다는 것은 vocab에서 행이 뒤에 있다는 뜻일 뿐입니다. 뜻을 견주는 일은 ID가 아니라 lookup으로 꺼낸 vector의 방향과 거리에서 시작합니다.",
-                  "ID 8 being larger than ID 7 only means its vocabulary row comes later. Semantic comparison starts from post-lookup vector geometry, not IDs.",
+                  "번호 8은 7 바로 다음 행을 가리킵니다. 번호가 이웃해도 뜻은 멀 수 있습니다. 두 토큰이 얼마나 비슷한지 살펴보려면 각 행에 담긴 숫자들의 방향과 거리를 비교합니다.",
+                  "ID 8 points to the row after 7. Neighbors in the table can have unrelated meanings. Compare the directions and distances of their vectors to investigate similarity.",
                 )}</p>
               </div>
             </div>
@@ -191,37 +243,16 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
           <section className="article-section" id="lookup">
             <div className="margin-label">02 — LOOKUP</div>
             <h2>{t("토큰 번호로 표에서 한 행을 고릅니다", "Select a row by token ID")}</h2>
+            <LookupExample />
             <p>{t(
-              "임베딩 표 E에는 토큰 V개가 한 행씩 있고, 각 행에는 숫자 D개가 있습니다. 행 번호는 0부터 셉니다. 예를 들어 세 행 중 1번을 고르는 표시가 [0, 1, 0]입니다. 이처럼 한 자리만 1인 배열을 원핫(one-hot)이라고 합니다. 각 행에 표시한 수를 곱해 더하면 두 번째 행만 남습니다. E[i, :]는 i번 행의 모든 열을 바로 읽으라는 뜻입니다.",
-              "The embedding table E has V token rows with D numbers in each. Row numbers start at 0. In a three-row table, [0, 1, 0] selects row 1. This is a one-hot vector because only one entry is 1. Multiply each row by its entry and add. Only the second row remains. E[i, :] reads all columns of row i directly.",
+              "표 E의 행 수를 V, 각 행의 숫자 개수를 D라고 씁니다. 여기서는 V=11, D=2입니다. E[i, :]는 i번 행의 모든 열을 읽으라는 뜻입니다. 위첨자 T는 세로로 쓴 원핫 표시를 가로로 돌려 표에 곱한다는 뜻입니다.",
+              "V counts the rows in table E and D counts the numbers in each row. Here V=11 and D=2. E[i, :] reads all columns of row i. The superscript T turns the one-hot column into a row for multiplication.",
             )}</p>
             <MathFormula latex={String.raw`\mathrm{one\_hot}(i)^{\mathsf T}E=E_{i,:}\qquad [V]\,[V,D]\rightarrow[D]`} display />
             <div className="embeddings-shape-ladder" aria-label={t("embedding lookup shape", "Embedding lookup shape")}>
-              <article><span>IDS</span><strong>[B,T]</strong><p>{t("정수 row 주소", "integer row addresses")}</p></article>
+              <article><span>IDS</span><strong>[B,T]</strong><p>{t("문장 B개에 번호가 각각 T개", "B sequences of T IDs")}</p></article>
               <span className="formula-transition">{t("E에서 행 가져오기", "lookup E[V,D]")}</span>
-              <article><span>VECTORS</span><strong>[B,T,D]</strong><p>{t("각 위치의 D-vector", "a D-vector per position")}</p></article>
-            </div>
-            <div className="embeddings-table-preview">
-              <MatrixGrid
-                values={displayTable}
-                label={t("학습용 embedding table 일부", "Part of the teaching embedding table")}
-                rowLabels={displayRows.map((id) => `${id} · ${embeddingVocabulary[id].token}`)}
-                columnLabels={["d0", "d1"]}
-                tone="indigo"
-                formatValue={(value) => value.toFixed(2)}
-              />
-              <div>
-                <ArrayDiagram
-                  values={[[2, 2, 5]]}
-                  shape={[1, 3]}
-                  label={t("token ID sequence", "Token ID sequence")}
-                  rowLabels={[t("문장", "sentence")]}
-                  columnLabels={["t0", "t1", "t2"]}
-                  tone="forest"
-                  compact
-                />
-                <p><strong>[1,3] → [1,3,2]</strong></p>
-              </div>
+              <article><span>VECTORS</span><strong>[B,T,D]</strong><p>{t("각 위치에 숫자 D개", "D numbers at each position")}</p></article>
             </div>
             <p className="embeddings-precision-note">{t(
               "이 장의 2차원 좌표는 원리를 보이기 위한 작은 학습 table입니다. 실제 embedding은 훨씬 큰 D를 쓰며 개별 축 하나를 사람의 단일 의미로 이름 붙일 수 없습니다.",
@@ -229,7 +260,15 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
             )}</p>
           </section>
 
-          <div id="lookup-lab">
+          <div id="lookup-lab" className="lab-entry">
+            <LabRecall
+              question={t("같은 토큰을 두 번 읽으면 어느 행을 고칠까요?", "Which row learns from a repeated token?")}
+              explanation={t(
+                "앞 장에서는 가중치 표를 고쳤습니다. 이번 표에는 글을 나눈 조각인 토큰마다 숫자 한 줄이 있어요. 처음에는 kitten sleeps가 나옵니다. 반복 예제를 보려면 ‘반복 토큰’을 눌러 cat cat runs로 바꾸세요. 두 cat에서 온 기울기가 같은 행에 더해집니다.",
+                "Last time you updated a table of weights. Here each token, a piece of text, has a row of numbers. The lab starts with kitten sleeps. Choose “Repeated token” for cat cat runs. The two occurrences of cat contribute gradients to the same row.",
+              )}
+              example="#lookup"
+            />
             <EmbeddingLookupLab onCompletionChange={setLookupLabComplete} />
           </div>
 
@@ -373,11 +412,8 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
 
           <section className="article-section" id="transfer">
             <div className="margin-label">10 — TRANSFER TO SEQUENCES</div>
-            <h2>{t("lookup은 순서를 남기지만 단순 평균은 순서를 지웁니다", "Lookup keeps order, but a plain mean erases it")}</h2>
-            <p>{t(
-              "[dog,runs,cat]과 [cat,runs,dog]는 lookup으로 꺼낸 행의 순서가 다릅니다. 그러나 같은 행들을 더해 평균하면, 덧셈은 순서를 바꿔도 같으므로 결과가 정확히 같습니다.",
-              "[dog,runs,cat] and [cat,runs,dog] have different lookup-row arrays. Yet averaging the same row multiset gives exactly the same result because addition is commutative.",
-            )}</p>
+            <h2>{t("순서를 바꿔도 평균이 같은 이유는 무엇일까요?", "Why does reversing the words leave the mean unchanged?")}</h2>
+            <p>{t("dog와 cat의 자리를 바꾸면 첫 행과 마지막 행이 서로 바뀝니다. 같은 숫자를 순서만 바꿔 더했으므로 세 행의 평균은 같습니다.", "Swap dog and cat and the first and last rows trade places. The mean stays the same because the sum uses the same numbers in a different order.")}</p>
             <div className="embeddings-order-transfer">
               <article><span>dog · runs · cat</span><strong>{`[${forwardPool.map((value) => value.toFixed(3)).join(", ")}]`}</strong></article>
               <span aria-hidden="true">= mean =</span>
@@ -386,13 +422,11 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
             <div className="concept-callout">
               <span className="callout-mark">→</span>
               <div>
-                <strong>{t("전이 과제", "Transfer task")}</strong>
-                <p>{t(
-                  "두 row 배열의 t0와 t2는 어떻게 다른데 평균은 왜 같은지 index와 식으로 설명하세요. 다음 장에서 필요한 최소 장치를 position별 hidden state 또는 order-aware update로 제안하세요.",
-                  "Explain with indices and an equation how t0 and t2 differ while the means match. Then propose the smallest addition that would fix this: a hidden state per position, or an update that depends on order.",
-                )}</p>
+                <strong>{t("생각해 보기", "Try it")}</strong>
+                <p>{t("다음 장에서는 한 행에 숫자 하나만 둡니다. 1, 0, −1을 거꾸로 읽어도 평균은 0입니다. 새 숫자를 읽을 때마다 이전까지의 기억을 함께 계산한다면 마지막 값도 같을까요?", "In the next chapter each row holds just one number. The mean of 1, 0, −1 is zero in either order. If you combine each new input with what you remember so far, will the final values still match?")}</p>
               </div>
             </div>
+            <AppliedTransferCheck chapterSlug="embeddings" />
           </section>
 
           <section className="article-section concept-check-section" id="check">
@@ -403,10 +437,10 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
 
           <section className="chapter-finish">
             <p className="eyebrow">CHECKPOINT</p>
-            <h2>{t("이제 token을 학습되는 vector 행으로 바꾸고 그 한계를 설명할 수 있습니다", "You can now turn tokens into trainable vector rows and explain their limits")}</h2>
+            <h2>{t("같은 토큰이 두 번 나오면 무엇이 두 번 더해질까요?", "What gets added twice when a token repeats?")}</h2>
             <p>{t(
-              "Shape를 예측하고 one-hot 동치와 반복 gradient를 증명한 뒤 다섯 개념을 연결하면 핵심 목표에 도달합니다. Embedding 사례는 선택 보강입니다.",
-              "You reach the core goal once you have predicted shapes, shown one-hot equivalence and repeated gradients, and connected all five concepts. The embedding incidents are optional extra practice.",
+              "토큰 번호로 같은 행을 찾는 과정과 그 행에 기울기가 모이는 과정을 설명하세요. 두 문장에서 같은 단어의 순서를 바꾸면 평균이 어떻게 되는지도 확인하세요.",
+              "Explain how a token ID selects a row and how gradients accumulate there. What happens to the mean when you rearrange the same words?",
             )}</p>
             <div className="embeddings-completion-checklist" role="status" aria-live="polite">
               <span className={lookupLabComplete ? "is-complete" : undefined}>{lookupLabComplete ? "✓" : "○"} {t("필수 lookup·gradient 실습", "Required lookup and gradient lab")}</span>
