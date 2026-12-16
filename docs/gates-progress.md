@@ -444,3 +444,10 @@ MCP 는 세션이 있을 때만 돈다. 그래서 Worker 의 binding 으로 한�
 - 원격 기준 `b8f9d19`, 로컬 작업 커밋 `f98a303`. 기존 작업 트리의 게이트 정책·린트 허용량·별도 상태 전이 테스트는 이번 배포에 포함하지 않았다. 원격의 장 로더와 기존 진도 저장소 경로를 유지했다.
 - 소유자의 이번 배포 위임에 따라 `npm run db:status:remote`에서 0012 하나만 대기함을 확인하고 SHA-256 `5a196ff31ce10ad4a5a5a74733bc9b13661bde55dfaa26330e89ed14d7e7e22a`를 대조했다. `npm run db:migrate:remote` 종료 0. 재조회 대기 0건. 원격 테이블 정보에서 user_id 기본 키와 revision, reviews, cursors를 확인했다. 발행 상태는 변경하지 않았다.
 - 벡터의 첫 예측에서 그대로 둔 답과 2를 더한 답의 피드백을 분리하고, 화살표 길이가 바뀌어도 좌표 수가 같은 이유를 배열 모양과 연결했다. Linux 셸의 ~ 표기를 홈 폴더로 명시하고 pwd, cd /etc, cd ~의 결과를 직접 비교하도록 고쳤다. `npm run generate:facts` 관찰 396건, 출력 주장 62/62, 발견 0건. 실제 사람을 대상으로 한 이해도 측정은 하지 않았다.
+
+## 2026-12-16 · 릴리스: Transformer 10개 장의 숫자 예제, 응용 문제의 바뀐 조건 예측과 시도별 문구
+
+- `origin/main`(962f015)에서 만든 `release/transfer-practice-20261216`. 로컬 main의 미커밋 학습 화면 변경 중 `src`·`e2e`·`tests` 88개 파일만 3-way로 옮겼다. 로컬에만 있는 커밋 9개(보호 경로 `CLAUDE.md`·`baton.toml`·`biome.json`·`tools/` 변경 포함)와 `tools/lint.allow`는 넣지 않았다. 마이그레이션 없음, 공개 범위 규칙 변경 없음.
+- 내용: 10개 장 한영 숫자 예제와 첫 실습 연결, 설정 오류 재도전 안내, 이해 확인 보기·해설 정리, 오답 복습의 작은 예제, 응용 문제 뒤 채점되는 '조건 하나 바꾸기' 예측(풀이는 제출 뒤에만), 첫 응용 문제와 후속 문항의 정답 문구를 한 번에·힌트 뒤·풀이 열람 뒤로 구분, 좁은 화면에서 표시형 수식이 문항 카드를 넓히던 문제와 '이해 확인으로 이동' 링크의 터치 영역 수정. 세부 측정은 로컬 기록의 2026-12-15~16 항목에 있다.
+- `node tools/gates.mjs --base origin/main` 종료 0, 판정 GREEN. 1·2·4·5·6 통과, 3·7 미발동. 타입 세 종류, 단위 705/705, 상호작용, 게이트 자체 검사, 구조 신규 0, 린트 오류 0·경고 771/780(9건 감소, 보호 경로라 허용 목록은 이 릴리스에서 좁히지 않음), Worker gzip 2398.15 → 2441.29 KiB(+1.80%), 압축 전 10426.35 → 10559.62 KiB(+1.28%).
+- 같은 작업트리에서 로컬 Chromium(지정한 Rex 세션의 일회성 실행) `/bin/zsh outputs/followup/test.sh release --project=practice --project=terms --workers=4 --grep '(learning-flow|optimization|optimization-trace|neural-networks|training|embeddings|sequences|attention|self-attention|transformer-block|mini-transformer|focus-recovery|foundation-path|formula-explorers|learning-audit-improvements|vectors|local-learning|public-exposure|python-runtime)\.spec\.ts|follow-up layout'` 종료 0, 154/154. 한영 320·390·1440px 배치 검사 6개 포함. Clerk가 필요한 시험, Firefox·WebKit, 실기기는 로컬에서 확인하지 않았다.

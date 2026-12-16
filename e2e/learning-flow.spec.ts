@@ -118,7 +118,7 @@ test("runs Python and persists anonymous chapter progress", async ({ page }) => 
   for (const [id, answer] of [["orientation", "(3, 3)"], ["normalization", "정의되지 않는다"], ["tensor-shape", "[2, 4, 8]"], ["broadcast-shape", "[2, 4, 8]"], ["dot-product", "둘 다 0"]]) {
     await page.locator('[data-question-id="' + id + '"]').getByRole("button", { name: answer, exact: true }).click();
   }
-  await page.getByRole("button", { name: "답 확인하기" }).click();
+  await page.locator('[data-check-purpose="core"]').getByRole("button", { name: "답 확인하기", exact: true }).click();
   await expect(page.getByText(/이해 확인 완료.*모든 필수 실습/)).toBeVisible();
   await expect(page.locator('[data-check-purpose="core"] .concept-question')).toHaveCount(5);
   await expect(page.locator('input[name="attention-context"]')).toHaveCount(0);
@@ -208,9 +208,23 @@ test("retries and completes the independent vector practice without hidden choic
     .toHaveText("FIX THIS RULE FIRST");
   await expect(practice.getByText("ShapeError", { exact: true })).toBeVisible();
 
+  const correction = practice.locator(".practice-retry");
+  await expect(correction).toHaveCount(2);
+  await correction.first().press("Enter");
+  await expect(practice.getByRole("button", { name: "(3, 4) · ShapeError", exact: true })).toBeFocused();
   await practice.getByRole("button", { name: "(3, 4) · (3, 6)", exact: true }).click();
+  await expect(practice.getByRole("button", { name: "4", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await practice.getByRole("button", { name: "Run both reshape tests" }).click();
+  await expect(correction).toHaveCount(1);
+  await correction.press("Space");
+  const four = practice.getByRole("button", { name: "4", exact: true });
+  await expect(four).toBeFocused();
+  await expect(four).toBeInViewport({ ratio: 1 });
+  await four.press("Enter");
+  await expect(correction).toBeVisible();
   await practice.getByRole("button", { name: "-1", exact: true }).click();
   await practice.getByRole("button", { name: "Run both reshape tests" }).click();
+  await expect(correction).toHaveCount(0);
   await expect(practice.locator("span.is-complete").filter({ hasText: "✓ reshape(3, ?)" })).toBeVisible();
 
   await practice.getByRole("button", {
@@ -274,12 +288,20 @@ test("incorrect guesses get specific hints and only the edited question loses it
   await expect(first.locator('[data-verdict="incorrect"] > span')).toHaveText("×");
   await expect(first.getByText("각 축의 길이가 서로 같거나 한쪽이 1인지 확인하세요.")).toBeVisible();
   await expect(first.locator("details > strong")).toBeHidden();
-  await first.locator("summary").click();
+  const example = first.locator(".concept-hint-example");
+  await expect(example.locator("summary")).toHaveText("예제로 한 걸음 더");
+  await expect(example.locator("p")).toBeHidden();
+  await example.locator("summary").click();
+  await expect(example.locator("p")).toBeVisible();
+  await expect(first.locator("details > strong")).toBeHidden();
+  await first.getByText("정답과 풀이 보기").click();
+  await expect(first.locator("details > strong")).toBeVisible();
   await expect(first.locator("details > strong")).toContainText("(3, 3)");
   await first.locator('[data-option-value="flat"]').click();
   await expect(check.locator(".concept-feedback")).toHaveCount(4);
   await submit.click();
   await expect(first.getByText(/두 입력 모두 축이 두 개/)).toBeVisible();
+  await expect(example.locator("p")).toBeHidden();
   await expect(first.locator("details > strong")).toBeHidden();
   await first.locator(".concept-review-link").click();
   await expect(page.locator("#orientation")).toBeInViewport();

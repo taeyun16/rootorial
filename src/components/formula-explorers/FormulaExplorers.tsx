@@ -79,13 +79,22 @@ export function PositionWaveExplorer() {
 }
 
 export function LayerNormExplorer() {
-  const t=useText(); const [last,setLast]=useState(5); const [constant,setConstant]=useState(false); const [gamma,setGamma]=useState(1); const [beta,setBeta]=useState(0); const values=constant?[last,last,last,last]:[1,2,3,last]; const result=layerNormExample(values,gamma,beta); const stages=[values,result.centered,result.normalized,result.output]; const names=[t("입력 x","Input x"),"x−μ","(x−μ)/√(σ²+ε)","γ × normalized + β"]; const bound=Math.max(6,...stages.flat().map(Math.abs));
-  return <Frame id="layernorm-stages" title={t("한 token: 중심 이동 → 크기 정규화 → affine", "One token: center → normalize → affine")}>
-    <p>{t("4개 feature의 모집단 분산을 사용합니다. 설명을 위해 모든 feature에 같은 γ와 β를 적용합니다. 실제 학습에서는 feature마다 다른 값을 가질 수 있습니다. ε=0.00001은 고정입니다.", "Use population variance across four features. For clarity, share γ and β across features; learned values may differ by feature. Fix ε=0.00001.")}</p>
-    <div className="formula-explorer-controls"><Slider label={constant?t("모든 feature x","All features x"):"x[3]"} value={last} min={-5} max={5} step={.5} change={setLast}/><Slider label="γ" value={gamma} min={-2} max={2} step={.25} change={setGamma}/><Slider label="β" value={beta} min={-2} max={2} step={.25} change={setBeta}/></div>
-    <label className="formula-explorer-toggle"><input type="checkbox" checked={constant} onChange={e=>setConstant(e.target.checked)}/>{t("모든 feature를 같게 만들기 (분산 0)","Make all features equal (zero variance)")}</label>
-    <Plot title={t("같은 feature의 변환 단계. 정확한 값은 아래 표에 있습니다.","Transformation stages for the same features; exact values follow in the table.")} xDomain={[0,3]} yDomain={[-bound,bound]} xLabel={t("feature 번호","Feature index")} yLabel={t("값","Value")} series={stages.map((stage,index)=>({name:names[index],points:stage.map((value,i)=>[i,value] as Point),dashed:index>1}))}/>
-    <p role="status">μ={fmt(result.mean)} · σ²={fmt(result.variance)} · γ={fmt(gamma)} · β={fmt(beta)}{constant&&<> · {t("정규화 값은 0, 최종 값은 β입니다.","Normalized values are zero; final values equal β.")}</>}</p>
+  const t = useText();
+  const [last, setLast] = useState(1);
+  const [constant, setConstant] = useState(false);
+  const [gamma, setGamma] = useState(1);
+  const [beta, setBeta] = useState(0);
+  const values = constant ? [last, last, last, last] : [1, 1, 2, last];
+  const result = layerNormExample(values, gamma, beta);
+  const stages = [values, result.centered, result.normalized, result.output];
+  const names = [t("입력", "Input"), t("평균 빼기", "Center"), t("나누기", "Divide"), t("최종 값", "Output")];
+  const bound = Math.max(6, ...stages.flat().map(Math.abs));
+  return <Frame id="layernorm-stages" title={t("the의 숫자 네 개로 정규화하기", "Normalize the four numbers for “the”")}>
+    <p>{t("처음 값은 실습의 첫 행과 같습니다. 여기서는 네 자리에 같은 γ와 β를 씁니다. 실제 학습에서는 자리마다 달라질 수 있습니다. ε은 0.00001로 고정합니다.", "Start with the first row from the lab. Here γ and β are shared across the four entries. Training can give each entry its own values. ε is fixed at 0.00001.")}</p>
+    <div className="formula-explorer-controls"><Slider label={constant?t("모든 숫자","All features x"):t("마지막 숫자", "Last number")} value={last} min={-5} max={5} step={.5} change={setLast}/><Slider label="γ" value={gamma} min={-2} max={2} step={.25} change={setGamma}/><Slider label="β" value={beta} min={-2} max={2} step={.25} change={setBeta}/></div>
+    <label className="formula-explorer-toggle"><input type="checkbox" checked={constant} onChange={e=>setConstant(e.target.checked)}/>{t("모든 숫자를 같게 만들기 (분산 0)","Make all features equal (zero variance)")}</label>
+    <Plot title={t("네 숫자가 각 단계에서 변하는 과정입니다. 아래 표에서 반올림한 값을 확인하세요.","Follow the four entries through each stage. The table shows rounded values.")} xDomain={[0,3]} yDomain={[-bound,bound]} xLabel={t("feature 번호","Feature index")} yLabel={t("값","Value")} series={stages.map((stage,index)=>({name:names[index],points:stage.map((value,i)=>[i,value] as Point),dashed:index>1}))}/>
+    <p role="status">[{values.join(", ")}] · {t("평균", "Mean")} μ={fmt(result.mean)} · {t("분산", "Variance")} σ²={fmt(result.variance)} · γ={fmt(gamma)} · β={fmt(beta)}{constant&&<> · {t("정규화 값은 0, 최종 값은 β입니다.","Normalized values are zero; final values equal β.")}</>}</p>
     <div className="formula-explorer-table"><table><caption>{t("동일 계산에서 얻은 feature별 값","Per-feature values from the same calculation")}</caption><thead><tr><th scope="col">{t("단계","Stage")}</th>{[0,1,2,3].map(i=><th scope="col" key={i}>x[{i}]</th>)}</tr></thead><tbody>{stages.map((stage,i)=><tr key={names[i]}><th scope="row">{names[i]}</th>{stage.map((value,j)=><td key={j}>{fmt(value)}</td>)}</tr>)}</tbody></table></div>
   </Frame>;
 }

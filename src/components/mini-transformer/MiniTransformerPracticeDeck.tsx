@@ -25,8 +25,8 @@ import {
   type PracticeAttempt,
   type PracticeCheck,
 } from "../../features/practice/practice";
-import { DirectChoice } from "../interactive/DirectChoice";
 import {
+  PracticeChoice,
   PracticeDeck,
   PracticeResultChecks,
 } from "../interactive/PracticeDeck";
@@ -176,6 +176,7 @@ export function MiniTransformerPracticeDeck() {
     updateAttempt("reproduce-causal-prefix", [
       {
         id: "prefix-prediction",
+        retryControls: ["prediction"],
         label: t(
           "causal suffix 결과 예측",
           "Predict the causal suffix result",
@@ -207,6 +208,7 @@ export function MiniTransformerPracticeDeck() {
       },
       {
         id: "visible-prefix",
+        retryControls: ["rule"],
         label: t(
           "공개 [BOS,the,cat] + [sat,.]",
           "Visible [BOS,the,cat] + [sat,.]",
@@ -218,12 +220,13 @@ export function MiniTransformerPracticeDeck() {
         actual:
           `max prefix-logit error=${format(visibleError)} · last prefix row=${rowText(visible.actual.at(-1) ?? [])}`,
         explanation: t(
-          "긴 sequence의 앞쪽 같은 위치 row와 짧은 prefix의 row를 일대일로 비교해야 합니다.",
-          "Compare each short-prefix row with the same position in the longer sequence.",
+          "문장 뒤에 단어를 붙이기 전과 후의 첫 행끼리, 둘째 행끼리 비교하세요. 마지막 행끼리 비교하면 서로 다른 단어를 비교할 수 있습니다.",
+          "Compare row one before and after appending a word, then row two, and so on. Comparing the last rows can pair different words.",
         ),
       },
       {
         id: "second-prefix",
+        retryControls: ["rule"],
         label: t(
           "두 번째 [BOS,mat,the] + [cat,.]",
           "Second [BOS,mat,the] + [cat,.]",
@@ -261,6 +264,7 @@ export function MiniTransformerPracticeDeck() {
     updateAttempt("diagnose-train-generate-rows", [
       {
         id: "row-prediction",
+        retryControls: ["prediction"],
         label: t(
           "training·generation row 경계 예측",
           "Predict which rows training and generation read",
@@ -292,6 +296,7 @@ export function MiniTransformerPracticeDeck() {
       },
       {
         id: "visible-row-boundary",
+        retryControls: ["rule"],
         label: t(
           "공개 T=3·V=4 logits",
           "Visible T=3, V=4 logits",
@@ -305,12 +310,13 @@ export function MiniTransformerPracticeDeck() {
         actual:
           `loss error=${format(visibleLossError)} · next token=${visible.actualTokenId}`,
         explanation: t(
-          "target마다 자기 행의 확률을 읽고, 생성할 token만 마지막 행의 argmax에서 나옵니다.",
-          "Each target reads its own row probability; only the decode token comes from the final-row argmax.",
+          "학습할 때는 각 행에 다음 단어 정답이 있습니다. 새 단어 하나를 고를 때는 지금까지의 문장을 모두 읽은 마지막 행에서 가장 높은 점수를 찾으세요.",
+          "Each training row has a next-word target. To generate one new word, look for the highest score in the last row, which has seen the full prefix.",
         ),
       },
       {
         id: "second-row-boundary",
+        retryControls: ["rule"],
         label: t(
           "두 번째 T=4·V=3 logits",
           "Second T=4, V=3 logits",
@@ -352,6 +358,7 @@ export function MiniTransformerPracticeDeck() {
     updateAttempt("transfer-kv-cache", [
       {
         id: "cache-prediction",
+        retryControls: ["prediction"],
         label: t(
           "KV cache 의미 예측",
           "Predict what the KV cache must keep",
@@ -383,6 +390,7 @@ export function MiniTransformerPracticeDeck() {
       },
       {
         id: "visible-cache",
+        retryControls: ["rule"],
         label: t(
           "공개 T=3 incremental cache",
           "Visible T=3 incremental cache",
@@ -395,12 +403,13 @@ export function MiniTransformerPracticeDeck() {
         actual:
           `max context error=${format(visibleError)} · last=${rowText(visible.actual.at(-1) ?? [])}`,
         explanation: t(
-          "각 step의 현재 query는 cache에 누적된 모든 과거·현재 K/V를 같은 위치로 읽습니다.",
-          "At each step, the current query reads every cached past-and-current K/V at matching positions.",
+          "새 단어가 들어오면 그 단어의 키와 값을 기존 목록 끝에 함께 붙입니다. 새 질문이 앞의 단어들도 계속 볼 수 있게 두 목록이 모두 남아 있는지 확인하세요.",
+          "Append the new word’s key and value to the two saved lists. Check that both lists still contain earlier words so the new query can read them.",
         ),
       },
       {
         id: "second-cache",
+        retryControls: ["rule"],
         label: t(
           "두 번째 T=4 incremental cache",
           "Second T=4 incremental cache",
@@ -518,7 +527,8 @@ visible and second: new token IDs`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t("causal suffix 결과 예측", "Predict the causal suffix result")}
               value={prefixPrediction}
               options={[
@@ -531,12 +541,13 @@ visible and second: new token IDs`}</code></pre>
                 invalidate(activeId);
               }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rule"
               label="learnerPrefixRead"
               value={prefixPolicy}
               options={[
-                { value: "compare-matching-prefix-rows", label: "short[t] ↔ long[t]" },
                 { value: "reuse-full-last-row", label: "short[t] ↔ long[-1]" },
+                { value: "compare-matching-prefix-rows", label: "short[t] ↔ long[t]" },
                 { value: "offset-prefix-rows", label: "short[t] ↔ long[t+1]" },
               ]}
               onChange={(value) => {
@@ -571,26 +582,28 @@ learnerRowBoundary(logits, targets)`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t("학습과 생성이 읽는 행 예측", "Predict which rows training and generation read")}
               value={rowPrediction}
               options={[
-                { value: "train-all-rows-generate-last-row", label: t("training=모든 row · generation=마지막 row", "training=all rows · generation=last row") },
                 { value: "train-last-row-generate-last-row", label: t("둘 다 마지막 row", "both use the last row") },
                 { value: "train-all-rows-generate-average-row", label: t("generation=평균 row", "generation=average row") },
+                { value: "train-all-rows-generate-last-row", label: t("training=모든 row · generation=마지막 row", "training=all rows · generation=last row") },
               ]}
               onChange={(value) => {
                 setRowPrediction(value as RowBoundaryPrediction);
                 invalidate(activeId);
               }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rule"
               label="learnerRowBoundary"
               value={rowPolicy}
               options={[
-                { value: "separate-training-and-generation", label: "CE(all rows) · argmax(last row)" },
                 { value: "last-row-for-both", label: "CE(last row repeated) · argmax(last row)" },
                 { value: "average-row-for-generation", label: "CE(all rows) · argmax(mean rows)" },
+                { value: "separate-training-and-generation", label: "CE(all rows) · argmax(last row)" },
               ]}
               onChange={(value) => {
                 setRowPolicy(value as RowBoundaryPolicy);
@@ -625,12 +638,13 @@ compare with full causal recompute`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t("KV cache 의미 예측", "Predict what the KV cache must keep")}
               value={cachePrediction}
               options={[
-                { value: "cache-kv-preserves-context", label: t("과거 K/V를 함께 보존하면 동일", "preserve past K/V together") },
                 { value: "cache-values-with-current-key-is-enough", label: t("V만 누적해도 동일", "accumulating only V is enough") },
+                { value: "cache-kv-preserves-context", label: t("과거 K/V를 함께 보존하면 동일", "preserve past K/V together") },
                 { value: "newest-kv-replaces-history", label: t("최신 K/V가 과거를 대체", "newest K/V replaces history") },
               ]}
               onChange={(value) => {
@@ -638,7 +652,8 @@ compare with full causal recompute`}</code></pre>
                 invalidate(activeId);
               }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rule"
               label="learnerKvCache"
               value={cachePolicy}
               options={[

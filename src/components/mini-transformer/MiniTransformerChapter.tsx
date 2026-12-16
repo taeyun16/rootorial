@@ -1,3 +1,5 @@
+import { AppliedTransferCheck } from "../AppliedTransferCheck";
+import { NumberExample, NumberExampleLink, NumberOptions } from "../formula-explorers/NumberExample";
 import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -11,7 +13,14 @@ import {
   miniTransformerLmHeadUpdateCode,
   miniTransformerLmHeadUpdateSupportCode,
 } from "../../data/miniTransformerNotebook";
-import { canCompleteMiniTransformerChapter } from "../../features/mini-transformer/mini-transformer-model";
+import {
+  MINI_TRANSFORMER_TRAINING_TEXT,
+  canCompleteMiniTransformerChapter,
+  createShiftedNextTokenTargets,
+  meanNextTokenCrossEntropy,
+  miniTransformerVocabulary,
+  runMiniTransformer,
+} from "../../features/mini-transformer/mini-transformer-model";
 import { useLocale } from "../../features/localization/localization";
 import { AuthControls } from "../AuthControls";
 import { ChapterToc } from "../ChapterToc";
@@ -22,7 +31,7 @@ import { MathFormula } from "../MathFormula";
 import { NotebookCell } from "../NotebookCell";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
-import { TransformerLearningGuide, TransformerStartLink } from "../TransformerLearningGuide";
+import { LabRecall, TransformerLearningGuide, TransformerStartLink } from "../TransformerLearningGuide";
 import { MiniTransformerConceptCheck } from "./MiniTransformerConceptCheck";
 import { MiniTransformerDebuggerLab } from "./MiniTransformerDebuggerLab";
 import { MiniTransformerLab } from "./MiniTransformerLab";
@@ -33,10 +42,10 @@ import { BreakableTitle } from "../BreakableTitle";
 const tocItems = {
   ko: [
     { id: "boundary", label: "블록에서 언어 모델로" },
-    { id: "shift", label: "입력과 target shift" },
-    { id: "forward", label: "ID에서 logits까지" },
-    { id: "loss", label: "Softmax·loss·한 update" },
-    { id: "decode", label: "Autoregressive decode" },
+    { id: "shift", label: "입력과 다음 정답" },
+    { id: "forward", label: "번호에서 점수까지" },
+    { id: "loss", label: "확률과 손실" },
+    { id: "decode", label: "한 단어씩 생성하기" },
     { id: "mini-transformer-lab", label: "핵심 과제 3개" },
     { id: "numpy-bridge", label: "선택 · NumPy로 확인" },
     { id: "debug", label: "선택 · 모델 디버깅" },
@@ -58,6 +67,69 @@ const tocItems = {
     { id: "check", label: "Concept check" },
   ],
 } as const;
+
+function tokenLabel(id: number) {
+  const token = miniTransformerVocabulary[id];
+  return token.kind === "bos" || token.kind === "eos" ? token.kind.toUpperCase() : token.text;
+}
+
+function NextTokenExample() {
+  const { locale } = useLocale();
+  const t = (ko: string, en: string) => locale === "ko" ? ko : en;
+  const [row, setRow] = useState(1);
+  const [trace] = useState(() => runMiniTransformer(MINI_TRANSFORMER_TRAINING_TEXT));
+  const targets = createShiftedNextTokenTargets(trace.tokenIds);
+  const target = targets[row];
+  const allowed = trace.block.attention.heads[0].allowed[row];
+  const prefix = trace.tokenIds.filter((_, i) => allowed[i]).map(tokenLabel);
+  const probabilities = trace.probabilities[row];
+  const best = probabilities.indexOf(Math.max(...probabilities));
+  const loss = meanNextTokenCrossEntropy([trace.logits[row]], [target]);
+  return (
+    <NumberExample
+      question={t("모델의 첫 선택이 항상 정답일까요?", "Is the top prediction always correct?")}
+      lab="#mini-transformer-lab"
+      practice={t(
+        `‘${prefix.join(" ")}’ 다음의 정답은 ‘${tokenLabel(target)}’입니다. 실습 ③에서는 ‘the’ 다음을 예측합니다. ‘the’ 행이 어느 단어까지 볼 수 있어야 할까요?`,
+        `After “${prefix.join(" ")}”, the target is “${tokenLabel(target)}”. Task 3 predicts what comes after “the”. How far should the row for “the” be able to see?`,
+      )}
+      calculation={<>
+        <table className="mini-transformer-shift-example">
+          <caption>{t("한 칸 뒤의 토큰이 정답입니다.", "The next token is the target.")}</caption>
+          <tbody>
+            <tr><th scope="row">{t("입력", "Input")}</th>{trace.tokenIds.map((id, i) => (
+              <td key={id} data-current={i === row}>{tokenLabel(id)}</td>
+            ))}</tr>
+            <tr><th scope="row">{t("정답", "Target")}</th>{targets.map((id, i) => (
+              <td key={id} data-current={i === row}>{tokenLabel(id)}</td>
+            ))}</tr>
+          </tbody>
+        </table>
+        <p>{t("위치는 0부터 셉니다. 지금 위치를 t라고 쓰면 정답은 한 칸 뒤인 t+1에 있습니다.", "Count from zero. At position t, the target is one place ahead at t+1.")}</p>
+        <code>t = {row} · {tokenLabel(trace.tokenIds[row])} → {tokenLabel(target)}</code>
+        <p>{t("정답에 준 확률이 낮을수록 손실이 커집니다. ln은 자연로그입니다. 계산에는 반올림 전 확률을 씁니다.", "A lower probability for the target means a higher loss. ln is the natural logarithm. Calculation uses the unrounded probability.")}</p>
+        <code>−ln({probabilities[target].toFixed(4)}) ≈ {loss.toFixed(3)}</code>
+      </>}
+    >
+      <p>{t("‘the cat sat.’에서 어디까지 읽을지 고르세요. BOS는 문장 시작, EOS는 끝입니다. 마침표도 한 칸을 차지합니다.", "Choose where to stop reading “the cat sat.”. BOS marks the start and EOS the end. The period takes a position too.")}</p>
+      <NumberOptions label={t("여기까지 읽기", "Read through")} selected={row} onSelect={setRow}
+        options={trace.tokenIds.map((id, value) => ({ value, label: tokenLabel(id) }))} />
+      <div role="status" aria-atomic="true">
+        <p>{t("보이는 입력", "Visible input")} · <strong>{prefix.join(" ")}</strong></p>
+        <table>
+          <thead><tr><th>{t("기준", "Source")}</th><th>{t("토큰", "Token")}</th><th>{t("모델 확률", "Probability")}</th></tr></thead>
+          <tbody>
+            <tr data-highlight="true"><th scope="row">{t("실제 정답", "Target")}</th><td>{tokenLabel(target)}</td><td>{(probabilities[target] * 100).toFixed(1)}%</td></tr>
+            <tr><th scope="row">{t("모델의 첫 선택", "Top prediction")}</th><td>{tokenLabel(best)}</td><td>{(probabilities[best] * 100).toFixed(1)}%</td></tr>
+          </tbody>
+        </table>
+        <p>{best === target
+          ? t("정답에 가장 높은 확률을 줬습니다. 100%보다 낮으므로 손실은 남습니다.", "The target ranks first. Its probability is below 100%, so the loss is still positive.")
+          : t("이 작은 모델의 첫 선택이 틀렸습니다. 학습할 때는 문장에 실제로 이어진 토큰의 확률로 손실을 구합니다.", "This small model’s top choice is wrong. Training measures loss from the probability of the token that actually follows.")}</p>
+      </div>
+    </NumberExample>
+  );
+}
 
 export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: number }) {
   const { locale } = useLocale();
@@ -95,23 +167,24 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
         <ChapterToc items={[...tocItems[locale]]} />
         <article className="lesson-article">
           <header className="lesson-hero mini-transformer-lesson-hero">
-            <p className="eyebrow">TOKENIZE → SHIFT → BLOCK → FINAL LN → LOGITS → LOSS / DECODE · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
+            <p className="eyebrow">{t("한 단어씩 문장 이어 쓰기", "Writing one word at a time")} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">10</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
             <TransformerStartLink chapterSlug="mini-transformer" ko="③ 미래 단어를 가려 보세요" en="3 · Mask future tokens" />
             <p className="lesson-deck">{t(
-              "앞의 아홉 장을, 다음 token을 예측하는 작은 decoder-only 모델 하나로 마무리합니다. 브라우저 안에서 늘 같은 결과를 내는 TypeScript 예시로 token ID부터 loss와 생성 loop까지 실제 숫자로 실행합니다. 학습된 대형 모델이나 WebGPU backend가 있는 척하지 않습니다.",
-              "Close the previous nine chapters by assembling one tiny decoder-only next-token model. A small example runs in your browser and computes real numbers from token IDs through the loss to the generation loop. It does not pretend to be a large trained model.",
+              "the cat을 읽은 모델이 다음 단어로 sat를 고를까요? 브라우저에서 작은 언어 모델을 실행해 정답에 얼마나 높은 확률을 주는지 확인하고, 모델이 고른 단어로 문장도 이어 보세요.",
+              "After “the cat”, will the model pick “sat”? Run a tiny language model in the browser, check the probability it gives the target, and continue a sentence with its own choices.",
             )}</p>
+            <NumberExampleLink href="#shift" />
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <div className="lesson-objectives">
               <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
               <ul>
-                <li>{t("BOS·EOS가 들어간 token ID와, 한 칸 밀어 만든 다음 token target을 만들 수 있다.", "Create token IDs with BOS and EOS and one-step-shifted next-token targets.")}</li>
-                <li>{t("embedding+position을 한 번 만들고, causal pre-LayerNorm block을 지나는 동안 [T,d_model]을 따라갈 수 있다.", "Trace embedding plus position through one causal pre-LayerNorm block while preserving [T,d_model].")}</li>
-                <li>{t("final LayerNorm과 vocab projection으로 [T,V] logits를 만들고, 행마다 stable Softmax와 cross entropy를 계산할 수 있다.", "Create [T,V] logits with final LayerNorm and a vocabulary projection, then compute row-wise stable softmax and cross entropy.")}</li>
-                <li>{t("hidden state를 고정한 채 LM head를 gradient로 한 번 update하면 같은 batch의 loss가 내려가는지 확인할 수 있다.", "Verify whether one LM-head gradient update lowers same-batch loss while hidden states stay fixed.")}</li>
-                <li>{t("마지막 행이 고른 다음 token을 덧붙이고 prefix 전체를 다시 실행하다가, EOS나 maxNewTokens에서 멈출 수 있다.", "Append the last row's next token, rerun the prefix, and stop at EOS or maxNewTokens.")}</li>
+                <li>{t("문장 앞뒤에 시작과 끝 표시를 붙이고 다음 단어를 정답으로 짝짓습니다.", "Pair each input with its next token, including start and end markers.")}</li>
+                <li>{t("미래를 가려 정답을 미리 읽지 못하는지 확인합니다.", "Check that the model cannot read the answer in advance.")}</li>
+                <li>{t("다음 단어 후보들의 점수를 확률로 바꾸고 정답의 확률을 찾습니다.", "Turn candidate scores into probabilities and find the target’s probability.")}</li>
+                <li>{t("마지막 점수 계산만 한 번 바꿔 같은 문장의 손실이 줄었는지 봅니다.", "Update the final scoring step once and check the loss on the same sentence.")}</li>
+                <li>{t("단어를 하나씩 덧붙이고 문장 끝이나 길이 한도에서 멈춥니다.", "Append one token at a time until the end marker or length limit.")}</li>
               </ul>
             </div>
           </header>
@@ -120,10 +193,10 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
 
           <section className="article-section" id="boundary">
             <div className="margin-label">01 — CAPSTONE BOUNDARY</div>
-            <h2>{t("Transformer block은 hidden state를 만들고, language-model head가 다음 token 문제로 바꿉니다", "The Transformer block creates hidden state; the language-model head turns it into a next-token problem")}</h2>
+            <h2>{t("한 단어의 숫자 네 개로 다음 단어 후보 여덟 개에 점수를 줍니다", "Turn four numbers into scores for eight possible next tokens")}</h2>
             <p>{t(
-              "직전 장의 block 출력은 vocab 확률이 아니라 [T,d_model] state였습니다. 이 장은 늘 같은 결과를 내는 tokenizer, block 하나, final LayerNorm, LM head, 생성 loop를 차례로 잇습니다. block을 하나만 두고 vocab을 작게 잡은 것은, 단계마다 shape와 숫자를 화면에 모두 보여 주기 위해서입니다.",
-              "The previous chapter's block output was a [T,d_model] state, not a vocabulary probability. This chapter connects, one step at a time, a tokenizer, one block, the final LayerNorm, an LM head, and a decoding loop. With one block and a tiny vocabulary, the shape and the numbers at every step stay visible.",
+              "앞 장의 블록을 통과하면 단어 하나에 숫자 네 개가 남습니다. 이 숫자의 중심과 크기를 맞춘 뒤 사전에 있는 후보 여덟 개에 점수를 줍니다. 마지막 점수 계산을 언어 모델 헤드(LM head)라고 합니다.",
+              "The previous block leaves four numbers per token. After normalizing them, the model scores eight candidates from its vocabulary. This final scoring step is the language model head (LM head).",
             )}</p>
             <div className="mini-transformer-boundary-grid" role="group" aria-label={t("Mini Transformer 전체 구성", "The complete Mini Transformer")}>
               <article><span>TEXT</span><strong>token IDs</strong><p>BOS · vocabulary · EOS</p></article>
@@ -133,7 +206,7 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
             </div>
             <div className="concept-callout mini-transformer-prerequisite"><span className="callout-mark">↩</span><div>
               <strong>{t("선행 개념", "Prerequisites")}</strong>
-              <p>{t("tokenizer와 embedding, stable Softmax와 cross entropy, causal Self-Attention, pre-norm residual block, gradient descent를 다시 씁니다.", "Reuse tokenization and embeddings, stable softmax and cross entropy, causal self-attention, the pre-norm residual block, and gradient descent.")}</p>
+              <p>{t("문장을 토큰으로 나누고, 미래를 가린 채 블록을 실행합니다. 훈련 장의 소프트맥스로 점수를 확률로 바꿉니다.", "Split the text into tokens and run the block with the future hidden. Use softmax from the training chapter to turn scores into probabilities.")}</p>
               <PreviousChapterLink />
             </div></div>
           </section>
@@ -141,18 +214,15 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
           <section className="article-section" id="shift">
             <div className="margin-label">02 — TOKENIZE AND SHIFT</div>
             <h2>{t("지금 읽은 단어 바로 다음이 정답입니다", "Predict the next token at each position")}</h2>
+            <NextTokenExample />
             <p>{t(
-              "아래 두 줄을 같은 열끼리 읽어 보세요. 입력 줄의 두 번째 칸은 the이고, 그 아래 정답은 cat입니다. 이때 모델이 볼 수 있는 부분은 문장 시작 표시(BOS)와 the까지입니다. 문장 전체를 한꺼번에 계산해도 미래를 가리는 규칙 덕분에 cat을 미리 읽을 수 없습니다. 마지막 마침표 다음 정답은 문장 끝 표시(EOS)입니다.",
-              "Read the two rows one column at a time. In the second column the input is “the” and the target below it is “cat”. At this point the model can see only the start marker (BOS) and “the”. A mask hides “cat” even when we process the entire sentence at once. The target after the period is the end marker (EOS).",
+              "입력 줄은 문장 시작(BOS)부터 마침표까지입니다. 정답 줄은 입력을 한 칸 왼쪽으로 옮기고 끝에 EOS를 붙입니다. 둘째 칸에서 the를 읽을 때 정답은 cat입니다.",
+              "The input runs from BOS through the period. Shift it one place left and append EOS to get the targets. In the second column the input is “the” and the target is “cat”.",
             )}</p>
             <p>{t(
               "학습할 때 모델이 방금 예측한 단어 대신 실제 앞 단어를 입력으로 주는 방식을 teacher forcing이라고 합니다. 이 실습은 소문자 영단어와 마침표에 번호를 붙이고, 목록에 없는 단어는 UNK로 표시합니다.",
               "Feeding the true preceding words during training is called teacher forcing. The exercise assigns IDs to lowercase English words and periods, using UNK for words outside its vocabulary.",
             )}</p>
-            <div className="mini-transformer-shift-example" role="group" aria-label={t("입력과 target shift 예시", "Input and target shift example")}>
-              <span><strong>INPUT</strong> [BOS, the, cat, sat, .]</span>
-              <span><strong>TARGET</strong> [the, cat, sat, ., EOS]</span>
-            </div>
             <MathFormula latex={String.raw`x_t=[w_0,\ldots,w_t]\quad\longrightarrow\quad y_t=w_{t+1}`} display />
           </section>
 
@@ -212,7 +282,17 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
             </ol>
           </section>
 
-          <div id="mini-transformer-lab"><MiniTransformerLab onCompletionChange={setLabComplete} /></div>
+          <div id="mini-transformer-lab" className="lab-entry">
+            <LabRecall
+              question={t("문장 시작 표시도 한 칸을 차지할까요?", "Does the start marker take a position?")}
+              explanation={t(
+                "BOS는 문장의 시작을 나타내는 토큰입니다. BOS the cat을 읽으면 앞 장의 블록에서 세 행이 나옵니다. 각 행의 숫자 네 개로 다음 토큰 후보 여덟 개에 점수를 줍니다. ③에서는 각 행이 어디까지 읽었는지 먼저 확인하세요.",
+                "BOS marks the start of a sentence. Reading BOS the cat produces three rows from the block you just built. Four numbers per row become scores for eight possible next tokens. In task 3, check which positions each row can see.",
+              )}
+              example="#shift"
+            />
+            <MiniTransformerLab onCompletionChange={setLabComplete} />
+          </div>
 
           <section className="article-section mini-transformer-python-bridge" id="numpy-bridge">
             <div className="margin-label">07 — NUMPY BRIDGE · OPTIONAL</div>
@@ -277,11 +357,16 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
 
           <section className="article-section" id="transfer">
             <div className="margin-label">10 — TRANSFER BEYOND THE EXAMPLE</div>
-            <h2>{t("모델이 커져도 구조는 그대로이고, 구현 방법이 더해질 뿐입니다", "As models grow, the structure stays; implementation techniques are added")}</h2>
-            <div className="mini-transformer-transfer-task"><strong>{t("전이 과제", "TRANSFER TASK")}</strong><p>{t(
-              "block을 12개로 늘리고 tied embedding, subword vocab, KV cache, temperature sampling을 더한다고 해 봅시다. [T,d_model]이 유지되는 부분, [T,V]가 처음 생기는 부분, 학습에서만 필요한 한 칸 민 loss, 생성에서만 필요한 덧붙이기와 멈추기를 네 갈래로 나눠 보세요. cache는 결과를 바꾸지 않고 같은 계산을 되풀이하지 않게만 해야 합니다.",
-              "Suppose you scale to 12 blocks and add tied embeddings, a subword vocabulary, a KV cache, and temperature sampling. Classify what preserves [T,d_model], where [T,V] first appears, what shifted loss is training-only, and what append/stop controller is generation-only. A cache must reduce repeated computation without changing any result.",
-            )}</p></div>
+            <h2>{t("문장을 한 단어 더 이어 쓰면 무엇이 바뀔까요?", "What changes when the model adds one more word?")}</h2>
+            <div className="mini-transformer-transfer-task"><strong>{t("생각해 보기", "Try it")}</strong><p>{t("BOS the cat의 세 행에서 각각 후보 여덟 개의 점수를 얻습니다. 생성할 때는 마지막 행을 보고 다음 토큰을 고릅니다. sat를 붙이면 네 행 중 어느 행으로 다음 토큰을 고를까요? 이 예제에서 블록을 더 쌓아도 한 행의 숫자는 네 개이고, 출력층을 거치면 여덟 개가 됩니다.", "BOS the cat gives three rows of eight scores each. During generation the last row chooses the next token. After adding sat, which of the four rows should you use next? Even with more blocks in this example, each row still has four numbers until the output layer turns them into eight scores.")}</p></div>
+            <details className="optional-learning-section">
+              <summary>{t("선택 심화 · 긴 문장에서 계산을 줄이는 방법", "Optional · Saving work on longer sentences")}</summary>
+              <p className="optional-learning-section-content">{t(
+                "블록을 열두 개 쌓고 문장을 한 토큰씩 늘린다고 상상해 보세요. 미래를 가리면 앞선 토큰은 뒤에 붙인 토큰을 볼 수 없습니다. 그래서 각 층에서 이미 계산한 단서(K)와 값(V)을 저장해 두었다가 다음 단계에서 다시 쓸 수 있어요. 이를 KV 캐시라고 합니다. 같은 입력과 가중치로 처음부터 계산했을 때와 다음 토큰의 점수가 같은지 비교하면 이 방법을 검증할 수 있습니다.",
+                "Imagine twelve blocks generating a sentence one token at a time. With future tokens masked, earlier tokens cannot see the new one. We can save the keys (K) and values (V) already computed in each layer and reuse them on the next step. This is a KV cache. Check it by comparing next-token scores with a full calculation using the same input and weights.",
+              )}</p>
+            </details>
+            <AppliedTransferCheck chapterSlug="mini-transformer" />
           </section>
 
           <section className="article-section" id="check">

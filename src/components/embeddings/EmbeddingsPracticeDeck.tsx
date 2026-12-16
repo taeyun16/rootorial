@@ -25,8 +25,8 @@ import {
   type PracticeAttempt,
   type PracticeCheck,
 } from "../../features/practice/practice";
-import { DirectChoice } from "../interactive/DirectChoice";
 import {
+  PracticeChoice,
   PracticeDeck,
   PracticeResultChecks,
 } from "../interactive/PracticeDeck";
@@ -186,6 +186,7 @@ export function EmbeddingsPracticeDeck() {
     updateAttempt("reproduce-addressed-lookup", [
       {
         id: "lookup-shape",
+        retryControls: ["prediction"],
         label: t(
           "lookup 출력의 shape 예측",
           "Predict the lookup output shape",
@@ -204,6 +205,7 @@ export function EmbeddingsPracticeDeck() {
       },
       {
         id: "visible-lookup",
+        retryControls: ["rule"],
         label: t("공개 IDs [9,10]", "Visible IDs [9,10]"),
         passed:
           lookupPolicy === "direct-row"
@@ -211,12 +213,13 @@ export function EmbeddingsPracticeDeck() {
         expected: rowsText(expectedVisible),
         actual: `${idsText(visible.shape)} · ${rowsText(visible.rows)}`,
         explanation: t(
-          "각 위치의 ID가 가리키는 E row를 순서와 좌표를 바꾸지 않고 그대로 반환합니다.",
-          "Each position returns the E row addressed by its ID without changing order or coordinates.",
+          "ID는 표에서 읽을 행 번호입니다. 입력의 맨 앞 번호부터 같은 번호의 행을 복사하세요. 같은 번호가 또 나오면 같은 행을 한 번 더 씁니다.",
+          "An ID is a row number. Copy the matching row for each input in order. If the same ID appears again, copy that row again.",
         ),
       },
       {
         id: "second-lookup",
+        retryControls: ["rule"],
         label: t("두 번째 IDs [4,7,8]", "Second IDs [4,7,8]"),
         passed:
           lookupPolicy === "direct-row"
@@ -252,6 +255,7 @@ export function EmbeddingsPracticeDeck() {
     updateAttempt("diagnose-scatter-cancellation", [
       {
         id: "scatter-prediction",
+        retryControls: ["prediction"],
         label: t(
           "반복된 두 행의 합친 gradient 예측",
           "Predict the net gradient of both repeated rows",
@@ -276,6 +280,7 @@ export function EmbeddingsPracticeDeck() {
       },
       {
         id: "visible-scatter",
+        retryControls: ["rule"],
         label: t("공개 row 7 · 두 기여", "Visible row 7 · two contributions"),
         passed:
           scatterPolicy === "sum-occurrences"
@@ -285,12 +290,13 @@ export function EmbeddingsPracticeDeck() {
         actual:
           `${visible.repeatedContributionCount} paths → ${vectorText(visible.repeatedGradient)}`,
         explanation: t(
-          "[0.3,-0.1]+[-0.1,0.2]는 첫 기여를 두 배로 만들지 않고 [0.2,0.1]로 부분 상쇄됩니다.",
-          "[0.3,-0.1]+[-0.1,0.2] partially cancels to [0.2,0.1] rather than doubling the first contribution.",
+          "같은 행으로 돌아온 두 기여를 한 칸씩 더하세요. 첫 칸은 0.3−0.1=0.2, 둘째 칸은 −0.1+0.2=0.1입니다.",
+          "Add the two contributions to the same row, one cell at a time. The first gives 0.3−0.1=0.2 and the second gives −0.1+0.2=0.1.",
         ),
       },
       {
         id: "second-scatter",
+        retryControls: ["rule"],
         label: t("두 번째 row 4 · 두 기여", "Second row 4 · two contributions"),
         passed:
           scatterPolicy === "sum-occurrences"
@@ -322,6 +328,7 @@ export function EmbeddingsPracticeDeck() {
     updateAttempt("transfer-unknown-collision", [
       {
         id: "unknown-prediction",
+        retryControls: ["prediction"],
         label: t(
           "처음 보는 두 단어가 갈 행 예측",
           "Predict rows for distinct unseen words",
@@ -340,6 +347,7 @@ export function EmbeddingsPracticeDeck() {
       },
       {
         id: "visible-unknown",
+        retryControls: ["rule"],
         label: t('"river glows" 전이', 'Transfer "river glows"'),
         passed:
           unknownPolicy === "keep-unknown-id"
@@ -348,12 +356,13 @@ export function EmbeddingsPracticeDeck() {
         expected: `IDs ${idsText(expectedVisible.ids)} · ${rowsText(expectedVisible.rows)}`,
         actual: `IDs ${idsText(visible.ids)} · ${rowsText(visible.rows)}`,
         explanation: t(
-          "두 단어가 모두 unseen이므로 [UNK] row가 두 위치에 각각 lookup됩니다.",
-          "Both words are unseen, so the [UNK] row is looked up at both positions.",
+          "목록에 없는 두 단어는 모두 ‘모르는 단어’를 뜻하는 [UNK] 번호를 받습니다. 두 자리에서 같은 행을 한 번씩 읽었는지 확인하세요.",
+          "Both unfamiliar words get the ID for the unknown token [UNK]. Check that each of the two positions reads that same row.",
         ),
       },
       {
         id: "second-unknown",
+        retryControls: ["rule"],
         label: t('"cat comet" 전이', 'Transfer "cat comet"'),
         passed:
           unknownPolicy === "keep-unknown-id"
@@ -473,25 +482,27 @@ E shape: [11,2]`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t("lookup 출력의 shape 예측", "Predict the lookup output shape")}
               value={lookupPrediction}
               options={[
-                { value: "positions-by-dimension", label: t("token 위치 × D", "token positions × D") },
                 { value: "vocabulary-by-dimension", label: "V × D" },
                 { value: "single-vector", label: t("문장당 vector 하나", "one vector per sentence") },
+                { value: "positions-by-dimension", label: t("token 위치 × D", "token positions × D") },
               ]}
               onChange={(value) => {
                 setLookupPrediction(value);
                 invalidate(activeId);
               }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rule"
               label="learnerLookup"
               value={lookupPolicy}
               options={[
-                { value: "direct-row", label: "rows[t] = E[ids[t]]" },
                 { value: "first-row-for-all", label: "rows[t] = E[ids[0]]" },
+                { value: "direct-row", label: "rows[t] = E[ids[t]]" },
                 { value: "mean-then-repeat", label: "rows[t] = mean(E[ids])" },
               ]}
               onChange={(value) => {
@@ -543,15 +554,16 @@ second row 4:
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("진단 영역", "DIAGNOSIS REGION")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t(
                 "반복된 두 행의 합친 gradient 예측",
                 "Predict the net gradient of both repeated rows",
               )}
               value={scatterPrediction}
               options={[
-                { value: "partial-then-zero", label: t("부분 상쇄 · 완전 상쇄", "partial cancellation · full cancellation") },
                 { value: "both-double", label: t("둘 다 첫 기여의 2배", "both double the first contribution") },
+                { value: "partial-then-zero", label: t("부분 상쇄 · 완전 상쇄", "partial cancellation · full cancellation") },
                 { value: "last-only", label: t("둘 다 마지막 기여만", "both keep only the final contribution") },
               ]}
               onChange={(value) => {
@@ -559,7 +571,8 @@ second row 4:
                 invalidate(activeId);
               }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rule"
               label="learnerScatterAdd"
               value={scatterPolicy}
               options={[
@@ -615,7 +628,8 @@ second:  "cat comet"`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("전이 영역", "TRANSFER REGION")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t(
                 "처음 보는 두 단어가 갈 행 예측",
                 "Predict rows for distinct unseen words",
@@ -631,13 +645,14 @@ second:  "cat comet"`}</code></pre>
                 invalidate(activeId);
               }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rule"
               label="learnerUnknownPath"
               value={unknownPolicy}
               options={[
-                { value: "keep-unknown-id", label: "tokenize → keep [UNK] ID → E[id]" },
                 { value: "invent-spelling-row", label: "invent row from spelling" },
                 { value: "drop-unknown-id", label: "drop every [UNK] ID" },
+                { value: "keep-unknown-id", label: "tokenize → keep [UNK] ID → E[id]" },
               ]}
               onChange={(value) => {
                 setUnknownPolicy(value);

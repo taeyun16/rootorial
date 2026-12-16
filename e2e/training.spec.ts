@@ -53,7 +53,7 @@ async function runBatch(
   prediction: string,
 ) {
   await choose(lab, "다음 update 뒤 batch CE와 전체 CE가 움직일 방향", prediction);
-  const run = lab.getByRole("button", { name: "다음 mini-batch forward → Adam" });
+  const run = lab.getByRole("button", { name: "다음 묶음 학습하기" });
   await run.click();
   await expect(lab.locator(".training-prediction-fieldset .button-primary")).toBeFocused();
 }
@@ -92,10 +92,13 @@ test("completes mini-batch training, four repairs, and concepts in the Korean ad
     timeout: 30_000,
   });
   await choose(lab, "다음 update 뒤 batch CE와 전체 CE가 움직일 방향", "both-down");
-  await lab.getByRole("button", { name: "다음 mini-batch forward → Adam" }).click();
+  await lab.getByRole("button", { name: "다음 묶음 학습하기" }).click();
   await expect(lab.locator(".training-live-summary")).toContainText("예측 수정 필요");
   await expect(lab.locator(".training-live-summary")).toContainText("현재 batch CE ↓ · 전체 CE ↑");
-  await lab.getByRole("button", { name: "실습 초기화" }).click();
+  await expect(lab.locator(".training-live-summary")).toContainText("나머지 다섯");
+  await lab.getByRole("button", { name: "첫 묶음 다시 예측" }).click();
+  await expect(lab.locator(".training-prediction-fieldset [data-choice-value]").first()).toBeFocused();
+  await expect(lab.locator(".training-prediction-fieldset [aria-pressed=true]")).toHaveCount(0);
   await expect(lab.locator(".training-evidence .is-complete")).toHaveCount(0);
 
   await expect(lab.locator(".training-batch-scope")).toContainText("1, 2번");

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  MINI_TRANSFORMER_DEFAULT_MAX_NEW_TOKENS,
   MINI_TRANSFORMER_LAB_PROMPT,
   MINI_TRANSFORMER_TRAINING_TEXT,
   canonicalMiniTransformerConfig,
@@ -85,7 +86,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
   const challengeCopy = {
     tokenize: {
       label: t("1 · 토큰 분리와 시작 표시", "1 · Tokenize + BOS"),
-      prompt: t("고정 vocab과 BOS가 어떻게 들어가는지 예측하고 token ID 열을 바로잡으세요.", "Predict how the fixed vocabulary and BOS shape the token IDs, then fix the ID sequence."),
+      prompt: t("문장 맨 앞을 알리는 표시가 BOS입니다. ‘the cat’을 번호로 바꿀 때 첫 칸에는 무엇이 와야 할까요?", "BOS marks the start of a sentence. When you turn “the cat” into numbers, what should come first?"),
       predictions: [
         ["characters-without-vocabulary", t("문자 코드값(codepoint)을 token ID로 쓴다", "use character codepoints as token IDs")],
         ["prompt-only-no-bos", t("prompt token만 쓰고 BOS는 생략한다", "use prompt tokens and omit BOS")],
@@ -94,7 +95,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
     },
     "embed-position": {
       label: t("2 · 임베딩과 위치", "2 · Embedding + position"),
-      prompt: t("lookup으로 꺼낸 행과 sinusoidal position을 첫 block 전에 한 번 더하세요.", "Add the lookup rows and sinusoidal position once, before the first block."),
+      prompt: t("단어 표에서 꺼낸 숫자에 위치 정보를 더합니다. 단어를 하나 더 만들 때 이미 읽은 단어의 위치도 바뀔까요?", "Add position information to the word vectors. Does an earlier word change position when you append a new word?"),
       predictions: [
         ["position-after-logits", t("vocab logits 뒤에 position을 더한다", "add position after vocabulary logits")],
         ["position-every-generation-step", t("생성 step마다 이전 prefix 행에도 position을 다시 더한다", "accumulate position again on old prefix rows at every decoding step")],
@@ -103,16 +104,16 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
     },
     "causal-block": {
       label: t("3 · 인과 블록", "3 · Causal block"),
-      prompt: t("미래 weight가 0인 pre-LN block과, [T,d_model]로 넘기는 출력을 바로잡으세요.", "Fix the pre-LN block so future weights are zero and it hands off [T,d_model]."),
+      prompt: t("‘the’ 뒤의 다음 단어를 맞히는 중입니다. 모델이 정답인 ‘cat’을 미리 읽으면 어떤 문제가 생길까요? 어디까지 읽을지 설정하고 결과를 예측하세요.", "The model is predicting the next word after “the”. What if it can already read “cat”, the answer? Choose how far it can read, then predict the result."),
       predictions: [
-        ["future-token-mixing", t("학습용 문장에서는 Attention이 미래 token을 읽어도 된다", "attention may read future tokens during training")],
-        ["block-outputs-vocab-directly", t("block이 [T,V] 확률을 직접 출력한다", "the block directly emits [T,V] probabilities")],
-        ["causal-prefix-preserves-shape", t("앞부분(causal prefix)만 읽고 [T,d_model]을 유지한다", "read only the causal prefix and preserve [T,d_model]")],
+        ["future-token-mixing", t("학습 중에는 정답인 다음 단어까지 미리 읽어도 된다", "attention may read future tokens during training")],
+        ["block-outputs-vocab-directly", t("블록을 지나면 각 행이 단어별 확률로 바뀐다", "the block turns each row into word probabilities")],
+        ["causal-prefix-preserves-shape", t("현재 단어까지만 읽고 행과 열의 수는 유지한다", "read through the current word and keep the same row and column counts")],
       ],
     },
     "vocab-projection": {
       label: t("4 · 어휘 점수와 손실 계산", "4 · Logits + loss + update"),
-      prompt: t("final norm, vocab projection, 행마다 Softmax, 한 칸 민 CE, LM head만 update하기를 이으세요.", "Connect final norm, vocabulary projection, row softmax, shifted CE, and a head-only update."),
+      prompt: t("‘the cat’ 다음에 올 후보가 여덟 개입니다. 한 번의 예측에서 어떤 숫자들을 더해야 확률의 합이 1이 될까요?", "There are eight candidates for the next word after “the cat”. Which numbers should add up to one for a single prediction?"),
       predictions: [
         ["softmax-over-sequence", t("token sequence 축으로 Softmax한다", "apply softmax over the token sequence axis")],
         ["argmax-before-projection", t("hidden state에서 먼저 argmax하고 projection한다", "take argmax on hidden state before projection")],
@@ -121,7 +122,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
     },
     "autoregressive-decode": {
       label: t("5 · 토큰 생성", "5 · Autoregressive decode"),
-      prompt: t("마지막 행에서 token 하나를 골라 덧붙이고, prefix를 다시 실행하고, EOS나 한도에서 멈추게 하세요.", "Choose one token from the last row, append it, rerun the prefix, and restore EOS/max stopping."),
+      prompt: t("‘the cat’ 뒤에 ‘sat’을 붙였다면 그다음 예측에는 어떤 문장을 써야 할까요? EOS는 문장이 끝났다는 표시입니다.", "After adding “sat” to “the cat”, which words should the next prediction use? EOS marks the end of a sentence."),
       predictions: [
         ["reuse-first-prefix-state", t("첫 prefix의 hidden을 모든 step에서 다시 쓴다", "reuse the first prefix hidden state at every step")],
         ["replace-last-prefix-token", t("prefix의 마지막 token을 새 token으로 바꾼다", "replace the last prefix token with the new token")],
@@ -139,7 +140,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
     "prompt-only-no-bos": t("BOS는 첫 prefix가 어디서 시작하는지 알려 줍니다. prompt ID 앞에 vocab에 있는 BOS ID를 넣으세요.", "BOS explicitly marks the first causal prefix state. Add the in-vocabulary BOS ID before prompt IDs."),
     "position-after-logits": t("logits 뒤에 더한 position은 Attention과 FFN이 읽을 수 없습니다. embedding lookup 바로 뒤, 첫 block의 입력에서 더하세요.", "Position after logits cannot be read by attention or the FFN. Add it after embedding lookup at the first block input."),
     "position-every-generation-step": t("prefix를 다시 실행하면 위치마다 E+P를 새로 계산할 뿐, 같은 행에 P를 거듭 더하지 않습니다.", "Rerunning a prefix recomputes E+P for each absolute position; it does not accumulate P again on the same row."),
-    "future-token-mixing": t("teacher forcing에서도 causal mask를 켜 두어야 target token이 입력 쪽으로 새지 않습니다.", "Teacher forcing must keep the causal mask so target tokens do not leak into the input branch."),
+    "future-token-mixing": t("미래의 ‘cat’을 미리 읽으면 답을 보고 풀게 됩니다. ‘the’까지 읽고 예측할 수 있는 보기를 다시 고르세요.", "Reading “cat” in advance gives away the answer. Choose a prediction that lets the model read only up to “the”."),
     "block-outputs-vocab-directly": t("block 출력의 폭은 d_model입니다. block과 별개인 final norm과 d_model×V projection을 지나야 vocab 폭이 생깁니다.", "The block output width is d_model. Vocabulary width appears only after a distinct final norm and d_model-by-V projection."),
     "softmax-over-sequence": t("서로 다른 prefix 행끼리 경쟁시키지 마세요. 행마다 그 안의 다음 token 후보 V개의 합이 1이어야 합니다.", "Do not compete different prefix rows. The V next-token candidates within each row must sum to one."),
     "argmax-before-projection": t("hidden feature의 번호는 token ID가 아닙니다. LM head로 logits V개를 만든 뒤 고르세요.", "A hidden-feature index is not a token ID. Produce V logits with the LM head before selecting."),
@@ -228,14 +229,23 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
         : challengeId === "embed-position"
           ? t(`position 오차가 ${formatValue(observed.positionError)}입니다. 배율 1을 쓰세요.`, `Position error is ${formatValue(observed.positionError)}. Use scale 1.`)
           : challengeId === "causal-block"
-            ? t(`미래 token이 Attention에서 ${formatValue(observed.futureAttentionMass)}만큼 몫을 가져갑니다. causal mask를 켜세요.`, `Future attention mass is ${formatValue(observed.futureAttentionMass)}. Enable the causal mask.`)
+            ? t(`모든 행과 헤드에서 미래 단어에 준 가중치의 합은 ${formatValue(observed.futureAttentionMass)}입니다. ‘현재까지만 보기’를 고르고 합이 0이 되는지 확인하세요.`, `Across all rows and heads, the weights on future words add up to ${formatValue(observed.futureAttentionMass)}. Choose “Stop at the current word” and check that the sum drops to zero.`)
             : challengeId === "vocab-projection"
               ? t(`행마다 확률 합의 최대 오차가 ${formatValue(observed.maxProbabilityRowSumError)}입니다. vocab 축으로 되돌리세요.`, `Maximum row-probability-sum error is ${formatValue(observed.maxProbabilityRowSumError)}. Restore the vocabulary axis.`)
-              : t(`prefix 다시 실행 실패 ${observed.prefixRecomputeFailures}번, 덧붙이기 실패 ${observed.appendFailures}번입니다.`, `Prefix-recompute failures: ${observed.prefixRecomputeFailures}; append failures: ${observed.appendFailures}.`);
+              : t(
+                "첫 계산 결과를 계속 쓰면 방금 덧붙인 단어가 다음 예측에 반영되지 않아 같은 단어가 반복됩니다. ‘덧붙인 뒤 전체 다시 실행’을 고르고 두 번째 단어가 달라지는지 확인하세요.",
+                "Reusing the first result ignores the word you just added, so the same word repeats. Choose “rerun full prefix after append” and check whether the second word changes.",
+              );
+      const advancedHint = !config.stopAtEos || config.maxNewTokens !== MINI_TRANSFORMER_DEFAULT_MAX_NEW_TOKENS
+        ? t(
+          `이번 실행의 생성 한도는 ${config.maxNewTokens}개입니다. 과제를 완료하려면 고급 생성 설정에서 EOS + maxNewTokens를 고르고 한도를 ${MINI_TRANSFORMER_DEFAULT_MAX_NEW_TOKENS}개로 맞추세요.`,
+          `This run allows up to ${config.maxNewTokens} new tokens. To complete the challenge, choose EOS + maxNewTokens in Advanced generation settings and set the limit to ${MINI_TRANSFORMER_DEFAULT_MAX_NEW_TOKENS}.`,
+        )
+        : null;
       setFeedback({
         correct: false,
         title: grade.predictionCorrect ? t("실행 설정을 더 고치세요", "Fix the run settings") : t("예측을 다시 보세요", "Revisit the prediction"),
-        message: hint ?? configHint,
+        message: hint ?? advancedHint ?? configHint,
       });
     } catch {
       setTrace(null);
@@ -306,6 +316,9 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
   const generationProbabilityRows = generation?.steps.map((step) => (
     [...step.forward.probabilities[step.forward.lastRowIndex]]
   )) ?? [];
+  const generationRow = miniTransformerChallengeRequirements["autoregressive-decode"].requiredInspection.rowIndex;
+  const emitted = generation?.steps[generationRow] ?? generation?.steps[0];
+  const trainingRow = miniTransformerChallengeRequirements["vocab-projection"].requiredInspection.rowIndex;
   const inspectionTarget = (stage: MiniTransformerInspectStage) => {
     const required = miniTransformerChallengeRequirements[challengeId].requiredInspection;
     return successfulAttempt?.challengeId === challengeId && required.stage === stage
@@ -316,14 +329,14 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
   return (
     <InteractiveLab
       kicker={t("CORE LAB · 핵심 3 + 선택 2 · PREDICT → CONFIGURE → RUN → INSPECT", "CORE LAB · 3 CORE + 2 OPTIONAL · PREDICT → CONFIGURE → RUN → INSPECT")}
-      title={t("Mini Transformer End-to-End Workbench", "Mini Transformer End-to-End Workbench")}
+      title={t("미래를 가리고 다음 단어를 예측하세요", "Hide future words and predict the next one")}
       description={t("③ 인과 블록, ④ 어휘 점수와 손실 계산, ⑤ 토큰 생성을 마치면 통과합니다. ①과 ②는 선택 복습입니다.", "Complete the three core challenges: causal block, LM head, and generation. Tokenization and position are optional review.")}
       className="mini-transformer-workbench"
       actions={<button ref={resetButtonRef} type="button" className="button button-ghost" aria-label={t("실습 전체 초기화 · Mini Transformer 실습 전체 초기화", "Reset entire lab · Reset the entire Mini Transformer lab")} onClick={resetAll}>{t("실습 전체 초기화", "Reset entire lab")}</button>}
     >
       <div data-interactive-ready={interactiveReady ? "true" : "false"}>
         <div className="mini-transformer-preset-row" role="group" aria-label={t("Mini Transformer challenge preset", "Mini Transformer challenges")}>
-          <span>CHALLENGE PRESETS</span>
+          <span>{t("과제 선택", "Choose a task")}</span>
           {miniTransformerChallengeIds.map((id) => {
             const core = miniTransformerCoreChallengeIds.some((coreId) => coreId === id);
             return <button type="button" data-mini-transformer-preset={id} data-core-challenge={core ? "true" : "false"} aria-pressed={challengeId === id} onClick={() => chooseChallenge(id)} key={id}>{core ? t("핵심", "Core") : t("선택", "Optional")} · {challengeCopy[id].label}</button>;
@@ -331,10 +344,10 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
         </div>
 
         <div className="mini-transformer-control-panel">
-          <p className="challenge-control-summary">{t("경로 전체가 아니라 이 과제에서 바꾸는 한 곳만 설정합니다. 나머지는 기준 값으로 고정됩니다.", "Configure only the one step this challenge changes. Everything else stays at its reference setting.")}</p>
+          <p className="challenge-control-summary">{challengeCopy[challengeId].prompt}</p>
           {challengeId === "tokenize" ? <DirectChoice compact label={t("Mini Transformer BOS 추가", "Mini Transformer add BOS")} value={configState.addBos ? 1 : 0} options={[{ value: 0, label: t("prompt만", "prompt only") }, { value: 1, label: "BOS + prompt" }]} onChange={(value) => updateConfig({ addBos: value === 1 })} /> : null}
           {challengeId === "embed-position" ? <label><span>{t("position scale · reference 1", "Position scale · reference 1")}</span><input aria-label={t("Mini Transformer position scale", "Mini Transformer position scale")} type="number" inputMode="decimal" min="0" max="2" step="0.25" value={positionScaleInput} onChange={(event) => { setPositionScaleInput(event.currentTarget.value); invalidateRun(); }} /></label> : null}
-          {challengeId === "causal-block" ? <DirectChoice compact label={t("Mini Transformer causal mask", "Mini Transformer causal mask")} value={configState.causal ? 1 : 0} options={[{ value: 0, label: t("미래 포함", "future visible") }, { value: 1, label: "causal prefix" }]} onChange={(value) => updateConfig({ causal: value === 1 })} /> : null}
+          {challengeId === "causal-block" ? <DirectChoice compact label={t("어디까지 볼지 선택하세요", "Choose how far to read")} value={configState.causal ? 1 : 0} options={[{ value: 0, label: t("미래도 보기", "Include future words") }, { value: 1, label: t("현재까지만 보기", "Stop at the current word") }]} onChange={(value) => updateConfig({ causal: value === 1 })} /> : null}
           {challengeId === "vocab-projection" ? <DirectChoice compact label={t("Mini Transformer probability axis", "Mini Transformer probability axis")} value={configState.probabilityAxis} options={[{ value: "sequence", label: t("token sequence 축", "token sequence") }, { value: "vocabulary", label: t("행마다 vocab 축", "vocabulary within each row") }]} onChange={(value) => updateConfig({ probabilityAxis: value as MiniTransformerConfig["probabilityAxis"] })} /> : null}
           {challengeId === "autoregressive-decode" ? <DirectChoice compact label={t("Mini Transformer prefix 재실행", "Mini Transformer prefix recomputation")} value={configState.recomputePrefix ? 1 : 0} options={[{ value: 0, label: t("첫 hidden 다시 쓰기", "reuse first hidden") }, { value: 1, label: t("덧붙인 뒤 전체 다시 실행", "rerun full prefix after append") }]} onChange={(value) => updateConfig({ recomputePrefix: value === 1 })} /> : null}
           <details className="challenge-advanced-settings">
@@ -344,7 +357,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
               <DirectChoice compact label="Mini Transformer max new tokens" value={configState.maxNewTokens} options={[1, 2, 3, 4, 5].map((value) => ({ value, label: String(value) }))} onChange={(value) => updateConfig({ maxNewTokens: value })} />
             </div>
           </details>
-          <DirectChoice className="direct-choice-prediction" groupRef={predictionRef} label={t("실행 전 예측", "Prediction before running")} ariaLabel={t("Mini Transformer 과제 예측", "Mini Transformer challenge prediction")} value={prediction} options={challengeCopy[challengeId].predictions.map(([value, label]) => ({ value, label }))} onChange={(value) => { setPrediction(value as MiniTransformerPrediction); invalidateRun(); }} />
+          <DirectChoice className="direct-choice-prediction" groupRef={predictionRef} label={t("실행 전 예측", "Prediction before running")} ariaLabel={t("Mini Transformer 과제 예측", "Mini Transformer challenge prediction")} value={prediction} options={challengeCopy[challengeId].predictions.map(([value, label]) => ({ value, label }))} onChange={(value) => { if (value === prediction) return; setPrediction(value as MiniTransformerPrediction); invalidateRun(); }} />
           <div className="mini-transformer-run-actions">
             <button type="button" className="button button-primary" disabled={!prediction} aria-label={t("예측 고정 · 전체 경로 실행 · Mini Transformer 실행", "Lock prediction · run full path · Run the Mini Transformer")} onClick={runChallenge}>{t("예측 고정 · 전체 경로 실행", "Lock prediction · run full path")}</button>
             <button type="button" className="button button-secondary" aria-label={t("현재 설정 초기화 · 현재 Mini Transformer 과제 초기화", "Reset current setup · Reset the current Mini Transformer challenge")} onClick={resetCurrent}>{t("현재 설정 초기화", "Reset current setup")}</button>
@@ -352,8 +365,10 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
         </div>
 
         <div className={`mini-transformer-live-feedback${feedback ? feedback.correct ? " is-correct" : " is-incorrect" : ""}`} role="status" aria-live="polite" aria-atomic="true">
-          <strong>{feedback?.title ?? t("실행 전 예측과 모델 설정을 고정하세요", "Lock a prediction and model setup before running")}</strong>
-          <span>{feedback?.message ?? challengeCopy[challengeId].prompt}</span>
+          <strong>{feedback?.title ?? (prediction ? t("예측을 골랐습니다", "Prediction selected") : t("먼저 결과를 예상해 보세요", "Make a prediction first"))}</strong>
+          <span>{feedback?.message ?? (prediction
+            ? t("실행한 뒤 예측과 결과를 비교하세요. 맞으면 안내된 수치를 직접 확인해야 과제가 완료됩니다.", "Run the model and compare the result with your prediction. If they match, inspect the requested value to finish the task.")
+            : t("위의 보기에서 하나를 고르면 실행 버튼이 켜집니다.", "Choose one prediction above to enable the run button."))}</span>
         </div>
 
         {runtimeFailure ? <div className="mini-transformer-runtime-fallback" role="alert"><strong>{t("브라우저에서 Mini Transformer를 계산하지 못했습니다", "The Mini Transformer failed to compute in the browser")}</strong><p>{t("position 배율이나 context 설정이 예시가 다룰 수 있는 범위를 벗어났습니다. 이미 기록한 완료 증거는 그대로 두고 이 과제의 시작 설정으로 되돌릴 수 있습니다.", "The position scale or context settings are outside this example's range. Your completed work is kept, and you can return to this challenge's starting setup.")}</p><button ref={recoveryButtonRef} type="button" className="button button-secondary" onClick={recoverRuntime}>{t("이 과제의 시작 설정으로 되돌리기", "Return to this challenge's starting setup")}</button></div> : null}
@@ -363,7 +378,7 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
         <div className="mini-transformer-stage-panel" id="mini-transformer-stage-panel">
           {!trace ? <header><span>{activeStage.toUpperCase()}</span><strong>{t("아직 실행한 결과가 없습니다", "No execution trace yet")}</strong><p>{t("예측을 고르고 모델을 실행하면 이 단계의 ID, 행렬, 조건이 나타납니다.", "Choose a prediction and run the model to reveal IDs, matrices, and conditions for this stage.")}</p></header> : null}
           {trace && activeStage === "tokenize" ? <>
-            <header><span>FIXED VOCABULARY TOKEN IDS</span><strong>{t("0행의 BOS ID 칸을 살펴보세요", "Inspect the BOS ID cell in row 0")}</strong><p>{t(`prompt “${MINI_TRANSFORMER_LAB_PROMPT}” → [${trace.tokenIds.join(", ")}]`, `Prompt “${MINI_TRANSFORMER_LAB_PROMPT}” becomes [${trace.tokenIds.join(", ")}]`)}</p></header>
+            <header><span>FIXED VOCABULARY TOKEN IDS</span><strong>{trace.tokenization.bosAdded ? t("0행의 BOS ID 칸을 살펴보세요", "Inspect the BOS ID cell in row 0") : t("시작 표시(BOS)가 빠져 첫 단어가 0행에 있습니다.", "BOS is missing, so row 0 holds the first word.")}</strong><p>{t(`prompt “${MINI_TRANSFORMER_LAB_PROMPT}” → [${trace.tokenIds.join(", ")}]`, `Prompt “${MINI_TRANSFORMER_LAB_PROMPT}” becomes [${trace.tokenIds.join(", ")}]`)}</p></header>
             <div className="mini-transformer-matrix-stack"><MatrixGrid values={trace.tokenIds.map((id) => [id]) as number[][]} label="token IDs [T,1]" rowLabels={trace.tokens.map((token, index) => `${index}:${token}`)} columnLabels={["id"]} selectedCell={selectedCell} targetCell={inspectionTarget("tokenize")} tone="terra" formatValue={(value) => String(value)} onSelectCell={(row, column) => recordInspection("tokenize", row, column)} /></div>
           </> : null}
           {trace && activeStage === "embed-position" ? <>
@@ -371,17 +386,33 @@ export function MiniTransformerLab({ onCompletionChange }: { onCompletionChange:
             <div className="mini-transformer-matrix-stack"><MatrixGrid values={trace.block.embeddings as number[][]} label="embedding lookup E [T,4]" rowLabels={tokenLabels} columnLabels={featureLabels} tone="terra" formatValue={formatValue} /><MatrixGrid values={trace.block.scaledPositionSignal as number[][]} label="scaled position P [T,4]" rowLabels={tokenLabels} columnLabels={featureLabels} tone="forest" formatValue={formatValue} /><MatrixGrid values={trace.block.x0 as number[][]} label="x0 = E + P [T,4]" rowLabels={tokenLabels} columnLabels={featureLabels} selectedCell={selectedCell} targetCell={inspectionTarget("embed-position")} tone="indigo" formatValue={formatValue} onSelectCell={(row, column) => recordInspection("embed-position", row, column)} /></div>
           </> : null}
           {trace && activeStage === "causal-block" ? <>
-            <header><span>CAUSAL PRE-LN DECODER BLOCK</span><strong>{t("query 0행, 미래 key 1열의 weight가 0인지 살펴보세요", "Inspect zero weight at query row 0, future-key column 1")}</strong><p>{t(`hidden handoff [${trace.handoff.hiddenShape.join(",")}] · causal=${trace.config.causal}`, `Hidden handoff [${trace.handoff.hiddenShape.join(",")}] · causal=${trace.config.causal}`)}</p></header>
+            <header><span>{trace.config.causal ? "CAUSAL PRE-LN DECODER BLOCK" : "PRE-LN DECODER BLOCK · CAUSAL MASK OFF"}</span><strong>{t("질문 0행이 미래 단어 1열에 준 비중을 확인하세요.", "Check the weight assigned by query 0 to future key 1.")}</strong><p>{t(`hidden handoff [${trace.handoff.hiddenShape.join(",")}] · causal=${trace.config.causal}`, `Hidden handoff [${trace.handoff.hiddenShape.join(",")}] · causal=${trace.config.causal}`)}</p></header>
             <div className="mini-transformer-matrix-stack"><MatrixGrid values={trace.block.attention.heads[0].weights as number[][]} label="head 0 attention weights [T,T]" rowLabels={tokenLabels} columnLabels={[...trace.tokens]} selectedCell={selectedCell} targetCell={inspectionTarget("causal-block")} tone="forest" formatValue={formatValue} onSelectCell={(row, column) => recordInspection("causal-block", row, column)} /><MatrixGrid values={trace.block.output as number[][]} label="block hidden H [T,4]" rowLabels={tokenLabels} columnLabels={featureLabels} tone="indigo" formatValue={formatValue} /></div>
           </> : null}
           {trace && activeStage === "vocab-projection" ? <>
-            <header><span>FINAL LN → VOCAB LOGITS → SHIFTED CE → ONE HEAD UPDATE</span><strong>{t("학습 2행에서 target token sat(ID 3)의 확률을 살펴보세요", "Inspect the target-token probability for sat (ID 3) at training row 2")}</strong><p>{training ? t(`loss ${formatValue(training.meanLossBefore)} → ${formatValue(training.meanLossAfter)} · hidden은 고정 · LM head만 갱신`, `Loss ${formatValue(training.meanLossBefore)} → ${formatValue(training.meanLossAfter)} · hidden fixed · LM head only`) : t("sequence 축으로 Softmax하면 한 칸 민 CE로 update하지 않습니다.", "The shifted-CE update does not run with sequence-axis softmax.")}</p></header>
-            <div className="mini-transformer-matrix-stack"><MatrixGrid values={(training?.hidden ?? trace.finalNorm.output) as number[][]} label={training ? "training final normalized hidden [T,4]" : "final normalized hidden [T,4]"} rowLabels={training ? [...training.inputTokens] : tokenLabels} columnLabels={featureLabels} tone="terra" formatValue={formatValue} /><MatrixGrid values={(training?.probabilitiesBefore ?? trace.probabilities) as number[][]} label="vocabulary probabilities [T,8]" rowLabels={training ? [...training.inputTokens] : tokenLabels} columnLabels={vocabLabels} selectedCell={selectedCell} targetCell={inspectionTarget("vocab-projection")} tone="indigo" formatValue={formatValue} onSelectCell={(row, column) => recordInspection("vocab-projection", row, column)} /></div>
+            <header>
+              <span>{training ? "FINAL LN → VOCAB LOGITS → SHIFTED CE → ONE HEAD UPDATE" : "FINAL LN → VOCAB LOGITS → SEQUENCE SOFTMAX"}</span>
+              <strong>{training ? t(
+                `학습 ${trainingRow}행의 정답 ${training.targetTokens[trainingRow]} (ID ${training.targetTokenIds[trainingRow]})의 확률을 확인하세요.`,
+                `Inspect the target probability for ${training.targetTokens[trainingRow]} (ID ${training.targetTokenIds[trainingRow]}) at training row ${trainingRow}.`,
+              ) : t("각 행에서 후보 단어들의 확률 합이 1인지 확인하세요.", "Check whether the candidate probabilities in each row sum to 1.")}</strong>
+              <p>{training ? t(`loss ${formatValue(training.meanLossBefore)} → ${formatValue(training.meanLossAfter)} · hidden은 고정 · LM head만 갱신`, `Loss ${formatValue(training.meanLossBefore)} → ${formatValue(training.meanLossAfter)} · hidden fixed · LM head only`) : t("sequence 축으로 Softmax하면 한 칸 민 CE로 update하지 않습니다.", "The shifted-CE update does not run with sequence-axis softmax.")}</p>
+            </header>
+            <div className="mini-transformer-matrix-stack"><MatrixGrid values={(training?.hidden ?? trace.finalNorm.output) as number[][]} label={training ? "training final normalized hidden [T,4]" : "final normalized hidden [T,4]"} rowLabels={training ? [...training.inputTokens] : tokenLabels} columnLabels={featureLabels} tone="terra" formatValue={formatValue} /><MatrixGrid values={(training?.probabilitiesBefore ?? trace.probabilities) as number[][]} label={training ? "vocabulary probabilities [T,8]" : "sequence-axis softmax [T,8]"} rowLabels={training ? [...training.inputTokens] : tokenLabels} columnLabels={vocabLabels} selectedCell={selectedCell} targetCell={inspectionTarget("vocab-projection")} tone="indigo" formatValue={formatValue} onSelectCell={(row, column) => recordInspection("vocab-projection", row, column)} /></div>
             {training ? <div className="mini-transformer-stat-grid"><span><strong>{t("shifted targets", "SHIFTED TARGETS")}</strong>{training.targetTokens.join(" → ")}</span><span><strong>{t("loss 감소", "LOSS DECREASE")}</strong>{formatValue(training.meanLossBefore)} → {formatValue(training.meanLossAfter)}</span><span><strong>{t("변경 범위", "UPDATED SCOPE")}</strong>{training.updatedOnly}</span></div> : null}
           </> : null}
           {trace && activeStage === "autoregressive-decode" && generation ? <>
-            <header><span>LAST ROW → APPEND → FULL PREFIX RERUN</span><strong>{t("생성 step 1에서 내놓은 token .(ID 4)의 확률 칸을 살펴보세요", "Inspect the probability cell for emitted token . (ID 4) at generation step 1")}</strong><p>{t(`stop=${generation.stopReason} · generated [${generation.steps.map((step) => step.emittedToken).join(", ")}]`, `Stop=${generation.stopReason} · generated [${generation.steps.map((step) => step.emittedToken).join(", ")}]`)}</p></header>
-            <div className="mini-transformer-matrix-stack"><MatrixGrid values={generationProbabilityRows as number[][]} label="last-row next-token probabilities by generation step" rowLabels={generation.steps.map((step) => `step ${step.stepIndex}`)} columnLabels={vocabLabels} selectedCell={selectedCell} targetCell={inspectionTarget("autoregressive-decode")} tone="indigo" formatValue={formatValue} onSelectCell={(row, column) => recordInspection("autoregressive-decode", row, column)} /></div>
+            <header>
+              <span>{trace.config.recomputePrefix ? "LAST ROW → APPEND → FULL PREFIX RERUN" : "REUSE FIRST HIDDEN"}</span>
+              <strong>{trace.config.probabilityAxis !== "vocabulary"
+                ? t("현재는 열마다 합이 1입니다. 다음 단어의 확률을 보려면 어휘 축으로 바꾸세요.", "Each column sums to 1. Switch to the vocabulary axis for next-token probabilities.")
+                : emitted && t(
+                  `생성 step ${emitted.stepIndex}에서 고른 ${emitted.emittedToken} (ID ${emitted.emittedTokenId})의 확률을 확인하세요.`,
+                  `Inspect the probability of ${emitted.emittedToken} (ID ${emitted.emittedTokenId}) at generation step ${emitted.stepIndex}.`,
+                )}</strong>
+              <p>{t(`stop=${generation.stopReason} · generated [${generation.steps.map((step) => step.emittedToken).join(", ")}]`, `Stop=${generation.stopReason} · generated [${generation.steps.map((step) => step.emittedToken).join(", ")}]`)}</p>
+            </header>
+            <div className="mini-transformer-matrix-stack"><MatrixGrid values={generationProbabilityRows as number[][]} label={trace.config.probabilityAxis === "vocabulary" ? "last-row next-token probabilities by generation step" : "last-row sequence-axis scores by generation step"} rowLabels={generation.steps.map((step) => `step ${step.stepIndex}`)} columnLabels={vocabLabels} selectedCell={selectedCell} targetCell={inspectionTarget("autoregressive-decode")} tone="indigo" formatValue={formatValue} onSelectCell={(row, column) => recordInspection("autoregressive-decode", row, column)} /></div>
             <div className="mini-transformer-generation-trace">{generation.steps.map((step) => <span key={step.stepIndex}><strong>step {step.stepIndex}</strong>{step.prefixTokens.join(" ")} → {step.emittedToken} · {step.recomputedFromFullPrefix ? t("전체 prefix 재실행", "full prefix rerun") : t("첫 hidden 재사용", "first hidden reused")}</span>)}</div>
           </> : null}
         </div>

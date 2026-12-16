@@ -27,8 +27,8 @@ import {
   type Shape,
   type VectorPracticeChallengeId,
 } from "../../features/vectors/vectors-practice";
-import { DirectChoice } from "../interactive/DirectChoice";
 import {
+  PracticeChoice,
   PracticeDeck,
   PracticeResultChecks,
 } from "../interactive/PracticeDeck";
@@ -150,6 +150,7 @@ export function VectorsPracticeDeck() {
     updateAttempt("reshape-inference", [
       {
         id: "prediction",
+        retryControls: ["prediction"],
         label: t("두 테스트 결과 예측", "Prediction for both tests"),
         passed: reshapePrediction === "adapts-both",
         expected: "(3, 4) · (3, 6)",
@@ -165,17 +166,19 @@ export function VectorsPracticeDeck() {
       },
       {
         id: "visible-fixture",
+        retryControls: ["rule"],
         label: t("공개 테스트 · 원소 12개", "Visible test · 12 elements"),
         passed: shapeText(visible) === "(3, 4)",
         expected: "(3, 4)",
         actual: shapeText(visible),
         explanation: t(
-          "12개 원소를 세 행으로 나누면 각 행은 네 개를 갖습니다.",
-          "Dividing 12 elements into three rows gives four elements per row.",
+          "원소 12개를 3행으로 나누면 4열입니다. 4를 직접 적어도 이 예제는 맞습니다. 원소가 18개인 다음 예제에서도 같은 코드를 쓸 수 있는지 확인하세요.",
+          "Twelve items in three rows need four columns. A fixed 4 works here. Check whether the same code also works with 18 items.",
         ),
       },
       {
         id: "second-fixture",
+        retryControls: ["rule"],
         label: t("두 번째 테스트 · 원소 18개", "Second test · 18 elements"),
         passed: shapeText(second) === "(3, 6)",
         expected: "(3, 6)",
@@ -201,6 +204,7 @@ export function VectorsPracticeDeck() {
     updateAttempt("broadcast-repair", [
       {
         id: "prediction",
+        retryControls: ["prediction"],
         label: t("실행 전 결과 예측", "Prediction before running"),
         passed: broadcastPrediction === "shape-error",
         expected: "ShapeError",
@@ -214,6 +218,7 @@ export function VectorsPracticeDeck() {
       },
       {
         id: "first-failed-axis",
+        retryControls: ["axis"],
         label: t("첫 실패 규칙", "First failed rule"),
         passed: broadcastAxis === "feature" && broken.failedAxisFromRight === 0,
         expected: t("feature 축 · 오른쪽에서 첫 번째", "feature axis · first from the right"),
@@ -223,12 +228,13 @@ export function VectorsPracticeDeck() {
           feature: t("feature 축", "feature axis"),
         }[broadcastAxis],
         explanation: t(
-          "왼쪽부터 축 이름을 외우기보다 오른쪽 정렬 후 첫 불일치를 찾습니다.",
-          "Right-align the shapes and stop at the first mismatch instead of memorizing names from the left.",
+          "오른쪽 끝의 3과 2부터 비교하세요. 두 수가 다르고 둘 다 1보다 크므로 이 자리에서 덧셈이 막힙니다.",
+          "Start on the right with 3 and 2. They differ and both exceed 1, so addition fails at that axis.",
         ),
       },
       {
         id: "minimal-repair",
+        retryControls: ["repair"],
         label: t("오른쪽 operand 최소 수정", "Minimal repair to the right operand"),
         passed: broadcastRepair === "singleton-feature"
           && shapeText(repaired.outputShape) === "(2, 4, 3)",
@@ -255,6 +261,7 @@ export function VectorsPracticeDeck() {
     updateAttempt("attention-score-shape", [
       {
         id: "prediction",
+        retryControls: ["prediction"],
         label: t("score 축 예측", "Score-axis prediction"),
         passed: attentionPrediction === "queries-by-keys",
         expected: t("query × key", "queries × keys"),
@@ -268,17 +275,19 @@ export function VectorsPracticeDeck() {
       },
       {
         id: "visible-fixture",
+        retryControls: ["rule"],
         label: "Q(2, 3) · K(4, 3)",
         passed: shapeText(visible) === "(2, 4)",
         expected: "Q @ K.T → (2, 4)",
         actual: `${operationText(attentionOperation)} → ${shapeText(visible)}`,
         explanation: t(
-          "K를 전치하면 (3, 4)가 되어 Q의 feature 3과 내적할 수 있습니다.",
-          "Transposing K yields (3, 4), aligning its feature size 3 with Q.",
+          "Q의 한 행과 K의 한 행에서 숫자 3쌍을 곱해 더합니다. K를 뒤집어 (3, 4)로 놓으면 가운데 3이 맞고 바깥의 2와 4가 남습니다.",
+          "Each query and key pair contributes three products. Transpose K to (3, 4) so the inner 3s match and the outer 2 and 4 remain.",
         ),
       },
       {
         id: "second-fixture",
+        retryControls: ["rule"],
         label: "Q(5, 6) · K(7, 6)",
         passed: shapeText(second) === "(5, 7)",
         expected: "Q @ K.T → (5, 7)",
@@ -376,7 +385,8 @@ second.length  = 18`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("편집 가능 영역", "EDITABLE REGION")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t("두 테스트 결과 예측", "Predict both test results")}
               value={reshapePrediction}
               options={[
@@ -389,12 +399,13 @@ second.length  = 18`}</code></pre>
                 invalidate(activeId);
               }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rule"
               label="learner_columns"
               value={reshapeColumns}
               options={[
-                { value: -1, label: "-1" },
                 { value: 4, label: "4" },
+                { value: -1, label: "-1" },
                 { value: 6, label: "6" },
               ]}
               onChange={(value) => {
@@ -432,7 +443,8 @@ output = left + right`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("진단 영역", "DIAGNOSIS REGION")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t("실행 전 결과 예측", "Predict the result before running")}
               value={broadcastPrediction}
               options={[
@@ -444,7 +456,8 @@ output = left + right`}</code></pre>
                 invalidate(activeId);
               }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="axis"
               label={t("오른쪽부터 첫 실패 축", "First failed axis from the right")}
               value={broadcastAxis}
               options={[
@@ -457,7 +470,8 @@ output = left + right`}</code></pre>
                 invalidate(activeId);
               }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="repair"
               label={t("오른쪽 operand 최소 수정", "Minimal repair to the right operand")}
               value={broadcastRepair}
               options={[
@@ -501,7 +515,8 @@ scores = learnerExpression`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("전이 영역", "TRANSFER REGION")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t("score 결과 축 예측", "Predict the score result axes")}
               value={attentionPrediction}
               options={[
@@ -513,13 +528,14 @@ scores = learnerExpression`}</code></pre>
                 invalidate(activeId);
               }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rule"
               label="learnerExpression"
               value={attentionOperation}
               options={[
-                { value: "q-k-transpose", label: "Q @ K.T" },
                 { value: "q-transpose-k", label: "Q.T @ K" },
                 { value: "q-k", label: "Q @ K" },
+                { value: "q-k-transpose", label: "Q @ K.T" },
               ]}
               onChange={(value) => {
                 setAttentionOperation(value);

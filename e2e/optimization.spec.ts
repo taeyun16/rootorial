@@ -45,13 +45,15 @@ async function completeLearningRateRepair(
   await choose(lab, "예상 loss trace", "converging");
   await runButton.click();
   await expect(lab.getByText(/예측: '안정적으로 수렴', 실제: '손실이 커지며 발산'/)).toBeVisible();
+  await expect(lab.locator(".optimization-live-summary")).toContainText("첫 한 번은 손실이 줄었지만");
+  await expect(lab.locator(".optimization-live-summary")).toContainText("예측만");
 
   await choose(lab, "예상 loss trace", "diverging");
   await runButton.click();
   await expect(lab.getByText(/예측과 일치합니다: 손실이 커지며 발산/)).toBeVisible();
   await expect(lab.getByText("나쁜 학습률을 정확히 예측·관찰")).toHaveClass(/is-complete/);
 
-  await lab.getByRole("spinbutton", { name: "시작 bias" }).fill("1");
+  await lab.getByRole("spinbutton", { name: "시작 절편(bias)" }).fill("1");
   await choose(lab, "업데이트 횟수", "8");
   await choose(lab, "예상 loss trace", "converging");
   await lab.getByRole("button", { name: "8회 실행" }).click();

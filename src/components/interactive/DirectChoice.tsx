@@ -7,7 +7,8 @@ export type DirectChoiceOption<Value extends string | number> = {
   description?: string;
 };
 
-type DirectChoiceProps<Value extends string | number> = {
+export type DirectChoiceProps<Value extends string | number> = {
+  controlId?: string;
   label: string;
   ariaLabel?: string;
   value: Value | "";
@@ -20,6 +21,7 @@ type DirectChoiceProps<Value extends string | number> = {
 };
 
 export function DirectChoice<Value extends string | number>({
+  controlId,
   label,
   ariaLabel,
   value,
@@ -33,6 +35,7 @@ export function DirectChoice<Value extends string | number>({
   return (
     <DirectChoiceGroup
       variant="fieldset"
+      controlId={controlId}
       label={label}
       ariaLabel={ariaLabel}
       value={value}

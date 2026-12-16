@@ -26,7 +26,7 @@ for (const width of [360, 390, 1440]) {
     const lab = page.locator(".sequences-memory-lab");
     await lab.getByLabel("RNN recurrent gain", { exact: true }).fill("0");
     await lab.locator('[data-choice-value="faded"]').click();
-    await lab.getByRole("button", { name: "Run sequence recurrence", exact: true }).click();
+    await lab.getByRole("button", { name: "Calculate memory changes", exact: true }).click();
     await expect(lab.getByRole("alert")).toContainText("outside the allowed range");
     await lab.getByRole("button", { name: "Reset safely", exact: true }).click();
     const choice = lab.locator('[data-choice-value="retained"]');
@@ -35,7 +35,7 @@ for (const width of [360, 390, 1440]) {
     await expect(lab.getByLabel("RNN recurrent gain", { exact: true })).toHaveValue("0.5");
     await choice.press("Space");
     await expect(choice).toHaveAttribute("aria-pressed", "true");
-    await lab.getByRole("button", { name: "Run sequence recurrence", exact: true }).click();
+    await lab.getByRole("button", { name: "Calculate memory changes", exact: true }).click();
     await expect(lab.locator(".sequences-trace-workspace")).toBeVisible();
     await expect(lab.getByRole("alert")).toHaveCount(0);
     await expect(page.getByRole("button", { name: /Complete this chapter/ })).toBeDisabled();

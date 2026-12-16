@@ -185,7 +185,7 @@ test("completes five model challenges, four repairs, and concepts in the Korean 
     lab,
     id: "causal-block",
     prediction: "causal-prefix-preserves-shape",
-    configure: async () => choose(lab, "Mini Transformer causal mask", "1"),
+    configure: async () => choose(lab, "어디까지 볼지 선택하세요", "1"),
     requiredCell: /^head 0 attention weights \[T,T\], 0:<bos>, the:/,
     completedCount: 3,
   });
@@ -353,10 +353,9 @@ test("retries and completes independent Mini Transformer practice on fresh examp
     name: "Reset all three challenges",
   }).click();
   await expect(practice.locator(".practice-deck-header > strong")).toHaveText("0 / 3");
-  await expect(
-    choiceGroup(practice, "Predict the causal suffix result")
-      .locator('[data-choice-value="suffix-cannot-change-prefix-rows"]'),
-  ).toBeFocused();
+  const firstGroup = choiceGroup(practice, "Predict the causal suffix result");
+  await expect(firstGroup.getByRole("button").first()).toBeFocused();
+  await expect(firstGroup.locator('[aria-pressed="true"]')).toHaveCount(0);
   expect(await miniTransformerOverflow(page)).toEqual([]);
   expect(consoleErrors).toEqual([]);
 });
@@ -536,4 +535,34 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   const publicResponse = await page.goto(publicAddress(`${publicPath}?lang=en`));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
+});
+
+test("generation guidance follows the tokens actually emitted and explains the length limit", async ({ page }) => {
+  await signInAsAdmin(page);
+  await page.goto(previewPath + "?lang=en");
+  const lab = page.locator(".mini-transformer-workbench");
+  await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1);
+  await lab.locator('[data-mini-transformer-preset="autoregressive-decode"]').click();
+  await choose(lab, "Mini Transformer challenge prediction", "append-recompute-stop-eos-or-limit");
+  const run = lab.getByRole("button", { name: "Run the Mini Transformer" });
+  const header = lab.locator(".mini-transformer-stage-panel header strong");
+  await run.click();
+  await expect(header).toContainText("sat (ID 3)");
+  await expect(lab.locator(".mini-transformer-generation-trace > span").nth(1)).toContainText("→ sat");
+  await expect(lab.locator(".mini-transformer-live-feedback")).toContainText("rerun full prefix after append");
+  await choose(lab, "Mini Transformer prefix recomputation", "1");
+  await lab.locator(".challenge-advanced-settings summary").click();
+  await choose(lab, "Mini Transformer max new tokens", "1");
+  await run.click();
+  await expect(lab.locator(".mini-transformer-generation-trace > span")).toHaveCount(1);
+  await expect(header).toContainText("step 0");
+  await expect(header).not.toContainText("step 1");
+  await expect(lab.locator(".mini-transformer-live-feedback")).toContainText("maxNewTokens");
+  await expect(lab.locator(".mini-transformer-evidence .is-complete")).toHaveCount(0);
+  await choose(lab, "Mini Transformer max new tokens", "5");
+  await run.click();
+  await expect(header).toContainText(". (ID 4)");
+  await expect(header).toContainText("step 1");
+  await lab.getByRole("button", { name: /^last-row next-token probabilities by generation step, step 1, \.:/ }).click();
+  await expect(lab.locator(".mini-transformer-evidence .is-complete")).toHaveCount(1);
 });

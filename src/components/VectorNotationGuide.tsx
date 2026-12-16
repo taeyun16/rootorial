@@ -121,26 +121,8 @@ export function VectorNotationGuide() {
         <p>{isKo ? <><MathFormula latex={String.raw`v_2`} />의 아래 2는 “두 번째 성분”, <MathFormula latex={String.raw`v_2^2`} />의 위 2는 “그 값을 제곱”한다는 뜻입니다.</> : <>The 2 below <MathFormula latex={String.raw`v_2`} /> means “the second component,” while the 2 above <MathFormula latex={String.raw`v_2^2`} /> means “square that value.”</>}</p>
       </div>
 
-      <div className="norm-walkthrough" aria-label={isKo ? "벡터 3, 2의 노름 계산 과정" : "Steps for calculating the norm of vector 3, 2"}>
-        <div className="norm-formula-row">
-          <span>{isKo ? "성분에서 길이로" : "FROM COMPONENTS TO LENGTH"}</span>
-          <strong>{isKo ? "먼저 [3, 2]로 계산해 봅시다" : "Start by calculating with [3, 2]"}</strong>
-        </div>
-        <ol>
-          <li>
-            <span>01</span>
-            <div><small>{isKo ? "성분 찾기" : "Identify the components"}</small><MathFormula latex={String.raw`\mathbf{v} = [3, 2]`} className="norm-step-formula" /></div>
-          </li>
-          <li>
-            <span>02</span>
-            <div><small>{isKo ? "각 성분 제곱하기" : "Square each component"}</small><MathFormula latex={String.raw`3^2 + 2^2 = 13`} className="norm-step-formula" /></div>
-          </li>
-          <li>
-            <span>03</span>
-            <div><small>{isKo ? "제곱근으로 길이 구하기" : "Take the square root"}</small><MathFormula latex={String.raw`\sqrt{13} \approx 3.606`} className="norm-step-formula" /></div>
-          </li>
-        </ol>
-        <p><strong>{isKo ? "읽기:" : "Read it:"}</strong> {isKo ? "“브이의 길이는 각 성분을 제곱해 더한 뒤 제곱근을 구한다.”" : "“The length of v is the square root of the sum of its squared components.”"}</p>
+      <div className="norm-walkthrough">
+        <p>{isKo ? "앞에서 [3, 2]의 길이를 구할 때처럼 각 성분을 제곱해 더하고 제곱근을 구합니다. n은 성분의 개수이고, ⋯는 같은 계산을 마지막 성분까지 이어 가라는 뜻입니다." : "As with [3, 2], square each component, add the squares and take the square root. Here n counts the components and ⋯ means to keep going to the last one."}</p>
         <div className="norm-generalization">
           <span>{isKo ? "성분이 n개여도 같은 규칙" : "The same rule works for n components"}</span>
           <MathFormula

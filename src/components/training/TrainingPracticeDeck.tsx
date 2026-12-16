@@ -24,8 +24,8 @@ import {
   type PracticeCheck,
 } from "../../features/practice/practice";
 import { useLocale } from "../../features/localization/localization";
-import { DirectChoice } from "../interactive/DirectChoice";
 import {
+  PracticeChoice,
   PracticeDeck,
   PracticeResultChecks,
 } from "../interactive/PracticeDeck";
@@ -172,6 +172,7 @@ export function TrainingPracticeDeck() {
     updateAttempt("reproduce-softmax-gradient", [
       {
         id: "gradient-invariant",
+        retryControls: ["prediction"],
         label: t(
           "두 row의 gradient 합 예측",
           "Predict the gradient sum for both rows",
@@ -190,6 +191,7 @@ export function TrainingPracticeDeck() {
       },
       {
         id: "visible-gradient",
+        retryControls: ["rule"],
         label: t("공개 class row", "Visible class row"),
         passed:
           gradientFormula === "probability-minus-onehot"
@@ -201,12 +203,13 @@ export function TrainingPracticeDeck() {
           `g=${gradientText(visible.gradient)} · Σg=${formatNumber(visible.gradientSum)} · `
           + `CE ${formatNumber(visible.beforeLoss)} → ${formatNumber(visible.afterLoss)}`,
         explanation: t(
-          "정답 class 성분은 음수이고 나머지는 양수여서 gradient를 빼면 정답 logit이 상대적으로 올라갑니다.",
-          "The true-class component is negative while the others are positive, so subtracting the gradient raises the true logit relatively.",
+          "정답 칸에서는 확률에서 1을 빼고 나머지 칸에서는 0을 뺍니다. 음수가 된 정답 칸의 기울기를 빼면 그 점수가 올라갑니다.",
+          "Subtract 1 from the correct class probability and 0 from the others. Subtracting the resulting negative gradient raises the correct class score.",
         ),
       },
       {
         id: "second-gradient",
+        retryControls: ["rule"],
         label: t("두 번째 class row", "Second class row"),
         passed:
           gradientFormula === "probability-minus-onehot"
@@ -246,6 +249,7 @@ export function TrainingPracticeDeck() {
     updateAttempt("diagnose-mean-reduction", [
       {
         id: "duplicate-prediction",
+        retryControls: ["prediction"],
         label: t(
           "같은 표본을 두 번 복제한 뒤 예측",
           "Predict after duplicating every sample",
@@ -267,6 +271,7 @@ export function TrainingPracticeDeck() {
       },
       {
         id: "visible-reduction",
+        retryControls: ["rule"],
         label: t("공개 batch · W[0,0]", "Visible batch · W[0,0]"),
         passed:
           batchReduction === "mean"
@@ -276,12 +281,13 @@ export function TrainingPracticeDeck() {
         actual:
           `${formatNumber(visible.baseCell)} → ${formatNumber(visible.duplicatedCell)}`,
         explanation: t(
-          "mean CE의 parameter gradient는 Hᵀ @ grad_logits를 batch 크기 B로 한 번 나눕니다.",
-          "The parameter gradient of mean CE divides Hᵀ @ grad_logits by batch size B exactly once.",
+          "표본을 그대로 복제하면 기울기의 합도 표본 수도 두 배가 됩니다. 복제 전과 같은 평균을 얻으려면 합을 표본 수로 몇 번 나눠야 할까요?",
+          "Duplicating the samples doubles both the gradient sum and the sample count. How many times should you divide the sum by the count to keep the mean unchanged?",
         ),
       },
       {
         id: "second-reduction",
+        retryControls: ["rule"],
         label: t("두 번째 batch · W[0,0]", "Second batch · W[0,0]"),
         passed:
           batchReduction === "mean"
@@ -313,6 +319,7 @@ export function TrainingPracticeDeck() {
     updateAttempt("transfer-adam-state", [
       {
         id: "state-prediction",
+        retryControls: ["prediction"],
         label: t(
           "새 batch 경계의 state 예측",
           "Predict state at the new batch boundary",
@@ -334,6 +341,7 @@ export function TrainingPracticeDeck() {
       },
       {
         id: "visible-adam",
+        retryControls: ["rule"],
         label: t("공개 optimizer state", "Visible optimizer state"),
         passed:
           adamPolicy === "preserve-state"
@@ -345,12 +353,13 @@ export function TrainingPracticeDeck() {
           `g=${formatNumber(visible.gradient)} · t=${visible.stateAfter.step} · `
           + `θ′=${formatNumber(visible.nextParameter)}`,
         explanation: t(
-          "지금 batch에서 새로 구한 gradient를 이전 moment와 섞은 뒤, 이어지는 step 번호로 bias correction을 계산합니다.",
-          "The new batch gradient mixes with the earlier moments, and bias correction uses the continued step number.",
+          "Adam은 지난 기울기와 그 제곱의 평균을 기억합니다. 다음 묶음에서도 두 기록과 진행 횟수를 이어 쓰는지 확인하세요.",
+          "Adam keeps running averages of gradients and their squares. Check that the next batch carries forward both averages and the step count.",
         ),
       },
       {
         id: "second-adam",
+        retryControls: ["rule"],
         label: t("두 번째 optimizer state", "Second optimizer state"),
         passed:
           adamPolicy === "preserve-state"
@@ -474,15 +483,16 @@ second:  logits=[-0.3,1.4,0.2], y=0`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t(
                 "두 행에서 class gradient의 합 예측",
                 "Predict the class-gradient sum for both rows",
               )}
               value={gradientPrediction}
               options={[
-                { value: "zero-sum-both", label: t("둘 다 0", "Both zero") },
                 { value: "positive-sum-both", label: t("둘 다 양수", "Both positive") },
+                { value: "zero-sum-both", label: t("둘 다 0", "Both zero") },
                 { value: "negative-sum-both", label: t("둘 다 음수", "Both negative") },
               ]}
               onChange={(value) => {
@@ -490,13 +500,14 @@ second:  logits=[-0.3,1.4,0.2], y=0`}</code></pre>
                 invalidate(activeId);
               }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rule"
               label="learnerGradient"
               value={gradientFormula}
               options={[
-                { value: "probability-minus-onehot", label: "p − oneHot(y)" },
                 { value: "onehot-minus-probability", label: "oneHot(y) − p" },
                 { value: "probabilities-only", label: "p" },
+                { value: "probability-minus-onehot", label: "p − oneHot(y)" },
               ]}
               onChange={(value) => {
                 setGradientFormula(value);
@@ -548,7 +559,8 @@ second:  B=3 → duplicate to B=6`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("진단 영역", "DIAGNOSIS REGION")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t(
                 "표본을 모두 복제한 뒤 mean gradient 예측",
                 "Predict the mean gradient after duplicating every sample",
@@ -564,13 +576,14 @@ second:  B=3 → duplicate to B=6`}</code></pre>
                 invalidate(activeId);
               }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rule"
               label="learnerReduction"
               value={batchReduction}
               options={[
-                { value: "mean", label: "rawGradW ÷ B" },
                 { value: "sum", label: "rawGradW" },
                 { value: "double-mean", label: "rawGradW ÷ B²" },
+                { value: "mean", label: "rawGradW ÷ B" },
               ]}
               onChange={(value) => {
                 setBatchReduction(value);
@@ -622,20 +635,14 @@ parameter = adamStep(parameter, m, v, t)`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("전이 영역", "TRANSFER REGION")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t(
                 "새 batch로 넘어갈 때의 gradient와 state 예측",
                 "Predict gradient and state at the new batch boundary",
               )}
               value={adamPrediction}
               options={[
-                {
-                  value: "continue-moments",
-                  label: t(
-                    "새 g · m,v 유지 · t+1",
-                    "New g · keep m,v · t+1",
-                  ),
-                },
                 {
                   value: "restart-step-one",
                   label: t(
@@ -650,28 +657,36 @@ parameter = adamStep(parameter, m, v, t)`}</code></pre>
                     "New g · reset only m,v",
                   ),
                 },
+                {
+                  value: "continue-moments",
+                  label: t(
+                    "새 g · m,v 유지 · t+1",
+                    "New g · keep m,v · t+1",
+                  ),
+                },
               ]}
               onChange={(value) => {
                 setAdamPrediction(value);
                 invalidate(activeId);
               }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rule"
               label="learnerStatePolicy"
               value={adamPolicy}
               options={[
-                {
-                  value: "preserve-state",
-                  label: t(
-                    "gradient 새로 계산 · m,v,t 유지",
-                    "new gradient · keep m,v,t",
-                  ),
-                },
                 {
                   value: "reset-state",
                   label: t(
                     "gradient 새로 계산 · m,v,t 초기화",
                     "new gradient · reset m,v,t",
+                  ),
+                },
+                {
+                  value: "preserve-state",
+                  label: t(
+                    "gradient 새로 계산 · m,v,t 유지",
+                    "new gradient · keep m,v,t",
                   ),
                 },
                 {

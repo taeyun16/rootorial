@@ -25,7 +25,7 @@ export type DescentConfig = {
   steps: number;
 };
 
-export type DescentOutcome = "slow" | "converging" | "diverging";
+export type DescentOutcome = "slow" | "stalled" | "converging" | "diverging";
 
 export type DescentSnapshot = {
   step: number;
@@ -130,18 +130,22 @@ export function classifyDescentRun(
   initialLoss: number,
   finalLoss: number,
   stoppedEarly = false,
+  previousLoss = initialLoss,
 ): DescentOutcome {
-  if (
-    stoppedEarly
-    || !Number.isFinite(finalLoss)
-    || finalLoss > initialLoss * 1.05
-  ) return "diverging";
+  if (stoppedEarly || !Number.isFinite(finalLoss)) return "diverging";
+  // For this quadratic the two squared errors decay or grow geometrically.
+  // An early drop in one can hide a later increase in the other.
+  const tolerance = 32 * Number.EPSILON * Math.max(1, previousLoss, finalLoss);
+  if (finalLoss > previousLoss + tolerance) return "diverging";
+  if (finalLoss > 0 && Math.abs(finalLoss - previousLoss) <= tolerance
+    && finalLoss >= initialLoss - tolerance) return "stalled";
   if (finalLoss <= Math.max(0.01, initialLoss * 0.01)) return "converging";
+  if (Math.abs(finalLoss - previousLoss) <= tolerance) return "stalled";
   return "slow";
 }
 
 export function simulateGradientDescent(config: DescentConfig): DescentSimulation {
-  const safeSteps = Math.max(1, Math.min(24, Math.trunc(config.steps)));
+  const safeSteps = Math.max(1, Math.min(24, Math.trunc(config.steps) || 1));
   let weights = { ...config.initialWeights };
   const snapshots = [safeSnapshot(0, weights)];
   let stoppedEarly = false;
@@ -166,7 +170,7 @@ export function simulateGradientDescent(config: DescentConfig): DescentSimulatio
     snapshots,
     initialLoss,
     finalLoss,
-    outcome: classifyDescentRun(initialLoss, finalLoss, stoppedEarly),
+    outcome: classifyDescentRun(initialLoss, finalLoss, stoppedEarly, snapshots[snapshots.length - 2].loss),
     stoppedEarly,
   };
 }

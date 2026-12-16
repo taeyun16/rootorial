@@ -78,12 +78,12 @@ test("completes memory evidence, four repairs, and concepts in the Korean draft 
   const lab = page.locator(".sequences-memory-lab");
   await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1, { timeout: 30_000 });
 
-  const prediction = choiceGroup(lab, "마지막 state 예측");
-  const run = lab.getByRole("button", { name: "sequence recurrence 실행" });
+  const prediction = choiceGroup(lab, "마지막 기억 예측");
+  const run = lab.getByRole("button", { name: "기억 변화 계산하기" });
   const gain = lab.getByLabel("RNN recurrent gain");
 
   await gain.fill("0");
-  await choose(lab, "마지막 state 예측", "faded");
+  await choose(lab, "마지막 기억 예측", "faded");
   await run.click();
   await expect(lab.locator(".sequences-runtime-fallback")).toContainText("브라우저에서 sequence 계산을 실행하지 못했습니다");
   const safeReset = lab.getByRole("button", { name: "안전하게 초기화" });
@@ -93,21 +93,21 @@ test("completes memory evidence, four repairs, and concepts in the Korean draft 
   await expect(lab.locator(".sequences-runtime-fallback")).toHaveCount(0);
 
   await gain.fill("0.35");
-  await choose(lab, "마지막 state 예측", "retained");
+  await choose(lab, "마지막 기억 예측", "retained");
   await run.click();
   await expect(run).toBeFocused();
   await expect(lab.locator(".sequences-live-feedback")).toContainText("예측 수정 필요");
   await expect(lab.locator(".sequences-evidence .is-complete")).toHaveCount(0);
 
   await lab.getByRole("button", { name: "현재 실행 다시 예측" }).click();
-  await choose(lab, "마지막 state 예측", "faded");
+  await choose(lab, "마지막 기억 예측", "faded");
   await run.click();
   await expect(lab.locator(".sequences-live-feedback")).toContainText("연습 기록");
   await expect(lab.locator(".sequences-evidence .is-complete")).toHaveCount(0);
 
   await lab.getByRole("button", { name: "현재 실행 다시 예측" }).click();
   await gain.fill("0.5");
-  await choose(lab, "마지막 state 예측", "faded");
+  await choose(lab, "마지막 기억 예측", "faded");
   await run.click();
   await expect(lab.locator(".sequences-live-feedback")).toContainText("예측 확인");
   await expect(lab.locator(".sequences-evidence .is-complete")).toHaveCount(1);
@@ -116,6 +116,7 @@ test("completes memory evidence, four repairs, and concepts in the Korean draft 
   await firstStep.click();
   await expect(firstStep).toHaveAttribute("aria-pressed", "true");
   await expect(lab.locator(".sequences-step-panel")).toContainText("입력 t0을 읽은 뒤의 기억은 h[1]");
+  await expect(lab.locator(".sequences-step-panel")).toContainText("∂h[1]/∂x[0]");
   await expect(lab.locator(".sequences-live-feedback")).toContainText("다른 timestep 하나");
   await expect(lab.locator(".sequences-evidence .is-complete")).toHaveCount(1);
   await lastStep.click();
@@ -130,39 +131,45 @@ test("completes memory evidence, four repairs, and concepts in the Korean draft 
   await expect(resetLab).toBeFocused();
   await expect(lab.locator(".sequences-evidence .is-complete")).toHaveCount(0);
   await gain.fill("0.4");
-  await choose(lab, "마지막 state 예측", "faded");
+  await choose(lab, "마지막 기억 예측", "faded");
   await run.click();
   await lab.locator(".sequences-timestep-picker button").first().click();
   await lab.locator(".sequences-timestep-picker button").last().click();
   await expect(lab.locator(".sequences-evidence .is-complete")).toHaveCount(2);
 
   await lab.getByRole("radio", { name: "LSTM" }).check();
-  await choose(lab, "마지막 state 예측", "faded");
+  await choose(lab, "마지막 기억 예측", "faded");
   await run.click();
   await expect(lab.locator(".sequences-live-feedback")).toContainText("예측 수정 필요");
   await expect(lab.locator(".sequences-evidence .is-complete")).toHaveCount(2);
   await lab.getByRole("button", { name: "현재 실행 다시 예측" }).click();
-  await choose(lab, "마지막 state 예측", "retained");
+  await choose(lab, "마지막 기억 예측", "retained");
   await run.click();
   await expect(lab.locator(".sequences-live-feedback")).toContainText("연습 기록");
   await expect(lab.locator(".sequences-evidence .is-complete")).toHaveCount(2);
   await lab.getByRole("button", { name: "짧은 간격" }).click();
-  await choose(lab, "마지막 state 예측", "retained");
+  await choose(lab, "마지막 기억 예측", "retained");
   await run.click();
   await expect(lab.locator(".sequences-live-feedback")).toContainText("예측 확인");
   await expect(lab.locator(".sequences-evidence .is-complete")).toHaveCount(3);
   await expect(lab.locator(".sequences-trace-workspace > header")).toContainText("∂c_final/∂x_signal");
   await lab.locator(".sequences-timestep-picker button").nth(1).click();
   await expect(lab.locator(".sequences-step-panel")).toContainText("cell에 남은 신호의 민감도");
+  await expect(lab.locator(".sequences-step-panel")).toContainText("∂c[2]/∂x[0]");
   await expect(lab.locator(".sequences-step-panel")).toContainText("hidden에 드러난 신호의 민감도");
 
   const reversedPreset = lab.getByRole("button", { name: "순서 뒤집기" });
   await reversedPreset.click();
   await expect(reversedPreset).toHaveAttribute("aria-pressed", "true");
-  await choose(lab, "마지막 state 예측", "reversed");
+  await choose(lab, "마지막 기억 예측", "reversed");
   await run.click();
   await expect(lab.locator(".sequences-live-feedback")).toContainText("예측 확인");
   await expect(lab.locator(".sequences-evidence .is-complete")).toHaveCount(4);
+  await firstStep.click();
+  await expect(lab.locator(".sequences-step-panel")).toContainText("∂h[1]/∂x[2]");
+  await expect(lab.locator(".sequences-step-panel dt").filter({ hasText: "∂h[1]/∂x[2]" }).locator("..").locator("dd")).toHaveText("0");
+  await lastStep.click();
+  await expect(lab.locator(".sequences-step-panel")).toContainText("∂h[3]/∂x[2]");
 
   const incidents = page.locator(".sequences-debug-card");
   await expect(incidents).toHaveCount(4);
@@ -254,7 +261,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
 
   const lab = page.locator(".sequences-memory-lab");
   const prediction = choiceGroup(lab, "Final-state prediction");
-  const run = lab.getByRole("button", { name: "Run sequence recurrence" });
+  const run = lab.getByRole("button", { name: "Calculate memory changes" });
   await lab.getByRole("radio", { name: "LSTM" }).check();
   await lab.getByRole("button", { name: "Short gap" }).click();
   await choose(lab, "Final-state prediction", "retained");
@@ -366,6 +373,12 @@ test("retries and completes the independent Sequences practice on fresh examples
   await carryChallenge.focus();
   await carryChallenge.press("Space");
   await choose(practice, "Predict cell and hidden when o=0", "cell-survives-closed-output");
+  await choose(practice, "learnerCellReveal", "output-erases-cell");
+  await practice.getByRole("button", { name: "Run both gated-carry transfers" }).click();
+  await expect(practice.locator("article.is-failed")).toHaveCount(1);
+  await expect(practice.locator("article.is-failed")).toContainText("Visible gates");
+  await expect(practice.locator("article.is-passed").filter({ hasText: "Second gates" })).toBeVisible();
+  await expect(practice.getByText("2 / 3", { exact: true })).toBeVisible();
   await choose(practice, "learnerCellReveal", "carry-write-reveal");
   await practice.getByRole("button", { name: "Run both gated-carry transfers" }).click();
   await expect(practice.getByText("3 / 3", { exact: true })).toBeVisible();
@@ -383,4 +396,31 @@ test("retries and completes the independent Sequences practice on fresh examples
   await practice.getByRole("button", { name: "Reset all three challenges" }).click();
   await expect(practice.getByText("0 / 3", { exact: true })).toBeVisible();
   expect(consoleErrors).toEqual([]);
+});
+
+test("full reset reopens LSTM predictions after both intervals were revealed", async ({ page }) => {
+  await signInAsAdminIfConfigured(page);
+  await page.goto(previewPath + "?lang=en");
+  const lab = page.locator(".sequences-memory-lab");
+  await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1);
+  const run = lab.getByRole("button", { name: "Calculate memory changes" });
+  const lstm = lab.getByRole("radio", { name: "LSTM" });
+  const progress = lab.locator(".sequences-evidence .is-complete");
+  await lstm.check();
+  for (const gap of ["Long gap", "Short gap"]) {
+    await lab.getByRole("button", { name: gap }).click();
+    await choose(lab, "Final-state prediction", "faded");
+    await run.click();
+    await expect(progress).toHaveCount(0);
+  }
+  await lab.getByRole("button", { name: "Retry current setup" }).click();
+  await choose(lab, "Final-state prediction", "retained");
+  await run.click();
+  await expect(progress).toHaveCount(0);
+  await lab.getByRole("button", { name: "Reset lab" }).click();
+  await lstm.check();
+  await choose(lab, "Final-state prediction", "retained");
+  await run.click();
+  await expect(progress).toHaveCount(1);
+  await expect(progress).toContainText("LSTM retention");
 });

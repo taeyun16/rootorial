@@ -85,7 +85,7 @@ const DEFAULT_BIAS = 0;
 const DEFAULT_INITIAL_HIDDEN = 0;
 const MAX_SEQUENCE_LENGTH = 64;
 const RNN_RECURRENT_GAIN = 0.5;
-const RETAINED_GRADIENT_THRESHOLD = 0.04;
+export const RETAINED_GRADIENT_THRESHOLD = 0.04;
 const NUMERIC_TOLERANCE = 1e-12;
 
 function assertFinite(value: number, label: string) {

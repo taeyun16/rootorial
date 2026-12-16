@@ -1,3 +1,4 @@
+import { NumberExampleLink } from "../formula-explorers/NumberExample";
 import { useState } from "react";
 import { useLocale } from "../../features/localization/localization";
 
@@ -25,7 +26,7 @@ export function VectorFirstAction() {
       "화살표의 길이는 두 배가 됐지만 좌표는 여전히 두 개예요. 배열의 모양(shape)은 축마다 값이 몇 개인지 적은 거예요. [6, 4]는 축이 하나라 (2,), [[3, 2], [6, 4]]는 2행 2열이라 (2, 2)예요.",
       "The arrow is twice as long, but it still has two coordinates. An array’s shape gives the size of each axis. [6, 4] has one axis of length two, so its shape is (2,). Stack the arrows as rows in [[3, 2], [6, 4]] and the shape is (2, 2) for two rows and two columns.",
     )}</p>}
-    <nav><a href="#basics">{t("숫자를 바꿔 더 실험하기", "Experiment with other values")}</a><a href="#orientation">{t("첫 필수 실습 · 배열 구조 맞히기", "First required exercise · array shapes")}</a></nav>
+    <nav><NumberExampleLink href="#vector-length" /><a href="#orientation">{t("첫 필수 실습 · 배열 구조 맞히기", "First required exercise · array shapes")}</a></nav>
     <small>{t("이 첫 조작은 완료 조건이 아닙니다. 필수 경로는 배열 구조 → 축 조립 → 이해 확인입니다.", "This warm-up does not count toward completion. The required path is array shapes → axis assembly → concept check.")}</small>
   </section>;
 }
