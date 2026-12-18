@@ -109,7 +109,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
         <article className="lesson-article">
           <header className="lesson-hero sequences-lesson-hero">
             <p className="eyebrow">
-              ORDER → STATE → UNROLL → GRADIENT → GATES → ROUTING · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
+              {t("앞에서 읽은 내용을 기억하는 방법", "Remembering earlier inputs")} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">06</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
@@ -122,8 +122,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("순서가 있는 embedding [B,T,D]를 같은 cell에 차례로 넣고, 모든 시점의 hidden [B,T,H]와 마지막 state [B,H]를 구분할 수 있다.", "Feed ordered embeddings [B,T,D] through a shared cell and distinguish hidden trace [B,T,H] from final state [B,H].")}</li>
                 <li>{t("같은 입력도 순서를 바꾸면 마지막 기억이 달라질 수 있는 이유를 한 단계씩 설명할 수 있다.", "Trace how changing the order of the same inputs can change the final memory.")}</li>
@@ -131,7 +130,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
                 <li>{t("LSTM에서 기억을 넘기고(carry), 새로 쓰고(write), 드러내는(reveal) gate를 조립하고 cₜ와 hₜ의 역할을 구분할 수 있다.", "Assemble LSTM carry, write, and reveal gates and distinguish c_t from h_t.")}</li>
                 <li>{t("긴 recurrent 경로가 Attention의 직접 정보 접근이 필요해지는 이유를 설명할 수 있다.", "Explain why long recurrent paths motivate Attention's direct access to information.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
 
           <TransformerLearningGuide chapterSlug="sequences" />

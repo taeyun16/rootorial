@@ -4,6 +4,9 @@ import type { Locale } from "../../data/curriculum";
 import type { KernelLab } from "../../features/linux-runtime/kernel-labs";
 import networkImage from "../../features/linux-runtime/network-image.json";
 import { ChunkedImageDisk } from "./chunked-image-disk";
+import { useTerminalOutput } from "./useTerminalOutput";
+import { useShellHistory } from "./useShellHistory";
+import "./kernel-workspace.css";
 import { withInlineCode } from "../InlineCode";
 
 const MAX_TERMINAL_CHARACTERS = 60_000;
@@ -219,14 +222,18 @@ export function RealLinuxTerminal({
   const downloadControllerRef = useRef<AbortController | null>(null);
   const bootWatchdogRef = useRef<number | null>(null);
   const readyDetectedRef = useRef(false);
-  const terminalRef = useRef<HTMLPreElement>(null);
   const [status, setStatus] = useState<EmulatorStatus>("idle");
   // Steps with `choose`: which ones the learner has answered, and the reason shown for the last wrong pick.
+  const commandInput = useRef<HTMLInputElement>(null);
+  const pending = useRef<{ key?: string; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
   const [orderedSteps, setOrderedSteps] = useState(0);
   const [chosenSteps, setChosenSteps] = useState<ReadonlySet<string>>(new Set());
   const [choiceFeedback, setChoiceFeedback] = useState<Readonly<Record<string, string>>>({});
   const [output, setOutput] = useState("");
   const [command, setCommand] = useState("");
+  const { remember, recall, leave, reset } = useShellHistory();
+  const stepsRef = useRef<HTMLOListElement>(null);
   const [download, setDownload] = useState<DownloadProgress | null>(null);
   const [bootElapsedMs, setBootElapsedMs] = useState<number | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
@@ -247,9 +254,7 @@ export function RealLinuxTerminal({
     if (frameRef.current === null) frameRef.current = requestAnimationFrame(flushOutput);
   }, [flushOutput]);
 
-  useEffect(() => {
-    terminalRef.current?.scrollTo({ top: terminalRef.current.scrollHeight });
-  }, [output]);
+  const terminalRef = useTerminalOutput<HTMLPreElement>(output);
 
   const stopKernel = useCallback((kernel: GuestKernel | null) => {
     if (!kernel) return;
@@ -298,6 +303,9 @@ export function RealLinuxTerminal({
       bootWatchdogRef.current = null;
     }, BOOT_TIMEOUT_MS);
     setStatus("loading");
+    pending.current = null;
+    setBusy(false);
+    reset();
     setOrderedSteps(0);
     setChosenSteps(new Set());
     setChoiceFeedback({});
@@ -349,7 +357,23 @@ export function RealLinuxTerminal({
       const decoder = new TextDecoder();
       kernel.onOutput((bytes) => {
         if (!isCurrentKernel()) return;
-        appendOutput(decoder.decode(bytes, { stream: true }).replaceAll("\r", ""));
+        const chunk = decoder.decode(bytes, { stream: true }).replaceAll("\r", "");
+        appendOutput(chunk);
+        // Only a fresh prompt on this console ends a lab command. A foreground
+        // process can consume subsequent commands as standard input.
+        const request = pending.current;
+        if (request) {
+          request.text = (request.text + chunk).slice(-MAX_TERMINAL_CHARACTERS);
+          if (stripAnsi(request.text).endsWith(" ⇒ ")) {
+            pending.current = null;
+            setBusy(false);
+            const { key } = request;
+            if (key) {
+              setOrderedSteps((count) => labStepKeys[count]?.key === key ? count + 1 : count);
+              setChosenSteps((previous) => new Set(previous).add(key));
+            }
+          }
+        }
         if (!readyDetectedRef.current && stripAnsi(outputRef.current).endsWith(shellPrompt)) {
           readyDetectedRef.current = true;
           clearBootWatchdog();
@@ -367,10 +391,9 @@ export function RealLinuxTerminal({
               const result = await kernel.exec("sh", ["-c", `set -e\n${lab.setup}`], { user: "root" });
               if (!isCurrentKernel()) return;
               if (result.exitCode !== 0) throw new Error((result.stderr || result.stdout).trim().slice(-400));
-              appendOutput(`\n[rootorial] ${c.labReady}\n`);
+              appendOutput(`\n[rootorial] ${c.labReady}\n${shellPrompt}`);
               setLabState("ready");
               setStatus("ready");
-              kernel.write("\n");
             } catch (error) {
               if (!isCurrentKernel()) return;
               setLabState("failed");
@@ -395,20 +418,25 @@ export function RealLinuxTerminal({
       setErrorMessage(error instanceof Error ? error.message : String(error));
       setStatus("error");
     }
-  }, [appendOutput, c.labReady, c.timeoutError, clearBootWatchdog, lab, shellPrompt, stopKernel]);
+  }, [appendOutput, c.labReady, c.timeoutError, clearBootWatchdog, lab, labStepKeys, reset, shellPrompt, stopKernel]);
 
-  const sendCommand = useCallback((source: string) => {
+  const sendCommand = useCallback((source: string, key?: string) => {
     const line = source.trim();
     const kernel = kernelRef.current;
-    if (!line || !kernel || status !== "ready") return;
+    if (!line || !kernel || status !== "ready" || pending.current) return;
+    if (lab) {
+      pending.current = { key, text: "" };
+      setBusy(true);
+    }
     kernel.write(`${line}\n`);
-    setCommand("");
-  }, [status]);
+    if (!key) {
+      remember(line);
+      setCommand("");
+    }
+  }, [lab, remember, status]);
 
   function runLabStep(key: string, line: string) {
-    setOrderedSteps((count) => labStepKeys[count]?.key === key ? count + 1 : count);
-    setChosenSteps((previous) => new Set(previous).add(key));
-    sendCommand(line);
+    sendCommand(line, key);
   }
 
   const submitCommand = (event: FormEvent<HTMLFormElement>) => {
@@ -471,127 +499,170 @@ export function RealLinuxTerminal({
         </span>
       </div>
 
-      {visibleOutput ? (
-        <pre className="kernel-terminal-output" ref={terminalRef} aria-label={c.terminal}>{visibleOutput}</pre>
-      ) : (
-        <div className="kernel-terminal-placeholder">
-          <span aria-hidden="true">$</span>
-          <p>{lab ? c.labBootHint : c.bootHint}</p>
-        </div>
-      )}
-
-      {progressLabel ? (
-        <div className="kernel-download" aria-hidden="true">
-          <span>{c.downloaded}</span>
-          <strong>{progressLabel}</strong>
-          {download && download.total > 0 ? (
-            <progress value={download.loaded} max={download.total}>{progressLabel}</progress>
-          ) : null}
-        </div>
-      ) : null}
-
-      {status === "error" ? (
-        <div className="linux-runtime-error" role="alert">
-          <strong>{labState === "failed" ? c.labSetupFailed : c.errorHint}</strong>
-          {errorMessage ? <code>{errorMessage}</code> : null}
-        </div>
-      ) : null}
-
-      {wasmSupported === false ? (
-        <div className="linux-runtime-error linux-runtime-fallback" role="alert">
-          <strong>{c.unsupported}</strong>
-          <a href={fallbackHref}>{c.fallback} →</a>
-        </div>
-      ) : null}
-
-      <div className="kernel-controls">
-        {status === "loading" || status === "booting" ? (
-          <button className="button linux-button-quiet" type="button" onClick={cancelBoot}>{c.cancel}</button>
-        ) : kernelRef.current && status === "ready" ? (
-          <>
-            <button className="button linux-button-secondary" type="button" onClick={restart}>{c.restart}</button>
-            <button className="button linux-button-quiet" type="button" onClick={() => void stop()}>{c.stop}</button>
-          </>
-        ) : (
-          <button className="button button-primary" type="button" onClick={() => void boot()} disabled={!canStart}>
-            {status === "idle" ? c.start : c.startAgain} <span aria-hidden="true">→</span>
-          </button>
-        )}
-        {bootElapsedMs !== null ? <span className="kernel-boot-time">{c.elapsed}: {(bootElapsedMs / 1000).toFixed(1)}s</span> : null}
-      </div>
-
-      <form className="kernel-command-form" onSubmit={submitCommand}>
-        <label htmlFor={commandId}>{c.commandLabel}</label>
-        <div>
-          <span aria-hidden="true">{lab ? "⇒" : "#"}</span>
-          <input
-            id={commandId}
-            value={command}
-            onChange={(event) => setCommand(event.target.value)}
-            placeholder={c.commandPlaceholder}
-            disabled={status !== "ready"}
-            autoComplete="off"
-            spellCheck={false}
-          />
-          <button type="submit" disabled={status !== "ready" || !command.trim()}>{c.run}</button>
-        </div>
-      </form>
-
-      {lab ? (
-        <ol className="kernel-lab-steps" aria-label={c.labSteps}>
-          {labStepKeys.map(({ key, step, number }) =>
-            step.choose && !chosenSteps.has(key) ? (
-              <li key={key} className="kernel-lab-choice">
-                <p><strong>{String(number).padStart(2, "0")}</strong> {step.choose.prompt[locale]}</p>
-                {[{ command: step.command, why: null }, ...step.choose.others]
-                  .sort((left, right) => left.command.localeCompare(right.command))
-                  .map((option) => (
-                    <button
-                      type="button"
-                      key={option.command}
-                      disabled={status !== "ready"}
-                      aria-label={`${c.labChoose} ${number}: ${option.command}`}
-                      onClick={() => {
-                        if (option.why) {
-                          setChoiceFeedback((previous) => ({ ...previous, [key]: option.why[locale] }));
-                          return;
-                        }
-                        runLabStep(key, step.command);
-                      }}
-                    >
-                      <code>{option.command}</code>
-                    </button>
-                  ))}
-                <p role="status">{choiceFeedback[key] ?? ""}</p>
-              </li>
-            ) : (
-              <li key={key}>
-                <button type="button" onClick={() => runLabStep(key, step.command)} disabled={status !== "ready"} aria-label={`${c.labRun} ${number}: ${step.command}`}>
-                  <span aria-hidden="true">{String(number).padStart(2, "0")}</span>
-                  <code>{step.command}</code>
-                </button>
-                {chosenSteps.has(key) && (
-                  number <= orderedSteps
-                    ? <p><strong>{c.labExpected}</strong> · {withInlineCode(step.note[locale])}</p>
-                    : <p role="status">{c.labSkipped}</p>
-                )}
-              </li>
-            ),
+      <div className="kernel-workspace">
+        <div className="kernel-console">
+          {visibleOutput ? (
+            <pre className="kernel-terminal-output" tabIndex={-1} ref={terminalRef} aria-label={c.terminal}>{visibleOutput}</pre>
+          ) : (
+            <div className="kernel-terminal-placeholder">
+              <span aria-hidden="true">$</span>
+              <p>{lab ? c.labBootHint : c.bootHint}</p>
+            </div>
           )}
-        </ol>
-      ) : (
-        <div className="kernel-suggestions">
-          <span>{c.tryCommands}</span>
-          <div>
-            {suggestedCommands.map((suggestion) => (
-              <button type="button" key={suggestion} onClick={() => sendCommand(suggestion)} disabled={status !== "ready"}>
-                {suggestion}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
 
+          {progressLabel ? (
+            <div className="kernel-download" aria-hidden="true">
+              <span>{c.downloaded}</span>
+              <strong>{progressLabel}</strong>
+              {download && download.total > 0 ? (
+                <progress value={download.loaded} max={download.total}>{progressLabel}</progress>
+              ) : null}
+            </div>
+          ) : null}
+
+          {status === "error" ? (
+            <div className="linux-runtime-error" role="alert">
+              <strong>{labState === "failed" ? c.labSetupFailed : c.errorHint}</strong>
+              {errorMessage ? <code>{errorMessage}</code> : null}
+            </div>
+          ) : null}
+
+          {wasmSupported === false ? (
+            <div className="linux-runtime-error linux-runtime-fallback" role="alert">
+              <strong>{c.unsupported}</strong>
+              <a href={fallbackHref}>{c.fallback} →</a>
+            </div>
+          ) : null}
+
+          <div className="kernel-controls">
+            {status === "loading" || status === "booting" ? (
+              <button className="button linux-button-quiet" type="button" onClick={cancelBoot}>{c.cancel}</button>
+            ) : kernelRef.current && status === "ready" ? (
+              <>
+                <button className="button linux-button-secondary" type="button" onClick={restart}>{c.restart}</button>
+                <button className="button linux-button-quiet" type="button" onClick={() => void stop()}>{c.stop}</button>
+              </>
+            ) : (
+              <button className="button button-primary" type="button" onClick={() => void boot()} disabled={!canStart}>
+                {status === "idle" ? c.start : c.startAgain} <span aria-hidden="true">→</span>
+              </button>
+            )}
+            {bootElapsedMs !== null ? <span className="kernel-boot-time">{c.elapsed}: {(bootElapsedMs / 1000).toFixed(1)}s</span> : null}
+          </div>
+
+          <form className="kernel-command-form" onSubmit={submitCommand}>
+            <label htmlFor={commandId}>{c.commandLabel} <span>{locale === "ko" ? "↑ ↓ 명령 기록" : "↑ ↓ History"}</span></label>
+            <div>
+              <span aria-hidden="true">{lab ? "⇒" : "#"}</span>
+              <input
+                ref={commandInput}
+                id={commandId}
+                value={command}
+                onChange={(event) => { leave(); setCommand(event.target.value); }}
+                onKeyDown={(event) => {
+                  const line = recall(event);
+                  if (line !== undefined) setCommand(line);
+                }}
+                autoCorrect="off"
+                autoCapitalize="none"
+                placeholder={c.commandPlaceholder}
+                disabled={status !== "ready"}
+                readOnly={busy}
+                aria-busy={busy}
+                autoComplete="off"
+                spellCheck={false}
+              />
+              <button type="submit" disabled={status !== "ready" || busy || !command.trim()}>{c.run}</button>
+            </div>
+          </form>
+
+          {lab && busy && status === "ready" && <div className="kernel-wait" role="status">
+            {locale === "ko" ? "실행 중 · 셸 프롬프트를 기다립니다" : "Running · waiting for the shell prompt"}
+            <button type="button" className="button button-secondary" onClick={() => {
+              if (!pending.current) return;
+              pending.current.key = undefined;
+              kernelRef.current?.write("\x03");
+              commandInput.current?.focus({ preventScroll: true });
+            }}>Ctrl+C</button>
+          </div>}
+        </div>
+        {lab ? (
+          <div className="kernel-guide">
+            <div className="kernel-step-index">
+              <strong>{locale === "ko" ? "순서대로 실행" : "Run in order"}</strong>
+              <span role="status">{orderedSteps} / {labStepKeys.length}</span>
+              {visibleOutput && <button type="button" className="kernel-show-output" onClick={() => {
+                const output = terminalRef.current;
+                if (!output) return;
+                output.scrollTop = output.scrollHeight;
+                output.focus({ preventScroll: true });
+                output.scrollIntoView({ block: "center" });
+              }}>{locale === "ko" ? "최근 출력" : "Latest output"} ↑</button>}
+              {orderedSteps < labStepKeys.length && <button type="button" onClick={() => {
+                const target = stepsRef.current?.querySelector<HTMLButtonElement>('[aria-current="step"] button');
+                target?.focus({ preventScroll: true });
+                target?.scrollIntoView({ block: "nearest" });
+              }} disabled={status !== "ready"}>{locale === "ko" ? "다음 명령 찾기" : "Find next command"} ↓</button>}
+              <progress value={orderedSteps} max={labStepKeys.length} aria-label={c.labSteps} />
+            </div>
+            <ol ref={stepsRef} className="kernel-lab-steps" aria-label={c.labSteps}>
+              {labStepKeys.map(({ key, step, number }) =>
+                step.choose && !chosenSteps.has(key) ? (
+                  <li key={key} aria-current={number === orderedSteps + 1 ? "step" : undefined} data-completed={number <= orderedSteps} className="kernel-lab-choice">
+                    <p><strong>{String(number).padStart(2, "0")}</strong> {step.choose.prompt[locale]}</p>
+                    {[{ command: step.command, why: null }, ...step.choose.others]
+                      .sort((left, right) => left.command.localeCompare(right.command))
+                      .map((option) => (
+                        <button
+                          type="button"
+                          key={option.command}
+                          disabled={status !== "ready"}
+                          aria-disabled={busy || status !== "ready"}
+                          aria-label={`${c.labChoose} ${number}: ${option.command}`}
+                          onClick={() => {
+                            if (pending.current) return;
+                            if (option.why) {
+                              setChoiceFeedback((previous) => ({ ...previous, [key]: option.why[locale] }));
+                              return;
+                            }
+                            runLabStep(key, step.command);
+                          }}
+                        >
+                          <code>{option.command}</code>
+                        </button>
+                      ))}
+                    <p role="status">{choiceFeedback[key] ?? ""}</p>
+                  </li>
+                ) : (
+                  <li key={key} aria-current={number === orderedSteps + 1 ? "step" : undefined} data-completed={number <= orderedSteps}>
+                    <button type="button" onClick={() => runLabStep(key, step.command)} disabled={status !== "ready"} aria-disabled={busy || status !== "ready"} aria-label={`${c.labRun} ${number}: ${step.command}`}>
+                      <span aria-hidden="true">{String(number).padStart(2, "0")}</span>
+                      <code>{step.command}</code>
+                    </button>
+                    {chosenSteps.has(key) && (
+                      number <= orderedSteps
+                        ? <p><strong>{c.labExpected}</strong> · {withInlineCode(step.note[locale])}</p>
+                        : <p role="status">{c.labSkipped}</p>
+                    )}
+                  </li>
+                ),
+              )}
+            </ol>
+          </div>
+        ) : (
+          <div className="kernel-suggestions">
+            <span>{c.tryCommands}</span>
+            <div>
+              {suggestedCommands.map((suggestion) => (
+                <button type="button" key={suggestion} onClick={() => sendCommand(suggestion)} disabled={status !== "ready" || busy}>
+                  {suggestion}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+      </div>
       <div className="linux-runtime-notes">
         <p>{lab ? c.labNetworkHint : c.networkHint}</p>
         <a href="https://github.com/pithings/unkernel" target="_blank" rel="noreferrer">{c.source} ↗</a>

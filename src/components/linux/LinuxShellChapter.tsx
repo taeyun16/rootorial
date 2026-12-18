@@ -22,16 +22,16 @@ import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
+    { id: "practice", label: "필수 실습" },
     { id: "mental-model", label: "셸의 역할" },
     { id: "paths", label: "경로 읽기" },
-    { id: "practice", label: "필수 실습" },
     { id: "real-linux", label: "실제 Linux 비교" },
     { id: "check", label: "이해 확인" },
   ],
   en: [
+    { id: "practice", label: "Required lab" },
     { id: "mental-model", label: "What the shell does" },
     { id: "paths", label: "Reading paths" },
-    { id: "practice", label: "Required lab" },
     { id: "real-linux", label: "Compare real Linux" },
     { id: "check", label: "Concept check" },
   ],
@@ -99,11 +99,16 @@ export function LinuxShellChapter({ learnerCount = 0 }: { learnerCount?: number 
         <article className="lesson-article">
           <header className="lesson-hero linux-lesson-hero">
             <p className="eyebrow">
-              SYSTEMS FOUNDATION · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
+              {isKo ? "현재 위치에서 파일 만들기" : "Creating a file from the current directory"} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">01</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
             <ChapterStartSlot />
+          <LinuxShellWorkspace
+            id="practice"
+            variant="chapter"
+            onCompletionChange={setLabComplete}
+          />
             <p className="lesson-deck">
               {isKo ? (
                 <>Linux에서 파일을 다루는 첫 단계는 명령을 많이 외우는 일이 아닙니다. <em>내가 누구인지</em>, <em>지금 어디에 있는지</em>, 그리고 입력한 경로가 <em>어디에서 시작하는지</em> 읽는 일입니다.</>
@@ -112,20 +117,19 @@ export function LinuxShellChapter({ learnerCount = 0 }: { learnerCount?: number 
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("프롬프트, 명령, 출력의 역할을 구분할 수 있다.", "Distinguish the prompt, command, and output.")}</li>
                 <li>{t("절대 경로와 상대 경로를 현재 디렉터리와 연결해 설명할 수 있다.", "Explain absolute and relative paths in relation to the current directory.")}</li>
                 <li>{t("디렉터리와 파일을 만들고 파일 트리의 변화를 확인할 수 있다.", "Create directories and files, then verify the resulting tree.")}</li>
                 <li>{t("권한 오류를 실패가 아니라 시스템 상태의 단서로 읽을 수 있다.", "Read a permission error as evidence about system state rather than a dead end.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
           <ChapterCompassSlot />
 
           <section className="article-section" id="mental-model">
-            <div className="margin-label">01 — SHELL</div>
+            <div className="margin-label">02 — SHELL</div>
             <h2>{t("셸은 명령을 받아 프로그램과 파일시스템을 연결합니다", "The shell connects your commands to programs and the filesystem")}</h2>
             <p>
               {isKo ? <>터미널은 글자를 보여 주는 화면이고, 셸은 그 안에서 명령을 해석하는 프로그램입니다. <code>student@rootorial:~$</code>는 출력 결과가 아니라 새 명령을 기다린다는 프롬프트입니다.</> : <>The terminal is the screen that displays text; the shell is the program inside it that interprets commands. <code>student@rootorial:~$</code> is not command output. It is the prompt waiting for a new command.</>}
@@ -154,7 +158,7 @@ export function LinuxShellChapter({ learnerCount = 0 }: { learnerCount?: number 
           </section>
 
           <section className="article-section" id="paths">
-            <div className="margin-label">02 — PATHS</div>
+            <div className="margin-label">03 — PATHS</div>
             <h2>{t("경로는 파일의 주소이자 탐색을 시작할 기준입니다", "A path is both a file address and a starting point for navigation")}</h2>
             <p>
               {isKo ? <>절대 경로는 루트 <code>/</code>에서 시작하므로 현재 위치가 바뀌어도 같은 대상을 가리킵니다. 상대 경로는 현재 디렉터리에서 시작합니다. 그래서 <code>cat readme.txt</code>의 의미는 먼저 <code>pwd</code>를 알아야 확정됩니다.</> : <>An absolute path starts at the root <code>/</code>, so it points to the same target even when your current directory changes. A relative path starts in the current directory. That means you need <code>pwd</code> before you can fully interpret <code>cat readme.txt</code>.</>}
@@ -185,12 +189,6 @@ export function LinuxShellChapter({ learnerCount = 0 }: { learnerCount?: number 
               </>}
             </p>
           </section>
-
-          <LinuxShellWorkspace
-            id="practice"
-            variant="chapter"
-            onCompletionChange={setLabComplete}
-          />
 
           <section className="article-section linux-real-bridge" id="real-linux">
             <div className="margin-label">04 — REAL KERNEL · OPTIONAL</div>

@@ -83,7 +83,7 @@ export function ServiceDiscoveryChapter({ learnerCount = 0 }: { learnerCount?: n
         <ChapterToc items={[...tocItems[locale]]} />
         <article className="lesson-article">
           <header className="lesson-hero infrastructure-lesson-hero service-discovery-lesson-hero">
-            <p className="eyebrow">NAME → TTL CACHE → L4 VIP → HEALTHY SET → CONNECTION · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
+            <p className="eyebrow">{isKo ? "요청을 받을 서버 고르기" : "Choosing a server for a request"} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">05</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
             <ChapterStartSlot />
@@ -92,13 +92,13 @@ export function ServiceDiscoveryChapter({ learnerCount = 0 }: { learnerCount?: n
               "The service name stays the same but a server address changes. Where will an existing connection and the next new connection go? Vary the DNS cache lifetime and server health to find out.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives"><span>{t("학습 목표", "LEARNING OBJECTIVES")}</span><ul>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary><ul>
               <li>{t("authority record 변경과 resolver cache 만료를 분리하고 TTL 경계값을 확인할 수 있다.", "Separate a record change at the authority from resolver-cache expiry, and find the exact moment the TTL runs out.")}</li>
               <li>{t("stable name, VIP listener와 backend endpoint를 서로 다른 service-path object로 추적할 수 있다.", "Track the stable name, VIP listener, and backend endpoints as distinct service-path objects.")}</li>
               <li>{t("registered, healthy, draining state를 분리해 신규 connection 후보 set을 만들 수 있다.", "Separate registered, healthy, and draining state to build the new-connection candidate set.")}</li>
               <li>{t("L4 load balancer는 HTTP 요청마다가 아니라 connection마다 backend를 고른다는 점을 설명할 수 있다.", "Explain that Layer 4 selection applies to connection flows rather than individual HTTP requests.")}</li>
               <li>{t("고정돼 있던 backend가 실패하면, 지금 healthy한 backend 가운데에서 다시 연결할 수 있다.", "Remap affinity against the current healthy set after a sticky target fails.")}</li>
-            </ul></div>
+            </ul></details>
           </header>
           <ChapterCompassSlot />
 

@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { ChapterTerms } from "./ChapterTerms";
 import { ChapterStartLink } from "./ChapterStartLink";
+import { ChapterHeroAction } from "./ChapterHeroAction";
 import { LearningDisclosure } from "./OptionalLearningSection";
 import { LearningLabGlossary } from "./LearningLabGlossary";
 import {
@@ -19,9 +20,9 @@ export function TransformerStartLink({ chapterSlug, ko, en }: {
 }) {
   const { locale } = useLocale();
   return (
-    <ChapterStartLink href={transformerLearningGuides[chapterSlug].coreActions[0].href}>
+    <ChapterHeroAction href={transformerLearningGuides[chapterSlug].coreActions[0].href}>
       {locale === "ko" ? `지금 시작 · ${ko}` : `Start · ${en}`}
-    </ChapterStartLink>
+    </ChapterHeroAction>
   );
 }
 
@@ -49,22 +50,14 @@ export function TransformerLearningGuide({
   return (
     <section className="transformer-learning-guide" id="chapter-compass" aria-labelledby={titleId}>
       <header className="transformer-learning-guide-header">
-        <div>
-          <p>{t("이번 장의 학습 순서", "CHAPTER COMPASS")}</p>
-          <h2 id={titleId}>{t("지금 어디를 배우고 있나요?", "Where are you in the build?")}</h2>
-        </div>
-        <span className="transformer-learning-guide-budget">
-          {t("핵심 경로만 완료 · 선택 실습은 건너뛰어도 됩니다", "Complete the core path · optional practice may be skipped")}
-        </span>
+        <h2 id={titleId}>{t("이번 장의 필수 실습과 확인 문제", "Required exercises and checks")}</h2>
+        <ChapterStartLink className="learning-guide-start" href={guide.coreActions[0].href}>
+          {t("첫 필수 실습으로 이동", "Go to the first required exercise")}
+        </ChapterStartLink>
       </header>
 
       <div className="transformer-learning-guide-path">
         <div>
-          <span className="transformer-learning-guide-label">{t("완료에 필요한 핵심 행동", "CORE ACTIONS FOR COMPLETION")}</span>
-          <p className="learning-guide-instruction">{t("설명을 읽은 뒤 아래 실습과 확인 문제를 순서대로 진행하세요. 선택 심화는 필요할 때 펼칠 수 있습니다.", "After reading the explanations, follow these exercises and questions in order. Open optional depth when you need it.")}</p>
-          <ChapterStartLink className="learning-guide-start" href={guide.coreActions[0].href}>
-            {t("첫 필수 실습으로 이동", "Go to the first required exercise")}
-          </ChapterStartLink>
           <ol>
             {guide.coreActions.map((action, index) => (
               <li key={action.href}>
@@ -79,7 +72,7 @@ export function TransformerLearningGuide({
         </div>
         <aside>
           <details className="learning-guide-optional">
-            <summary>{t("선택 심화 안내", "Optional depth guide")}</summary>
+            <summary>{t("선택 실습 안내", "Optional exercises")}</summary>
             <p>{guide.optionalPath[locale]}</p>
             <strong>{t("선택 활동은 완료 조건이 아닙니다. 필수 실습과 확인 문제로 바로 이동해도 됩니다.", "Optional activities never block completion. You can go straight to the required exercises and questions.")}</strong>
           </details>

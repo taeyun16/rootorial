@@ -110,3 +110,34 @@ test("a skipped diagnosis step cannot claim connectivity and reboot clears its a
   await expect(choice).toBeEnabled({ timeout: 60_000 });
   await expect(row).not.toContainText("Earlier steps were skipped");
 });
+
+test("console keeps output and the next step reachable across a resize", async ({page}) => {
+  const id = "dns-and-service-reachability";
+  await page.setViewportSize({width: 1440, height: 900});
+  const lab = await bootLab(page, "/admin/preview/curricula/linux-networking/chapters/" + id, id);
+  const input = lab.locator(".kernel-command-form input");
+  const output = lab.locator(".kernel-terminal-output");
+  const steps = lab.locator(".kernel-guide");
+  await expect.poll(async () => {
+    const a = await output.boundingBox();
+    const b = await steps.boundingBox();
+    return a && b && a.x + a.width <= b.x;
+  }).toBe(true);
+  await runStep(lab, id, 0);
+  await input.fill("pwd");
+  await input.press("Enter");
+  await expect(input).toBeEditable();
+  await input.fill("ls /");
+  await input.press("ArrowUp");
+  await expect(input).toHaveValue("pwd");
+  await input.press("ArrowDown");
+  await expect(input).toHaveValue("ls /");
+  await page.setViewportSize({width: 390, height: 820});
+  await expect.poll(() => output.evaluate(node => node.scrollHeight - node.scrollTop - node.clientHeight)).toBeLessThan(3);
+  await lab.getByRole("button", {name:"Find next command"}).click();
+  await expect(steps.locator("li").nth(1).locator("button").first()).toBeFocused();
+  await lab.getByRole("button", {name:"Latest output"}).click();
+  await expect(output).toBeFocused();
+  await expect(output).toBeInViewport({ratio:1});
+  await expect(input).toHaveValue("ls /");
+});

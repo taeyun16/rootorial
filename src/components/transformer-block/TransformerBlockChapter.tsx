@@ -99,7 +99,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
         <ChapterToc items={[...tocItems[locale]]} />
         <article className="lesson-article">
           <header className="lesson-hero transformer-block-lesson-hero">
-            <p className="eyebrow">EMBEDDING + POSITION → LN → MHA → ADD → LN → FFN → ADD · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
+            <p className="eyebrow">{t("단어마다 계산하고 원래 값 더하기", "Updating each word and adding the input back")} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">09</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
             <TransformerStartLink chapterSlug="transformer-block" ko="② 한 행을 정규화해 보세요" en="2 · Normalize one row" />
@@ -108,8 +108,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
               "How does a model tell two occurrences of the same word apart? Add position information and follow one row through normalization and two residual additions in a pre-LayerNorm block.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("token embedding에 absolute sinusoidal position을 한 번 더해, 같은 token도 순서로 구분할 수 있다.", "Add an absolute sinusoidal position once to token embeddings so identical tokens can be distinguished by order.")}</li>
                 <li>{t("한 단어의 원래 숫자 네 개를 남겨 두고, 정규화와 행별 변환을 거친 결과를 같은 자리끼리 더한다.", "Keep the four original values of one token. Normalize and transform the row, then add each update back in its matching position.")}</li>
@@ -117,7 +116,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
                 <li>{t("모든 token이 함께 쓰는 d_model→d_ff→d_model ReLU FFN을 token 행마다 따로 실행하고, token끼리 섞는 계산과 구분할 수 있다.", "Run a shared d_model-to-d_ff-to-d_model ReLU FFN independently per token row and distinguish it from token mixing.")}</li>
                 <li>{t("residual 두 번 뒤에도 [T,d_model]을 지켜, 다음 block이나 LM head 앞 단계로 넘길 수 있다.", "Preserve [T,d_model] through both residuals for the next block or the stage before the language-model head.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
 
           <TransformerLearningGuide chapterSlug="transformer-block" />

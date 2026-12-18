@@ -98,7 +98,7 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
         <ChapterToc items={[...tocItems[locale]]} />
         <article className="lesson-article">
           <header className="lesson-hero infrastructure-lesson-hero namespace-platform-lesson-hero">
-            <p className="eyebrow">REQUIREMENTS → BOUNDARIES → PATHS → FAILURE → EVIDENCE · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
+            <p className="eyebrow">{isKo ? "서비스를 연결하고 접근 제한하기" : "Connecting services and limiting access"} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">08</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
             <ChapterStartSlot />
@@ -107,13 +107,13 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
               "Expose one public entry point while keeping the data service private. Can the platform survive a zone failure or a surge in traffic? Assemble the network and test normal operation, outbound access, zone loss, and peak load separately.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives"><span>{t("학습 목표", "LEARNING OBJECTIVES")}</span><ul>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary><ul>
               <li>{t("모호한 architecture 문장을 packet path와 observable 조건으로 바꿀 수 있다.", "Translate ambiguous architecture statements into packet paths and observable conditions.")}</li>
               <li>{t("public edge와 private app·data의 exposure 경계를 최소 허용으로 설계할 수 있다.", "Design least-allow exposure boundaries for a public edge and private app/data services.")}</li>
               <li>{t("ingress, 내부 service path와 stateful private egress를 서로 다른 규칙으로 검증할 수 있다.", "Verify ingress, internal service paths, and stateful private egress as separate requirements.")}</li>
               <li>{t("zone 장애와 peak capacity를 정상 요청 성공과 독립적으로 실행할 수 있다.", "Execute zone-failure and peak-capacity scenarios independently of happy-path success.")}</li>
               <li>{t("검사기가 바뀌어 더는 쓸 수 없는 기록(stale)을 찾아 새 버전으로 다시 검사한다.", "Reject stale or tampered evidence and re-run current reference checkers.")}</li>
-            </ul></div>
+            </ul></details>
           </header>
           <ChapterCompassSlot />
 

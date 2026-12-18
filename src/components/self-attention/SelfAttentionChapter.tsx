@@ -114,7 +114,7 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
         <article className="lesson-article">
           <header className="lesson-hero self-attention-lesson-hero">
             <p className="eyebrow">
-              X → Q/K/V → SCALED SCORES → MASK → HEAD CONTEXTS → CONCAT · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
+              {t("한 문장 안에서 서로 참고하는 단어들", "How words read one another")} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">08</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
@@ -126,8 +126,7 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("X[T,d_model] 하나에서 서로 다른 WQ·WK·WV로 Q·K·V를 만들고, Self-Attention이 무엇을 읽는지 설명할 수 있다.", "Create Q, K, and V from one X[T,d_model] with distinct WQ, WK, and WV, then explain where the \"self\" in self-attention comes from.")}</li>
                 <li>{t("head마다 QKᵀ/√d_h를 계산하고, scaling 전과 후에 가장 큰 key와 분포가 얼마나 한쪽으로 쏠리는지 비교할 수 있다.", "Compute QK transpose divided by sqrt(d_h) per head and compare top keys and distribution saturation before and after scaling.")}</li>
@@ -135,7 +134,7 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
                 <li>{t("[H,T,d_h] head를 따로 실행하고 feature 축으로 concat해 [T,d_model]로 되돌릴 수 있다.", "Run [H,T,d_h] heads independently and concatenate their features back to [T,d_model].")}</li>
                 <li>{t("mask는 무엇이 보이는지만 정하고, position, residual, LayerNorm, FFN은 다음 장 Transformer block의 규칙임을 구분할 수 있다.", "Distinguish a visibility mask from position, residual, LayerNorm, and FFN rules reserved for the next Transformer block.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
 
           <TransformerLearningGuide chapterSlug="self-attention" />

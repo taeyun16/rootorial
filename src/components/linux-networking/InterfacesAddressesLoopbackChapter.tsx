@@ -103,7 +103,7 @@ export function InterfacesAddressesLoopbackChapter({
         <article className="lesson-article">
           <header className="lesson-hero linux-lesson-hero linux-network-foundations-hero">
             <p className="eyebrow">
-              INTERFACE → LINK STATE → ADDRESS/PREFIX → LOOPBACK · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
+              {isKo ? "내 컴퓨터 안팎으로 데이터 보내기" : "Sending data locally and to a neighbor"} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">01</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
@@ -116,8 +116,7 @@ export function InterfacesAddressesLoopbackChapter({
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("인터페이스의 존재, 관리 상태(admin), 연결 신호(carrier), 운용 상태(operstate)를 서로 다른 관찰 결과로 읽을 수 있다.", "Read interface existence, admin state, carrier, and operstate as separate observations.")}</li>
                 <li>{t("MAC 주소와 IPv4 주소·프리픽스가 담당하는 정보를 구분할 수 있다.", "Distinguish a MAC address from an IPv4 address and prefix.")}</li>
@@ -125,7 +124,7 @@ export function InterfacesAddressesLoopbackChapter({
                 <li>{t("인터페이스·링크·주소·루프백 장애를 가장 작은 수정으로 복구할 수 있다.", "Repair interface, link, address, and loopback failures with the smallest change.")}</li>
                 <li>{t("Linux 명령 출력에서 직접 확인한 사실과 아직 추론할 수 없는 사실을 구분할 수 있다.", "Distinguish what Linux command output shows from what it does not let you conclude.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
           <ChapterCompassSlot />
 

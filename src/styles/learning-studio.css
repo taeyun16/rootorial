@@ -1,0 +1,77 @@
+/* Shared visual language for public lessons and their local preview. */
+:root {
+  --studio-ink: #112e29;
+  --studio-green: #096550;
+  --studio-mint: #d8f4e6;
+  --studio-line: #cbdcd4;
+  --studio-key: #d5fa89;
+  --studio-grid: radial-gradient(#a9c7b777 1px, transparent 1px) 0 0 / 18px 18px;
+}
+
+.chapter-shell .lesson-hero {
+  min-height: auto;
+  padding: clamp(28px,3.6vw,52px) clamp(24px,4vw,56px);
+  background: linear-gradient(105deg,#fff 46%,#f2f9f4e6 76%, #dbf5e876), var(--studio-grid);
+  border: 0;
+  border-bottom: 1px solid var(--studio-line);
+}
+.chapter-shell .lesson-number { display: none; }
+.chapter-shell .linux-shell-lesson-section .linux-shell-workspace { border-radius: 14px; overflow: clip; border: 1px solid var(--studio-ink); }
+.chapter-shell .linux-shell-lesson-section .linux-terminal-toolbar { background: var(--studio-ink); }
+.chapter-shell .linux-shell-lesson-section .linux-terminal-toolbar strong { color: #d5eee2; font-size: var(--text-caption); }
+.chapter-shell .linux-shell-lesson-section .linux-terminal-form { background: #f1f9f4; }
+.chapter-shell .linux-terminal-form .shell-prompt-label { font-size: var(--text-ui); color: var(--studio-ink); }
+.chapter-shell .linux-shell-lesson-section .linux-terminal-form input { min-height: 48px; border: 2px solid var(--studio-green); border-radius: 9px; }
+.chapter-shell .linux-shell-lesson-section .linux-terminal-form button { border-radius: 9px; }
+.chapter-shell .shell-task-guide { background: #14352d; font-size: var(--text-ui); }
+.chapter-shell .shell-task-guide :is(button,.shell-to-check) { border: none; background: var(--studio-key); border-radius: 9px; color: var(--studio-ink); font-size: var(--text-support); }
+.chapter-shell .shell-task-guide button code { color: inherit; }
+.shell-steps { display: flex; gap: 6px; margin-bottom: 10px; }
+.shell-steps span { height: 5px; border-radius: 6px; flex: 1; background: #66887d; }
+.shell-steps span[data-complete=true] { background: var(--studio-key); }
+.chapter-shell .linux-shell-lesson-section .linux-command-examples button { min-height: 44px; background: white; border-radius: 8px; padding: 8px 12px; font-size: var(--text-support); }
+.chapter-shell .linux-shell-lesson-section .linux-command-examples button:hover { background: var(--studio-mint); color: var(--studio-ink); }
+/* Wide screens give the experiment more space without stretching paragraphs across the panel. */
+@media (min-width: 1101px) {
+  .chapter-shell .article-layout { width: min(1576px, 100% - 64px); }
+  .chapter-shell .lesson-article { max-width: 1296px; }
+  .chapter-shell .linux-shell-lesson-section .linux-shell-workspace { grid-template-columns: minmax(0, 3fr) minmax(340px, 2fr); }
+  .chapter-shell .linux-shell-lesson-section :is(.linux-terminal-welcome,.linux-terminal-entry,.linux-file-tree button,.linux-file-preview pre,.linux-file-preview p) { font-size: var(--text-ui); }
+  .chapter-shell .linux-shell-lesson-section :is(.linux-panel-heading span,.linux-terminal-form small,.linux-task-card > p,.linux-command-examples button,.linux-terminal-toolbar strong) { font-size: var(--text-support); }
+  .chapter-shell .linux-shell-lesson-section .linux-terminal-form input { font-size: var(--text-body); }
+}
+
+/* A split view needs room for the command, prompt, submit button and a readable file tree.
+   Use the lesson's actual width even in a narrow pane on a large display. */
+.chapter-shell .linux-shell-lesson-section .linux-runtime-heading h2 {
+  font: var(--heading-weight) var(--heading-lab-size)/1.25 var(--heading-family);
+  color: var(--studio-ink);
+}
+.chapter-shell .linux-shell-lesson-section { container: shell-lab / inline-size; }
+@container shell-lab (max-width: 1040px) {
+  .chapter-shell .linux-shell-lesson-section .linux-shell-workspace { grid-template-columns: minmax(0, 1fr); }
+  .chapter-shell .linux-shell-lesson-section .linux-sim-terminal {
+    grid-template-rows: auto clamp(140px, 28cqi, 230px) auto auto auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--studio-line);
+  }
+  .chapter-shell .linux-shell-lesson-section .linux-filesystem-panel { min-height: 0; }
+  .chapter-shell .linux-shell-lesson-section .linux-filesystem-content { height: 420px; }
+  .chapter-shell .linux-shell-lesson-section .linux-file-tree button { min-height: 44px; font-size: var(--text-support); }
+}
+.linux-terminal-form .command-preview {
+  grid-column: 1 / -1;
+  color: var(--studio-green);
+  font-size: var(--text-caption);
+  min-width: 0;
+}
+.command-preview code {
+  display: block;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: white;
+  color: var(--studio-ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 500 var(--text-ui)/1.5 var(--mono);
+}

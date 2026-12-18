@@ -1,0 +1,16 @@
+.shell-inspection { padding:12px; display:grid; gap:6px; font-size:13px; background:#eef7f2; color:#1c493c; }
+.shell-inspection b { font:650 14px var(--mono); display:block; overflow-wrap:anywhere; }
+.linux-sim-terminal .shell-reset {
+  justify-self:end; min-height:44px; margin:8px 14px; padding:8px 14px;
+  border:1px solid #839791; border-radius:8px; color:#e7f3ec; background:#1d302a;
+  font:600 14px/1.4 var(--sans);
+}
+.linux-sim-terminal .shell-reset:hover { background:#355143; }
+/* Start targets should be ready for the next keystroke even on very long pages. */
+html:has(.chapter-shell [tabindex="-1"]:focus) { scroll-behavior:auto; }
+.linux-terminal-toolbar:has(.shell-location) { height:auto; padding-block:10px; }
+.linux-terminal-toolbar strong:has(.shell-location) { white-space:normal; overflow-wrap:anywhere; }
+.shell-location { display:flex; flex-wrap:wrap; gap:6px; align-items:baseline; margin-top:6px; }
+.shell-location > span { color:#b1d9d1; font:500 13px var(--sans); }
+.shell-location code { background:transparent; padding:0; font:600 14px var(--mono); color:#e0fcba; }
+.shell-location code + code::before { content:"› " / ""; color:#89bbac; }

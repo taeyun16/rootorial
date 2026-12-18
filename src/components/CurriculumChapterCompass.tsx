@@ -1,5 +1,6 @@
 import { useChapterLocation } from "./ChapterSequenceNavigation";
 import { ChapterStartLink } from "./ChapterStartLink";
+import { ChapterHeroAction } from "./ChapterHeroAction";
 import { useId } from "react";
 import { LearningLabGlossary } from "./LearningLabGlossary";
 import { chapterTerms } from "../data/chapterTerms";
@@ -37,11 +38,8 @@ export function CurriculumChapterCompass({
   return (
     <section className="curriculum-chapter-compass" aria-labelledby={titleId} data-chapter-id={`${curriculumSlug}/${chapterSlug}`}>
       <header>
-        <div>
-          <p>{t("이번 장의 학습 순서", "CHAPTER COMPASS")}</p>
-          <h2 id={titleId}>{t("예측하고, 실행하고, 확인하기", "Predict, run, and check")}</h2>
-        </div>
-        <span>{t("핵심 경로만 완료 · 도움 요청은 진도에 포함되지 않습니다", "Complete the core path · asking for help never affects progress")}</span>
+        <h2 id={titleId}>{t("이번 장에서 할 일", "What you’ll do")}</h2>
+        <span>{t("도움을 요청해도 진도는 그대로예요.", "Asking for help keeps your progress intact.")}</span>
       </header>
 
       <div className="curriculum-chapter-compass-body">
@@ -49,7 +47,9 @@ export function CurriculumChapterCompass({
           {actions.map((action, index) => (
             <li key={action}>
               <span>{String(index + 1).padStart(2, "0")}</span>
-              <strong>{action}</strong>
+              <strong>{index === 0 ? (
+                <ChapterStartLink className="compass-start" href={guide.target}>{action} ↓</ChapterStartLink>
+              ) : action}</strong>
             </li>
           ))}
         </ol>
@@ -97,8 +97,8 @@ export function ChapterStartSlot() {
   const guide = chapterPractice[location.chapterSlug];
   if (!guide) return null;
   return (
-    <ChapterStartLink href={guide.target}>
+    <ChapterHeroAction href={guide.target}>
       {locale === "ko" ? "지금 시작 · " : "Start · "}{guide.steps[locale][0]}
-    </ChapterStartLink>
+    </ChapterHeroAction>
   );
 }

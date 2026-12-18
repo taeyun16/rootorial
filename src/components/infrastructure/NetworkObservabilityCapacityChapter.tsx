@@ -100,7 +100,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
         <ChapterToc items={[...tocItems[locale]]} />
         <article className="lesson-article">
           <header className="lesson-hero infrastructure-lesson-hero network-observability-lesson-hero">
-            <p className="eyebrow">PACKET PATH → SCOPED EVIDENCE → RESOURCE RATIO → CAPACITY HEADROOM · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
+            <p className="eyebrow">{isKo ? "요청이 밀리기 시작하는 지점 찾기" : "Finding where requests start to queue"} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">07</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
             <ChapterStartSlot />
@@ -109,8 +109,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
               "Requests have slowed down. Which interface and time window should you inspect? Trace a single flow and find which resource reaches its limit first among bandwidth, queue space, and concurrent connections.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("ip, ss, tcpdump, counter로 얻은 증거에 어느 namespace에서 실행했는지, interface, flow key, 시간 구간을 함께 적을 수 있다.", "Record the namespace a command ran in, the interface, flow key, and time window alongside ip, ss, tcpdump, and counter evidence.")}</li>
                 <li>{t("빈 capture와 누적 counter가 직접 증명하는 범위를 넘겨 해석하지 않을 수 있다.", "Avoid reading more into an empty capture or a running counter than it directly shows.")}</li>
@@ -118,7 +117,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
                 <li>{t("단위가 다른 resource를 demand/capacity ratio로 비교해 병목이 되는 resource를 찾을 수 있다.", "Compare resources with different units through demand-to-capacity ratios to find the limiting resource.")}</li>
                 <li>{t("모든 resource에 30% headroom을 남기는 최소 capacity plan을 선택할 수 있다.", "Choose the smallest capacity plan that leaves 30% headroom on every resource.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
           <ChapterCompassSlot />
 

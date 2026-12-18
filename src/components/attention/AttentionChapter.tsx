@@ -116,7 +116,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
         <article className="lesson-article">
           <header className="lesson-hero attention-lesson-hero">
             <p className="eyebrow">
-              QUERY → KEY SCORES → KEY-AXIS SOFTMAX → WEIGHTED VALUES · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
+              {t("질문에 따라 달라지는 단서의 비중", "How a question changes the weights")} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">07</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
@@ -126,8 +126,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
               "Ask “who?” and “where?” about the same sentence. Which words matter each time? Compare a query with each key, then calculate how much each value contributes.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("decoder query q[dₖ], source의 key K[S,dₖ]와 value V[S,dᵥ]가 각각 어디서 오고 어떤 shape인지 구분할 수 있다.", "Distinguish the information sources and shapes of decoder query q[d_k], source keys K[S,d_k], and values V[S,d_v].")}</li>
                 <li>{t("qKᵀ를 계산해 source key마다 score [S]를 만들고, query가 바뀌면 순위가 어떻게 바뀔지 예측할 수 있다.", "Compute qK transpose to produce one score per source key [S], then predict how changing the query changes the alignment ranking.")}</li>
@@ -135,7 +134,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
                 <li>{t("context=αV를 계산해, 여러 value를 섞는 것(soft mixture)과 가장 큰 하나만 꺼내는 것(argmax)을 구분할 수 있다.", "Compute context=alpha V and distinguish a soft mixture of values from argmax hard retrieval.")}</li>
                 <li>{t("key와 value의 행 짝을 지키고, query 하나로 하는 이 cross-attention을 다음 장의 Self-Attention과 구분할 수 있다.", "Keep each key paired with its value row, and tell this single-query cross-attention apart from the next chapter's Self-Attention.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
 
           <TransformerLearningGuide chapterSlug="attention" />

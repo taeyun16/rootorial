@@ -92,7 +92,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
         <ChapterToc items={[...tocItems[locale]]} />
         <article className="lesson-article">
           <header className="lesson-hero linux-lesson-hero linux-memory-hero">
-            <p className="eyebrow">VA → VPN + OFFSET → PTE → FRAME · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
+            <p className="eyebrow">{isKo ? "프로그램이 보는 주소와 실제 저장 위치" : "From a program address to physical memory"} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">05</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
             <ChapterStartSlot />
@@ -104,8 +104,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("/proc/<pid>/maps 행의 범위, rwx, p/s, pathname을 보고 stack, heap, anonymous mapping, file-backed mapping을 가려낼 수 있고, mapping돼 있는 것과 지금 RAM에 올라와 있는 것을 구분할 수 있다.", "Classify stack, heap, anonymous, and file-backed mappings from the range, rwx, p/s, and pathname in /proc/<pid>/maps, and tell being mapped apart from being in RAM.")}</li>
                 <li>{t("4 KiB page를 쓰는 학습용 모델에서 VA를 VPN과 offset으로 나누고, 그 프로세스의 PTE가 가리키는 frame에 같은 offset을 붙일 수 있다.", "In the 4 KiB teaching model, split a VA into a VPN and offset, then attach the same offset to the frame in that process's PTE.")}</li>
@@ -113,7 +112,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
                 <li>{t("필요할 때 page를 주는 fault나 COW처럼 kernel이 처리하고 넘어가는 fault를, mapping이 없거나 권한이 없어 나는 fault와 구분하고, fork 뒤 첫 쓰기에서 frame이 어떻게 바뀌는지 예측할 수 있다.", "Tell faults the kernel can resolve, such as demand allocation and COW, apart from unmapped and protection faults, and predict how frames change on the first write after fork.")}</li>
                 <li>{t("stack·heap·mmap의 수명을 읽되 주소 성장 방향이나 allocator 구현을 보편 규칙으로 오해하지 않고 file-backed mapping을 다음 저장장치 계층으로 연결할 수 있다.", "Read stack, heap, and mmap lifetimes without treating address-growth direction or allocator internals as universal rules, then connect file-backed mappings to the next storage layer.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
           <ChapterCompassSlot />
 

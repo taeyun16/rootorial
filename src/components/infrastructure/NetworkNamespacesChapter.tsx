@@ -98,7 +98,7 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
         <article className="lesson-article">
           <header className="lesson-hero infrastructure-lesson-hero network-namespaces-lesson-hero">
             <p className="eyebrow">
-              PROCESS → NETNS → INTERFACES / ROUTES / NEIGHBORS / SOCKETS · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
+              {isKo ? "프로그램마다 다른 네트워크 환경" : "Separate networks for different programs"} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">01</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
@@ -108,8 +108,7 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
               "Two programs on one machine connect to 127.0.0.1. Why does only one succeed? Separate the network namespaces and compare the interfaces and sockets each program can see.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t(
                   "namespace별 lo 상태, process 위치와 socket table을 조작해 network view가 분리된다는 사실을 확인할 수 있다.",
@@ -132,7 +131,7 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
                   "Predict that connecting isolated namespaces requires separate veth endpoints, a bridge or router, and routes in both directions.",
                 )}</li>
               </ul>
-            </div>
+            </details>
           </header>
           <ChapterCompassSlot />
 

@@ -98,7 +98,7 @@ export function LinuxPermissionsChapter({ learnerCount = 0 }: { learnerCount?: n
         <article className="lesson-article">
           <header className="lesson-hero linux-lesson-hero linux-permissions-hero">
             <p className="eyebrow">
-              SUBJECT → CLASS → BITS → PATH · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
+              {isKo ? "누가 어떤 파일을 열 수 있을까?" : "Who can open a file?"} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">04</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
@@ -111,8 +111,7 @@ export function LinuxPermissionsChapter({ learnerCount = 0 }: { learnerCount?: n
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("접근 요청의 주체가 프로세스이며 effective UID·GID와 supplementary group을 사용함을 설명할 수 있다.", "Explain that a process is the subject of an access request and uses its effective UID and GID plus supplementary groups.")}</li>
                 <li>{t("owner → group → other 순서로 정확히 한 권한 클래스만 선택하고 결과를 예측할 수 있다.", "Select exactly one permission class in owner → group → other order and predict the result.")}</li>
@@ -120,7 +119,7 @@ export function LinuxPermissionsChapter({ learnerCount = 0 }: { learnerCount?: n
                 <li>{t("모든 상위 디렉터리의 search 권한과 삭제의 부모 w+x 경계를 따라 첫 Permission denied 원인을 진단할 수 있다.", "Find the first cause of Permission denied by checking search permission on every ancestor directory and, for deletion, w+x on the parent.")}</li>
                 <li>{t("필요한 접근은 복구하면서 다른 사용자와 쓰기 권한을 넓히지 않는 최소 권한 정책을 조립하고 검증할 수 있다.", "Assemble and verify a least-privilege policy that restores required access without widening writes or access for other users.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
           <ChapterCompassSlot />
 

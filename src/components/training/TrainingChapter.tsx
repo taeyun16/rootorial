@@ -115,7 +115,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
         <article className="lesson-article">
           <header className="lesson-hero training-lesson-hero">
             <p className="eyebrow">
-              LOGITS → SOFTMAX/CE → BACKWARD → ADAM → VALIDATION · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
+              {t("일부를 학습한 뒤 전체와 비교하기", "One batch and the full dataset")} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">04</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
@@ -128,8 +128,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("X[B,F]→H[B,D]→logits[B,K] shape를 추적하고 stable softmax와 cross entropy를 각 행에 적용할 수 있다.", "Trace X[B,F]→H[B,D]→logits[B,K] and apply stable softmax and cross entropy to each row.")}</li>
                 <li>{t("N개 표본을 mini-batch로 나누고 epoch와 update를 구분해 ceil(N/B)를 계산할 수 있다.", "Partition N samples into mini-batches, distinguish epochs from updates, and compute ceil(N/B).")}</li>
@@ -137,7 +136,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
                 <li>{t("train/validation 곡선과 dropout의 train/eval 동작으로 최적화 실패, underfit, overfit을 구분할 수 있다.", "Use train/validation curves and dropout train/eval behavior to distinguish optimization failure, underfitting, and overfitting.")}</li>
                 <li>{t("같은 loop를 embedding lookup에 적용해, 어느 embedding 행에 데이터에서 오는 gradient가 생길지 예측할 수 있다.", "Apply the same loop to an embedding lookup and predict which embedding rows receive gradient from the data.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
 
           <TransformerLearningGuide chapterSlug="training" />

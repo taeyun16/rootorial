@@ -95,7 +95,7 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
         <ChapterToc items={[...tocItems[locale]]} />
         <article className="lesson-article">
           <header className="lesson-hero mini-transformer-lesson-hero">
-            <p className="eyebrow">TOKENIZE → SHIFT → BLOCK → FINAL LN → LOGITS → LOSS / DECODE · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
+            <p className="eyebrow">{t("한 단어씩 문장 이어 쓰기", "Writing one word at a time")} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">10</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
             <TransformerStartLink chapterSlug="mini-transformer" ko="③ 미래 단어를 가려 보세요" en="3 · Mask future tokens" />
@@ -104,8 +104,7 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
               "Close the previous nine chapters by assembling one tiny decoder-only next-token model. A small example runs in your browser and computes real numbers from token IDs through the loss to the generation loop. It does not pretend to be a large trained model.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("BOS·EOS가 들어간 token ID와, 한 칸 밀어 만든 다음 token target을 만들 수 있다.", "Create token IDs with BOS and EOS and one-step-shifted next-token targets.")}</li>
                 <li>{t("embedding+position을 한 번 만들고, causal pre-LayerNorm block을 지나는 동안 [T,d_model]을 따라갈 수 있다.", "Trace embedding plus position through one causal pre-LayerNorm block while preserving [T,d_model].")}</li>
@@ -113,7 +112,7 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
                 <li>{t("hidden state를 고정한 채 LM head를 gradient로 한 번 update하면 같은 batch의 loss가 내려가는지 확인할 수 있다.", "Verify whether one LM-head gradient update lowers same-batch loss while hidden states stay fixed.")}</li>
                 <li>{t("마지막 행이 고른 다음 token을 덧붙이고 prefix 전체를 다시 실행하다가, EOS나 maxNewTokens에서 멈출 수 있다.", "Append the last row's next token, rerun the prefix, and stop at EOS or maxNewTokens.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
 
           <TransformerLearningGuide chapterSlug="mini-transformer" />

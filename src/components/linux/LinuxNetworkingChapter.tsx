@@ -73,7 +73,7 @@ export function LinuxNetworkingChapter({ learnerCount = 0 }: { learnerCount?: nu
         <ChapterToc items={[...tocItems[locale]]} />
         <article className="lesson-article">
           <header className="lesson-hero linux-lesson-hero linux-networking-hero">
-            <p className="eyebrow">FD → SOCKET/TCP → IP ROUTE → ETHERNET FRAME → PEER TCP → RECV · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
+            <p className="eyebrow">{isKo ? "보낸 데이터가 상대 앱에 닿기까지" : "Following data to the receiving app"} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">07</div><h1><BreakableTitle text={chapter.title} /></h1>
             <ChapterStartSlot />
             <p className="lesson-deck">{t(
@@ -81,13 +81,13 @@ export function LinuxNetworkingChapter({ learnerCount = 0 }: { learnerCount?: nu
               "A program sends bytes it read from a file. What proves the other program read them? Follow a write through a socket, along the network path, into the receive queue and finally to the receiving process.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives"><span>{t("학습 목표", "LEARNING OBJECTIVES")}</span><ul>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary><ul>
               <li>{t("프로세스 안에서만 쓰는 fd, kernel의 socket, 양쪽 endpoint를 구분하고, fd 번호가 packet header에 실리지 않는 이유를 설명할 수 있다.", "Distinguish a process-local fd from a kernel socket and its local and remote endpoints, explaining why an fd number never appears in a packet header.")}</li>
               <li>{t("목적지 IPv4에 가장 긴 prefix 규칙(longest-prefix match)을 적용해, 나가는 interface와 next hop(직접 또는 gateway)을 구할 수 있다.", "Apply longest-prefix matching to a destination IPv4 address and compute the egress interface and direct or gateway next hop.")}</li>
               <li>{t("MTU에서 TCP MSS를 계산하고 3,000바이트를 sequence 범위로 나눈 뒤, 중간이 빠졌을 때 누적 ACK와 재전송이 어떻게 되는지 따라갈 수 있다.", "Derive TCP MSS from an MTU, split 3,000 bytes into sequence ranges, and trace cumulative acknowledgements and retransmission across a loss gap.")}</li>
               <li>{t("listener fd는 LISTEN 상태로 남고 accept가 연결마다 새 fd를 만든다는 것을 4-tuple로 확인할 수 있다.", "Use the four-tuple to show that the listener fd stays in LISTEN while accept creates a new fd for each connection.")}</li>
               <li>{t("send의 반환, 상대 TCP의 ACK, 상대 receive queue, application의 recv가 각각 어디까지 전달됐다는 뜻인지 나눠 진단할 수 있다.", "Tell what each of these says about delivery: send returning, the peer TCP's ACK, the remote receive queue, and the application's recv.")}</li>
-            </ul></div>
+            </ul></details>
           </header>
           <ChapterCompassSlot />
 

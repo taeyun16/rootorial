@@ -94,7 +94,7 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
         <article className="lesson-article">
           <header className="lesson-hero linux-lesson-hero linux-boot-hero">
             <p className="eyebrow">
-              BOOT BOUNDARIES · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
+              {isKo ? "전원 버튼에서 첫 프로그램까지" : "From power on to the first program"} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">02</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
@@ -107,8 +107,7 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("펌웨어, 커널, root filesystem, init과 셸의 역할과 인계 순서를 구분할 수 있다.", "Distinguish the roles and handoff order of firmware, the kernel, the root filesystem, init, and the shell.")}</li>
                 <li>{t("부팅 표식을 단계에 연결해 시스템이 어디까지 진행했는지 판단할 수 있다.", "Map boot markers to stages and determine how far the system progressed.")}</li>
@@ -116,7 +115,7 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
                 <li>{t("가장 이른 실패 경계를 찾아 최소 수정으로 프롬프트를 복구할 수 있다.", "Find the earliest stage that failed and bring back the prompt with the smallest fix.")}</li>
                 <li>{t("init에서 셸로 이어지는 관계를 다음 챕터의 부모·자식 프로세스로 연결할 수 있다.", "Connect init's path to the shell with the parent-child processes in the next chapter.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
           <ChapterCompassSlot />
 

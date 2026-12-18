@@ -1,5 +1,5 @@
 import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
-import { ChapterStartLink } from "../ChapterStartLink";
+import { ChapterHeroAction } from "../ChapterHeroAction";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -116,11 +116,11 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
         <article className="lesson-article">
           <header className="lesson-hero neural-networks-hero">
             <p className="eyebrow">
-              {t("LOGIT(확률 전 점수) → ACTIVATION", "LOGIT → ACTIVATION")} → PROBABILITY → LOSS → BACKPROP · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
+              {t("직선으로 나누기 어려운 네 점", "Four points and a line")} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">03</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
-            <ChapterStartLink href="#xor-lab">{t("시작하기 · 직선 경계 예측", "Start · predict a linear boundary")}</ChapterStartLink>
+            <ChapterHeroAction href="#xor-lab">{t("시작하기 · 직선 경계 예측", "Start · predict a linear boundary")}</ChapterHeroAction>
             <p className="lesson-deck">
               {isKo ? (
                 <>두 숫자가 다르면 1, 같으면 0입니다. 이 규칙을 XOR이라고 합니다. 직선 하나로 1인 점과 0인 점을 가를 수 있을까요? 최대 몇 점을 맞힐지 예측하고 예시 직선의 결과를 확인한 뒤, <em>은닉층</em>의 뉴런들이 경계를 만드는 과정을 살펴봅니다.</>
@@ -129,8 +129,7 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("점수에서 확률을 구하고, 기준선을 넘었는지에 따라 0과 1로 나눈다.", "Turn a score into a probability and use a threshold to choose 0 or 1.")}</li>
                 <li>{t("정답에 낮은 확률을 줄수록 벌점(BCE)이 커지는 이유를 설명한다.", "Explain why the penalty (BCE) grows when the correct answer gets a lower probability.")}</li>
@@ -138,7 +137,7 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
                 <li>{t("입력 네 쌍을 은닉층에 넣고, 중간 결과 두 개를 점수 하나로 합쳐 XOR을 만든다.", "Pass four input pairs through a hidden layer and combine two intermediate values into one score for XOR.")}</li>
                 <li>{t("오차가 첫 번째 층의 가중치와 어떻게 연결되는지 거꾸로 따라가고, 가중치를 한 번 바꾼 뒤 오차를 비교한다.", "Trace the loss back to the first layer and compare it before and after one weight update.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
 
           <TransformerLearningGuide chapterSlug="neural-networks" />

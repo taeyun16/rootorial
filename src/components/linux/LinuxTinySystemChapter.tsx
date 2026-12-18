@@ -99,7 +99,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
         <article className="lesson-article">
           <header className="lesson-hero linux-lesson-hero linux-tiny-system-hero">
             <p className="eyebrow">
-              ARTIFACT → BOOT → PID 1 → FILE → SOCKET → RECV · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
+              {isKo ? "작은 운영체제에서 서비스 시작하기" : "Starting a service on a tiny system"} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">08</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
@@ -112,8 +112,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("미리 만드는 kernel image·rootfs와, 실행 중에 생기는 PID, mount, route, listener를 구분할 수 있다.", "Distinguish kernel-image and rootfs build artifacts from runtime state such as PIDs, mounts, routes, and listeners.")}</li>
                 <li>{t("firmware → kernel → rootfs → PID 1 → mount·network → service를 의존 순서대로 조립하고, 처음 실패한 단계를 찾을 수 있다.", "Assemble firmware → kernel → rootfs → PID 1 → mount and network → service in dependency order, and find the first stage that failed.")}</li>
@@ -121,7 +120,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
                 <li>{t("boot log, ps, mount, credentials, ip, ss, event trace가 각각 어디까지 준비됐는지를 보여 주는지 구분할 수 있다.", "Tell how much of the system each probe shows to be ready: boot logs, ps, mounts, credentials, ip, ss, and event traces.")}</li>
                 <li>{t("이미 맞는 설정과 최소 권한은 그대로 두고, 여러 층에 걸친 장애의 첫 원인만 고칠 수 있다.", "Fix only the first cause of a failure that spans several layers, keeping what already works and least privilege intact.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
           <ChapterCompassSlot />
 

@@ -124,7 +124,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
         <article className="lesson-article">
           <header className="lesson-hero embeddings-lesson-hero">
             <p className="eyebrow">
-              TEXT → PIECES → IDS → LOOKUP → COSINE → POOL · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
+              {t("단어 조각을 숫자로 나타내기", "From pieces of text to numbers")} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">05</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
@@ -137,8 +137,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("늘 같은 결과를 내는 subword tokenizer로 문자열을 piece와 ID로 나누고, 단어, token, ID, [UNK]를 구분할 수 있다.", "Use a fixed subword tokenizer to split text into pieces and IDs, and tell words, tokens, IDs, and [UNK] apart.")}</li>
                 <li>{t("one_hot(id)[V]×E[V,D]=E[id][D]를 계산하고 [B,T]→[B,T,D] lookup shape를 추적할 수 있다.", "Compute one_hot(id)[V]×E[V,D]=E[id][D] and trace lookup shape [B,T]→[B,T,D].")}</li>
@@ -146,7 +145,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
                 <li>{t("cosine이 크기를 바꿔도 그대로인 이유와 zero vector에서 정의되지 않는 이유를 설명하고, PAD를 뺀 mean pooling을 계산할 수 있다.", "Explain why cosine ignores scale and why it is undefined for a zero vector, then compute mean pooling with PAD excluded.")}</li>
                 <li>{t("lookup으로 꺼낸 행들은 순서를 지키지만 단순 평균은 순서를 잃는다는 것을 보고, 순서를 기억하는 상태가 왜 필요한지 설명할 수 있다.", "Observe that lookup rows retain order while a plain mean loses order for the same multiset, motivating sequence state.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
 
           <TransformerLearningGuide chapterSlug="embeddings" />

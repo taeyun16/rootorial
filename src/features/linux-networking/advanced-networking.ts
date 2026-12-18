@@ -61,7 +61,7 @@ export type NetworkQuestion = Readonly<{
 export type AdvancedChapterConfig = Readonly<{
   slug: AdvancedLinuxNetworkingSlug;
   number: number;
-  eyebrow: string;
+  eyebrow: LocalizedText;
   deck: LocalizedText;
   objectives: readonly LocalizedText[];
   foundation: Readonly<{ title: LocalizedText; body: LocalizedText }>;
@@ -101,7 +101,7 @@ export const advancedLinuxNetworkingConfigs: Record<AdvancedLinuxNetworkingSlug,
   "routes-and-packet-paths": {
     slug: "routes-and-packet-paths",
     number: 3,
-    eyebrow: "DESTINATION → LONGEST PREFIX → EGRESS → NEXT HOP → TTL",
+    eyebrow: t("같은 목적지로 가는 여러 길 중 하나 고르기", "Choosing a route to a destination"),
     deck: t("라우팅 표는 위에서부터 읽는 목록이 아닙니다. 목적지와 가장 길게 일치하는 프리픽스를 찾고, 같은 길이일 때만 metric을 비교합니다.", "A routing table is not a first-match list. Linux selects the longest matching prefix and compares metrics only among equally specific routes."),
     objectives: [
       t("longest-prefix match로 경로를 선택할 수 있다.", "Select a route with longest-prefix matching."),
@@ -159,7 +159,7 @@ export const advancedLinuxNetworkingConfigs: Record<AdvancedLinuxNetworkingSlug,
   "sockets-ports-and-tcp": {
     slug: "sockets-ports-and-tcp",
     number: 4,
-    eyebrow: "PROCESS → FD → SOCKET → 4-TUPLE → ACK → RECV",
+    eyebrow: t("데이터가 도착한 때와 앱이 읽는 때", "Arrival and reading happen separately"),
     deck: t("프로세스가 가진 fd, 커널의 socket, 네트워크의 4-tuple은 같은 대상을 서로 다른 경계에서 본 것입니다. ACK는 커널 도착을 증명하지만 application read를 증명하지 않습니다.", "A process's fd, the kernel's socket, and the four-tuple on the network describe the same connection from three places. An ACK proves the bytes reached the peer's kernel, not that the application read them."),
     objectives: [t("fd와 kernel socket의 관계를 설명할 수 있다.", "Explain the relationship between an fd and a kernel socket."), t("bind, listen, connect, accept를 TCP 상태에 배치할 수 있다.", "Place bind, listen, connect, and accept in the TCP lifecycle."), t("ACK·receive queue·recv의 증거 범위를 구분할 수 있다.", "Distinguish what an ACK, the receive queue, and recv each prove."), t("listener와 queue 장애를 최소 변경으로 복구할 수 있다.", "Repair listener and queue failures with the smallest change.")],
     foundation: { title: t("listen socket과 accepted socket은 서로 다른 역할을 가집니다", "A listening socket and an accepted socket have different roles"), body: t("listen socket은 새 연결을 기다립니다. accept는 연결 하나를 위한 새 fd를 반환하며, 실제 byte stream은 이 accepted socket에서 recv합니다.", "A listening socket waits for new connections. accept returns a new fd for one connection, and recv reads the byte stream from that accepted socket.") },
@@ -197,7 +197,7 @@ export const advancedLinuxNetworkingConfigs: Record<AdvancedLinuxNetworkingSlug,
 
   "dns-and-service-reachability": {
     slug: "dns-and-service-reachability", number: 5,
-    eyebrow: "NAME → RESOLVER → CACHE → ADDRESS → CONNECT → RESPONSE",
+    eyebrow: t("서비스 이름으로 연결하는 과정", "Connecting to a service by name"),
     deck: t("DNS 성공은 주소를 얻었다는 뜻이고, 서비스 성공은 그 주소의 포트에 연결해 올바른 응답을 받았다는 뜻입니다. 한 번의 curl 실패를 네 경계로 나눠야 합니다.", "A successful DNS lookup means only that you obtained an address. A working service means you connected to a port at that address and received the expected response. A single failed curl can come from any of four boundaries."),
     objectives: [t("resolver와 authoritative answer의 역할을 구분할 수 있다.", "Distinguish the role of a resolver from that of an authoritative server."), t("TTL이 cache 수명을 제한하는 방식을 설명할 수 있다.", "Explain how TTL bounds cache lifetime."), t("이름, 경로, TCP, application 실패를 각 증거로 분리할 수 있다.", "Tell name, route, TCP, and application failures apart from their output."), t("stale record와 잘못된 listener를 최소 변경으로 복구할 수 있다.", "Repair a stale record and a missing listener with the smallest change.")],
     foundation: { title: t("resolver는 이름을 주소로 바꾸지만 서비스 상태를 보장하지 않습니다", "A resolver turns a name into an address but does not guarantee service health"), body: t("getent는 application이 사용하는 이름 해석 경로를 보여 주고 dig는 DNS 응답과 TTL을 자세히 보여 줍니다. 일반적인 cache에서 TTL은 resolver가 출처를 다시 확인해야 하는 시점이며, 권한 DNS 갱신이 실패할 때만 명시적인 복원력 정책이 만료 데이터를 serve-stale로 제공할 수 있습니다. 어느 출력도 listener를 증명하지는 않습니다.", "getent shows the name-resolution path used by applications, while dig exposes DNS answers and TTLs. In ordinary caching, TTL marks when the resolver must reconsult the source; only an explicit serve-stale resiliency policy may use expired data when authoritative refresh fails. Neither output proves that a process listens on the target port.") },
@@ -235,7 +235,7 @@ export const advancedLinuxNetworkingConfigs: Record<AdvancedLinuxNetworkingSlug,
 
   "diagnose-a-linux-network": {
     slug: "diagnose-a-linux-network", number: 6,
-    eyebrow: "SYMPTOM → SCOPE → FIRST FAILED BOUNDARY → MINIMAL REPAIR → PROOF",
+    eyebrow: t("연결이 처음 끊긴 지점 찾기", "Finding the first failed step"),
     deck: t("좋은 진단은 명령을 많이 실행하는 일이 아니라 첫 실패 경계를 좁히는 일입니다. interface부터 application response까지 같은 순서로 증거를 정렬합니다.", "Good diagnosis is not running many commands. It is finding the first boundary that failed, by checking in the same order every time: from the interface up to the application's response."),
     objectives: [t("증상을 local, same-link, remote, service 범위로 좁힐 수 있다.", "Narrow symptoms to local, same-link, remote, or service scope."), t("interface부터 application까지 첫 실패 경계를 찾을 수 있다.", "Find the first failed boundary from interface through application."), t("tcpdump의 관찰 위치와 부재 증거를 해석할 수 있다.", "Interpret where tcpdump was run and what an empty capture means."), t("여러 결함이 섞인 사례를 최소 변경과 재검증으로 해결할 수 있다.", "Resolve incidents with more than one fault by making one small change at a time and checking again.")],
     foundation: { title: t("항상 가장 가까운 확실한 사실에서 시작합니다", "Start from the nearest fact you can be sure of"), body: t("link, address, route, neighbor, listener, DNS, connect, response 순서로 확인하면 뒤 단계의 실패를 앞 단계 설정으로 가리는 일을 피할 수 있습니다.", "Check link, address, route, neighbor, listener, name, connection, and response in that order. Then a change you make early cannot hide a failure that lies further along.") },

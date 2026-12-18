@@ -56,17 +56,17 @@ export function SubnetsNeighborsGatewaysChapter({ learnerCount = 0, continuation
         <ChapterToc items={[...tocItems[locale]]} />
         <article className="lesson-article">
           <header className="lesson-hero linux-lesson-hero linux-network-foundations-hero subnet-lesson-hero">
-            <p className="eyebrow">PREFIX → ROUTE DECISION → NEXT HOP → ARP → FRAME · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
+            <p className="eyebrow">{isKo ? "데이터를 처음 건네는 상대 찾기" : "Choosing the first hop"} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">02</div><h1><BreakableTitle text={chapter.title} /></h1>
             <ChapterStartSlot />
             <p className="lesson-deck">{isKo ? <>주소가 있다고 곧바로 목적지 MAC을 아는 것은 아닙니다. 먼저 <em>같은 링크인지</em> 확인하고, 그 결과로 <em>ARP할 다음 홉</em>을 선택해야 합니다.</> : <>An address does not immediately reveal the destination MAC. First decide <em>whether the destination is on-link</em>, then select <em>the next hop to resolve with ARP</em>.</>}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives"><span>{t("학습 목표", "LEARNING OBJECTIVES")}</span><ul>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary><ul>
               <li>{t("IPv4 주소와 /24에서 네트워크 경계를 계산할 수 있다.", "Derive a network boundary from an IPv4 address and /24 prefix.")}</li>
               <li>{t("같은 링크 목적지와 원격 목적지의 다음 홉을 구분할 수 있다.", "Distinguish the next hop for on-link and remote destinations.")}</li>
               <li>{t("Ethernet 목적지와 IP 목적지가 서로 다를 수 있음을 설명할 수 있다.", "Explain why Ethernet and IP destinations can differ.")}</li>
               <li>{t("프리픽스·이웃·기본 경로·게이트웨이 장애를 최소 변경으로 복구할 수 있다.", "Repair prefix, neighbor, default-route, and gateway faults with the smallest change.")}</li>
-            </ul></div>
+            </ul></details>
           </header>
           <ChapterCompassSlot />
 

@@ -89,7 +89,7 @@ export function LinuxStorageChapter({ learnerCount = 0 }: { learnerCount?: numbe
         <ChapterToc items={[...tocItems[locale]]} />
         <article className="lesson-article">
           <header className="lesson-hero linux-lesson-hero linux-storage-hero">
-            <p className="eyebrow">PATH → MOUNT → DENTRY → INODE → BLOCK · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
+            <p className="eyebrow">{isKo ? "같은 경로에서 다른 파일이 보이는 이유" : "Why the same path can show different files"} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">06</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
             <ChapterStartSlot />
@@ -98,8 +98,7 @@ export function LinuxStorageChapter({ learnerCount = 0 }: { learnerCount?: numbe
               "What can a program read from an open file after a rename? Follow a name to its file and an offset to the corresponding data in the cache and on the device.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("경로를 한 칸씩 따라가며, mount를 넘어간 뒤 어느 filesystem의 어느 directory entry와 inode에 닿는지 정확히 짚을 수 있다.", "Walk a pathname component by component and identify the filesystem, directory entry, and inode after crossing a mount.")}</li>
                 <li>{t("파일 offset을 logical block과 block 안 offset으로 나누고, extent를 따라 device block과 device byte 주소를 계산할 수 있다.", "Split a valid file offset into a logical block and in-block offset, then map it through an extent to a device block and byte.")}</li>
@@ -107,7 +106,7 @@ export function LinuxStorageChapter({ learnerCount = 0 }: { learnerCount?: numbe
                 <li>{t("block이 바닥난 것과 inode가 바닥난 것을 나누고, page cache에만 있는 dirty 바이트와 디스크에 저장된 바이트를 구분할 수 있다.", "Distinguish free-block exhaustion from free-inode exhaustion, and dirty page-cache bytes from persisted bytes.")}</li>
                 <li>{t("같은 directory에 임시 파일을 만들어 write → fsync(file) → rename → fsync(directory) 순서를 짜고, 이름이 한 번에 바뀌는 것과 crash 뒤에도 남는 것을 구분할 수 있다.", "Create a temporary file in the same directory, put write → fsync(file) → rename → fsync(directory) in order, and tell an atomic name swap apart from surviving a crash.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
           <ChapterCompassSlot />
 

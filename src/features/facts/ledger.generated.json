@@ -4768,7 +4768,7 @@
    "mentions": [
     {
      "file": "src/components/infrastructure/VethRoutingChapter.tsx",
-     "line": 146,
+     "line": 145,
      "said": "veth-cli-host (13)",
      "agrees": true,
      "chapters": [
@@ -4777,7 +4777,7 @@
     },
     {
      "file": "src/components/infrastructure/VethRoutingChapter.tsx",
-     "line": 146,
+     "line": 145,
      "said": "veth-app-host (13)",
      "agrees": true,
      "chapters": [
@@ -4979,7 +4979,7 @@
    "mentions": [
     {
      "file": "src/components/linux/LinuxMemoryChapter.tsx",
-     "line": 172,
+     "line": 171,
      "said": "0x7018",
      "agrees": true,
      "chapters": [
@@ -4988,7 +4988,7 @@
     },
     {
      "file": "src/components/linux/LinuxMemoryChapter.tsx",
-     "line": 172,
+     "line": 171,
      "said": "0x7018",
      "agrees": true,
      "chapters": [
@@ -5149,7 +5149,7 @@
    "mentions": [
     {
      "file": "src/components/transformer-block/TransformerBlockChapter.tsx",
-     "line": 226,
+     "line": 225,
      "said": "1.25",
      "agrees": true,
      "chapters": [
@@ -5158,7 +5158,7 @@
     },
     {
      "file": "src/components/transformer-block/TransformerBlockChapter.tsx",
-     "line": 227,
+     "line": 226,
      "said": "1.25",
      "agrees": true,
      "chapters": [
@@ -5190,7 +5190,7 @@
    "mentions": [
     {
      "file": "src/components/transformer-block/TransformerBlockChapter.tsx",
-     "line": 226,
+     "line": 225,
      "said": "0.1875",
      "agrees": true,
      "chapters": [
@@ -5199,7 +5199,7 @@
     },
     {
      "file": "src/components/transformer-block/TransformerBlockChapter.tsx",
-     "line": 227,
+     "line": 226,
      "said": "0.1875",
      "agrees": true,
      "chapters": [
@@ -5231,7 +5231,7 @@
    "mentions": [
     {
      "file": "src/components/sequences/SequencesChapter.tsx",
-     "line": 250,
+     "line": 249,
      "said": "0.761594",
      "agrees": true,
      "chapters": [
@@ -5240,7 +5240,7 @@
     },
     {
      "file": "src/components/sequences/SequencesChapter.tsx",
-     "line": 250,
+     "line": 249,
      "said": "0.761594",
      "agrees": true,
      "chapters": [
@@ -5281,7 +5281,7 @@
    "mentions": [
     {
      "file": "src/components/sequences/SequencesChapter.tsx",
-     "line": 250,
+     "line": 249,
      "said": "−0.674144",
      "agrees": true,
      "chapters": [
@@ -5290,7 +5290,7 @@
     },
     {
      "file": "src/components/sequences/SequencesChapter.tsx",
-     "line": 250,
+     "line": 249,
      "said": "−0.674144",
      "agrees": true,
      "chapters": [

@@ -1,0 +1,229 @@
+/* Keep the task, command and latest output together at the chapter's start anchor. */
+.linux-shell-section.linux-shell-lesson-section {
+  padding-block: 24px;
+  scroll-margin-top: calc(var(--chapter-sticky-header-height, 80px) + var(--chapter-sticky-toc-height, 0px) + 8px);
+}
+.linux-shell-lesson-section .linux-runtime-heading {
+  width: auto;
+  gap: 12px;
+  margin: 0 16px 16px;
+}
+.linux-shell-lesson-section .linux-runtime-heading h2 { margin: 6px 0 0; font-size: var(--heading-lab-size); }
+.linux-shell-lesson-section .linux-simulator-badge {
+  justify-self: start;
+  white-space: normal;
+  letter-spacing: normal;
+  line-height: 1.4;
+}
+.linux-shell-lesson-section .linux-shell-workspace { min-height: 0; }
+.linux-shell-lesson-section .linux-sim-terminal {
+  min-height: 0;
+  grid-template-rows: auto minmax(130px, 1fr) auto auto auto;
+  overflow-wrap: anywhere;
+}
+.linux-shell-lesson-section .linux-terminal-toolbar { grid-template-columns: auto minmax(0, 1fr) auto; }
+.linux-shell-lesson-section .linux-terminal-toolbar strong { display: block; color: var(--code-muted); white-space: normal; }
+.linux-shell-lesson-section .linux-terminal-toolbar button { min-height: 44px; font-size: var(--text-caption); }
+.linux-shell-lesson-section .linux-terminal-scroll { min-height: 0; height: 100%; padding: 12px 16px; }
+.linux-shell-lesson-section .linux-terminal-welcome,
+.linux-shell-lesson-section .linux-terminal-entry { margin-bottom: 10px; font-size: var(--text-code); line-height: 1.55; }
+.linux-shell-lesson-section .linux-terminal-entry:last-child { margin-bottom: 0; }
+.shell-task-guide {
+  padding: 12px 16px;
+  border-top: 1px solid var(--code-border);
+  background: var(--code-surface);
+  color: var(--code-text);
+  font: 500 var(--text-support)/1.55 var(--sans);
+}
+.shell-task-guide p { margin: 0; }
+.shell-task-guide b { margin-right: 6px; color: #a8e5bc; }
+.shell-task-guide .shell-correction, .shell-task-guide .shell-expected { margin-bottom: 8px; color: #ffbcaa; }
+.shell-task-guide .shell-expected { color: #a8e5bc; }
+.shell-task-guide button, .shell-task-guide .shell-to-check {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-height: 44px;
+  max-width: 100%;
+  margin-top: 8px;
+  padding: 6px 10px;
+  border: 1px solid #88a999;
+  border-radius: 6px;
+  color: #b3edc8;
+  background: var(--code-bg);
+  font: 700 var(--text-caption)/1.5 var(--sans);
+  text-align: left;
+  cursor: pointer;
+}
+.shell-task-guide button code { color: var(--white); font: 600 var(--text-support)/1.5 var(--mono); padding: 0; background: transparent; white-space: normal; overflow-wrap: anywhere; }
+.linux-shell-lesson-section .linux-terminal-form {
+  padding: 12px 16px;
+  gap: 6px 8px;
+  background: var(--paper-subtle);
+  color: var(--ink);
+  font: 600 var(--text-support)/1.5 var(--sans);
+}
+.shell-prompt-label, .linux-terminal-form small { grid-column: 1 / -1; }
+.linux-shell-lesson-section .linux-terminal-form > span {
+  max-width: 5ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--accent);
+  font: 700 var(--text-ui) var(--mono);
+}
+.linux-shell-lesson-section .linux-terminal-form input {
+  min-width: 0;
+  padding-inline: 9px;
+  border: 1px solid var(--muted);
+  border-radius: 5px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: var(--text-ui);
+}
+.linux-shell-lesson-section .linux-terminal-form input::placeholder { color: var(--muted); opacity: 1; }
+.linux-shell-lesson-section .linux-terminal-form button {
+  min-height: 44px;
+  border-radius: 5px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--white);
+  font: 700 var(--text-ui) var(--sans);
+}
+.linux-shell-lesson-section .linux-terminal-form button:disabled {
+  background: var(--paper-pressed);
+  border-color: var(--control-border);
+  color: var(--muted);
+  opacity: 1;
+}
+.linux-shell-lesson-section .linux-terminal-form :is(input, button):focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+.linux-shell-lesson-section .linux-sim-terminal :is(.shell-task-guide, .linux-terminal-toolbar) :focus-visible { outline: 3px solid #b3edc8; outline-offset: 2px; }
+.linux-shell-lesson-section .linux-terminal-form small { color: var(--muted); font: 500 var(--text-caption)/1.5 var(--sans); }
+.shell-task-summary { margin: 16px; font-size: var(--text-support); line-height: 1.65; color: var(--text); }
+.linux-shell-lesson-section .linux-panel-heading span,
+.linux-shell-lesson-section .linux-task-card > p,
+.linux-shell-lesson-section .linux-command-examples button { font-size: var(--text-caption); }
+.linux-shell-lesson-section .linux-panel-heading { flex-wrap: wrap; gap: 6px 12px; }
+.linux-shell-lesson-section .linux-panel-heading code { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+@media (min-width: 821px) {
+  .linux-shell-lesson-section .linux-filesystem-content { height: clamp(420px, 52svh, 560px); }
+  .linux-shell-lesson-section .linux-terminal-scroll { contain: size; }
+}
+@media (max-width: 820px) {
+  .linux-shell-lesson-section .linux-sim-terminal { grid-template-rows: auto 132px auto auto auto; }
+  .linux-shell-lesson-section .linux-runtime-heading { grid-template-columns: minmax(0, 1fr); }
+  .linux-shell-lesson-section .linux-runtime-heading .section-index { display: none; }
+  .linux-shell-lesson-section .linux-terminal-toolbar > div { display: none; }
+  .linux-shell-lesson-section .linux-terminal-toolbar { grid-template-columns: minmax(0, 1fr) auto; }
+}
+
+/* Keep the command's effect attached to the output, including silent writes. */
+.linux-shell-lesson-section .linux-sim-terminal { background: #102523; }
+.shell-welcome { max-width: 32em; display: grid; gap: 8px; padding: 6px 0; font: 500 15px/1.55 var(--sans); color: #c3dfd5; }
+.shell-welcome b { color: #d6fa86; font-size: 17px; }
+.linux-terminal-entry .shell-effect {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+  margin-top: 8px; color: #b0ead5; font: 550 14px/1.55 var(--sans);
+}
+.linux-terminal-entry .shell-effect[data-failed=true] { color: #ffbd9f; }
+.shell-effect b { padding: 3px 7px; background: #ffffff16; border-radius: 4px; font: 600 14px var(--mono); }
+.linux-terminal-entry .shell-effect span { color: inherit; }
+.shell-effect code { padding: 0; color: inherit; background: none; font: 500 14px var(--mono); overflow-wrap: anywhere; }
+.shell-tools { display: flex; align-items: center; justify-content: end; flex-wrap: wrap; }
+.shell-tools > span { margin-right: auto; color: #b6cec6; padding: 8px 0 8px 16px; font: 500 14px/1.45 var(--sans); }
+.chapter-shell .linux-shell-lesson-section .linux-terminal-toolbar { background: #1b413b; }
+.chapter-shell .linux-shell-lesson-section .linux-terminal-entry { padding-block: 8px; border-bottom: 1px solid #30514b; }
+.chapter-shell .linux-shell-lesson-section .linux-terminal-entry:last-child { border: 0; }
+.chapter-shell .linux-shell-lesson-section .linux-filesystem-panel { background: white; grid-template-rows: auto auto 1fr; }
+.linux-shell-lesson-section .linux-panel-heading { min-height: 56px; padding: 12px 16px; border-color: #cedfd8; }
+.linux-shell-lesson-section .linux-panel-heading p { color: #103d36; font-size: 16px; }
+.linux-shell-lesson-section .linux-panel-heading code { display: none; }
+.linux-shell-lesson-section .linux-file-tree button { min-height: 40px; gap: 10px; overflow-wrap: anywhere; }
+.linux-shell-lesson-section .linux-file-tree svg { flex: none; color: #29765e; }
+.linux-shell-lesson-section .linux-file-tree button.is-selected { color: #104939; background: #d6f1e5; box-shadow: inset 4px 0 #16705b; font-weight: 700; }
+.linux-shell-lesson-section .linux-file-preview { background: #f3f8f5; padding: 14px 16px; }
+.linux-shell-lesson-section .linux-file-preview > div:first-child code { font: 700 15px/1.5 var(--mono); }
+.linux-file-preview .shell-mode { font: 500 14px/1.5 var(--mono); color: #3d5b52; }
+.chapter-shell .linux-shell-lesson-section .linux-shell-workspace { border-color: #b0c9be; box-shadow: 0 8px 24px #10352d10; }
+
+/* The guide is the first step in the chapter. Use the full article width for the terminal. */
+.chapter-shell .lesson-hero .linux-shell-lesson-section {
+  width: auto;
+  margin: 22px calc(-1 * clamp(22px,3vw,42px)) 0;
+  padding: 0;
+  background: white;
+  border: 0;
+}
+@media (max-width:680px) {
+  .chapter-shell .lesson-hero .linux-shell-lesson-section { margin-inline: -10px; }
+}
+.chapter-shell .lesson-hero .linux-runtime-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 clamp(10px,3vw,42px) 14px;
+  gap: 8px;
+}
+.chapter-shell .lesson-hero .linux-runtime-heading h2 { font: 680 20px/1.35 var(--sans); color: var(--ink-blue); margin: 0; }
+.chapter-shell .lesson-hero .linux-shell-workspace .linux-sim-terminal {
+  grid-template-rows: auto auto minmax(122px,1fr) auto auto auto;
+  background: #191e32;
+}
+.chapter-shell .lesson-hero .linux-terminal-toolbar { background: #242b44; padding-block: 8px; }
+.chapter-shell .lesson-hero .shell-location { margin: 0; }
+.chapter-shell .lesson-hero .shell-welcome { padding: 4px 0; color: #ced4ec; }
+.chapter-shell .lesson-hero .shell-welcome b { color: #f2f3ff; }
+.chapter-shell .lesson-hero .linux-terminal-scroll { background: #191e32; max-height: 320px; }
+.chapter-shell .lesson-hero .shell-task-guide {
+  background: #f2f2ff;
+  border-top: 1px solid #d6d8ee;
+  padding: 16px 20px;
+  color: var(--ink-blue);
+  font: 670 17px/1.45 var(--sans);
+}
+.chapter-shell .shell-task-guide b { color: #4736ad; font-size: 15px; }
+.chapter-shell .shell-task-guide .shell-steps span { background: #d5d6ea; }
+.chapter-shell .shell-task-guide .shell-steps [data-complete=true] { background: #5747be; }
+.chapter-shell .shell-task-guide .shell-purpose { color: #494e6c; margin: 6px 0 4px; font: 470 15px/1.55 var(--sans); }
+.chapter-shell .shell-task-guide .shell-correction { color: #98360b; }
+.chapter-shell .shell-task-guide .shell-expected { color: #096451; }
+.chapter-shell .lesson-hero .shell-task-guide :is(button,.shell-to-check) {
+  background: #5140b3;
+  border: 0;
+  color: white;
+  padding: 8px 14px;
+  border-radius: 9px;
+}
+.chapter-shell .lesson-hero .shell-task-guide button span { color: #fff; }
+.chapter-shell .lesson-hero .linux-sim-terminal .shell-task-guide :is(button,a):focus-visible { outline: 3px solid #4932be; }
+.chapter-shell .lesson-hero .linux-terminal-form { background: #f5f6fc; }
+.chapter-shell .lesson-hero .linux-terminal-form button:enabled { background: var(--violet); border-color: var(--violet); }
+@container shell-lab (max-width:1040px) {
+  .chapter-shell .lesson-hero .linux-shell-workspace .linux-sim-terminal {
+    grid-template-rows: auto auto clamp(118px,26cqi,208px) auto auto auto;
+  }
+  .chapter-shell .lesson-hero .shell-task-guide { padding: 12px; }
+}
+@container shell-lab (min-width:1041px) {
+  .chapter-shell .lesson-hero .linux-filesystem-content {
+    height: 362px;
+    grid-template-rows: minmax(0,1.5fr) minmax(0,1fr);
+  }
+}
+.chapter-shell .lesson-hero .linux-shell-workspace { border-color: #c8cce0; border-radius: 0; }
+.chapter-shell .lesson-hero .linux-simulator-badge { background: #f4f5fc; color: #494e6c; border: 0; border-radius: 6px; font: 580 14px/1.45 var(--sans); text-transform: none; }
+.chapter-shell .lesson-hero .shell-inspection { background: #f6f7fe; }
+.chapter-shell .lesson-hero .linux-file-tree button.is-selected { color: #3a318c; background: #edeaff; box-shadow: inset 4px 0 var(--violet); }
+.chapter-shell .lesson-hero .linux-file-preview { background: #f6f7fe; }
+.chapter-shell .lesson-hero .linux-shell-workspace .linux-file-tree button { min-height: 44px; }
+.chapter-shell .linux-shell-lesson-section .linux-task-card li button {
+  min-height: 44px;
+  padding: 8px 10px;
+  color: #413695;
+  font: 600 14px/1.45 var(--mono);
+  background: #f5f5ff;
+  border: 1px solid #d6d8ed;
+  border-radius: 8px;
+}
+.chapter-shell .linux-shell-lesson-section .linux-task-card li button:hover { background: #eae7ff; }

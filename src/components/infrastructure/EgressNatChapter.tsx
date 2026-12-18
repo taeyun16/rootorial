@@ -73,7 +73,7 @@ export function EgressNatChapter({ learnerCount = 0 }: { learnerCount?: number }
         <ChapterToc items={[...tocItems[locale]]} />
         <article className="lesson-article">
           <header className="lesson-hero infrastructure-lesson-hero egress-nat-lesson-hero">
-            <p className="eyebrow">ROUTE → POSTROUTING → SOURCE TRANSLATION → CONNTRACK REPLY · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
+            <p className="eyebrow">{isKo ? "외부로 나간 요청과 돌아오는 응답" : "Following a request and its reply"} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">03</div><h1><BreakableTitle text={chapter.title} /></h1>
             <ChapterStartSlot />
             <p className="lesson-deck">{t(
@@ -81,7 +81,7 @@ export function EgressNatChapter({ learnerCount = 0 }: { learnerCount?: number }
               "When an internal client contacts an external server, how does the reply find its way back? Compare addresses and ports before and after NAT, then follow the connection tracking entry.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives"><span>{t("학습 목표", "LEARNING OBJECTIVES")}</span><ul><li>{t("route lookup, forwarding, source NAT가 어떤 순서로 일어나는지 구분한다.", "Put route lookup, forwarding, and source NAT in the order they happen.")}</li><li>{t("주소가 고정된 egress에는 SNAT, 주소가 바뀌는 egress에는 MASQUERADE를 고른다.", "Choose SNAT for an egress with a fixed address and MASQUERADE for one whose address changes.")}</li><li>{t("conntrack의 original tuple과 reply tuple로 주소가 어떻게 되돌려지는지 설명한다.", "Explain how the address is translated back, using conntrack's original and reply tuples.")}</li><li>{t("asymmetric return과 stale address 사례를 최초 실패 경계에서 진단한다.", "Diagnose asymmetric-return and stale-address incidents at the first condition that fails.")}</li></ul></div>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary><ul><li>{t("route lookup, forwarding, source NAT가 어떤 순서로 일어나는지 구분한다.", "Put route lookup, forwarding, and source NAT in the order they happen.")}</li><li>{t("주소가 고정된 egress에는 SNAT, 주소가 바뀌는 egress에는 MASQUERADE를 고른다.", "Choose SNAT for an egress with a fixed address and MASQUERADE for one whose address changes.")}</li><li>{t("conntrack의 original tuple과 reply tuple로 주소가 어떻게 되돌려지는지 설명한다.", "Explain how the address is translated back, using conntrack's original and reply tuples.")}</li><li>{t("asymmetric return과 stale address 사례를 최초 실패 경계에서 진단한다.", "Diagnose asymmetric-return and stale-address incidents at the first condition that fails.")}</li></ul></details>
           </header>
           <ChapterCompassSlot />
 

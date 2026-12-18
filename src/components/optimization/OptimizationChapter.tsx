@@ -1,5 +1,5 @@
 import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
-import { ChapterStartLink } from "../ChapterStartLink";
+import { ChapterHeroAction } from "../ChapterHeroAction";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -107,11 +107,11 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
         <article className="lesson-article">
           <header className="lesson-hero optimization-lesson-hero">
             <p className="eyebrow">
-              LOSS → GRADIENT → UPDATE · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
+              {t("예측이 빗나간 만큼 직선 고치기", "Fitting a line")} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">02</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
-            <ChapterStartLink href="#descent">{t("시작하기 · 학습률 결과 예측", "Start · predict the learning-rate outcome")}</ChapterStartLink>
+            <ChapterHeroAction href="#descent">{t("시작하기 · 학습률 결과 예측", "Start · predict the learning-rate outcome")}</ChapterHeroAction>
             <p className="lesson-deck">
               {isKo ? (
                 <>지금 이 가중치에 대한 손실의 기울기가 양수입니다. 가중치를 아주 조금 키우면 <em>손실</em>은 어떻게 될까요? 직선의 기울기를 조금씩 바꿔 오차를 줄여 보고, 한 번에 너무 멀리 움직이면 어떤 일이 생기는지도 확인합니다.</>
@@ -120,8 +120,7 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("X[n, 2] · W[2] → ŷ[n]을 행별 내적으로 읽을 수 있다.", "Read X[n, 2] · W[2] → ŷ[n] as one dot product per row.")}</li>
                 <li>{t("잔차 벡터가 MSE라는 스칼라 손실로 축약되는 과정을 설명할 수 있다.", "Explain how a residual vector is reduced to the scalar MSE loss.")}</li>
@@ -129,7 +128,7 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
                 <li>{t("W ← W − η∇L을 실행하고 학습률이 너무 작거나 큰 trace를 진단할 수 있다.", "Execute W ← W − η∇L and diagnose traces from learning rates that are too small or too large.")}</li>
                 <li>{t("선형 모델의 x·w+b 업데이트를 다음 챕터의 뉴런으로 전이할 수 있다.", "Carry the x·w+b update over to the neurons in the next chapter.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
 
           <TransformerLearningGuide chapterSlug="optimization" />
