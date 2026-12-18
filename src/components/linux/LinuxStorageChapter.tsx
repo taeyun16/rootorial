@@ -216,6 +216,7 @@ df -i /path/to/file`}</pre>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("개념 확인", "Concept check")}</span>
             </div>
             <CompleteChapter
+              steps={{ lab: pathLabComplete, followUp: incidentsComplete, quiz: conceptsMastered }}
               curriculumSlug={LINUX_CURRICULUM_SLUG}
               slug="storage-and-filesystems"
               canComplete={canComplete}

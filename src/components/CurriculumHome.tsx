@@ -493,7 +493,7 @@ export function CurriculumHome({
   );
 
   return (
-    <main className="site-shell course-home">
+    <main id="top" className="site-shell course-home">
       <header className="topbar">
         <Link className="wordmark" to="/" search={locale === "en" ? { lang: "en" } : {}} aria-label={c.home}>
           <RootorialMark className="wordmark-mark" />

@@ -18,9 +18,9 @@ export function ChapterHeroAction({ href, children }: { href: string; children: 
       </ChapterStartLink>
       {slug &&
         (location.curriculumSlug === "transformer-from-zero" ? (
-          <TransformerExperiment key={slug} slug={slug} />
+          <TransformerExperiment key={slug + ko} slug={slug} />
         ) : (
-          <SystemExperiment key={slug} slug={slug} />
+          <SystemExperiment key={slug + ko} slug={slug} />
         ))}
     </>
   );

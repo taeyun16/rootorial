@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useRecordReview } from "../../features/progress/ReviewContext";
 import { ChapterReviewNotebook } from "./ChapterReviewNotebook";
 import { ChapterStartLink } from "../ChapterStartLink";
@@ -49,6 +49,10 @@ export function ConceptCheckRenderer<QuestionId extends string>({
   onSubmitAttempt,
 }: ConceptCheckRendererProps<QuestionId>) {
   const recordReview = useRecordReview();
+  const form = useRef<HTMLFormElement>(null);
+  // Switching views never resets an answer, a hint, or a prior grade.
+  const [current, setCurrent] = useState<QuestionId | null>(null);
+  const single = current !== null;
   const [answers, setAnswers] = useState<Partial<Record<QuestionId, string>>>({});
   const [graded, setGraded] = useState<Partial<Record<QuestionId, string>>>({});
   const submitted = questions.every(({ id }) => graded[id] !== undefined);
@@ -60,6 +64,32 @@ export function ConceptCheckRenderer<QuestionId extends string>({
   const edited = questions.filter(({ id }) => Object.hasOwn(graded, id) && graded[id] === undefined);
   const questionAnchor = (id: QuestionId) => `quiz-${purpose}-${id}`;
   const submitId = `quiz-${purpose}-submit`;
+
+  const position = questions.findIndex(q => q.id === current);
+  const nextUnanswered = unanswered.find(q => questions.indexOf(q) > position) ?? unanswered[0];
+  const nextWrong = wrong.find(q => questions.indexOf(q) > position) ?? wrong[0];
+
+  function visit(id: QuestionId) {
+    setCurrent(id);
+    requestAnimationFrame(() => {
+      const field = document.getElementById(questionAnchor(id));
+      const map = form.current?.querySelector(".quiz-map");
+      if (!field || !map || !form.current?.contains(field)) return;
+      field.focus({ preventScroll: true });
+      map.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+  }
+
+  // A return link from a worked example can target a different question.
+  useEffect(() => {
+    if (!single) return;
+    const reveal = () => {
+      const id = questions.find(q => location.hash === `#quiz-${purpose}-${q.id}`)?.id;
+      if (id) visit(id);
+    };
+    window.addEventListener("hashchange", reveal);
+    return () => window.removeEventListener("hashchange", reveal);
+  }, [single, purpose, questions]);
 
   function chooseAnswer(questionId: QuestionId, answer: string) {
     if (answers[questionId] === answer) return;
@@ -90,6 +120,15 @@ export function ConceptCheckRenderer<QuestionId extends string>({
     }
     const passed = questions.every((question) => answers[question.id] === question.correctAnswer);
     setGraded(answers);
+    if (single) {
+      const firstMiss = questions.find(q => answers[q.id] !== q.correctAnswer);
+      if (firstMiss) visit(firstMiss.id);
+      else requestAnimationFrame(() => {
+        const summary = form.current?.querySelector<HTMLElement>(".concept-check-summary");
+        summary?.focus({ preventScroll: true });
+        summary?.scrollIntoView({ block: "center" });
+      });
+    }
     onMasteryChange(passed);
     onSubmitAttempt?.(answers as Record<QuestionId, string>);
   }
@@ -101,7 +140,7 @@ export function ConceptCheckRenderer<QuestionId extends string>({
   }
 
   const quiz = (
-    <form className="concept-check" data-check-purpose={purpose} onSubmit={checkAnswers}>
+    <form ref={form} className="concept-check" data-single={single} data-check-purpose={purpose} onSubmit={checkAnswers}>
       <div className="concept-check-intro">
         <p className="concept-check-kicker">{copy.kicker}</p>
         <h3>{copy.title}</h3>
@@ -109,7 +148,17 @@ export function ConceptCheckRenderer<QuestionId extends string>({
       </div>
 
       {questions.length > 1 && <nav className="quiz-map" aria-label={ko ? "문제 바로가기" : "Jump to a question"}>
-        <span>{ko ? "문제 선택" : "Questions"}</span>
+        <div className="quiz-map-tools">
+          <strong>{single
+            ? (ko ? `문제 ${position + 1} / ${questions.length}` : `Question ${position + 1} of ${questions.length}`)
+            : (ko ? "문제 선택" : "Questions")}</strong>
+          <button type="button" className="quiz-layout" onClick={() => {
+            if (single) setCurrent(null);
+            else visit((wrong[0] ?? unanswered[0] ?? questions[0]).id);
+          }}>
+            {single ? (ko ? "전체 보기" : "Show all") : (ko ? "한 문제씩 풀기" : "One at a time")}
+          </button>
+        </div>
         {questions.map(({id, index, correctAnswer}) => {
           const checked = graded[id] !== undefined;
           const state = checked ? graded[id] === correctAnswer ? "correct" : "retry"
@@ -118,10 +167,15 @@ export function ConceptCheckRenderer<QuestionId extends string>({
             correct: ko ? "정답" : "Correct", retry: ko ? "다시 풀기" : "Retry",
             answered: ko ? "선택함" : "Answered", empty: ko ? "미선택" : "Unanswered",
           }[state];
-          return <ChapterStartLink key={id} className={`quiz-jump is-${state}`} href={`#${questionAnchor(id)}`}>
+          const content = <>
             {index}<span className="sr-only"> · {label}</span>
             <i aria-hidden="true">{checked ? (state === "correct" ? "✓" : "×") : answers[id] ? "•" : ""}</i>
-          </ChapterStartLink>;
+          </>;
+          const className = `quiz-jump is-${state}`;
+          return single
+            ? <button key={id} type="button" className={className} aria-current={current === id ? "step" : undefined}
+                onClick={() => visit(id)}>{content}</button>
+            : <ChapterStartLink key={id} className={className} href={`#${questionAnchor(id)}`}>{content}</ChapterStartLink>;
         })}
         <span>{ko ? `${questions.length - unanswered.length} / ${questions.length} 선택` : `${questions.length - unanswered.length} / ${questions.length} answered`}</span>
       </nav>}
@@ -135,6 +189,7 @@ export function ConceptCheckRenderer<QuestionId extends string>({
         const next = wrong.find((item) => questions.indexOf(item) > index) ?? wrong[0];
         return (
           <fieldset
+            hidden={single && current !== question.id}
             id={questionAnchor(question.id)}
             tabIndex={-1}
             className={purpose === "transfer" ? "concept-question concept-question-transfer" : "concept-question"}
@@ -197,7 +252,7 @@ export function ConceptCheckRenderer<QuestionId extends string>({
                 )}
               </div>
             ) : null}
-            {purpose === "core" && edited.includes(question) && (
+            {!single && purpose === "core" && edited.includes(question) && (
               <ChapterStartLink className="concept-retry-next" href={"#" + (next ? questionAnchor(next.id) : submitId)}>
                 {next
                   ? (ko ? `다음 오답 · ${next.index}번` : `Next missed question · ${next.index}`)
@@ -208,23 +263,47 @@ export function ConceptCheckRenderer<QuestionId extends string>({
         );
       })}
 
-      <div className="concept-check-actions">
+      {single && (
+        <div className="quiz-pager">
+          <button type="button" disabled={position <= 0} onClick={() => visit(questions[position - 1].id)}>
+            ← {ko ? "이전" : "Previous"}
+          </button>
+          {nextWrong && nextWrong.id !== current ? (
+            <button type="button" onClick={() => visit(nextWrong.id)}>
+              {ko ? `다음 오답 · ${nextWrong.index}번` : `Next retry · ${nextWrong.index}`} →
+            </button>
+          ) : nextUnanswered && nextUnanswered.id !== current ? (
+            <button type="button" onClick={() => visit(nextUnanswered.id)}>
+              {ko ? `다음 문제 · ${nextUnanswered.index}번` : `Next · ${nextUnanswered.index}`} →
+            </button>
+          ) : position < questions.length - 1 && allAnswered ? (
+            <button type="button" onClick={() => visit(questions[position + 1].id)}>
+              {ko ? "다음" : "Next"} →
+            </button>
+          ) : !allAnswered && <span>{ko ? "답을 하나 고르세요" : "Choose an answer"}</span>}
+        </div>
+      )}
+      <div className="concept-check-actions" hidden={single && !allAnswered}>
         <button
           type="submit"
           id={submitId}
           className="button button-primary concept-check-submit"
-          disabled={!allAnswered}
+          disabled={!allAnswered || (single && submitted)}
           onKeyDown={checkAnswersWithKeyboard}
         >
           {copy.checkAnswers}
         </button>
-        <div className="concept-check-summary" role="status" aria-live="polite">
-          {submitted ? (mastered ? copy.completed : copy.retry) : edited.length
+        <div className="concept-check-summary" tabIndex={-1} role="status" aria-live="polite">
+          {submitted ? (mastered ? copy.completed : single
+            ? (ko ? `다시 풀 문제 ${wrong.length}개 · 힌트를 읽고 답을 바꿔 보세요.` : `${wrong.length} to retry. Use the hints and change your answers.`)
+            : copy.retry) : edited.length
             ? (ko ? `${edited.length}문항 수정됨 · 다시 채점해 주세요.` : `${edited.length} edited · Check your answers again.`)
-            : copy.idle}
+            : single && allAnswered
+              ? (ko ? "답을 확인하면 다시 풀 문제로 이동해요." : "Check your answers to jump to the first missed question.")
+              : copy.idle}
         </div>
       </div>
-      {purpose === "core" && wrong.length > 0 && (
+      {!single && purpose === "core" && wrong.length > 0 && (
         <nav className="concept-retry-list" aria-label={ko ? "오답 복습" : "Review missed questions"}>
           <strong>{ko ? `다시 볼 문제 ${wrong.length}개` : `Questions to retry · ${wrong.length}`}</strong>
           {wrong.map(({ id, index }) => (

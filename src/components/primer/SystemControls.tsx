@@ -9,6 +9,12 @@ export function Permissions() {
   return (
     <Experiment
       kind="permissions"
+      challenge={{
+        goal: t("방문자가 Hello!를 읽게 하기", "Let the visitor read Hello!"),
+        reached: allowed,
+        show: () => { setCross(true); setRead(true); },
+        reset: () => { setCross(false); setRead(true); },
+      }}
       question={t("파일을 읽으려면 어떤 권한이 필요할까요?", "What lets a visitor read the file?")}
       action={t(
         "방문자는 소유자가 아니고 소유 그룹에도 속하지 않아요. 두 권한을 하나씩 바꿔 보세요.",
@@ -66,6 +72,12 @@ export function ReceiveQueue() {
   return (
     <Experiment
       kind="receive"
+      challenge={{
+        goal: t("앱에서 HELLO를 전부 읽기", "Read all of HELLO in the app"),
+        reached: count === message.length,
+        show: () => setCount(message.length),
+        reset: () => setCount(0),
+      }}
       question={t("도착한 글을 앱이 읽었을까요?", "Has the app read the message?")}
       action={t(
         "컴퓨터가 HELLO 다섯 글자를 받았어요. 한 번에 한 글자씩 앱으로 옮겨 보세요.",
@@ -129,19 +141,26 @@ export function Balancer() {
   const [online, setOnline] = useState(true);
   const [last, setLast] = useState("B");
   const [counts, setCounts] = useState([0, 0]);
+  const [whileOffline, setWhileOffline] = useState(0);
   const next = online && last === "B" ? "A" : "B";
   const total = counts[0] + counts[1];
   return (
     <Experiment
       kind="balancer"
+      challenge={{
+        goal: t("A 없이 두 요청을 B로 보내기", "Send two requests to B with A offline"),
+        reached: !online && whileOffline >= 2,
+        show: () => { setOnline(false); setLast("B"); setCounts([0, 2]); setWhileOffline(2); },
+        reset: () => { setOnline(true); setLast("B"); setCounts([0, 0]); setWhileOffline(0); },
+      }}
       question={t("서버 하나가 멈추면 어디로 보낼까요?", "Which server gets the next request?")}
       action={t(
-        "요청을 몇 번 보낸 뒤 A를 꺼 보세요. 새 연결을 받을 서버와 누적 횟수를 확인하세요.",
-        "Send a few requests, then turn off A. Check which server gets the next connection and compare the totals.",
+        "A를 끄고 요청을 두 번 보내세요. 어느 서버의 숫자가 늘어날까요?",
+        "Turn off A and send two requests. Which server’s count goes up?",
       )}
       controls={
         <>
-          <Switch active={online} onChange={setOnline}>
+          <Switch active={online} onChange={value => { setOnline(value); setWhileOffline(0); }}>
             {t("A 작동", "A online")}
           </Switch>
           <button
@@ -149,6 +168,7 @@ export function Balancer() {
             className="primer-change"
             onClick={() => {
               setCounts([counts[0] + Number(next === "A"), counts[1] + Number(next === "B")]);
+              if (!online) setWhileOffline(n => n + 1);
               setLast(next);
             }}
           >
@@ -160,7 +180,7 @@ export function Balancer() {
             onClick={() => {
               setOnline(true);
               setLast("B");
-              setCounts([0, 0]);
+              setCounts([0, 0]); setWhileOffline(0);
             }}
           >
             {t("처음으로", "Reset")}

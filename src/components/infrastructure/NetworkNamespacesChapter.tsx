@@ -294,6 +294,7 @@ sudo ip netns exec app ss -lnt '( sport = :8080 )'`}</pre>
               </span>
             </div>
             <CompleteChapter
+              steps={{ lab: topologyLabComplete, followUp: incidentsComplete, quiz: conceptsMastered }}
               curriculumSlug={INFRASTRUCTURE_CURRICULUM_SLUG}
               slug="network-namespaces-and-boundaries"
               canComplete={canComplete}

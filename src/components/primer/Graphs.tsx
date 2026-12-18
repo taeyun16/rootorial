@@ -20,6 +20,12 @@ export function GraphExperiment({ vector }: { vector: boolean }) {
   return (
     <Experiment
       kind={vector ? "vector" : "loss"}
+      challenge={{
+        goal: vector ? t("끝점을 [4, 2]에 놓기", "Reach [4, 2]") : t("손실을 0으로 만들기", "Bring loss to zero"),
+        reached: value === (vector ? 2 : 3),
+        show: () => setValue(vector ? 2 : 3),
+        reset: () => setValue(1),
+      }}
       question={
         vector
           ? t("방향은 그대로, 길이만 바꾸려면?", "Can you stretch an arrow without turning it?")

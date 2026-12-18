@@ -9,6 +9,7 @@ type Case = {
   stop?: 1 | 2;
 };
 export type ChapterExample = {
+  goal: Text;
   question: Text;
   action: Text;
   labels: readonly [Text, Text, Text];
@@ -29,6 +30,7 @@ function view(
 
 export const chapterExamples: Record<string, ChapterExample> = {
   "boot-to-shell": {
+    goal: ["첫 프로그램이 PID 1로 시작되는지 확인하기", "Find the first program running as PID 1"],
     question: ["커널이 없으면 어떻게 될까요?", "What happens without a kernel?"],
     action: [
       "커널을 넣어 보세요. 전원을 켠 뒤 첫 프로그램까지 이어지는 과정을 따라가요.",
@@ -69,6 +71,7 @@ export const chapterExamples: Record<string, ChapterExample> = {
     ],
   },
   "processes-and-signals": {
+    goal: ["터미널 대신 out.log에 출력 보내기", "Send output to out.log instead of the terminal"],
     question: ["자식이 쓴 글은 어디로 갈까요?", "Where does a child process write?"],
     action: [
       "부모의 출력 위치를 고르세요. 자식은 만들어질 때 이 연결을 물려받아요.",
@@ -108,6 +111,7 @@ export const chapterExamples: Record<string, ChapterExample> = {
     ],
   },
   "storage-and-filesystems": {
+    goal: ["같은 폴더에서 datafs의 파일 보기", "See files from datafs in the same folder"],
     question: ["같은 폴더인데 파일이 사라졌어요", "Where did the file go?"],
     action: [
       "다른 저장 공간을 폴더에 연결해 보세요. 연결을 풀면 무엇이 다시 보이나요?",
@@ -147,6 +151,7 @@ export const chapterExamples: Record<string, ChapterExample> = {
     ],
   },
   "assemble-a-tiny-linux": {
+    goal: ["첫 프로그램 /init 실행하기", "Start the first program, /init"],
     question: ["첫 프로그램이 왜 멈출까요?", "Why can’t the first program start?"],
     action: [
       "시작 파일에 실행 권한을 주세요. 파일이 있다는 것과 실행할 수 있다는 것은 달라요.",
@@ -187,6 +192,7 @@ export const chapterExamples: Record<string, ChapterExample> = {
     ],
   },
   "interfaces-addresses-and-loopback": {
+    goal: ["컴퓨터 밖으로 나가는 통로 찾기", "Find the interface that sends traffic off the machine"],
     question: ["내 컴퓨터로 보내도 선을 탈까요?", "Does a local message leave the machine?"],
     action: [
       "목적지를 바꿔 보세요. 자기 자신과 옆 컴퓨터로 가는 출구가 달라요.",
@@ -226,6 +232,7 @@ export const chapterExamples: Record<string, ChapterExample> = {
     ],
   },
   "subnets-neighbors-and-gateways": {
+    goal: ["다른 네트워크로 갈 때 첫 수신자 찾기", "Find the first hop to another network"],
     question: ["첫 번째로 누구에게 건넬까요?", "Who gets the first frame?"],
     action: [
       "출발지는 10.0.0.2/24예요. 목적지를 바꿔 첫 상대의 주소를 확인하세요.",
@@ -265,6 +272,7 @@ export const chapterExamples: Record<string, ChapterExample> = {
     ],
   },
   "routes-and-packet-paths": {
+    goal: ["더 구체적인 경로로 출구 바꾸기", "Change the exit with a more specific route"],
     question: ["같은 목적지, 어느 길로 갈까요?", "Two routes, which one wins?"],
     action: [
       "10.2.3.4로 보낼 때 더 구체적인 경로를 추가해 보세요.",
@@ -304,6 +312,7 @@ export const chapterExamples: Record<string, ChapterExample> = {
     ],
   },
   "dns-and-service-reachability": {
+    goal: ["주소를 찾은 뒤 80번 포트에 연결하기", "Connect to port 80 after looking up the address"],
     question: ["주소는 찾았는데 왜 연결이 안 될까요?", "Why can a known address refuse a connection?"],
     action: [
       "서버의 80번 포트를 열어 보세요. 주소를 찾는 단계와 연결하는 단계를 따로 살펴봐요.",
@@ -344,6 +353,7 @@ export const chapterExamples: Record<string, ChapterExample> = {
     ],
   },
   "diagnose-a-linux-network": {
+    goal: ["목적지에 도착한 뒤 연결이 막힌 곳 찾기", "Locate the failure after the packet arrives"],
     question: ["어디서 처음 막혔을까요?", "Where did the request stop?"],
     action: [
       "두 고장을 번갈아 만들어 보세요. 막힌 위치에 따라 먼저 확인할 명령이 달라져요.",
@@ -385,6 +395,7 @@ export const chapterExamples: Record<string, ChapterExample> = {
     ],
   },
   "network-namespaces-and-boundaries": {
+    goal: ["앱에서 호스트의 서버에 닿지 않는 이유 찾기", "See why the app cannot reach the host’s server"],
     question: ["같은 주소인데 다른 곳에 닿을까요?", "Can the same address point elsewhere?"],
     action: [
       "127.0.0.1을 호출하는 쪽을 바꾸세요. 자기 자신이 누구인지가 달라져요.",
@@ -425,6 +436,7 @@ export const chapterExamples: Record<string, ChapterExample> = {
     ],
   },
   "veth-bridges-and-routing": {
+    goal: ["가상 케이블 반대편까지 신호 보내기", "Get a signal to the far end of the virtual cable"],
     question: ["가상 케이블 한쪽을 끄면?", "What if one cable end is off?"],
     action: [
       "두 끝을 연결한 가상 케이블이에요. 반대쪽을 켜서 신호가 어디까지 가는지 보세요.",
@@ -465,6 +477,7 @@ export const chapterExamples: Record<string, ChapterExample> = {
     ],
   },
   "egress-nat-and-conntrack": {
+    goal: ["답장이 원래 주소로 돌아가는 과정 따라가기", "Trace a reply back to the original address"],
     question: ["답장은 어떻게 나를 찾을까요?", "How does a reply find you?"],
     action: [
       "나가는 요청과 돌아오는 응답을 번갈아 보세요. 가운데 장치가 주소를 바꿔요.",
@@ -504,6 +517,7 @@ export const chapterExamples: Record<string, ChapterExample> = {
     ],
   },
   "network-policy-and-firewalls": {
+    goal: ["라우터를 통과하는 패킷의 검사 위치 찾기", "Find where the router checks forwarded packets"],
     question: ["라우터가 받을까요, 전달할까요?", "Receive or forward?"],
     action: [
       "목적지를 바꾸세요. 라우터가 직접 받는지에 따라 적용할 방화벽 규칙이 달라요.",
@@ -543,6 +557,7 @@ export const chapterExamples: Record<string, ChapterExample> = {
     ],
   },
   "assemble-a-namespace-platform": {
+    goal: ["앱에서 데이터베이스로 연결하기", "Connect the app to the database"],
     question: ["누가 데이터베이스에 닿을까요?", "Who can reach the database?"],
     action: [
       "요청을 보내는 쪽을 바꾸세요. 이 설계에서는 앱만 데이터베이스에 연결할 수 있어요.",

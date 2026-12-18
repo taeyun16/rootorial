@@ -240,6 +240,7 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("개념 확인", "Concept check")}</span>
             </div>
             <CompleteChapter
+              steps={{ lab: Object.values(policyCompletion).every(Boolean), followUp: incidentsComplete, quiz: conceptsMastered }}
               curriculumSlug={INFRASTRUCTURE_CURRICULUM_SLUG}
               slug="network-policy-and-firewalls"
               canComplete={canComplete}

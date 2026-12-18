@@ -389,6 +389,7 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
             <CompleteChapter
+              steps={{ lab: xorLabComplete, followUp: backpropLabComplete, quiz: conceptsMastered }}
               curriculumSlug={TRANSFORMER_CURRICULUM_SLUG}
               slug="neural-networks"
               canComplete={canComplete}

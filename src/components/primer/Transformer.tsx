@@ -9,6 +9,12 @@ function Xor() {
   return (
     <Experiment
       kind="xor"
+      challenge={{
+        goal: t("왼쪽만 켜서 불 밝히기", "Light it using only the left switch"),
+        reached: pair[0] === 1 && pair[1] === 0,
+        show: () => setPair([1, 0]),
+        reset: () => setPair([0, 1]),
+      }}
       question={t("스위치 두 개로 불을 켜려면?", "When does the light turn on?")}
       action={t(
         "A와 B를 켜고 끄세요. 네 가지 조합 중 결과가 1인 칸을 찾아보세요.",
@@ -70,6 +76,12 @@ function Batches() {
   return (
     <Experiment
       kind="batch"
+      challenge={{
+        goal: t("일곱 장을 세 묶음으로 나누기", "Split seven cards into three batches"),
+        reached: count === 3,
+        show: () => setSize(3),
+        reset: () => setSize(2),
+      }}
       question={t("일곱 장을 몇 묶음으로 나눌까요?", "How many batches make a pass?")}
       action={t(
         "한 번에 몇 장씩 읽을지 정해 보세요. 마지막 묶음이 작아도 학습에 써요.",
@@ -116,6 +128,12 @@ function Lookup() {
   return (
     <Experiment
       kind="lookup"
+      challenge={{
+        goal: t("[1, 4]를 꺼내는 단어 찾기", "Find the word that returns [1, 4]"),
+        reached: id === 2,
+        show: () => setId(2),
+        reset: () => setId(0),
+      }}
       question={t("단어가 숫자로 바뀌는 순간", "How does a word become numbers?")}
       action={t(
         "단어를 누르세요. 같은 번호가 붙은 줄에서 숫자 두 개를 꺼냅니다.",
@@ -156,6 +174,12 @@ function Order() {
   return (
     <Experiment
       kind="sequence"
+      challenge={{
+        goal: t("두 수로 결과 4 만들기", "Make the result 4"),
+        reached: reverse,
+        show: () => setReverse(true),
+        reset: () => setReverse(false),
+      }}
       question={t("같은 두 수를 거꾸로 읽으면?", "What if we reverse the order?")}
       action={t(
         "앞의 수는 절반만 기억하고 뒤의 수는 그대로 더해요. 순서를 뒤집어 보세요.",
@@ -202,6 +226,12 @@ function Weights({ attention }: { attention: boolean }) {
   return (
     <Experiment
       kind={attention ? "scores" : "tokens"}
+      challenge={{
+        goal: attention ? t("Seoul에 80% 모으기", "Give Seoul 80%") : t("sat의 확률을 90%로 높이기", "Raise the probability of sat to 90%"),
+        reached: second,
+        show: () => setSecond(true),
+        reset: () => setSecond(false),
+      }}
       question={
         attention
           ? t("질문이 바뀌면 어디를 볼까요?", "Which word matters for this question?")
@@ -280,6 +310,12 @@ function Mask() {
   return (
     <Experiment
       kind="mask"
+      challenge={{
+        goal: t("cat에서 sat도 볼 수 있게 하기", "Let cat see sat"),
+        reached: row === 1 && !causal,
+        show: () => { setRow(1); setCausal(false); },
+        reset: () => { setRow(1); setCausal(true); },
+      }}
       question={t("지금 읽는 단어는 어디까지 볼 수 있을까요?", "How far can a word see?")}
       action={t(
         "행을 고른 뒤 미래 가리기를 켜고 꺼 보세요. 점이 찍힌 칸만 참고할 수 있어요.",
@@ -332,6 +368,12 @@ function Residual() {
   return (
     <Experiment
       kind="skip"
+      challenge={{
+        goal: t("원래 입력 3을 더해 4 만들기", "Add the original 3 to get 4"),
+        reached: skip && delta === 1,
+        show: () => { setSkip(true); setDelta(1); },
+        reset: () => { setSkip(false); setDelta(1); },
+      }}
       question={t("변환한 값에 입력을 더한다면?", "What does a shortcut add?")}
       action={t(
         "변화량을 바꾸고 잔차 연결을 켜 보세요. 입력 3이 지름길로도 전달돼요.",

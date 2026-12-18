@@ -1,3 +1,6 @@
+import { ChapterStartLink } from "./ChapterStartLink";
+import { chapterPractice } from "../data/chapterPractice";
+import { transformerLearningGuides, transformerLearningGuideSlugs } from "../data/transformerLearningGuide";
 import { useLocalLearning } from "./LocalLearning";
 import { Link } from "@tanstack/react-router";
 import { useId } from "react";
@@ -11,13 +14,49 @@ type CompleteChapterProps = {
   curriculumSlug?: string;
   canComplete?: boolean;
   lockedMessage?: string;
+  steps?: { lab: boolean; followUp?: boolean; quiz: boolean };
 };
+
+function CheckpointLinks({ slug, steps }: Pick<CompleteChapterProps, "slug" | "steps">) {
+  const { locale } = useLocale();
+  if (!steps) return null;
+  const ko = locale === "ko";
+  const guide = transformerLearningGuideSlugs.find(key => key === slug);
+  const targets = guide ? transformerLearningGuides[guide].coreActions : undefined;
+  const lab = targets?.[0]?.href ?? chapterPractice[slug]?.target;
+  if (!lab) return null;
+  const tasks = [
+    { href: lab, done: steps.lab, label: targets?.[0]?.label[locale] ?? (ko ? "필수 실습" : "Main lab") },
+    ...(steps.followUp === undefined ? [] : [{
+      href: targets?.[1]?.href ?? (slug === "boot-to-shell" ? "#diagnose" : "#incidents"),
+      done: steps.followUp,
+      label: targets?.[1]?.label[locale] ?? (ko ? "사례 진단" : "Diagnose"),
+    }]),
+    { href: "#check", done: steps.quiz, label: ko ? "이해 확인" : "Quiz" },
+  ];
+  const next = tasks.findIndex(item => !item.done);
+  return (
+    <nav className="checkpoint-links" aria-label={ko ? "완료 조건 바로가기" : "Go to a required activity"}>
+      {tasks.map(({ href, done, label }, i) => (
+        <ChapterStartLink key={href} href={href}
+          className={`checkpoint-link${done ? " is-done" : i === next ? " is-next" : ""}`}>
+          <span aria-hidden="true">{done ? "✓" : i + 1}</span>
+          <div><small>{done ? (ko ? "완료" : "Done")
+            : i === next ? (ko ? "여기서 계속" : "Continue here") : (ko ? "남은 활동" : "To do")}</small>
+            <strong>{label}</strong></div>
+          <span aria-hidden="true">↑</span>
+        </ChapterStartLink>
+      ))}
+    </nav>
+  );
+}
 
 export function CompleteChapter({
   slug,
   curriculumSlug = TRANSFORMER_CURRICULUM_SLUG,
   canComplete = true,
   lockedMessage,
+  steps,
 }: CompleteChapterProps) {
   const { completed, markComplete, retry, status, storageAvailable } = useProgress();
   const { locale } = useLocale();
@@ -89,7 +128,8 @@ export function CompleteChapter({
   }
 
   return (
-    <div>
+    <div className="chapter-completion">
+      {!canComplete && <CheckpointLinks slug={slug} steps={steps} />}
       <button
         type="button"
         className="button button-primary complete-button"

@@ -1,3 +1,4 @@
+import { ChatCircleDotsIcon } from "@phosphor-icons/react";
 import {
   SignInButton,
   SignUpButton,
@@ -328,7 +329,7 @@ function ContentFeedbackCore({
         aria-expanded={open}
         aria-controls={panelId}
       >
-        <span className="content-feedback-toggle-icon" aria-hidden="true">?</span>
+        <span className="content-feedback-toggle-icon" aria-hidden="true"><ChatCircleDotsIcon size={22} weight="bold" /></span>
         <span>{t("의견", "Feedback")}</span>
       </button>
     </aside>

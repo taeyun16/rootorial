@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useLocale } from "../../features/localization/localization";
+import { CommandBuilder } from "./CommandBuilder";
 import { ChapterStartLink } from "../ChapterStartLink";
 import "./shell-guidance.css";
 import { useTerminalOutput } from "./useTerminalOutput";
@@ -334,7 +335,7 @@ export function LinuxShellWorkspace({
 
       <div className="linux-shell-workspace">
         <div className="linux-sim-terminal">
-          {chapter && (
+          {chapter && <div className="shell-instructions">
             <div className="shell-task-guide">
               <div className="shell-steps" aria-hidden="true">
                 {taskItems.map(([title], index) => <span key={title} data-complete={taskState[index]} />)}
@@ -355,7 +356,12 @@ export function LinuxShellWorkspace({
                 </ChapterStartLink>
               )}
             </div>
-          )}
+            {nextTask && <CommandBuilder key={nextTask[1]} example={nextTask[1]} draft={command} inputId={inputId}
+              onFill={(line, ready) => {
+                if (ready) fillCommand(line);
+                else { history.leave(); setCommand(line); setFilled(false); }
+              }} />}
+          </div>}
           <div className="linux-terminal-toolbar">
             <div aria-hidden="true"><span /><span /><span /></div>
             <strong>
@@ -381,6 +387,8 @@ export function LinuxShellWorkspace({
                 {entry.output ? <pre className={entry.exitCode === 0 ? undefined : "is-error"}>{entry.output}</pre> : null}
                 {chapter && <div className="shell-effect" data-failed={entry.exitCode !== 0}>
                   <b>exit {entry.exitCode}</b>
+                  <span>{entry.observedDenial ? (ko ? "예상한 거부" : "Expected denial")
+                    : entry.exitCode === 0 ? (ko ? "성공" : "Success") : (ko ? "실패" : "Failed")}</span>
                   {entry.effect && <span>{entry.effect} <code>{entry.path}</code></span>}
                 </div>}
               </div>

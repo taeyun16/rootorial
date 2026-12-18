@@ -239,6 +239,7 @@ $ getconf PAGESIZE`}</pre>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
             <CompleteChapter
+              steps={{ lab: memoryLabComplete, followUp: incidentsComplete, quiz: conceptsMastered }}
               curriculumSlug={LINUX_CURRICULUM_SLUG}
               slug="memory-and-virtual-addresses"
               canComplete={canComplete}

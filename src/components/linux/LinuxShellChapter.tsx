@@ -224,6 +224,7 @@ export function LinuxShellChapter({ learnerCount = 0 }: { learnerCount?: number 
               )}
             </p>
             <CompleteChapter
+              steps={{ lab: labComplete, quiz: conceptsMastered }}
               curriculumSlug={LINUX_CURRICULUM_SLUG}
               slug="shell-and-filesystem"
               canComplete={canComplete}

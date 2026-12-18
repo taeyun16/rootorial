@@ -432,6 +432,7 @@ export function VectorsChapter({ learnerCount = 0 }: { learnerCount?: number }) 
                 : "If you can explain vector direction and magnitude, use reshape and axis to trace batch, tokens, d_model shapes, and predict the sign of a dot product, you have reached this chapter's goal."}
             </p>
             <CompleteChapter
+              steps={{ lab: shapePracticeComplete, followUp: axisPracticeComplete, quiz: mastered }}
               slug="vectors"
               canComplete={readiness.ready}
               lockedMessage={readiness.message}

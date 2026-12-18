@@ -369,6 +369,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
             <CompleteChapter
+              steps={{ lab: labComplete, quiz: conceptsMastered }}
               curriculumSlug={TRANSFORMER_CURRICULUM_SLUG}
               slug="attention"
               canComplete={canComplete}

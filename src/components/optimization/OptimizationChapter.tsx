@@ -325,6 +325,7 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
             <CompleteChapter
+              steps={{ lab: descentLabComplete, quiz: conceptsMastered }}
               curriculumSlug={TRANSFORMER_CURRICULUM_SLUG}
               slug="optimization"
               canComplete={canComplete}

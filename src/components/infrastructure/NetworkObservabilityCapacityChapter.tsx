@@ -240,6 +240,7 @@ export function NetworkObservabilityCapacityChapter({ learnerCount = 0 }: { lear
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("개념 확인", "Concept check")}</span>
             </div>
             <CompleteChapter
+              steps={{ lab: Object.values(labCompletion).every(Boolean), followUp: incidentsComplete, quiz: conceptsMastered }}
               curriculumSlug={INFRASTRUCTURE_CURRICULUM_SLUG}
               slug="network-observability-and-capacity"
               canComplete={canComplete}

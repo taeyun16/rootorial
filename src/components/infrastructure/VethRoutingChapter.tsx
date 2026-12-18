@@ -229,6 +229,7 @@ ip netns exec app ss -lnt '( sport = :8080 )'`}</pre>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("개념 확인", "Concept check")}</span>
             </div>
             <CompleteChapter
+              steps={{ lab: Object.values(topologyCompletion).every(Boolean), followUp: incidentsComplete, quiz: conceptsMastered }}
               curriculumSlug={INFRASTRUCTURE_CURRICULUM_SLUG}
               slug="veth-bridges-and-routing"
               canComplete={canComplete}

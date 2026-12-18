@@ -260,7 +260,7 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
               <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("네 사례", "Four incidents")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("다섯 개념", "Five concepts")}</span>
             </div>
-            <CompleteChapter curriculumSlug={INFRASTRUCTURE_CURRICULUM_SLUG} slug="assemble-a-namespace-platform" canComplete={canComplete} lockedMessage={t("1–7장 증거 모으기, scenario 네 개, 사례 네 개, 개념 확인 다섯 문제를 모두 마치세요.", "Finish collecting the chapter 1–7 evidence, the four scenarios, the four incidents, and the five concept checks.")} />
+            <CompleteChapter steps={{ lab: Object.values(labCompletion).every(Boolean), followUp: incidentsComplete, quiz: conceptsMastered }} curriculumSlug={INFRASTRUCTURE_CURRICULUM_SLUG} slug="assemble-a-namespace-platform" canComplete={canComplete} lockedMessage={t("1–7장 증거 모으기, scenario 네 개, 사례 네 개, 개념 확인 다섯 문제를 모두 마치세요.", "Finish collecting the chapter 1–7 evidence, the four scenarios, the four incidents, and the five concept checks.")} />
           </section>
 
           <CitationSection

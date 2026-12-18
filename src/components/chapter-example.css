@@ -286,3 +286,66 @@
 .primer-bytes b:empty { background: white; border: 1px dashed #abb2cb; }
 .primer-bars > div[data-off=true] { color: #943703; }
 .primer-bars > div[data-off=true] i i { background: #82899e; }
+
+/* Keep the reference value visible while the learner changes the model. */
+.lesson-hero .chapter-example {
+  grid-template-rows: auto 1fr auto;
+  overflow: clip;
+  border-color: #d3d8ed;
+  box-shadow: 0 10px 28px -16px #25276a38;
+}
+.chapter-example .primer-surface {
+  align-self: stretch;
+  border-bottom-left-radius: 0;
+  background: radial-gradient(#dee1f5 1px,transparent 1px) center/19px 19px, linear-gradient(155deg,#fafaff,#eff1ff);
+}
+.primer-caption {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #5142bf;
+  font: 750 14px/1.45 var(--sans);
+  margin-bottom: 10px;
+}
+.primer-caption span { color: #58647e; border-left: 1px solid #cbd0e6; padding-left: 10px; font-weight: 500; }
+.primer-instruction { align-self: start; }
+.primer-reading { align-self: stretch; }
+.primer-values { display: flex; gap: 5px 10px; align-items: center; flex-wrap: wrap; margin-top: 5px; line-height: 1.45; }
+.primer-values del { text-decoration: none; font-weight: 550; color: #58647e; }
+.primer-values i { color: #6156bc; font-style: normal; }
+.primer-values b { color: #292061; font-size: clamp(19px,2.1cqi,25px); letter-spacing: -.015em; }
+.primer-challenge {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  gap: 14px;
+  grid-column: 1/-1;
+  align-items: center;
+  padding: 14px clamp(16px,2.5cqi,30px);
+  border-top: 1px solid #dce0ef;
+  background: #fafaff;
+}
+.primer-challenge > span {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #e9e6ff;
+  color: #4934bc;
+  font: 800 24px/1 var(--sans);
+}
+.primer-challenge small { color: #5142bf; font: 720 13px/1.4 var(--sans); display: block; }
+.primer-challenge strong { font: 670 16px/1.5 var(--sans); }
+.primer-challenge button { color: #4030b0; border-color: #bdb5f4; }
+.chapter-example[data-reached=true] .primer-challenge { background: #edfaf5; border-color: #bee6d9; }
+.chapter-example[data-reached=true] .primer-challenge > span { background: #087963; color: white; }
+.chapter-example[data-reached=true] :is(.primer-challenge small,.primer-values b) { color: #056457; }
+.chapter-example .primer-change:enabled:hover { background: #35248e; color: white; }
+@container opening (max-width:760px) {
+  .primer-caption { margin-bottom: 6px; font-size: 13px; }
+  .primer-challenge { padding: 12px 14px; gap: 10px; grid-template-columns: minmax(0,1fr) auto; }
+  .primer-challenge strong { font-size: 15px; }
+  .primer-challenge > span { display: none; }
+  .primer-challenge button { font-size: 14px; padding-inline: 10px; }
+  .chapter-example .primer-surface { gap: 12px; padding-block: 14px; }
+}

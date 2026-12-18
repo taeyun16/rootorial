@@ -196,7 +196,7 @@ ip netns exec app-c ss -lnt '( sport = :8080 )'`}</pre>
               <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("service-path 사례 진단", "Service-path incident diagnosis")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("개념 확인", "Concept check")}</span>
             </div>
-            <CompleteChapter curriculumSlug={INFRASTRUCTURE_CURRICULUM_SLUG} slug="service-discovery-and-load-balancing" canComplete={canComplete} lockedMessage={t("두 service-path mode, 네 사례와 다섯 개념 확인을 모두 완료하세요.", "Complete both service-path modes, all four incidents, and all five concept checks.")} />
+            <CompleteChapter steps={{ lab: Object.values(labCompletion).every(Boolean), followUp: incidentsComplete, quiz: conceptsMastered }} curriculumSlug={INFRASTRUCTURE_CURRICULUM_SLUG} slug="service-discovery-and-load-balancing" canComplete={canComplete} lockedMessage={t("두 service-path mode, 네 사례와 다섯 개념 확인을 모두 완료하세요.", "Complete both service-path modes, all four incidents, and all five concept checks.")} />
           </section>
 
           <CitationSection

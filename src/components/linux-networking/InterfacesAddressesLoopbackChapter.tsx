@@ -228,6 +228,7 @@ export function InterfacesAddressesLoopbackChapter({
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("다섯 개념 확인", "Five concept checks")}</span>
             </div>
             <CompleteChapter
+              steps={{ lab: figureMastered, followUp: incidentsComplete, quiz: conceptsMastered }}
               curriculumSlug={LINUX_NETWORKING_CURRICULUM_SLUG}
               slug="interfaces-addresses-and-loopback"
               canComplete={canComplete}

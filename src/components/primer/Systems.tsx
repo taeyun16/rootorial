@@ -28,6 +28,12 @@ function Journey({ example }: { example: ChapterExample }) {
   return (
     <Experiment
       kind="journey"
+      challenge={{
+        goal: text(example.goal),
+        reached: choice === 1 && finished,
+        show: () => { setChoice(1); setStep(null); },
+        reset: () => { setChoice(0); setStep(null); },
+      }}
       question={text(example.question)}
       action={text(example.action)}
       controls={
@@ -110,6 +116,12 @@ function Memory() {
   return (
     <Experiment
       kind="memory"
+      challenge={{
+        goal: t("자식만 새 메모리 칸 F12에 쓰기", "Let only the child write to F12"),
+        reached: write,
+        show: () => setWrite(true),
+        reset: () => { setWrite(false); setByte(24); },
+      }}
       question={t("처음 쓸 때 무엇이 복사될까요?", "What changes on the first write?")}
       action={t(
         "부모와 자식이 같은 메모리를 읽고 있어요. 자식이 값을 쓰게 해 보세요.",
@@ -173,6 +185,12 @@ function Segment() {
   return (
     <Experiment
       kind="segments"
+      challenge={{
+        goal: t("2,000바이트를 세 조각으로 나누기", "Split 2,000 bytes into three segments"),
+        reached: count === 3,
+        show: () => setLimit(700),
+        reset: () => setLimit(1000),
+      }}
       question={t("2,000바이트를 몇 조각으로 보낼까요?", "How many segments for 2,000 bytes?")}
       action={t(
         "한 조각에 넣을 수 있는 최대 데이터 양을 줄여 보세요.",
@@ -216,6 +234,12 @@ function Availability() {
   return (
     <Experiment
       kind="zones"
+      challenge={{
+        goal: t("A 구역이 멈춰도 두 대 유지하기", "Keep two servers running when zone A fails"),
+        reached: failed && count === 2,
+        show: () => { setZones(["A", "B", "B"]); setFailed(true); },
+        reset: () => { setZones(["A", "A", "A"]); setFailed(false); },
+      }}
       question={t("한 구역이 멈춰도 서버가 남을까요?", "Can any server survive a zone failure?")}
       action={t(
         "서버를 누르면 다른 구역으로 옮겨요. 몇 대를 옮긴 뒤 A 구역의 전원을 꺼 보세요.",
@@ -276,6 +300,12 @@ function Capacity() {
   return (
     <Experiment
       kind="queue"
+      challenge={{
+        goal: t("한 번 진행한 뒤 다음 대기를 0건으로 줄이기", "Advance time and get the next queue down to zero"),
+        reached: elapsed > 0 && next === 0 && rate < 100,
+        show: () => { setQueue(20); setElapsed(1); setRate(80); },
+        reset: () => { setQueue(0); setElapsed(0); setRate(120); },
+      }}
       question={t("기다리는 요청을 줄이려면?", "How can you drain the queue?")}
       action={t(
         "서버는 초당 100건을 처리해요. 1초씩 보내다가 유입량을 100 아래로 낮춰 보세요.",
