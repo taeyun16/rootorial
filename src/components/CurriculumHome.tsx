@@ -1,7 +1,10 @@
+import { CourseArtwork } from "./CourseArtwork";
+import { LessonSearch, matchesLesson } from "./LessonSearch";
+import { isRegisteredChapterId } from "../features/chapters/chapter-registry";
 import { useReviews } from "../features/progress/ReviewContext";
 import "./interactive/ReviewNotebook.css";
 import { Link } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   getCurriculum,
   INFRASTRUCTURE_CURRICULUM_SLUG,
@@ -130,7 +133,7 @@ const transformerPresentation = {
 
 const linuxPresentation = {
   ko: {
-    eyebrow: "INTERACTIVE LINUX SYSTEMS · SAMPLE",
+    eyebrow: "INTERACTIVE LINUX SYSTEMS",
     runtime: "교육용 셸 + 실제 VM",
     titleLead: "Linux 시스템을",
     titleEm: "바닥부터",
@@ -148,11 +151,11 @@ const linuxPresentation = {
     ],
     main: "LINUX SYSTEMS CURRICULUM",
     road: "첫 명령에서 작은 Linux 조립까지",
-    structure: "첫 챕터는 완성된 샘플입니다. 후속 챕터는 셸에서 확인한 상태를 실제 커널의 각 층으로 확장합니다.",
+    structure: "셸에서 경로를 따라가고 프로세스와 메모리, 저장장치, 네트워크를 연결해 작은 Linux를 조립합니다.",
     orbitLabels: ["Path 경로", "Process 프로세스", "Memory 메모리", "Network 네트워크"],
   },
   en: {
-    eyebrow: "INTERACTIVE LINUX SYSTEMS · SAMPLE",
+    eyebrow: "INTERACTIVE LINUX SYSTEMS",
     runtime: "Teaching shell + real VM",
     titleLead: "Understand Linux",
     titleEm: "from the ground up",
@@ -170,7 +173,7 @@ const linuxPresentation = {
     ],
     main: "LINUX SYSTEMS CURRICULUM",
     road: "From your first command to a tiny Linux system",
-    structure: "The first chapter is a complete sample. Later chapters expand the same observable state into each layer of a real kernel.",
+    structure: "Trace paths in the shell and connect processes, memory, storage and networking to assemble a tiny Linux system.",
     orbitLabels: ["Path", "Process", "Memory", "Network"],
   },
 } as const satisfies LocalizedPresentation;
@@ -449,7 +452,20 @@ export function CurriculumHome({
           publication.effectivePublicationStatus === "published" &&
           publication.listing !== "hidden";
   });
-  const firstOpenChapter = openChapters[0];
+  const nextChapter = openChapters.find(chapter => !completed.includes(chapter.id));
+  const startChapter = nextChapter ?? openChapters[0];
+  const startLabel = !nextChapter ? (locale === "ko" ? "첫 챕터 복습하기" : "Review the first chapter")
+    : nextChapter === openChapters[0] ? null
+    : (locale === "ko" ? "다음 챕터 이어가기" : "Continue to the next chapter");
+  const [openOnly, setOpenOnly] = useState(false);
+  const [query, setQuery] = useState("");
+  const [showDetails, setShowDetails] = useState(false);
+  const [showMatches, setShowMatches] = useState(true);
+  const searching = Boolean(query.trim());
+  const expanded = searching ? showMatches : showDetails;
+  const shown = (openOnly ? openChapters : chapters).filter(chapter =>
+    matchesLesson(query, [chapter.title, chapter.subtitle, chapter.description, chapter.slug, ...chapter.concepts]));
+
   const { rows, sync, book } = useReviews();
   const reviews = openChapters.map(chapter => ({
     chapter,
@@ -465,6 +481,7 @@ export function CurriculumHome({
   const continuationCurriculum = recommendedContinuation
     ? getCurriculum(recommendedContinuation.curriculumSlug)
     : undefined;
+  const continuationImplemented = continuationCurriculum?.chapters[locale].some(chapter => isRegisteredChapterId(chapter.id));
   const visibleChapterIds = new Set(chapters.map((chapter) => chapter.id));
   const completedInCurriculum = completed.filter((id) =>
     visibleChapterIds.has(id),
@@ -476,7 +493,7 @@ export function CurriculumHome({
   );
 
   return (
-    <main className="site-shell">
+    <main className="site-shell course-home">
       <header className="topbar">
         <Link className="wordmark" to="/" search={locale === "en" ? { lang: "en" } : {}} aria-label={c.home}>
           <RootorialMark className="wordmark-mark" />
@@ -506,12 +523,12 @@ export function CurriculumHome({
           </p>
           <PublicLearningProof count={reach.learners} locale={locale} scope="curriculum" />
           <div className="hero-actions">
-            {firstOpenChapter ? preview ? (
+            {startChapter ? preview ? (
               <a
                 className="button button-primary"
-                href={`/admin/preview/curricula/${curriculum.slug}/chapters/${firstOpenChapter.slug}${locale === "en" ? "?lang=en" : ""}`}
+                href={`/admin/preview/curricula/${curriculum.slug}/chapters/${startChapter.slug}${locale === "en" ? "?lang=en" : ""}`}
               >
-                {presentation.start} <span aria-hidden="true">→</span>
+                {startLabel ?? (locale === "ko" ? "첫 장부터 실습하기" : "Practice from chapter one")} <span aria-hidden="true">→</span>
               </a>
             ) : (
               <Link
@@ -519,11 +536,11 @@ export function CurriculumHome({
                 to="/curricula/$curriculumSlug/chapters/$chapterSlug"
                 params={{
                   curriculumSlug: curriculum.slug,
-                  chapterSlug: firstOpenChapter.slug,
+                  chapterSlug: startChapter.slug,
                 }}
                 search={locale === "en" ? { lang: "en" } : {}}
               >
-                {presentation.start} <span aria-hidden="true">→</span>
+                {startLabel ?? presentation.start} <span aria-hidden="true">→</span>
               </Link>
             ) : null}
             <a className="text-link" href="#curriculum">
@@ -541,23 +558,26 @@ export function CurriculumHome({
           </div>
         </div>
 
-        <div className="hero-visual" aria-label={presentation.overview}>
-          <div className="concept-orbit">
-            <div className="orbit-core">
-              <span>{publishedChapters.length} {locale === "ko" ? "공개" : "published"}</span>
-              <small>{upcomingChapters.length} {locale === "ko" ? "준비 중" : "coming soon"}</small>
-            </div>
-            <span className="orbit-label orbit-label-a">{presentation.orbitLabels[0]}</span>
-            <span className="orbit-label orbit-label-b">{presentation.orbitLabels[1]}</span>
-            <span className="orbit-label orbit-label-c">{presentation.orbitLabels[2]}</span>
-            <span className="orbit-label orbit-label-d">{presentation.orbitLabels[3]}</span>
+        <aside className="course-plan" aria-label={presentation.overview}>
+          <CourseArtwork slug={curriculum.slug} />
+          <div className="course-counts">
+            <span>{preview ? openChapters.length : publishedChapters.length} {preview ? (locale === "ko" ? "미리보기 가능" : "in preview") : (locale === "ko" ? "공개" : "published")}</span>
+            <span>{preview ? chapters.length - openChapters.length : upcomingChapters.length} {locale === "ko" ? "준비 중" : "coming soon"}</span>
+          </div>
+          {startChapter && <div className="course-destination">
+            <span>{nextChapter ? (locale === "ko" ? "다음 학습" : "Up next") : (locale === "ko" ? "복습" : "Review")}</span>
+            <strong>{String(startChapter.number).padStart(2, "0")} · {startChapter.title}</strong>
+            <p>{startChapter.subtitle}</p>
+          </div>}
+          <div className="course-topics" aria-label={locale === "ko" ? "주요 개념" : "Topics"}>
+            {presentation.orbitLabels.map(label => <span key={label}>{label}</span>)}
           </div>
           <div className="progress-card">
             <div>
               <span>{c.progress}</span>
               <strong>{progress}%</strong>
             </div>
-            <div className="progress-track" aria-label={`${c.totalProgress} ${progress}%`}>
+            <div className="progress-track" role="progressbar" aria-label={c.totalProgress} aria-valuenow={progress}>
               <span style={{ width: `${progress}%` }} />
             </div>
             <small role="status">
@@ -580,7 +600,7 @@ export function CurriculumHome({
               ) : null}
             </small>
           </div>
-        </div>
+        </aside>
       </section>
 
       {recommendedPrerequisite && prerequisiteCurriculum ? (
@@ -636,22 +656,6 @@ export function CurriculumHome({
         </section>
       ) : null}
 
-      <section className="principles" id="how" aria-labelledby="how-title">
-        <div>
-          <p className="section-index">{presentation.principle}</p>
-          <h2 id="how-title">{presentation.principleTitle}</h2>
-        </div>
-        <div className="principle-grid">
-          {presentation.principles.map(([title, body], index) => (
-            <article key={title}>
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              <h3>{title}</h3>
-              <p>{body}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
       <section className="curriculum-section" id="curriculum" aria-labelledby="curriculum-title">
         <div className="section-heading">
           <div>
@@ -679,8 +683,31 @@ export function CurriculumHome({
             ))}
           </aside>
         )}
-        <div className="chapter-list">
-          {chapters.map((chapter) => {
+        <div className="outline-tools">
+          <LessonSearch value={query} onChange={text => { setQuery(text); setShowMatches(true); }} controls="course-chapters" />
+          {openChapters.length > 0 && openChapters.length < chapters.length && (
+          <div className="course-filter">
+            <button type="button" aria-pressed={openOnly} aria-controls="course-chapters"
+              onClick={() => setOpenOnly(value => !value)}>
+              <span aria-hidden="true">{openOnly ? "✓" : "+"}</span>
+              {locale === "ko" ? "지금 시작할 수 있는 챕터만" : "Show available chapters only"}
+            </button>
+          </div>
+          )}
+          <button className="outline-detail" type="button" aria-pressed={expanded} aria-controls="course-chapters"
+            onClick={() => searching ? setShowMatches(!expanded) : setShowDetails(!expanded)}>
+            {locale === "ko" ? "상세 설명" : "Descriptions"} <span aria-hidden="true">{expanded ? "−" : "+"}</span>
+          </button>
+          <span role="status">{shown.length} / {chapters.length} {locale === "ko" ? "챕터 표시" : "chapters shown"}</span>
+        </div>
+        <div className="chapter-list" id="course-chapters" data-expanded={expanded}>
+          {!shown.length && <div className="outline-empty">
+            {locale === "ko" ? "조건에 맞는 챕터가 없어요." : "No chapters match your search."}
+            <button type="button" onClick={() => { setQuery(""); setOpenOnly(false); }}>
+              {locale === "ko" ? "모든 챕터 보기" : "Show all chapters"}
+            </button>
+          </div>}
+          {shown.map((chapter) => {
             const isCompleted = completed.includes(chapter.id);
             const canOpen = openChapters.includes(chapter);
             const content = (
@@ -690,6 +717,7 @@ export function CurriculumHome({
                 </div>
                 <div className="chapter-main">
                   <div className="chapter-kicker">
+                    {chapter === nextChapter && <strong>{locale === "ko" ? "다음 학습" : "Up next"}</strong>}
                     <span>{chapter.runtime}</span>
                     {chapter.estimatedMinutes ? (
                       <span>{locale === "ko" ? `약 ${chapter.estimatedMinutes}분` : `About ${chapter.estimatedMinutes} min`}</span>
@@ -745,7 +773,7 @@ export function CurriculumHome({
         </div>
       </section>
 
-      {recommendedContinuation && continuationCurriculum ? (
+      {recommendedContinuation && continuationCurriculum && continuationImplemented ? (
         <section
           className="curriculum-readiness curriculum-continuation"
           aria-labelledby="curriculum-continuation-title"
@@ -796,6 +824,22 @@ export function CurriculumHome({
           </div>
         </section>
       ) : null}
+
+      <section className="principles" id="how" aria-labelledby="how-title">
+        <div>
+          <p className="section-index">{presentation.principle}</p>
+          <h2 id="how-title">{presentation.principleTitle}</h2>
+        </div>
+        <div className="principle-grid">
+          {presentation.principles.map(([title, body], index) => (
+            <article key={title}>
+              <span>{String(index + 1).padStart(2, "0")}</span>
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
 
       <footer className="site-footer">
         <div>

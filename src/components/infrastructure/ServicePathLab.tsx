@@ -146,7 +146,7 @@ export function ServicePathLab({
   return (
     <section className="interactive-lab service-path-lab" aria-labelledby="service-path-lab-title" data-interactive-ready={interactiveReady ? "true" : "false"} data-active-mode={draft.mode}>
       <div className="service-lab-header">
-        <div><p className="concept-check-kicker">REQUIRED LAB · RESOLVE AND SELECT</p><h3 id="service-path-lab-title">{t("DNS TTL handoff와 health-aware affinity 조립", "Assemble DNS TTL handoff and health-aware affinity")}</h3><p>{t("두 mode에서 현재 control-plane state를 수리한 뒤 결과를 실행합니다.", "Repair the live control-plane state in both modes, then execute the result.")}</p></div>
+        <div><p className="concept-check-kicker">REQUIRED LAB · RESOLVE AND SELECT</p><h3 id="service-path-lab-title">{t("주소가 바뀌거나 서버가 멈추면 요청은 어디로 갈까요?", "Assemble DNS TTL handoff and health-aware affinity")}</h3><p>{t("먼저 DNS가 이전 주소를 언제까지 기억하는지 확인하세요. 다음에는 기존 서버가 멈췄을 때 요청을 받을 서버를 골라 보세요.", "Repair the live control-plane state in both modes, then execute the result.")}</p></div>
         <strong>{Number(completed.dns) + Number(completed.affinity)} / 2</strong>
       </div>
       <div className="service-mode-toolbar" role="group" aria-label={t("service-path mode와 초기화", "Service-path mode and reset")}>

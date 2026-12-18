@@ -39,7 +39,8 @@ test("renders the Rootorial curriculum catalog", async () => {
 
   const html = await response.text();
   assert.match(html, /Rootorial/);
-  assert.match(html, /Technology, understood from the root\./);
+  assert.match(html, /<html[^>]+lang="ko"/);
+  assert.match(html, /<h1[^>]*>복잡한 기술을<br\/><em>바닥부터\.<\/em><\/h1>/);
   assert.match(html, /복잡한 기술을 바닥부터\./);
   assert.match(html, /Transformer를/);
   assert.match(html, /바닥부터/);

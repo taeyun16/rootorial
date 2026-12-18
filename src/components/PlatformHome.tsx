@@ -1,4 +1,5 @@
-import { ArrowUpRightIcon } from "@phosphor-icons/react";
+import { CourseArtwork } from "./CourseArtwork";
+import { ArrowUpRightIcon, ArrowDownIcon, GraphIcon, TerminalWindowIcon, CubeIcon, PlayIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useLocale } from "../features/localization/localization";
@@ -10,12 +11,6 @@ import { RootorialMark } from "./RootorialMark";
 import { PublicLearningProof } from "./PublicLearningProof";
 import { PUBLIC_SOCIAL_PROOF_MINIMUM, type PublicPlatformReach } from "../features/learning-analytics/learning-analytics";
 import type { PublicPublicationCatalog } from "../features/publication/publication";
-
-const brand = {
-  name: "Rootorial",
-  taglineEn: "Technology, understood from the root.",
-  taglineKo: "복잡한 기술을 바닥부터.",
-} as const;
 
 const socialLinks = [
   {
@@ -43,10 +38,11 @@ const copy = {
     home: "Rootorial 홈",
     nav: "커리큘럼 탐색",
     method: "학습 방식",
-    eyebrow: "LIVE CONCEPT LAB · VECTOR 01 / 08",
-    summary: "직접 움직이고 실행하며, 어려운 기술을 이해 가능한 순서로 다시 조립합니다.",
+    eyebrow: "직접 해보는 기술 교과서",
+    summary: "벡터의 방향부터 Linux의 명령어까지, 그림을 움직이고 코드를 실행하며 원리를 익혀 보세요.",
     preview: "60초 학습 미리보기",
-    previewHint: "직접 움직여 보세요",
+    previewHint: "흰 점을 초록색 원 위로 옮겨 화살표 길이를 1로 맞춰 보세요.",
+    nextVector: "첫 챕터에서 벡터를 두 배로 늘려 보기",
     start: "첫 챕터 바로 시작",
     explore: "커리큘럼 살펴보기",
     continue: "학습 이어가기",
@@ -56,7 +52,7 @@ const copy = {
     mapCaption: "FIRST PRINCIPLES · INDEPENDENT LEARNING PATHS",
     catalog: "CURRICULUM CATALOG",
     catalogTitle: "무엇을 바닥부터 이해하고 싶나요?",
-    catalogSummary: "각 커리큘럼은 하나의 완결된 학습 여정입니다. 필요한 배경부터 실제로 작동하는 구조까지 한 단계씩 연결합니다.",
+    catalogSummary: "관심 있는 주제를 고르세요. 각 과정의 첫 장에서 바로 실습할 수 있어요.",
     available: "학습 가능",
     building: "제작 중",
     planned: "준비 중",
@@ -67,11 +63,11 @@ const copy = {
     roadmapTitle: "다음으로 준비하고 있어요",
     roadmapSummary: "Rootorial의 다음 학습 여정입니다. 공개 전까지 각 커리큘럼의 기초 구조와 실습을 차례로 다듬습니다.",
     philosophy: "ROOTORIAL METHOD",
-    philosophyTitle: "읽고 끝나는 설명이 아니라, 이해가 남는 경험",
+    philosophyTitle: "그림에서 시작해 직접 확인하는 세 단계",
     principles: [
-      ["직관부터", "그림과 조작으로 변화의 방향을 먼저 봅니다."],
-      ["직접 실행", "코드와 실험을 바로 바꾸며 예측과 결과를 비교합니다."],
-      ["구조로 연결", "개별 개념이 전체 시스템에서 맡는 역할까지 추적합니다."],
+      ["그림 움직이기", "점을 옮기거나 값을 바꿔 보고, 다음에 무엇이 달라질지 예상해 보세요."],
+      ["결과 비교하기", "코드나 명령어를 실행해 예상과 실제 결과가 어디서 달라지는지 확인하세요."],
+      ["다시 적용하기", "조건이 달라진 문제를 풀면서 같은 원리가 어떻게 쓰이는지 살펴보세요."],
     ],
     follow: "FOLLOW THE WORK",
     followTitle: "배운 것을 만들고,\n만든 것을 다시 나눕니다.",
@@ -81,10 +77,11 @@ const copy = {
     home: "Rootorial home",
     nav: "Explore curricula",
     method: "Learning method",
-    eyebrow: "LIVE CONCEPT LAB · VECTOR 01 / 08",
-    summary: "Move, run, and rebuild difficult technology into an order you can understand.",
+    eyebrow: "INTERACTIVE TEXTBOOK",
+    summary: "Move a vector or run a Linux command. See what changes.",
     preview: "Try a 60-second lesson",
-    previewHint: "Move the vector yourself",
+    previewHint: "Drag the dot to the green circle to make the arrow one unit long.",
+    nextVector: "Double a vector in chapter one",
     start: "Start the first chapter",
     explore: "Explore curricula",
     continue: "Continue learning",
@@ -94,7 +91,7 @@ const copy = {
     mapCaption: "FIRST PRINCIPLES · INDEPENDENT LEARNING PATHS",
     catalog: "CURRICULUM CATALOG",
     catalogTitle: "What do you want to understand from zero?",
-    catalogSummary: "Each curriculum is a complete learning journey, connecting the background you need to a structure that actually works.",
+    catalogSummary: "Pick a subject and try the first exercise in chapter one.",
     available: "Available",
     building: "In progress",
     planned: "Planned",
@@ -105,7 +102,7 @@ const copy = {
     roadmapTitle: "What we're preparing next",
     roadmapSummary: "These are the next Rootorial learning journeys. Before launch, we shape each path's foundations and hands-on practice in sequence.",
     philosophy: "ROOTORIAL METHOD",
-    philosophyTitle: "An experience that leaves understanding behind",
+    philosophyTitle: "Three steps from a picture to a working example",
     principles: [
       ["Intuition first", "See the direction of change through diagrams and direct manipulation."],
       ["Run it yourself", "Change code and experiments, then compare predictions with results."],
@@ -197,6 +194,9 @@ export function PlatformHome({
       publication.effectivePublicationStatus === "published" &&
       publication.contentReady,
   );
+  const vectorLesson = featured?.curriculum.slug === "transformer-from-zero" &&
+    featured.chapters.find(({ chapter, publication }) => chapter.slug === "vectors" &&
+      publication.effectivePublicationStatus === "published" && publication.contentReady);
   const continueCurriculum = availableCurricula
     .map((item) => ({
       item,
@@ -212,7 +212,7 @@ export function PlatformHome({
       <header className="topbar">
         <Link className="wordmark" to="/" search={locale === "en" ? { lang: "en" } : {}} aria-label={c.home}>
           <RootorialMark className="wordmark-mark" />
-          <span className="wordmark-name">{brand.name}</span>
+          <span className="wordmark-name">Rootorial</span>
         </Link>
         <nav className="topnav" aria-label={locale === "ko" ? "주요 메뉴" : "Main navigation"}>
           <a href="#curricula">{c.nav}</a>
@@ -229,13 +229,9 @@ export function PlatformHome({
       <section className="platform-hero" aria-labelledby="platform-hero-title">
         <div className="platform-hero-copy">
           <p className="eyebrow">{c.eyebrow}</p>
-          <h1 id="platform-hero-title">{brand.name}</h1>
-          <div className="brand-promise">
-            <p className="brand-tagline-en" lang="en">{brand.taglineEn}</p>
-            {locale === "ko" ? (
-              <p className="brand-tagline-ko" lang="ko">{brand.taglineKo}</p>
-            ) : null}
-          </div>
+          <h1 id="platform-hero-title">
+            {locale === "ko" ? <>복잡한 기술을<br /><em>바닥부터.</em></> : <>Technology,<br /><em>from the root.</em></>}
+          </h1>
           <p className="hero-summary">{c.summary}</p>
           <div className="hero-actions">
             <div className="hero-preview-action">
@@ -243,11 +239,12 @@ export function PlatformHome({
                 className="button button-primary"
                 type="button"
                 aria-controls="hero-learning-preview"
+                aria-describedby="preview-hint"
                 onClick={() => setPreviewActivationId((current) => current + 1)}
               >
-                {c.preview} <ArrowUpRightIcon aria-hidden="true" />
+                <PlayIcon weight="fill" aria-hidden="true" /> {c.preview}
               </button>
-              <span>{c.previewHint}</span>
+              <span id="preview-hint">{c.previewHint}</span>
             </div>
             {completed.length > 0 && continueCurriculum ? (
               <Link
@@ -283,6 +280,12 @@ export function PlatformHome({
                 {c.explore} <span aria-hidden="true">↓</span>
               </a>
             )}
+            {featured && <a href="#curricula" className="catalog-jump">
+              <ArrowDownIcon aria-hidden="true" />
+              <span className="jump-full">{c.explore}</span>
+              <span className="jump-short">{locale === "ko" ? "커리큘럼" : "Courses"}</span>
+              <b>{availableCurricula.length}</b>
+            </a>}
           </div>
         </div>
         <div className="platform-hero-visual">
@@ -290,6 +293,16 @@ export function PlatformHome({
             locale={locale}
             variant="hero"
             activationId={previewActivationId}
+            nextAction={vectorLesson ? (
+              <Link
+                to="/curricula/$curriculumSlug/chapters/$chapterSlug"
+                params={{ curriculumSlug: "transformer-from-zero", chapterSlug: vectorLesson.chapter.slug }}
+                search={locale === "en" ? { lang: "en" } : {}}
+                hash="vector-first-action"
+              >
+                {c.nextVector} <span aria-hidden="true">→</span>
+              </Link>
+            ) : <a href="#curricula">{c.explore} <span aria-hidden="true">↓</span></a>}
           />
         </div>
       </section>
@@ -318,6 +331,12 @@ export function PlatformHome({
                 publication.effectivePublicationStatus !== "published" ||
                 !publication.contentReady,
             );
+            const Icon = curriculum.slug === "transformer-from-zero" ? CubeIcon
+              : curriculum.slug === "linux-systems" ? TerminalWindowIcon : GraphIcon;
+            const ready = curriculum.chapters[locale].filter(chapter =>
+              publishedChapters.some(row => row.chapter.slug === chapter.slug && row.publication.listing !== "hidden"));
+            const done = ready.filter(chapter => completed.includes(chapter.id)).length;
+            const next = ready.find(chapter => !completed.includes(chapter.id));
             const status = curriculum.status === "in-progress" ? c.building : c.available;
             const summaryId = `curriculum-${curriculum.id}-summary`;
             return (
@@ -327,11 +346,12 @@ export function PlatformHome({
                 params={{ curriculumSlug: curriculum.slug }}
                 search={locale === "en" ? { lang: "en" } : {}}
                 aria-label={curriculum.title[locale]}
-                aria-describedby={summaryId}
+                aria-describedby={ready.length ? `${summaryId} ${summaryId}-step` : summaryId}
                 key={curriculum.id}
               >
+                <CourseArtwork slug={curriculum.slug} />
                 <div className="curriculum-card-topline">
-                  <span>{String(index + 1).padStart(2, "0")} · {curriculum.category[locale]}</span>
+                  <span className="track-topic"><Icon aria-hidden="true" weight="duotone" />{String(index + 1).padStart(2, "0")} · {curriculum.category[locale]}</span>
                   <span className={`curriculum-status status-${curriculum.status}`}>{status}</span>
                 </div>
                 <div>
@@ -339,6 +359,11 @@ export function PlatformHome({
                   <h3>{curriculum.title[locale]}</h3>
                   <p id={summaryId}>{curriculum.summary[locale]}</p>
                 </div>
+                {ready.length > 0 && <div className="track-step" id={`${summaryId}-step`}>
+                  <span>{done ? (locale === "ko" ? `${done}개 완료` : `${done} completed`)
+                    : (locale === "ko" ? "첫 챕터" : "First chapter")}</span>
+                  <strong>{next ? next.title : (locale === "ko" ? "공개 챕터 복습" : "Review published chapters")}</strong>
+                </div>}
                 <div className="curriculum-card-footer">
                   <span>
                     {(reach.curricula[curriculum.slug]?.learners ?? 0) >= PUBLIC_SOCIAL_PROOF_MINIMUM

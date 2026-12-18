@@ -52,7 +52,8 @@ export function ConceptCheckRenderer<QuestionId extends string>({
   const [answers, setAnswers] = useState<Partial<Record<QuestionId, string>>>({});
   const [graded, setGraded] = useState<Partial<Record<QuestionId, string>>>({});
   const submitted = questions.every(({ id }) => graded[id] !== undefined);
-  const allAnswered = questions.every((question) => Boolean(answers[question.id]));
+  const unanswered = questions.filter(({ id }) => !answers[id]);
+  const allAnswered = unanswered.length === 0;
   const mastered = submitted && questions.every((question) => answers[question.id] === question.correctAnswer);
   const ko = locale === "ko";
   const wrong = questions.filter(({ id, correctAnswer }) => graded[id] !== undefined && graded[id] !== correctAnswer);
@@ -106,6 +107,24 @@ export function ConceptCheckRenderer<QuestionId extends string>({
         <h3>{copy.title}</h3>
         <p>{copy.description}</p>
       </div>
+
+      {questions.length > 1 && <nav className="quiz-map" aria-label={ko ? "문제 바로가기" : "Jump to a question"}>
+        <span>{ko ? "문제 선택" : "Questions"}</span>
+        {questions.map(({id, index, correctAnswer}) => {
+          const checked = graded[id] !== undefined;
+          const state = checked ? graded[id] === correctAnswer ? "correct" : "retry"
+            : answers[id] ? "answered" : "empty";
+          const label = {
+            correct: ko ? "정답" : "Correct", retry: ko ? "다시 풀기" : "Retry",
+            answered: ko ? "선택함" : "Answered", empty: ko ? "미선택" : "Unanswered",
+          }[state];
+          return <ChapterStartLink key={id} className={`quiz-jump is-${state}`} href={`#${questionAnchor(id)}`}>
+            {index}<span className="sr-only"> · {label}</span>
+            <i aria-hidden="true">{checked ? (state === "correct" ? "✓" : "×") : answers[id] ? "•" : ""}</i>
+          </ChapterStartLink>;
+        })}
+        <span>{ko ? `${questions.length - unanswered.length} / ${questions.length} 선택` : `${questions.length - unanswered.length} / ${questions.length} answered`}</span>
+      </nav>}
 
       {questions.map((question, index) => {
         const chosen = graded[question.id];
