@@ -194,7 +194,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
             </details>
           </section>
 
-          <div id="memory-lab"><LinuxVirtualMemoryLab onCompletionChange={setMemoryLabComplete} /></div>
+          <div id="memory-lab" className="lab-entry"><LinuxVirtualMemoryLab onCompletionChange={setMemoryLabComplete} /></div>
 
           <section className="article-section" id="incidents">
             <div className="margin-label">06 — DEBUG MEMORY INCIDENTS</div>
@@ -206,9 +206,10 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
           <section className="article-section linux-real-bridge" id="real-linux">
             <div className="margin-label">07 — REAL LINUX BOUNDARY</div>
             <h2>{t("실제 관찰은 선택 사항이며 PFN을 약속하지 않습니다", "Real observation is optional and does not promise PFNs")}</h2>
-            <p>{t("필수 실습의 frame 번호는 학습용입니다. 실제 Linux에서는 /proc/self/maps로 VMA를 읽고 /proc/self/status의 VmSize와 VmRSS를 견줘 볼 수 있지만, maps만으로는 page마다 RAM에 있는지나 PFN을 알 수 없습니다. /proc/self/pagemap의 PFN 정보는 보안 때문에 막혀 있을 수 있으니, 이 챕터는 완료하는 데 관리자 권한을 요구하지 않습니다.", "Frame numbers in the required lab are teaching-only. On real Linux, /proc/self/maps exposes VMAs and /proc/self/status lets you compare VmSize with VmRSS, but maps alone does not reveal per-page residency or PFNs. PFN information in /proc/self/pagemap may be security-restricted, so this chapter never requires elevated privileges for completion.")}</p>
-            <pre className="memory-observation-command" aria-label={t("선택 Linux 관찰 명령", "Optional Linux observation commands")}>{`$ sed -n '1,12p' /proc/self/maps
-$ grep -E 'Vm(Size|RSS)' /proc/self/status
+            <p>{t("필수 실습의 frame 번호는 학습용입니다. /proc/self는 파일을 여는 프로세스를 가리키므로 sed와 grep이 서로 다른 프로세스를 보게 됩니다. 아래에서는 셸 PID($$)를 고정해 같은 셸의 VMA 및 VmSize·VmRSS를 관찰합니다. maps만으로는 page마다 RAM에 있는지나 PFN을 알 수 없습니다. /proc/self/pagemap의 PFN 정보는 보안 때문에 막혀 있을 수 있으니, 이 챕터는 완료하는 데 관리자 권한을 요구하지 않습니다.", "Frame numbers in the required lab are teaching-only. /proc/self refers to the process opening the file, so sed and grep would see different processes. Use the shell PID ($$) below to inspect one shell’s VMAs, VmSize and VmRSS. The maps file alone does not reveal per-page residency or PFNs. PFN information in /proc/self/pagemap may be security-restricted, so this chapter never requires elevated privileges for completion.")}</p>
+            <pre className="memory-observation-command" aria-label={t("선택 Linux 관찰 명령", "Optional Linux observation commands")}>{`$ pid=$$
+$ sed -n '1,12p' /proc/"$pid"/maps
+$ grep -E 'Vm(Size|RSS)' /proc/"$pid"/status
 $ getconf PAGESIZE`}</pre>
             <p>{t("출력 주소, 크기와 순서는 kernel, architecture, ASLR, allocator에 따라 달라집니다. stack은 흔히 낮은 주소 쪽으로, 전통적 brk heap은 높은 주소 쪽으로 자라지만 이를 모든 platform과 allocation의 보편 법칙으로 사용하지 마세요.", "Output addresses, sizes, and ordering vary with the kernel, architecture, ASLR, and allocator. Stacks commonly grow toward lower addresses and traditional brk heaps toward higher ones, but do not treat that as a universal rule for every platform and allocation.")}</p>
           </section>

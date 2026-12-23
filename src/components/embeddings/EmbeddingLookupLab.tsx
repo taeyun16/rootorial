@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { SignalReadout } from "../interactive/SignalReadout";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   EMBEDDING_DIMENSION,
   EmbeddingTokenizerError,
@@ -77,9 +78,11 @@ export function EmbeddingLookupLab({
   const [gradientAttempted, setGradientAttempted] = useState(false);
   const [stableRowId, setStableRowId] = useState(4);
   const [evidence, setEvidence] = useState<EmbeddingLabEvidence>(EMPTY_EVIDENCE);
+  const shapeHelpId = useId();
+  const [showShapeFeedback, setShowShapeFeedback] = useState(true);
   const [feedback, setFeedback] = useState(t(
-    "먼저 출력의 token 길이 T와 embedding 차원 D를 예측하세요.",
-    "First predict output token length T and embedding dimension D.",
+    "T와 D를 입력한 뒤 실행하면 조각과 표의 행을 직접 비교할 수 있습니다.",
+    "Enter T and D, then run to compare the pieces and their rows.",
   ));
   const [runtimeError, setRuntimeError] = useState("");
   const [interactiveReady, setInteractiveReady] = useState(false);
@@ -110,6 +113,7 @@ export function EmbeddingLookupLab({
   );
 
   function clearRunState(nextFeedback?: string) {
+    setShowShapeFeedback(true);
     setPredictedLength("");
     setPredictedDimension("");
     setPredictedRows("");
@@ -145,12 +149,12 @@ export function EmbeddingLookupLab({
     setMode(next.mode);
     clearRunState(t(
       preset === "repeated"
-        ? "반복 예시입니다. T와 D를 예측한 뒤 바뀔 행 칸에 2,5를 넣어 보세요."
+        ? "같은 단어도 나올 때마다 한 조각으로 셉니다. 바뀔 행 번호를 적을 때는 중복을 빼세요."
         : preset === "subword"
           ? "subword 예시입니다. kitten이 piece 몇 개로 나뉠지 먼저 예측하세요."
           : "모르는 단어 예시입니다. 단어 단위 vocab에 없는 단어가 어떤 ID가 되는지 보세요.",
       preset === "repeated"
-        ? "Repeated preset loaded. Predict T and D, then try 2,5 for affected rows."
+        ? "Count each occurrence of a word. When predicting changed rows, list each row ID only once."
         : preset === "subword"
           ? "Subword preset loaded. First predict how many pieces kitten becomes."
           : "Unknown preset loaded. Observe the ID assigned to a word outside the whole-word vocabulary.",
@@ -158,6 +162,7 @@ export function EmbeddingLookupLab({
   }
 
   function invalidateExecution(nextText?: string, nextMode?: TokenizerMode) {
+    setShowShapeFeedback(true);
     if (nextText !== undefined) setText(nextText);
     if (nextMode !== undefined) setMode(nextMode);
     setPieces(null);
@@ -171,7 +176,14 @@ export function EmbeddingLookupLab({
     ));
   }
 
+  function editShape() {
+    if (!pieces && !runtimeError) return;
+    invalidateExecution();
+    setFeedback(t("수정한 값으로 다시 실행해 보세요.", "Run again to check your edited prediction."));
+  }
+
   function runTokenization() {
+    setShowShapeFeedback(true);
     if (!predictedLength || !predictedDimension) {
       setFeedback(t(
         "실행 전에 T와 D 두 값을 모두 입력하세요. tokenization 결과를 먼저 보지 않는 예측 단계입니다.",
@@ -181,10 +193,20 @@ export function EmbeddingLookupLab({
     }
     try {
       const nextPieces = tokenizeText(text, mode);
-      const correct = (
-        Number(predictedLength) === nextPieces.length
-        && Number(predictedDimension) === EMBEDDING_DIMENSION
-      );
+      const lengthWrong = Number(predictedLength) !== nextPieces.length;
+      const widthWrong = Number(predictedDimension) !== EMBEDDING_DIMENSION;
+      const correct = !lengthWrong && !widthWrong;
+      const pieceList = nextPieces.map(piece => piece.token).join(" · ");
+      const correction = lengthWrong && widthWrong ? t("T와 D를", "Change both T and D")
+        : lengthWrong ? t("T만", "Change only T") : t("D만", "Change only D");
+      const lengthHint = lengthWrong ? t(
+        `같은 조각도 나올 때마다 셉니다. ${pieceList} → ${nextPieces.length}개입니다. `,
+        `Count every piece, including repeats. ${pieceList} gives ${nextPieces.length} pieces. `,
+      ) : "";
+      const widthHint = widthWrong ? t(
+        `D는 표의 한 행에 담긴 숫자 수입니다. 여기서는 ${EMBEDDING_DIMENSION}개입니다. `,
+        `D counts the numbers in one row of the table. Each row holds ${EMBEDDING_DIMENSION}. `,
+      ) : "";
       setPieces(nextPieces);
       setSelectedPosition(0);
       setTable(cloneTable());
@@ -201,8 +223,8 @@ export function EmbeddingLookupLab({
           `Prediction confirmed: ${nextPieces.length} pieces × ${EMBEDDING_DIMENSION} dimensions. Choose a position and run the one-hot equivalence.`,
         )
         : t(
-          `예측 수정 필요: 실제 shape는 [T=${nextPieces.length}, D=${EMBEDDING_DIMENSION}]입니다. 단어 수가 아니라 tokenizer가 만든 piece 수를 세세요.`,
-          `Revise the prediction: the actual shape is [T=${nextPieces.length}, D=${EMBEDDING_DIMENSION}]. Count tokenizer pieces, not words.`,
+          `예측 수정 필요: 실제 shape는 [T=${nextPieces.length}, D=${EMBEDDING_DIMENSION}]입니다. ${lengthHint}${widthHint}${correction} 고쳐 다시 실행하세요.`,
+          `Revise the prediction: the actual shape is [T=${nextPieces.length}, D=${EMBEDDING_DIMENSION}]. ${lengthHint}${widthHint}${correction}, then run again.`,
         ));
     } catch (error) {
       setPieces(null);
@@ -224,6 +246,7 @@ export function EmbeddingLookupLab({
   }
 
   function inspectLookupEquivalence() {
+    setShowShapeFeedback(false);
     if (!selectedPiece || !selectedOneHot) return;
     try {
       const product = multiplyOneHotByTable(selectedOneHot, table);
@@ -249,6 +272,7 @@ export function EmbeddingLookupLab({
   }
 
   function runGradientUpdate() {
+    setShowShapeFeedback(false);
     if (!pieces) return;
     if (gradientAttempted) {
       setFeedback(t(
@@ -295,7 +319,7 @@ export function EmbeddingLookupLab({
         ));
       } else if (!repeatedObserved) {
         setFeedback(t(
-          "예측한 rows는 맞지만 반복 token과 단일 token을 함께 포함해야 2× 누적을 관찰할 수 있습니다. 반복 preset을 사용하세요.",
+          "예측한 rows는 맞지만 반복 토큰과 단일 token을 함께 포함해야 2× 누적을 관찰할 수 있습니다. 반복 preset을 사용하세요.",
           "The row prediction is right, but you need both a repeated and a single token to see 2× accumulation. Use the repeated example.",
         ));
       } else {
@@ -340,25 +364,31 @@ export function EmbeddingLookupLab({
         ));
   }
 
+  const feedbackPanel = <p className="embeddings-live-feedback" role="status" aria-live="polite">{feedback}</p>;
   return (
     <InteractiveLab
+      preview={<div>
+        <small>{t("입력 → 선택한 토큰 ID", "Text → selected token ID")}</small>
+        <b>{text.slice(0,18)}{text.length > 18 ? "…" : ""}</b>
+        {selectedPiece ? `↳ ${selectedPiece.token} · #${selectedPiece.id}` : "↳ ?"}
+      </div>}
       className="embeddings-lookup-lab"
       kicker={t("필수 LAB · TOKEN → ROW → GRADIENT", "REQUIRED LAB · TOKEN → ROW → GRADIENT")}
-      title={t("token ID가 고른 행과 반복되는 gradient를 직접 따라가세요", "Trace the row selected by a token ID and its repeated gradient")}
+      title={t("같은 토큰을 두 번 읽어 보세요", "Read the same token twice")}
       description={t(
-        "작은 고정 vocab은 원리를 보여 주려고 만든 학습용 모델입니다. 실제 tokenizer와 table은 모델마다 다르지만, shape, lookup, gradient 규칙은 같습니다.",
-        "This small fixed vocabulary is a teaching model that exposes the mechanism. Real tokenizers and tables vary by model, but the shape, lookup, and gradient rules are the same.",
+        "먼저 단어가 몇 조각으로 나뉠지 예측하세요. 토큰 번호로 표에서 행을 찾고, 같은 행을 두 번 읽으면 학습할 때 기울기가 어떻게 더해지는지 확인하세요.",
+        "Predict how many pieces the words will split into. Find each row by token ID and see how gradients add up when you read a row twice.",
       )}
-      actions={(
+      resetAction={(
         <button type="button" className="button button-ghost" onClick={resetLab}>
-          {t("lab 전체 초기화", "Reset lab")}
+          {t("실습 전체 초기화", "Reset lab")}
         </button>
       )}
     >
       <div className="embeddings-presets" role="group" aria-label={t("tokenizer preset", "Tokenizer presets")}>
-        <button type="button" className="button button-ghost" onClick={() => applyPreset("subword")}>{t("subword", "Subword")}</button>
-        <button type="button" className="button button-ghost" onClick={() => applyPreset("repeated")}>{t("반복 token", "Repeated token")}</button>
-        <button type="button" className="button button-ghost" onClick={() => applyPreset("unknown")}>{t("unknown", "Unknown")}</button>
+        <button type="button" className="button button-ghost" onClick={() => applyPreset("subword")}>{t("단어 쪼개기", "Subword")}</button>
+        <button type="button" className="button button-ghost" onClick={() => applyPreset("repeated")}>{t("반복 토큰", "Repeated token")}</button>
+        <button type="button" className="button button-ghost" onClick={() => applyPreset("unknown")}>{t("사전에 없는 단어", "Unknown")}</button>
       </div>
 
       <div
@@ -366,7 +396,7 @@ export function EmbeddingLookupLab({
         data-interactive-ready={interactiveReady ? "true" : "false"}
       >
         <label className="embeddings-text-field">
-          <span>{t("tokenize할 텍스트", "Text to tokenize")}</span>
+          <span>{t("조각으로 나눌 글", "Text to tokenize")}</span>
           <input
             ref={textInputRef}
             type="text"
@@ -377,7 +407,7 @@ export function EmbeddingLookupLab({
           />
         </label>
         <fieldset>
-          <legend>{t("학습용 tokenizer 모드", "Teaching tokenizer mode")}</legend>
+          <legend>{t("글을 나누는 방법", "Teaching tokenizer mode")}</legend>
           {(["whole-word", "subword"] as const).map((value) => (
             <label key={value}>
               <input
@@ -387,41 +417,53 @@ export function EmbeddingLookupLab({
                 checked={mode === value}
                 onChange={() => invalidateExecution(undefined, value)}
               />
-              <span>{value}</span>
+              <span>{value === "whole-word" ? t("단어 그대로", "Whole word") : t("더 작은 조각으로", "Subword")}</span>
             </label>
           ))}
         </fieldset>
       </div>
 
       <fieldset className="embeddings-shape-prediction">
-        <legend>{t("실행 전 shape 예측", "Pre-run shape prediction")}</legend>
+        <legend>{t("실행 전 표의 크기 예측", "Pre-run shape prediction")}</legend>
+        <p className="embeddings-shape-help" id={shapeHelpId}>
+          {t("T는 문장을 나눈 조각 수입니다. 이 예제에서 kitten을 쪼개면 kit와 ##ten이 되고 sleeps는 그대로입니다. D는 한 행의 숫자 수입니다. [0.9, 0.35]라면 두 숫자를 셉니다.", "T counts the pieces in the text. In subword mode, kitten splits into kit and ##ten while sleeps stays whole. D counts the numbers in one table row. For example, [0.9, 0.35] holds two numbers.")}
+        </p>
         <label>
-          <span>T · {t("token pieces", "token pieces")}</span>
+          <span>T · {t("조각 수", "token pieces")}</span>
           <input
             type="number"
             min="1"
             max="8"
             inputMode="numeric"
+            aria-describedby={shapeHelpId}
+            aria-invalid={pieces ? Number(predictedLength) !== pieces.length : undefined}
             value={predictedLength}
-            onChange={(event) => setPredictedLength(event.currentTarget.value)}
+            onChange={(event) => { setPredictedLength(event.currentTarget.value); editShape(); }}
           />
         </label>
         <label>
-          <span>D · {t("row dimensions", "row dimensions")}</span>
+          <span>D · {t("한 행의 숫자 수", "row dimensions")}</span>
           <input
             type="number"
             min="1"
             max="8"
             inputMode="numeric"
+            aria-describedby={shapeHelpId}
+            aria-invalid={pieces ? Number(predictedDimension) !== EMBEDDING_DIMENSION : undefined}
             value={predictedDimension}
-            onChange={(event) => setPredictedDimension(event.currentTarget.value)}
+            onChange={(event) => { setPredictedDimension(event.currentTarget.value); editShape(); }}
           />
         </label>
         <button type="button" className="button button-primary" onClick={runTokenization}>
-          {t("tokenize + lookup 실행", "Run tokenize + lookup")}
+          {t("글을 나누고 표에서 찾기", "Run tokenize + lookup")}
         </button>
       </fieldset>
 
+      {selectedPiece && selectedRow && <SignalReadout
+        title={<>{selectedPiece.token} → E[{selectedPiece.id}] {beforeUpdate && t("· 갱신 전 → 후", "· before → after")}</>}
+        labels={selectedRow.map((_, i) => "d" + i)} values={selectedRow}
+        reference={beforeUpdate?.[selectedPiece.id]} />}
+      {showShapeFeedback && feedbackPanel}
       {runtimeError ? (
         <div className="embeddings-runtime-fallback" role="alert">
           <strong>{t("브라우저에서 계산하지 못했습니다", "The lab failed to compute in the browser")}</strong>
@@ -519,7 +561,7 @@ export function EmbeddingLookupLab({
         </div>
       ) : null}
 
-      <p className="embeddings-live-feedback" role="status" aria-live="polite">{feedback}</p>
+      {!showShapeFeedback && feedbackPanel}
 
       <div className="embeddings-evidence" aria-label={t("필수 lab 증거", "Required lab progress")}>
         <span className={evidence.correctShapePrediction ? "is-complete" : undefined}>{evidence.correctShapePrediction ? "✓" : "○"} {t("T×D 예측", "T×D prediction")}</span>

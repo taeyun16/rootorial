@@ -1,3 +1,4 @@
+import { TraceRail } from "../interactive/SignalReadout";
 import { useEffect, useId, useRef, useState } from "react";
 import {
   canMasterTinyLinuxLab,
@@ -267,13 +268,16 @@ export function LinuxTinySystemAssemblyLab({
 
   return (
     <InteractiveLab
+      preview={<div className="lab-strip">
+        {tinyLinuxRequiredInspectionStages.map(id => <i key={id} data-current={activeStage === id}>{id}</i>)}
+      </div>}
       kicker={t("필수 실습 · ASSEMBLE → PREDICT → PROBE", "REQUIRED LAB · ASSEMBLE → PREDICT → PROBE")}
       title={t("같은 이미지에서 처음 멈추는 곳만 세 번 고치세요", "Fix only the first failure, three times, in the same image")}
       description={t(
         "현재 설정에서 가장 먼저 멈출 곳을 찾으세요. 실행 기록에서 마지막으로 성공한 단계와 그다음 단서를 비교하세요. 실행할 때마다 먼저 예측하고, 한 번에 값 하나만 고치고, 마지막에 probe 다섯 개를 기록해야 마칠 수 있습니다. 모든 단계는 기록에서 다시 볼 수 있습니다.",
         "Where will the system stop first? Compare the last successful step with the next clue in the journal. To complete it, predict before each run, repair one value at a time, and record five final probes. Every step can be replayed from the journal.",
       )}
-      actions={<button ref={firstControlRef} type="button" className="button button-secondary" onClick={resetRequired}>{t("필수 실습 초기화", "Reset required lab")}</button>}
+      resetAction={<button ref={firstControlRef} type="button" className="button button-secondary" onClick={resetRequired}>{t("필수 실습 초기화", "Reset required lab")}</button>}
       className="tiny-system-assembly-lab"
     >
       <span className="sr-only" data-interactive-ready={interactiveReady ? "true" : "false"} />
@@ -342,7 +346,6 @@ export function LinuxTinySystemAssemblyLab({
           value={prediction}
           onValueChange={setPrediction}
           options={[
-            { value: "", label: `— ${t("먼저 예측", "Predict first")} —` },
             ...predictionOptions.map((option) => ({ value: option.id, label: isKo ? option.ko : option.en })),
           ]}
         />
@@ -354,6 +357,13 @@ export function LinuxTinySystemAssemblyLab({
         <p>{feedback?.text ?? t("상태를 바꾸기 전에 0644인 /init이 어디에서 멈출지 예측하세요.", "Before changing anything, predict where the system stops with /init at mode 0644.")}</p>
       </div>
 
+      <TraceRail title={latestAttempt ? latestAttempt.id + " · " + latestAttempt.stopCode : t("검사 순서", "Probe order")}
+        nodes={stages.map(({ id, label }) => {
+          const reached = latestAttempt?.stagesReached.includes(id);
+          const recorded = latestAttempt?.inspections.includes(id);
+          return { name: label, value: recorded ? t("기록함", "Recorded") : reached ? t("검사 가능", "Probe") : "—",
+            state: recorded ? "done" : reached ? "active" : undefined };
+        })} />
       {latestAttempt ? (
         <div className="tiny-system-attempt" aria-label={t("최근 실행 결과", "Latest run result") }>
           <header>

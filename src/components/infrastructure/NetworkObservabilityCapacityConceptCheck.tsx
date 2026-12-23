@@ -94,17 +94,17 @@ export function NetworkObservabilityCapacityConceptCheck({
       review: { href: "#capacity", label: t("관련 내용 복습", "Review this topic") },
       index: "04",
       prompt: t(
-        "bandwidth 128%, queue 40%, connections 62%라면 현재 load를 제한하는 resource는 무엇으로 확인할까요?",
-        "If bandwidth is at 128%, queue at 40%, and connections at 62%, how should the limiting resource be selected?",
+        "수요가 한도의 128%(대역폭), 40%(큐), 62%(연결)입니다. 병목을 찾을 때 어떤 기준을 쓰나요?",
+        "Demand is 128% of bandwidth capacity, 40% of queue capacity and 62% of the connection limit. Which criterion identifies the bottleneck?",
       ),
       options: [
         { value: "average-all-utilizations", label: t("세 utilization의 평균", "Average the three utilizations") },
-        { value: "highest-ratio-crossing-limit", label: t("한도 대비 최대 사용률", "Highest relative load") },
+        { value: "highest-ratio-crossing-limit", label: t("한도 대비 최대 수요 비율", "Highest relative load") },
         { value: "largest-capacity-value", label: t("절대 capacity 숫자가 가장 큰 resource", "The resource with the largest absolute capacity number") },
       ],
       correctAnswer: infrastructureNetworkObservabilityQuestions["limiting-resource"].correctAnswer,
       answerLabel: t("정답: resource별 동일 단위 ratio를 비교", "Answer: compare each resource through its own normalized ratio"),
-      correctFeedback: t("맞았습니다. 단위가 다른 demand를 더하지 않고 각 한도에 대한 utilization으로 비교합니다.", "Correct. Compare utilization against each limit instead of adding demands with different units."),
+      correctFeedback: t("맞았습니다. 단위가 다른 demand를 더하지 않고 각 한도에 대한 비율로 비교합니다. 여기서는 128%인 대역폭이 병목입니다.", "Correct. Compare demand with each limit. Bandwidth is the bottleneck at 128%."),
       incorrectFeedback: t("Mbps, packet과 connection 수는 직접 평균낼 수 없습니다. 각 capacity에 대한 비율을 먼저 만드세요.", "Mbps, packets, and connection counts cannot be averaged directly. Normalize each by its capacity first."),
     },
     {

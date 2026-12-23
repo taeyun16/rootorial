@@ -221,3 +221,60 @@ test("diagnosis requires interpreting the client port and invalidates a changed 
   await figure.locator(".advanced-reset").click();
   await expect(task).toHaveCount(0);
 });
+
+for (const [index, chapter] of chapters.entries()) {
+  test("repair each incident and retry the output check · " + chapter.slug, async ({ page }) => {
+    await signInAsAdmin(page);
+    await page.setViewportSize({width:390,height:844});
+    await openChapter(page, chapter);
+    if (index === 0) {
+      const lab = page.locator(".subnet-incident-lab");
+      const buttons = lab.locator(".subnet-repair-actions button");
+      for (const [incident, correct] of [1,3,0,2].entries()) {
+        await lab.getByRole("tab").nth(incident).press("Enter");
+        for (const choice of [0,1,2,3].filter(i => i !== correct)) {
+          await buttons.nth(choice).press("Enter");
+          await expect(lab.getByRole("status")).not.toContainText("You repaired exactly");
+        }
+        await buttons.nth(correct).press("Enter");
+        await expect(lab.getByRole("status")).toContainText("You repaired exactly");
+      }
+      return;
+    }
+    const figure = page.getByTestId(chapter.testId);
+    await figure.locator('[data-choice-value="' + chapter.correctValue + '"]').press("Space");
+    const steps = figure.locator(".advanced-command-rail button:not(.advanced-reset)");
+    for (const step of await steps.all()) await step.press("Enter");
+    const check = figure.locator(".network-output-check");
+    const output = check.getByRole("textbox");
+    await output.fill("0");
+    await output.press("Enter");
+    await expect(check.getByRole("status")).not.toBeEmpty();
+    await expect(figure).toHaveAttribute("data-mastered", "false");
+    await output.fill(["80","3","11","49152"][index-1]);
+    await output.press("Enter");
+    await expect(figure).toHaveAttribute("data-mastered", "true");
+    const repairs = [[1,2,0],[2,0,1],[1,0,2],[2,1,0,1]][index-1];
+    const cards = page.locator(".advanced-incident");
+    await expect(cards).toHaveCount(repairs.length);
+    for (const [i, correct] of repairs.entries()) {
+      const card = cards.nth(i);
+      const options = card.getByRole("button");
+      for (const [choice, button] of (await options.all()).entries()) {
+        if (choice === correct) continue;
+        await button.press("Enter");
+        await expect(card.getByRole("status")).toContainText("Does not match");
+      }
+      await options.nth(correct).press("Space");
+      await expect(card.getByRole("status")).toContainText("Repaired");
+      if (chapter.slug === "dns-and-service-reachability" && i === 2) {
+        await expect(card).toContainText("firewall can send a reset");
+        await expect(card).toContainText("ss -lnt shows no listener");
+      }
+    }
+    await expect(page.locator(".advanced-incident-progress")).toContainText("Every incident");
+    await page.locator(".advanced-incident-reset").press("Enter");
+    await expect(page.locator(".advanced-incident-progress")).toContainText("0 /");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  });
+}

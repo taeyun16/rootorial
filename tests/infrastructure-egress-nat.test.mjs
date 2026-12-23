@@ -47,7 +47,6 @@ test("separates routing, forwarding, translation, and listener failures", () => 
 test("does not treat one-way delivery as a stateful return path", () => {
   const cases = [
     ["externalReturnRoute", false, "external-return-route-missing"],
-    ["conntrackEnabled", false, "conntrack-disabled"],
     ["returnRouter", "different-router", "asymmetric-return"],
   ];
   for (const [field, value, reason] of cases) {
@@ -55,6 +54,17 @@ test("does not treat one-way delivery as a stateful return path", () => {
     assert.equal(result.reason, reason, field);
     assert.equal(result.stages.filter(({ status }) => status === "passed").length >= 5, true);
   }
+});
+
+test("stateful NAT requires tracking on the first packet and respects the selected fixed address", () => {
+  const working = natFlowPresets["snat-working"];
+  const off = evaluateNatFlow({ ...working, conntrackEnabled: false });
+  assert.equal(off.reason, "conntrack-disabled");
+  assert.equal(off.conntrack, null);
+  assert.equal(off.stages.find(s => s.status === "blocked").id, "source-translation");
+  assert.ok(off.stages.filter(s => s.direction === "return").every(s => s.status === "not-run"));
+  assert.match(evaluateNatFlow({ ...working, natTarget:"unowned-address" }).tuples.translated, /^203\.0\.113\.99:/);
+  assert.match(evaluateNatFlow({ ...working, egressAddressMode:"dynamic" }).tuples.translated, /^203\.0\.113\.10:/);
 });
 
 test("keeps conntrack NEW until traffic is observed in the reply direction", () => {

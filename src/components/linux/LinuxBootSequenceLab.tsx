@@ -1,3 +1,4 @@
+import { TraceRail } from "../interactive/SignalReadout";
 import { useEffect, useState } from "react";
 import { useLocale } from "../../features/localization/localization";
 import {
@@ -110,6 +111,11 @@ export function LinuxBootSequenceLab({
     clearMastery();
   }
 
+  function matchesPreset(preset: keyof typeof bootConfigPresets) {
+    const values = bootConfigPresets[preset];
+    return (Object.keys(values) as (keyof BootConfig)[]).every(key => config[key] === values[key]);
+  }
+
   function applyPreset(preset: keyof typeof bootConfigPresets) {
     if (result?.failureCode) setRepairedAfterFailure(true);
     setConfig({ ...bootConfigPresets[preset] });
@@ -172,6 +178,9 @@ export function LinuxBootSequenceLab({
 
   return (
     <InteractiveLab
+      preview={<div className="lab-strip">
+        {bootStageIds.map((id, i) => <i key={id} data-current={result && i < result.passedStages}>{id}</i>)}
+      </div>}
       kicker={t("필수 실습 · 부팅 순서", "REQUIRED LAB · BOOT HANDOFFS")}
       title={t(
         "부팅 순서를 고쳐 프롬프트까지 연결하세요",
@@ -181,7 +190,7 @@ export function LinuxBootSequenceLab({
         "펌웨어가 커널을 직접 시작하는 모형입니다. 여기서는 직렬 콘솔에, 뒤의 실제 커널 실습에서는 hvc0에 로그가 뜹니다. 출력 위치와 실행 단계를 구분하세요. 한 번 실패한 뒤 마지막 표식을 보고 원인을 고쳐 다시 실행하세요.",
         "Firmware starts the kernel directly in this model. Logs appear on a serial console here and on hvc0 in the later kernel lab. Separate where logs appear from which program ran. After a failure, use the last marker to fix the cause and run again.",
       )}
-      actions={(
+      resetAction={(
         <button type="button" className="button button-secondary" onClick={resetLab}>
           {t("실습 초기화", "Reset lab")}
         </button>
@@ -196,21 +205,21 @@ export function LinuxBootSequenceLab({
           ? t("부팅 실습 조작 준비 완료", "Boot lab controls ready")
           : t("부팅 실습 준비 중", "Preparing boot lab controls")}
       </span>
-      <div className="boot-preset-bar" aria-label={t("고장 예시", "Failure examples")}>
+      <fieldset className="boot-preset-bar" aria-label={t("고장 예시", "Failure examples")}>
         <span>{t("고장 예시", "FAILURE EXAMPLES")}</span>
-        <button type="button" onClick={() => applyPreset("missing-kernel")}>
+        <button type="button" aria-pressed={matchesPreset("missing-kernel")} onClick={() => applyPreset("missing-kernel")}>
           {t("커널 없음", "Missing kernel")}
         </button>
-        <button type="button" onClick={() => applyPreset("missing-root")}>
+        <button type="button" aria-pressed={matchesPreset("missing-root")} onClick={() => applyPreset("missing-root")}>
           {t("rootfs 없음", "Missing rootfs")}
         </button>
-        <button type="button" onClick={() => applyPreset("missing-init")}>
+        <button type="button" aria-pressed={matchesPreset("missing-init")} onClick={() => applyPreset("missing-init")}>
           {t("init 없음", "Missing init")}
         </button>
-        <button type="button" onClick={() => applyPreset("missing-shell")}>
+        <button type="button" aria-pressed={matchesPreset("missing-shell")} onClick={() => applyPreset("missing-shell")}>
           {t("셸 없음", "Missing shell")}
         </button>
-      </div>
+      </fieldset>
 
       <div className="boot-config-grid">
         <ChoiceField
@@ -261,7 +270,6 @@ export function LinuxBootSequenceLab({
             clearMastery();
           }}
           options={[
-            { value: "", label: t("결과를 먼저 예측하세요", "Predict the result first"), disabled: true },
             ...bootPredictionIds.map((outcome) => ({ value: outcome, label: predictionCopy[outcome][locale] })),
           ]}
         />
@@ -301,6 +309,12 @@ export function LinuxBootSequenceLab({
         </div>
       </div>
 
+      <TraceRail title={t("부팅 인계 · 마지막 도달 지점", "Boot handoff · last stage reached")}
+        nodes={bootStageIds.map((stage, index) => {
+          const outcome = eventByStage.get(stage)?.outcome;
+          return { name: String(index + 1).padStart(2, "0"), value: stageCopy[stage][locale],
+            state: outcome === "passed" ? "done" : outcome === "failed" ? "stop" : undefined };
+        })} />
       <ol className="boot-stage-timeline" aria-label={t("부팅 단계 결과", "Boot stage results")}>
         {bootStageIds.map((stage) => {
           const event = eventByStage.get(stage);

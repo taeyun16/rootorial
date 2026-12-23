@@ -69,6 +69,22 @@ test("runs both vector lessons with real NumPy, Matplotlib and local WASM assets
   await testInfo.attach("vector-output.txt", { body: await first.locator(".notebook-cell-output-text").innerText() + "\n" + await second.locator(".notebook-cell-output-text").innerText(), contentType: "text/plain" });
 });
 
+test("the suggested doubled vector fits inside the notebook plot", async ({ page }) => {
+  const cell = await openCell(page);
+  const lines = cell.locator(".cm-line");
+  await expect(lines.last()).toHaveText("plt.show()");
+  const code = (await lines.allTextContents()).join("\n");
+  const doubled = code.replace("[3.0, 2.0]", "[6.0, 4.0]");
+  await run(cell, doubled + `
+print("endpoint inside plot", bool(ax.get_xlim()[0] < v[0] < ax.get_xlim()[1]
+                                  and ax.get_ylim()[0] < v[1] < ax.get_ylim()[1]))`);
+  const output = cell.locator(".notebook-cell-output-text");
+  await expect(output).toContainText("magnitude ||v||: 7.211", { timeout: 90_000 });
+  await expect(output).toContainText("shape: (2,)");
+  await expect(output).toContainText("endpoint inside plot True");
+  await expect(cell.locator(".notebook-cell-figure img")).toBeVisible();
+});
+
 test("reports actual stdout, stderr, expression results and Python errors, then reruns", async ({ page }) => {
   const cell = await openCell(page);
   await run(cell, 'import sys\nprint("stdout evidence")\nprint("stderr evidence", file=sys.stderr)\n6 * 7');

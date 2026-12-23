@@ -37,7 +37,7 @@ test("projects live bridge and router objects while masking path results before 
 test("keeps misplaced peer ownership and blocked route state visible in the visual projection", () => {
   const danglingEvaluation = evaluateVethTopology(vethTopologyPresets["router-scaffold"]);
   const dangling = buildVethRoutingVisualState(danglingEvaluation, "failed");
-  assert.equal(dangling.topologyState, "incomplete");
+  assert.equal(dangling.topologyState, "missing-forward-route");
   assert.equal(dangling.pathState, "blocked");
   assert.equal(dangling.links[0].placement, "dangling");
   assert.equal(dangling.links[0].endpointB.ownerNamespace, "host");
@@ -97,7 +97,7 @@ test("builds two symmetric veth pairs with one owner per endpoint", () => {
 test("requires usable links, explicit bridge ports, and a distinct same-subnet address plan", () => {
   const scaffold = evaluateVethTopology(vethTopologyPresets["bridge-scaffold"]);
   assert.equal(scaffold.passed, false);
-  assert.equal(scaffold.reason, "bridge-port-missing");
+  assert.equal(scaffold.reason, "invalid-address");
   assert.equal(scaffold.checks["peer-placement"], false);
   assert.equal(scaffold.checks["links-up"], false);
   assert.equal(scaffold.checks["address-plan"], false);
@@ -247,5 +247,17 @@ test("requires both topology modes, incidents, and concepts before chapter compl
       [field]: false,
     };
     assert.equal(canCompleteVethRoutingChapter(progress), false, field);
+  }
+});
+test("reports the first blocked hop, without a fictitious reply", () => {
+  for (const [change, hop, reason] of [
+    [{ forwarding: false, appLinkUp: false }, "transit", "forwarding-disabled"],
+    [{ appLinkUp: false }, "app-veth", "interface-down"],
+    [{ appListenerUp: false, appReturnRoute: "missing" }, "app-listener", "listener-missing"],
+  ]) {
+    const result = evaluateVethTopology({ ...vethTopologyPresets["router-working"], ...change });
+    assert.equal(result.forwardPath.find(stage => stage.status === "blocked").id, hop);
+    assert.equal(result.reason, reason);
+    assert.ok(result.returnPath.every(stage => stage.status === "pending"));
   }
 });

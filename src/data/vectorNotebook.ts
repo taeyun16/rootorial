@@ -11,7 +11,8 @@ fig, ax = plt.subplots(figsize=(6, 4))
 ax.quiver(0, 0, v[0], v[1], angles="xy", scale_units="xy", scale=1,
           color="#365548", width=0.012)
 ax.scatter([0, v[0]], [0, v[1]], color=["#252420", "#8f4f3c"], zorder=3)
-ax.set(xlim=(-1, 4), ylim=(-1, 3), xlabel="x", ylabel="y",
+ax.set(xlim=(min(-4, v[0]-1), max(7, v[0]+1)),
+       ylim=(min(-3, v[1]-1), max(5, v[1]+1)), xlabel="x", ylabel="y",
        title="Vector: magnitude + direction")
 ax.set_aspect("equal")
 ax.grid(alpha=0.22)

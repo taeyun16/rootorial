@@ -183,7 +183,7 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
             </details>
           </section>
 
-          <div id="lifecycle">
+          <div id="lifecycle" className="lab-entry">
             <LinuxProcessLifecycleLab onCompletionChange={setLifecycleLabComplete} />
           </div>
 
@@ -208,7 +208,7 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
           <section className="article-section" id="incidents">
             <div className="margin-label">07 — DEBUG STATE</div>
             <h2>{t("이름을 외우지 말고 목표 상태가 생겼는지 확인합니다", "Do not memorize names; verify that the goal state actually appears")}</h2>
-            <p>{t("signal 하나만 보내고 성공이라고 가정하지 않습니다. stopped worker는 같은 PID의 새 출력, sleeping reader는 입력 전달, zombie는 행 제거, 무응답 worker는 status 137 회수까지 확인해야 합니다.", "Do not assume one signal means success. Verify a new output from the same stopped PID, delivered input for a sleeping reader, removal of a zombie row, and collection of status 137 for an unresponsive worker.")}</p>
+            <p>{t("signal 하나만 보내고 성공이라고 가정하지 않습니다. stopped worker는 같은 PID의 새 출력, sleeping reader는 입력 전달, zombie는 행 제거, 무응답 worker는 부모가 종료 상태를 회수했는지 확인하세요. 이 모델의 137은 SIGKILL(9)을 128+9로 나타낸 셸 상태입니다. waitpid의 원시 상태값과 구분하세요.", "Do not assume one signal means success. Verify a new output from the same stopped PID, delivered input for a sleeping reader, removal of a zombie row, and collection of the unresponsive worker’s termination status. This model displays SIGKILL (9) as shell status 128 + 9 = 137. The raw waitpid status is encoded differently.")}</p>
             <LinuxProcessIncidentLab onCompletionChange={setIncidentsComplete} />
           </section>
 

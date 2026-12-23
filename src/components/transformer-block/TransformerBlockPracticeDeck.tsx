@@ -26,8 +26,8 @@ import {
   type PracticeAttempt,
   type PracticeCheck,
 } from "../../features/practice/practice";
-import { DirectChoice } from "../interactive/DirectChoice";
 import {
+  PracticeChoice,
   PracticeDeck,
   PracticeResultChecks,
 } from "../interactive/PracticeDeck";
@@ -185,6 +185,7 @@ export function TransformerBlockPracticeDeck() {
     updateAttempt("reproduce-residual-ledger", [
       {
         id: "residual-prediction",
+        retryControls: ["prediction"],
         label: t(
           "두 residual의 state 흐름 예측",
           "Predict the two-residual state flow",
@@ -207,6 +208,7 @@ export function TransformerBlockPracticeDeck() {
       },
       {
         id: "visible-residual-ledger",
+        retryControls: ["rule"],
         label: t(
           "보이는 residual 흐름",
           "Visible residual flow",
@@ -220,12 +222,13 @@ export function TransformerBlockPracticeDeck() {
         actual:
           `x₁=${vectorText(visible.actualX1)} · y=${vectorText(visible.actualOutput)} · max error=${format(Math.max(visibleX1Error, visibleOutputError))}`,
         explanation: t(
-          "두 번째 skip은 FFN branch의 입력을 만든 x₁을 기준으로 더합니다.",
-          "The second skip uses the same x1 state that produced the FFN branch.",
+          "처음 입력 x₀에 Attention 결과를 더하면 x₁입니다. 두 번째 덧셈에서는 어느 값을 이어 써야 첫 덧셈의 결과까지 남을까요?",
+          "Adding attention to x₀ gives x₁. Which value must the second addition carry forward to keep the result of the first addition?",
         ),
       },
       {
         id: "second-residual-ledger",
+        retryControls: ["rule"],
         label: t(
           "두 번째 residual 흐름",
           "Second residual flow",
@@ -275,6 +278,7 @@ export function TransformerBlockPracticeDeck() {
     updateAttempt("diagnose-prenorm-shift", [
       {
         id: "shift-prediction",
+        retryControls: ["prediction"],
         label: t(
           "공통 feature 이동 결과 예측",
           "Predict a common feature shift",
@@ -306,6 +310,7 @@ export function TransformerBlockPracticeDeck() {
       },
       {
         id: "visible-shift-probe",
+        retryControls: ["rule"],
         label: t(
           "공개 +2 feature 이동",
           "Visible +2 feature shift",
@@ -318,12 +323,13 @@ export function TransformerBlockPracticeDeck() {
         actual:
           `branch drift=${format(visibleBranchError)} · output shift error=${format(visibleOutputError)} · y'=${vectorText(visible.shifted.output)}`,
         explanation: t(
-          "branch만 쓰면 더한 값을 잃고, ADD 뒤에 정규화하는 post-norm은 skip으로 지나온 값까지 다시 정규화해 버립니다.",
-          "A branch-only path loses the shift, while post-norm after ADD normalizes the identity shift away again.",
+          "행 전체에 같은 수를 더해도 평균을 빼면 그 차이는 사라집니다. 원래 입력을 그대로 보내는 길까지 정규화하면 더한 수가 최종 출력에 남지 않습니다.",
+          "Adding a constant to a row changes its mean by the same amount. Normalization cancels the shift. Keep the original input on the skip path to preserve it.",
         ),
       },
       {
         id: "second-shift-probe",
+        retryControls: ["rule"],
         label: t(
           "두 번째 −1.5 feature 이동",
           "Second −1.5 feature shift",
@@ -358,6 +364,7 @@ export function TransformerBlockPracticeDeck() {
     updateAttempt("transfer-two-block-handoff", [
       {
         id: "stack-prediction",
+        retryControls: ["prediction"],
         label: t(
           "두 block 사이에서 위치와 state가 어떻게 넘어갈지 예측",
           "Predict how position and state pass between two blocks",
@@ -389,6 +396,7 @@ export function TransformerBlockPracticeDeck() {
       },
       {
         id: "visible-two-block",
+        retryControls: ["rule"],
         label: t(
           "공개 T=2 두-block handoff",
           "Visible T=2 two-block handoff",
@@ -401,12 +409,13 @@ export function TransformerBlockPracticeDeck() {
         actual:
           `max|y₂−expected|=${format(visibleError)} · row0=${vectorText(visible.actualSecond.output[0])}`,
         explanation: t(
-          "block₂는 block₁의 residual update가 누적된 y₁ 전체를 입력으로 받아야 합니다.",
-          "Block2 must receive all of y1, including the residual updates accumulated by block1.",
+          "첫 블록에서 두 번 더한 결과가 y₁입니다. 둘째 블록에는 이 행들을 그대로 넘기세요. 처음에 더했던 위치 정보를 다시 더하면 같은 위치가 두 번 반영됩니다.",
+          "The first block’s two additions produce y₁. Pass those rows straight to block two. Adding the initial position signal again would count it twice.",
         ),
       },
       {
         id: "second-two-block",
+        retryControls: ["rule"],
         label: t(
           "두 번째 T=3 두-block handoff",
           "Second T=3 two-block handoff",
@@ -531,15 +540,16 @@ visible and second: fresh 3-feature states`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t(
                 "두 residual의 state 흐름 예측",
                 "Predict the two-residual state flow",
               )}
               value={residualPrediction}
               options={[
-                { value: "both-branches-update-shared-stream", label: "x₁=x₀+A · y=x₁+F" },
                 { value: "branches-replace-the-stream", label: "x₁=A · y=F" },
+                { value: "both-branches-update-shared-stream", label: "x₁=x₀+A · y=x₁+F" },
                 { value: "second-branch-reuses-x0", label: "x₁=x₀+A · y=x₀+F" },
               ]}
               onChange={(value) => {
@@ -547,17 +557,11 @@ visible and second: fresh 3-feature states`}</code></pre>
                 invalidate(activeId);
               }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rule"
               label="learnerResiduals"
               value={residualPolicy}
               options={[
-                {
-                  value: "two-residual-updates",
-                  label: t(
-                    "x₁=x₀+A · y=x₁+F",
-                    "x1=x0+A · y=x1+F",
-                  ),
-                },
                 {
                   value: "drop-first-skip",
                   label: t(
@@ -570,6 +574,13 @@ visible and second: fresh 3-feature states`}</code></pre>
                   label: t(
                     "x₁=x₀+A · y=x₀+F",
                     "x1=x0+A · y=x0+F",
+                  ),
+                },
+                {
+                  value: "two-residual-updates",
+                  label: t(
+                    "x₁=x₀+A · y=x₁+F",
+                    "x1=x0+A · y=x1+F",
                   ),
                 },
               ]}
@@ -623,20 +634,14 @@ second:  c=-1.5`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t(
                 "공통 feature 이동 결과 예측",
                 "Predict a common feature shift",
               )}
               value={shiftPrediction}
               options={[
-                {
-                  value: "branch-stays-output-shifts",
-                  label: t(
-                    "branch 동일 · output은 c만큼 이동",
-                    "Branch fixed · output shifts by c",
-                  ),
-                },
                 {
                   value: "branch-and-output-stay-fixed",
                   label: t(
@@ -651,13 +656,21 @@ second:  c=-1.5`}</code></pre>
                     "Only branch shifts · output fixed",
                   ),
                 },
+                {
+                  value: "branch-stays-output-shifts",
+                  label: t(
+                    "branch 동일 · output은 c만큼 이동",
+                    "Branch fixed · output shifts by c",
+                  ),
+                },
               ]}
               onChange={(value) => {
                 setShiftPrediction(value as PrenormShiftPrediction);
                 invalidate(activeId);
               }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rule"
               label="learnerNormBoundary"
               value={shiftPolicy}
               options={[
@@ -721,7 +734,8 @@ second:  T=3, distinct block1/block2 parameters`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t(
                 "두 block 사이에서 위치와 state가 어떻게 넘어갈지 예측",
                 "Predict how position and state pass between two blocks",
@@ -729,17 +743,17 @@ second:  T=3, distinct block1/block2 parameters`}</code></pre>
               value={stackPrediction}
               options={[
                 {
-                  value: "position-once-then-handoff-y",
-                  label: t(
-                    "E+P 한 번 · y₁을 block₂로 전달",
-                    "E+P once · hand y1 to block2",
-                  ),
-                },
-                {
                   value: "position-before-every-block",
                   label: t(
                     "각 block 전에 P 재주입",
                     "Re-add P before every block",
+                  ),
+                },
+                {
+                  value: "position-once-then-handoff-y",
+                  label: t(
+                    "E+P 한 번 · y₁을 block₂로 전달",
+                    "E+P once · hand y1 to block2",
                   ),
                 },
                 {
@@ -755,7 +769,8 @@ second:  T=3, distinct block1/block2 parameters`}</code></pre>
                 invalidate(activeId);
               }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rule"
               label="learnerHandoff"
               value={stackPolicy}
               options={[

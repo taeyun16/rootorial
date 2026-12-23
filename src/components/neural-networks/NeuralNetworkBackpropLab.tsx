@@ -242,7 +242,7 @@ export function NeuralNetworkBackpropLab({
               tone="forest"
               formatValue={formatNumber}
             />
-            <span aria-hidden="true">Xᵀ ×</span>
+            <span>Xᵀ × δ¹ ÷ 4</span>
             <MatrixGrid
               values={step.gradients.firstWeights.map((row) => [...row])}
               label="∇W¹ [2, 2]"

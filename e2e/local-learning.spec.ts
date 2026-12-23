@@ -54,7 +54,19 @@ test("rehearses completion, invalidation, refresh and reset without account or a
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   await expect(page.getByText("챕터 완료", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("rootorial-progress:rehearsal:v1"))).toBe('["transformer-from-zero/vectors"]');
-  await page.getByRole("button", { name: "연습 진도 초기화", exact: true }).click();
+  const reset = page.getByRole("button", { name: "연습 진도 초기화", exact: true });
+  await reset.click();
+  const confirm = page.getByRole("dialog");
+  await expect(confirm).toContainText("모든 과정");
+  await expect(confirm.getByRole("button", { name: "취소" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(reset).toBeFocused();
+  await reset.click();
+  await confirm.getByRole("button", { name: "취소" }).click();
+  await expect(reset).toBeFocused();
+  await expect(page.getByText("챕터 완료", { exact: true })).toBeVisible();
+  await reset.click();
+  await page.getByRole("dialog").getByRole("button", { name: /모든 연습 기록 지우기|Clear all practice records/ }).click();
   await expect(complete).toBeDisabled();
   expect(await page.evaluate(() => localStorage.getItem("rootorial-progress"))).toBe('["linux-systems/shell-and-filesystem"]');
   expect(await page.evaluate(() => localStorage.getItem("rootorial-progress:account:test-user"))).toBe('["transformer-from-zero/training"]');
@@ -140,6 +152,7 @@ test("restores a saved section without restoring quiz evidence", async ({ page }
   await expect(page.getByRole("link", { name: "Continue from your saved section" })).toHaveAttribute("href", "#tensor-shape");
   await expect(page.getByRole("button", { name: /Complete this chapter/ })).toBeDisabled();
   await page.getByRole("button", { name: "Reset practice progress" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /모든 연습 기록 지우기|Clear all practice records/ }).click();
   await expect(page.getByRole("link", { name: "Continue from your saved section" })).toHaveCount(0);
 });
 
@@ -168,4 +181,74 @@ test("full preview index links every implemented chapter and preserves English n
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   const unavailable = await request.get(rehearsal + "/admin/preview/curricula/system-architecture/chapters/requirements-and-quality-attributes");
   expect(unavailable.status()).toBe(404);
+});
+
+test("course plan distinguishes a finished sample from the next open preview chapter", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("rootorial-progress:rehearsal:v1", '["transformer-from-zero/vectors"]');
+  });
+  const course = "/curricula/transformer-from-zero";
+  const start = page.locator(".hero-actions .button-primary");
+  await page.goto(`${rehearsal}${course}?lang=en`);
+  await expect(start).toHaveAccessibleName("Review the first chapter");
+  await expect(start).toHaveAttribute("href", `${course}/chapters/vectors?lang=en`);
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "10");
+  await page.goto(`${rehearsal}/admin/preview${course}?lang=en`);
+  await expect(start).toHaveAccessibleName("Continue to the next chapter");
+  await expect(start).toHaveAttribute("href", `/admin/preview${course}/chapters/optimization?lang=en`);
+  await expect(page.locator(".course-destination strong")).toContainText("02");
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "10");
+});
+
+for (const locale of ["ko","en"]) {
+  test(`local course scope, Linux return path and final infrastructure destination · ${locale}`, async ({ page }) => {
+    const lang = locale === "en" ? "?lang=en" : "";
+    const root = "/admin/preview/curricula/";
+    const linux = root + "linux-systems";
+    const second = linux + "/chapters/boot-to-shell" + lang;
+    const infra = root + "infrastructure-design";
+    await page.goto(rehearsal + (lang ? root.slice(0, -1) + lang : root));
+    await expect(page.locator(".local-preview-state").first()).toHaveText(locale === "ko" ? "전체 미리보기" : "Full preview");
+    await expect(page.locator('.local-preview-index a[href*="/system-architecture"]')).toHaveCount(0);
+    await page.locator(`.local-preview-curriculum-actions a[href="${linux + lang}"]`).click();
+    await expect(page).toHaveURL(rehearsal + linux + lang);
+    await expect(page.locator(".course-counts")).toContainText(locale === "ko" ? "8 미리보기 가능" : "8 in preview");
+    const secondLink = page.locator("a.chapter-row-active").nth(1);
+    await expect(secondLink).toHaveAttribute("href", second);
+    await secondLink.click();
+    await expect(page).toHaveURL(rehearsal + second);
+    const previous = page.locator("#backward .previous-chapter-link");
+    await expect(previous).toHaveAttribute("href", linux + "/chapters/shell-and-filesystem" + lang);
+    await previous.click();
+    const next = page.locator(".continuous-chapter-nav a").last();
+    await expect(next).toHaveAttribute("href", second);
+    await next.click();
+    await expect(page).toHaveURL(rehearsal + second);
+    const index = page.locator(".publication-preview-banner").getByRole("link", { name: /전체 감사 인덱스|All-curriculum audit/ });
+    await expect(index).toHaveAttribute("href", lang ? root.slice(0, -1) + lang : root);
+    await index.click();
+    await page.locator(`.local-preview-chapters a[href="${infra}/chapters/assemble-a-namespace-platform${lang}"]`).click();
+    await expect(page.locator(".continuous-chapter-nav a").last()).toHaveAttribute("href", infra + lang);
+    await expect(page.locator('.continuous-chapter-nav [href*="/system-architecture"]')).toHaveCount(0);
+    await page.locator(".continuous-chapter-nav a").last().click();
+    await expect(page).toHaveURL(rehearsal + infra + lang);
+    await expect(page.locator(".curriculum-continuation")).toHaveCount(0);
+  });
+}
+
+test("clearing local practice reports a storage failure without touching public progress", async ({ page }) => {
+  await page.goto(rehearsal + "/admin/preview/curricula/?lang=en");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await page.evaluate(() => {
+    const remove = Storage.prototype.removeItem;
+    localStorage.setItem("rootorial-progress", "[]");
+    Storage.prototype.removeItem = function(key) {
+      if (key === "rootorial-progress:rehearsal:v1:drafts:v1") throw new DOMException("Unavailable", "SecurityError");
+      return remove.call(this,key);
+    };
+  });
+  await page.getByRole("button",{name:"Reset practice progress"}).click();
+  await page.getByRole("dialog").getByRole("button",{name:"Clear all practice records"}).press("Enter");
+  await expect(page.getByRole("alert")).toContainText("could not be cleared");
+  expect(await page.evaluate(() => localStorage.getItem("rootorial-progress"))).toBe("[]");
 });

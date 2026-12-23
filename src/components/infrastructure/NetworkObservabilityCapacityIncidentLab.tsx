@@ -51,13 +51,13 @@ export function NetworkObservabilityCapacityIncidentLab({
     "single-point-capture": {
       number: "03",
       title: t("client 쪽 capture에 reply가 없다고 바로 app 탓으로 돌림", "Blaming the app because no reply shows up in a client-side capture"),
-      evidence: "client$ tcpdump flow=request-17 → no reply\nedge/app capture → not collected",
+      evidence: "capture summary · flow=request-17\nclient → no reply observed\nedge/app capture → not collected",
       prompt: t("같은 flow와 window를 인접 경계에서 비교하세요.", "Compare the same flow and window at adjacent boundaries."),
     },
     "queue-hides-overload": {
       number: "04",
       title: t("지속 bandwidth 초과를 더 큰 queue로 숨김", "Masking sustained bandwidth overload with a larger queue"),
-      evidence: "offered=800 pps · drain=600 pps · 30 s\nqueue=64 packets · queue wait keeps rising",
+      evidence: "offered=800 pps · drain=600 pps · 30 s\nempty FIFO · capacity=64 packets · tail drop\nfull after 0.32 s · 5936 excess packets dropped (fluid model)",
       prompt: t("buffer가 아니라 지속 drain capacity를 수리하세요.", "Repair sustained drain capacity rather than only the buffer."),
     },
   };

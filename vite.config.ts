@@ -30,6 +30,7 @@ export default defineConfig(({ mode, command }) => {
         viteEnvironment: { name: "ssr" },
         persistState:
           localRuntime ? { path: process.env.ROOTORIAL_LOCAL_STATE! } : mode === "e2e" || mode === "e2e-anonymous"
+            || (mode === "content-preview" && process.env.CLOUDFLARE_ENV === "e2e")
             ? { path: ".wrangler/e2e-state" }
             : mode === "content-preview" ? { path: ".wrangler/rehearsal-state" } : true,
       }),

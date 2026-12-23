@@ -152,8 +152,8 @@ export function VethRoutingChapter({ learnerCount = 0 }: { learnerCount?: number
             <div className="margin-label">03 — ROUTER MODE · TWO L3 LINKS</div>
             <h2>{t("router namespace는 서로 다른 두 subnet을 가진 두 interface 사이를 전달합니다", "A router namespace forwards between two interfaces on different subnets")}</h2>
             <p>{t(
-              "router mode에서는 client-side와 app-side veth peer가 모두 router namespace에 있지만 서로 다른 interface와 subnet으로 남습니다. client gateway 10.20.0.1은 client link에서 on-link이고, app gateway 10.30.0.1은 app link에서 on-link여야 합니다. 두 subnet의 CIDR이 겹치면 router는 packet을 어느 interface로 내보내야 할지 가릴 수 없습니다.",
-              "In router mode, the client-side and app-side peers both live in the router namespace but remain separate interfaces and subnets. Client gateway 10.20.0.1 must be on-link on the client leg, and app gateway 10.30.0.1 must be on-link on the app leg. If the two subnets overlap, the router cannot tell which interface a packet should leave through.",
+              "router mode에서는 client-side와 app-side veth peer가 모두 router namespace에 있지만 서로 다른 interface와 subnet으로 남습니다. client gateway 10.20.0.1은 client link에서 on-link이고, app gateway 10.30.0.1은 app link에서 on-link여야 합니다. 이 실습의 주소 계획은 두 subnet의 중첩을 허용하지 않습니다. 실제로는 더 긴 prefix가 우선해 일부 목적지가 의도와 다른 link로 갈 수 있습니다.",
+              "In router mode, the client-side and app-side peers both live in the router namespace but remain separate interfaces and subnets. Client gateway 10.20.0.1 must be on-link on the client leg, and app gateway 10.30.0.1 must be on-link on the app leg. This lab rejects overlapping subnets. In practice a longer prefix may win, directing some destinations to an unintended link.",
             )}</p>
             <pre className="network-observation-command" aria-label={t("router namespace 핵심 state", "Core router-namespace state")}>{`client: 10.20.0.2/24  route 10.30.0.0/24 via 10.20.0.1
 router: 10.20.0.1/24 ↔ 10.30.0.1/24  net.ipv4.ip_forward=1

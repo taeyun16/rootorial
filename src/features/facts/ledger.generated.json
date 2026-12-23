@@ -2,8 +2,8 @@
  "note": "만든 것: scripts/facts/build-ledger.mjs. 손으로 고치지 않는다. docs/fact-ledger.md",
  "counts": {
   "observations": 396,
-  "assertions": 62,
-  "covered": 62,
+  "assertions": 57,
+  "covered": 57,
   "claims": 14,
   "findings": 0
  },
@@ -19,14 +19,14 @@
    "observations": 9
   },
   {
-   "commandClass": "ip route show",
-   "assertions": 7,
-   "observations": 22
-  },
-  {
    "commandClass": "ip -br link show",
    "assertions": 5,
    "observations": 13
+  },
+  {
+   "commandClass": "ip route show",
+   "assertions": 5,
+   "observations": 22
   },
   {
    "commandClass": "ss -lnt",
@@ -59,11 +59,6 @@
    "observations": 6
   },
   {
-   "commandClass": "nft list chain",
-   "assertions": 2,
-   "observations": 8
-  },
-  {
    "commandClass": "ss -lnpt",
    "assertions": 2,
    "observations": 1
@@ -87,11 +82,6 @@
    "commandClass": "cat /sys/class/net/*/carrier",
    "assertions": 1,
    "observations": 1
-  },
-  {
-   "commandClass": "conntrack -L",
-   "assertions": 1,
-   "observations": 4
   },
   {
    "commandClass": "dig +noall +answer",
@@ -119,9 +109,9 @@
    "observations": 13
   },
   {
-   "commandClass": "tcpdump",
+   "commandClass": "nft list chain",
    "assertions": 1,
-   "observations": 1
+   "observations": 8
   },
   {
    "commandClass": "traceroute -n",
@@ -3425,7 +3415,7 @@
    ],
    "summary": true,
    "file": "src/components/infrastructure/NatConntrackLab.tsx",
-   "line": 142,
+   "line": 145,
    "chapters": [
     "infrastructure-design/egress-nat-and-conntrack"
    ],
@@ -3444,7 +3434,7 @@
    ],
    "summary": true,
    "file": "src/components/infrastructure/NatConntrackLab.tsx",
-   "line": 143,
+   "line": 146,
    "chapters": [
     "infrastructure-design/egress-nat-and-conntrack",
     "infrastructure-design/veth-bridges-and-routing"
@@ -3452,44 +3442,6 @@
    "origin": "literal",
    "classes": [
     "sysctl"
-   ],
-   "covered": true,
-   "problems": 0
-  },
-  {
-   "id": "4ead29bf1d860214",
-   "command": "nft list chain ip nat ${draft.natHook}",
-   "output": [
-    "${draft.natHook === \"none\" ? \"no source NAT rule\" : `${draft.mode.toUpperCase()} to ${publicAddress}`}"
-   ],
-   "summary": true,
-   "file": "src/components/infrastructure/NatConntrackLab.tsx",
-   "line": 144,
-   "chapters": [
-    "infrastructure-design/egress-nat-and-conntrack"
-   ],
-   "origin": "literal",
-   "classes": [
-    "nft list chain"
-   ],
-   "covered": true,
-   "problems": 0
-  },
-  {
-   "id": "c110704419be10d1",
-   "command": "conntrack -L",
-   "output": [
-    "${evaluation?.conntrack ? `${evaluation.conntrack.state} ${evaluation.conntrack.original}` : t(\"실행 전 숨김\", \"hidden before run\")}"
-   ],
-   "summary": true,
-   "file": "src/components/infrastructure/NatConntrackLab.tsx",
-   "line": 145,
-   "chapters": [
-    "infrastructure-design/egress-nat-and-conntrack"
-   ],
-   "origin": "literal",
-   "classes": [
-    "conntrack -L"
    ],
    "covered": true,
    "problems": 0
@@ -3591,25 +3543,6 @@
    "problems": 0
   },
   {
-   "id": "7ae3ad60eb646542",
-   "command": "tcpdump flow=request-17",
-   "output": [
-    "no reply"
-   ],
-   "summary": true,
-   "file": "src/components/infrastructure/NetworkObservabilityCapacityIncidentLab.tsx",
-   "line": 54,
-   "chapters": [
-    "infrastructure-design/network-observability-and-capacity"
-   ],
-   "origin": "literal",
-   "classes": [
-    "tcpdump"
-   ],
-   "covered": true,
-   "problems": 0
-  },
-  {
    "id": "0bbc9eceb52d24c9",
    "command": "curl 127.0.0.1:8080",
    "output": [
@@ -3706,10 +3639,10 @@
    "problems": 0
   },
   {
-   "id": "08a91465ff342025",
+   "id": "32f85f74720d7245",
    "command": "ip -br addr",
    "output": [
-    "eth0 10.20.0.2/24"
+    "eth0 UP 10.20.0.2/24"
    ],
    "summary": true,
    "file": "src/components/infrastructure/VethRoutingIncidentLab.tsx",
@@ -3763,10 +3696,10 @@
    "problems": 0
   },
   {
-   "id": "8594fdcb0699731a",
+   "id": "c3e594ea52455c7f",
    "command": "ip -br addr show eth0",
    "output": [
-    "${draft.clientAddress} ${draft.clientLinkUp ? \"UP\" : \"DOWN\"}"
+    "eth0 ${draft.clientLinkUp ? \"UP\" : \"DOWN\"} ${draft.clientAddress}"
    ],
    "summary": true,
    "file": "src/components/infrastructure/VethTopologyLab.tsx",
@@ -3801,10 +3734,10 @@
    "problems": 0
   },
   {
-   "id": "15d36abfbf2586a2",
+   "id": "637663dca2b29cda",
    "command": "ip -br addr show eth0",
    "output": [
-    "${draft.appAddress} ${draft.appLinkUp ? \"UP\" : \"DOWN\"}"
+    "eth0 ${draft.appLinkUp ? \"UP\" : \"DOWN\"} ${draft.appAddress}"
    ],
    "summary": true,
    "file": "src/components/infrastructure/VethTopologyLab.tsx",
@@ -3815,25 +3748,6 @@
    "origin": "literal",
    "classes": [
     "ip -br addr show"
-   ],
-   "covered": true,
-   "problems": 0
-  },
-  {
-   "id": "77dd735f99c462f7",
-   "command": "ip route",
-   "output": [
-    "${routeText(draft.clientForwardRoute, \"forward\")}"
-   ],
-   "summary": true,
-   "file": "src/components/infrastructure/VethTopologyLab.tsx",
-   "line": 154,
-   "chapters": [
-    "infrastructure-design/veth-bridges-and-routing"
-   ],
-   "origin": "literal",
-   "classes": [
-    "ip route show"
    ],
    "covered": true,
    "problems": 0
@@ -3853,25 +3767,6 @@
    "origin": "literal",
    "classes": [
     "ip -br addr show"
-   ],
-   "covered": true,
-   "problems": 0
-  },
-  {
-   "id": "2833f3299e02e2ed",
-   "command": "ip route",
-   "output": [
-    "${routeText(draft.appReturnRoute, \"return\")}"
-   ],
-   "summary": true,
-   "file": "src/components/infrastructure/VethTopologyLab.tsx",
-   "line": 157,
-   "chapters": [
-    "infrastructure-design/veth-bridges-and-routing"
-   ],
-   "origin": "literal",
-   "classes": [
-    "ip route show"
    ],
    "covered": true,
    "problems": 0
@@ -4229,9 +4124,10 @@
    "problems": 0
   },
   {
-   "id": "a47035cd06550af7",
-   "command": "tcpdump -nn 'tcp port 8080'",
+   "id": "db0f5901eed09517",
+   "command": "tcpdump -nn -t -S 'tcp port 8080'",
    "output": [
+    "IP 10.20.0.2.49152 > 10.30.0.8.8080: Flags [P.], seq 1001:1006, ack 2001, win 501, length 5",
     "IP 10.30.0.8.8080 > 10.20.0.2.49152: Flags [.], ack 1006, win 509, length 0"
    ],
    "summary": false,
@@ -4251,13 +4147,13 @@
    "problems": 0
   },
   {
-   "id": "a88d7fa62fc4ef14",
+   "id": "5c5d8a9174be1e93",
    "command": "getent ahostsv4 api.lab.test",
    "output": [
     "10.30.0.8       STREAM api.lab.test",
     "10.30.0.8       DGRAM",
     "10.30.0.8       RAW",
-    "# no unexpired cache entry: the resolver at 10.20.0.53 was queried"
+    "# model trace · no unexpired cache entry: the resolver at 10.20.0.53 was queried"
    ],
    "summary": false,
    "file": "src/features/linux-networking/advanced-networking.ts",
@@ -4298,11 +4194,11 @@
    "problems": 0
   },
   {
-   "id": "60f4952c8d673d4e",
+   "id": "05a76ea17f55c09e",
    "command": "getent hosts api.lab.test",
    "output": [
     "10.30.0.8       api.lab.test",
-    "# answered from cache; 18 s of the 30 s TTL remain (getent does not print TTLs)"
+    "# model trace · answered from cache; 18 s of the 30 s TTL remain (getent does not print TTLs)"
    ],
    "summary": false,
    "file": "src/features/linux-networking/advanced-networking.ts",
@@ -5067,7 +4963,7 @@
     },
     {
      "file": "src/components/linux/LinuxPacketJourneyLab.tsx",
-     "line": 310,
+     "line": 313,
      "said": "10.0.0.42",
      "agrees": true,
      "chapters": [
@@ -5076,7 +4972,7 @@
     },
     {
      "file": "src/components/linux/LinuxPacketJourneyLab.tsx",
-     "line": 310,
+     "line": 313,
      "said": "10.0.0.42",
      "agrees": true,
      "chapters": [
@@ -5108,7 +5004,7 @@
    "mentions": [
     {
      "file": "src/components/linux/LinuxStorageIncidentLab.tsx",
-     "line": 181,
+     "line": 180,
      "said": "512",
      "agrees": true,
      "chapters": [
@@ -5117,7 +5013,7 @@
     },
     {
      "file": "src/components/linux/LinuxStorageIncidentLab.tsx",
-     "line": 181,
+     "line": 180,
      "said": "512",
      "agrees": true,
      "chapters": [
@@ -5149,7 +5045,7 @@
    "mentions": [
     {
      "file": "src/components/transformer-block/TransformerBlockChapter.tsx",
-     "line": 225,
+     "line": 300,
      "said": "1.25",
      "agrees": true,
      "chapters": [
@@ -5158,7 +5054,7 @@
     },
     {
      "file": "src/components/transformer-block/TransformerBlockChapter.tsx",
-     "line": 226,
+     "line": 301,
      "said": "1.25",
      "agrees": true,
      "chapters": [
@@ -5190,7 +5086,7 @@
    "mentions": [
     {
      "file": "src/components/transformer-block/TransformerBlockChapter.tsx",
-     "line": 225,
+     "line": 300,
      "said": "0.1875",
      "agrees": true,
      "chapters": [
@@ -5199,7 +5095,7 @@
     },
     {
      "file": "src/components/transformer-block/TransformerBlockChapter.tsx",
-     "line": 226,
+     "line": 301,
      "said": "0.1875",
      "agrees": true,
      "chapters": [
@@ -5231,7 +5127,7 @@
    "mentions": [
     {
      "file": "src/components/sequences/SequencesChapter.tsx",
-     "line": 249,
+     "line": 310,
      "said": "0.761594",
      "agrees": true,
      "chapters": [
@@ -5240,7 +5136,7 @@
     },
     {
      "file": "src/components/sequences/SequencesChapter.tsx",
-     "line": 249,
+     "line": 310,
      "said": "0.761594",
      "agrees": true,
      "chapters": [
@@ -5281,7 +5177,7 @@
    "mentions": [
     {
      "file": "src/components/sequences/SequencesChapter.tsx",
-     "line": 249,
+     "line": 310,
      "said": "−0.674144",
      "agrees": true,
      "chapters": [
@@ -5290,7 +5186,7 @@
     },
     {
      "file": "src/components/sequences/SequencesChapter.tsx",
-     "line": 249,
+     "line": 310,
      "said": "−0.674144",
      "agrees": true,
      "chapters": [

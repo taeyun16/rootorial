@@ -41,7 +41,10 @@ print("contexts=\\n", np.round(contexts, 6))
 assert scores.shape == (3, 3)
 assert contexts.shape == (3, 3)
 np.testing.assert_allclose(row_sums, np.ones(3))
-assert top_slots.tolist() == ["subject", "place", "action"]
+for q, slot, context in zip(Q, top_slots, contexts):
+    logits = K @ q
+    assert slot == slot_names[logits.argmax()]
+    np.testing.assert_allclose(context, np.average(V, axis=0, weights=np.exp(logits - logits.max())))
 print("PASS: each query owns one key-axis distribution and reads values")
 `;
 

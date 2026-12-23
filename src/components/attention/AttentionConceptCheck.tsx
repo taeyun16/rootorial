@@ -25,35 +25,38 @@ export function AttentionConceptCheck({
         "values-rank-keys": t("값만 바꾸고 점수 표를 비교하세요.", "Change only the values and compare the scores."),
         "keys-average-queries": t("질문이 한 개일 때도 비교 대상은 몇 개인가요?", "How many matches are possible for a single query?"),
       },
+      hintExample: t(
+        "도서관에서 검색어를 책 제목과 비교한 뒤 본문을 읽습니다. 검색어, 제목, 본문 중 어느 둘이 일치 점수를 만들고 어디에서 내용을 가져오나요?",
+        "In a library, compare a search term with book titles, then read the pages. Which two items give the match score? Which supplies the content?",
+      ),
       review: { href: "#roles", label: t("관련 내용 복습", "Review this topic") },
       index: "01",
       prompt: t(
-        "decoder query 하나가 source 행 세 개를 읽을 때 query, key, value의 역할을 올바르게 나눈 것은?",
-        "When one decoder query reads three source rows, which statement correctly separates query, key, and value roles?",
+        "번역할 다음 단어를 고르려고 원문 세 줄을 살펴봅니다. 이때 질문(query), 단서(key), 가져올 값(value)은 각각 어떤 일을 할까요?",
+        "A decoder reads three source rows to choose the next word of a translation. What roles do the query, keys and values play?",
       ),
       options: [
         {
           value: "values-rank-keys",
-          label: t("value가 먼저 key의 순위를 정하고 query는 마지막에 더한다", "values rank keys first, then the query is added at the end"),
+          label: t("값으로 단서의 순위를 매기고 끝에 질문을 더한다", "Use values to rank keys and add the query at the end"),
         },
         {
           value: "keys-average-queries",
-          label: t("key들이 여러 query를 먼저 평균내고 그 평균이 context가 된다", "keys average all queries first, and that average becomes context"),
+          label: t("단서별로 질문을 평균 내고 그 평균을 답으로 쓴다", "Average the queries for each key and return that average"),
         },
         {
           value: "query-compares-keys",
-          label: t("query와 key로 가중치를 정해 value를 합친다", "Query–key scores weight the values"),
+          label: t("질문과 단서로 비율을 정하고 그 비율로 값을 섞는다", "Compare the query with keys to decide how much of each value to use"),
         },
       ],
       correctAnswer: attentionQuestions["qk-roles"].correctAnswer,
-      answerLabel: t("정답: query가 key와 비교해 어느 value를 얼마나 읽을지 정합니다", "Answer: the query compares keys and routes values"),
       correctFeedback: t(
-        "맞았습니다. key는 그 source 행이 지금 query와 얼마나 맞는지 점수를 매기는 데 쓰이고, value는 그 행이 context에 보낼 내용입니다. key와 value는 같은 행끼리 짝이 맞아야 합니다.",
-        "Right. A key scores how well its source row matches the current query, while the value is the content that row contributes to context. Key-value row identity must stay aligned.",
+        "질문과 단서가 얼마나 맞는지 점수를 내면 각 행을 얼마나 읽을지 정할 수 있습니다. 예를 들어 둘째 행에 70%를 배정하면 그 행의 값에 0.7을 곱합니다.",
+        "The match between a query and each key determines the share for that row. If the second row gets 70%, multiply its value by 0.7.",
       ),
       incorrectFeedback: t(
-        "점수를 만드는 q·k와 최종 context를 만드는 α·V를 분리하세요. value는 key 순위를 정하지 않고, query도 마지막에 단순히 더하지 않습니다.",
-        "Separate q·k, which creates scores, from alpha·V, which creates context. Values do not rank keys, and the query is not simply added at the end.",
+        "먼저 질문과 각 단서를 비교합니다. 그 결과로 정한 비율을 같은 행의 값에 곱해 더합니다. 단서는 비율을 정할 때, 값은 답을 만들 때 쓰입니다.",
+        "Compare the query with each key first. Multiply each resulting weight by the value in the same row and add. Keys determine the shares. Values supply the content.",
       ),
     },
     {
@@ -62,11 +65,15 @@ export function AttentionConceptCheck({
         "scores-dk-dv": t("내적을 마치면 특성 축은 어떻게 되나요?", "What happens to the feature dimension after a dot product?"),
         "scores-nk-dv": t("점수 표를 만들 때 값 벡터의 폭이 필요한가요?", "Do scores depend on value width?"),
       },
+      hintExample: t(
+        "질문 두 개가 각각 키 세 개와 한 번씩 점수를 매깁니다. 질문마다 한 줄을 그리면 표는 몇 행 몇 열인가요?",
+        "Two queries each score three keys once. Draw one row per query. How many rows and columns are there?",
+      ),
       review: { href: "#routing", label: t("관련 내용 복습", "Review this topic") },
       index: "02",
       prompt: t(
-        "Q의 shape가 [Nq,dₖ], K가 [Nk,dₖ]일 때 QKᵀ의 shape는?",
-        "If Q has shape [Nq,d_k] and K has shape [Nk,d_k], what is the shape of QK transpose?",
+        "질문 Nq개와 단서 Nk개는 각각 숫자 dₖ개로 표현됩니다. 질문 표 Q[Nq,dₖ]와 단서 표 K[Nk,dₖ]로 만든 점수 표 QKᵀ의 모양은 무엇일까요?",
+        "There are Nq queries and Nk keys, each with d_k numbers. Given Q[Nq,d_k] and K[Nk,d_k], what shape is the score table QKᵀ?",
       ),
       options: [
         { value: "scores-dk-dv", label: "[dₖ,dᵥ]" },
@@ -74,14 +81,13 @@ export function AttentionConceptCheck({
         { value: "scores-nq-nk", label: "[Nq,Nk]" },
       ],
       correctAnswer: attentionQuestions["score-shape"].correctAnswer,
-      answerLabel: t("정답: query 행 × key 열 = [Nq,Nk]", "Answer: query rows by key columns gives [Nq,Nk]"),
       correctFeedback: t(
-        "맞았습니다. dₖ 축이 내적으로 사라지고 query 수와 key 수가 남습니다. 이 장의 필수 lab은 Nq=1이므로 한 key-axis score row를 봅니다.",
-        "Right. The shared d_k axis is summed away, leaving the number of queries and keys. The required lab uses Nq=1, so it shows a single row of key scores.",
+        "질문 하나와 단서 하나를 비교하면 점수 하나가 나옵니다. 질문 두 개와 단서 세 개라면 점수 여섯 개가 2행 3열에 들어갑니다.",
+        "Each query–key pair gives one score. Two queries and three keys give six scores arranged in two rows and three columns.",
       ),
       incorrectFeedback: t(
-        "맞닿는 dₖ를 내적해 없앤 뒤 바깥 축을 읽으세요. value 폭 dᵥ는 아직 score 계산에 등장하지 않습니다.",
-        "Sum over the matching d_k dimensions, then read the outer axes. Value width d_v has not entered the score calculation yet.",
+        "질문과 단서에 들어 있는 숫자 dₖ쌍을 곱해 더하면 점수 하나만 남습니다. 따라서 표에는 질문 수 Nq와 단서 수 Nk가 남습니다. 가져올 값의 폭 dᵥ는 뒤에서 씁니다.",
+        "Multiply the d_k pairs of numbers and add them to get one score. The table has Nq query rows and Nk key columns. The width of the values, d_v, matters later.",
       ),
     },
     {
@@ -90,72 +96,78 @@ export function AttentionConceptCheck({
         "queries-within-each-key": t("한 질문이 참고할 후보를 어느 방향으로 읽나요?", "Along which axis are candidates for one query?"),
         "all-cells-globally": t("두 번째 질문을 추가하면 첫 질문의 합도 바뀔까요?", "Should adding a query change the first row’s sum?"),
       },
+      hintExample: t(
+        "질문 두 개에 각각 100점씩 나눠 쓸 수 있습니다. 첫 질문이 세 후보에 60, 30, 10점을 쓰면 둘째 질문은 몇 점을 쓸 수 있나요?",
+        "Each of two queries has 100 points to distribute. If the first spends 60, 30 and 10 on three keys, how many points can the second spend?",
+      ),
       review: { href: "#routing", label: t("관련 내용 복습", "Review this topic") },
       index: "03",
       prompt: t(
-        "여러 query가 여러 source key를 읽을 때 softmax를 적용할 축과 그 결과는?",
-        "When multiple queries read multiple source keys, which axis receives softmax, and what always holds afterwards?",
+        "점수 표의 행은 질문이고 열은 원문의 단서입니다. 점수를 비율로 바꾸는 소프트맥스를 적용한 뒤 어디를 더하면 1이 되어야 할까요?",
+        "Rows represent queries and columns represent keys. After softmax turns scores into shares, which shares should add up to one?",
       ),
       options: [
         {
           value: "keys-within-each-query",
-          label: t("각 질문마다 키 축의 합이 1이 되게 한다", "Normalize over keys per query"),
+          label: t("한 행씩 가로로 더하면 1이다", "Each row sums to one"),
         },
         {
           value: "queries-within-each-key",
-          label: t("key마다 query 축으로 적용해 key가 query를 고르게 한다", "apply it across queries within each key so each key selects a query"),
+          label: t("한 열씩 세로로 더하면 1이다", "Each column sums to one"),
         },
         {
           value: "all-cells-globally",
-          label: t("score 표 전체를 한 번에 정규화해 모든 셀 합만 1로 만든다", "normalize the entire score table at once so only the global cell sum is one"),
+          label: t("표 전체를 모두 더해야 1이다", "The entire table sums to one"),
         },
       ],
       correctAnswer: attentionQuestions["softmax-axis"].correctAnswer,
-      answerLabel: t("정답: query마다 key 축으로 softmax", "Answer: key-axis softmax per query"),
       correctFeedback: t(
-        "맞았습니다. 각 query는 자신의 source routing 분포를 가집니다. 안정적 softmax는 같은 row의 최댓값을 먼저 빼도 결과 분포를 바꾸지 않습니다.",
-        "Right. Every query owns its own source-routing distribution. Stable softmax can subtract that row's maximum without changing the resulting distribution.",
+        "첫 질문이 세 단서에 60%, 30%, 10%를 나눠 줘도 둘째 질문은 다시 100%를 나눠 쓸 수 있습니다. 행마다 기준이 따로 있기 때문입니다.",
+        "Even if the first query assigns shares of 60%, 30% and 10%, the second still has its own 100% to distribute. Each row is normalized separately.",
       ),
       incorrectFeedback: t(
-        "한 query가 어떤 source row들을 얼마나 읽는지 묻고 있습니다. 따라서 그 query의 key 점수끼리 경쟁해야 하며, 표 전체나 query 축으로 섞으면 안 됩니다.",
-        "The question asks how much one query reads each source row. Its key scores must compete with one another; do not mix the entire table or normalize across queries.",
+        "한 질문이 참고할 단서들은 가로 한 줄에 있습니다. 세로로 더하면 서로 다른 질문을 섞게 됩니다. 질문 두 개라면 각 행의 합은 1이고 표 전체의 합은 2입니다.",
+        "The keys for one query run across its row. Adding down a column mixes different queries. With two queries, each row sums to one and the table sums to two.",
       ),
     },
     {
       id: "value-context",
       hints: {
-        "weights-pick-one-value": t("두 가중치가 모두 양수라면 둘째 행의 기여는 얼마인가요?", "If both weights are positive, what does row two contribute?"),
-        "keys-become-context": t("키와 값의 폭이 다르면 결과의 폭은 무엇을 따를까요?", "When widths differ, which width does the output inherit?"),
+        "weights-pick-one-value": t("작은 쪽도 비율이 0보다 큽니다. 그 행의 값만 두 배로 키우면 합은 그대로일까요?", "Even the smaller weight is positive. If you double just that value, will the sum stay the same?"),
+        "keys-become-context": t("단서를 그대로 두고 가져올 값만 바꾸면 답도 달라져야 할까요?", "If the keys stay the same but their values change, should the answer change too?"),
       },
+      hintExample: t(
+        "두 행의 비중은 ¼과 ¾입니다. 첫 행의 내용은 4, 둘째는 8일 때 4×¼ + 8×¾을 계산해 보세요. 비중만 알 때도 이 수를 구할 수 있나요?",
+        "Two rows have weights ¼ and ¾ and carry values 4 and 8. Work out 4×¼ + 8×¾. Could you get that number from the weights alone?",
+      ),
       review: { href: "#routing", label: t("관련 내용 복습", "Review this topic") },
       index: "04",
       prompt: t(
-        "weights [Nq,Nk]와 values [Nk,dᵥ]에서 context를 만드는 올바른 규칙은?",
-        "Which rule correctly creates context from weights [Nq,Nk] and values [Nk,d_v]?",
+        "질문마다 단서 Nk개에 줄 비율을 정했습니다. 각 단서에 딸린 값은 숫자 dᵥ개입니다. 질문 Nq개에 대한 결과 표를 어떻게 만들까요?",
+        "Each of Nq queries assigns weights to Nk keys. Every key has a value with d_v numbers. How do you build the output table for these queries?",
       ),
       options: [
         {
           value: "weights-pick-one-value",
-          label: t("weight로 key를 섞고, value의 폭 dᵥ는 쓰지 않는다", "mix keys with the weights and never use value width d_v"),
+          label: t("가장 큰 비율을 받은 행의 값만 가져온다", "Take only the value with the largest weight"),
         },
         {
           value: "weights-mix-values",
-          label: t("각 weight와 같은 source 행의 value를 곱해 더하고 [Nq,dᵥ]를 만든다", "take a weighted sum of values from matching source rows to produce [Nq,d_v]"),
+          label: t("비율을 같은 행의 값에 곱해 모두 더한다", "Multiply each value by its row’s weight and add the results"),
         },
         {
           value: "keys-become-context",
-          label: t("weight 벡터 [Nk] 자체가 최종 context이므로 V를 곱하지 않는다", "treat the weight vector [Nk] itself as final context and never multiply by V"),
+          label: t("같은 행의 단서에 비율을 곱해 모두 더한다", "Multiply each key by its row’s weight and add the results"),
         },
       ],
       correctAnswer: attentionQuestions["value-context"].correctAnswer,
-      answerLabel: t("정답: αV는 value들을 비율대로 섞은 것입니다", "Answer: alpha V is a soft mixture of values"),
       correctFeedback: t(
-        "맞았습니다. 양수 weight가 여럿 남으면 value 여러 개가 함께 기여합니다. attention은 기본적으로 가장 큰 하나만 꺼내는(argmax) 방식이 아닙니다.",
-        "Right. When several positive weights remain, several values contribute. Attention is not an argmax hard-retrieval operation by default.",
+        "두 값 4와 8의 비율이 ¼과 ¾이라면 각각 1과 6을 보탭니다. 결과는 둘을 더한 7입니다. 값이 여러 칸이면 같은 위치끼리 이렇게 계산합니다.",
+        "With weights of ¼ and ¾, values 4 and 8 contribute 1 and 6. The result is 7. For longer values, repeat this calculation for each coordinate.",
       ),
       incorrectFeedback: t(
-        "key는 위치를 찾기 위한 비교 재료이고 context의 내용은 value에서 옵니다. α의 모든 항과 같은 row의 V를 곱해 더하세요.",
-        "Keys are comparison material for locating information; context content comes from values. Multiply every alpha entry by the value from the same row and add them.",
+        "키로 정한 비중을 각 행의 값에 곱하고 더합니다. 예제에서는 4×¼ + 8×¾ = 7입니다. 질문마다 값과 폭이 같은 한 행이 생겨 전체 모양은 [Nq,dᵥ]입니다.",
+        "Multiply each value by its row’s weight and add. In the example, 4×¼ + 8×¾ = 7. Each query gets a row as wide as a value, giving [Nq,dᵥ].",
       ),
     },
     {
@@ -164,35 +176,38 @@ export function AttentionConceptCheck({
         "all-token-self-attention-now": t("질문과 원본 행을 만든 쪽이 같은지 보세요.", "Do the query and source rows come from the same input?"),
         "multi-head-and-mask-now": t("현재 예제의 질문 수와 헤드 수를 먼저 세어 보세요.", "Count the queries and heads in this example."),
       },
+      hintExample: t(
+        "원문 세 줄에 바깥 질문 하나를 대면 점수표가 한 줄입니다. 원문의 각 줄이 스스로 질문하면 점수표가 몇 줄이 될까요?",
+        "An outside query over three source rows makes a single row of scores. How many score rows would you get if each source row asked its own question?",
+      ),
       review: { href: "#transfer", label: t("관련 내용 복습", "Review this topic") },
       index: "05",
       prompt: t(
-        "이 장과 다음 Self-Attention 장의 범위를 가장 정확히 나눈 설명은?",
-        "Which statement most accurately separates this chapter from the next Self-Attention chapter?",
+        "이 장의 실습과 다음 장의 셀프 어텐션은 원문 세 단어를 읽습니다. 질문은 각각 어디에서 오나요?",
+        "This exercise and the next chapter’s self-attention both read three words. Where do the queries come from in each case?",
       ),
       options: [
         {
           value: "all-token-self-attention-now",
-          label: t("이 장에서 이미 모든 token을 query로 쌓아 같은 sequence끼리 전부 비교한다", "this chapter already stacks every token as a query and compares the sequence with itself"),
+          label: t("두 실습 모두 원문의 모든 단어가 질문한다", "Every source word asks a question in both exercises"),
         },
         {
           value: "single-query-cross-attention-first",
-          label: t("한 질문으로 읽기 → 모든 행이 질문하기", "One decoder query now, a query per token next"),
+          label: t("이번엔 외부 질문 하나, 다음엔 단어마다 하나다", "One outside query, then one per word"),
         },
         {
           value: "multi-head-and-mask-now",
-          label: t("이 장을 마치려면 scaling, causal mask, multi-head 조립까지 해야 한다", "completing this chapter requires scaling, causal masking, and multi-head assembly"),
+          label: t("이번 장부터 헤드 여러 개가 각자 질문한다", "Several heads already ask separate questions in this exercise"),
         },
       ],
       correctAnswer: attentionQuestions["attention-boundary"].correctAnswer,
-      answerLabel: t("정답: 단일-query cross-attention부터", "Answer: single-query cross-attention first"),
       correctFeedback: t(
-        "맞았습니다. 이번 장은 Q/K/V 역할과 soft routing을 분리해 익힙니다. 다음 장에서 같은 sequence의 모든 query와 추가 규칙을 조립합니다.",
-        "Right. This chapter isolates Q/K/V roles and soft routing. The next chapter assembles every query from the same sequence plus the additional rules.",
+        "이 실습은 주어진 질문 하나로 세 단어를 읽습니다. 셀프 어텐션에서는 같은 세 단어가 단서를 제공하고 각자 질문도 만듭니다. 그래서 질문이 세 개가 됩니다.",
+        "Here one supplied query reads three words. In self-attention those same three words each supply a key and ask a question, giving three queries.",
       ),
       incorrectFeedback: t(
-        "이 장의 완료 조건에는 decoder query 하나와 source memory만 쓰입니다. scaling, causal mask, 모든 token의 학습되는 projection, multi-head를 실행했다면 다음 장의 내용을 미리 한 것입니다.",
-        "The required path here uses only one decoder query and the source memory. Scaling, causal masking, learned all-token projections, and multiple heads belong to the next chapter.",
+        "이번 장에서는 바깥에서 온 질문 하나로 원문 세 행을 읽어 점수표가 1행 3열입니다. 다음 장에서는 세 단어가 각자 질문하므로 빈칸을 빼고 보면 점수표가 3행 3열이 됩니다.",
+        "Here one outside query reads three source rows, giving a 1-by-3 score table. In the next chapter each word asks its own question. Ignoring padding, three words give a 3-by-3 table.",
       ),
     },
   ];
@@ -204,16 +219,15 @@ export function AttentionConceptCheck({
       onSubmitAttempt={recordAnswers}
       copy={{
         kicker: "TRACE THE ATTENTION RULE",
-        title: t("query, key, value가 맡는 일을 끝까지 따라가 보세요", "Trace the roles of query, key, and value end to end"),
+        title: t("질문과 단서를 비교하고 읽어 올 값을 섞어 보세요", "Compare a query with keys and mix the values"),
         description: t(
           "다섯 문제와 필수 Attention 실습을 마치면 챕터를 완료할 수 있습니다.",
           "Finish all five questions and the required Attention lab to complete the chapter.",
         ),
-        correct: t("Attention 규칙을 정확히 추적했습니다", "You traced the Attention rules correctly"),
-        incorrect: t("score, softmax, value를 다시 차례로 따라가 보세요", "Trace scores, softmax, and values again"),
+        correct: t("정답이에요", "Correct"),
+        incorrect: t("힌트를 보고 다시 풀어 보세요", "Use the hint and try again"),
         checkAnswers: t("Attention 규칙 확인하기", "Check the Attention rule"),
         completed: t("이해 확인 완료 — 필수 Attention 실습도 끝났는지 확인하세요.", "Concept check complete — now make sure the required Attention lab is done."),
-        retry: t("Q/K/V의 역할, shape, 이 장이 다루는 범위 가운데 아직 헷갈리는 것이 있습니다.", "Some Q/K/V roles, shapes, or the chapter's scope are still mixed up."),
         idle: t("다섯 답을 고른 뒤 Attention 규칙을 확인하세요.", "Choose all five answers, then check the Attention rule."),
       }}
     />

@@ -1,3 +1,4 @@
+import { SignalReadout } from "./interactive/SignalReadout";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   attentionMemorySlots,
@@ -93,10 +94,11 @@ export function AttentionPipelineExplorer({
   const [counterfactualRevealed, setCounterfactualRevealed] = useState(false);
   const [evidence, setEvidence] = useState<AttentionEvidence>(EMPTY_EVIDENCE);
   const [feedback, setFeedback] = useState(t(
-    "query가 가장 많이 읽을 source 행을 먼저 예측하세요.",
+    "어느 단서의 비율이 가장 클지 골라 보세요.",
     "First predict which source row the query will read most.",
   ));
   const [feedbackTone, setFeedbackTone] = useState<"idle" | "correct" | "error">("idle");
+  const [feedbackAtResult, setFeedbackAtResult] = useState(false);
   const [runtimeError, setRuntimeError] = useState("");
   const [interactiveReady, setInteractiveReady] = useState(false);
   const predictionRef = useRef<HTMLDivElement>(null);
@@ -214,6 +216,7 @@ export function AttentionPipelineExplorer({
   }
 
   function runAttention() {
+    setFeedbackAtResult(false);
     if (!prediction) {
       setFeedbackTone("error");
       setFeedback(t(
@@ -263,14 +266,23 @@ export function AttentionPipelineExplorer({
       setStage("scores");
       setRuntimeError("");
       setFeedbackTone(grade.correct ? "correct" : "error");
+      const top = nextRun.slotIds.indexOf(grade.expected);
+      const picked = nextRun.slotIds.indexOf(grade.predicted);
+      const freshId = attentionPresetIds.find(id => !revealedPresets.current.has(id));
+      const fresh = freshId ? attentionPresets[freshId] : null;
+      const retry = fresh
+        ? t(`새 예측을 기록하려면 ‘${fresh.labelKo}’를 고르세요.`, `Choose “${fresh.labelEn}” to record a new prediction.`)
+        : t("모든 기본 예시를 봤습니다. 새로 시작하려면 ‘Attention 실습 전체 초기화’로 기록을 지우세요.", "All preset results have been shown. Reset the Attention lab to clear your progress and start over.");
+      const scores = nextRun.scores[0];
+      const tied = scores[picked] === scores[top];
       setFeedback(grade.correct
         ? t(
-          `예측이 맞았습니다. ${slotLabels[attentionMemorySlots.findIndex(({ id }) => id === grade.expected)]} 행을 가장 많이 읽습니다. 이제 서로 다른 두 value의 기여를 살펴보세요.`,
-          `Correct. The ${slotLabels[attentionMemorySlots.findIndex(({ id }) => id === grade.expected)]} row is top. Now inspect two different value contributions.`,
+          `예측이 맞았습니다. ${slotLabels[top]} 행을 가장 많이 읽습니다. ${evidenceEligible ? "이제 서로 다른 두 value의 기여를 살펴보세요." : "이번 실행은 연습용입니다. " + retry}`,
+          `Correct. The ${slotLabels[top]} row is top. ${evidenceEligible ? "Now inspect two different value contributions." : "This run is practice-only. " + retry}`,
         )
         : t(
-          `예측은 ${slotLabels[attentionMemorySlots.findIndex(({ id }) => id === grade.predicted)]}, 실제 top은 ${slotLabels[attentionMemorySlots.findIndex(({ id }) => id === grade.expected)]}입니다. q·k의 부호와 크기를 직접 견줘 보세요. 이 예시를 다시 실행하는 것은 연습용입니다.`,
-          `You predicted ${slotLabels[attentionMemorySlots.findIndex(({ id }) => id === grade.predicted)]}; the actual top row is ${slotLabels[attentionMemorySlots.findIndex(({ id }) => id === grade.expected)]}. Compare q·k signs and magnitudes. Replaying this preset is practice-only.`,
+          `예측은 ${slotLabels[picked]}(${format(scores[picked])}), 실제 top은 ${slotLabels[top]}(${format(scores[top])})입니다. ${tied ? "동점이면 앞쪽 행을 먼저 고릅니다." : "점수가 클수록 더 큰 비중을 받습니다."} ${retry}`,
+          `You predicted ${slotLabels[picked]} (${format(scores[picked])}). The top row is ${slotLabels[top]} (${format(scores[top])}). ${tied ? "The first row wins a tie." : "A higher score receives more weight."} ${retry}`,
         ));
     } catch {
       setRun(null);
@@ -304,6 +316,7 @@ export function AttentionPipelineExplorer({
       }]);
     }
 
+    setFeedbackAtResult(true);
     setFeedbackTone("correct");
     setFeedback(t(
       `${attentionMemorySlots[slotIndex].labelKo} 행: weight ${format(run.weights[0][slotIndex])} × value [${run.values[slotIndex].map(format).join(", ")}]가 context에 [${run.valueContributions[0][slotIndex].map(format).join(", ")}]를 보냅니다.`,
@@ -313,6 +326,7 @@ export function AttentionPipelineExplorer({
 
   function runValueCounterfactual() {
     if (!run || !attempt) return;
+    setFeedbackAtResult(true);
     if (!counterfactualPrediction) {
       setFeedbackTone("error");
       setFeedback(t(
@@ -371,6 +385,12 @@ export function AttentionPipelineExplorer({
   }
 
   const selectedSlotIndex = attentionMemorySlots.findIndex(({ id }) => id === selectedSlotId);
+  const showBelow = run && feedbackAtResult;
+  const feedbackPanel = (
+    <p className={`attention-live-feedback is-${feedbackTone}`} role="status" aria-live="polite">
+      {feedback}
+    </p>
+  );
   const hasValidCounterfactual = evidence.events.some((event) => (
     event.kind === "value-counterfactual"
     && event.prediction === "scores-and-weights-stay-context-changes"
@@ -378,14 +398,24 @@ export function AttentionPipelineExplorer({
 
   return (
     <InteractiveLab
+      preview={<>
+        <svg aria-hidden="true" viewBox="-50 -36 100 72">
+          <path d="M-48 0H48M0 -34V34" stroke="#8ab6aa"/>
+          {queryValues.every(v => v.trim() && Number.isFinite(Number(v))) && <g transform={`rotate(${-Math.atan2(Number(queryValues[1]),Number(queryValues[0]))*180/Math.PI})`}>
+            <line x2={Math.min(30,Math.hypot(...queryValues.map(Number))*16)} strokeWidth="3" stroke="currentColor"/>
+            <circle cx={Math.min(30,Math.hypot(...queryValues.map(Number))*16)} r="4" fill="currentColor"/>
+          </g>}
+        </svg>
+        <div><small>{t("질문 벡터","Query vector")}</small><b>q = [{queryValues.join(", ")}]</b></div>
+      </>}
       className="attention-pipeline attention-routing-lab"
       kicker={t("필수 LAB · PREDICT → ROUTE → INSPECT", "REQUIRED LAB · PREDICT → ROUTE → INSPECT")}
-      title={t("decoder query 하나가 source memory를 읽는 길", "How one decoder query reads source memory")}
+      title={t("질문에 따라 어떤 단어에 더 주목할까요?", "Which word gets more attention for this query?")}
       description={t(
         "어느 단어에 가장 주목할지 예측한 뒤 점수와 가중치를 확인하세요. 다음에는 질문(Q)과 키(K)를 고정하고 가져올 값(V)만 바꿔 봅니다.",
         "Predict which word gets the most attention, then check the scores and weights. Keep the query (Q) and keys (K) fixed and change only the value (V).",
       )}
-      actions={(
+      resetAction={(
         <button type="button" className="button button-ghost attention-lab-reset" onClick={resetLab}>
           {t("Attention 실습 전체 초기화", "Reset the Attention lab")}
         </button>
@@ -436,12 +466,12 @@ export function AttentionPipelineExplorer({
         </fieldset>
 
         <fieldset className="attention-prediction-controls">
-          <legend>{t("실행 전에 가장 많이 읽을 source 행 예측", "Predict the top source row before running")}</legend>
+          <legend>{t("실행 전에 가장 큰 비중을 받을 단서 예측", "Predict the top source row before running")}</legend>
           <DirectChoice
             compact
             groupRef={predictionRef}
-            label={t("q와 가장 큰 내적을 만들 key", "Key with the largest dot product with q")}
-            ariaLabel={t("가장 많이 읽을 source 행 예측", "Top source row prediction")}
+            label={t("질문과 곱해 더한 점수(내적)가 가장 클 단서", "Key with the largest dot product with q")}
+            ariaLabel={t("가장 큰 비중을 받을 단서 예측", "Top source row prediction")}
             value={prediction}
             disabled={Boolean(run)}
             options={attentionMemorySlots.map((slot) => ({ value: slot.id, label: isKo ? slot.labelKo : slot.labelEn }))}
@@ -458,6 +488,9 @@ export function AttentionPipelineExplorer({
         </fieldset>
       </div>
 
+      {!showBelow && feedbackPanel}
+      {run && <SignalReadout title={t("query가 나눈 비중 · 합 1", "Attention shares · sum 1")}
+        labels={slotLabels} values={run.weights[0]} unit={1} selected={selectedSlotIndex} />}
       {runtimeError ? (
         <div className="attention-runtime-fallback" role="alert">
           <strong>{t("브라우저에서 Attention을 실행하지 못했습니다", "Attention failed to run in the browser")}</strong>
@@ -579,9 +612,7 @@ export function AttentionPipelineExplorer({
         </span>
       </div>
 
-      <p className={`attention-live-feedback is-${feedbackTone}`} role="status" aria-live="polite">
-        {feedback}
-      </p>
+      {showBelow && feedbackPanel}
     </InteractiveLab>
   );
 }

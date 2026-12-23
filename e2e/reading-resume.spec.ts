@@ -30,6 +30,7 @@ for (const width of [1440, 390]) {
     await expect(resume).toHaveAttribute("href", "#dot-product");
     await expect(page.getByRole("button", { name: /Complete this chapter/ })).toBeDisabled();
     await page.getByRole("button", { name: "Reset practice progress" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: /모든 연습 기록 지우기|Clear all practice records/ }).click();
     await expect(resume).toHaveCount(0);
     expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBeNull();
   });

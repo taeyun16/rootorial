@@ -17,7 +17,15 @@ for (const width of [360, 390, 1440]) test(`TCP and DNS display outcomes only af
   await tcp.getByRole("button", { name: /03\s*Accept/ }).click();
   await expect(tcp.locator('[data-node-id="server-app"] .journey-node-detail')).toContainText("accepted fd 4");
   await expect(tcp.locator(".boundary-sequence-lens li.is-current small")).toContainText("fd 4");
-  for (const name of [/04\s*Send bytes/, /05\s*Observe ACK/, /06\s*Application recv/]) await tcp.getByRole("button", { name }).click();
+  await tcp.getByRole("button", { name: /04\s*Send bytes/ }).press("Enter");
+  await expect(tcp.locator(".tcp-payload strong")).toHaveText("send · fd 7");
+  await expect(tcp.locator(".boundary-sequence-lens li.is-current small")).toHaveText("5 · unknown");
+  await expect(tcp).not.toContainText("server receive queue +5");
+  await tcp.getByRole("button", { name: /05\s*Observe ACK/ }).press("Space");
+  await expect(tcp).toContainText("seq 1001:1006");
+  await expect(tcp).toContainText("ack 1006");
+  await expect(tcp.locator(".boundary-sequence-lens li.is-current small")).toHaveText("through 1005 · not proven");
+  await tcp.getByRole("button", { name: /06\s*Application recv/ }).click();
   await expect(tcp).toHaveAttribute("data-mastered", "false");
   await tcp.locator(".network-output-check input").fill("3");
   await tcp.getByRole("button", { name: "Check result" }).click();
@@ -58,4 +66,35 @@ for (const width of [360, 390, 1440]) test(`TCP and DNS display outcomes only af
   await expect(service).toHaveText("Response not observed");
   await expect(milestones).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+});
+
+test("Korean DNS links and readable TTL survive keyboard navigation and resize", async ({ page }, info) => {
+  await gotoHydrated(page, preview + "/admin/preview/curricula/linux-networking/chapters/dns-and-service-reachability");
+  const dns = page.getByTestId("dns-and-service-reachability-figure");
+  await dns.locator('[data-choice-value="connect"]').press("Enter");
+  const buttons = dns.locator(".advanced-command-rail button");
+  for (const width of [320,344,390,443,687,1440]) {
+    await page.setViewportSize({width,height:900});
+    expect(await page.evaluate(() => window.innerWidth)).toBe(width);
+    await buttons.first().press("Enter");
+    await expect(dns.locator('[data-link="client-resolver"]')).toHaveAttribute("data-lit", "true");
+    await buttons.first().press("ArrowRight");
+    await expect(buttons.nth(1)).toBeFocused();
+    await buttons.nth(1).press("Space");
+    await expect(dns.locator(".dns-time")).toContainText("30 s");
+    await expect(dns.locator(".advanced-facts")).toContainText("A 10.30.0.8");
+    const link = dns.locator('[data-link="resolver-cache"]');
+    await expect(link).toHaveAttribute("data-lit", "true");
+    if (width < 1000) {
+      await expect(link).toBeVisible();
+      expect(await link.locator("strong,b,small").evaluateAll(elements => elements.every(element =>
+        parseFloat(getComputedStyle(element).fontSize) >= 14 && element.scrollWidth <= element.clientWidth + 1))).toBe(true);
+    } else await expect(dns.locator(".advanced-network-canvas svg")).toBeVisible();
+    expect(await buttons.evaluateAll(items => items.slice(0,6).every(item => item.clientHeight >= 44 && parseFloat(getComputedStyle(item).fontSize) >= 15))).toBe(true);
+    await dns.locator(".journey-reading").scrollIntoViewIfNeeded();
+    await page.screenshot({path: info.outputPath("dns-" + width + ".png")});
+    await buttons.nth(2).press("Enter");
+    await expect(dns.locator(".dns-time")).toContainText("18 s");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  }
 });

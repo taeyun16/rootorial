@@ -288,6 +288,14 @@ test("keeps the English storage draft keyboard-usable at 390px without heavy run
   await runTrace.focus();
   await runTrace.press("Enter");
   await expect(lab.locator(".storage-feedback")).toContainText("Prediction correct");
+  await underlay.press("Enter");
+  await expect(lab.locator(".mount-view")).toContainText("rootfs");
+  await expect(lab.getByRole("textbox", { name: "Storage path to trace" })).toHaveValue("/srv/data/README.local");
+  await expect(lab.locator(".storage-evidence .is-complete")).toHaveCount(1);
+  await lab.getByRole("button", { name: "Remount and resume task" }).press("Enter");
+  await expect(lab.getByRole("textbox", { name: "Predicted device block" })).toHaveValue("44");
+  await expect(lab.locator(".storage-result-provenance")).toHaveAttribute("data-evidence", "current");
+  await expect(lab.locator(".storage-evidence .is-complete")).toHaveCount(1);
   expect(await horizontalOverflow()).toBeLessThanOrEqual(1);
 
   await lab.getByRole("button", { name: "Create report.link" }).click();
@@ -303,6 +311,11 @@ test("keeps the English storage draft keyboard-usable at 390px without heavy run
   await lab.getByRole("textbox", { name: "Predicted version marker after crash" }).fill("durable-v3");
   await lab.getByRole("button", { name: "Crash this round and evaluate" }).click();
   await expect(lab.locator(".storage-evidence .is-complete")).toHaveCount(5);
+
+  await underlay.press("Enter");
+  await expect(lab.locator(".storage-lab-mastered")).toBeVisible();
+  await lab.getByRole("button", { name: "Remount and resume task" }).press("Enter");
+  await expect(lab.locator(".storage-lab-mastered")).toBeVisible();
 
   const incidentLab = page.locator(".storage-incident-lab");
   const resetIncidents = incidentLab.getByRole("button", { name: "Reset all incidents" });

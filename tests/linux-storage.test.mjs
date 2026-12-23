@@ -464,7 +464,7 @@ test("derives path-lab completion into the parent chapter gate", async () => {
     new URL("../src/components/linux/LinuxStoragePathLab.tsx", import.meta.url),
     "utf8",
   );
-  assert.match(source, /const labComplete = canMasterStorageLab\(machine, evidence\);/);
+  assert.match(source, /const labComplete = canMasterStorageLab\(mountedTask\?\.machine \?\? machine, evidence\);/);
   assert.match(
     source,
     /useEffect\(\(\) => \{\s*onCompletionChange\(labComplete\);\s*\}, \[labComplete, onCompletionChange\]\);/,

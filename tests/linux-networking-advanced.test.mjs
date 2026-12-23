@@ -111,6 +111,45 @@ test("DNS TTL copy distinguishes ordinary refresh from serve-stale exceptions", 
   const correct = ttlQuestion?.options.find(({ value }) => value === ttlQuestion.correctAnswer);
 
   assert.match(config.foundation.body.en, /serve-stale/);
-  assert.match(correct?.label.en ?? "", /reconsult the source/);
-  assert.doesNotMatch(correct?.label.en ?? "", /Maximum time/);
+  assert.equal(correct?.label.en, "Maximum ordinary cache lifetime");
+  assert.match(correct?.label.ko ?? "", /일반 캐시.*최대 시간/);
+  assert.match(ttlQuestion.explanation.en, /serve-stale/);
+  assert.match(ttlQuestion.explanation.ko, /일찍 버릴 수/);
+});
+
+test("every journey node card fits inside the 960×310 figure so no node edge is clipped", async () => {
+  const figure = await readFile(new URL("../src/components/linux-networking/AdvancedNetworkJourneyFigure.tsx", import.meta.url), "utf8");
+  assert.match(figure, /viewBox="0 0 960 310"/);
+  assert.match(figure, /translate\(\$\{candidate\.x - 72\} \$\{candidate\.y - 42\}\)/);
+  assert.match(figure, /<rect width="144" height="84"/);
+  const outside = [];
+  for (const slug of advancedLinuxNetworkingSlugs) {
+    for (const node of advancedLinuxNetworkingConfigs[slug].figure.nodes) {
+      if (node.x - 72 < 0 || node.x + 72 > 960 || node.y - 42 < 0 || node.y + 42 > 310) outside.push(`${slug}/${node.id} (${node.x}, ${node.y})`);
+    }
+  }
+  assert.deepEqual(outside, []);
+});
+
+test("recovery objectives and evidence distinguish route, TCP, NSS and DNS", () => {
+  const routes = advancedLinuxNetworkingConfigs["routes-and-packet-paths"];
+  assert.deepEqual(routes.incidents.map(i => i.id), ["missing-specific-route", "wrong-metric", "forwarding-off"]);
+  assert.match(routes.objectives.map(o => o.ko).join(" "), /누락.*metric.*forwarding/);
+  const tcp = advancedLinuxNetworkingConfigs["sockets-ports-and-tcp"];
+  const send = tcp.figure.phases.find(p => p.id === "send");
+  assert.deepEqual(send.activeNodes, ["client-app","client-kernel"]);
+  assert.deepEqual(send.activeEdges, ["client-fd"]);
+  assert.doesNotMatch(send.output.join(" "), /server|queue|ack/i);
+  const dns = advancedLinuxNetworkingConfigs["dns-and-service-reachability"];
+  const refusal = dns.questions.find(q => q.id === "refused-boundary");
+  const resolver = dns.questions.find(q => q.id === "resolver-evidence");
+  assert.equal(refusal.correctAnswer, "listener-boundary");
+  assert.equal(resolver.correctAnswer, "getent");
+  for (const locale of ["ko", "en"]) {
+    assert.match(refusal.prompt[locale], /ss -lnt/);
+    assert.match(refusal.explanation[locale], /방화벽|firewall/);
+    assert.match(dns.incidents.find(i => i.id === "connection-refused").explanation[locale], /방화벽|firewall/);
+    assert.match(resolver.explanation[locale], /NSS/);
+    assert.match(resolver.explanation[locale], /getent ahosts/);
+  }
 });

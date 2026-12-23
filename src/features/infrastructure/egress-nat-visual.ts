@@ -52,8 +52,8 @@ export function buildNatVisualState(
       {
         id: "nat-router",
         role: "translator",
-        address: draft.egressAddressMode === "dynamic" ? "203.0.113.77/24" : "203.0.113.10/24",
-        state: draft.routerLinksUp && draft.forwarding && translationState === "configured"
+        address: !draft.egressAddressPresent ? "—" : draft.egressAddressMode === "dynamic" ? "203.0.113.77/24" : "203.0.113.10/24",
+        state: draft.routerLinksUp && draft.forwarding && draft.egressAddressPresent && draft.conntrackEnabled && translationState === "configured" && (draft.mode !== "snat" || (draft.natTarget === "egress-address" && draft.egressAddressMode === "static"))
           ? "ready"
           : "attention",
       },
@@ -68,7 +68,7 @@ export function buildNatVisualState(
     tupleLedger: preview.tuples,
     conntrack: evaluation?.conntrack ?? null,
     translationState,
-    returnState: evaluation
+    returnState: evaluation?.stages.some(stage => stage.id === "reply-to-translated-source" && stage.status === "passed")
       ? (draft.returnRouter === "same-router" ? "same-router" : "asymmetric")
       : "unknown",
   };

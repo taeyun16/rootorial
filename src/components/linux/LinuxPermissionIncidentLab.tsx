@@ -317,7 +317,6 @@ export function LinuxPermissionIncidentLab({
                   if (value) chooseRepair(id, value);
                 }}
                 options={[
-                  { value: "", label: t("수리 선택", "Choose a repair"), disabled: true },
                   ...patchesFor(id).map((patch) => ({ value: patch, label: patchCopy[patch][locale] })),
                 ]}
               />

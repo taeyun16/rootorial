@@ -1,5 +1,5 @@
 /* Learner surfaces share one set of ink, control, feedback and code colors. */
-:is(.site-shell, .chapter-shell, .local-preview-index, .toc-sheet, .publication-preview-banner) {
+:is(.site-shell, .chapter-shell, .local-preview-index, .toc-sheet, .publication-preview-banner, .continuous-chapter-nav-shell, .content-feedback, .not-found, .admin-shell, .admin-access-state) {
   --canvas: #f3f5fb;
   --paper: white;
   --paper-subtle: #f6f7fc;
@@ -38,6 +38,7 @@
   --studio-line: var(--line);
   --heading-family: var(--sans);
   --serif: var(--sans);
+  --display: var(--sans);
   --panel-shadow: 0 14px 40px -20px #28236a35, 0 2px 5px #181e3806;
   font-family: var(--sans);
   color: var(--ink);
@@ -47,7 +48,15 @@
   --heading-display-size: clamp(27px,2.7vw,40px);
   --heading-lab-size: clamp(21px,1.7vw,27px);
 }
-body:has(.site-shell, .chapter-shell, .local-preview-index) { background: #f4f6fb; }
+:is(html, body):has(.site-shell, .chapter-shell, .local-preview-index, .not-found, .admin-shell, .admin-access-state) { background: #f4f6fb; }
+:is(.not-found, .content-feedback, .admin-shell, .admin-access-state) .button { border-radius: 10px; }
+:is(.not-found, .content-feedback, .admin-access-state) .button-primary { box-shadow: 0 5px 14px -6px #4434b470; }
+.not-found h1 { font-size: clamp(32px, 5vw, 52px); font-weight: 760; line-height: 1.24; letter-spacing: -.035em; text-wrap: balance; }
+.not-found .eyebrow { color: var(--accent); }
+.content-feedback :is(.content-feedback-header h2, .content-feedback-auth h3, .content-feedback-success h3) { font-weight: 720; }
+.content-feedback .content-feedback-auth-mark.rootorial-mark { background: var(--accent); color: white; }
+.content-feedback .content-feedback-toggle { box-shadow: 0 10px 30px -8px #181e3859; }
+.content-feedback .content-feedback-panel { box-shadow: 0 24px 70px -12px #181e3847; }
 .site-shell:is(.platform-home,.course-home) { background: white; }
 aside.publication-preview-banner[aria-label], aside.publication-preview-banner[role=status] {
   background: #eef1ff;
@@ -70,6 +79,10 @@ aside.publication-preview-banner strong { font-family: var(--sans); letter-spaci
   background: radial-gradient(ellipse at 86% 60%, #e2e3ff, transparent 60%), linear-gradient(120deg,#fafaff,#f3f5ff);
   border-color: #e6e8f4;
   align-items: center;
+}
+/* Opening the code makes the right column taller. Hang both columns from the top so the introduction does not move. */
+@media (min-width: 881px) {
+  .platform-home .platform-hero > .platform-hero-copy { align-self: start; padding-top: clamp(16px,2.4vw,40px); }
 }
 .site-shell :is(.platform-hero-copy,.hero-copy) h1 {
   font: 800 clamp(42px,4.65vw,72px)/1.18 var(--sans);
@@ -366,6 +379,8 @@ main.chapter-shell { background: var(--canvas); }
   letter-spacing: .045em;
   color: var(--accent);
 }
+.chapter-shell .lesson-article .practice-deck-header div > span { color: var(--text); font-size: 14px; }
+.chapter-shell .lesson-article .practice-deck-header > strong { color: var(--accent); }
 .chapter-shell .interactive-lab .interactive-lab-actions .button { border-color: var(--line-strong); border-radius: 10px; color: var(--accent); }
 .chapter-shell .interactive-lab .button-primary:enabled:hover { background: var(--accent-hover); }
 .chapter-shell .lesson-article .direct-choice-group button[aria-pressed=true] {
@@ -639,3 +654,61 @@ main.chapter-shell { background: var(--canvas); }
   }
   .chapter-shell .discussion-panel + .concept-check-group { grid-row: 2; }
 }
+
+/* The Linux experiment reuses the chapter shell markup outside a chapter, so its panels are coloured here. */
+.linux-lab-shell :is(.linux-shell-section, .linux-kernel-section) { padding-bottom: clamp(64px, 8vw, 104px); }
+.linux-lab-shell .linux-runtime-heading h2 { font-size: clamp(26px, 3vw, 40px); }
+.linux-lab-shell .linux-simulator-badge { border: 1px solid var(--line-strong); border-radius: 8px; background: white; color: var(--text); font: 650 14px/1.45 var(--sans); letter-spacing: normal; text-transform: none; }
+.linux-lab-shell .linux-shell-workspace { border: 1px solid var(--line-strong); border-radius: 16px 16px 0 0; overflow: clip; }
+.linux-lab-shell .linux-sim-terminal { border-color: var(--code-border); background: var(--code-bg); }
+.linux-lab-shell .linux-terminal-toolbar { background: var(--code-surface); }
+.linux-lab-shell .linux-terminal-toolbar strong { color: var(--code-muted); }
+.linux-lab-shell .linux-terminal-form { background: var(--code-surface); }
+.linux-lab-shell .linux-terminal-form button { border-color: #8d9ac0; border-radius: 8px; color: var(--code-text); }
+.linux-lab-shell .linux-terminal-form button:hover:enabled { border-color: white; color: white; }
+.linux-lab-shell .linux-terminal-form button:disabled { opacity: .6; }
+.linux-lab-shell .linux-terminal-form input::placeholder { color: var(--code-muted); }
+.linux-lab-shell :is(.linux-terminal-welcome, .linux-terminal-entry > div span, .linux-terminal-form > span) { color: #a9b8ff; }
+.linux-lab-shell .linux-terminal-entry { color: var(--code-text); }
+.linux-lab-shell .linux-terminal-entry pre:not(.is-error) { color: var(--code-muted); }
+.site-shell.linux-lab-shell .linux-sim-terminal .shell-reset { border-color: #8d9ac0; background: var(--code-surface); color: var(--code-text); }
+.site-shell.linux-lab-shell .linux-sim-terminal .shell-reset:hover { background: var(--code-border); }
+.linux-lab-shell .linux-filesystem-panel { background: white; }
+.linux-lab-shell :is(.linux-panel-heading, .linux-file-tree) { border-color: var(--line); }
+.linux-lab-shell :is(.linux-panel-heading code, .linux-file-preview > div:first-child code) { color: var(--accent); }
+.linux-lab-shell .linux-file-tree button { color: var(--text); }
+.linux-lab-shell .linux-file-tree button span { color: var(--muted); }
+.linux-lab-shell .linux-file-tree button:is(:hover, .is-selected) { background: var(--accent-soft); color: var(--accent-hover); }
+.linux-lab-shell .linux-file-preview { background: var(--paper-subtle); }
+.linux-lab-shell .linux-file-preview :is(pre, p) { color: var(--text); }
+.linux-lab-shell .linux-practice-rail { border-color: var(--line-strong); border-radius: 0 0 16px 16px; background: white; overflow: clip; }
+.linux-lab-shell .linux-command-examples { border-color: var(--line); }
+.linux-lab-shell .linux-command-examples button { border-color: var(--line-strong); border-radius: 8px; background: white; color: var(--text); }
+.linux-lab-shell .linux-command-examples button:hover:enabled { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-hover); }
+.linux-lab-shell .linux-task-card { background: var(--paper-subtle); }
+.linux-lab-shell .linux-task-card li { border-color: var(--line); border-radius: 10px; background: white; }
+.linux-lab-shell .linux-task-card li > span { border-color: var(--line-strong); color: var(--muted); }
+.linux-lab-shell .linux-task-card li.is-complete > span { border-color: var(--success-fg); background: var(--success-fg); color: white; }
+.linux-lab-shell .linux-task-card li button { color: var(--text); }
+.linux-lab-shell .linux-task-card li button:hover { color: var(--accent-hover); }
+.linux-lab-shell .linux-task-card li small { color: var(--success-fg); }
+.linux-lab-shell .shell-location > span { color: var(--code-muted); }
+.linux-lab-shell .shell-location code { color: var(--code-text); }
+.linux-lab-shell .shell-location code + code::before { color: var(--code-muted); }
+
+/* Administrator screens */
+.admin-shell { --data-secondary: #2b8f84; }
+:is(.admin-shell, .admin-access-state) .wordmark-mark { background-color: var(--accent); border-radius: 10px; }
+.admin-shell .button-secondary { border: 1px solid var(--line-strong); background: white; color: var(--text); }
+.admin-shell .button-secondary:hover:enabled, .admin-shell .button-secondary[aria-pressed=true] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-hover); }
+.admin-shell .fact-actions .button:not(.button-secondary) { background: var(--accent); color: white; }
+.admin-shell .fact-actions .button:not(.button-secondary):hover:enabled { background: var(--accent-hover); }
+.admin-shell .admin-title-row h1 { font-size: clamp(32px, 4.4vw, 52px); font-weight: 780; line-height: 1.2; }
+.admin-shell .admin-panel h2, .admin-shell .fact-card h2 { font-weight: 720; }
+.admin-shell :is(.admin-panel, .admin-metrics, .admin-publication-section) { border-radius: 16px; overflow: clip; }
+.admin-shell :is(.admin-feedback-card, .admin-publication-group, .admin-publication-row, .admin-question-table-wrap, .admin-learning-metrics) { border-radius: 12px; }
+.admin-shell :is(.admin-learning-metrics, .admin-publication-group) { overflow: clip; }
+.admin-shell .admin-panel { box-shadow: var(--panel-shadow); }
+.admin-shell .button:disabled { opacity: .5; cursor: not-allowed; }
+.linux-lab-shell .shell-inspection { background: var(--accent-soft); color: var(--text); }
+.linux-lab-shell .shell-inspection :is(b, strong) { color: var(--ink); }

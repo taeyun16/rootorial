@@ -475,7 +475,7 @@ sleep 0.3
       },
       {
         command: "ip netns exec api ss -lnt",
-        note: t("연결을 받은 뒤에도 listener는 그대로 남아 다음 연결을 기다립니다.", "After accepting, the listener is still there, waiting for the next connection."),
+        note: t("연결이 성립해도 listener는 남습니다. ESTAB만으로 accept()가 반환됐는지는 알 수 없습니다.", "The listener remains after connection establishment. ESTAB alone does not show whether accept() returned."),
         expect: /:8080/,
       },
       {
@@ -509,8 +509,8 @@ sleep 0.3
       {
         command: "echo ping | nc -u -w 1 10.30.0.8 5354; echo exit=$?",
         note: t(
-          "아무도 없는 포트인데도 오류가 없습니다. UDP에는 connection refused가 없어서, 답이 오지 않는 것만이 실패의 모습입니다.",
-          "Nobody listens on this port, yet there is no error. UDP has no connection refused; the only sign of failure is that no answer comes back.",
+          "이 예에서 UDP 전송 성공은 상대의 수신을 보장하지 않습니다. Linux에서는 ICMP Port Unreachable을 받으면 뒤늦게 ECONNREFUSED가 보고될 수도 있습니다.",
+          "A successful UDP send here does not guarantee receipt. On Linux an ICMP Port Unreachable may also surface later as ECONNREFUSED.",
         ),
         expect: /^exit=0$/m,
       },
@@ -575,12 +575,12 @@ sleep 0.3
       },
       {
         command: "getent ahostsv4 api.lab.test",
-        note: t("주소가 적힌 순서대로 둘 다 나옵니다. 클라이언트는 보통 앞의 것부터 시도합니다.", "Both addresses come back, in the order they were written. A client usually tries them from the first."),
+        note: t("이 게스트에서는 두 IPv4 주소가 .8, .9 순으로 나옵니다. 반환 순서와 클라이언트가 실제로 시도하는 순서는 다를 수 있습니다.", "This guest returns both IPv4 addresses, .8 then .9. A client may try addresses in a different order."),
         expect: /10\.30\.0\.8\s+STREAM api\.lab\.test[\s\S]*10\.30\.0\.9\s+STREAM api\.lab\.test/,
       },
       {
         command: "getent hosts api.lab.test",
-        note: t("주소 하나만 원하는 조회는 첫 주소를 줍니다.", "A lookup that wants one address gets the first."),
+        note: t("이 게스트의 getent hosts 결과에서 .8을 확인하세요. 주소 개수와 순서는 시스템과 조회 방식에 따라 달라질 수 있습니다.", "Look for .8 in this guest’s getent hosts output. Address count and order depend on the system and lookup method."),
         expect: /^10\.30\.0\.8\s+api\.lab\.test/m,
       },
       {
@@ -590,7 +590,7 @@ sleep 0.3
       },
       {
         command: "cat /etc/resolv.conf",
-        note: t("여기서부터는 DNS입니다. hosts에 없는 이름은 이 파일에 적힌 서버에 묻습니다.", "From here on, DNS. A name that is not in the hosts file is sent to the server listed here."),
+        note: t("이 게스트에서 DNS 질의에 사용할 서버를 확인하세요. 이 파일만으로 이름 조회 순서를 알 수는 없습니다.", "Identify the DNS server configured in this guest. This file alone cannot tell you the lookup order."),
         expect: /^nameserver 10\.20\.0\.1$/m,
       },
       {
@@ -614,8 +614,8 @@ sleep 0.3
       {
         command: "drill nope.lab.test",
         note: t(
-          "rcode가 NXDOMAIN입니다. 서버가 \"그런 이름은 없다\"고 답한 것입니다. 답이 왔으니 DNS 서버와 거기까지의 경로는 정상입니다.",
-          "The rcode is NXDOMAIN: the server answered that no such name exists. An answer arrived, so the DNS server and the path to it are fine.",
+          "NXDOMAIN은 해당 이름이 없다는 DNS 응답입니다. 이 질의에 대한 응답이 도착했다는 사실까지 확인할 수 있습니다.",
+          "NXDOMAIN says the name does not exist. We know a response came back for this query.",
         ),
         expect: /rcode: NXDOMAIN/,
       },
@@ -629,7 +629,7 @@ sleep 0.3
       },
       {
         command: "getent hosts db.lab.test",
-        note: t("애플리케이션이 쓰는 조회도 같은 답을 얻습니다. hosts에 없으니 DNS로 갔습니다.", "The lookup applications use gets the same answer: the name is not in the hosts file, so it went to DNS."),
+        note: t("이 게스트의 getent hosts 결과가 앞서 본 DNS 응답과 같습니다. 결과만으로 어느 출처를 이용했는지 단정할 수는 없습니다.", "In this guest getent hosts agrees with the earlier DNS answer. The output alone does not identify the source."),
         expect: /^10\.30\.0\.8\s+db\.lab\.test/m,
       },
       {
@@ -638,14 +638,14 @@ sleep 0.3
       },
       {
         command: "getent hosts db.lab.test",
-        note: t("애플리케이션은 hosts를 먼저 보므로 10.30.0.99를 얻습니다. DNS에는 묻지도 않습니다.", "Applications read the hosts file first, so they get 10.30.0.99 and never ask DNS."),
+        note: t("이 게스트에서는 /etc/hosts에 추가한 10.30.0.99가 나옵니다. 이 출력만으로 다른 DNS 질의가 없었다거나 모든 앱이 같은 순서로 조회한다고 단정할 수 없습니다.", "This guest now returns 10.30.0.99 from the /etc/hosts entry. The output cannot rule out other DNS queries or establish every application’s lookup order."),
         expect: /^10\.30\.0\.99\s+db\.lab\.test/m,
       },
       {
         command: "drill db.lab.test",
         note: t(
-          "drill은 DNS 서버에만 묻기 때문에 여전히 10.30.0.8입니다. \"DNS 조회 도구로는 맞는데 애플리케이션은 다른 곳으로 간다\"면 hosts 파일부터 봅니다.",
-          "drill asks only the DNS server, so it still says 10.30.0.8. When a DNS tool is right but the application goes elsewhere, look at the hosts file first.",
+          "drill로 확인한 DNS 응답은 여전히 10.30.0.8입니다. 앱과 답이 다르면 앱의 resolver, 시스템 조회 설정과 /etc/hosts를 비교하세요.",
+          "The DNS reply observed with drill is still 10.30.0.8. If the application disagrees, compare its resolver with the system configuration and /etc/hosts.",
         ),
         expect: /db\.lab\.test\.\s+30\s+IN\s+A\s+10\.30\.0\.8/,
       },
@@ -773,22 +773,22 @@ ip netns exec gw sysctl -q -w net.ipv4.ip_forward=0
       {
         command: "nc -w 2 -z 10.30.0.8 9; echo exit=$?",
         note: t(
-          "listener가 없는 포트 9는 바로 실패합니다. 서버 커널이 RST로 거절한 것이고, 거절도 답이므로 TCP가 서버까지 오간다는 증거입니다.",
-          "Port 9, where nothing listens, fails at once: the server's kernel refused with RST. A refusal is an answer, so TCP does reach the server.",
+          "이 실습에서 listener가 없는 포트 9는 바로 실패합니다. 일반적으로 즉시 실패했다는 사실만으로 RST의 출처나 listener 상태를 확정할 수 없습니다.",
+          "In this lab port 9 has no listener and fails immediately. Timing alone cannot identify the source of a reset or establish listener state.",
         ),
         expect: /^exit=1$/m,
       },
       {
         command: "time nc -w 2 -z 10.30.0.8 8080; echo exit=$?",
         note: t(
-          "8080은 2초를 다 기다린 뒤 실패합니다. 거절이 아니라 무응답입니다. listener가 없다면 RST가 왔을 테니, 누군가 이 포트의 패킷만 버리고 있습니다.",
-          "Port 8080 fails only after the full 2 seconds: silence, not a refusal. With no listener an RST would have come, so something is dropping packets for this port only.",
+          "8080 연결은 2초 안에 완료되지 않았습니다. 포트 9와 다른 이유를 좁히려면 서버의 listener와 필터 규칙을 차례로 확인하세요.",
+          "The connection to 8080 did not complete within two seconds. Compare it with port 9 by checking the listener and then the filter rules.",
         ),
         expect: /real\s+0m ?2\.[\s\S]*exit=1/,
       },
       {
         command: "ip netns exec api ss -lnt",
-        note: t("서버의 listener는 그대로 있습니다. 서버 잘못이 아닙니다.", "The server's listener is still there. The server is not at fault."),
+        note: t("서버에 8080 listener가 있습니다. 필터 규칙을 확인할 차례입니다.", "The server has a listener on 8080. Check filtering next."),
         expect: /LISTEN\s+\d+\s+\d+\s+0\.0\.0\.0:8080/,
       },
       {
@@ -840,7 +840,7 @@ ip netns exec gw sysctl -q -w net.ipv4.ip_forward=0
           others: [
             {
               command: "ip netns exec api ss -lnt",
-              why: t("8081에 연결은 됐습니다. listener가 없었다면 0바이트가 아니라 connection refused가 났을 것입니다.", "The connection to 8081 opened. With no listener you would get connection refused, not 0 bytes."),
+              why: t("이 실습에서는 8081 연결을 맺은 뒤 0바이트를 읽었습니다. 연결이 거절된 상황과 구분하세요.", "In this exercise the connection to 8081 opened before the zero-byte read. That differs from a refused connection."),
             },
             {
               command: "getent ahostsv4 api.lab.test",
@@ -973,8 +973,8 @@ sleep 0.3
       {
         command: "nft add rule ip nat prerouting ip saddr 10.20.0.0/24 snat to 203.0.113.10",
         note: t(
-          "커널이 거절합니다. prerouting은 경로를 정하기 전이라 어느 인터페이스로 나갈지 아직 모릅니다. 출발지 주소는 나가는 길이 정해진 뒤(postrouting)에만 바꿀 수 있습니다.",
-          "The kernel refuses. Prerouting runs before the routing decision, when the outgoing interface is still unknown. The source address can only be rewritten once the way out is decided (postrouting).",
+          "커널이 거절합니다. prerouting은 경로를 정하기 전이라 어느 인터페이스로 나갈지 아직 모릅니다. 이 전달 경로에서는 postrouting에 SNAT를 둡니다. 로컬 수신용 input hook은 별개입니다.",
+          "The kernel refuses. Prerouting runs before the routing decision, when the outgoing interface is still unknown. For this forwarded path use SNAT in postrouting. The input hook for local delivery is a separate case.",
         ),
         expect: /Error: Could not process rule: (Operation n|N)ot supported/,
       },

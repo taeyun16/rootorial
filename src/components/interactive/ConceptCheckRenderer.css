@@ -32,6 +32,17 @@
   text-decoration: none;
 }
 .concept-question .concept-retry-next { margin-top: 12px; }
+.concept-hint-example {
+  color: var(--ink);
+  border-bottom: 1px solid var(--danger-border);
+}
+.concept-hint-example summary {
+  min-height: 44px;
+}
+.concept-hint-example p {
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
 .lesson-article .concept-return {
   grid-column: 1 / -1;
   margin-bottom: 12px;
@@ -40,4 +51,30 @@
 .lesson-article :is(.concept-retry-link, .concept-retry-next, .concept-return):hover {
   background: var(--accent);
   color: var(--white);
+}
+
+/* A fieldset defaults to min-inline-size: min-content, so a wide display formula in the
+   feedback widened the whole card past a 320px screen and clipped the options. */
+.concept-question { min-inline-size: 0; }
+.concept-feedback .math-formula-display {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.concept-feedback-kept { font-weight: 600; }
+
+.concept-check-actions { flex-wrap: wrap; }
+.concept-answer-count { display: block; color: var(--ink); }
+.concept-check-actions .concept-unanswered {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: var(--accent);
+  font-size: var(--text-support);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 640px) {
+  .concept-check .concept-check-actions { gap: 8px; }
 }

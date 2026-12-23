@@ -3,6 +3,7 @@ import { useLocale } from "../../features/localization/localization";
 import {
   canMasterPermissionLab,
   chmodWorkspace,
+  modeTriplets,
   createPermissionWorkspace,
   evaluatePermission,
   evaluateReleasePolicy,
@@ -290,13 +291,14 @@ export function LinuxPermissionPolicyLab({
 
   return (
     <InteractiveLab
+      preview={<div><small>{t("접근 요청","Access request")}</small><b>{actorId} → {operation}</b></div>}
       kicker={t("필수 실습 · ACCESS DECISION", "REQUIRED LAB · ACCESS DECISION")}
       title={t("첫 거부 원인을 추적하고 release 경로를 최소 권한으로 여세요", "Trace the first denial and open the release path with least privilege")}
       description={t(
         "Joon이 plan.txt를 읽을 수 있을까요? 폴더를 통과하는 단계와 파일을 여는 단계를 나눠 예측하세요. 실행 기록을 보고 chmod로 필요한 권한만 바꾼 뒤, 다른 사람의 접근도 확인하세요.",
         "Can Joon read plan.txt? Predict directory traversal and file access separately. Check the trace, change only the necessary permissions with chmod, then test other users too.",
       )}
-      actions={<button type="button" className="button button-secondary" onClick={resetLab}>{t("실습 초기화", "Reset lab")}</button>}
+      resetAction={<button type="button" className="button button-secondary" onClick={resetLab}>{t("실습 초기화", "Reset lab")}</button>}
       className="permission-policy-lab"
     >
       <span className="sr-only" data-interactive-ready={interactiveReady ? "true" : "false"} />
@@ -332,7 +334,15 @@ export function LinuxPermissionPolicyLab({
 
       <fieldset className="permission-chmod-panel">
         <legend>{t("2 · chmod로 정책 조립", "2 · Assemble the policy with chmod")}</legend>
-        <div className="permission-chmod-grid">
+        <figure className="access-bits">
+        <figcaption>{target} · {workspace[target].mode} → chmod {expression || "…"}</figcaption>
+        <div>{modeTriplets(workspace[target].mode).map((bits, index) => (
+          <div key={["u", "g", "o"][index]}>
+            <strong>{["u", "g", "o"][index]} · {workspace[target].mode.slice(-3)[index]}</strong>
+            {bits.split("").map((bit, position) => <code key={["r","w","x"][position]} data-bit={bit !== "-"}>{bit}</code>)}
+          </div>))}</div>
+      </figure>
+      <div className="permission-chmod-grid">
           <ChoiceField label={t("chmod 대상", "chmod target")} value={target} onValueChange={setTarget} options={[{ value: "directory", label: "/srv/release · directory" }, { value: "file", label: "/srv/release/plan.txt · file" }]} />
           <label>
             <span>{t("mode 표현", "Mode expression")}</span>

@@ -1,3 +1,5 @@
+import { AppliedTransferCheck } from "../AppliedTransferCheck";
+import { NumberExample, NumberExampleLink, NumberOptions } from "../formula-explorers/NumberExample";
 import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -10,7 +12,7 @@ import {
   attentionThreeQueryCode,
   attentionValueReadRepairCode,
 } from "../../data/attentionNotebook";
-import { canCompleteAttentionChapter } from "../../features/attention/attention-model";
+import { calculateAttentionRows, canCompleteAttentionChapter } from "../../features/attention/attention-model";
 import { useLocale } from "../../features/localization/localization";
 import { AttentionPipelineExplorer } from "../AttentionPipelineExplorer";
 import { AuthControls } from "../AuthControls";
@@ -24,7 +26,7 @@ import { MathFormula } from "../MathFormula";
 import { NotebookCell } from "../NotebookCell";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
-import { TransformerLearningGuide, TransformerStartLink } from "../TransformerLearningGuide";
+import { LabRecall, TransformerLearningGuide, TransformerStartLink } from "../TransformerLearningGuide";
 import { AttentionConceptCheck } from "./AttentionConceptCheck";
 import { AttentionDebuggerLab } from "./AttentionDebuggerLab";
 import { AttentionPracticeDeck } from "./AttentionPracticeDeck";
@@ -34,8 +36,8 @@ import { BreakableTitle } from "../BreakableTitle";
 const tocItems = {
   ko: [
     { id: "bottleneck", label: "RNN 병목에서 직접 읽기로" },
-    { id: "roles", label: "Query · Key · Value" },
-    { id: "routing", label: "score · softmax · context" },
+    { id: "roles", label: "질문 · 키 · 값" },
+    { id: "routing", label: "점수로 비율 정하기" },
     { id: "attention-lab", label: "필수 Attention 실습" },
     { id: "causal-ledger", label: "Q·K·V를 바꾸면 생기는 일" },
     { id: "numpy-bridge", label: "NumPy routing bridge" },
@@ -47,7 +49,7 @@ const tocItems = {
   en: [
     { id: "bottleneck", label: "From RNN bottleneck to direct reads" },
     { id: "roles", label: "Query, key, and value" },
-    { id: "routing", label: "Score, softmax, and context" },
+    { id: "routing", label: "From scores to weights" },
     { id: "attention-lab", label: "Required Attention lab" },
     { id: "causal-ledger", label: "Q/K/V causal ledger" },
     { id: "numpy-bridge", label: "NumPy routing bridge" },
@@ -61,9 +63,64 @@ const tocItems = {
 const workedQuery = [[1, 0]];
 const workedKeys = [[1.5, 0], [0, 1], [-0.5, 0.5]];
 const workedValues = [[1, 0, 0.2], [0, 1, 0.1], [0.2, 0.8, 1]];
-const workedScores = [[1.5, 0, -0.5]];
-const workedWeights = [[0.736, 0.164, 0.1]];
-const workedContext = [[0.756, 0.244, 0.264]];
+const queries = [workedQuery[0], [0, 1], [0, 0]];
+
+function AttentionExample() {
+  const { locale } = useLocale();
+  const t = (ko: string, en: string) => locale === "ko" ? ko : en;
+  const [queryIndex, setQueryIndex] = useState(0);
+  const [red, setRed] = useState(1);
+  const q = queries[queryIndex];
+  const words = locale === "ko" ? ["빨간", "자동차", "달린다"] : ["red", "car", "moves"];
+  const { scores: [scores], weights: [weights], contexts: [context], values } = calculateAttentionRows({
+    queries: [q],
+    keys: workedKeys,
+    values: workedValues.map(([x, y, z], i) => [i === 0 ? red : x, y, z]),
+  });
+  const equalShares = weights.every(weight => weight === weights[0]);
+  const leadingWord = words[weights.indexOf(Math.max(...weights))];
+  const shares = weights.map(weight => weight.toFixed(3));
+  const result = context.map(value => value.toFixed(3));
+  return (
+    <NumberExample
+      question={t("값만 바꿔도 섞는 비율이 달라질까요?", "Does changing a value change the mixing weights?")}
+      lab="#attention-lab"
+      practice={t(
+        `여기서 질문 [${q.join(", ")}]으로 구한 결과의 첫 수는 ${result[0]}입니다. 실습은 ‘누가?’로 시작합니다. 어떤 단서의 비율이 가장 클지 고르고 실행 후 가중치 표를 확인하세요.`,
+        `Query [${q.join(", ")}] gives ${result[0]} as the first output here. The lab starts with “Who?”. Predict which clue gets the greatest weight, then check the weights after running.`,
+      )}
+      calculation={<>
+        <p>{t("‘빨간’의 점수는 질문과 단서(키)의 같은 자리끼리 곱한 뒤 더합니다.", "For the score of “red”, multiply matching entries of the query and its key, then add.")}</p>
+        <code>{q[0]} × {workedKeys[0][0]} + {q[1]} × {workedKeys[0][1]} = {scores[0]}</code>
+        <p>{t("결과의 첫 칸은 각 비율에 값의 첫 숫자를 곱해 더합니다. 화면에만 반올림해서 표시합니다.", "For the first output, multiply each weight by the first number of its value and add. Only the display is rounded.")}</p>
+        <code>{shares.map((share, i) => `${share} × ${values[i][0]}`).join(" + ")} ≈ {result[0]}</code>
+      </>}
+    >
+      <p>{t("먼저 질문을 바꿔 가장 긴 막대를 찾으세요. 그다음 질문은 그대로 두고 ‘빨간’의 첫 값만 2로 바꿔 보세요.", "Change the query and find the longest bar. Then keep the query fixed and change only the first value of “red” to 2.")}</p>
+      <NumberOptions label={t("질문", "Query")} selected={queryIndex} onSelect={setQueryIndex}
+        options={queries.map((query, value) => ({ value, label: `[${query.join(", ")}]` }))} />
+      <NumberOptions label={t("‘빨간’의 첫 값", "First value of “red”")} selected={red} onSelect={setRed}
+        options={[1, 2].map(value => ({ value, label: String(value) }))} />
+      <table>
+        <thead><tr><th>{t("단어", "Word")}</th><th>{t("점수", "Score")}</th><th>{t("비율", "Weight")}</th><th>{t("첫 값", "Value 1")}</th></tr></thead>
+        <tbody>{words.map((word, i) => (
+          <tr key={word}>
+            <th scope="row">{word}</th><td>{scores[i]}</td>
+            <td>{shares[i]}<span className="number-bar" style={{ width: `${weights[i] * 100}%` }} /></td>
+            <td>{values[i][0]}</td>
+          </tr>
+        ))}</tbody>
+      </table>
+      <div role="status" aria-atomic="true">
+        <p><strong>{t("섞은 결과", "Output")} [{result.join(", ")}]</strong></p>
+        <p>{equalShares
+          ? t("점수가 같아 세 단어를 ⅓씩 섞습니다.", "Equal scores give each word one third.")
+          : t(`‘${leadingWord}’의 비율이 가장 큽니다.`, `“${leadingWord}” has the largest share.`)}
+          {" "}{red === 2 && t("첫 값을 1에서 2로 바꿔도 비율은 그대로입니다. 결과의 첫 숫자만 커집니다.", "Changing 1 to 2 keeps the weights fixed. Only the first output increases.")}</p>
+      </div>
+    </NumberExample>
+  );
+}
 
 export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }) {
   const { locale } = useLocale();
@@ -125,14 +182,15 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
               "같은 문장에 ‘누가?’와 ‘어디서?’라는 질문을 던지면 어떤 단어에 주목하게 될까요? 질문(Query)을 각 단어의 키(Key)와 비교하고, 그 점수에 따라 값(Value)을 얼마나 가져오는지 계산해 봅니다.",
               "Ask “who?” and “where?” about the same sentence. Which words matter each time? Compare a query with each key, then calculate how much each value contributes.",
             )}</p>
+            <NumberExampleLink href="#routing" />
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
-                <li>{t("decoder query q[dₖ], source의 key K[S,dₖ]와 value V[S,dᵥ]가 각각 어디서 오고 어떤 shape인지 구분할 수 있다.", "Distinguish the information sources and shapes of decoder query q[d_k], source keys K[S,d_k], and values V[S,d_v].")}</li>
-                <li>{t("qKᵀ를 계산해 source key마다 score [S]를 만들고, query가 바뀌면 순위가 어떻게 바뀔지 예측할 수 있다.", "Compute qK transpose to produce one score per source key [S], then predict how changing the query changes the alignment ranking.")}</li>
-                <li>{t("query마다 key 축으로 stable softmax를 적용하고, weight가 유한하고 음수가 아니며 합이 1인지 확인할 수 있다.", "Apply stable softmax across keys within each query and verify that weights are finite, nonnegative, and sum to one.")}</li>
-                <li>{t("context=αV를 계산해, 여러 value를 섞는 것(soft mixture)과 가장 큰 하나만 꺼내는 것(argmax)을 구분할 수 있다.", "Compute context=alpha V and distinguish a soft mixture of values from argmax hard retrieval.")}</li>
-                <li>{t("key와 value의 행 짝을 지키고, query 하나로 하는 이 cross-attention을 다음 장의 Self-Attention과 구분할 수 있다.", "Keep each key paired with its value row, and tell this single-query cross-attention apart from the next chapter's Self-Attention.")}</li>
+                <li>{t("질문, 질문과 비교할 단서(키), 가져올 값의 역할을 구분합니다.", "Distinguish the question, the clues it matches (keys), and the values to retrieve.")}</li>
+                <li>{t("질문을 바꾸면 어떤 단어가 높은 점수를 받을지 예측합니다.", "Predict which word scores highest when the query changes.")}</li>
+                <li>{t("점수를 합이 1인 비율로 바꿉니다.", "Turn the scores into shares that add up to one.")}</li>
+                <li>{t("각 단어의 값을 그 비율로 섞어 결과의 첫 숫자를 구합니다.", "Mix values in those proportions to get the first output number.")}</li>
+                <li>{t("키를 그대로 두고 값만 바꾸면 무엇이 달라지는지 확인합니다.", "Change a value while keeping the keys fixed and check what changes.")}</li>
               </ul>
             </details>
           </header>
@@ -141,22 +199,22 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
 
           <section className="article-section" id="bottleneck">
             <div className="margin-label">01 — FROM RECURRENT BOTTLENECK TO DIRECT READ</div>
-            <h2>{t("decoder가 매 순간 같은 압축 하나만 읽지 않게 합니다", "Let the decoder read more than the same single compression at every step")}</h2>
+            <h2>{t("다음 단어를 쓸 때마다 원문을 다시 살펴봅니다", "Look back at the input for each new word")}</h2>
             <p>{t(
-              "직전 장의 RNN은 source 전체를 마지막 state의 숫자 H개로 압축했습니다. sequence가 짧으면 충분할 수 있지만, 길면 앞쪽 정보가 여러 recurrent edge를 지나며 섞이거나 약해질 수 있습니다. Attention은 encoder가 남긴 source 행을 모두 남겨 두고, 지금의 decoder state가 만든 query로 그 가운데 필요한 행을 직접 읽는 길을 더합니다.",
-              "The previous chapter's final RNN state compressed a source prefix into H fixed numbers. That may be enough for a short sequence, but in a long one, information from early tokens can blur or fade as it passes through many recurrent steps. Attention keeps the encoder's source rows and lets a query from the current decoder state read them directly.",
+              "긴 문장을 읽은 뒤 마지막 메모 한 장만 보고 번역한다고 상상해 보세요. 앞부분의 세부 내용을 놓치기 쉽습니다. 직전 장의 순환 신경망(RNN)도 마지막 상태 하나에 문장 전체를 담으면 이런 문제가 생깁니다. 어텐션을 쓰면 입력을 읽는 인코더가 각 단어에 남긴 메모를, 번역을 쓰는 디코더가 필요할 때마다 다시 살펴볼 수 있습니다.",
+              "Imagine translating a long sentence from a single note written at the end. Early details can get lost. The previous chapter’s recurrent network (RNN) faces this problem when only the last state is kept. With attention, the encoder keeps a note for each input word. The decoder can consult these notes as it writes the translation.",
             )}</p>
             <div className="attention-path-comparison" role="group" aria-label={t("RNN의 병목과 Attention의 경로 비교", "Comparison of the RNN bottleneck and Attention path")}>
-              <article><span>RNN</span><strong>source rows → h<sub>final</sub> → decoder</strong><p>{t("모든 생성 시점이 같은 압축에서 시작", "every generation step starts from the same compression")}</p></article>
-              <article><span>ATTENTION</span><strong>q → source K/V → c(q)</strong><p>{t("query가 바뀔 때마다 어느 source를 얼마나 읽을지 다시 계산", "recompute source routing for each query")}</p></article>
+              <article><span>RNN</span><strong>source rows → h<sub>final</sub> → decoder</strong><p>{t("마지막 메모 하나에 의존", "every generation step starts from the same compression")}</p></article>
+              <article><span>ATTENTION</span><strong>q → source K/V → c(q)</strong><p>{t("질문마다 각 메모를 얼마나 읽을지 다시 계산", "recompute source routing for each query")}</p></article>
             </div>
             <div className="concept-callout attention-prerequisite">
               <span className="callout-mark">↩</span>
               <div>
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
                 <p>{t(
-                  "벡터 장의 내적·matrix shape, 훈련 장의 안정적 softmax, 임베딩 장의 ordered rows, 시퀀스 장의 hidden trace·final-state 병목을 그대로 사용합니다. Q/K/V는 이 장에서 이미 만들어진 vector 역할로 주어지며 learned projection은 다음 장으로 남깁니다.",
-                  "Reuse dot products and matrix shapes from vectors, stable softmax from training, ordered rows from embeddings, and hidden traces plus the final-state bottleneck from sequences. In this chapter Q, K, and V are given to you as vectors; the next chapter shows how learned projections produce them.",
+                  "벡터 장에서 배운 내적으로 두 줄의 숫자를 비교하고, 훈련 장에서 배운 소프트맥스로 점수를 비율로 바꿉니다. 여기서는 질문(Q), 단서(K), 값(V)을 미리 줍니다. 다음 장에서 이 숫자들을 만드는 방법을 배웁니다.",
+                  "Use a dot product to compare two rows of numbers, then use softmax from the training chapter to turn scores into shares. The query (Q), keys (K), and values (V) are given here. The next chapter shows how to make them.",
                 )}</p>
                 <PreviousChapterLink />
               </div>
@@ -164,10 +222,10 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
             <div className="concept-callout misconception-callout">
               <span className="callout-mark">≠</span>
               <div>
-                <strong>{t("Attention이 source를 완벽히 기억하거나 한 위치를 선택한다고 보장하지 않습니다", "Attention does not guarantee perfect memory or a single selected location")}</strong>
+                <strong>{t("가장 긴 막대가 가리키는 단어 외에 다른 단어도 결과에 기여합니다", "Other words contribute alongside the one with the longest bar")}</strong>
                 <p>{t(
-                  "더 짧은 정보 경로와 query별 context를 제공하지만 정렬이 항상 옳다는 보장은 없습니다. softmax weight는 여러 source value를 섞으며, 언어적 진실이나 설명 확률 그 자체도 아닙니다.",
-                  "It provides shorter information paths and query-specific context, but does not guarantee correct alignment. Softmax weights mix several source values. They are not probabilities that something is linguistically true, and they are not a faithful explanation of the model's behaviour.",
+                  "가장 높은 비율이 0.7이라면 나머지 단어의 비율을 더한 값은 0.3입니다. 번역에 꼭 필요한 단어가 항상 가장 높은 비율을 받는 것도 아닙니다.",
+                  "If the largest weight is 0.7, the other weights add up to 0.3. The word a translation needs most can still receive a small share.",
                 )}</p>
               </div>
             </div>
@@ -175,29 +233,30 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
 
           <section className="article-section" id="roles">
             <div className="margin-label">02 — QUERY · KEY · VALUE</div>
-            <h2>{t("찾을 기준과 가져올 내용을 같은 row 안에서 분리합니다", "Separate how a row is found from the content it contributes")}</h2>
+            <h2>{t("각 단어에는 찾을 단서와 가져올 값이 있습니다", "Separate how a row is found from the content it contributes")}</h2>
             <p>{t(
-              "query q는 decoder가 지금 필요한 정보를 나타냅니다. 각 source row의 key는 q와 비교될 주소이고, 같은 row의 value는 그 row가 선택될 때 context에 보낼 내용입니다. K와 V는 row 수 S가 같아야 하며 둘 중 하나만 재정렬하면 주소와 내용의 대응이 깨집니다.",
-              "Query q represents what the decoder currently needs. Each source key is the address compared with q, while the value in the same row is the content sent into context when that row receives weight. K and V must have the same number of rows S, and reordering only one of them breaks the pairing between address and content.",
+              "‘빨간 자동차가 달린다’에서 색을 묻는다고 해 봅시다. 질문(q)을 각 단어의 단서인 키와 비교해 ‘빨간’에 높은 점수를 줍니다. 그 비율만큼 가져올 내용이 값입니다. 키 표(K)와 값 표(V)에서 같은 행은 같은 단어를 가리킵니다. 한 표만 섞으면 ‘빨간’을 찾고도 ‘자동차’의 값을 가져올 수 있습니다.",
+              "Ask about the color in “a red car moves”. Compare the query q with each word’s clue, called its key. Here “red” scores highest, so its value gets the largest share. Row by row, keys (K) and values (V) must describe the same words. Shuffle just one table and the key for “red” might retrieve the value for “car”.",
             )}</p>
             <div className="attention-role-grid">
-              <article><span>QUERY · q[dₖ]</span><strong>{t("현재 decoder의 정보 요청", "current decoder information request")}</strong><p>{t("이 예제에서는 색상 단어를 생성하려는 query", "in this example, a query seeking a color word")}</p></article>
-              <article><span>KEYS · K[S,dₖ]</span><strong>{t("source row별 비교 주소", "comparison addresses per source row")}</strong><p>{t("q와 같은 dₖ 폭에서 내적", "dot with q in the same d_k width")}</p></article>
-              <article><span>VALUES · V[S,dᵥ]</span><strong>{t("context에 섞일 내용", "content mixed into context")}</strong><p>{t("dᵥ는 dₖ와 달라도 됨", "d_v may differ from d_k")}</p></article>
+              <article><span>QUERY · q[dₖ]</span><strong>{t("무엇을 찾을까요?", "What are we looking for?")}</strong><p>{t("처음 질문은 색을 묻는 숫자 2개", "Two numbers ask about color")}</p></article>
+              <article><span>KEYS · K[S,dₖ]</span><strong>{t("질문과 비교할 단서", "Clues to match the query")}</strong><p>{t("질문처럼 숫자 2개씩", "Two numbers per word, just like the query")}</p></article>
+              <article><span>VALUES · V[S,dᵥ]</span><strong>{t("결과에 섞을 내용", "Content to mix")}</strong><p>{t("여기서는 단어마다 숫자 3개", "Three numbers per word here")}</p></article>
             </div>
             <div className="attention-worked-inputs">
-              <ArrayDiagram values={workedQuery} shape={[1, 2]} label={t("색상 query q", "color query q")} rowLabels={["decoder"]} columnLabels={["q0", "q1"]} tone="terra" compact />
+              <ArrayDiagram values={workedQuery} shape={[1, 2]} label={t("처음 질문 q", "Starting query q")} rowLabels={["decoder"]} columnLabels={["q0", "q1"]} tone="terra" compact />
               <MatrixGrid values={workedKeys} label="K [3,2]" rowLabels={isKo ? ["빨간", "자동차", "달린다"] : ["red", "car", "moves"]} columnLabels={["k0", "k1"]} tone="indigo" />
-              <MatrixGrid values={workedValues} label="V [3,3]" rowLabels={isKo ? ["빨간", "자동차", "달린다"] : ["red", "car", "moves"]} columnLabels={["v0", "v1", "v2"]} tone="forest" />
+              <MatrixGrid values={workedValues} label={t("처음 값 V [3,3]", "Starting values V [3,3]")} rowLabels={isKo ? ["빨간", "자동차", "달린다"] : ["red", "car", "moves"]} columnLabels={["v0", "v1", "v2"]} tone="forest" />
             </div>
           </section>
 
           <section className="article-section" id="routing">
             <div className="margin-label">03 — SCORE → KEY-AXIS SOFTMAX → CONTEXT</div>
             <h2>{t("점수가 비율로, 비율이 결과로 바뀌는 과정을 따라가세요", "Follow one score through to the final mixture")}</h2>
+            <AttentionExample />
             <p>{t(
-              "질문 q=[1, 0]과 첫 단어의 키 [1.5, 0]을 같은 자리끼리 곱해 더하면 1×1.5 + 0×0 = 1.5입니다. 세 단어에 이 계산을 반복하면 점수 [1.5, 0, −0.5]를 얻습니다. 여기서는 점수를 그대로 소프트맥스에 넣어 합이 1인 비율로 바꿉니다. 아래 식에서 j는 단어의 위치, αⱼ는 그 단어의 값을 가져올 비율입니다.",
-              "Compare the query q=[1, 0] with the first key [1.5, 0]. Multiply matching entries and add to get 1×1.5 + 0×0 = 1.5. Repeating this for three words gives scores [1.5, 0, −0.5]. Here softmax converts the unscaled scores into weights that sum to 1. In the formulas, j is the word position and αⱼ is its share in the mixture.",
+              "각 단어의 위치를 j라고 씁니다. 질문 q와 그 단어의 키 kⱼ를 같은 자리끼리 곱해 더한 수가 점수 sⱼ입니다. 여기서는 점수를 그대로 소프트맥스에 넣어 합이 1인 비율 αⱼ로 바꿉니다. 각 비율을 해당 단어의 값 vⱼ에 곱해서 모두 더하면 결과 c가 됩니다.",
+              "At each position j, multiply matching entries of the query q and key kⱼ and add to get score sⱼ. Here softmax turns the unscaled scores into weights αⱼ that sum to one. Multiply each value vⱼ by its weight and add to get the output c.",
             )}</p>
             <div className="attention-routing-formulas">
               <MathFormula latex={String.raw`s_j=q\cdot k_j,\qquad s=qK^{\mathsf T}\in\mathbb{R}^{S}`} display />
@@ -211,20 +270,21 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
               <span aria-hidden="true">→</span>
               <article><span>CONTEXT</span><strong>[S] @ [S,dᵥ] → [dᵥ]</strong><p>α @ V</p></article>
             </div>
-            <div className="attention-worked-output">
-              <ArrayDiagram values={workedScores} shape={[1, 3]} label="scores" rowLabels={["q"]} columnLabels={isKo ? ["빨간", "자동차", "달린다"] : ["red", "car", "moves"]} tone="terra" compact />
-              <span className="formula-transition">{t("소프트맥스", "softmax")}</span>
-              <ArrayDiagram values={workedWeights} shape={[1, 3]} label="weights" rowLabels={["q"]} columnLabels={isKo ? ["빨간", "자동차", "달린다"] : ["red", "car", "moves"]} tone="indigo" compact />
-              <span className="formula-transition">{t("값 섞기", "@ V")}</span>
-              <ArrayDiagram values={workedContext} shape={[1, 3]} label="context" rowLabels={["c(q)"]} columnLabels={["v0", "v1", "v2"]} tone="forest" compact />
-            </div>
             <p className="attention-precision-note">{t(
-              "가장 큰 점수 m을 먼저 빼면 비율은 그대로 유지하면서 계산 중 수가 너무 커지는 일을 막습니다. 마지막 식의 Σ는 곱한 값을 모두 더하라는 뜻입니다. V의 첫 열 [1, 0, 0.2]만 따라가면 0.736×1 + 0.164×0 + 0.100×0.2 ≈ 0.756입니다. 0.736은 ‘빨간’의 값을 섞는 비율입니다. 정답일 확률과는 다릅니다.",
-              "Subtracting the largest score m avoids overflow and keeps the weights unchanged. In the last formula, Σ adds the products. Follow just the first column of V, [1, 0, 0.2]. You get 0.736×1 + 0.164×0 + 0.100×0.2 ≈ 0.756. The weight 0.736 tells us how much the value for “red” contributes. It does not measure the chance that “red” is correct.",
+              "가장 큰 점수 m을 먼저 빼면 비율을 유지하면서 계산 중 수가 너무 커지는 일을 막습니다. Σ는 각 항을 모두 더하라는 뜻입니다. 비율은 각 값을 얼마나 섞을지 나타냅니다. 그 단어가 정답일 확률로 해석하면 안 됩니다.",
+              "Subtracting the largest score m keeps the weights unchanged and prevents overflow. Σ means to add all the terms. A weight measures a value’s share in the mixture. It cannot tell you the probability that the word is correct.",
             )}</p>
           </section>
 
-          <div id="attention-lab">
+          <div id="attention-lab" className="lab-entry">
+            <LabRecall
+              question={t("앞에서 본 정보를 어떻게 다시 찾을까요?", "How can we find an earlier clue again?")}
+              explanation={t(
+                "앞 장에서는 기억을 한 단계씩 넘겼습니다. 여기서는 질문과 각 단서의 내적을 바로 구합니다. 예제의 색깔 대신 실습은 ‘누가?’라는 질문 [1.4, 0.1]으로 시작해요. 주체·장소·행동의 점수를 비율로 바꾸고, 각 단서에 담긴 값을 그 비율로 섞습니다.",
+                "Previously, memory passed from step to step. Now take a dot product directly with each clue. The example asks about color. The lab starts with “Who?” and the query [1.4, 0.1]. Turn the subject, place and action scores into shares and use them to mix the values.",
+              )}
+              example="#routing"
+            />
             <AttentionPipelineExplorer onCompletionChange={setLabComplete} />
           </div>
 
@@ -342,21 +402,16 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
 
           <section className="article-section" id="transfer">
             <div className="margin-label">09 — TRANSFER TO SELF-ATTENTION</div>
-            <h2>{t("query 하나를 이해한 뒤에야 모든 token의 query를 쌓습니다", "Stack queries for every token only after understanding one")}</h2>
-            <p>{t(
-              "이번 장은 decoder query 하나가 encoder의 K/V를 읽는 cross-attention까지만 다뤘습니다. 다음 장에서는 같은 sequence의 모든 token이 query를 만들고, 그 sequence에서 학습되는 Q/K/V projection을 만듭니다. 차원에 맞춘 score scaling, 앞에서부터 생성하는 decoder의 causal mask, 여러 head로 나누고 합치는 규칙도 다음 장에서 실행합니다. 이 장을 마치는 데는 어느 것도 필요하지 않습니다.",
-              "This chapter stops at cross-attention: one decoder query reads K and V that come from the encoder. The next chapter lets every token in one sequence form a query and builds learned Q/K/V projections from that sequence. It will also execute dimension-dependent score scaling, causal masking for an autoregressive decoder, and the split-and-merge rule for multiple heads. None of that is needed to complete this chapter.",
-            )}</p>
+            <h2>{t("문장의 모든 단어가 질문을 하나씩 만든다면?", "What if every word had its own query?")}</h2>
+            <p>{t("지금은 미리 주어진 질문으로 세 단어를 비교했습니다. 다음 장에서는 the cat sat의 각 단어가 질문(Q), 단서(K), 값(V)을 만듭니다. 한 문장 안에서 이 세 역할을 모두 만드는 방식이 셀프 어텐션입니다.", "So far a supplied query has compared three words. Next, each word in “the cat sat” produces a query (Q), key (K) and value (V). Deriving all three from the same sequence is self-attention.")}</p>
             <div className="attention-transfer-task">
-              <strong>{t("전이 과제", "TRANSFER TASK")}</strong>
-              <p>{t(
-                "같은 K[3,dₖ]와 V[3,dᵥ]에 color query와 object query를 쌓는다고 해 봅시다. score 표와 context 표의 shape를 각각 예측하고, 두 query가 softmax 하나를 나눠 쓰는 것이 아니라 각자 합이 1인 행을 가져야 하는 이유를 설명하세요. scaling, mask, projection, multi-head는 아직 계산하지 마세요.",
-                "Suppose you stack color and object queries against the same K[3,d_k] and V[3,d_v]. Predict the score-table and context-table shapes, then explain why each query needs its own sum-one row rather than sharing one key-axis softmax. Do not calculate scaling, masks, projections, or multiple heads yet.",
-              )}</p>
+              <strong>{t("생각해 보기", "Try it")}</strong>
+              <p>{t("먼저 질문 두 개로 연습해 보세요. 색깔을 묻고 물체를 물으면 각각 세 단어에 점수를 주므로 두 행, 세 열입니다. 질문마다 자기 행의 비율을 더하면 1입니다. 결과도 질문마다 한 행이고, 한 행의 길이는 값 벡터의 길이와 같아요.", "Start with two queries, one about color and one about the object. Each scores three words, giving two rows and three columns. The shares in each row sum to one. Each query produces a row with as many numbers as a value vector.")}</p>
               <div className="attention-transfer-shapes" aria-label={t("두 query의 예상 shape", "Expected shapes for two queries")}>
-                <span>Q [2,dₖ]</span><span aria-hidden="true">→</span><span>scores [2,3]</span><span aria-hidden="true">→</span><span>context [2,dᵥ]</span>
+                <span>Q [2,2]</span><span aria-hidden="true">→</span><span>scores [2,3]</span><span aria-hidden="true">→</span><span>context [2,3]</span>
               </div>
             </div>
+            <AppliedTransferCheck chapterSlug="attention" />
           </section>
 
           <section className="article-section concept-check-section" id="check">

@@ -128,8 +128,8 @@ export function LinuxPermissionsChapter({ learnerCount = 0 }: { learnerCount?: n
             <h2>{t("파일이 아니라 프로세스가 접근을 요청합니다", "A process, not a filename, makes the access request")}</h2>
             <p>
               {t(
-                "셸에서 cat을 실행하면 이전 장의 fork·exec 흐름으로 cat 프로세스가 생깁니다. 이 프로세스의 effective UID가 파일 owner와 일치하는지, effective GID 또는 supplementary group 중 하나가 파일 group과 일치하는지가 기본 rwx 판단의 입력입니다. PID는 프로세스를 찾는 번호이고 terminal owner는 입출력 장치의 metadata일 뿐, 이 요청의 권한 클래스가 아닙니다.",
-                "Launching cat from a shell creates a cat process through the previous chapter's fork and exec flow. Basic rwx evaluation asks whether that process's effective UID matches the file owner and whether its effective GID or any supplementary group matches the file group. A PID locates the process and the terminal owner describes an I/O device; neither is the permission class for this request.",
+                "셸에서 cat을 실행하면 이전 장의 fork·exec 흐름으로 cat 프로세스가 생깁니다. Linux는 파일 접근 시 보통 effective UID·GID와 같은 fsuid·fsgid를 사용합니다. 이 실습에서는 두 쌍이 같다고 가정합니다. 이 프로세스의 effective UID가 파일 owner와 일치하는지, effective GID 또는 supplementary group 중 하나가 파일 group과 일치하는지가 기본 rwx 판단의 입력입니다. PID는 프로세스를 찾는 번호이고 terminal owner는 입출력 장치의 metadata일 뿐, 이 요청의 권한 클래스가 아닙니다.",
+                "Launching cat from a shell creates a cat process through the previous chapter's fork and exec flow. Linux checks filesystem IDs (fsuid and fsgid). Here we assume they match the effective IDs, as they normally do. Basic rwx evaluation asks whether that process's effective UID matches the file owner and whether its effective GID or any supplementary group matches the file group. A PID locates the process and the terminal owner describes an I/O device; neither is the permission class for this request.",
               )}
             </p>
             <div className="permission-credential-flow" role="group" aria-label={t("프로세스 자격 증명에서 접근 판단까지", "From process credentials to an access decision")}>
@@ -228,7 +228,7 @@ octal       6       4       0`}</pre>
             </details>
           </section>
 
-          <div id="policy-lab">
+          <div id="policy-lab" className="lab-entry">
             <LinuxPermissionPolicyLab onCompletionChange={setAccessLabComplete} />
           </div>
 

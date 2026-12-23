@@ -6,6 +6,80 @@ const courses = curricula.flatMap(course => course.chapters.ko.filter(chapter =>
   .map(chapter => [course.slug, chapter.slug]));
 test.use({ reducedMotion:"reduce" });
 
+for (const [course, chapter] of courses) {
+  test(`first lab at article and phone widths · ${chapter}`, async ({page,browserName}, info) => {
+    const issues: string[] = [];
+    page.on("pageerror", error => issues.push(error.message));
+    await page.goto(origin + "/admin/preview/curricula/" + course + "/chapters/" + chapter);
+    await expect(page.locator("html")).toHaveAttribute("data-hydrated","true",{timeout:30000});
+    const start = page.locator(".lesson-first-action").first();
+    const id = await start.getAttribute("href");
+    if (!id?.startsWith("#")) throw new Error("Missing lab anchor");
+    const region = page.locator(id);
+
+    for (const width of [390, 320, 493, 782, 1440]) {
+      await page.setViewportSize({width, height:width === 390 ? 844 : 900});
+      await start.press("Enter");
+      await expect(region).toBeFocused();
+      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const entry = await region.evaluate(root => ({
+        top:root.getBoundingClientRect().top,
+        margin:parseFloat(getComputedStyle(root).scrollMarginTop),
+      }));
+      if (course === "infrastructure-design") {
+        const first = region.locator("button:enabled").first();
+        await expect.soft(first).toBeInViewport({ratio:1});
+        // Safari can retain a row's previous height after a width change.
+        // A badge or arrow can overlap text without overflowing the page.
+        const switches = region.locator(".infrastructure-state-switch");
+        expect.soft(await switches.evaluateAll(buttons => buttons.every(button => {
+          const box = button.getBoundingClientRect();
+          const badge = button.querySelector("b")?.getBoundingClientRect();
+          return !badge || (badge.top >= box.top - 1 && badge.bottom <= box.bottom + 1
+            && badge.left >= box.left - 1 && badge.right <= box.right + 1);
+        }))).toBe(true);
+        if (chapter === "network-policy-and-firewalls" && width <= 782) {
+          const parts = page.locator(".network-policy-map > :is(article, svg)");
+          await expect(parts).toHaveCount(5);
+          const boxes = await parts.evaluateAll(elements => elements.map(el => el.getBoundingClientRect()));
+          expect.soft(boxes.every((rect, i) => !i || rect.top >= boxes[i - 1].bottom - 1)).toBe(true);
+        }
+        if (width === 390) {
+          console.log("anchor", chapter, await region.boundingBox(), await first.boundingBox());
+          await page.screenshot({path:info.outputPath(chapter + "-entry.jpg"), quality:80});
+        }
+      }
+      // Safari's default Tab navigation skips button-only labs. Exercise it
+      // separately from the macOS shortcut that enables all controls.
+      await page.keyboard.press(browserName === "webkit" && process.platform === "darwin" && width === 782 ? "Alt+Tab" : "Tab");
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const result = await region.evaluate(root => {
+        const focus = document.activeElement;
+        const rect = (focus?.closest("label") ?? focus)?.getBoundingClientRect();
+        const buttons = Array.from(root.querySelectorAll("button")).filter(b => b.getClientRects().length);
+        const clipping = buttons.filter(b => b.scrollWidth > b.clientWidth + 2 && getComputedStyle(b).overflowX === "hidden");
+        return {
+          width:innerWidth, viewport:visualViewport?.width, scale:visualViewport?.scale, dpr:devicePixelRatio,
+          region:root.getBoundingClientRect().width, id:root.id, panel:(root.querySelector(".interactive-lab, .executable-figure, .linux-sim-terminal") ?? focus?.closest(".interactive-lab, .practice-start, .executable-figure") ?? root).getBoundingClientRect().width,
+          target:rect && [rect.width,rect.height].map(Math.round), top:Math.round(root.getBoundingClientRect().top), overflow:document.documentElement.scrollWidth - innerWidth,
+          focusInside:root !== focus && root.contains(focus), focus:(focus?.getAttribute("aria-label") || focus?.textContent || focus?.tagName)?.slice(0,50),
+          visible:rect && rect.top < innerHeight && rect.bottom > 0,
+          clipped:clipping.map(item => item.textContent?.trim().slice(0,40)).slice(0,4),
+        };
+      });
+      console.log(chapter, JSON.stringify({...result, entry}));
+      expect.soft(result.overflow).toBeLessThanOrEqual(1);
+      expect.soft(result.clipped).toEqual([]);
+      expect.soft(result.focusInside).toBe(true);
+      expect.soft(result.visible).toBe(true);
+      expect.soft(result.focus).not.toMatch(/^(처음 상태로|Reset state|전체 초기화|실습 초기화|실습 전체 초기화|Reset lab)/);
+      if ([320,390,782,1440].includes(width)) await page.screenshot({path:info.outputPath(chapter + "-" + width + ".jpg"), quality:80});
+    }
+    expect(issues).toEqual([]);
+  });
+}
+
 for (const lang of ["ko", "en"]) {
   test(`interact with every opening experiment · ${lang}`, async ({page}) => {
     test.setTimeout(240_000);

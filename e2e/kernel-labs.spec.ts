@@ -24,11 +24,24 @@ async function runStep(lab: ReturnType<Page["locator"]>, id: KernelLabId, index:
   const output = lab.locator(".kernel-terminal-output");
   // Judge only what this step printed, so an earlier step's output cannot satisfy it.
   const before = (await output.textContent() ?? "").length;
-  await lab.getByRole("button", { name: `Run ${index + 1}: ${step.command}`, exact: true }).click();
+  await lab.getByRole("button", { name: `${step.choose ? 'Choose' : 'Run'} ${index + 1}: ${step.command}`, exact: true }).click();
+  if (id === "diagnose-a-linux-network" && step.command.startsWith("time nc ")) {
+    const next = lab.getByRole("button", {name: `Run ${index + 2}: ip netns exec api ss -lnt`, exact: true});
+    await expect(next).toBeDisabled();
+    await next.press("Enter");
+    await expect(lab.locator(".kernel-lab-steps li").nth(index + 1).locator("p")).toHaveCount(0);
+  }
   const printed = async () => (await output.textContent() ?? "").slice(before);
   // Wait for the command to finish: the prompt comes back after its output.
   await expect.poll(async () => /⇒\s*$/.test(await printed()) && (await printed()).includes("\n"), { timeout: 15_000 }).toBe(true);
   if (step.expect) expect(await printed(), `step ${index + 1}: ${step.command}`).toMatch(step.expect);
+}
+
+for (const id of ["subnets-neighbors-and-gateways", "sockets-ports-and-tcp", "diagnose-a-linux-network"] as const) {
+  test(`complete console sequence including long-running commands · ${id}`, async ({ page }) => {
+    const lab = await bootLab(page, `/admin/preview/curricula/linux-networking/chapters/${id}`, id);
+    for (let index = 0; index < kernelLabs[id].steps.length; index += 1) await runStep(lab, id, index);
+  });
 }
 
 test("routes lab: the more specific route wins and forwarding decides delivery", async ({ page }) => {
@@ -109,6 +122,67 @@ test("a skipped diagnosis step cannot claim connectivity and reboot clears its a
   await lab.getByRole("button", { name: "Reboot" }).click();
   await expect(choice).toBeEnabled({ timeout: 60_000 });
   await expect(row).not.toContainText("Earlier steps were skipped");
+});
+
+test("foreground work blocks a second command and interruption allows retry", async ({page}) => {
+  const id = "diagnose-a-linux-network";
+  const lab = await bootLab(page, "/admin/preview/curricula/linux-networking/chapters/" + id, id);
+  const input = lab.locator(".kernel-command-form input");
+  const first = lab.locator(".kernel-lab-steps button").first();
+  await input.fill("sleep 12");
+  await input.press("Enter");
+  await expect(input).toBeFocused();
+  await expect(input).not.toBeEditable();
+  await expect(first).toBeDisabled();
+  await first.press("Enter");
+  await expect(lab.locator(".kernel-lab-steps li").first().locator("p")).toHaveCount(0);
+  await lab.getByRole("button", {name:"Ctrl+C"}).press("Enter");
+  await expect(input).toBeEditable({timeout:6000});
+  await expect(input).toBeFocused();
+  await expect(first).toBeEnabled();
+  await runStep(lab, id, 0);
+  await expect(lab.locator(".kernel-lab-steps li").first().locator("p")).toBeVisible();
+});
+
+test("memory observation commands read maps and status for the same guest shell", async ({page}) => {
+  const id = "interfaces-addresses-and-loopback";
+  const lab = await bootLab(page, "/admin/preview/curricula/linux-networking/chapters/" + id, id);
+  const output = lab.locator(".kernel-terminal-output");
+  const input = lab.locator(".kernel-command-form input");
+  const before = (await output.textContent() ?? "").length;
+  await input.fill("pid=$$; sed -n '1,12p' /proc/\"$pid\"/maps; grep -E 'Vm(Size|RSS)' /proc/\"$pid\"/status; getconf PAGESIZE");
+  await input.press("Enter");
+  await expect.poll(async () => (await output.textContent() ?? "").slice(before)).toMatch(/VmRSS:[\s\S]*⇒\s*$/);
+  const result = (await output.textContent() ?? "").slice(before);
+  expect(result).toMatch(/[0-9a-f]+-[0-9a-f]+\s+r[-w][-x]p/);
+  expect(result).toMatch(/VmSize:\s+\d+ kB/);
+  expect(result).toMatch(/\n(4096|16384|65536)\s/);
+});
+test("observation examples distinguish host and app listeners inside the isolated guest", async ({page}) => {
+  const id = "network-policy-and-firewalls";
+  const lab = await bootLab(page, "/admin/preview/curricula/infrastructure-design/chapters/" + id, id);
+  const output = lab.locator(".kernel-terminal-output");
+  const input = lab.locator(".kernel-command-form input");
+  async function observe(command: string) {
+    const before = (await output.textContent() ?? "").length;
+    await input.fill(command);
+    await input.press("Enter");
+    const printed = async () => (await output.textContent() ?? "").slice(before);
+    await expect.poll(printed, { timeout: 15_000 }).toMatch(/\n[\s\S]*⇒\s*$/);
+    const result = await printed();
+    return result;
+  }
+  const disks = await observe("df -h; df -i");
+  expect(disks).toMatch(/Filesystem\s+Size/);
+  expect(disks).toMatch(/Filesystem\s+Inodes/);
+  expect(await observe("ip -n client -br address")).toContain("10.20.0.2/24");
+  expect(await observe("ip -n client route show")).toContain("default via 10.20.0.1");
+  expect(await observe("ip netns exec client ip route get 10.40.0.20")).toContain("via 10.20.0.1");
+  expect(await observe("ip netns exec app ip route get 198.51.100.20")).toContain("via 10.30.0.1");
+  const host = await observe("ss -lnt '( sport = :8080 )'");
+  const app = await observe("ip netns exec app ss -lnt '( sport = :8080 )'");
+  expect(host).not.toMatch(/LISTEN.*:8080/);
+  expect(app).toMatch(/LISTEN.*:8080/);
 });
 
 test("console keeps output and the next step reachable across a resize", async ({page}) => {

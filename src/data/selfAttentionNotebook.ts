@@ -71,27 +71,27 @@ print("raw_sat=", raw_scores[head_1, sat])
 print("scaled_sat=", np.round(scaled_scores[head_1, sat], 6))
 print("masked_sat=", np.round(masked_scores[head_1, sat], 6))
 print("weights_sat=", np.round(weights[head_1, sat], 6))
+probe, _ = masked_row_softmax(scaled_scores[head_1, sat], key_visible)
+print("padding_weight_without_causal=", round(float(probe[-1]), 6))
 print("context_head_1_sat=", np.round(head_contexts[head_1, sat], 6))
 print("concat_sat=", np.round(concatenated[sat], 6))
 print("active_row_sums_head_1=", np.round(weights[head_1, :3].sum(axis=1), 6))
 print("inactive_padding_query=", weights[head_1, 3])
 
 np.testing.assert_allclose(raw_scores[head_1, sat], [2.0, 1.0, 0.0, 1.0])
-np.testing.assert_allclose(
-    weights[head_1, sat],
-    [0.575975, 0.283995, 0.140029, 0.0],
-    atol=1e-6,
-)
-np.testing.assert_allclose(
-    head_contexts[head_1, sat],
-    [0.716005, 0.424025],
-    atol=1e-6,
-)
-np.testing.assert_allclose(
-    concatenated[sat],
-    [0.744765, 0.503490, 0.716005, 0.424025],
-    atol=1e-6,
-)
+assert np.all(weights * ~allowed == 0)
+np.testing.assert_allclose(concatenated[sat], head_contexts[:, sat].reshape(-1))
+if key_visible[1]:
+    np.testing.assert_allclose(weights[head_1, sat],
+        [0.575975, 0.283995, 0.140029, 0.0], atol=1e-6)
+    np.testing.assert_allclose(head_contexts[head_1, sat],
+        [0.716005, 0.424025], atol=1e-6)
+    np.testing.assert_allclose(concatenated[sat],
+        [0.744765, 0.503490, 0.716005, 0.424025], atol=1e-6,
+    )
+else:
+    np.testing.assert_allclose(weights[:, :, 1], 0)
+    print("cat hidden: sat now shares weight between the and sat")
 np.testing.assert_allclose(weights[:, :3].sum(axis=-1), np.ones((2, 3)))
 np.testing.assert_allclose(weights[:, :, 3], np.zeros((2, 4)))
 np.testing.assert_allclose(weights[:, 3, :], np.zeros((2, 4)))

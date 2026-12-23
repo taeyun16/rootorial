@@ -8,6 +8,8 @@ type TestPage = Parameters<typeof signInAsAdminIfConfigured>[0];
 
 async function signInAsAdmin(page: TestPage) {
   await signInAsAdminIfConfigured(page);
+  // Let the preview index finish routing before WebKit opens the chapter.
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
 }
 
 function watchHeavyRuntimeRequests(page: TestPage) {
@@ -53,7 +55,7 @@ async function completeMemoryLab(page: TestPage) {
   await lab.getByRole("button", { name: "3. demand page" }).click();
   await prediction.getByRole("button", { name: "demand-zero + resume", exact: true }).click();
   await run.click();
-  await expect(lab.locator(".memory-live-feedback")).toContainText("0으로 채운 새 private page를 할당");
+  await expect(lab.locator(".memory-live-feedback")).toContainText("0으로 채운 새 전용 페이지를 할당");
   await expect(lab.locator(".memory-evidence .is-complete")).toHaveCount(5);
   await expect(lab.getByText("필수 실습 완료", { exact: false })).toBeVisible();
 }
@@ -99,6 +101,135 @@ async function completeMemoryIncidents(page: TestPage) {
   await expect(maps).toHaveClass(/is-correct/);
   await expect(page.locator(".memory-debug-progress strong")).toHaveText("4 / 4");
 }
+
+test("memory feedback follows the language without replaying access or grading edited inputs", async ({ page }) => {
+  await signInAsAdmin(page);
+  await page.goto(previewPath);
+  const lab = page.locator(".virtual-memory-lab");
+  await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1);
+  const feedback = lab.locator(".memory-live-feedback");
+  const run = lab.locator(".memory-run-access");
+  const result = lab.locator(".memory-translation-strip");
+  const prediction = lab.locator(".memory-prediction-control");
+  const choose = (name: string) => prediction.getByRole("button", { name, exact: true });
+  const switchTo = (lang: "ko" | "en") => page.locator(`.language-switcher button[lang="${lang}"]:visible`).first().click();
+
+  await choose("mapped").click();
+  await run.click();
+  await expect(feedback).toContainText("예측이 맞았습니다");
+  await switchTo("en");
+  await expect(feedback).toContainText("Prediction correct. The page table entry");
+  await expect(result).toContainText("Byte read 41");
+
+  await lab.getByRole("button", { name: "2. COW write" }).click();
+  const cow = choose("COW copy + resume");
+  await cow.click();
+  await run.click();
+  await expect(feedback).toContainText("private child frame F12");
+  await switchTo("ko");
+  await expect(feedback).toContainText("자식 전용 프레임 F12");
+  await expect(feedback).toHaveClass(/is-correct/);
+  await expect(cow).toHaveAttribute("aria-pressed", "true");
+  await expect(result).toContainText("12 × 4096 + 24 = 49176");
+  await expect(result).toContainText("쓴 값 99");
+  await expect(lab.locator(".memory-evidence .is-complete")).toHaveCount(4);
+  await switchTo("en");
+  await expect(feedback).toContainText("private child frame F12");
+  await expect(lab.locator(".memory-isolation-proof")).toContainText("F7 · 41 → F12 · 99");
+  await expect(lab.locator(".memory-result-provenance")).toHaveAttribute("data-evidence", "current");
+
+  await lab.getByRole("button", { name: "Compare protection fault" }).click();
+  await choose("mapped").click();
+  await run.click();
+  await choose("protection fault").click();
+  await switchTo("ko");
+  await expect(feedback).toContainText("예측은 mapped였지만 실제 결과는 protection-fault");
+  await expect(feedback).toHaveClass(/is-incorrect/);
+  await expect(choose("protection fault")).toHaveAttribute("aria-pressed", "true");
+  await expect(lab.locator(".memory-result-provenance")).toHaveAttribute("data-evidence", "stale");
+  await expect(result).toContainText("접근 차단");
+  await run.click();
+  await switchTo("en");
+  await expect(feedback).toContainText("Prediction correct. This memory region");
+  await lab.getByRole("button", { name: "Reset lab" }).click();
+  await expect(result).toHaveCount(0);
+  await expect(prediction.locator('[aria-pressed="true"]')).toHaveCount(0);
+  await expect(lab.locator(".memory-evidence .is-complete")).toHaveCount(0);
+  await expect(feedback).toContainText("Predict examples 1 through 3");
+  await run.click();
+  await switchTo("ko");
+  await expect(feedback).toContainText("먼저 CPU 접근의 결과를 예측하세요");
+});
+
+test("memory translation keeps the executed offset and explains blocked access at 320px", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await signInAsAdmin(page);
+  await page.goto(previewPath);
+  const lab = page.locator(".virtual-memory-lab");
+  await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1);
+  const address = lab.getByRole("textbox", { name: "가상 주소 입력" });
+  const result = lab.locator(".memory-translation-strip");
+  const predict = lab.getByRole("group", { name: "결과 예측" });
+  const run = lab.getByRole("button", { name: "CPU 접근 실행·확인" });
+  await address.fill("16408");
+  await expect(result).toHaveCount(0);
+  await predict.getByRole("button", { name: "mapped", exact: true }).click();
+  await run.click();
+  await expect(result).toContainText("0x4018");
+  await expect(result).toContainText("4 × 4096 + 24 = 16408");
+  await expect(result).toContainText("7 × 4096 + 24 = 28696");
+  await expect(result).toContainText("0x7018");
+  await expect(result).toContainText("읽은 값 41");
+  const equations = result.locator("code");
+  await expect(equations).toHaveCount(2);
+  for (const equation of await equations.all()) {
+    const metrics = await equation.evaluate((element) => ({
+      overflow: element.scrollWidth - element.clientWidth,
+      fontSize: Number.parseFloat(getComputedStyle(element).fontSize),
+    }));
+    expect(metrics.overflow).toBeLessThanOrEqual(1);
+    expect(metrics.fontSize).toBeGreaterThanOrEqual(14);
+  }
+  await address.fill("0x5000");
+  await expect(result).toContainText("7 × 4096 + 24 = 28696");
+  await expect(lab.locator(".memory-address-parts")).toContainText("20480 = 5 × 4096 + 0");
+  await predict.getByRole("button", { name: "demand-zero + resume" }).click();
+  await run.click();
+  await expect(result).toContainText("0 × 4096 + 0 = 0");
+  await expect(result).toContainText("0x0000");
+  await expect(result).toContainText("읽은 값 0");
+  await lab.getByRole("button", { name: "보호 fault 비교" }).click();
+  await predict.getByRole("button", { name: "protection fault" }).click();
+  await run.click();
+  await expect(result).toContainText("접근 차단");
+  await expect(result).not.toContainText("0x7018");
+  await expect(result).not.toContainText("읽은 값");
+});
+
+test("empty write leaves memory shared until an explicit zero is submitted", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await signInAsAdmin(page);
+  await page.goto(`${previewPath}?lang=en`);
+  const lab = page.locator(".virtual-memory-lab");
+  await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1);
+  await lab.getByRole("button", { name: "2. COW write" }).click();
+  const byte = lab.getByRole("spinbutton", { name: "Byte value to write" });
+  const run = lab.getByRole("button", { name: "Run and evaluate CPU access" });
+  await lab.getByRole("button", { name: "COW copy + resume", exact: true }).click();
+  await byte.fill("");
+  await run.click();
+  await expect(lab.locator(".memory-live-feedback")).toContainText("integer from 0 through 255");
+  await expect(lab.locator(".memory-isolation-proof")).toContainText("STILL SHARED");
+  await expect(lab.locator(".memory-result-provenance")).toHaveCount(0);
+  await expect(lab.locator(".memory-evidence .is-complete")).toHaveCount(0);
+  await byte.fill("0");
+  await run.click();
+  const result = lab.locator(".memory-translation-strip");
+  await expect(result).toContainText("12 × 4096 + 24 = 49176");
+  await expect(result).toContainText("0xc018");
+  await expect(result).toContainText("Byte written 0");
+  await expect(lab.locator(".memory-isolation-proof")).toContainText("ISOLATION PROVED");
+});
 
 test("completes translation, four incidents, and concepts in the Korean admin draft preview", async ({ page }) => {
   test.setTimeout(120_000);
@@ -269,3 +400,48 @@ test("keeps the English draft keyboard-usable at 390px without heavy runtime or 
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
 });
+
+for (const delayed of [false, true]) {
+  test("first COW choice after a fresh Start · " + (delayed ? "scripts paused" : "normal load"), async ({ page, browserName }, info) => {
+    if (process.env.E2E_ADMIN_EMAIL) await signInAsAdmin(page);
+    await page.setViewportSize({width:443,height:840});
+    let release = () => {};
+    const scripts = new Promise<void>(resolve => { release = resolve; });
+    if (delayed) {
+      await page.route("**/*", async route => {
+        if (route.request().resourceType() === "script") await scripts;
+        await route.continue();
+      });
+    }
+    const lab = page.locator(".virtual-memory-lab");
+    const ready = lab.locator("[data-interactive-ready]");
+    const cow = lab.getByRole("button", {name:/^2\. COW/});
+    const start = page.locator(".lesson-first-action").first();
+    try {
+      await page.goto(previewPath, {waitUntil:"commit"});
+      await start.click({timeout:20000});
+      await expect(cow).toBeVisible({timeout:15000});
+      console.log("after Start", await ready.getAttribute("data-interactive-ready"), "enabled", await cow.isEnabled());
+      if (delayed) {
+        await expect(ready).toHaveAttribute("data-interactive-ready","false");
+        await expect(ready).toContainText("실습 준비 중");
+        await expect(cow).toBeDisabled();
+        await expect(lab.locator(".memory-control-grid input").first()).toBeDisabled();
+        await expect(lab.locator(".lab-reset button")).toBeDisabled();
+      }
+    } finally { release(); }
+    await cow.click({timeout:30000});
+    await expect(ready).toHaveAttribute("data-interactive-ready", "true");
+    await expect(ready).toContainText("실습 준비 완료");
+    await page.screenshot({path:info.outputPath("cow-first-click.jpg")});
+    await expect(cow).toHaveAttribute("aria-pressed", "true");
+    await expect(lab.getByRole("spinbutton")).toBeEnabled();
+    await expect(lab.locator(".translation-route")).toContainText("write");
+    await lab.getByRole("button", {name:"COW copy + resume", exact:true}).press("Space");
+    await lab.locator(".memory-run-access").press("Enter");
+    await expect(lab.locator(".translation-route")).toHaveAttribute("data-outcome", "cow-copy");
+    await start.press("Enter");
+    await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+    await expect(lab.locator(".memory-preset-row button").first()).toBeFocused();
+  });
+}

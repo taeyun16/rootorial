@@ -32,11 +32,11 @@ const stagesEn: Array<ExplorerStage<Operation>> = [
 ];
 
 const optionSets: Record<`${Operation}-${MatrixAxis}`, string[]> = {
-  "stack-0": ["(2, 3)", "(3, 2)", "(6,)"],
-  "stack-1": ["(3, 2)", "(2, 3)", "(6,)"],
+  "stack-0": ["(3, 2)", "(2, 3)", "(6,)"],
+  "stack-1": ["(2, 3)", "(6,)", "(3, 2)"],
   "concatenate-0": ["(6,)", "(2, 3)", "error"],
-  "concatenate-1": ["error", "(6,)", "(3, 2)"],
-  "sum-0": ["(3,)", "(2,)", "(2, 3)"],
+  "concatenate-1": ["(6,)", "error", "(3, 2)"],
+  "sum-0": ["(2,)", "(2, 3)", "(3,)"],
   "sum-1": ["(2,)", "(3,)", "(2, 3)"],
 };
 
@@ -77,6 +77,17 @@ export function AxisBuilderLab({ onCompletionChange }: AxisBuilderLabProps = {})
     : operation === "concatenate"
       ? (isKo ? "concatenate는 새 축을 만들지 않고 이미 존재하는 축을 길게 잇습니다." : "Concatenate extends an existing axis without creating a new one.")
       : (isKo ? "sum은 선택한 축을 따라 값을 모으고 그 축을 결과에서 없앱니다." : "Sum combines values along the selected axis and removes that axis from the result.");
+  const retryHint = {
+    stack: axis === 0
+      ? (isKo ? "새 축이 맨 앞에 옵니다. 두 줄을 위아래로 놓고 행 수와 한 행의 숫자 수를 차례로 세세요." : "The new axis comes first. Stack the two rows and count rows, then numbers per row.")
+      : (isKo ? "새 축이 뒤에 옵니다. 같은 자리의 두 숫자를 한 쌍으로 놓고 쌍의 수부터 세세요." : "The new axis comes last. Pair numbers at matching positions and count the pairs first."),
+    concatenate: axis === 0
+      ? (isKo ? "한 줄 끝에 다음 줄을 이어 붙입니다. 세 개와 세 개를 이어 붙인 한 줄의 길이를 세세요." : "Join the second list to the end of the first. Count the length of a single list of three plus three.")
+      : (isKo ? "각 입력은 한 줄이라 길이를 나타내는 축은 0뿐입니다. 이어 붙일 두 번째 축이 없을 때의 보기를 고르세요." : "Each list has only axis 0. Which option describes trying to join them on an axis that does not exist?"),
+    sum: axis === 0
+      ? (isKo ? "위아래 두 수를 더하면 열마다 값 하나가 남습니다. 열이 몇 개인지 세세요." : "Add down each column. One number remains per column. Count the columns.")
+      : (isKo ? "가로로 세 수를 더하면 행마다 값 하나가 남습니다. 행이 몇 개인지 세세요." : "Add across each row. One number remains per row. Count the rows."),
+  }[operation];
   const code = operation === "sum"
     ? `matrix.sum(axis=${axis})`
     : `np.${operation}([a, b], axis=${axis})`;
@@ -114,8 +125,8 @@ export function AxisBuilderLab({ onCompletionChange }: AxisBuilderLabProps = {})
       kicker={isKo ? "필수 실습 · AXIS BUILDER" : "REQUIRED LAB · AXIS BUILDER"}
       title={isKo ? "축을 만들고, 늘리고, 없애 보세요" : "Create, extend, and remove axes"}
       description={isKo
-        ? "연산과 axis를 바꾼 뒤 결과 shape를 먼저 예측하세요. 세 연산을 모두 맞히면 필수 실습이 완료됩니다."
-        : "Change the operation and axis, then predict the result shape. Complete all three operations to finish this required lab."}
+        ? "먼저 두 줄을 위아래로 놓아 보세요. 표의 크기(shape)는 (행 수, 열 수)로 읽고, 한 줄은 (길이,)로 읽습니다. 세 연산에서 각각 한 번씩 맞히세요."
+        : "Start by stacking the two lists as rows. Read a table’s shape as (rows, columns) and a list’s shape as (length,). Get one prediction right for each operation."}
       actions={(
         <div className="axis-selector" role="group" aria-label={isKo ? "axis 선택" : "Choose an axis"}>
           {[0, 1].map((candidate) => (
@@ -200,7 +211,7 @@ export function AxisBuilderLab({ onCompletionChange }: AxisBuilderLabProps = {})
           {checked
             ? correct
               ? (isKo ? `정확해요. 결과는 ${result.answer === "error" ? "오류" : result.answer}입니다.` : `Correct. The result is ${result.answer}.`)
-              : (isKo ? "선택한 axis가 새로 생기는지, 늘어나는지, 사라지는지 다시 추적해 보세요." : "Trace whether the selected axis is created, extended, or removed.")
+              : `axis=${axis} · ${retryHint}`
             : (isKo ? "숫자를 계산하기 전에 shape의 어느 위치가 바뀌는지 확인하세요." : "Before calculating values, identify which position in the shape changes.")}
         </p>
         <p className="axis-builder-mastery" role="status" aria-live="polite">

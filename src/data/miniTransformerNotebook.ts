@@ -18,7 +18,6 @@ vocab_projection = np.array([
     [ 0.3,  0.1, -0.4,  0.2,  0.8,  0.4,  0.10,  0.6],
 ])
 vocab_bias = np.array([-1.0, -0.1, -0.05, 0.0, 0.05, 0.1, -0.5, -0.2])
-learning_rate = 0.2
 
 def row_softmax(logits):
     shifted = logits - logits.max(axis=1, keepdims=True)
@@ -31,6 +30,7 @@ def mean_cross_entropy(logits, targets):
 `;
 
 export const miniTransformerLmHeadUpdateCode = `# Learner-visible LM-head update. The fixed hidden-state fixture is prepared above.
+learning_rate = 0.2
 logits_before = hidden @ vocab_projection + vocab_bias
 probabilities_before = row_softmax(logits_before)
 loss_before = mean_cross_entropy(logits_before, target_ids)
@@ -49,9 +49,23 @@ updated_bias = vocab_bias - learning_rate * gradient_bias
 logits_after = hidden @ updated_projection + updated_bias
 loss_after = mean_cross_entropy(logits_after, target_ids)
 
-# A deliberately wrong ascent step is retained as a direction check.
-ascent_projection = vocab_projection + learning_rate * gradient_projection
-ascent_bias = vocab_bias + learning_rate * gradient_bias
+# Compare the actual joint update, including edits to either operator.
+delta = np.r_[(updated_projection - vocab_projection).ravel(), updated_bias - vocab_bias]
+gradient = np.r_[gradient_projection.ravel(), gradient_bias]
+step = abs(learning_rate) * gradient
+if np.all(delta == 0):
+    direction = "stationary"
+elif np.allclose(delta, step, rtol=1e-8, atol=1e-14):
+    direction = "ascent"
+elif np.allclose(delta, -step, rtol=1e-8, atol=1e-14):
+    direction = "descent"
+else:
+    direction = "mixed"
+print("update_direction=", direction)
+
+# Uphill reference at the same step size.
+ascent_projection = vocab_projection + abs(learning_rate) * gradient_projection
+ascent_bias = vocab_bias + abs(learning_rate) * gradient_bias
 ascent_loss = mean_cross_entropy(
     hidden @ ascent_projection + ascent_bias,
     target_ids,
@@ -70,10 +84,21 @@ assert token_ids.tolist() == [0, 1, 2, 3, 4]
 assert target_ids.tolist() == [1, 2, 3, 4, 5]
 np.testing.assert_allclose(loss_before, 1.6559665206, atol=1e-10)
 np.testing.assert_allclose(gradient_l2, 0.7281635913, atol=1e-10)
-np.testing.assert_allclose(loss_after, 1.5525973714, atol=1e-10)
-np.testing.assert_allclose(ascent_loss, 1.7646455697, atol=1e-10)
-assert loss_after < loss_before < ascent_loss
-print("PASS: one gradient-descent LM-head update lowers same-batch loss")
+if abs(learning_rate) == 0.2:
+    np.testing.assert_allclose(ascent_loss, 1.7646455697, atol=1e-10)
+    if direction == "descent":
+        np.testing.assert_allclose(loss_after, 1.5525973714, atol=1e-10)
+if direction == "ascent":
+    np.testing.assert_allclose(loss_after, ascent_loss, atol=1e-10)
+print("loss_change=", round(loss_after - loss_before, 6))
+if direction == "mixed":
+    print("EXPERIMENT: compare both update signs. W and b should move together along ±gradient.")
+elif direction == "stationary":
+    print("EXPERIMENT: no parameter changed. Try a nonzero step.")
+elif direction == "descent" and loss_after < loss_before:
+    print("PASS: one gradient-descent LM-head update lowers same-batch loss")
+else:
+    print("EXPERIMENT: loss did not fall. Compare the direction and step size.")
 `;
 
 export const miniTransformerGenerationRepairCode = `import numpy as np

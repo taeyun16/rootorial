@@ -7,7 +7,7 @@
 
 .direct-choice-group.is-generic .direct-choice-label {
   color: var(--muted, #65635d);
-  font: 750 11px var(--mono, ui-monospace, monospace);
+  font: 750 var(--text-meta) var(--mono, ui-monospace, monospace);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -66,14 +66,14 @@
 
 .direct-choice-group.is-generic .direct-choice-options strong {
   min-width: 0;
-  font: 750 11px/1.4 var(--mono, ui-monospace, monospace);
+  font: 750 var(--text-meta)/1.4 var(--mono, ui-monospace, monospace);
   overflow-wrap: anywhere;
 }
 
 .direct-choice-group.is-generic .direct-choice-options small,
 .direct-choice-group.is-generic .direct-choice-empty {
   color: var(--muted, #65635d);
-  font: 650 11px/1.4 var(--mono, ui-monospace, monospace);
+  font: 650 var(--text-meta)/1.4 var(--mono, ui-monospace, monospace);
   overflow-wrap: anywhere;
 }
 

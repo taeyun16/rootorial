@@ -9,7 +9,7 @@
 .formula-explorer-toggle input { width: 22px; height: 22px; }
 .formula-explorer-plot { margin: 1rem 0; }
 .formula-explorer svg { display: block; width: 100%; max-width: 560px; margin-inline: auto; height: auto; overflow: visible; }
-.formula-explorer svg text { fill: #303c47; font: 12px system-ui, sans-serif; }
+.formula-explorer svg text { fill: #303c47; font: 13px system-ui, sans-serif; }
 .formula-explorer-axis line { stroke: #d4d8db; stroke-width: 1; }
 .formula-series { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
 .formula-series-0 { stroke: #235d85; color: #235d85; }
@@ -24,7 +24,11 @@
 .formula-explorer th, .formula-explorer td { padding: .4rem; text-align: right; border-bottom: 1px solid #d4d8db; }
 .formula-explorer th:first-child { text-align: left; }
 
-@media (max-width: 600px) {
-  /* 17 SVG units render above 12 CSS px at the 360px supported viewport. */
-  .formula-explorer[data-formula-explorer="sigmoid-bce"] .formula-explorer-plot svg text { font-size: 17px; }
+.finite-difference-result {
+  display: grid;
+  gap: .25rem;
+  padding-block-start: .75rem;
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
 }
+.finite-difference-result strong { color: var(--forest); }

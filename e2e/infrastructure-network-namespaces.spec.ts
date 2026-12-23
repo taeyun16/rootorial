@@ -8,6 +8,8 @@ type TestPage = Parameters<typeof signInAsAdminIfConfigured>[0];
 
 async function signInAsAdmin(page: TestPage) {
   await signInAsAdminIfConfigured(page);
+  // Allow the preview index to finish routing before WebKit opens the chapter.
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
 }
 
 function watchHeavyRuntimeRequests(page: TestPage) {
@@ -320,6 +322,34 @@ test("completes the namespace topology, four incidents, and concepts in the Kore
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
 });
+
+for (const lang of ["ko", "en"]) {
+  test(`ownership changes fit narrow screens at every step in ${lang}`, async ({ page }) => {
+    await signInAsAdmin(page);
+    await page.goto(lang === "en" ? `${previewPath}?lang=en` : previewPath);
+    const story = page.getByTestId("namespace-ownership-scenario-player");
+    await expect(story).toHaveAttribute("data-interactive-ready", "true");
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    await page.evaluate(() => document.fonts.ready);
+    const steps = story.locator("[data-ownership-stage] button");
+    await expect(steps).toHaveCount(4);
+    await expect(story.getByRole("cell")).not.toHaveCount(0);
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      for (const step of await steps.all()) {
+        await step.click();
+        await expect(step).toHaveAttribute("aria-current", "step");
+        // The comparison diagrams scroll independently. The outer story and its change table must fit.
+        const overflow = await story.evaluate((root) =>
+          [document.documentElement, root, ...root.querySelectorAll('[role="cell"]')]
+            .filter((element) => element.scrollWidth > element.clientWidth + 1)
+            .map((element) => [element.className || element.getAttribute("data-column"), element.scrollWidth - element.clientWidth]),
+        );
+        expect(overflow, `${width}px · ${await story.getAttribute("data-active-stage")}`).toEqual([]);
+      }
+    }
+  });
+}
 
 test("keeps the English draft keyboard-usable and resettable at 390px without overflow", async ({ page }) => {
   test.setTimeout(120_000);

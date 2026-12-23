@@ -1,7 +1,6 @@
-import { indentWithTab } from "@codemirror/commands";
 import { python } from "@codemirror/lang-python";
 import { syntaxHighlighting } from "@codemirror/language";
-import { EditorState } from "@codemirror/state";
+import { EditorState, Prec } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { classHighlighter } from "@lezer/highlight";
 import { basicSetup } from "codemirror";
@@ -12,6 +11,7 @@ type NotebookCodeEditorProps = {
   onChange: (value: string) => void;
   onRun: () => void;
   ariaLabel: string;
+  describedBy?: string;
   minHeight?: number;
 };
 
@@ -83,6 +83,7 @@ export function NotebookCodeEditor({
   onChange,
   onRun,
   ariaLabel,
+  describedBy,
   minHeight = 190,
 }: NotebookCodeEditorProps) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -111,15 +112,16 @@ export function NotebookCodeEditor({
         basicSetup,
         python(),
         syntaxHighlighting(classHighlighter),
-        keymap.of([
-          { key: "Mod-Enter", run: runFromKeyboard },
+        Prec.highest(keymap.of([
+          { key: "Ctrl-Enter", run: runFromKeyboard },
+          { key: "Meta-Enter", run: runFromKeyboard },
           { key: "Shift-Enter", run: runFromKeyboard },
-          indentWithTab,
-        ]),
+        ])),
         EditorView.lineWrapping,
         createEditorTheme(Math.max(120, minHeight)),
         EditorView.contentAttributes.of({
           "aria-label": ariaLabel,
+          ...(describedBy ? { "aria-describedby": describedBy } : {}),
           "aria-multiline": "true",
           "aria-keyshortcuts": "Control+Enter Meta+Enter Shift+Enter",
           spellcheck: "false",
@@ -139,7 +141,7 @@ export function NotebookCodeEditor({
       view.destroy();
       viewRef.current = null;
     };
-  }, [ariaLabel, minHeight]);
+  }, [ariaLabel, describedBy, minHeight]);
 
   useEffect(() => {
     const view = viewRef.current;

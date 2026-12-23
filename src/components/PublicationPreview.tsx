@@ -49,7 +49,7 @@ export function PublicationPreviewBanner({
           : "Unpublished pages won’t open at the public URL. Use the preview below to study."}</span>}
       </div>
       <nav aria-label={isKo ? "미리보기 도구" : "Preview tools"}>
-        <a href={`/admin/preview/curricula/${isKo ? "" : "?lang=en"}`}>
+        <a href={`/admin/preview/curricula${isKo ? "/" : "?lang=en"}`}>
           {isKo ? "전체 감사 인덱스" : "All-curriculum audit"}
         </a>
         {publicHref ? <a href={publicHref}>{isKo ? "공개 URL 확인" : "Check public URL"}</a> : null}

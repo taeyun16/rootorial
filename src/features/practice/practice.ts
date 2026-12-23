@@ -15,8 +15,11 @@ export type PracticeChallengeDefinition<Id extends string = string> = Readonly<{
   summary: string;
 }>;
 
+export type PracticeControl = "prediction" | "rule" | "axis" | "repair" | "bias" | "slope" | "diagnosis" | "rate";
+
 export type PracticeCheck = Readonly<{
   id: string;
+  retryControls: readonly PracticeControl[];
   label: string;
   passed: boolean;
   expected: string;

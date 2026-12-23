@@ -242,7 +242,7 @@ test("keeps the English draft keyboard-usable at 390px with no runtime or public
   await resetIncidents.focus();
   await resetIncidents.press("Enter");
   await expect(firstIncident.getByRole("group", { name: "Repair to apply" })
-    .getByRole("button", { name: "Choose a repair" })).toHaveAttribute("aria-pressed", "true");
+    .getByRole("button", { pressed: true })).toHaveCount(0);
   await expect(firstIncident.locator(".permission-incident-feedback")).toHaveCount(0);
   expect(await horizontalOverflow()).toBeLessThanOrEqual(1);
 

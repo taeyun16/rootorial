@@ -40,8 +40,8 @@ export const transformerLearningGuides: Record<TransformerLearningGuideSlug, Tra
   vectors: {
     phaseIndex: 0,
     transformerRole: text(
-      "여기서 익힌 shape와 내적은 뒤에서 token 행렬을 읽고 Q·K 관계 점수를 만드는 규칙으로 돌아옵니다.",
-      "Shapes and dot products return later as the rules for reading token matrices and computing Q/K relationship scores.",
+      "문장을 작은 조각으로 나누고 각 조각을 숫자 한 줄로 나타냅니다. 나중에는 이 줄들을 쌓아 표를 만들고, 두 줄의 숫자를 짝지어 곱한 뒤 더해 관계를 점수로 나타냅니다.",
+      "Represent each piece of a sentence as a row of numbers. Later you will stack the rows into a table and score how two rows relate by multiplying matching entries and adding the products.",
     ),
     coreActions: [
       { href: "#orientation", label: text("배열 구조 맞히기 3개", "Three Shape Detective tasks") },
@@ -250,7 +250,7 @@ export const foundationPrerequisites: Record<TransformerLearningGuideSlug, {
   optimization: {
     carry: text("내적은 입력 한 줄을 예측값 하나로 바꿉니다. 예측 오차에서 구한 손실로 가중치를 바꾸기 전과 후를 비교하세요.", "A dot product turns one row into a prediction. Compare the loss from prediction errors before and after changing the weights."),
     review: [
-      { href: "#gradient", label: text("학습률과 기울기로 한 걸음 계산하기", "Calculate a step from a gradient and a learning rate") },
+      { href: "#gradient", label: text("학습률에 따른 1걸음과 12걸음 뒤의 손실 비교하기", "Compare loss after 1 and 12 steps at different learning rates") },
       { href: "#predict", label: text("내적으로 예측값 구하기", "Predict with a dot product") },
     ],
   },
@@ -258,43 +258,44 @@ export const foundationPrerequisites: Record<TransformerLearningGuideSlug, {
     carry: text("내적으로 구한 점수는 음수일 수도 있습니다. 점수를 먼저 확률로 바꾼 다음 기준값과 비교해 분류합니다.", "A dot product can give a negative score. Convert it to a probability before comparing it with a classification threshold."),
     review: [
       { href: "#logit", label: text("점수 0이 확률 0.5가 되는 과정", "From a score of 0 to a probability of 0.5") },
+      { href: "#hidden", label: text("중간 점수를 바꿔 XOR 비교하기", "Compare XOR with and without a hidden activation") },
       { href: "#backprop-lab", label: text("은닉층까지 기울기 따라가기", "Trace gradients to the hidden layer") },
     ],
   },
   training: {
     carry: text("분류 점수가 여러 개면 먼저 표본 한 개의 점수들을 확률로 바꿉니다. 그다음 여러 표본의 벌점을 평균 냅니다.", "Convert scores to probabilities within each sample first. Then average the penalties across samples."),
     review: [
-      { href: "#softmax-ce", label: text("점수에서 확률과 벌점 구하기", "Turn scores into probabilities and penalties") },
+      { href: "#softmax-ce", label: text("한 표본의 점수를 바꿔 평균 벌점 비교하기", "Change one score and compare mean losses") },
     ],
   },
   embeddings: {
     carry: text("행 번호를 알면 표에서 숫자 한 줄을 가져올 수 있습니다. 토큰 번호는 그 줄을 찾는 데 쓰는 주소입니다.", "A row number selects one line of a table. A token ID tells you which row of numbers to retrieve."),
     review: [
-      { href: "#lookup", label: text("0부터 세는 표에서 1번 행 찾기", "Find row 1 when counting starts at 0") },
+      { href: "#lookup", label: text("토큰 번호를 바꿔 같은 행 두 번 읽기", "Change a token ID to read the same row twice") },
     ],
   },
   sequences: {
     carry: text("토큰마다 표에서 한 줄을 가져온 뒤 순서대로 읽습니다. 다음 계산은 새 입력과 직전까지의 기억을 함께 씁니다.", "Look up a row for each token and read the rows in order. Each step combines the new input with the memory so far."),
     review: [
-      { href: "#recurrence", label: text("첫 입력과 첫 기억의 번호 읽기", "Trace the first input and the resulting state") },
+      { href: "#recurrence", label: text("순서를 뒤집어 마지막 기억 비교하기", "Reverse the inputs and compare final memories") },
     ],
   },
   attention: {
     carry: text("내적으로 두 벡터를 비교하면 점수 하나가 나옵니다. 여러 단어의 점수를 더해서 1이 되는 비율로 바꿔 각 단어의 내용을 섞습니다.", "Each dot product compares two vectors. Convert the scores into weights that sum to one, then use them to mix the words’ values."),
     review: [
-      { href: "#routing", label: text("가중치로 결과의 첫 칸 계산하기", "Compute the first output from the weights") },
+      { href: "#routing", label: text("질문과 값을 바꿔 결과의 첫 칸 계산하기", "Change the query and values to calculate the first output") },
     ],
   },
   "self-attention": {
     carry: text("행과 열의 같은 자리끼리 곱해 더하면 표의 한 칸이 됩니다. 같은 입력 행에 서로 다른 가중치를 적용해 세 역할을 만듭니다.", "Multiply matching entries of a row and a column and add to get one cell. Different weights turn one input row into three roles."),
     review: [
-      { href: "#projections", label: text("한 줄에서 Q·K·V 만들기", "Build Q, K and V from one row") },
+      { href: "#projections", label: text("미래를 가리고 한 단어의 Q·K·V 확인하기", "Hide future words and inspect one token’s Q, K and V") },
     ],
   },
   "transformer-block": {
     carry: text("평균은 합을 개수로 나눈 값입니다. 각 값이 평균에서 얼마나 떨어졌는지 보면 한 행 안의 숫자가 얼마나 퍼졌는지 알 수 있습니다.", "The mean is the sum divided by the count. Distances from the mean tell you how spread out a row’s numbers are."),
     review: [
-      { href: "#layernorm", label: text("[2, 4]로 평균과 분산 구하기", "Find the mean and variance of [2, 4]") },
+      { href: "#layernorm", label: text("[1, 1, 2, 1]의 평균과 분산 구하기", "Find the mean and variance of [1, 1, 2, 1]") },
     ],
   },
   "mini-transformer": {

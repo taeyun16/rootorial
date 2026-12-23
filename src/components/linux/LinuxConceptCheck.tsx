@@ -92,7 +92,7 @@ export function LinuxConceptCheck({
       options: [
         { value: "missing-file", label: t("파일이 존재하지 않아서", "the file does not exist") },
         { value: "invalid-echo", label: t("echo는 파일에 쓸 수 없어서", "echo cannot write to files") },
-        { value: "protected-file", label: t("student가 root 소유 파일을 쓸 수 없어서", "student cannot write a root-owned file") },
+        { value: "protected-file", label: t("student에게 이 파일의 쓰기 권한이 없어서", "student lacks write permission on this file") },
       ],
       correctAnswer: "protected-file",
       answerLabel: t("정답: 소유권과 쓰기 권한", "Answer: ownership and write permission"),
@@ -101,8 +101,8 @@ export function LinuxConceptCheck({
         "Right. The failure reveals that the file is protected by the system's ownership and permission rules.",
       ),
       incorrectFeedback: t(
-        "파일은 존재하고 리다이렉션도 올바릅니다. student 사용자에게 root 소유 파일의 쓰기 권한이 없습니다.",
-        "The file exists and the redirection is valid. The student user lacks write permission on the root-owned file.",
+        "파일은 존재하고 리다이렉션도 올바릅니다. 이 실습에서 student는 해당 파일을 쓰기용으로 열 수 없습니다. 소유자가 root라는 사실만으로 쓰기 가능 여부가 정해지지는 않습니다.",
+        "The file exists and the redirection is valid. In this lab student cannot open this file for writing. Root ownership alone does not determine write access.",
       ),
     },
     {

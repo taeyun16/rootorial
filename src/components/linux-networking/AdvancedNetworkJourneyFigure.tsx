@@ -81,6 +81,7 @@ export function AdvancedNetworkJourneyFigure({ config, onMasteryChange }: { conf
       ],
     },
   } as const;
+  const ttlSeconds = (step: typeof phase) => Number.parseInt(step.facts.find(fact => fact.label.en.startsWith("TTL"))?.value ?? "0", 10);
   const predictionSpec = predictionCopy[config.slug];
   const predictionCorrect = prediction === predictionSpec.correct;
   const executedCount = predictionCorrect ? visited.size : 0;
@@ -133,7 +134,7 @@ export function AdvancedNetworkJourneyFigure({ config, onMasteryChange }: { conf
       figureAttributes={{ "data-phase": phase.id, "data-mastered": mastered, "data-chapter": config.slug }}
       footer={<span>{mastered ? locale === "ko" ? "실행과 출력 해석을 마쳤습니다." : "Execution and interpretation complete." : `${executedCount} / ${phases.length} ${locale === "ko" ? "상태 실행" : "states executed"}`}</span>}
     >
-      <div className="network-figure-prediction">
+      <div className="network-figure-prediction" data-result={!prediction ? "pending" : predictionCorrect ? "correct" : "retry"}>
         <DirectChoiceGroup
           label={predictionSpec.question[locale]}
           value={prediction}
@@ -157,13 +158,59 @@ export function AdvancedNetworkJourneyFigure({ config, onMasteryChange }: { conf
               ? locale === "ko" ? "예측이 맞았습니다. 증거를 순서대로 실행하세요." : "Prediction confirmed. Execute the evidence in order."
               : predictionSpec.hint[locale]}
         </p>
+        {predictionCorrect && <div className="network-trace-progress">
+          <span>{locale === "ko" ? "관찰한 단계" : "Observed steps"} · {visited.size} / {phases.length}</span>
+          <progress value={visited.size} max={phases.length} aria-label={locale === "ko" ? "관찰한 단계" : "Observed steps"} />
+        </div>}
       </div>
-      <div className="advanced-command-rail" role="toolbar" aria-label={locale === "ko" ? "실행할 네트워크 관찰 단계" : "Network observation steps to execute"}>
-        {phases.map((candidate, index) => <button key={candidate.id} type="button" className={candidate.id === phase.id ? "is-active" : visited.has(candidate.id) ? "is-visited" : undefined} aria-current={candidate.id === phase.id ? "step" : undefined} disabled={!canExecuteSequentialPhase({ phaseIndex: index, visitedCount: visited.size, predictionCorrect })} onClick={() => choose(candidate.id)}><span>{String(index + 1).padStart(2, "0")}</span>{candidate.label[locale]}</button>)}
+      <div className="advanced-command-rail" role="toolbar" onKeyDown={(event) => {
+        const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>("button:enabled")];
+        const index = buttons.indexOf(event.target as HTMLButtonElement);
+        if (index === -1) return;
+        const moves: Record<string, number> = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: buttons.length - 1 };
+        if (!(event.key in moves)) return;
+        event.preventDefault();
+        buttons[moves[event.key]]?.focus();
+      }} aria-label={locale === "ko" ? "실행할 네트워크 관찰 단계" : "Network observation steps to execute"}>
+        {phases.map((candidate, index) => <button key={candidate.id} type="button" className={predictionCorrect && candidate.id === phase.id ? "is-active" : predictionCorrect && visited.has(candidate.id) ? "is-visited" : undefined} aria-current={predictionCorrect && candidate.id === phase.id ? "step" : undefined} disabled={!canExecuteSequentialPhase({ phaseIndex: index, visitedCount: visited.size, predictionCorrect })} onClick={() => choose(candidate.id)}><span>{String(index + 1).padStart(2, "0")}</span>{candidate.label[locale]}</button>)}
         <button className="advanced-reset" type="button" onClick={reset} aria-label={locale === "ko" ? "실습 초기화" : "Reset lab"}><ArrowCounterClockwiseIcon /></button>
       </div>
 
       {predictionCorrect ? <>
+      <div className="journey-reading" aria-live="polite">
+        <header><b>{String(phases.indexOf(phase) + 1).padStart(2, "0")} / {phases.length}</b>
+          <code>{phase.command}</code></header>
+        {config.slug === "sockets-ports-and-tcp" && ["send","ack","recv"].includes(phase.id) &&
+          <div className="tcp-payload"><strong>{phase.id === "recv" ? "recv · fd 4" : phase.id === "ack" ? "ACK · TCP" : "send · fd 7"}</strong>
+            {Array.from("GET /").map((char) => <span key={char} data-read={phase.id === "recv"}>{char === " " ? "␣" : char}</span>)}
+          </div>}
+        {config.slug === "dns-and-service-reachability" && ["dns-answer","cache-hit"].includes(phase.id) &&
+          <div className="dns-time"><strong>TTL</strong>
+            <meter min={0} max={ttlSeconds(phases[1])} value={ttlSeconds(phase)} aria-label="TTL" />
+            <b>{ttlSeconds(phase)} s</b>
+          </div>}
+        {config.slug === "diagnose-a-linux-network" &&
+          <div className="diagnosis-tape">{phases.map(item => <span key={item.id} data-lit={visited.has(item.id)}>
+            {visited.has(item.id) ? "✓ " : "○ "}{item.label[locale]}</span>)}</div>}
+        {config.slug === "routes-and-packet-paths" && <div className="route-hop">
+          {phase.activeNodes.map(id => <span key={id}>{nodeById.get(id)?.label[locale]}</span>)}
+        </div>}
+        <div className="advanced-decision"><span>{phase.label[locale]}</span><strong>{phase.decision[locale]}</strong></div>
+      </div>
+      <div className="edge-cards">
+        {config.figure.edges.map(edge => {
+          const from = nodeById.get(edge.from);
+          const to = nodeById.get(edge.to);
+          if (!from || !to) return null;
+          const active = phase.activeEdges.includes(edge.id);
+          return <div key={edge.id} data-link={edge.id} data-lit={active}>
+            <div><b>{from.label[locale]}</b><small>{nodeDetail(from.id, from.detail)}</small></div>
+            <strong>{active && "● "}{edge.label[locale]}</strong>
+            <div><b>{to.label[locale]}</b><small>{nodeDetail(to.id, to.detail)}</small></div>
+          </div>;
+        })}
+      </div>
+      <p className="advanced-network-scroll-hint">{locale === "ko" ? "그림을 옆으로 밀면 오른쪽 단계까지 볼 수 있습니다." : "Swipe the figure sideways to see the steps on the right."}</p>
       <div className="advanced-network-canvas">
         <svg viewBox="0 0 960 310" role="img" aria-label={`${config.figure.title[locale]} · ${phase.decision[locale]}`}>
           <defs><marker id={markerId} markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" /></marker></defs>
@@ -197,7 +244,6 @@ export function AdvancedNetworkJourneyFigure({ config, onMasteryChange }: { conf
         visited={visited}
       />
 
-      <div className="advanced-decision" aria-live="polite"><span>{phase.label[locale]}</span><strong>{phase.decision[locale]}</strong></div>
       <div className="advanced-facts">{phase.facts.map((item) => <div key={`${item.label.en}-${item.value}`}><small>{item.label[locale]}</small><strong>{item.value}</strong></div>)}</div>
       <div className="advanced-terminal"><div><span>$</span><code>{phase.command}</code></div>{phase.output.map((line) => <pre key={line}>{line}</pre>)}</div>
         {executed && (

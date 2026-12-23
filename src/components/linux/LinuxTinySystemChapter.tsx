@@ -224,12 +224,12 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
               <article><code>boot log · ps</code><strong>{t("kernel · PID 1 · child", "kernel · PID 1 · child")}</strong><p>{t("어디까지 실행됐는가", "How far did it get?")}</p></article>
               <article><code>mount · credentials · trace</code><strong>{t("mount · 권한 · 읽기", "mount · permission · read")}</strong><p>{t("report 바이트를 읽어 왔는가", "Did reportd read the report bytes?")}</p></article>
               <article><code>ip address · ip route get</code><strong>{t("link · address · route", "link · address · route")}</strong><p>{t("kernel에 network 경로가 있는가", "Does the kernel have a network path?")}</p></article>
-              <article><code>ss -lnt · ss -tn</code><strong>{t("listener · connection", "listener · connection")}</strong><p>{t("port가 열려 있고 accept한 연결이 있는가", "Is the port open, with an accepted connection?")}</p></article>
+              <article><code>ss -lnt · ss -tn</code><strong>{t("listener · connection", "listener · connection")}</strong><p>{t("LISTEN과 ESTAB이 보이는가? accept 완료는 reportd 이벤트에서 별도로 확인하세요.", "Are LISTEN and ESTAB present? Verify accept separately in reportd events.")}</p></article>
               <article><code>reportd send · peer recv</code><strong>{t("application", "application")}</strong><p>{t("상대 process가 바이트를 받아 갔는가", "Did the remote process read the bytes?")}</p></article>
             </div>
           </section>
 
-          <div id="assembly-lab">
+          <div id="assembly-lab" className="lab-entry">
             <LinuxTinySystemAssemblyLab onCompletionChange={setAssemblyComplete} />
           </div>
 

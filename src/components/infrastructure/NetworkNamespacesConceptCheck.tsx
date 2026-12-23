@@ -62,7 +62,7 @@ export function NetworkNamespacesConceptCheck({
       options: [
         { value: "host-loopback-always", label: t("127.0.0.1은 항상 host의 listener를 전역 검색", "127.0.0.1 always searches host listeners globally") },
         { value: "all-namespaces-loopback", label: t("모든 namespace가 하나의 loopback을 공유", "all namespaces share one loopback") },
-        { value: "current-namespace-loopback", label: t("호출자의 현재 네임스페이스 안", "The caller’s current namespace") },
+        { value: "current-namespace-loopback", label: t("새 소켓은 호출자의 현재 네임스페이스 안에서 루프백을 사용", "The new socket uses loopback in the caller’s current namespace") },
       ],
       correctAnswer: infrastructureNamespaceQuestions["loopback-scope"].correctAnswer,
       answerLabel: t("정답: 현재 namespace의 loopback", "Answer: loopback in the current namespace"),
@@ -90,7 +90,7 @@ export function NetworkNamespacesConceptCheck({
       options: [
         { value: "creation-network-namespace", label: t("생성 당시 네임스페이스", "The namespace at creation") },
         { value: "port-number-namespace", label: t("port 번호가 자동으로 고른 namespace", "a namespace automatically selected by the port number") },
-        { value: "host-owns-all-sockets", label: t("항상 host socket table", "always the host socket table") },
+        { value: "host-owns-all-sockets", label: t("모든 네임스페이스에 동시에 복사", "a copy in every network namespace") },
       ],
       correctAnswer: infrastructureNamespaceQuestions["socket-ownership"].correctAnswer,
       answerLabel: t("정답: 생성 시점의 network namespace", "Answer: the network namespace at socket creation"),

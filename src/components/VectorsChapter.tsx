@@ -16,6 +16,7 @@ import { TensorShapeExplorer } from "./TensorShapeExplorer";
 import { TransformerLearningGuide } from "./TransformerLearningGuide";
 import { VectorExplorer } from "./VectorExplorer";
 import { LearningDisclosure, OptionalLearningSection } from "./OptionalLearningSection";
+import { VectorLengthExample } from "./vectors/VectorLengthExample";
 import { VectorFirstAction } from "./vectors/VectorFirstAction";
 import { VectorBasicsLab } from "./VectorBasicsLab";
 import { VectorNotationGuide } from "./VectorNotationGuide";
@@ -186,10 +187,13 @@ export function VectorsChapter({ learnerCount = 0 }: { learnerCount?: number }) 
             <div className="margin-label">01 — VECTOR</div>
             <h2>{t("숫자 두 개가 방향이 되는 순간", "When two numbers become a direction")}</h2>
             <p>
-              {isKo ? <>벡터 <PythonCode>v = [3, 2]</PythonCode>는 단순히 숫자 두 개가 아닙니다. 원점에서 오른쪽으로 3, 위로 2만큼 이동하는 화살표입니다. 숫자의 개수가 늘어나면 눈으로 그릴 수 없을 뿐, 같은 규칙이 계속됩니다.</> : <>The vector <PythonCode>v = [3, 2]</PythonCode> is not just two numbers. It is an arrow that moves 3 units right and 2 units up from the origin. With more numbers it becomes impossible to draw, but the same rules still apply.</>}
+              {t("벡터는 순서대로 놓인 숫자 묶음입니다. [3, 2]를 화살표로 그려 볼까요? 출발점 [0, 0]을 원점이라고 해요. 여기서 오른쪽으로 3칸, 위로 2칸 간 점이 화살표의 끝입니다.",
+                "A vector is an ordered list of numbers. To draw [3, 2] as an arrow, start at [0, 0], called the origin. Go 3 squares right and 2 up to find the tip.")}
             </p>
+            <div id="vector-length"><VectorLengthExample /></div>
             <p>
-              {isKo ? <>중요한 것은 숫자 하나하나의 이름보다 <strong>벡터 전체가 어떤 상태를 표현하는가</strong>입니다. 이미지의 픽셀, 사용자의 취향, 토큰의 의미처럼 서로 다른 대상을 같은 계산 규칙으로 다룰 수 있게 해 주는 공통 언어가 벡터입니다.</> : <>What matters is not the name of each number, but <strong>the state represented by the vector as a whole</strong>. Vectors are a common language that lets us apply the same math rules to very different things: image pixels, user preferences, and token meanings.</>}
+              {t("이번엔 아래 좌표 평면에서 화살표 끝을 자유롭게 움직여 보세요. 같은 길이로 방향만 바꿀 수 있을까요? 방향을 나타내는 각도는 오른쪽을 0°로 두고 시계 반대 방향으로 잽니다.",
+                "Now move the tip freely on the plane below. Can you change direction while keeping the same length? Measure the angle counterclockwise from 0° pointing right.")}
             </p>
             <ConceptLearningStage locale={locale} variant="lesson" />
             <Discussable scopeId="transformer-from-zero.vectors.meaning" subjectLabel={t("벡터를 읽는 세 관점", "Three ways to read a vector")}>
@@ -213,7 +217,7 @@ export function VectorsChapter({ learnerCount = 0 }: { learnerCount?: number }) 
             </Discussable>
             <VectorNotationGuide />
             <p>
-              {t("임베딩 벡터도 같습니다. 각 차원이 단어의 특징 하나와 정확히 대응하지는 않지만, 벡터 사이의 상대적인 방향과 거리가 의미를 표현합니다.", "Embedding vectors work the same way. Individual dimensions do not map cleanly to single word features, but relative directions and distances between vectors express meaning.")}
+              {t("문장을 작은 조각(토큰)으로 나누고 각 조각을 숫자 묶음으로 표현할 수 있습니다. 이렇게 만든 벡터를 임베딩이라고 해요. 여러 좌표가 함께 의미를 담아서 벡터끼리 방향과 거리를 비교할 수 있습니다.", "We can split a sentence into pieces called tokens and represent each piece with a vector called an embedding. The coordinates work together to encode meaning. We can compare the directions and distances of these vectors.")}
             </p>
             <div className="notebook-stack notebook-stack-inset">
               <Discussable
@@ -232,7 +236,8 @@ export function VectorsChapter({ learnerCount = 0 }: { learnerCount?: number }) 
                   }
                   hint={
                     <p>
-                      {isKo ? <><PythonCode>v = [3, 2]</PythonCode>를 <PythonCode> [6, 4]</PythonCode>로 바꾸면 방향과 크기 중 무엇이 유지되는지 비교해 보세요.</> : <>Change <PythonCode>v = [3, 2]</PythonCode> to <PythonCode> [6, 4]</PythonCode> and compare which of direction and magnitude stays the same.</>}
+                      {t("코드에서 [3.0, 2.0]을 [6.0, 4.0]으로 바꿔 다시 실행하세요. 두 그림의 화살표 방향과 출력된 길이, 배열 모양(shape)을 비교해 보세요.",
+                        "Replace [3.0, 2.0] with [6.0, 4.0] in the code and run it again. Compare the arrow directions, printed lengths and array shapes.")}
                     </p>
                   }
                   editorMinHeight={250}
@@ -251,7 +256,8 @@ export function VectorsChapter({ learnerCount = 0 }: { learnerCount?: number }) 
                   {t("같은 차원의 벡터는 좌표별로 더하고 뺍니다. 양수를 곱하면 방향이 유지되고 음수를 곱하면 방향이 뒤집힙니다. 길이(노름)로 나누면 길이 1인 단위벡터가 됩니다. 영벡터는 길이가 0이라 이렇게 나눌 수 없습니다.", "Vectors with the same dimensions are added and subtracted coordinate by coordinate. A positive factor preserves direction and a negative factor reverses it. Dividing by the length (norm) gives a unit vector. The zero vector has length zero, so it cannot be normalized this way.")}
                 </p>
                 <p>
-                  {isKo ? <>아래 실험실은 원본 노트북의 덧셈 <PythonCode>[1, 2] + [5, -4]</PythonCode>, 스칼라 배, 단위벡터 예제를 한곳에 모았습니다. 결과를 보기 전에 먼저 종이나 머릿속으로 예측해 보세요.</> : <>The lab below brings together the original notebook&apos;s addition example <PythonCode>[1, 2] + [5, -4]</PythonCode>, scalar multiplication, and unit vectors. Predict each result on paper or in your head before revealing it.</>}
+                  {t("먼저 [1, 2]와 [5, -4]를 벡터로 더해 보세요. 첫 좌표는 1 + 5, 둘째는 2 + (-4)입니다. Python에서 대괄호로 만든 리스트 두 개를 +로 이으면 숫자 네 개가 나와요. 좌표끼리 더하려면 NumPy 배열을 사용하세요.",
+                    "Try adding [1, 2] and [5, -4] as vectors. The first coordinate is 1 + 5 and the second is 2 + (-4). In Python, + joins two plain lists into a list of four numbers. Use NumPy arrays to add matching coordinates.")}
                 </p>
               </div>
               <span className="live-badge"><span /> LIVE</span>
@@ -379,15 +385,15 @@ export function VectorsChapter({ learnerCount = 0 }: { learnerCount?: number }) 
             >
               <article>
                 <span>NEXT · CHAPTER 02</span>
-                <h3>{t("같은 shape의 벡터가 파라미터를 갱신합니다", "Same-shaped vectors update parameters")}</h3>
+                <h3>{t("두 숫자로 직선을 고쳐 봅니다", "Adjust a line using two numbers")}</h3>
                 <p>
-                  {t("파라미터와 gradient는 같은 shape입니다. 다음 장의 업데이트는 gradient에 학습률을 곱하고 각 좌표에서 빼는 벡터 연산입니다. 아래의 새 입력으로 먼저 예측해 보세요.", "Parameters and gradients have the same shape. The next chapter's update multiplies the gradient by a learning rate, then subtracts it coordinate by coordinate. Predict with fresh inputs below.")}
+                  {t("다음 장에서는 직선이 세로축과 만나는 값인 절편과 직선의 기울기를 한 벡터에 담습니다. 두 값을 얼마나 바꿀지도 숫자 두 개로 나타냅니다. 아래에서 같은 자리끼리 빼는 연산을 연습해 보세요.", "The next chapter puts a line’s intercept and slope into one vector. Two more numbers describe how to adjust them. Practice subtracting matching entries below.")}
                 </p>
               </article>
               <article>
                 <span>LATER · CHAPTERS 07–08</span>
-                <h3>{t("내적이 token 관계 점수가 됩니다", "A dot product becomes a token-relation score")}</h3>
-                <p>{t("두 벡터의 내적은 관계를 하나의 점수로 바꿉니다. Attention에서는 query와 key의 내적을 여러 token에 대해 계산하고, 그 점수를 어느 value를 얼마나 읽을지 결정하는 weight로 바꿉니다.", "A dot product turns the relationship between two vectors into one score. Attention computes query-key dot products across tokens, then turns those scores into weights that decide how much of each value to read.")}</p>
+                <h3>{t("내적으로 두 단어의 관계를 살펴봅니다", "A dot product becomes a token-relation score")}</h3>
+                <p>{t("두 벡터의 내적은 관계를 하나의 점수로 바꿉니다. 나중에 어텐션을 배울 때는 질문을 나타내는 벡터와 각 단어의 단서를 비교합니다. 이 점수로 각 단어에서 얼마만큼의 정보를 가져올지 정합니다.", "A dot product turns the relationship between two vectors into one score. In attention, you will compare a question vector with a clue for each word. The scores help decide how much information to take from each word.")}</p>
               </article>
             </div>
           </section>

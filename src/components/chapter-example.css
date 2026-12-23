@@ -154,7 +154,8 @@
 .primer-scale input { flex: 1; margin: 0; height: 44px; width: 50%; }
 .primer-scale b { color: var(--violet); font-family: var(--mono); white-space: nowrap; }
 .primer-switch { position: relative; }
-.primer-switch input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; }
+/* 라벨의 1px 테두리까지 덮어야 누르는 영역이 44px가 된다. */
+.primer-switch input { position: absolute; inset: -1px; opacity: 0; margin: 0; width: calc(100% + 2px); height: calc(100% + 2px); }
 .primer-switch span { background: #73798a; border-radius: 20px; width: 38px; padding: 3px; }
 .primer-switch span::after { display: block; content: ""; border-radius: 50%; background: white; width: 16px; height: 16px; }
 .primer-switch input:checked + span { background: var(--violet); }

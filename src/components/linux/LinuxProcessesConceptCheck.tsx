@@ -28,8 +28,8 @@ export function LinuxProcessesConceptCheck({
       review: { href: "#program", label: t("관련 내용 복습", "Review this topic") },
       index: "01",
       prompt: t(
-        "같은 /usr/bin/report 프로그램을 셸에서 두 번 실행하면 무엇을 관찰할 수 있을까요?",
-        "What can you observe after launching the same /usr/bin/report program twice from a shell?",
+        "같은 셸에서 /usr/bin/report 두 개를 동시에 실행하는 동안 무엇을 관찰할 수 있을까요?",
+        "What can you observe while two instances of /usr/bin/report run concurrently from the same shell?",
       ),
       options: [
         { value: "same-program-distinct-processes", label: t("두 프로세스, 서로 다른 PID", "Two processes with distinct PIDs") },

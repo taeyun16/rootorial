@@ -1,3 +1,4 @@
+import { TraceRail } from "../interactive/SignalReadout";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   TRANSFORMER_BLOCK_LAYER_NORM_EPSILON,
@@ -80,7 +81,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
   const challengeCopy = {
     "position-input": {
       label: t("1 · 위치 정보 입력", "1 · Position input"),
-      prompt: t("sinusoidal P가 언제, 어떤 shape로 더해지는지 예측하고 위치 배율을 되살리세요.", "Predict when and at what shape sinusoidal P is added, then repair the position scale."),
+      prompt: t("같은 단어라도 문장 속 자리가 다를 수 있습니다. 그 위치를 나타내는 숫자 P를 어느 단계에서 더해야 할까요?", "The same word can occur in different places. When should you add the numbers P that describe its position?"),
       predictions: [
         ["position-omitted", t("causal mask만으로 충분해 P는 생략한다", "omit P because the causal mask is enough")],
         ["position-added-after-output", t("block 출력 뒤에 P를 더한다", "add P after the block output")],
@@ -89,16 +90,16 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
     },
     layernorm: {
       label: t("2 · LayerNorm", "2 · Feature-axis LN"),
-      prompt: t("token 행마다 feature의 평균과 분산, epsilon 규칙을 예측하고 pre-norm을 되살리세요.", "Predict each token row's feature mean, variance, and epsilon rule, then repair pre-norm."),
+      prompt: t("한 행에는 단어 하나를 나타내는 숫자 네 개가 있습니다. 크기를 맞추는 정규화에는 어떤 평균을 쓸까요? ε는 0으로 나누는 일을 막는 작은 수입니다. 설정과 예측을 하나씩 고르세요.", "Each row holds four numbers for one word. Which numbers should you average to normalize a row? Epsilon is a small value that prevents division by zero. Choose both a setting and a prediction."),
       predictions: [
-        ["token-axis-normalized", t("feature마다 token 축으로 정규화한다", "normalize the token axis for each feature")],
-        ["epsilon-unnecessary", t("분산이 0이 아니면 epsilon은 필요 없다", "epsilon is unnecessary when variance is nonzero")],
-        ["feature-axis-centered-with-epsilon", t("token마다 feature 축으로, epsilon을 넣어 정규화한다", "normalize features per token with epsilon")],
+        ["token-axis-normalized", t("열마다 여러 단어를 모아 평균을 낸다", "average each column across words")],
+        ["epsilon-unnecessary", t("분산이 0이 아니면 ε를 빼고 계산한다", "omit ε when the variance is nonzero")],
+        ["feature-axis-centered-with-epsilon", t("단어마다 한 행의 평균을 구하고 분산에 ε를 더한다", "average each word’s row and add ε to its variance")],
       ],
     },
     "attention-residual": {
       label: t("3 · Attention 잔차 연결", "3 · Attention residual"),
-      prompt: t("Attention branch가 어느 state에 더해지는지 예측하고 첫 skip path를 되살리세요.", "Predict which state receives the attention branch, then repair the first skip path."),
+      prompt: t("어텐션이 새로 모은 정보와 원래 입력을 모두 남기려 합니다. 새 결과에 무엇을 더해야 할까요?", "Keep both the original input and the information gathered by attention. What should you add to the new result?"),
       predictions: [
         ["attention-replaces-x0", t("Attention 출력이 x₀를 대신한다", "the attention output replaces x0")],
         ["norm1-is-residual-base", t("LN(x₀)에 Attention을 더한다", "add attention to LN(x0)")],
@@ -107,7 +108,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
     },
     "positionwise-ffn": {
       label: t("4 · 행별 FFN", "4 · Row-wise FFN"),
-      prompt: t("FFN parameter를 모든 token이 함께 쓰는지, token끼리 독립인지 예측하고 공유 ReLU FFN을 되살리세요.", "Predict FFN parameter sharing and token independence, then repair the shared ReLU FFN."),
+      prompt: t("FFN은 한 행의 숫자를 바꾸는 작은 신경망입니다. 모든 단어에 같은 계산 규칙을 쓰면 서로 다른 행의 값도 섞일까요?", "An FFN is a small network that transforms a row of numbers. If all words use the same rule, does it also mix values across rows?"),
       predictions: [
         ["one-ffn-per-position", t("위치마다 다른 FFN parameter를 쓴다", "use separate FFN parameters at every position")],
         ["ffn-mixes-token-rows", t("FFN이 token 행끼리 섞는다", "the FFN mixes token rows")],
@@ -116,7 +117,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
     },
     "block-handoff": {
       label: t("5 · 다음 블록에 전달", "5 · Second skip · handoff"),
-      prompt: t("두 번째 residual 뒤 출력의 shape와 다음 단계로 넘어가는 지점을 예측하고 skip을 되살리세요.", "Predict the output shape and next-stage boundary after the second residual, then repair the skip."),
+      prompt: t("두 번째 덧셈에서 이전 값과 FFN 결과를 합칩니다. 그 결과를 다음 블록에 건네면 행과 열의 수가 달라질까요?", "Combine the earlier values with the FFN result. Will the next block receive a different number of rows or columns?"),
       predictions: [
         ["ffn-output-replaces-stream", t("FFN 출력이 stream을 대신한다", "the FFN output replaces the stream")],
         ["token-axis-concatenates", t("FFN을 token 축으로 concat한다", "concatenate the FFN on the token axis")],
@@ -132,7 +133,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
   const misconceptionHints: Partial<Record<TransformerBlockPrediction, string>> = {
     "position-omitted": t("causal mask는 미래를 가릴 뿐, 절대 위치를 담은 vector를 만들지 않습니다. 이 예시에서는 첫 block 전에 E와 P를 더하세요.", "A causal mask only limits future visibility; it does not create an absolute position vector. Add E and P before the first block in this example."),
     "position-added-after-output": t("block 출력 뒤에 P를 더하면 Attention과 FFN이 위치를 읽지 못합니다. P는 첫 norm보다 앞, 입력에서 더해야 합니다.", "Adding P after the block keeps attention and the FFN from reading position. P belongs at the input, before the first normalization."),
-    "token-axis-normalized": t("LayerNorm은 feature마다 여러 token을 묶지 않습니다. token 행 하나 안의 feature d_model개로 평균과 분산을 구하세요.", "LayerNorm does not group multiple tokens per feature. Compute mean and variance over d_model features within each token row."),
+    "token-axis-normalized": t("세로로 모으면 여러 단어가 섞입니다. 한 단어의 가로 네 칸으로 평균과 분산을 구한 뒤 예측을 다시 고르세요.", "LayerNorm does not group multiple tokens per feature. Compute mean and variance over d_model features within each token row."),
     "epsilon-unnecessary": t("값이 모두 같거나 분산이 아주 작은 행에서는, epsilon이 없으면 분모가 0에 가까워져 무한대나 NaN이 나올 수 있습니다. sqrt(variance+epsilon)을 쓰세요.", "A constant or tiny-variance row can produce a zero-like denominator and non-finite values without epsilon. Use sqrt(variance+epsilon)."),
     "attention-replaces-x0": t("Attention 출력이 stream을 대신하지 않습니다. branch의 결과를 원래 x₀의 같은 [T,d_model] 자리에 더하세요.", "Attention output does not replace the stream. Add the branch update to the original x0 at matching [T,d_model] coordinates."),
     "norm1-is-residual-base": t("LN(x₀)는 Attention branch의 입력이지 residual로 더할 기준이 아닙니다. skip path에는 정규화하기 전의 원래 x₀를 남기세요.", "LN(x0) is the attention-branch input, not the residual base. Preserve the original pre-normalization x0 on the skip path."),
@@ -204,7 +205,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
       const configHint = config.positionScale !== 1
         ? t("위치 배율을 1로 되돌려 E+P를 실행하세요.", "Restore position scale to 1 and execute E+P.")
         : !config.preNorm
-          ? t("두 sublayer가 LN(x)를 입력으로 받도록 pre-norm을 켜세요.", "Enable pre-norm so both sublayers receive LN(x).")
+          ? t("지금은 정규화를 건너뜁니다. ‘먼저 정규화’를 고르고 다시 조립해 보세요.", "Choose “Normalize first” to normalize each row before each sublayer. Then assemble again.")
           : !config.firstResidual
             ? t("Attention 출력을 원래 x₀에 더하는 첫 residual을 켜세요.", "Enable the first residual that adds attention to the original x0.")
             : !config.sharedFfn
@@ -223,7 +224,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
         message: t(`이제 token ${required.tokenIndex}, feature ${required.featureIndex}의 ${required.stage} 수치를 직접 눌러 증거를 기록하세요.`, `Now select token ${required.tokenIndex}, feature ${required.featureIndex} in ${required.stage} to record the check.`),
       } : {
         correct: false,
-        title: grade.predictionCorrect ? t("조립 설정이 아직 깨져 있습니다", "The assembly setup is still broken") : t("예측과 실행 결과가 다릅니다", "The prediction differs from the executed result"),
+        title: grade.predictionCorrect ? t("예측은 맞았습니다. 조립 설정을 확인하세요", "Your prediction is correct. Check the assembly settings") : t("예측과 실행 결과가 다릅니다", "The prediction differs from the executed result"),
         message: grade.predictionCorrect ? configHint : misconceptionHints[prediction] ?? configHint,
       });
       requestAnimationFrame(() => focusChoiceGroup(predictionRef.current));
@@ -344,15 +345,18 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
 
   return (
     <InteractiveLab
+      preview={<div className="lab-strip">
+        {transformerBlockChallengeIds.map((id, i) => <i key={id} data-current={challengeId === id}>{["E+P","LN","Attn","FFN","out"][i]}</i>)}
+      </div>}
       kicker={t("CORE LAB · 핵심 3 + 선택 2 · PREDICT → CONFIGURE → ASSEMBLE → INSPECT", "CORE LAB · 3 CORE + 2 OPTIONAL · PREDICT → CONFIGURE → ASSEMBLE → INSPECT")}
-      title={t("Pre-Norm Block Assembly Workbench", "Pre-Norm Block Assembly Workbench")}
+      title={t("한 행을 정규화하고 블록을 조립하세요", "Normalize a row and build a block")}
       description={t("② LayerNorm, ④ 행별 FFN, ⑤ 다음 블록에 전달을 마치면 통과합니다. ①과 ③은 선택 복습입니다.", "Complete the three core challenges: LayerNorm, FFN, and block handoff. The other two are optional.")}
       className="transformer-block-workbench"
-      actions={<button ref={resetButtonRef} type="button" className="button button-ghost" aria-label={t("실습 전체 초기화 · Transformer block 실습 전체 초기화", "Reset entire lab · Reset the entire Transformer block lab")} onClick={resetAll}>{t("실습 전체 초기화", "Reset entire lab")}</button>}
+      resetAction={<button ref={resetButtonRef} type="button" className="button button-ghost" aria-label={t("실습 전체 초기화 · Transformer block 실습 전체 초기화", "Reset entire lab · Reset the entire Transformer block lab")} onClick={resetAll}>{t("실습 전체 초기화", "Reset entire lab")}</button>}
     >
       <div data-interactive-ready={interactiveReady ? "true" : "false"}>
         <div className="transformer-block-preset-row" role="group" aria-label={t("Transformer block challenge preset", "Transformer block challenges")}>
-          <span>CHALLENGE PRESETS</span>
+          <span>{t("과제 선택", "Choose a task")}</span>
           {transformerBlockChallengeIds.map((id) => {
             const core = transformerBlockCoreChallengeIds.some((coreId) => coreId === id);
             return <button type="button" data-transformer-block-preset={id} data-core-challenge={core ? "true" : "false"} aria-pressed={challengeId === id} onClick={() => chooseChallenge(id)} key={id}>{core ? t("핵심", "Core") : t("선택", "Optional")} · {challengeCopy[id].label}</button>;
@@ -360,9 +364,9 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
         </div>
 
         <div className="transformer-block-control-panel">
-          <p className="challenge-control-summary">{t("이 과제에서 망가진 곳 하나만 고칩니다. block의 다른 조건은 기준 값으로 고정됩니다.", "Fix the one broken part for this challenge; every other part of the block stays at its reference value.")}</p>
+          <p className="challenge-control-summary">{challengeCopy[challengeId].prompt}</p>
           {challengeId === "position-input" ? <label><span>{t("position scale · reference 1", "Position scale · reference 1")}</span><input aria-label={t("Transformer block position scale", "Transformer block position scale")} type="number" inputMode="decimal" min="0" max="2" step="0.25" value={positionScaleInput} onChange={(event) => { setPositionScaleInput(event.currentTarget.value); invalidateRun(); }} /></label> : null}
-          {challengeId === "layernorm" ? <DirectChoice compact label={t("Transformer block pre-norm", "Transformer block pre-norm")} value={configState.preNorm ? 1 : 0} options={[{ value: 0, label: t("LN을 건너뜀", "bypass normalization") }, { value: 1, label: "pre-LayerNorm" }]} onChange={(value) => updateConfig({ preNorm: value === 1 })} /> : null}
+          {challengeId === "layernorm" ? <DirectChoice compact label={t("먼저 정규화할지 선택하세요", "Choose whether to normalize first")} value={configState.preNorm ? 1 : 0} options={[{ value: 0, label: t("정규화 건너뛰기", "bypass normalization") }, { value: 1, label: t("먼저 정규화", "Normalize first") }]} onChange={(value) => updateConfig({ preNorm: value === 1 })} /> : null}
           {challengeId === "attention-residual" ? <DirectChoice compact label={t("Transformer block 첫 residual", "Transformer block first residual")} value={configState.firstResidual ? 1 : 0} options={[{ value: 0, label: t("x₀를 대신함", "replace x0") }, { value: 1, label: "x₀ + MHA" }]} onChange={(value) => updateConfig({ firstResidual: value === 1 })} /> : null}
           {challengeId === "positionwise-ffn" ? <DirectChoice compact label={t("Transformer block FFN 공유", "Transformer block FFN sharing")} value={configState.sharedFfn ? 1 : 0} options={[{ value: 0, label: t("위치마다 따로", "separate per position") }, { value: 1, label: t("모든 행이 함께 씀", "shared by every row") }]} onChange={(value) => updateConfig({ sharedFfn: value === 1 })} /> : null}
           {challengeId === "block-handoff" ? <DirectChoice compact label={t("Transformer block 두 번째 residual", "Transformer block second residual")} value={configState.secondResidual ? 1 : 0} options={[{ value: 0, label: t("x₁을 대신함", "replace x1") }, { value: 1, label: "x₁ + FFN" }]} onChange={(value) => updateConfig({ secondResidual: value === 1 })} /> : null}
@@ -370,7 +374,7 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
             <summary>{t("고급 수치 설정", "Advanced numeric settings")}</summary>
             <div><label><span>LayerNorm epsilon</span><input aria-label={t("Transformer block LayerNorm epsilon", "Transformer block LayerNorm epsilon")} type="number" inputMode="decimal" min="0" max="0.01" step="0.00001" value={epsilonInput} onChange={(event) => { setEpsilonInput(event.currentTarget.value); invalidateRun(); }} /></label></div>
           </details>
-          <DirectChoice className="direct-choice-prediction" groupRef={predictionRef} label={t("실행 전 예측", "Prediction before running")} ariaLabel={t("Transformer block 과제 예측", "Transformer block challenge prediction")} value={prediction} options={challengeCopy[challengeId].predictions.map(([value, label]) => ({ value, label }))} onChange={(value) => { setPrediction(value as TransformerBlockPrediction); invalidateRun(); }} />
+          <DirectChoice className="direct-choice-prediction" groupRef={predictionRef} label={t("실행 전 예측", "Prediction before running")} ariaLabel={t("Transformer block 과제 예측", "Transformer block challenge prediction")} value={prediction} options={challengeCopy[challengeId].predictions.map(([value, label]) => ({ value, label }))} onChange={(value) => { if (value === prediction) return; setPrediction(value as TransformerBlockPrediction); invalidateRun(); }} />
           <div className="transformer-block-run-actions">
             <button type="button" className="button button-primary" disabled={!prediction} aria-label={t("예측 고정 · block 조립 · Transformer block 조립 실행", "Lock prediction · assemble block · Assemble and run the Transformer block")} onClick={runChallenge}>{t("예측 고정 · block 조립", "Lock prediction · assemble block")}</button>
             <button type="button" className="button button-secondary" aria-label={t("현재 설정 초기화 · 현재 Transformer block 과제 초기화", "Reset current setup · Reset the current Transformer block challenge")} onClick={resetCurrent}>{t("현재 설정 초기화", "Reset current setup")}</button>
@@ -378,14 +382,22 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
         </div>
 
         <div className={`transformer-block-live-feedback${feedback ? feedback.correct ? " is-correct" : " is-incorrect" : ""}`} role="status" aria-live="polite" aria-atomic="true">
-          <strong>{feedback?.title ?? t("실행 전 예측과 조립 설정을 고정하세요", "Lock a prediction and assembly setup before running")}</strong>
-          <span>{feedback?.message ?? challengeCopy[challengeId].prompt}</span>
+          <strong>{feedback?.title ?? (prediction ? t("예측을 골랐습니다", "Prediction selected") : t("먼저 결과를 예상해 보세요", "Make a prediction first"))}</strong>
+          <span>{feedback?.message ?? (prediction
+            ? t("실행한 뒤 예측과 결과를 비교하세요. 맞으면 안내된 수치를 직접 확인해야 과제가 완료됩니다.", "Run the model and compare the result with your prediction. If they match, inspect the requested value to finish the task.")
+            : t("위의 보기에서 하나를 고르면 실행 버튼이 켜집니다.", "Choose one prediction above to enable the run button."))}</span>
         </div>
 
         {runtimeFailure ? <div className="transformer-block-runtime-fallback" role="alert"><strong>{t("브라우저에서 Transformer block을 계산하지 못했습니다", "The Transformer block failed to compute in the browser")}</strong><p>{t("위치 배율, epsilon, 또는 계산한 값이 유한한 범위를 벗어났습니다. 이미 기록한 완료 증거는 그대로 두고 이 과제의 시작 설정으로 되돌릴 수 있습니다.", "The position scale, epsilon, or a value computed from them is no longer finite. Your completed work is kept, and you can return to this challenge's starting setup.")}</p><button ref={recoveryButtonRef} type="button" className="button button-secondary" onClick={recoverRuntime}>{t("이 과제의 시작 설정으로 되돌리기", "Return to this challenge's starting setup")}</button></div> : null}
 
         <StepExplorer stages={stages} activeStage={activeStage} onStageChange={(stage) => { setActiveStage(stage); setSelectedCell(null); }} ariaLabel={t("Transformer block 계산 단계", "Transformer block computation stages")} panelId="transformer-block-stage-panel" />
 
+        <TraceRail title={t("잔차 경로 · 첫 특징 d0", "Residual path · first feature d0") + " · " + rowLabels[row]}
+          nodes={[
+            { name: "x₀", value: trace?.x0[row]?.[0]?.toFixed(3) ?? "E + P" },
+            { name: configState.firstResidual ? "x₀ + Attn" : "Attn", value: trace?.residual1[row]?.[0]?.toFixed(3) ?? "x₁", state: configState.firstResidual ? "active" : "stop" },
+            { name: configState.secondResidual ? "x₁ + FFN" : "FFN", value: trace?.output[row]?.[0]?.toFixed(3) ?? "x₂", state: configState.secondResidual ? "active" : "stop" },
+          ]} />
         <div className="transformer-block-stage-panel" id="transformer-block-stage-panel">
           {!trace ? <header><span>{activeStage.toUpperCase()}</span><strong>{t("아직 조립해 실행한 결과가 없습니다", "No assembly trace yet")}</strong><p>{t("예측을 고르고 block을 실행하면 이 단계의 행렬과 조건이 나타납니다.", "Choose a prediction and run the block to reveal this stage's matrices and conditions.")}</p></header> : null}
           {trace && activeStage === "position-input" ? <>

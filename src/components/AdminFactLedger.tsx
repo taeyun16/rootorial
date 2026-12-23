@@ -12,6 +12,7 @@ import {
   findingDigest,
 } from "../features/facts/facts";
 import type { FactLedgerView } from "../features/facts/facts.functions";
+import { AdminAccessState } from "./AdminAccessState";
 import { AuthControls } from "./AuthControls";
 import { RootorialMark } from "./RootorialMark";
 
@@ -188,15 +189,7 @@ export function AdminFactLedger({ initialData }: { initialData: FactLedgerView }
   }, [decide, undo, visible.length]);
 
   if (!ready) {
-    return (
-      <main className="admin-access-state">
-        <RootorialMark className="admin-access-mark" />
-        <p className="eyebrow">FACT LEDGER</p>
-        <h1>{data.available ? "" : data.reason === "unauthorized" ? "관리자 계정으로 로그인해 주세요" : "관리자 권한이 필요합니다"}</h1>
-        <p>{data.available ? "" : data.message}</p>
-        <div className="admin-access-actions"><AuthControls /><Link className="button button-secondary" to="/">홈으로 돌아가기</Link></div>
-      </main>
-    );
+    return <AdminAccessState kicker="FACT LEDGER" reason={data.available ? "unavailable" : data.reason} />;
   }
 
   const { ledger, accuracy } = ready;

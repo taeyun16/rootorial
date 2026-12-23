@@ -1,4 +1,6 @@
-.optimization-chart.optimization-readable-chart text { font-size: 12px; }
+.optimization-chart.optimization-readable-chart text { font-size: 15px; fill: #51495f; }
+.optimization-chart.optimization-readable-chart text.is-final { fill: #503498; font-weight: 650; }
+.optimization-chart .optimization-offscale-label { stroke: white; stroke-width: 4px; paint-order: stroke; }
 .optimization-selectable-trace { cursor: pointer; touch-action: pan-y; }
 .optimization-loss-point.is-selected { stroke: #211431; stroke-width: 3; }
 .optimization-step-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 20px 24px 8px; }

@@ -21,3 +21,10 @@ export function useRecordReview() {
     if (chapterId) book?.record(chapterId, grades);
   };
 }
+
+// True when this chapter keeps a review notebook that grades are recorded into.
+export function useReviewNotebookAvailable() {
+  const book = useContext(ReviewContext);
+  const chapterId = useContext(ReviewChapterContext);
+  return Boolean(book && chapterId);
+}

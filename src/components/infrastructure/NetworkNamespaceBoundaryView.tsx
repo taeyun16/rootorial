@@ -131,6 +131,13 @@ export function NetworkNamespaceBoundaryView({
         <span className="namespace-boundary-state-badge">{boundaryStateLabel(visual.boundaryState)}</span>
       </figcaption>
 
+      <div className="owner-strip">
+        {visual.boundaries.map(boundary => <div key={boundary.id} data-lit={boundary.objects.some(object => object.id === selectedObjectId)}>
+          <strong>{namespaceLabel(boundary.id)} · lo {boundary.loopbackUp ? "↑ UP" : "↓ DOWN"}</strong>
+          {boundary.objects.filter(obj => obj.kind !== "interface").map(object =>
+            <span key={object.id} data-lit={object.id === selectedObjectId}>{objectLabel(object)}</span>)}
+        </div>)}
+      </div>
       <section
         className="namespace-kernel-boundary-map"
         aria-labelledby={titleId}

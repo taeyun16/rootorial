@@ -72,6 +72,42 @@
 
 .foundation-transfer-check { margin-block: 24px; }
 .foundation-transfer-check .concept-check { margin-block: 16px; }
+/* The link to the concept check is a touch target on phones. */
+.foundation-transfer-check > .learning-guide-start {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  color: var(--forest);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.transfer-explain {
+  margin-block: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.transfer-explain label { display: block; margin-top: 8px; }
+.transfer-explain textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 84px;
+  margin-block: 8px;
+  padding: 10px;
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--forest);
+  border-radius: 8px;
+  resize: vertical;
+}
+.transfer-explain summary { cursor: pointer; min-height: 44px; padding-block: 10px; color: var(--forest); }
+.transfer-explain :is(textarea, summary):focus-visible { outline: 2px solid var(--forest); outline-offset: 3px; }
 .foundation-transfer-shapes { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-block: 16px; }
 .foundation-transfer-result table { width: 100%; border-collapse: collapse; }
 .foundation-transfer-result th, .foundation-transfer-result td { padding: 8px; text-align: left; border-bottom: 1px solid var(--line); }
@@ -108,7 +144,7 @@
 .completed-return-link:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 3px; }
 
 /* Keep the newly linked task titles below the existing sticky chapter controls. */
-.vector-first-action, .practice-start, #nat-client-settings, #descent, #xor-lab, #namespace-topology-lab {
+.vector-first-action, #vector-length, .practice-start, #nat-client-settings, #descent, #xor-lab, #namespace-topology-lab {
   scroll-margin-top: calc(var(--chapter-sticky-header-height, 80px) + var(--chapter-sticky-toc-height, 0px) + 16px);
 }
 
@@ -174,6 +210,108 @@
   padding-inline: 1px;
   white-space: nowrap;
 }
+
+.lab-entry {
+  margin-top: 36px;
+  scroll-margin-top: calc(var(--chapter-sticky-header-height, 80px) + var(--chapter-sticky-toc-height, 0px) + 16px);
+}
+.lab-recall {
+  margin-inline: 56px;
+  padding-inline: 16px;
+  border-left: 3px solid var(--forest);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font: 15px/1.65 var(--sans);
+  overflow-wrap: anywhere;
+}
+.lab-recall summary {
+  min-height: 48px;
+  padding-block: 12px;
+  color: var(--forest);
+  cursor: pointer;
+  font-weight: 650;
+}
+.lab-entry .lab-recall p { margin: 0; font: inherit; }
+.lab-recall-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: 4px;
+  color: var(--forest);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.lab-recall :is(summary, a):focus-visible { outline: 2px solid var(--terracotta); outline-offset: 2px; }
+.lab-entry .lab-recall + .interactive-lab { margin-top: 12px; }
+@media (max-width: 900px) {
+  .lab-recall { margin-inline: 8px; }
+}
+.lab-entry .interactive-lab-header > div:first-child > span {
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* Give the first prediction a local comparison, independent of the later free-form lab. */
+.vector-first-action { container-type: inline-size; padding: clamp(12px, 3vw, 24px); }
+.vector-first-action > p { margin-block: 10px; font-size: var(--text-ui); line-height: 1.65; }
+.vector-first-experiment { display: grid; gap: 12px 20px; align-items: center; }
+.endpoint-plot {
+  display: block;
+  width: 100%;
+  max-height: 208px;
+  border-radius: 6px;
+  background: var(--paper-subtle);
+  font: 650 13px var(--mono);
+}
+.endpoint-plot text:not([fill]) { fill: var(--ink); }
+.vector-first-action fieldset {
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 12px;
+}
+.vector-first-action legend { margin-bottom: 8px; font-size: var(--text-support); font-weight: 650; }
+.vector-first-action label {
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid var(--control-border);
+  border-radius: 6px;
+  background: var(--white);
+  cursor: pointer;
+  font: 600 var(--text-caption) var(--mono);
+}
+.vector-first-action input { margin: 0; accent-color: var(--accent); }
+.vector-first-action label:has(:checked) { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); border-color: var(--accent); }
+.vector-first-action label:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.vector-first-experiment .button { width: 100%; min-height: var(--touch-target); }
+.vector-first-experiment .button:disabled { opacity: 1; color: var(--muted); background: var(--paper-pressed); }
+.vector-verdict { padding: 12px; border-left: 3px solid var(--annotation); background: var(--warning-bg); }
+.vector-verdict[data-correct="true"] { border-color: var(--accent); background: var(--success-bg); }
+.vector-first-action .vector-shape-bridge, .learning-guide-instruction { font-size: var(--text-support); line-height: 1.65; }
+.vector-first-action .vector-required, .curriculum-chapter-compass .compass-start {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-weight: 750;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+@container (min-width: 600px) {
+  .vector-first-experiment { grid-template-columns: 1fr 1fr; }
+}
+@container (max-width: 265px) {
+  .vector-first-action label { flex-direction: column; gap: 2px; padding: 6px 0; }
+}
+.vector-first-action small,
+.optional-learning-section > summary > span,
+.chapter-resume dd,
+.transformer-learning-guide-path a strong,
+.transformer-learning-guide-path aside strong,
+.transformer-learning-guide-budget { font-size: var(--text-caption); line-height: 1.6; }
+.curriculum-chapter-compass-body li strong { font-size: var(--text-support); }
 
 /* Keep the small chapter plan readable next to the first experiment. */
 .chapter-shell .lesson-article > :is(.transformer-learning-guide,.curriculum-chapter-compass) {

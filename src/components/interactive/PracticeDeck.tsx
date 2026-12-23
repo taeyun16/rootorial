@@ -1,4 +1,7 @@
 import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useLocale } from "../../features/localization/localization";
+import { DirectChoice, type DirectChoiceProps } from "./DirectChoice";
+import "./PracticeDeck.css";
 import {
   findNextIncompleteChallenge,
   orderPracticeChecksForReview,
@@ -6,10 +9,41 @@ import {
 import type {
   PracticeAttempt,
   PracticeCheck,
+  PracticeControl,
   PracticeChallengeDefinition,
   PracticeLevel,
   PracticeMastery,
 } from "../../features/practice/practice";
+
+export function PracticeChoice<Value extends string | number>({
+  value, onChange, ...props
+}: DirectChoiceProps<Value> & { controlId: PracticeControl }) {
+  return (
+    <DirectChoice {...props} value={value} onChange={next => {
+      // Re-selecting the highlighted option should leave the diagnosis visible.
+      if (next !== value) onChange(next);
+    }} />
+  );
+}
+
+const retryLabels: Record<PracticeControl, { ko: string; en: string }> = {
+  prediction: { ko: "예측 수정", en: "Edit prediction" },
+  rule: { ko: "계산 방법 수정", en: "Edit calculation" },
+  axis: { ko: "축 선택 수정", en: "Edit axis" },
+  repair: { ko: "수정할 모양 다시 선택", en: "Edit repaired shape" },
+  bias: { ko: "편향(bias) 부호 수정", en: "Edit bias sign" },
+  slope: { ko: "기울기(slope) 부호 수정", en: "Edit slope sign" },
+  diagnosis: { ko: "원인 다시 선택", en: "Edit diagnosis" },
+  rate: { ko: "학습률 수정", en: "Edit learning rate" },
+};
+
+function focusChoice(button: HTMLButtonElement, control: PracticeControl) {
+  const selected = button.closest(".practice-workspace")?.querySelector<HTMLButtonElement>(
+    `[data-control-id="${control}"] button[aria-pressed="true"]`,
+  );
+  selected?.focus({ preventScroll: true });
+  selected?.scrollIntoView({ block: "center", behavior: "instant" });
+}
 
 export type PracticeResultLabels = Readonly<{
   idle: string;
@@ -36,11 +70,13 @@ export function PracticeResultChecks<Id extends string>({
   attempt: PracticeAttempt<Id> | undefined;
   labels: PracticeResultLabels;
 }) {
+  const { locale } = useLocale();
   if (!attempt) {
     return <div className="practice-result is-idle" role="status">{labels.idle}</div>;
   }
   const checks = orderPracticeChecksForReview(attempt.checks);
   const firstFailedId = attempt.checks.find(({ passed }) => !passed)?.id;
+  const corrections = new Set(checks.flatMap(check => check.passed ? [] : check.retryControls));
   return (
     <div
       className={`practice-result${attempt.passed ? " is-passed" : " is-failed"}`}
@@ -48,6 +84,19 @@ export function PracticeResultChecks<Id extends string>({
       aria-live="polite"
     >
       <strong>{attempt.passed ? labels.passed : labels.failed}</strong>
+      {corrections.size > 0 && (
+        <div className="practice-corrections">
+          <p>{locale === "ko"
+            ? "아래 버튼을 누르면 고칠 선택지로 돌아갑니다. 다른 선택은 그대로 두고 다시 실행해 보세요."
+            : "Jump to a choice below to edit it. Your other choices stay selected when you run again."}</p>
+          {[...corrections].map(control => (
+            <button type="button" className="practice-retry" key={control}
+              onClick={event => focusChoice(event.currentTarget, control)}>
+              {retryLabels[control][locale]}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="practice-check-list">
         {checks.map((check: PracticeCheck) => {
           const isFirstFailed = check.id === firstFailedId;

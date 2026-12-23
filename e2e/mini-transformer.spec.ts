@@ -121,7 +121,7 @@ test("completes five model challenges, four repairs, and concepts in the Korean 
   await expect(page.getByRole("link", { name: "공개 URL 확인" })).toHaveAttribute("href", publicPath);
   await expect(page.locator(".lesson-article").getByRole("heading", { name: "Mini Transformer", exact: true })).toBeVisible();
   expect(await page.locator(".lesson-article select").count()).toBe(0);
-  await expect(page.getByText("CORE LAB · 핵심 3 + 선택 2 · PREDICT → CONFIGURE → RUN → INSPECT", { exact: true })).toBeVisible();
+  await expect(page.getByText("CORE LAB · 핵심 3 + 선택 2 · CONFIGURE → PREDICT → RUN → INSPECT", { exact: true })).toBeVisible();
   await expect(page.getByText("별도 활동 · COMPLETE MODEL REPAIR CONSOLE", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "한 칸 민 loss와 생성 loop를 실제 NumPy로 따로 확인합니다" })).toBeVisible();
   await expect(page.getByText("한 칸 민 cross entropy와 LM head 한 번 갱신", { exact: true })).toBeVisible();
@@ -185,7 +185,7 @@ test("completes five model challenges, four repairs, and concepts in the Korean 
     lab,
     id: "causal-block",
     prediction: "causal-prefix-preserves-shape",
-    configure: async () => choose(lab, "Mini Transformer causal mask", "1"),
+    configure: async () => choose(lab, "어디까지 볼지 선택하세요", "1"),
     requiredCell: /^head 0 attention weights \[T,T\], 0:<bos>, the:/,
     completedCount: 3,
   });
@@ -353,10 +353,9 @@ test("retries and completes independent Mini Transformer practice on fresh examp
     name: "Reset all three challenges",
   }).click();
   await expect(practice.locator(".practice-deck-header > strong")).toHaveText("0 / 3");
-  await expect(
-    choiceGroup(practice, "Predict the causal suffix result")
-      .locator('[data-choice-value="suffix-cannot-change-prefix-rows"]'),
-  ).toBeFocused();
+  const firstGroup = choiceGroup(practice, "Predict the causal suffix result");
+  await expect(firstGroup.getByRole("button").first()).toBeFocused();
+  await expect(firstGroup.locator('[aria-pressed="true"]')).toHaveCount(0);
   expect(await miniTransformerOverflow(page)).toEqual([]);
   expect(consoleErrors).toEqual([]);
 });
@@ -536,4 +535,82 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   const publicResponse = await page.goto(publicAddress(`${publicPath}?lang=en`));
   expect(publicResponse?.status()).toBe(404);
   expect(heavyRuntimeRequests).toEqual([]);
+});
+
+test("generation guidance follows the tokens actually emitted and explains the length limit", async ({ page }) => {
+  await signInAsAdmin(page);
+  await page.goto(previewPath + "?lang=en");
+  const lab = page.locator(".mini-transformer-workbench");
+  await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1);
+  await lab.locator('[data-mini-transformer-preset="autoregressive-decode"]').click();
+  await choose(lab, "Mini Transformer challenge prediction", "append-recompute-stop-eos-or-limit");
+  const run = lab.getByRole("button", { name: "Run the Mini Transformer" });
+  const header = lab.locator(".mini-transformer-stage-panel header strong");
+  await run.click();
+  await expect(header).toContainText("sat (ID 3)");
+  await expect(lab.locator(".mini-transformer-generation-trace > span").nth(1)).toContainText("→ sat");
+  await expect(lab.locator(".mini-transformer-live-feedback")).toContainText("rerun full prefix after append");
+  await choose(lab, "Mini Transformer prefix recomputation", "1");
+  await lab.locator(".challenge-advanced-settings summary").click();
+  await choose(lab, "Mini Transformer max new tokens", "1");
+  await run.click();
+  await expect(lab.locator(".mini-transformer-generation-trace > span")).toHaveCount(1);
+  await expect(header).toContainText("step 0");
+  await expect(header).not.toContainText("step 1");
+  await expect(lab.locator(".mini-transformer-live-feedback")).toContainText("maxNewTokens");
+  await expect(lab.locator(".mini-transformer-evidence .is-complete")).toHaveCount(0);
+  await choose(lab, "Mini Transformer max new tokens", "5");
+  await run.click();
+  await expect(header).toContainText(". (ID 4)");
+  await expect(header).toContainText("step 1");
+  await lab.getByRole("button", { name: /^last-row next-token probabilities by generation step, step 1, \.:/ }).click();
+  await expect(lab.locator(".mini-transformer-evidence .is-complete")).toHaveCount(1);
+});
+
+test("causal matrix aligns the headings, hit targets and keyboard readout", async ({ page }, info) => {
+  if (process.env.E2E_ADMIN_EMAIL) await signInAsAdminIfConfigured(page);
+  await page.goto(previewPath);
+  const lab = page.locator(".mini-transformer-workbench");
+  await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1, { timeout: 30000 });
+  const future = lab.locator(".future-words");
+  await expect(future).toHaveAttribute("data-masked", "false");
+  await choose(lab, "어디까지 볼지 선택하세요", "1");
+  await expect(future).toHaveAttribute("data-masked", "true");
+  await choose(lab, "Mini Transformer 과제 예측", "causal-prefix-preserves-shape");
+  await lab.getByRole("button", { name: "Mini Transformer 실행" }).press("Enter");
+  const chart = lab.locator(".mini-transformer-matrix-stack table").first();
+  await expect(chart.locator("button")).toHaveCount(9);
+  await expect(chart.locator('button[data-masked="true"]')).toHaveCount(3);
+  await expect(chart.locator(".array-cell-target")).toHaveAccessibleName(/미래 단어 가림/);
+  for (const width of [1440, 782, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(() => document.fonts.ready);
+    await lab.getByRole("button", { name: "Mini Transformer 실행" }).press("Enter");
+    await lab.locator(".mini-reading button").press("Enter");
+    const target = chart.locator(".array-cell-target");
+    await expect(target).toBeFocused();
+    await target.press("ArrowDown");
+    const lower = chart.locator('[data-array-row="1"][data-array-column="1"]');
+    await expect(lower).toBeFocused();
+    await lower.press("Space");
+    await expect(lab.locator(".mini-coordinate")).toContainText("[1, 1]");
+    await expect(lab.locator(".mini-coordinate")).toContainText("참조 가능한 단어");
+    await expect(lab.locator(".mini-coordinate b")).toHaveText((await lower.textContent()) ?? "");
+    const geometry = await chart.evaluate(table => {
+      const headings = Array.from(table.querySelectorAll("th[scope=col]"), node => node.getBoundingClientRect());
+      return Array.from(table.querySelectorAll("button"), (button, index) => {
+        const rect = button.getBoundingClientRect();
+        const header = headings[index % headings.length];
+        return [Math.abs(header.x + header.width / 2 - rect.x - rect.width / 2), rect.width, rect.height, parseFloat(getComputedStyle(button).fontSize)];
+      });
+    });
+    console.log(width, geometry[0]);
+    await chart.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: info.outputPath("matrix-" + width + ".png") });
+    expect.soft(geometry.every(([delta, w, h, font]) => delta < 1 && w >= 48 && h >= 52 && font >= 15)).toBe(true);
+    expect.soft(await chart.evaluate(node => node.parentElement ? node.parentElement.scrollWidth - node.parentElement.clientWidth : Infinity)).toBeLessThanOrEqual(1);
+    await lower.press("ArrowUp");
+    await target.press("Enter");
+    await expect(chart.locator('[data-array-row="0"][data-array-column="1"]')).toHaveAttribute("aria-pressed", "true");
+  }
 });

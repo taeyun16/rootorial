@@ -112,8 +112,8 @@ export function NetworkPolicyConceptCheck({
       review: { href: "#stateful-return", label: t("관련 내용 복습", "Review this topic") },
       index: "04",
       prompt: t(
-        "허용된 client → app 연결의 reply를 최소 권한으로 여는 규칙은?",
-        "Which rule opens the reply of an allowed client-to-app connection with least privilege?",
+        "이 단일 서비스 모델에서 포트 범위를 열지 않고 연결 상태로 응답을 허용하는 규칙은?",
+        "In this single-service model, which rule admits replies by connection state without opening a port range?",
       ),
       options: [
         { value: "reply-is-new-to-opposite-port", label: t("reply를 반대 방향의 새로운 연결로 취급", "treat the reply as a new reverse connection") },
@@ -127,8 +127,8 @@ export function NetworkPolicyConceptCheck({
         "Correct. The reply tuple belongs to existing connection state, so it does not need a broad reverse-port rule.",
       ),
       incorrectFeedback: t(
-        "service port를 열었다고 reply가 가는 ephemeral port 범위까지 똑같이 열지는 마세요. 의도한 flow의 reply인지는 connection state가 가려 줍니다.",
-        "Do not mirror service ports with a broad ephemeral range. Connection state identifies whether the packet is the intended flow's reply.",
+        "service port를 열었다고 reply가 가는 ephemeral port 범위까지 똑같이 열지는 마세요. established는 기존 연결의 양방향에 적용됩니다.",
+        "Do not mirror service ports with a broad ephemeral range. The established state can match both directions of existing connections.",
       ),
     },
     {

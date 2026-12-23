@@ -71,32 +71,32 @@ test("completes lookup evidence, four repairs, and concepts in the Korean admin 
   await expect(page.getByText("필수 LAB · TOKEN → ROW → GRADIENT", { exact: true })).toBeVisible();
   await expect(page.getByText("별도 활동 · EMBEDDING RULE DEBUGGER", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "forward의 gather와 backward의 scatter-add를 실제 NumPy로 이어 봅니다" })).toBeVisible();
-  await expect(page.getByText("lookup, one-hot, masked mean이 같은 값을 내는지 확인", { exact: true })).toBeVisible();
+  await expect(page.getByText("lookup과 one-hot 곱을 비교하고 PAD를 뺀 평균 계산", { exact: true })).toBeVisible();
   await expect(page.getByText("반복되는 token의 scatter-add 고치기", { exact: true })).toBeVisible();
   await expect(page.locator(".embeddings-python-bridge .notebook-cell")).toHaveCount(2);
 
   const lab = page.locator(".embeddings-lookup-lab");
   await expect(lab.locator('[data-interactive-ready="true"]')).toHaveCount(1, { timeout: 30_000 });
-  await lab.getByLabel("tokenize할 텍스트").fill("123");
-  await lab.getByLabel("T · token pieces").fill("1");
-  await lab.getByLabel("D · row dimensions").fill("2");
-  await lab.getByRole("button", { name: "tokenize + lookup 실행" }).click();
+  await lab.getByLabel("조각으로 나눌 글").fill("123");
+  await lab.getByLabel("T · 조각 수").fill("1");
+  await lab.getByLabel("D · 한 행의 숫자 수").fill("2");
+  await lab.getByRole("button", { name: "글을 나누고 표에서 찾기" }).click();
   await expect(lab.locator(".embeddings-runtime-fallback")).toContainText("글자가 포함된 단어를 하나 이상 입력하세요");
   await lab.getByRole("button", { name: "안전하게 초기화" }).click();
-  await expect(lab.getByLabel("tokenize할 텍스트")).toBeFocused();
+  await expect(lab.getByLabel("조각으로 나눌 글")).toBeFocused();
 
-  await lab.getByLabel("T · token pieces").fill("2");
-  await lab.getByLabel("D · row dimensions").fill("2");
-  await lab.getByRole("button", { name: "tokenize + lookup 실행" }).click();
+  await lab.getByLabel("T · 조각 수").fill("2");
+  await lab.getByLabel("D · 한 행의 숫자 수").fill("2");
+  await lab.getByRole("button", { name: "글을 나누고 표에서 찾기" }).click();
   await expect(lab.locator(".embeddings-live-feedback")).toContainText("예측 수정 필요");
   await expect(lab.locator(".embeddings-live-feedback")).toContainText("T=3, D=2");
   await expect(lab.locator(".embeddings-evidence .is-complete")).toHaveCount(0);
 
-  const repeatedPreset = lab.getByRole("button", { name: "반복 token" });
+  const repeatedPreset = lab.getByRole("button", { name: "반복 토큰" });
   await repeatedPreset.click();
-  await lab.getByLabel("T · token pieces").fill("3");
-  await lab.getByLabel("D · row dimensions").fill("2");
-  const runLookup = lab.getByRole("button", { name: "tokenize + lookup 실행" });
+  await lab.getByLabel("T · 조각 수").fill("3");
+  await lab.getByLabel("D · 한 행의 숫자 수").fill("2");
+  const runLookup = lab.getByRole("button", { name: "글을 나누고 표에서 찾기" });
   await runLookup.click();
   await expect(runLookup).toBeFocused();
   await expect(lab.locator(".embeddings-live-feedback")).toContainText("예측 확인");
@@ -124,15 +124,15 @@ test("completes lookup evidence, four repairs, and concepts in the Korean admin 
   await runUpdate.click();
   await expect(lab.locator(".embeddings-live-feedback")).toContainText("공개된 결과를 재사용하지 말고");
   await expect(lab.locator(".embeddings-evidence .is-complete")).toHaveCount(2);
-  await lab.getByLabel("tokenize할 텍스트").fill("cat cat runs ");
+  await lab.getByLabel("조각으로 나눌 글").fill("cat cat runs ");
   await runLookup.click();
   await runUpdate.click();
   await expect(lab.locator(".embeddings-live-feedback")).toContainText("공개된 결과를 재사용하지 말고");
   await expect(lab.locator(".embeddings-evidence .is-complete")).toHaveCount(2);
 
   await repeatedPreset.click();
-  await lab.getByLabel("T · token pieces").fill("3");
-  await lab.getByLabel("D · row dimensions").fill("2");
+  await lab.getByLabel("T · 조각 수").fill("3");
+  await lab.getByLabel("D · 한 행의 숫자 수").fill("2");
   await runLookup.click();
   await compareLookup.click();
   await affectedRows.fill("2,5");
@@ -178,7 +178,7 @@ test("completes lookup evidence, four repairs, and concepts in the Korean admin 
   await page.locator('[data-question-id="cosine-contract"] [data-option-value="angle-not-id-or-magnitude"]').click();
   await page.locator('[data-question-id="pooling-order"] [data-option-value="masked-mean-drops-pad-and-order"]').click();
   await page.getByRole("button", { name: "임베딩 규칙 확인하기" }).click();
-  await expect(page.getByText("이해 확인 완료 — 필수 lookup·gradient 실습도 끝났는지 확인하세요.")).toBeVisible();
+  await expect(page.getByText("이해 확인 완료 — 필수 행 찾기와 기울기 실습도 끝났는지 확인하세요.")).toBeVisible();
 
   await expect(page.locator(".embeddings-completion-checklist .is-complete")).toHaveCount(3);
   await expectCompletionClosedInPreview(page);
@@ -206,7 +206,7 @@ test("keeps the English draft keyboard-usable at 390px with fallback and no heav
   await expect(page).toHaveTitle("[Preview] 05. Tokens and Embeddings · Rootorial");
   await expect(page.getByRole("heading", { name: "Tokens and Embeddings" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Connect forward gather to backward scatter-add in real NumPy" })).toBeVisible();
-  await expect(page.getByText("Check that lookup, one-hot, and masked mean agree", { exact: true })).toBeVisible();
+  await expect(page.getByText("Compare lookup with one-hot multiplication, then compute a masked mean", { exact: true })).toBeVisible();
   await expect(page.getByText("Fix scatter-add for repeated tokens", { exact: true })).toBeVisible();
   await expect(page.locator(".embeddings-python-bridge .notebook-cell")).toHaveCount(2);
 

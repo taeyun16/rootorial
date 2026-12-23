@@ -426,14 +426,14 @@ export function NotebookCell({
 
         {expanded ? (
           <>
-            <p className="notebook-cell-instruction">
+            <p className="notebook-cell-instruction" id={`${titleId}-keys`}>
               {isKo
                 ? supportCode
-                  ? "핵심 단계 수정 → 고정 준비 코드와 함께 실행 (Shift+Enter)"
-                  : "선택: 전체 코드 수정 → 코드 실행 (Shift+Enter)"
+                  ? "핵심 단계 수정 → 고정 준비 코드와 함께 실행 (Shift+Enter) · Tab으로 다음 항목 이동"
+                  : "선택: 전체 코드 수정 → 코드 실행 (Shift+Enter) · Tab으로 다음 항목 이동"
                 : supportCode
-                  ? "Edit the learner steps → run with fixed setup (Shift+Enter)"
-                  : "Optional: edit the full code → Run code (Shift+Enter)"}
+                  ? "Edit the learner steps → run with fixed setup (Shift+Enter) · Tab moves to the next control"
+                  : "Optional: edit the full code → Run code (Shift+Enter) · Tab moves to the next control"}
             </p>
 
             <div className="notebook-cell-editor-shell">
@@ -442,6 +442,7 @@ export function NotebookCell({
                 onChange={setCode}
                 onRun={runCode}
                 ariaLabel={resolvedAriaLabel}
+                describedBy={`${titleId}-keys`}
                 minHeight={editorMinHeight}
               />
             </div>

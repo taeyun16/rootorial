@@ -81,7 +81,7 @@ export function VethRoutingIncidentLab({
     "duplicate-bridge-address": {
       number: "02",
       title: t("client와 app이 같은 10.20.0.2/24 사용", "Client and app both use 10.20.0.2/24"),
-      evidence: "client$ ip -br addr → eth0 10.20.0.2/24\napp$ ip -br addr → eth0 10.20.0.2/24",
+      evidence: "client$ ip -br addr → eth0 UP 10.20.0.2/24\napp$ ip -br addr → eth0 UP 10.20.0.2/24",
       prompt: t("같은 L2 subnet은 유지하면서 endpoint identity를 분리하세요.", "Keep one Layer 2 subnet, but give each endpoint its own address."),
     },
     "forwarding-disabled": {

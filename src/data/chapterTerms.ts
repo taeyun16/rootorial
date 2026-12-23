@@ -165,3 +165,44 @@ export const chapterTerms: Record<string, ChapterTerm[]> = {
     term("유입과 유출", "ingress / egress", "경계를 기준으로 들어오는 흐름과 나가는 흐름을 구분합니다.", "Traffic entering and leaving a network boundary."),
   ],
 };
+
+export type ChapterAbbreviation = Readonly<{
+  short: string;
+  expansion: string;
+  meaning: Readonly<{ ko: string; en: string }>;
+}>;
+
+function abbr(short: string, expansion: string, ko: string, en: string): ChapterAbbreviation {
+  return { short, expansion, meaning: { ko, en } };
+}
+
+// Abbreviations that a chapter uses repeatedly before or without spelling them out.
+// They appear next to the chapter's terms so a beginner can decode them before the first activity.
+export const chapterAbbreviations: Record<string, ChapterAbbreviation[]> = {
+  "memory-and-virtual-addresses": [
+    abbr("VPN", "virtual page number", "가상 페이지 번호. 가상 주소를 page 크기로 나눈 몫입니다. 네트워크의 VPN과는 다른 말입니다.", "The virtual address divided by the page size. It is unrelated to a networking VPN."),
+    abbr("PFN", "physical frame number", "물리 프레임 번호. 실제 메모리에서 page가 놓인 frame의 번호입니다.", "The number of the frame in physical memory that holds a page."),
+    abbr("VMA", "virtual memory area", "가상 메모리 영역. /proc/PID/maps의 한 줄이 보여 주는 주소 범위와 권한입니다.", "The address range and permissions shown by one line of /proc/PID/maps."),
+    abbr("RSS", "resident set size", "지금 RAM에 올라와 있는 양입니다. mapping된 크기와 다를 수 있습니다.", "How much is in RAM right now, which can differ from how much is mapped."),
+    abbr("KiB", "kibibyte", "1 KiB는 1024바이트입니다. 이 장의 page는 4 KiB입니다.", "1 KiB is 1024 bytes. Pages in this chapter are 4 KiB."),
+  ],
+  "networking-from-a-packet": [
+    abbr("MAC", "media access control address", "같은 링크 안에서 장치를 구별하는 하드웨어 주소입니다.", "The hardware address that identifies a device on one link."),
+    abbr("MTU", "maximum transmission unit", "한 링크가 한 번에 실어 보낼 수 있는 IP 패킷의 최대 크기입니다.", "The largest IP packet a link can carry at once."),
+    abbr("TTL", "time to live", "IP 패킷이 거칠 수 있는 router 수의 한도입니다. router를 지날 때마다 1씩 줄어듭니다.", "How many routers an IP packet may still pass. Each router lowers it by one."),
+    abbr("SYN", "synchronize", "TCP 연결을 열 때 처음 보내는 패킷의 표시입니다.", "The flag on the first packet that opens a TCP connection."),
+  ],
+  "veth-bridges-and-routing": [
+    abbr("L2", "layer 2 (data link)", "2계층. 같은 링크 안에서 MAC 주소를 보고 프레임을 전달하는 단계입니다.", "The layer that delivers frames within one link by MAC address."),
+    abbr("CIDR", "Classless Inter-Domain Routing", "주소 범위를 적는 방법입니다. 10.0.1.0/24는 앞 24비트가 같은 주소 256개입니다.", "A way to write an address range. 10.0.1.0/24 is the 256 addresses that share the first 24 bits."),
+    abbr("NAT", "network address translation", "패킷의 주소를 다른 주소로 바꿔 보내는 일입니다.", "Rewriting a packet's address on its way through."),
+  ],
+  "network-policy-and-firewalls": [
+    abbr("NAT", "network address translation", "패킷의 주소를 다른 주소로 바꿔 보내는 일입니다.", "Rewriting a packet's address on its way through."),
+    abbr("UDP", "User Datagram Protocol", "연결을 맺지 않고 데이터를 보내는 전송 방식입니다.", "A transport that sends data without setting up a connection."),
+  ],
+  "service-discovery-and-load-balancing": [
+    abbr("L4", "layer 4 (transport)", "4계층. IP 주소와 포트를 보고 연결 단위로 서버를 고릅니다.", "Picks a server per connection from the IP address and port."),
+    abbr("L7", "layer 7 (application)", "7계층. HTTP 요청의 내용을 보고 요청마다 경로를 정합니다.", "Routes each request by reading the content of the HTTP request."),
+  ],
+};

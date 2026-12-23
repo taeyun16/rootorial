@@ -153,8 +153,8 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
               "capacity      ip -s link; ss -s (one window)     edge/app ch 7",
             ].join("\n")}</pre>
             <p>{t(
-              "관찰 하나는 자기 주장만 증명합니다. capacity 계산이 통과했다고 data가 private이라는 뜻은 아니고, firewall이 올바르다고 route가 생기지는 않습니다. 그래서 capstone은 일곱 가지를 모두 요구하고, 그다음에 조립한 플랫폼에서 네 가지 scenario를 따로 실행합니다.",
-              "An observation proves only its own claim. A capacity calculation that passes does not show that data is private, and a correct firewall does not create a route. The capstone therefore asks for all seven, and then runs four scenarios on the assembled platform.",
+              "각 명령은 검증의 출발점입니다. app의 ss는 그곳의 리스너를 보여 줍니다. 격리는 host와 다른 namespace에서도 비교하고, 금지한 경로로 접근할 수 없는지 확인해야 합니다. 경로 조회는 실제 왕복으로, 용량은 같은 구간의 부하와 한도로 교차 확인하세요. capacity 계산이 통과했다고 data가 private이라는 뜻은 아니고, firewall이 올바르다고 route가 생기지는 않습니다. 그래서 capstone은 일곱 가지를 모두 요구하고, 그다음에 조립한 플랫폼에서 네 가지 scenario를 따로 실행합니다.",
+              "Each command is a starting point. In app, ss shows a local listener. To check isolation, compare the host and other namespaces and test that forbidden paths fail. Cross-check route lookups with round trips and capacity with load and limits over the same interval. A capacity calculation that passes does not show that data is private, and a correct firewall does not create a route. The capstone therefore asks for all seven, and then runs four scenarios on the assembled platform.",
             )}</p>
             <p>{t(
               "각 검사 기록을 짧은 값으로 요약한 것을 지문(fingerprint)이라고 합니다. 여기서 쓰는 FNV-1a는 실수로 바뀐 내용을 찾을 때 쓰는 비교 방법입니다. 이 값만으로는 누가 기록을 만들었는지, 누가 일부러 고쳤는지 알 수 없습니다.",

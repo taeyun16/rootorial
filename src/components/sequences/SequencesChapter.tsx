@@ -1,3 +1,5 @@
+import { AppliedTransferCheck } from "../AppliedTransferCheck";
+import { NumberExample, NumberExampleLink, NumberOptions } from "../formula-explorers/NumberExample";
 import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -10,7 +12,11 @@ import {
   sequencesBatchedUnrollCode,
   sequencesTemporalGradientRepairCode,
 } from "../../data/sequencesNotebook";
-import { canCompleteSequencesChapter } from "../../features/sequences/sequence-model";
+import {
+  canCompleteSequencesChapter,
+  runSequenceTrace,
+  sequencePresets,
+} from "../../features/sequences/sequence-model";
 import { useLocale } from "../../features/localization/localization";
 import { AuthControls } from "../AuthControls";
 import { ChapterToc } from "../ChapterToc";
@@ -22,7 +28,7 @@ import { MathFormula } from "../MathFormula";
 import { NotebookCell } from "../NotebookCell";
 import { PublicLearningProof } from "../PublicLearningProof";
 import { RootorialMark } from "../RootorialMark";
-import { TransformerLearningGuide, TransformerStartLink } from "../TransformerLearningGuide";
+import { LabRecall, TransformerLearningGuide, TransformerStartLink } from "../TransformerLearningGuide";
 import { SequenceDebuggerLab } from "./SequenceDebuggerLab";
 import { SequenceMemoryLab } from "./SequenceMemoryLab";
 import { SequencesConceptCheck } from "./SequencesConceptCheck";
@@ -32,8 +38,8 @@ import { BreakableTitle } from "../BreakableTitle";
 
 const tocItems = {
   ko: [
-    { id: "order", label: "순서와 state" },
-    { id: "recurrence", label: "RNN unroll" },
+    { id: "order", label: "순서와 기억" },
+    { id: "recurrence", label: "한 단계씩 기억하기" },
     { id: "memory-lab", label: "필수 기억 실습" },
     { id: "gradient", label: "선택 · 시간축 gradient" },
     { id: "numpy-bridge", label: "NumPy로 다시 증명" },
@@ -57,8 +63,53 @@ const tocItems = {
   ],
 } as const;
 
-const forwardRows = [[1], [0], [-1]];
-const reverseRows = [[-1], [0], [1]];
+const forwardRows = sequencePresets["short-gap"].tokens.map(token => [token.input]);
+const reverseRows = sequencePresets.reversed.tokens.map(token => [token.input]);
+
+function MemoryExample() {
+  const { locale } = useLocale();
+  const t = (ko: string, en: string) => locale === "ko" ? ko : en;
+  const [reversed, setReversed] = useState(0);
+  const [gain, setGain] = useState(0.5);
+  const { steps, finalHidden } = runSequenceTrace(reversed ? "reversed" : "short-gap", "rnn", gain);
+  const opposite = runSequenceTrace(reversed ? "short-gap" : "reversed", "rnn", gain);
+  const fmt = (n: number) => Number(n.toFixed(3));
+  return (
+    <NumberExample
+      question={t("평균이 0이면 마지막 기억도 0일까요?", "If the mean is zero, is the last memory zero too?")}
+      lab="#memory-lab"
+      practice={t(
+        `세 수를 읽고 남은 기억은 ${fmt(finalHidden)}입니다. 실습의 ‘긴 간격’에서는 1 뒤에 0이 여섯 번 옵니다. 첫 입력을 조금 바꾸면 마지막 기억에 얼마나 영향이 남을까요?`,
+        `After three inputs the memory is ${fmt(finalHidden)}. In “Long gap”, six zeros follow the 1. Predict how much a small change to that first input will affect the final memory.`,
+      )}
+      calculation={<>
+        <p>{t("기억은 0에서 시작합니다. 지금 입력에 이전 기억의 일부를 더하고, tanh라는 함수로 결과를 −1과 1 사이로 줄입니다.", "Start with zero memory. Add a fraction of the previous memory to each input. The tanh function squeezes the sum between −1 and 1.")}</p>
+        {steps.map(({ tokenId, index, input, hidden }) => (
+          <code key={tokenId}>h{index + 1} = tanh({input} + {gain} × ({fmt(index === 0 ? 0 : steps[index - 1].hidden)})) ≈ {fmt(hidden)}</code>
+        ))}
+        <p>{t("계산에는 반올림 전 기억을 사용합니다. 가운데 입력이 0이어도 첫 기억이 남아 있는 이유를 두 번째 줄에서 찾아보세요.", "The calculation uses unrounded memories. Look at the second line to see why the first memory still matters when the input is zero.")}</p>
+      </>}
+    >
+      <p>{t("1, 0, −1을 차례로 읽으면 매번 새 기억이 생깁니다. 순서를 뒤집고 마지막 기억의 부호를 비교하세요.", "Read 1, 0, −1, updating the memory each time. Reverse the order and compare the sign of the final memory.")}</p>
+      <NumberOptions label={t("읽는 순서", "Reading order")} selected={reversed} onSelect={setReversed}
+        options={[forwardRows, reverseRows].map((rows, value) => ({ value, label: rows.flat().join(" → ") }))} />
+      <NumberOptions label={t("이전 기억에 곱할 수 (r)", "Multiply the previous memory by r")} selected={gain} onSelect={setGain}
+        options={[0.25, 0.5, 1].map(value => ({ value, label: String(value) }))} />
+      <table>
+        <thead><tr><th>{t("순서", "Step")}</th><th>{t("입력", "Input")}</th><th>{t("이전 기억", "Before")}</th><th>{t("새 기억", "After")}</th></tr></thead>
+        <tbody>{steps.map(({ tokenId, index, input, hidden }) => (
+          <tr key={tokenId} data-highlight={index === steps.length - 1}>
+            <th scope="row">{index + 1}</th><td>{input}</td><td>{fmt(index === 0 ? 0 : steps[index - 1].hidden)}</td><td>{fmt(hidden)}</td>
+          </tr>
+        ))}</tbody>
+      </table>
+      <p role="status">
+        <strong>{t("마지막 기억", "Final memory")} {fmt(finalHidden)} · {t("반대 순서", "Opposite order")} {fmt(opposite.finalHidden)}</strong><br />
+        {t("두 순서의 평균은 모두 0입니다. 여기서는 첫 입력의 영향이 점차 작아져 마지막 입력이 기억의 부호를 결정합니다.", "Both orders average to zero. Here the first input’s influence fades, so the last input determines the sign.")}
+      </p>
+    </NumberExample>
+  );
+}
 
 export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }) {
   const { locale } = useLocale();
@@ -113,22 +164,23 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
             </p>
             <div className="lesson-number">06</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
-            <TransformerStartLink chapterSlug="sequences" ko="입력 순서를 바꿔 보세요" en="Change the input order" />
+            <TransformerStartLink chapterSlug="sequences" ko="첫 신호의 영향이 남을지 예측하세요" en="Predict whether the first signal still matters" />
             <p className="lesson-deck">
               {isKo ? (
-                <>숫자 1과 3을 읽을 때 1을 먼저 읽는 경우와 3을 먼저 읽는 경우를 비교합니다. 같은 두 값을 <em>다른 순서</em>로 읽으면 마지막에 남는 기억도 달라질까요?</>
+                <>숫자 1, 0, −1을 더하면 순서를 뒤집어도 합은 0입니다. 같은 세 숫자를 <em>하나씩 읽고 기억한다면</em> 마지막에 남는 값도 같을까요?</>
               ) : (
-                <>Compare reading 1 followed by 3 with reading 3 followed by 1. If the same two values arrive in a <em>different order</em>, will the final memory change?</>
+                <>The numbers 1, 0, −1 sum to zero in either order. If you <em>remember them one at a time</em>, do you end up with the same number?</>
               )}
             </p>
+            <NumberExampleLink href="#recurrence" />
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
             <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
-                <li>{t("순서가 있는 embedding [B,T,D]를 같은 cell에 차례로 넣고, 모든 시점의 hidden [B,T,H]와 마지막 state [B,H]를 구분할 수 있다.", "Feed ordered embeddings [B,T,D] through a shared cell and distinguish hidden trace [B,T,H] from final state [B,H].")}</li>
-                <li>{t("같은 입력도 순서를 바꾸면 마지막 기억이 달라질 수 있는 이유를 한 단계씩 설명할 수 있다.", "Trace how changing the order of the same inputs can change the final memory.")}</li>
-                <li>{t("첫 token까지 가는 gradient를 국소 Jacobian의 곱으로 계산해, forward에서 기억이 남는 것과 gradient가 살아남는 것을 구분할 수 있다.", "Compute the gradient to the first token as a product of local Jacobians and distinguish forward memory from gradient preservation.")}</li>
-                <li>{t("LSTM에서 기억을 넘기고(carry), 새로 쓰고(write), 드러내는(reveal) gate를 조립하고 cₜ와 hₜ의 역할을 구분할 수 있다.", "Assemble LSTM carry, write, and reveal gates and distinguish c_t from h_t.")}</li>
-                <li>{t("긴 recurrent 경로가 Attention의 직접 정보 접근이 필요해지는 이유를 설명할 수 있다.", "Explain why long recurrent paths motivate Attention's direct access to information.")}</li>
+                <li>{t("입력의 순서를 뒤집어도 평균이 같은 이유를 설명합니다.", "Explain why reversing the input leaves its mean unchanged.")}</li>
+                <li>{t("한 번에 하나씩 읽으며 지금까지의 기억을 숫자로 기록합니다.", "Read one input at a time and record the memory after each step.")}</li>
+                <li>{t("이전 기억을 얼마나 반영하는지 바꿔 마지막 결과를 비교합니다.", "Change how much of the previous memory is used and compare final results.")}</li>
+                <li>{t("첫 입력이 마지막 기억에 얼마나 영향을 주는지 살펴봅니다.", "Check how much the first input affects the final memory.")}</li>
+                <li>{t("긴 문장에서 앞 단어를 직접 다시 읽는 방법이 왜 유용한지 설명합니다.", "Explain why looking back at an earlier word can help with long sentences.")}</li>
               </ul>
             </details>
           </header>
@@ -137,30 +189,30 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
 
           <section className="article-section" id="order">
             <div className="margin-label">01 — ORDERED ROWS</div>
-            <h2>{t("평균이 지운 순서를 state update가 다시 모델링합니다", "State updates model the order that a mean erased")}</h2>
+            <h2>{t("같은 세 숫자도 읽는 순서가 다를 수 있습니다", "What does the average leave out?")}</h2>
             <p>{t(
-              "앞 장의 lookup은 token 위치마다 행을 남겼지만, 단순 평균은 [signal, gap, cancel]과 그 역순을 같은 값으로 만들었습니다. sequence model은 위치를 평균 내지 않고 첫 행부터 하나씩 읽습니다. 지금의 hidden state는 지금까지 읽은 앞부분(prefix)을 고정된 폭으로 요약한 것입니다.",
-              "The previous chapter's lookup retained one row per token, but a plain mean gave [signal, gap, cancel] the same sum as its reverse. A sequence model does not average positions first: it reads rows one by one. Current hidden state is a fixed-width summary of the prefix seen so far.",
+              "앞 장에서 토큰마다 숫자 한 줄을 가져왔습니다. 이 줄들을 평균 내면 어떤 토큰이 먼저 왔는지 알 수 없습니다. 순환 신경망(RNN)은 한 줄씩 읽고 지금까지 본 내용을 숫자로 요약합니다. 이 요약을 은닉 상태, 여기서는 기억이라고 부릅니다.",
+              "Last time, each token gave us a row of numbers. Their mean loses the order. A recurrent neural network (RNN) reads one row at a time and summarizes what it has read so far. This summary is its hidden state, which we call memory here.",
             )}</p>
             <div className="concept-callout sequences-prerequisite">
               <span className="callout-mark">↩</span>
               <div>
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
                 <p>{t(
-                  "벡터 장의 shape, 신경망 장의 tanh와 공유 weight, 훈련 장의 chain rule, embedding 장의 순서대로 꺼낸 행을 그대로 씁니다.",
-                  "Reuse vector shapes and tanh, shared neural-network weights, the training chapter's chain rule, and ordered embedding lookup rows.",
+                  "앞 장처럼 한 줄이 한 토큰에 해당합니다. 여기서는 계산을 따라가기 쉽도록 한 줄에 숫자 하나만 넣고, 모든 단계에서 같은 계산 규칙을 씁니다.",
+                  "Each row still represents a token. To make the arithmetic easy to follow, use a single number in each row and apply the same rule at every step.",
                 )}</p>
                 <PreviousChapterLink />
               </div>
             </div>
             <div className="sequences-order-pair">
               <article>
-                <span>{t("정방향 rows", "Forward rows")}</span>
+                <span>{t("처음 순서", "Forward rows")}</span>
                 <ArrayDiagram values={forwardRows} shape={[3, 1]} label={t("정방향 입력", "forward input")} rowLabels={["t0", "t1", "t2"]} columnLabels={["x"]} tone="indigo" compact />
                 <strong>{t("합 = 0, 순서 = + → 0 → −", "sum = 0, order = + → 0 → −")}</strong>
               </article>
               <article>
-                <span>{t("역방향 rows", "Reversed rows")}</span>
+                <span>{t("반대 순서", "Reversed rows")}</span>
                 <ArrayDiagram values={reverseRows} shape={[3, 1]} label={t("역방향 입력", "reversed input")} rowLabels={["t0", "t1", "t2"]} columnLabels={["x"]} tone="forest" compact />
                 <strong>{t("합 = 0, 순서 = − → 0 → +", "sum = 0, order = − → 0 → +")}</strong>
               </article>
@@ -168,9 +220,9 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
             <div className="concept-callout misconception-callout">
               <span className="callout-mark">≠</span>
               <div>
-                <strong>{t("hidden state는 전체 과거의 무손실 저장소가 아닙니다", "Hidden state is not a lossless store of the entire past")}</strong>
+                <strong>{t("기억에는 과거의 일부만 남을 수 있습니다", "Hidden state is not a lossless store of the entire past")}</strong>
                 <p>{t(
-                  "고정된 H개 숫자에 prefix를 압축하므로 어떤 정보는 유지되고 어떤 정보는 섞이거나 사라질 수 있습니다. state가 존재한다는 사실만으로 장기 기억을 보장하지 않습니다.",
+                  "문장이 길어져도 기억을 담는 숫자의 개수 H는 그대로입니다. 앞에서 읽은 단어의 정보가 다른 단어와 섞이거나 사라질 수 있습니다.",
                   "A prefix is compressed into H numbers, so some information may remain while other information mixes or disappears. Having a state does not by itself give long-term memory.",
                 )}</p>
               </div>
@@ -180,9 +232,10 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
           <section className="article-section" id="recurrence">
             <div className="margin-label">02 — SHARED RECURRENCE</div>
             <h2>{t("입력을 하나 읽을 때마다 기억을 갱신합니다", "Update the memory after each input")}</h2>
+            <MemoryExample />
             <p>{t(
-              "입력 번호 t는 0부터 셉니다. hₜ는 입력을 t개 읽은 뒤의 기억입니다. 첫 입력 x₀을 읽기 전에는 h₀=0입니다. 지금 입력에 이전 기억의 r배를 더한 뒤, tanh로 값을 −1과 1 사이로 줄입니다. 예를 들어 x₀=1이면 첫 결과는 h₁=tanh(1+r×0) ≈ 0.762입니다. 다음에는 이 값을 x₁과 함께 씁니다.",
-              "Input positions t start at 0. The state hₜ is the memory after reading t inputs. Before the first input x₀, h₀=0. Add the current input to r times the previous memory. The function tanh maps the result between −1 and 1. If x₀=1, then h₁=tanh(1+r×0) ≈ 0.762. Use that state with x₁ next.",
+              "입력 번호 t는 0부터 셉니다. hₜ는 입력을 t개 읽은 뒤의 기억입니다. x₀을 읽기 전의 기억은 h₀=0입니다. 첫 입력이 1이면 h₁=tanh(1+r×0) ≈ 0.762이고, −1이면 약 −0.762입니다. r은 다음 계산에 이전 기억을 얼마나 반영할지 정합니다.",
+              "Inputs are numbered from zero. The state hₜ is the memory after t inputs. Before reading x₀, h₀=0. If the first input is 1, h₁=tanh(1+r×0) ≈ 0.762. Starting with −1 gives about −0.762. The multiplier r controls how much of that memory enters the next step.",
             )}</p>
             <MathFormula latex={String.raw`h_{t+1}=\tanh(x_t+r h_t),\qquad h_0=0`} display />
             <div className="sequences-unroll">
@@ -198,13 +251,21 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
             )}</p>
           </section>
 
-          <div id="memory-lab">
+          <div id="memory-lab" className="lab-entry">
+            <LabRecall
+              question={t("숫자 세 개가 왜 일곱 개로 바뀌었을까요?", "Why are there seven inputs instead of three?")}
+              explanation={t(
+                "앞 장의 평균은 순서를 잃었죠. 여기서는 한 번에 숫자 하나를 읽고 기억을 갱신합니다. 처음 선택된 ‘긴 간격’은 1 뒤에 0이 여섯 번 나와요. 예제와 비교하려면 ‘짧은 간격’의 1, 0, −1과 ‘순서 뒤집기’의 −1, 0, 1을 같은 설정으로 실행하세요.",
+                "Averaging rows lost their order. Here each number updates a memory. The initial “Long gap” uses 1 followed by six zeros. To match the example, run “Short gap” (1, 0, −1) and “Reverse order” (−1, 0, 1) with the same settings.",
+              )}
+              example="#recurrence"
+            />
             <SequenceMemoryLab onCompletionChange={setMemoryLabComplete} />
           </div>
 
           <section className="article-section" id="gradient">
             <div className="margin-label">04 — OPTIONAL DEEP DIVE · TEMPORAL GRADIENT</div>
-            <h2>{t("먼 신호에 대한 final-state 민감도는 시간축 미분을 연속으로 곱합니다", "Final-state sensitivity to a distant signal multiplies derivatives through time")}</h2>
+            <h2>{t("첫 입력을 조금 바꾸면 마지막 기억은 얼마나 달라질까요?", "Final-state sensitivity to a distant signal multiplies derivatives through time")}</h2>
             <p>{t(
               "마지막 state h_T가 첫 입력 x₀에 얼마나 민감한지 구하려면 중간 state를 하나도 건너뛸 수 없습니다. recurrent edge를 하나 지날 때마다 tanh의 국소 미분과 recurrent gain이 하나씩 곱해집니다. loss의 gradient는 여기에 upstream ∂L/∂h_T를 한 번 더 곱한 것인데, 이 실습은 state 경로만 보려고 그 값을 1로 둡니다.",
               "How much the final state h_T depends on the first input x_0 is decided by every state in between; none can be skipped. Every recurrent edge contributes a tanh local derivative and the recurrent gain. A loss gradient additionally multiplies the upstream factor ∂L/∂h_T; this lab sets that factor to one to isolate the state path.",
@@ -311,22 +372,17 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
 
           <section className="article-section" id="transfer">
             <div className="margin-label">09 — TRANSFER</div>
-            <h2>{t("마지막 query가 첫 증거를 찾는 경로 길이를 비교하세요", "Compare path lengths from the final query to the first clue")}</h2>
-            <p>{t(
-              "길이 T의 RNN에서 첫 token의 정보는 마지막 state까지 T−1개의 recurrent edge를 통과합니다. 다음 장에서는 마지막 query가 허용된 모든 key와 비교하고 value들의 softmax 가중합을 만듭니다. 먼 t0가 큰 weight를 받으면 한 층의 가중 경로로 강하게 참조되지만, 한 위치를 hard-select하는 것은 아닙니다. Q·K·V 계산 자체는 아직 실행하지 않습니다.",
-              "In a length-T RNN, information from the first token crosses T−1 recurrent edges to reach the final state. The next chapter lets the final query compare against every allowed key and form a softmax-weighted sum of values. A distant t0 can receive a large weight through one layer, but Attention does not hard-select a single position. We do not run Q, K, and V calculations yet.",
-            )}</p>
+            <h2>{t("첫 단어를 다시 찾으려면 몇 단계를 거칠까요?", "How many steps does it take to reach the first word?")}</h2>
+            <p>{t("긴 간격 실습에서 첫 번째 입력의 정보는 일곱 번째 기억까지 여섯 번 전달됩니다. 중간에 정보가 약해질 수 있어요. 다음 장에서는 각 단어의 정보를 따로 두고, 필요할 때 질문과 직접 비교하는 어텐션을 배웁니다.", "In the long gap lab, information from the first input passes through six updates to reach the seventh state. It can fade along the way. Attention keeps a separate entry for each word so a query can compare directly with the entries.")}</p>
             <div className="sequences-transfer-task">
-              <strong>{t("전이 과제", "TRANSFER TASK")}</strong>
-              <p>{t(
-                "12-token sequence에서 t0의 증거가 t11에 닿는 recurrent edge 수를 세고, 한 Attention 층에서 t0가 큰 가중치를 받는 경로와 비교하세요. 여러 value의 가중합이라는 점과 position·causal mask가 왜 여전히 별도 규칙인지도 덧붙이세요.",
-                "Count the recurrent edges from evidence at t0 to t11 in a 12-token sequence, then compare them with one Attention layer where t0 receives a large weight. Also note that the output is a weighted sum of values and explain why position and causal masking remain separate rules.",
-              )}</p>
+              <strong>{t("생각해 보기", "Try it")}</strong>
+              <p>{t("단어가 열두 개로 늘어나면 첫 위치에서 마지막까지 열한 번을 거칩니다. 어텐션에서는 한 층에서 첫 단어까지 바로 참고할 수 있습니다. 질문이 바뀌면 각 단어에서 가져오는 비율은 어떻게 달라질까요?", "With twelve words, the first state takes eleven steps to reach the last. In one attention layer the last position can draw directly on the first word. How might a different question change the share taken from each word?")}</p>
               <div className="sequences-path-comparison" aria-label={t("정보 경로 비교", "information path comparison")}>
                 <span>RNN · t0 → t1 → … → t11</span>
-                <span>ATTENTION · Σ α₁₁,ⱼvⱼ · α₁₁,₀ ↑</span>
+                <span>{t("어텐션 · t11에서 t0을 직접 참고", "Attention · t11 reads t0 directly")}</span>
               </div>
             </div>
+            <AppliedTransferCheck chapterSlug="sequences" />
           </section>
 
           <section className="article-section" id="check">

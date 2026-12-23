@@ -24,10 +24,11 @@ import {
   evaluatePracticeMastery,
   type PracticeAttempt,
   type PracticeCheck,
+  type PracticeControl,
 } from "../../features/practice/practice";
 import { useLocale } from "../../features/localization/localization";
-import { DirectChoice } from "../interactive/DirectChoice";
 import {
+  PracticeChoice,
   PracticeDeck,
   PracticeResultChecks,
 } from "../interactive/PracticeDeck";
@@ -149,9 +150,18 @@ export function OptimizationPracticeDeck() {
     );
     const expectedVisible: readonly [number, number] = [-2, 1.5];
     const expectedTransfer: readonly [number, number] = [3.2, -1.8];
+    function wrongSigns(actual: readonly number[], expected: readonly number[]) {
+      const controls: PracticeControl[] = [];
+      if (!closeEnough(actual[0], expected[0])) controls.push("bias");
+      if (!closeEnough(actual[1], expected[1])) controls.push("slope");
+      return controls;
+    }
+    const visibleErrors = wrongSigns(visible, expectedVisible);
+    const transferErrors = wrongSigns(transfer, expectedTransfer);
     updateAttempt("reproduce-step", [
       {
         id: "direction",
+        retryControls: ["prediction"],
         label: t("실행 전 방향 예측", "Prediction before running"),
         passed: stepPrediction === "opposes",
         expected: t("update는 gradient와 반대 방향", "update opposes the gradient"),
@@ -165,21 +175,21 @@ export function OptimizationPracticeDeck() {
       },
       {
         id: "visible-fixture",
+        retryControls: visibleErrors,
         label: t("공개 예시", "Visible example"),
-        passed: closeEnough(visible[0], expectedVisible[0])
-          && closeEnough(visible[1], expectedVisible[1]),
+        passed: visibleErrors.length === 0,
         expected: vectorText(expectedVisible),
         actual: vectorText(visible),
         explanation: t(
-          "bias와 slope는 각각 자기 gradient 성분을 빼야 합니다.",
-          "Bias and slope must each subtract their own gradient component.",
+          "첫 칸은 −1.5에서 0.25×2를 뺍니다. 둘째 칸은 0.5에서 0.25×(−4)를 빼므로 값이 커집니다. 틀린 칸의 부호를 확인하세요.",
+          "Subtract 0.25×2 from −1.5 in the first slot. In the second, subtracting 0.25×(−4) from 0.5 increases it. Check the sign in the slot you missed.",
         ),
       },
       {
         id: "transfer-fixture",
+        retryControls: transferErrors,
         label: t("두 번째 예시", "Second example"),
-        passed: closeEnough(transfer[0], expectedTransfer[0])
-          && closeEnough(transfer[1], expectedTransfer[1]),
+        passed: transferErrors.length === 0,
         expected: vectorText(expectedTransfer),
         actual: vectorText(transfer),
         explanation: t(
@@ -200,6 +210,7 @@ export function OptimizationPracticeDeck() {
     updateAttempt("diagnose-overshoot", [
       {
         id: "loss-prediction",
+        retryControls: ["prediction"],
         label: t("다음 loss 예측", "Next-loss prediction"),
         passed: diagnosePrediction === "loss-increases",
         expected: `${formatNumber(broken.initialLoss)} → ${formatNumber(broken.nextLoss)}`,
@@ -213,17 +224,19 @@ export function OptimizationPracticeDeck() {
       },
       {
         id: "first-failed-contract",
+        retryControls: ["diagnosis"],
         label: t("첫 실패 규칙", "First failed rule"),
         passed: diagnosis === "overshoot",
         expected: "overshoot",
         actual: diagnosis,
         explanation: t(
-          "gradient를 더하거나 멈춘 것이 아니라, 반대 방향으로 너무 멀리 이동한 실패입니다.",
-          "The update neither adds the gradient nor stops; it moves too far in the opposite direction.",
+          "목표를 향해 출발했지만 한 번에 너무 멀리 가서 목표 반대편에 더 멀리 도착했습니다. 이렇게 지나치는 현상을 overshoot라고 합니다.",
+          "The step starts toward the target but goes so far past it that you land farther away. This is called overshoot.",
         ),
       },
       {
         id: "repair-rate",
+        retryControls: ["rate"],
         label: t("세 후보 중 안정적 복구", "Stable repair among three candidates"),
         passed: repairRate === 0.2 && repaired.nextLoss < repaired.initialLoss,
         expected: `η=0.2 · loss ${formatNumber(repaired.initialLoss)} → 0.32`,
@@ -249,6 +262,7 @@ export function OptimizationPracticeDeck() {
     updateAttempt("transfer-curvature", [
       {
         id: "transfer-prediction",
+        retryControls: ["prediction"],
         label: t("공개 예시 결과 예측", "Visible-example prediction"),
         passed: transferPrediction === "lands-on-target",
         expected: t("target에 정확히 도착", "lands exactly on target"),
@@ -264,17 +278,19 @@ export function OptimizationPracticeDeck() {
       },
       {
         id: "visible-transfer",
+        retryControls: ["rate"],
         label: t("공개 예시 · w=2, target=0", "Visible example · w=2, target=0"),
         passed: transferRate === 0.1 && closeEnough(visible.nextWeight, 0),
         expected: "w′=0 · loss=0",
         actual: `w′=${formatNumber(visible.nextWeight)} · loss=${formatNumber(visible.nextLoss)}`,
         explanation: t(
-          "선택한 η를 고정 코드의 같은 update 식에 적용했습니다.",
-          "The chosen η was applied to the same update expression in the fixed code.",
+          "시작값이 2이고 목표가 0이면 기울기는 10×(2−0)=20입니다. 2에서 얼마를 빼야 0일까요? 2−η×20에 후보를 넣어 보세요.",
+          "Starting at 2 with target 0 gives a gradient of 10×(2−0)=20. Try each candidate in 2−η×20. Which leaves zero?",
         ),
       },
       {
         id: "second-transfer",
+        retryControls: ["rate"],
         label: t("두 번째 예시 · w=-3, target=1.5", "Second example · w=-3, target=1.5"),
         passed: transferRate === 0.1 && closeEnough(second.nextWeight, 1.5),
         expected: "w′=1.5 · loss=0",
@@ -370,7 +386,8 @@ export function OptimizationPracticeDeck() {
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("직접 채우는 부분", "YOUR PART")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t("실행 전 update 방향 예측", "Predict the update direction before running")}
               value={stepPrediction}
               options={[
@@ -379,17 +396,19 @@ export function OptimizationPracticeDeck() {
               ]}
               onChange={(value) => { setStepPrediction(value); invalidate(activeId); }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="bias"
               label="bias: weights.bias ___ η × gradient.bias"
               value={biasOperator}
               options={[
-                { value: "subtract", label: "−" },
                 { value: "add", label: "+" },
+                { value: "subtract", label: "−" },
               ]}
               onChange={(value) => { setBiasOperator(value); invalidate(activeId); }}
               compact
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="slope"
               label="slope: weights.slope ___ η × gradient.slope"
               value={slopeOperator}
               options={[
@@ -429,7 +448,8 @@ next_w = w - 0.6 × gradient`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("진단 영역", "DIAGNOSIS REGION")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t("다음 loss 예측", "Predict the next loss")}
               value={diagnosePrediction}
               options={[
@@ -438,17 +458,19 @@ next_w = w - 0.6 × gradient`}</code></pre>
               ]}
               onChange={(value) => { setDiagnosePrediction(value); invalidate(activeId); }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="diagnosis"
               label={t("첫 실패 규칙", "First failed rule")}
               value={diagnosis}
               options={[
                 { value: "wrong-sign", label: t("gradient 부호", "Gradient sign") },
-                { value: "overshoot", label: "overshoot" },
                 { value: "stop", label: t("업데이트 정지", "No update") },
+                { value: "overshoot", label: "overshoot" },
               ]}
               onChange={(value) => { setDiagnosis(value); invalidate(activeId); }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rate"
               label={t("세 후보 중 가장 안정적인 복구 η", "Most stable repair η among the candidates")}
               value={repairRate}
               options={diagnoseRepairRates.map((value) => ({ value, label: String(value) }))}
@@ -487,17 +509,19 @@ second:  w=-3, target=1.5`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("전이 영역", "TRANSFER REGION")}</strong>
-            <DirectChoice
+            <PracticeChoice
+              controlId="prediction"
               label={t("공개 예시 결과 예측", "Predict the visible-example outcome")}
               value={transferPrediction}
               options={[
-                { value: "lands-on-target", label: t("target에 정확히 도착", "Lands exactly on target") },
                 { value: "moves-closer", label: t("가까워지지만 남음", "Moves closer") },
                 { value: "overshoots", label: t("target을 지나침", "Overshoots") },
+                { value: "lands-on-target", label: t("target에 정확히 도착", "Lands exactly on target") },
               ]}
               onChange={(value) => { setTransferPrediction(value); invalidate(activeId); }}
             />
-            <DirectChoice
+            <PracticeChoice
+              controlId="rate"
               label={t("두 예시를 한 번에 푸는 η", "One η for both examples")}
               value={transferRate}
               options={transferLearningRates.map((value) => ({ value, label: String(value) }))}

@@ -142,7 +142,7 @@ export function ShapeDebuggingLab({ onCompletionChange }: ShapeDebuggingLabProps
           <p>{isKo ? "정답을 외우기보다 shape가 만들어지는 규칙을 세 번 추적합니다." : "Trace how each shape is formed instead of memorizing the answer."}</p>
         </div>
         <div className="shape-debug-progress">
-          <strong aria-label={isKo ? `${solved}개 중 3개 해결` : `${solved} of 3 solved`}>{solved} / 3</strong>
+          <strong aria-label={isKo ? `${missions.length}개 중 ${solved}개 해결` : `${solved} of 3 solved`}>{solved} / 3</strong>
           <button
             type="button"
             disabled={!hasAttempt}

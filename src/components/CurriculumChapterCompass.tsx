@@ -3,7 +3,8 @@ import { ChapterStartLink } from "./ChapterStartLink";
 import { ChapterHeroAction } from "./ChapterHeroAction";
 import { useId } from "react";
 import { LearningLabGlossary } from "./LearningLabGlossary";
-import { chapterTerms } from "../data/chapterTerms";
+import { chapterAbbreviations, chapterTerms } from "../data/chapterTerms";
+import { ChapterAbbreviations } from "./ChapterAbbreviations";
 import { ChapterTerms } from "./ChapterTerms";
 import { chapterPractice } from "../data/chapterPractice";
 import { requestContentFeedback } from "../features/feedback/content-feedback-events";
@@ -68,6 +69,7 @@ export function CurriculumChapterCompass({
           {t("용어나 결과 해석이 어려워요", "A term or a result is hard to interpret")}
         </button>
       </div>
+      <ChapterAbbreviations items={chapterAbbreviations[chapterSlug] ?? []} />
       <LearningLabGlossary extraTerms={terms?.slice(3)} />
     </section>
   );

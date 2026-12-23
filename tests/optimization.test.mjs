@@ -309,3 +309,30 @@ test("states the optimization completion gate without presenting the debugger as
   assert.doesNotMatch(chapterSource, /chapter-bottom-nav|PreviewHref/);
   assert.doesNotMatch(vectorsSource, /chapter-bottom-nav|PreviewHref/);
 });
+
+test("keeps the minimum one update when the step count is not a number", () => {
+  const config = descentPresets.useful;
+  assert.deepEqual(
+    simulateGradientDescent({ ...config, steps: Number.NaN }),
+    simulateGradientDescent({ ...config, steps: 1 }),
+  );
+});
+
+test("distinguishes a flat loss and a late rebound from slow descent", () => {
+  const flat = simulateGradientDescent({
+    initialWeights: { bias: 0, slope: 2 }, learningRate: 1, steps: 4,
+  });
+  assert.deepEqual(flat.snapshots.map(row => row.weights.bias), [0, 2, 0, 2, 0]);
+  assert.deepEqual(flat.snapshots.map(row => row.loss), [1, 1, 1, 1, 1]);
+  assert.equal(flat.outcome, "stalled");
+
+  const rebound = simulateGradientDescent({ ...descentPresets.useful, learningRate: 1.01, steps: 4 });
+  assert.ok(rebound.finalLoss < rebound.initialLoss);
+  assert.ok(rebound.finalLoss > rebound.snapshots[2].loss);
+  assert.equal(rebound.outcome, "diverging");
+
+  const exact = simulateGradientDescent({ initialWeights: { bias: 1, slope: 2 }, learningRate: 1, steps: 4 });
+  assert.equal(exact.outcome, "converging");
+  const slopeOnly = simulateGradientDescent({ ...descentPresets.useful, initialWeights: { bias: 1, slope: 0 }, learningRate: 1.1 });
+  assert.equal(slopeOnly.outcome, "converging");
+});

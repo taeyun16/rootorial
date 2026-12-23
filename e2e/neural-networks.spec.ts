@@ -58,11 +58,11 @@ async function completeXorLab(
 ) {
   const lab = page.locator(".neural-xor-lab");
   const runBoundary = lab.getByRole("button", { name: "직선 경계 실행" });
-  await expect(choiceGroup(lab, "XOR 네 점 중 한 affine+sigmoid가 맞힐 수 있는 최대 개수는?").locator('[aria-pressed="true"]')).toHaveCount(0);
+  await expect(choiceGroup(lab, "직선 하나로 XOR 네 점 중 최대 몇 개를 맞힐 수 있을까요?").locator('[aria-pressed="true"]')).toHaveCount(0);
 
   if (includeWrongPrediction) {
-    await choose(lab, "XOR 네 점 중 한 affine+sigmoid가 맞힐 수 있는 최대 개수는?", "four");
-    await expect(choiceOption(lab, "XOR 네 점 중 한 affine+sigmoid가 맞힐 수 있는 최대 개수는?", "four")).toHaveAttribute("aria-pressed", "true");
+    await choose(lab, "직선 하나로 XOR 네 점 중 최대 몇 개를 맞힐 수 있을까요?", "four");
+    await expect(choiceOption(lab, "직선 하나로 XOR 네 점 중 최대 몇 개를 맞힐 수 있을까요?", "four")).toHaveAttribute("aria-pressed", "true");
     await expect(runBoundary).toBeEnabled();
     await runBoundary.click();
     const wrongFeedback = lab.locator(".neural-prediction-step p.is-incorrect");
@@ -71,10 +71,14 @@ async function completeXorLab(
     await expect(wrongFeedback).toContainText(
       "대표 직선은 3/4",
     );
+    await expect(wrongFeedback).toContainText("가운데서");
+    await choose(lab, "직선 하나로 XOR 네 점 중 최대 몇 개를 맞힐 수 있을까요?", "two");
+    await runBoundary.click();
+    await expect(wrongFeedback).toContainText("(0, 0)");
   }
 
-  await choose(lab, "XOR 네 점 중 한 affine+sigmoid가 맞힐 수 있는 최대 개수는?", "three");
-  await expect(choiceOption(lab, "XOR 네 점 중 한 affine+sigmoid가 맞힐 수 있는 최대 개수는?", "three")).toHaveAttribute("aria-pressed", "true");
+  await choose(lab, "직선 하나로 XOR 네 점 중 최대 몇 개를 맞힐 수 있을까요?", "three");
+  await expect(choiceOption(lab, "직선 하나로 XOR 네 점 중 최대 몇 개를 맞힐 수 있을까요?", "three")).toHaveAttribute("aria-pressed", "true");
   await expect(runBoundary).toBeEnabled();
   await runBoundary.click();
   const correctFeedback = lab.locator(".neural-prediction-step p.is-correct");
@@ -121,6 +125,7 @@ async function completeBackpropLab(
   const gradientTrace = lab.getByRole("group", { name: "hidden layer gradient의 shape 추적" });
   await expect(gradientTrace).toContainText("δ² = p−y [4, 1]");
   await expect(gradientTrace).toContainText("δ¹ [4, 2]");
+  await expect(gradientTrace).toContainText("Xᵀ × δ¹ ÷ 4");
   await expect(gradientTrace).toContainText("∇W¹ [2, 2]");
   await expect(lab.getByRole("article", { name: "대표 XOR 행 하나가 chain rule로 보태는 몫" })).toContainText(
     "x₂=0이므로 W¹의 두 번째 입력 행 기여가 [0,0]",
@@ -291,10 +296,10 @@ test("keeps the English draft keyboard-usable at 390px with no heavy runtime or 
   const resetLab = xorLab.getByRole("button", { name: "Reset lab" });
   await resetLab.focus();
   await resetLab.press("Enter");
-  await expect(choiceGroup(xorLab, "At most how many XOR points can one affine+sigmoid classify?").locator('[aria-pressed="true"]')).toHaveCount(0);
+  await expect(choiceGroup(xorLab, "How many of the four XOR points can one straight line classify correctly at best?").locator('[aria-pressed="true"]')).toHaveCount(0);
   await expect(choiceOption(xorLab, "Hidden unit h₂", "and")).toHaveAttribute("aria-pressed", "true");
 
-  await choose(xorLab, "At most how many XOR points can one affine+sigmoid classify?", "three");
+  await choose(xorLab, "How many of the four XOR points can one straight line classify correctly at best?", "three");
   const runBoundary = xorLab.getByRole("button", { name: "Run linear boundary" });
   await runBoundary.focus();
   await runBoundary.press("Enter");
@@ -410,7 +415,10 @@ test("retries and completes the independent neural-network practice without hidd
   await expect(transferChallenge).toHaveAttribute("aria-pressed", "true");
   await choose(practice, "Predict the XNOR truth table", "invert-labels");
   await choose(practice, "learnerTransform", "negate-logit");
-  await practice.getByRole("button", { name: "Run both XNOR examples" }).click();
+  const runTransfer = practice.getByRole("button", { name: "Run both XNOR examples" });
+  // The mobile target floor must not override the taller practice action.
+  await expect(runTransfer).toHaveCSS("min-height", "48px");
+  await runTransfer.click();
   await expect(practice.locator("footer").getByText("✓ XOR → XNOR", { exact: true })).toBeVisible();
   await expect(practice.getByText("3 / 3", { exact: true })).toBeVisible();
 

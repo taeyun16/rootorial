@@ -140,6 +140,7 @@ for (const curriculum of curricula) {
           const fields = form.locator("[data-question-id]");
           await expect(fields).toHaveCount(5);
           const hints = new Map<string, Set<string>>();
+          const feedbackLabels = new Map<string, Set<string>>();
           for (let position = 0; position < 3; position++) {
             await fields.evaluateAll((rows, index) => {
               for (const row of rows) row.querySelectorAll<HTMLButtonElement>(".concept-option")[index].click();
@@ -149,13 +150,20 @@ for (const curriculum of curricula) {
             const results = await fields.evaluateAll((rows) => rows.map((row) => {
               const wrong = row.querySelector(".concept-feedback-incorrect");
               const link = wrong?.querySelector<HTMLAnchorElement>(".concept-review-link");
+              const example = wrong?.querySelector<HTMLDetailsElement>(".concept-hint-example");
+              const step = example?.querySelector("p");
+              const collapsed = example && !example.open;
+              example?.querySelector("summary")?.click();
               return {
                 id: row.getAttribute("data-question-id") ?? "",
                 anchor: row.id,
                 correct: !!row.querySelector(".concept-feedback-correct"),
+                choice: row.querySelector('[aria-pressed="true"] code')?.textContent?.trim(),
+                answer: row.querySelector(".concept-feedback-header span, details > strong")?.textContent?.trim(),
                 hint: wrong?.querySelector(":scope > p")?.textContent?.trim() ?? "",
+                example: collapsed && step?.getClientRects().length ? step.textContent?.trim() : "",
                 review: !!link?.hash && !!document.getElementById(link.hash.slice(1)),
-                hidden: !!wrong?.querySelector("details:not([open])"),
+                hidden: !!wrong?.querySelector("details:not([open]) > strong"),
               };
             }));
             const recorded = await page.locator(".review-notebook [data-review]").evaluateAll(items =>
@@ -171,9 +179,19 @@ for (const curriculum of curricula) {
             expect(retryTargets).toEqual(results.filter((item) => !item.correct).map((item) => "#" + item.anchor));
             for (const result of results) {
               expect(result.id).not.toBe("");
+              if (curriculum.slug === "transformer-from-zero") {
+                const labels = feedbackLabels.get(result.id) ?? new Set<string>();
+                const answer = result.answer ?? "";
+                if (result.correct) expect(answer).toBe(String.fromCharCode(65 + position) + " · " + result.choice);
+                feedbackLabels.set(result.id, labels.add(answer));
+              }
               if (result.correct) continue;
               expect(result.review && result.hidden, result.id).toBe(true);
               expect(result.hint, result.id).not.toBe("");
+              if (curriculum.slug === "transformer-from-zero") {
+                expect(result.example, result.id).toMatch(locale === "ko" ? /[가-힣]/ : /[a-z]/i);
+                expect(result.example, result.id).not.toBe(result.hint);
+              }
               const seen = hints.get(result.id) ?? new Set<string>();
               if (!seen.size) {
                 const field = form.locator(`[data-question-id="${result.id}"]`);
@@ -189,6 +207,7 @@ for (const curriculum of curricula) {
               hints.set(result.id, seen.add(result.hint));
             }
           }
+          for (const [id, labels] of feedbackLabels) expect(labels.size, id).toBe(1);
           expect(hints.size).toBe(5);
           for (const [id, unique] of hints) expect(unique.size, id).toBe(2);
           await expect(page.locator(".complete-button")).toHaveAttribute("data-completion-ready", "false");
@@ -437,6 +456,9 @@ for (const [locale, width] of [["ko", 360], ["en", 1440]] as const) {
     await expect(misses).toContainText("03");
     await misses.getByRole("link").first().press("Enter");
     await expect(fields.first()).toBeFocused();
+    const example = fields.first().locator(".concept-hint-example");
+    await example.locator("summary").press("Enter");
+    await expect(example.locator("p")).toBeVisible();
     await fields.first().locator(".concept-review-link").press("Enter");
     const back = page.locator("#orientation .concept-return");
     await expect(back).toBeInViewport();
@@ -444,10 +466,13 @@ for (const [locale, width] of [["ko", 360], ["en", 1440]] as const) {
     await back.press("Enter");
     await expect(fields.first()).toBeFocused();
     await expect(fields.first().locator('[aria-pressed="true"]')).toHaveAttribute("data-option-value", "flat");
+    await expect(example.locator("p")).toBeVisible();
+    await expect(fields.first().locator("details > strong")).toBeHidden();
     await expect(back).toHaveCount(0);
     await page.keyboard.press("Tab");
     await expect(fields.first().locator('[data-option-value="row-column"]')).toBeFocused();
     await page.keyboard.press("Space");
+    await expect(example).toHaveCount(0);
     await expect(misses.getByRole("link")).toHaveCount(1);
     await fields.first().locator(".concept-retry-next").click();
     await expect(fields.nth(2)).toBeFocused();
@@ -791,12 +816,18 @@ for (const locale of ["ko", "en"]) {
     await expect(form).toBeFocused();
     await form.locator('[value="flat"]').check();
     await form.locator('[type="submit"]').click();
+    const example = form.locator(".concept-hint-example");
+    await expect(example.locator("summary")).toHaveText(locale === "ko" ? "예제로 한 걸음 더" : "Try a small example");
+    await example.locator("summary").press("Space");
+    await expect(example.locator("p")).toContainText("10+1");
     await form.locator(".concept-review-link").press("Enter");
     await page.locator("#orientation .concept-return").press("Enter");
     await expect(form).toBeFocused();
+    await expect(example.locator("p")).toBeVisible();
     await expect(page.locator('.chapter-resume a[href="#check"]')).toBeVisible();
     await expect(items.first()).toContainText(locale === "ko" ? "오답 3회" : "Missed 3×");
     await form.locator('[value="row-column"]').check();
+    await expect(example).toHaveCount(0);
     await form.locator('[type="submit"]').click();
     await expect(form.locator('[data-correct="true"]')).toBeVisible();
     await expect(items).toHaveCount(1);
@@ -852,6 +883,7 @@ test("review notebook opens the prerequisite after refresh and ignores formattin
   await retry.click();
   await expect(app.getByRole("textbox")).toBeFocused();
   await page.getByRole("button", { name: "연습 진도 초기화" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /모든 연습 기록 지우기|Clear all practice records/ }).click();
   await expect(book).toHaveCount(0);
   await reloadHydrated(page);
   await expect(book).toHaveCount(0);
@@ -890,6 +922,7 @@ for (const locale of ["ko", "en"]) {
     await gotoHydrated(page, route("linux-systems", "shell-and-filesystem") + "?lang=" + locale);
     await expect(page.locator(".linux-prompt-anatomy")).toContainText(locale === "ko" ? "홈 폴더" : "home folder");
     const input = page.locator(".linux-terminal-form input");
+    const location = page.locator(".linux-terminal-toolbar .shell-location code");
     for (const [command, output] of [
       ["pwd", "/home/student"], ["cd /etc", ""], ["pwd", "/etc"], ["whoami", "student"],
       ["cd ~", ""], ["pwd", "/home/student"],
@@ -897,14 +930,15 @@ for (const locale of ["ko", "en"]) {
       await input.fill(command);
       await input.press("Enter");
       if (output) await expect(page.locator(".linux-terminal-entry").last().locator("pre")).toHaveText(output);
+      if (command === "cd /etc") await expect(location).toHaveText(["/", "etc"]);
     }
-    await expect(page.locator(".linux-terminal-toolbar strong")).toHaveText("student@rootorial:~");
+    await expect(location).toHaveText(["/", "home", "student"]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   });
 }
 
 for (const locale of ["ko", "en"]) {
-  test(`copy on write follows the actual writer and preserves the other byte · ${locale}`, async ({page}) => {
+  test(`copy on write follows the actual writer and preserves the other byte · ${locale}`, async ({page}, info) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await gotoHydrated(page, route("linux-systems", "memory-and-virtual-addresses") + "?lang=" + locale);
     const lab = page.locator(".virtual-memory-lab");
@@ -917,7 +951,7 @@ for (const locale of ["ko", "en"]) {
     await expect(proof).toContainText("0x4018");
     await expect(proof.locator("span").first()).toContainText(/F7 · 41 → F12 · 99/);
     await expect(proof.locator("span").last()).toContainText(/F7 · 41 → F7 · 41/);
-    await lab.locator(".interactive-lab-header button").first().click();
+    await lab.locator(".lab-reset button").first().click();
     await expect(proof).not.toContainText("F12");
     await expect(lab.locator(".memory-write-question")).toHaveCount(0);
     await lab.getByRole("button", { name: /^2\. COW/ }).click();
@@ -927,6 +961,31 @@ for (const locale of ["ko", "en"]) {
     await lab.getByRole("button", { name: "COW copy + resume", exact: true }).click();
     await lab.locator(".memory-run-access").click();
     await expect(proof.locator("span").last()).toContainText("F7 · 41 → F12 · 87");
+    const flow = lab.locator(".translation-route");
+    await expect(flow).toHaveAttribute("data-outcome", "cow-copy");
+    await expect(flow).toContainText("F7 → F12");
+    await expect(flow).toContainText(/0xc018/i);
+    await expect(flow).toContainText("byte = 87");
+    for (const width of [320, 443, 782, 1440]) {
+      await page.setViewportSize({width, height:900});
+      const field = lab.locator('.memory-control-grid input:not([type=number])').first();
+      const addressFit = await field.evaluate(input => [input.clientWidth, input.scrollWidth]);
+      console.log("address fit", locale, width, addressFit);
+      expect(addressFit[0]).toBeGreaterThanOrEqual(108);
+      expect(addressFit[1]).toBeLessThanOrEqual(addressFit[0] + 1);
+      const order = await lab.locator(".memory-control-grid").evaluate(grid =>
+        Array.from(grid.querySelectorAll(":scope > label, :scope > .choice-field"))
+          .map(el => Math.round(el.getBoundingClientRect().bottom)));
+      expect(order).toEqual([...order].sort((a,b) => a-b));
+      expect(await flow.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+      if (locale === "ko") await flow.screenshot({path:info.outputPath("cow-" + width + ".png")});
+    }
+    await lab.getByRole("button", { name: "execute", exact:true }).press("Enter");
+    await expect(flow).not.toHaveAttribute("data-outcome","cow-copy");
+    await lab.getByRole("button", { name: "protection fault", exact:true }).press("Space");
+    await lab.locator(".memory-run-access").press("Enter");
+    await expect(flow).toHaveAttribute("data-outcome", "protection-fault");
+    await expect(flow).toContainText(locale === "ko" ? "접근 차단" : "Blocked");
     await expect(lab.locator(".memory-write-question")).toHaveCount(0);
   });
 
@@ -960,8 +1019,181 @@ for (const locale of ["ko", "en"]) {
     await point("(1, 0)").click();
     await expect(points.locator("p")).toContainText(locale === "ko" ? "대각선" : "diagonally");
     await expect(lab.locator(".neural-prediction-step > button")).toBeDisabled();
-    await lab.locator(".interactive-lab-header button").first().click();
+    await lab.locator(".lab-reset button").first().click();
     await expect(points.locator('[aria-pressed=true]')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   });
 }
+
+for (const locale of ["ko", "en"] as const) {
+  test(`independent practice directs each mistake to its own choice · ${locale}`, async ({ page }) => {
+    test.setTimeout(180_000);
+    await page.setViewportSize({ width: 320, height: 820 });
+    const course = curricula.find(({ slug }) => slug === "transformer-from-zero");
+    const chapters = course?.chapters[locale].filter(({ status }) => status === "available") ?? [];
+    expect(chapters).toHaveLength(10);
+    for (const chapter of chapters) {
+      await test.step(chapter.slug, async () => {
+        await gotoHydrated(page, route("transformer-from-zero", chapter.slug) + "?lang=" + locale);
+        const deck = page.locator(".practice-deck");
+        await deck.evaluate(el => {
+          for (let p = el.parentElement; p; p = p.parentElement) {
+            if (p instanceof HTMLDetailsElement) p.open = true;
+          }
+        });
+        const tabs = deck.locator("[data-practice-complete]");
+        await expect(tabs).toHaveCount(3);
+        const positions: number[] = [];
+        for (const tab of await tabs.all()) {
+          await tab.click();
+          // Try all combinations without reading a solution key. A retry should
+          // focus exactly the fields that differ from the one passing submission.
+          const runs = await deck.evaluate(async root => {
+            const groups = [...root.querySelectorAll(".practice-learner-controls fieldset")];
+            const choices = groups.map(group => [...group.querySelectorAll("button")]);
+            const combinations = choices.reduce<number[][]>((rows, options) =>
+              rows.flatMap(row => options.map((_, index) => [...row, index])), [[]]);
+            const run = root.querySelector<HTMLButtonElement>(".practice-workspace .button-primary");
+            if (!run || !groups.length) throw new Error("Missing practice controls");
+            const results = [];
+            for (const picks of combinations) {
+              picks.forEach((pick, index) => { choices[index][pick].click(); });
+              await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+              if (run.disabled) throw new Error("Cannot run a complete selection");
+              run.click();
+              await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+              const result = root.querySelector(".practice-result");
+              if (!result?.querySelector("article")) throw new Error("Missing practice result");
+              const targets = [...result.querySelectorAll<HTMLButtonElement>(".practice-retry")].map(button => {
+                button.click();
+                return choices.findIndex((options, i) => options[picks[i]] === document.activeElement);
+              });
+              const identical = [...result.querySelectorAll("article.is-failed")].some(card => {
+                const [expected, actual] = card.querySelectorAll("dd");
+                return expected.textContent === actual.textContent;
+              });
+              results.push({ picks, targets, identical, passed: result.classList.contains("is-passed") });
+            }
+            return results;
+          });
+          const passed = runs.filter(run => run.passed);
+          expect(passed).toHaveLength(1);
+          const correct = passed[0].picks;
+          positions.push(...correct);
+          for (const run of runs) {
+            const changes = run.picks.flatMap((pick, i) => pick === correct[i] ? [] : [i]);
+            expect(run.identical, JSON.stringify(run.picks)).toBe(false);
+            expect(run.targets, JSON.stringify(run.picks)).toEqual(changes);
+          }
+          expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+        }
+        // A learner who always picks the same position should miss at least half the inputs.
+        for (const position of new Set(positions)) {
+          expect(positions.filter(i => i === position).length).toBeLessThanOrEqual(positions.length / 2);
+        }
+      });
+    }
+  });
+}
+
+for (const locale of ["ko", "en"]) {
+  test(`a core answer chosen after opening the explanation stays in the review notebook · ${locale}`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await gotoHydrated(page, route("transformer-from-zero", "vectors") + "?lang=" + locale);
+    const quiz = page.locator('[data-check-purpose="core"]');
+    const book = page.locator(".review-notebook");
+    const items = book.locator("[data-review]");
+    const submit = quiz.locator('button[type="submit"]');
+    const orientation = quiz.locator('[data-question-id="orientation"]');
+    const normalization = quiz.locator('[data-question-id="normalization"]');
+    for (const [i, value] of ["flat", "zero", "2-4-8", "shape-kept", "zero"].entries()) {
+      await quiz.locator("fieldset").nth(i).locator(`[data-option-value="${value}"]`).click();
+    }
+    await submit.click();
+    await expect(items).toHaveCount(2);
+
+    // Orientation: open the worked answer, then pick it.
+    await orientation.locator(".concept-feedback-incorrect summary", { hasText: locale === "ko" ? "정답과 풀이 보기" : "Show answer and explanation" }).click();
+    await orientation.locator('[data-option-value="row-column"]').click();
+    // Normalization: fix it from the hint alone.
+    await normalization.locator('[data-option-value="undefined"]').click();
+    await submit.click();
+    const header = (question: typeof orientation) => question.locator(".concept-feedback-correct .concept-feedback-header strong");
+    await expect(header(orientation)).toHaveText(locale === "ko" ? "풀이를 본 뒤 맞혔습니다" : "Correct after viewing the answer");
+    await expect(orientation.locator(".concept-feedback-correct")).toContainText(
+      locale === "ko" ? "오답 노트에 남겨 두었습니다" : "kept in your review notebook");
+    await expect(header(normalization)).not.toHaveText(locale === "ko" ? "풀이를 본 뒤 맞혔습니다" : "Correct after viewing the answer");
+    await expect(normalization.locator(".concept-feedback-correct")).not.toContainText(
+      locale === "ko" ? "오답 노트에 남겨 두었습니다" : "kept in your review notebook");
+    await expect(items).toHaveCount(1);
+    await expect(items.first()).toHaveAttribute("data-review", "orientation");
+    if (locale === "en") await expect(quiz).not.toContainText(/[가-힣]/);
+
+    // A notebook retry without the answer on screen clears it.
+    if (!await book.evaluate(el => (el as HTMLDetailsElement).open)) await book.locator("summary").first().click();
+    await items.first().click();
+    const form = page.locator("#review-retry");
+    await form.locator('[value="row-column"]').check();
+    await form.locator('[type="submit"]').click();
+    await expect(form.locator('[data-correct="true"]')).toBeVisible();
+    await expect(items).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  });
+}
+
+test("Start then Tab reaches a Linux learning control ahead of reset", async ({ page, browserName }, info) => {
+  await page.setViewportSize({ width: 443, height: 840 });
+  const course = curricula.find(course => course.slug === "linux-systems");
+  if (!course) throw new Error("Missing Linux course");
+  for (const {slug} of course.chapters.en.slice(0, 8)) {
+    await gotoHydrated(page, route("linux-systems", slug) + "?lang=en");
+    const start = page.locator(".lesson-first-action");
+    const href = await start.getAttribute("href");
+    if (!href) throw new Error("Missing lab target");
+    const lab = page.locator(href);
+    await start.click();
+    await expect(lab).toBeFocused();
+    await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+    console.log(slug, await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 115)));
+    const first = lab.locator("button:enabled, input:enabled, summary, a[href]").first();
+    await expect(first).toBeFocused();
+    await expect(first).toBeInViewport({ratio:1});
+    await expect(first).not.toHaveAccessibleName(/reset/i);
+    await expect(page.locator(".article-toc a[aria-current=location]")).toHaveAttribute("href", href);
+    await expect(lab.locator(".lab-reset button, .shell-reset")).toHaveJSProperty("tabIndex", 0);
+    await page.screenshot({path: info.outputPath(slug + ".png")});
+  }
+});
+
+test("reshape prediction, recoverable size failure and inferred columns at responsive widths", async ({ page }, info) => {
+  await gotoHydrated(page, route("transformer-from-zero", "vectors"));
+  const deck = page.locator(".vectors-practice-deck");
+  await page.locator("details.optional-learning-section").filter({has:deck}).locator(":scope > summary").click();
+  const run = deck.locator(".practice-actions .button-primary");
+  const options = deck.locator('[data-control-id="prediction"] button');
+  const choose = (value:string) => deck.locator('[data-choice-value="' + value + '"]').press("Space");
+  for (const width of [320,344,390,443,687,1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await deck.locator(".practice-actions .button-secondary").press("Enter");
+    await expect(run).toBeDisabled();
+    await expect(deck.locator(".reshape-next")).toContainText("먼저");
+    await choose("four-columns-both");
+    await choose("4");
+    const [context, controls] = await deck.locator(".practice-support-code,.practice-learner-controls").evaluateAll(elements => elements.map(item => item.getBoundingClientRect()));
+    expect.soft(width < 800 ? controls.top >= context.bottom : context.top === controls.top).toBe(true);
+    expect.soft(await options.evaluateAll(items => items.every(item => item.clientWidth > 170 && item.clientHeight >= 44))).toBe(true);
+    await options.first().scrollIntoViewIfNeeded();
+    await page.screenshot({path:info.outputPath("reshape-" + width + ".png")});
+    await run.press("Enter");
+    await expect(deck.locator(".practice-result.is-failed")).toBeVisible();
+    await expect(deck.locator(".reshape-preview")).toContainText("ShapeError");
+    await deck.locator(".practice-retry").first().press("Enter");
+    await expect(deck.locator(".practice-learner-controls button:focus")).toHaveCount(1);
+    await choose("adapts-both");
+    await choose("-1");
+    await run.press("Enter");
+    await expect(deck.locator(".practice-result.is-passed")).toBeVisible();
+    await expect(deck.locator(".reshape-preview [data-fit=true]")).toHaveCount(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  }
+});

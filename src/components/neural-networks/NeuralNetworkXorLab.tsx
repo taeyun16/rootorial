@@ -172,8 +172,8 @@ export function NeuralNetworkXorLab({
     }
     if (mastery.reason === "confidence") {
       return t(
-        `class는 4/4지만 평균 BCE가 ${formatLoss(run.meanLoss)}입니다. 정답 확률이 0.9 이상, 오답 확률이 0.1 이하가 되도록 logit의 여유를 키우세요.`,
-        `Classes are 4/4, but mean BCE is ${formatLoss(run.meanLoss)}. Increase logit margin so positive probabilities exceed 0.9 and negatives stay below 0.1.`,
+        `class는 4/4지만 평균 BCE가 ${formatLoss(run.meanLoss)}입니다. 정답이 1인 행은 p가 0.9 이상, 0인 행은 0.1 이하여야 합니다. 네 행의 평균 BCE도 0.1 이하여야 합니다.`,
+        `Classes are 4/4, but mean BCE is ${formatLoss(run.meanLoss)}. Aim for p ≥ 0.9 on positive rows, p ≤ 0.1 on negative rows and mean BCE ≤ 0.1.`,
       );
     }
     return t(
@@ -188,13 +188,20 @@ export function NeuralNetworkXorLab({
 
   return (
     <InteractiveLab
+      preview={<>
+        <svg aria-hidden="true" viewBox="0 0 100 72">
+          <path d="M24 10H76V62H24Z" stroke="#97c6b5" strokeDasharray="3 3" fill="none"/>
+          {xorDataset.map(({input}) => <circle key={input.join("")} cx={24+52*input[0]} cy={62-52*input[1]} r="8" fill={marked.includes(input.join("")) ? "currentColor" : "#103d37"} stroke="currentColor" strokeWidth="2"/>)}
+        </svg>
+        <div><small>{t("선택한 입력점","Points marked")}</small><b>{marked.length} / {xorDataset.length}</b></div>
+      </>}
       kicker={t("필수 LAB · XOR FORWARD PASS", "REQUIRED LAB · XOR FORWARD PASS")}
       title={t("직선 하나로 네 점을 나눌 수 있을까요?", "Can one line separate all four points?")}
       description={t(
         "두 숫자가 다르면 1, 같으면 0입니다. 먼저 1인 점을 모두 눌러 보세요. 다시 누르면 선택이 풀립니다. 이 연습은 건너뛰어도 됩니다.",
         "XOR gives 1 for different bits and 0 for matching bits. Select every point that gives 1. Press again to undo. You can skip this warm-up.",
       )}
-      actions={<button type="button" className="button button-secondary" onClick={resetLab}>{t("전체 초기화", "Reset lab")}</button>}
+      resetAction={<button type="button" className="button button-secondary" onClick={resetLab}>{t("전체 초기화", "Reset lab")}</button>}
       className="neural-xor-lab"
     >
       <div className="xor-warmup">
@@ -218,12 +225,12 @@ export function NeuralNetworkXorLab({
               ? t("하나 찾았습니다. 두 숫자의 순서를 바꾸면 어느 점이 될까요?", "You found one. Which point has those bits in reverse order?")
               : t("예를 들어 (0, 0)은 두 숫자가 같아서 0입니다.", "For example, (0, 0) gives 0 because the bits match.")}</p>
       </div>
-      <p className="lab-term-help">{t("affine은 가중합+편향입니다. 예: 2x₁+x₂−1. sigmoid는 이 점수를 확률로 바꾸며, half-plane은 경계 직선의 한쪽 영역입니다. 먼저 최대 개수 하나만 판단하세요.", "An affine map is a weighted sum plus bias, e.g. 2x₁+x₂−1. Sigmoid maps its score to probability; a half-plane is one side of a boundary line. For now, decide only the largest number of points it can classify correctly.")}</p>
+      <p className="lab-term-help">{t("직선 한쪽은 1, 다른 쪽은 0으로 예측합니다. 선을 옮겨 가며 예측과 정답이 같은 점을 머릿속으로 세어 보세요.", "Predict 1 on one side of a straight line and 0 on the other. Imagine moving the line and count how many predictions match the labels.")}</p>
       <fieldset className="neural-prediction-step">
         <legend>{t("1 · 단일 직선 경계 예측", "1 · Predict one linear boundary")}</legend>
         <DirectChoice
           compact
-          label={t("XOR 네 점 중 한 affine+sigmoid가 맞힐 수 있는 최대 개수는?", "At most how many XOR points can one affine+sigmoid classify?")}
+          label={t("직선 하나로 XOR 네 점 중 최대 몇 개를 맞힐 수 있을까요?", "How many of the four XOR points can one straight line classify correctly at best?")}
           value={prediction}
           options={[{ value: "four", label: "4 / 4" }, { value: "three", label: "3 / 4" }, { value: "two", label: "2 / 4" }] as const}
           onChange={(value: LinearPrediction) => {
@@ -246,7 +253,9 @@ export function NeuralNetworkXorLab({
           >
             {prediction === "three"
               ? t(`맞았습니다. 대표 직선은 ${linearResult.correctCount}/4이고, 두 색의 대각선은 가운데서 만납니다. 두 색을 직선 양쪽으로 완전히 나누려면 이 두 선분도 서로 만나지 않아야 해요.`, `Correct. The representative line gets ${linearResult.correctCount}/4; the two diagonals meet in the middle. If a line separated the colors, the two same-color segments could never meet.`)
-              : t(`대표 직선은 ${linearResult.correctCount}/4입니다. 더 오래 최적화하는 문제가 아니라 한 직선으로 대각선 두 양성을 분리할 수 없는 표현력 문제입니다.`, `The representative line gets ${linearResult.correctCount}/4. This is not about optimizing longer; one line cannot isolate the two diagonal positives.`)}
+              : prediction === "two"
+                ? t("왼쪽 아래 (0, 0)만 한쪽에 두고 나머지 세 점을 반대쪽에 둬 보세요. (1, 1)만 틀립니다. 최대 몇 점을 맞힐 수 있을까요?", "Put only (0, 0) on one side and predict 1 for the other three points. Only (1, 1) is wrong. How many can you get right?")
+                : t(`대표 직선은 ${linearResult.correctCount}/4입니다. 같은 답을 가진 점끼리 이으면 두 대각선이 가운데서 만납니다. 한 직선으로 두 쌍을 완전히 나눌 수 있을지 다시 생각해 보세요.`, `The representative line gets ${linearResult.correctCount}/4. Join points with matching answers. The two diagonals meet in the middle. Can a single line put the two pairs on opposite sides?`)}
           </p>
         ) : null}
       </fieldset>
@@ -277,6 +286,15 @@ export function NeuralNetworkXorLab({
         {!evidence.linearFailureObserved ? <p className="neural-builder-hint">{t("먼저 1단계의 직선 경계를 실행해 한계를 관찰하세요.", "Run the linear boundary in step 1 before rebuilding it.")}</p> : null}
       </section>
 
+      {run && <figure className="xor-comparison">
+        <figcaption>XOR · {t("예측 → 정답", "Output → target")} · {run.correctCount}/4</figcaption>
+        <div>{run.rows.map(({input, predictedClass, label}) =>
+          <div key={input.join("")} data-hit={predictedClass === label}>
+            <small>({input.join(", ")})</small>
+            <strong>{predictedClass} → {label}</strong>
+            <b>{predictedClass === label ? "✓" : "×"}</b>
+          </div>)}</div>
+      </figure>}
       {run ? <NeuralNetworkStateView run={run} /> : null}
 
       <p className="lab-term-help">{t("ablation은 구성 요소를 하나 지워 비교하는 검사입니다. 여기서는 h₁ 또는 h₂를 0으로 둔 결과와 원래 결과를 비교합니다.", "Ablation removes one component to compare outcomes. Here, compare the original output with h₁ or h₂ set to zero.")}</p>

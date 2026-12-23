@@ -438,7 +438,7 @@ test("keeps the English draft keyboard-usable at 390px with reduced motion and n
   const checkConcepts = page.getByRole("button", { name: "Check the self-attention rule" });
   await checkConcepts.focus();
   await checkConcepts.press("Enter");
-  await expect(page.locator(".concept-check-summary")).toContainText("still mixed");
+  await expect(page.locator('[data-check-purpose="core"] .concept-check-summary')).toContainText("3 questions to retry");
   await chooseConceptAnswers(page);
   await checkConcepts.press("Enter");
   await expect(page.getByText("Concept check complete — now make sure all three core challenges are done.", { exact: true })).toBeVisible();
@@ -551,11 +551,9 @@ test("retries and completes the independent Self-Attention practice on fresh exa
     name: "Reset all three challenges",
   }).click();
   await expect(practice.locator(".practice-deck-header > strong")).toHaveText("0 / 3");
-  await expect(choiceOption(
-    practice,
-    "Predict token-row permutation output",
-    "outputs-follow-token-permutation",
-  )).toBeFocused();
+  const firstGroup = choiceGroup(practice, "Predict token-row permutation output");
+  await expect(firstGroup.getByRole("button").first()).toBeFocused();
+  await expect(firstGroup.locator('[aria-pressed="true"]')).toHaveCount(0);
   expect(await selfAttentionOverflow(page)).toEqual([]);
   expect(consoleErrors).toEqual([]);
 });

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import { register } from "node:module";
 import test from "node:test";
+import { trainingAdamEpochSupportCode } from "../src/data/trainingNotebook.ts";
 import { workerTestEnv } from "./worker-test-env.mjs";
 
 register("./cloudflare-workers-loader.mjs", import.meta.url);
@@ -565,7 +566,8 @@ test("SSR-renders the split Adam notebook with fixed setup and learner code", as
   const html = await response.text();
   assert.match(html, /한 epoch 동안의 Adam 상태 추적/);
   assert.match(html, /고정 실행 준비/);
-  assert.match(html, /27줄 · 실행 시 자동 포함/);
+  const setupLines = trainingAdamEpochSupportCode.split("\n").length;
+  assert.ok(html.includes(`${setupLines}줄 · 실행 시 자동 포함`));
   assert.match(html, /핵심 코드 보기/);
 
   const englishResponse = await renderWithPublicationRows(
@@ -576,7 +578,7 @@ test("SSR-renders the split Adam notebook with fixed setup and learner code", as
   const englishHtml = await englishResponse.text();
   assert.match(englishHtml, /Trace Adam state across one epoch/);
   assert.match(englishHtml, /Fixed runtime setup/);
-  assert.match(englishHtml, /27 lines · included automatically/);
+  assert.ok(englishHtml.includes(`${setupLines} lines · included automatically`));
   assert.match(englishHtml, /Show learner code/);
 });
 
@@ -603,10 +605,8 @@ test("SSR-renders the bilingual Self-Attention chapter with an explicit test-onl
   );
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.match(
-    html,
-    /각 토큰이 같은 문장에서 어떤 위치를 읽는지 살펴보고, 미래 위치를 가리면 계산이 어떻게 달라지는지 확인합니다/,
-  );
+  assert.match(html, /the cat 다음에 올 말을 맞힐 때 뒤에 적힌 sat를 볼 수 있다면/);
+  assert.match(html, /<h3>cat까지 읽었는데 sat가 보인다면\?<\/h3>/);
   assert.match(html, /raw = \[2, 1, 0, 1\]/);
   assert.match(html, /위의 수치 추적과 mask 고치기를 실제 NumPy로 다시 실행합니다/);
   assert.match(html, /고정 실행 준비/);
@@ -622,10 +622,8 @@ test("SSR-renders the bilingual Self-Attention chapter with an explicit test-onl
   assert.equal(englishResponse.status, 200);
   const englishHtml = await englishResponse.text();
   assert.match(englishHtml, /<html[^>]+lang="en"/);
-  assert.match(
-    englishHtml,
-    /Trace which positions each token reads in the same sentence, then mask future positions and compare the results/,
-  );
+  assert.match(englishHtml, /See how much each word draws on the others and how hiding future words changes those shares/);
+  assert.match(englishHtml, /<h3>Can you see “sat” while still at “cat”\?<\/h3>/);
   assert.match(englishHtml, /raw = \[2, 1, 0, 1\]/);
   assert.match(englishHtml, /Rerun the worked trace and the mask fix in real NumPy/);
   assert.match(englishHtml, /Fixed runtime setup/);
@@ -658,10 +656,8 @@ test("SSR-renders the bilingual Transformer Block chapter with an explicit test-
   );
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.match(
-    html,
-    /같은 단어가 두 번 나오면 모델은 순서를 어떻게 구별할까요/,
-  );
+  assert.match(html, /다른 단어에서 정보를 가져온 뒤, 원래 숫자는 어디로 갈까요/);
+  assert.match(html, /<h3>한 번만 덧셈을 빼면 어디서부터 달라질까요\?<\/h3>/);
   assert.match(html, /08 — NUMPY BLOCK LEDGER · OPTIONAL/);
   assert.match(html, /09 — OPTIONAL REMEDIATION · REPAIR CONSOLE/);
   assert.match(html, /CORE LAB · 핵심 3 \+ 선택 2/);
@@ -673,10 +669,8 @@ test("SSR-renders the bilingual Transformer Block chapter with an explicit test-
   assert.equal(englishResponse.status, 200);
   const englishHtml = await englishResponse.text();
   assert.match(englishHtml, /<html[^>]+lang="en"/);
-  assert.match(
-    englishHtml,
-    /How does a model tell two occurrences of the same word apart/,
-  );
+  assert.match(englishHtml, /A word starts with four numbers/);
+  assert.match(englishHtml, /<h3>Where does skipping one addition first make a difference\?<\/h3>/);
   assert.match(englishHtml, /08 — NUMPY BLOCK LEDGER · OPTIONAL/);
   assert.match(englishHtml, /09 — OPTIONAL REMEDIATION · REPAIR CONSOLE/);
   assert.match(englishHtml, /CORE LAB · 3 CORE \+ 2 OPTIONAL/);
@@ -705,10 +699,8 @@ test("SSR-renders the bilingual Mini Transformer chapter with an explicit test-o
   );
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.match(
-    html,
-    /앞의 아홉 장을, 다음 token을 예측하는 작은 decoder-only 모델 하나로 마무리합니다/,
-  );
+  assert.match(html, /the cat을 읽은 모델이 다음 단어로 sat를 고를까요/);
+  assert.match(html, /<h3>모델의 첫 선택이 항상 정답일까요\?<\/h3>/);
   assert.match(html, /07 — NUMPY BRIDGE · OPTIONAL/);
   assert.match(html, /한 칸 민 loss와 생성 loop를 실제 NumPy로 따로 확인합니다/);
   assert.match(html, /08 — OPTIONAL REMEDIATION · REPAIR CONSOLE/);
@@ -721,10 +713,8 @@ test("SSR-renders the bilingual Mini Transformer chapter with an explicit test-o
   assert.equal(englishResponse.status, 200);
   const englishHtml = await englishResponse.text();
   assert.match(englishHtml, /<html[^>]+lang="en"/);
-  assert.match(
-    englishHtml,
-    /Close the previous nine chapters by assembling one tiny decoder-only next-token model/,
-  );
+  assert.match(englishHtml, /After “the cat”, will the model pick “sat”/);
+  assert.match(englishHtml, /<h3>Is the top prediction always correct\?<\/h3>/);
   assert.match(englishHtml, /07 — NUMPY BRIDGE · OPTIONAL/);
   assert.match(englishHtml, /Verify shifted loss and the generation controller separately in real NumPy/);
   assert.match(englishHtml, /08 — OPTIONAL REMEDIATION · REPAIR CONSOLE/);

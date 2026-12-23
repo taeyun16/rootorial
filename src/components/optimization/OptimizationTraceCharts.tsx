@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { DescentSimulation, LinearWeights } from "../../features/optimization/gradient-descent";
 import "./optimization-trace.css";
 
@@ -8,16 +8,15 @@ function number(value: number) {
   return value.toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
 }
 
-const width = 420;
 const height = 280;
-const left = 52;
-const right = 24;
+const left = 42;
+const right = 18;
 const top = 62;
 const bottom = 48;
-const plotWidth = width - left - right;
 const plotHeight = height - top - bottom;
 
-function RegressionPlot({ initialWeights, selectedWeights, step, locale }: {
+function RegressionPlot({ width, initialWeights, selectedWeights, step, locale }: {
+  width: number;
   initialWeights: LinearWeights;
   selectedWeights: LinearWeights;
   step: number;
@@ -25,6 +24,7 @@ function RegressionPlot({ initialWeights, selectedWeights, step, locale }: {
 }) {
   const id = useId();
   const isKo = locale === "ko";
+  const plotWidth = width - left - right;
   const xScale = (x: number) => left + ((x + 1.5) / 3) * plotWidth;
   const yScale = (y: number) => height - bottom - ((y + 5) / 10) * plotHeight;
   const line = (weights: LinearWeights) => ({
@@ -59,15 +59,18 @@ function RegressionPlot({ initialWeights, selectedWeights, step, locale }: {
       {[{ x: -1, y: -1 }, { x: 0, y: 1 }, { x: 1, y: 3 }].map(({ x, y }) =>
         <circle className="optimization-data-point" cx={xScale(x)} cy={yScale(y)} r="6" key={x} />)}
     </g>
-    <text x={left} y="20">{isKo ? "y · 점: 데이터 / 점선: 시작" : "y · dots: data / dashed: start"}</text>
-    <text className="is-final" x={left} y="39">{isKo ? `실선: 선택 단계 ${step}` : `solid: selected update ${step}`}</text>
+    <text x="10" y="20">{isKo ? "y · 점은 데이터, 점선은 시작" : "Dots=data, dash=start"}</text>
+    <text className="is-final" x="10" y="42">{isKo ? `실선 · 선택 단계 ${step}` : `solid · step ${step}`}</text>
     <text x={width - right} y={height - 8} textAnchor="end">x</text>
-    {offScale ? <text className="is-final optimization-offscale-label" x={left + 5}
-      y={lineState === "off-scale-above" ? top + 18 : height - bottom - 10}>{offScale}</text> : null}
+    {offScale ? <text className="is-final optimization-offscale-label" x={left + 3}
+      y={lineState === "off-scale-above" ? top + 16 : height - bottom - 6}>{isKo
+        ? (lineState === "off-scale-above" ? "표시 범위 위 ↑" : "표시 범위 아래 ↓")
+        : (lineState === "off-scale-above" ? "Above range ↑" : "Below range ↓")}</text> : null}
   </svg>;
 }
 
-function LossTrace({ simulation, selectedStep, onSelect, locale }: {
+function LossTrace({ width, simulation, selectedStep, onSelect, locale }: {
+  width: number;
   simulation: DescentSimulation;
   selectedStep: number;
   onSelect: (step: number) => void;
@@ -75,6 +78,7 @@ function LossTrace({ simulation, selectedStep, onSelect, locale }: {
 }) {
   const id = useId();
   const isKo = locale === "ko";
+  const plotWidth = width - left - right;
   // This is the same loss stored in each calculated snapshot; zero maps to zero.
   const values = simulation.snapshots.map(({ loss }) => Math.log10(1 + Math.max(0, loss)));
   const maxValue = Math.max(1, Math.ceil(Math.max(...values)));
@@ -85,8 +89,9 @@ function LossTrace({ simulation, selectedStep, onSelect, locale }: {
   return <svg className="optimization-chart optimization-readable-chart optimization-selectable-trace"
     viewBox={`0 0 ${width} ${height}`} role="img" aria-labelledby={`${id}-title ${id}-desc`}
     onClick={(event) => {
-      const rect = event.currentTarget.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width * width;
+      const transform = event.currentTarget.getScreenCTM();
+      if (!transform) return;
+      const { x } = new DOMPoint(event.clientX, event.clientY).matrixTransform(transform.inverse());
       onSelect(Math.max(0, Math.min(maxStep, Math.round((x - left) / plotWidth * maxStep))));
     }}>
     <title id={`${id}-title`}>{isKo ? "업데이트별 손실 기록" : "Loss history by update"}</title>
@@ -106,13 +111,27 @@ function LossTrace({ simulation, selectedStep, onSelect, locale }: {
     {simulation.snapshots.map(({ step }, index) => <circle key={step}
       className={`optimization-loss-point is-${simulation.outcome}${step === selectedStep ? " is-selected" : ""}`}
       cx={xScale(step)} cy={yScale(values[index])} r={step === selectedStep ? 7 : 4} />)}
-    <text x={left} y="20">log10(1 + loss)</text>
-    <text x={left} y="39">{isKo ? `선택 단계 ${selectedStep}` : `Selected update ${selectedStep}`}</text>
+    <text x="10" y="20">log10(1 + loss)</text>
+    <text x="10" y="42">{isKo ? `선택 단계 ${selectedStep}` : `Selected update ${selectedStep}`}</text>
     <text x={width - right} y={height - 8} textAnchor="end">{isKo ? "업데이트 횟수" : "update count"}</text>
   </svg>;
 }
 
 export function OptimizationTraceCharts({ simulation, locale }: { simulation: DescentSimulation; locale: "ko" | "en" }) {
+  const grid = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(420);
+  // Match the viewBox to the plot's content box so narrow layouts keep
+  // legible labels. Both plots occupy equal columns or a single stack.
+  useEffect(() => {
+    const container = grid.current;
+    const plot = container?.querySelector("svg");
+    if (!plot || !container) return;
+    const observer = new ResizeObserver(() => {
+      if (plot.clientWidth > 0) setWidth(Math.min(480, plot.clientWidth));
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
   const [selectedStep, setSelectedStep] = useState(simulation.snapshots.length - 1);
   useEffect(() => setSelectedStep(simulation.snapshots.length - 1), [simulation]);
   const snapshot = simulation.snapshots[Math.min(selectedStep, simulation.snapshots.length - 1)];
@@ -120,9 +139,9 @@ export function OptimizationTraceCharts({ simulation, locale }: { simulation: De
   const isKo = locale === "ko";
   const t = (ko: string, en: string) => isKo ? ko : en;
   return <div className="optimization-trace-explorer">
-    <div className="optimization-chart-grid">
-      <RegressionPlot initialWeights={simulation.snapshots[0].weights} selectedWeights={snapshot.weights} step={snapshot.step} locale={locale} />
-      <LossTrace simulation={simulation} selectedStep={snapshot.step} onSelect={setSelectedStep} locale={locale} />
+    <div className="optimization-chart-grid" ref={grid}>
+      <RegressionPlot width={width} initialWeights={simulation.snapshots[0].weights} selectedWeights={snapshot.weights} step={snapshot.step} locale={locale} />
+      <LossTrace width={width} simulation={simulation} selectedStep={snapshot.step} onSelect={setSelectedStep} locale={locale} />
     </div>
     <div className="optimization-step-controls" role="group" aria-label={t("계산된 단계 탐색", "Explore calculated updates")}>
       <button type="button" className="button button-secondary" disabled={snapshot.step === 0}

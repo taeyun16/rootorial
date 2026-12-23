@@ -7,7 +7,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { curricula } from "../src/data/curriculum.ts";
 import { chapterPractice } from "../src/data/chapterPractice.ts";
-import { chapterTerms } from "../src/data/chapterTerms.ts";
+import { chapterAbbreviations, chapterTerms } from "../src/data/chapterTerms.ts";
 import { transformerLearningGuides } from "../src/data/transformerLearningGuide.ts";
 import {
   advancedLinuxNetworkingConfigs,
@@ -154,7 +154,9 @@ test("nftables and conntrack evidence describes states a kernel can be in", () =
 });
 
 test("kernel and procfs strings match what the kernel prints", () => {
-  assert.match(read("src/components/linux/LinuxTinySystemIncidentLab.tsx"), /Failed to execute \/sbin\/init \(error -2\)/);
+  const handoff = read("src/components/linux/LinuxTinySystemIncidentLab.tsx");
+  assert.match(handoff, /\[model\].*archive: \/init, .*rdinit=\/sbin\/init → ENOENT \(-2\)/);
+  assert.doesNotMatch(handoff, /manifest contains only \/init/);
   assert.doesNotMatch(read("src/components/linux/LinuxMemoryChapter.tsx"), /\/proc\/pagemap/);
   // A page that is not present has no permission bits to show.
   assert.match(read("src/components/linux/VirtualMemoryStateView.tsx"), /entry\.present \? permissions\(entry\)/);
@@ -478,5 +480,21 @@ test("each systems chapter has a localized first action and an observation quest
         assert.equal(/[가-힣]/.test(line), locale === "ko", slug);
       }
     }
+  }
+});
+
+test("chapter abbreviations decode words the chapter uses and do not repeat its terms", async () => {
+  const slugs = new Set(curricula.flatMap((course) => course.chapters.ko.map(({ slug }) => slug)));
+  for (const [slug, items] of Object.entries(chapterAbbreviations)) {
+    assert.ok(slugs.has(slug), slug);
+    assert.ok(items.length > 0, slug);
+    const termWords = (chapterTerms[slug] ?? []).flatMap(({ english }) => english.split(/[\s/]+/));
+    for (const { short, expansion, meaning } of items) {
+      assert.ok(!termWords.includes(short), `${slug}: ${short} is already a chapter term`);
+      assert.match(expansion, /[a-z]/i, `${slug}: ${short}`);
+      assert.match(meaning.ko, /[가-힣]/, `${slug}: ${short}`);
+      assert.doesNotMatch(meaning.en, /[가-힣]/, `${slug}: ${short}`);
+    }
+    assert.equal(new Set(items.map(({ short }) => short)).size, items.length, slug);
   }
 });
