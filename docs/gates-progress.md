@@ -640,6 +640,13 @@ MCP 는 세션이 있을 때만 돈다. 그래서 Worker 의 binding 으로 한�
 - `node --experimental-strip-types --no-warnings --test tests/foundation-path.test.mjs` 4/4, `npm run check:facts` 종료 0(관찰 396, 출력 62/62, 발견 0), `node tools/lint_gate.mjs --allow tools/lint.allow` 오류 0·경고 529/529.
 - `node tools/gates.mjs --base ec381b7` 1·2·4·5·6 통과, 3·7 미발동. 단위 709/709, 게이트 자체 검사 28/28, 린트 경고 529, Worker gzip 2397.07 → 2440.42 KiB(+1.81%), 압축 전 10408.33 → 10541.6 KiB(+1.28%). 기존 보호 경로 `tools/lint.allow` 검토로 종료 1. 로그 `outputs/gates/2026-12-16T07-06-21-332Z`. 커밋·배포·운영 DB 변경 없음.
 
+## 2026-12-16 · 릴리스: Transformer 10개 장의 숫자 예제, 응용 문제의 바뀐 조건 예측과 시도별 문구
+
+- `origin/main`(962f015)에서 만든 `release/transfer-practice-20261216`. 로컬 main의 미커밋 학습 화면 변경 중 `src`·`e2e`·`tests` 88개 파일만 3-way로 옮겼다. 로컬에만 있는 커밋 9개(보호 경로 `CLAUDE.md`·`baton.toml`·`biome.json`·`tools/` 변경 포함)와 `tools/lint.allow`는 넣지 않았다. 마이그레이션 없음, 공개 범위 규칙 변경 없음.
+- 내용: 10개 장 한영 숫자 예제와 첫 실습 연결, 설정 오류 재도전 안내, 이해 확인 보기·해설 정리, 오답 복습의 작은 예제, 응용 문제 뒤 채점되는 '조건 하나 바꾸기' 예측(풀이는 제출 뒤에만), 첫 응용 문제와 후속 문항의 정답 문구를 한 번에·힌트 뒤·풀이 열람 뒤로 구분, 좁은 화면에서 표시형 수식이 문항 카드를 넓히던 문제와 '이해 확인으로 이동' 링크의 터치 영역 수정. 세부 측정은 로컬 기록의 2026-12-15~16 항목에 있다.
+- `node tools/gates.mjs --base origin/main` 종료 0, 판정 GREEN. 1·2·4·5·6 통과, 3·7 미발동. 타입 세 종류, 단위 705/705, 상호작용, 게이트 자체 검사, 구조 신규 0, 린트 오류 0·경고 771/780(9건 감소, 보호 경로라 허용 목록은 이 릴리스에서 좁히지 않음), Worker gzip 2398.15 → 2441.29 KiB(+1.80%), 압축 전 10426.35 → 10559.62 KiB(+1.28%).
+- 같은 작업트리에서 로컬 Chromium(지정한 Rex 세션의 일회성 실행) `/bin/zsh outputs/followup/test.sh release --project=practice --project=terms --workers=4 --grep '(learning-flow|optimization|optimization-trace|neural-networks|training|embeddings|sequences|attention|self-attention|transformer-block|mini-transformer|focus-recovery|foundation-path|formula-explorers|learning-audit-improvements|vectors|local-learning|public-exposure|python-runtime)\.spec\.ts|follow-up layout'` 종료 0, 154/154. 한영 320·390·1440px 배치 검사 6개 포함. Clerk가 필요한 시험, Firefox·WebKit, 실기기는 로컬에서 확인하지 않았다.
+
 ## 2026-12-16 · Transformer 응용 문제 개선 배포 · PR #82
 
 - 소유자가 이번 건에 한해 검증 뒤 병합과 배포를 위임했다(범위: 학습 화면 변경만). `origin/main` `962f015`에서 `release/transfer-practice-20261216`(작업트리 `/private/tmp/rootorial-transfer-20261216`)을 만들어 로컬 미커밋 변경 중 `src`·`e2e`·`tests` 88개 파일만 3-way로 옮기고 릴리스 기록을 더해 `d9279a8`로 커밋했다. 로컬 main의 커밋 9개, `tools/lint.allow`, 이 파일의 로컬 기록은 넣지 않았다. 마이그레이션·DB·발행 설정 변경 없음.
@@ -725,3 +732,7 @@ MCP 는 세션이 있을 때만 돈다. 그래서 Worker 의 binding 으로 한�
 - 익명 브라우저 시험 전체 400건(worker 4, 25.8분, 부하 평균 최고 66 관측): 394 통과, 6 실패(하이드레이션·클릭 대기 시간 초과) → `--last-failed --workers 3` 6/6.
 - `npm run build` 종료 0, 단위 714/714, `tsc`·`check:e2e` 종료 0, 린트 오류 0·경고 525/525, `check:facts`·`check:curriculum-interactions` 종료 0. `node tools/gates.mjs --base origin/main --only 6`: gzip 2440.59 → 2494.54 KiB(+2.21%) PASS, 보호 경로 변경 때문에 종료 1.
 - 보지 못한 것: 실제 관리자 로그인과 저장, Firefox·WebKit, 운영 사이트. `check:runtime`과 층 구조 게이트는 이번 차수(CSS와 시험만)에서 다시 돌리지 않았다. 커밋·배포 없음.
+
+## 2026-12-23 · 원격 main(#82) 병합
+
+- 브랜치 `fix/visual-review-20261223`에 `origin/main` `c047501`을 합쳤다. 18개 파일이 충돌했다. #82는 로컬 미커밋 작업에서 옮겨 만든 릴리스라 로컬이 더 나중 버전이다. 자동 병합된 파일은 모두 로컬과 같았고, 충돌한 파일에서 #82에만 남은 줄은 로컬에서 다시 쓴 것임을 파일마다 대조했다. 코드는 로컬 버전으로 풀고, 이 문서에는 #82의 릴리스 기록을 더했다.
