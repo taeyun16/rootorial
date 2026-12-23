@@ -1,6 +1,7 @@
 // Test entrypoint only. Never imported by src/ or the application's Wrangler config.
 // Exercises the real repository and D1, not Clerk or TanStack account authentication.
-import { d1ProgressRepository, importProgressOnce, validateResume } from "../../src/features/progress/progress-repository";
+import { type ResumePoint, validateResume } from "../../src/features/progress/progress-repository";
+import { d1ProgressRepository, importProgressOnce } from "../../src/features/progress/progress-repository.server";
 import { validateCompletedSlugs } from "../../src/features/progress/progress";
 
 export default {
@@ -20,7 +21,7 @@ export default {
     const repository = d1ProgressRepository(env.DB);
     if (request.method === "GET") return Response.json(await repository.read(userId));
     if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
-    let completed: string[], resume;
+    let completed: string[], resume: ResumePoint | null;
     try {
       const input = await request.json() as Record<string, unknown>;
       if (!input || typeof input !== "object" || Array.isArray(input) || Object.keys(input).some((key) => !["completedSlugs", "resume"].includes(key))) throw Error("Invalid input");

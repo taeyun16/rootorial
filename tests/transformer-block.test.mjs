@@ -49,14 +49,16 @@ function close(actual, expected, tolerance = TOLERANCE) {
 
 function assertShape(matrix, rows, columns) {
   assert.equal(matrix.length, rows);
-  matrix.forEach((row) => assert.equal(row.length, columns));
+  matrix.forEach((row) => { assert.equal(row.length, columns); });
 }
 
 function assertMatrixClose(actual, expected, tolerance = TOLERANCE) {
   assertShape(actual, expected.length, expected[0]?.length ?? 0);
-  actual.forEach((row, rowIndex) => row.forEach((value, columnIndex) => {
-    close(value, expected[rowIndex][columnIndex], tolerance);
-  }));
+  actual.forEach((row, rowIndex) => {
+    row.forEach((value, columnIndex) => {
+      close(value, expected[rowIndex][columnIndex], tolerance);
+    });
+  });
 }
 
 test("ships self-contained NumPy bridges for the block ledger and second residual repair", () => {
@@ -289,7 +291,7 @@ test("recomputes causal padding-aware Self-Attention from norm1", () => {
         if (!allowed) assert.equal(head.weights[queryIndex][keyIndex], 0);
       }
     }
-    head.rowSums.slice(0, 3).forEach((sum) => close(sum, 1));
+    head.rowSums.slice(0, 3).forEach((sum) => { close(sum, 1); });
     assert.equal(head.rowSums[3], 0);
     assert.deepEqual(head.context[3], [0, 0]);
   });
@@ -398,7 +400,7 @@ test("rejects invalid config controls rather than emitting non-finite states", (
     [{ ...canonicalTransformerBlockConfig, layerNormEpsilon: 0 }, /between 1e-8 and 1e-2/],
     [{ ...canonicalTransformerBlockConfig, layerNormEpsilon: Infinity }, /finite and between/],
   ];
-  invalid.forEach(([config, pattern]) => assert.throws(() => runTransformerBlock(config), pattern));
+  invalid.forEach(([config, pattern]) => { assert.throws(() => runTransformerBlock(config), pattern); });
   assert.throws(() => runTransformerBlock(null), /config is required/);
   assert.ok(runTransformerBlock({ ...canonicalTransformerBlockConfig, positionScale: 2 }).output.flat().every(Number.isFinite));
 });

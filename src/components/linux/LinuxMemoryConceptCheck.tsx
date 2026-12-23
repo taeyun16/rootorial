@@ -56,7 +56,7 @@ export function LinuxMemoryConceptCheck({
       options: [
         { value: "same-va-means-same-frame", label: t("같은 VA이면 항상 같은 물리 frame", "The same VA always means the same physical frame") },
         { value: "pid-does-not-affect-mapping", label: t("PID는 mapping 해석과 무관함", "The PID does not affect how the address is mapped") },
-        { value: "same-va-can-map-different-frames", label: t("페이지 표에 따라 다른 프레임 가능", "Different frames if the mappings differ") },
+        { value: "same-va-can-map-different-frames", label: t("페이지 표에 따라 다른 프레임 가능", "The address alone cannot tell us whether they share a frame") },
       ],
       correctAnswer: linuxMemoryQuestions["process-isolation"].correctAnswer,
       answerLabel: t("정답: 같은 VA도 프로세스별 PTE가 다를 수 있음", "Answer: the same VA can have process-specific PTEs"),

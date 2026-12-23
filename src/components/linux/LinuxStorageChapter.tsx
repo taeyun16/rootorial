@@ -89,7 +89,7 @@ export function LinuxStorageChapter({ learnerCount = 0 }: { learnerCount?: numbe
         <ChapterToc items={[...tocItems[locale]]} />
         <article className="lesson-article">
           <header className="lesson-hero linux-lesson-hero linux-storage-hero">
-            <p className="eyebrow">PATH → MOUNT → DENTRY → INODE → BLOCK · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
+            <p className="eyebrow">{isKo ? "같은 경로에서 다른 파일이 보이는 이유" : "Why the same path can show different files"} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">06</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
             <ChapterStartSlot />
@@ -98,8 +98,7 @@ export function LinuxStorageChapter({ learnerCount = 0 }: { learnerCount?: numbe
               "What can a program read from an open file after a rename? Follow a name to its file and an offset to the corresponding data in the cache and on the device.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("경로를 한 칸씩 따라가며, mount를 넘어간 뒤 어느 filesystem의 어느 directory entry와 inode에 닿는지 정확히 짚을 수 있다.", "Walk a pathname component by component and identify the filesystem, directory entry, and inode after crossing a mount.")}</li>
                 <li>{t("파일 offset을 logical block과 block 안 offset으로 나누고, extent를 따라 device block과 device byte 주소를 계산할 수 있다.", "Split a valid file offset into a logical block and in-block offset, then map it through an extent to a device block and byte.")}</li>
@@ -107,7 +106,7 @@ export function LinuxStorageChapter({ learnerCount = 0 }: { learnerCount?: numbe
                 <li>{t("block이 바닥난 것과 inode가 바닥난 것을 나누고, page cache에만 있는 dirty 바이트와 디스크에 저장된 바이트를 구분할 수 있다.", "Distinguish free-block exhaustion from free-inode exhaustion, and dirty page-cache bytes from persisted bytes.")}</li>
                 <li>{t("같은 directory에 임시 파일을 만들어 write → fsync(file) → rename → fsync(directory) 순서를 짜고, 이름이 한 번에 바뀌는 것과 crash 뒤에도 남는 것을 구분할 수 있다.", "Create a temporary file in the same directory, put write → fsync(file) → rename → fsync(directory) in order, and tell an atomic name swap apart from surviving a crash.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
           <ChapterCompassSlot />
 
@@ -178,7 +177,7 @@ export function LinuxStorageChapter({ learnerCount = 0 }: { learnerCount?: numbe
             </details>
           </section>
 
-          <div id="storage-lab"><LinuxStoragePathLab onCompletionChange={setPathLabComplete} /></div>
+          <div id="storage-lab" className="lab-entry"><LinuxStoragePathLab onCompletionChange={setPathLabComplete} /></div>
 
           <section className="article-section" id="incidents">
             <div className="margin-label">07 — DEBUG FILESYSTEM INCIDENTS</div>
@@ -190,7 +189,7 @@ export function LinuxStorageChapter({ learnerCount = 0 }: { learnerCount?: numbe
           <section className="article-section" id="real-linux">
             <div className="margin-label">08 — OPTIONAL REAL LINUX OBSERVATION</div>
             <h2>{t("실제 명령으로 모델을 견줘 보되, 챕터 완료와는 상관없습니다", "Real commands let you compare with the model, but they do not count toward completion")}</h2>
-            <p>{t("Linux를 쓸 수 있다면 아래 명령으로 경로의 mount, device와 inode 번호, block과 inode의 남은 양을 견줘 보세요. stat의 block 수나 filesystem 구현은 다를 수 있습니다. 모두 일반 계정으로 읽기만 하는 명령입니다.", "If you have a Linux machine, use these commands to compare a path's mount, its device and inode number, and remaining block versus inode capacity. Block counts from stat and filesystem details vary. All of these commands only read, and run as a regular user.")}</p>
+            <p>{t("Linux를 쓸 수 있다면 아래 명령으로 경로의 mount, device와 inode 번호, block과 inode의 남은 양을 견줘 보세요. /path/to/file은 접근할 수 있는 실제 파일로 바꾸세요. 최소 환경에는 findmnt가 없거나 df가 개별 경로의 mount를 찾지 못할 수 있습니다. 그때는 df -h와 df -i를 인자 없이 실행해 마운트별 값을 확인하세요. inode 집계 방식은 파일시스템마다 다릅니다. 모두 일반 계정으로 읽기만 하는 명령입니다.", "If you have a Linux machine, use these commands to compare a path's mount, its device and inode number, and remaining block versus inode capacity. Replace /path/to/file with an accessible file. Minimal systems may lack findmnt or fail to map a file to a mount in df. In that case, run df -h and df -i without a path to compare mounts. Inode accounting varies by filesystem. All of these commands only read, and run as a regular user.")}</p>
             <pre className="storage-observation-command">{`findmnt -T /path/to/file
 stat /path/to/file
 ls -li /path/to/file
@@ -217,6 +216,7 @@ df -i /path/to/file`}</pre>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("개념 확인", "Concept check")}</span>
             </div>
             <CompleteChapter
+              steps={{ lab: pathLabComplete, followUp: incidentsComplete, quiz: conceptsMastered }}
               curriculumSlug={LINUX_CURRICULUM_SLUG}
               slug="storage-and-filesystems"
               canComplete={canComplete}

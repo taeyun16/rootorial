@@ -31,7 +31,7 @@ test("ships self-contained Python bridges for lookup, masked mean, and scatter-a
   assert.match(embeddingsLookupMaskedMeanCode, /masked_mean =/);
   assert.match(embeddingsLookupMaskedMeanCode, /PASS: direct lookup equals one-hot multiplication/);
   assert.match(embeddingsScatterAddRepairCode, /gradient\[ids\] \+= upstream/);
-  assert.match(embeddingsScatterAddRepairCode, /gradient\[2\],\n    \[0\.4, -0\.2\]/);
+  assert.match(embeddingsScatterAddRepairCode, /gradient\[2\],\n {4}\[0\.4, -0\.2\]/);
   assert.match(embeddingsScatterAddRepairCode, /PASS: scatter-add accumulates every repeated-token contribution/);
   assert.doesNotMatch(embeddingsLookupMaskedMeanCode, /[가-힣]/);
   assert.doesNotMatch(embeddingsScatterAddRepairCode, /[가-힣]/);

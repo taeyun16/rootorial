@@ -1,3 +1,4 @@
+import { TraceRail } from "../interactive/SignalReadout";
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { useLocale } from "../../features/localization/localization";
@@ -82,7 +83,7 @@ export function SubnetPathFigure({ onMasteryChange }: { onMasteryChange?: (maste
       figureAttributes={{ "data-phase": phase, "data-mastered": mastered }}
       footer={<span>{mastered ? t("경로 관찰과 결과 비교를 마쳤습니다.", "Path observation and comparison complete.") : executed ? t("두 주소를 입력하고 확인하세요.", "Enter and check both addresses.") : t(`${visited.size} / ${subnetPhaseIds.length} 상태 관찰`, `${visited.size} / ${subnetPhaseIds.length} states observed`)}</span>}
     >
-      <div className="network-figure-prediction">
+      <div className="network-figure-prediction" data-result={!prediction ? "pending" : predictionCorrect ? "correct" : "retry"}>
         <DirectChoiceGroup
           label={t("203.0.113.20으로 보낼 때 ARP할 대상은?", "Which address should ARP resolve when sending to 203.0.113.20?")}
           value={prediction}
@@ -104,6 +105,10 @@ export function SubnetPathFigure({ onMasteryChange }: { onMasteryChange?: (maste
             : prediction === "dns"
               ? t("DNS는 이름을 IP 주소로 바꿉니다. 목적지 IP는 이미 알고 있어요. 같은 링크에서 프레임을 먼저 받을 장치는 무엇일까요?", "DNS translates a name into an IP address. You already have the destination IP. Which device on this link should receive the frame first?")
               : t("원격 주소는 현재 링크에 없습니다. 현재 링크에서 도달 가능한 대상을 다시 고르세요.", "The remote address is not on this link. Choose the reachable target on the current link.")}</p>
+        {predictionCorrect && <div className="network-trace-progress">
+          <span>{locale === "ko" ? "관찰한 단계" : "Observed steps"} · {visited.size} / {subnetPhaseIds.length}</span>
+          <progress value={visited.size} max={subnetPhaseIds.length} aria-label={locale === "ko" ? "관찰한 단계" : "Observed steps"} />
+        </div>}
       </div>
       <div className="subnet-command-rail" role="toolbar" aria-label={t("패킷 경로 명령", "Packet path commands")}>
         {subnetPhaseIds.map((id, index) => (
@@ -120,6 +125,11 @@ export function SubnetPathFigure({ onMasteryChange }: { onMasteryChange?: (maste
           {locale === "ko" ? "결과 비교로 이동" : "Go to the comparison"}
         </a>
       )}
+      <TraceRail title={labels[locale][currentIndex]} nodes={[
+        { name: "IPv4", value: decision.ipDestination },
+        { name: t("다음 홉", "Next hop"), value: decision.nextHop ?? "—", state: decision.status === "blocked" ? "stop" : "active" },
+        { name: "Ethernet", value: decision.ethernetDestination ?? (decision.arpTarget ? "ARP → " + decision.arpTarget : "—") },
+      ]} />
       <div className="subnet-stage">
         <div className="subnet-boundary-label">10.20.0.0/24 · LOCAL LINK</div>
         <div className="subnet-node subnet-host">

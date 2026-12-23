@@ -57,7 +57,7 @@ export async function verifyPreparedAssets(root) {
   for (const name of CORE_FILES) files.push(await inspectFile(plan.npmRoot, name));
   for (const name of plan.packages) {
     const entry = plan.lock.packages[name];
-    files.push({ name: entry.file_name, sha256: entry.sha256, bytes: (manifest.files.find((f) => f.name === entry.file_name) ?? {}).bytes });
+    files.push({ name: entry.file_name, sha256: entry.sha256, bytes: manifest.files.find((f) => f.name === entry.file_name)?.bytes });
   }
   const expectedBase = `/python-runtime/v${plan.version}-${assetRevision(plan.version, plan.packages, files)}/`;
   if (manifest.baseURL !== expectedBase || JSON.stringify(manifest.files) !== JSON.stringify(files)) {

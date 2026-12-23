@@ -116,7 +116,7 @@ async function answerAllConcepts(page: TestPage, locale: "ko" | "en" = "ko") {
     "루프백으로 풀리는 호스트 이름",
     "링크 상태, 주소, 선택된 경로를 각각 확인",
   ] : [
-    "eth0 present, admin and link down",
+    "eth0 present, admin and operational states down",
     "Interface IP and network prefix",
     "Through lo and the local stack inside the current host network view",
     "A hostname resolving to loopback",

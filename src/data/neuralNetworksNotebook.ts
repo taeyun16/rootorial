@@ -28,8 +28,9 @@ print(f"single_affine_correct={correct}/4")
 # Search a bounded integer-valued grid and compare it with the geometric argument.
 best_correct = 0
 best_parameters = None
-for w1 in range(-3, 4):
-    for w2 in range(-3, 4):
+search = range(-3, 4)
+for w1 in search:
+    for w2 in search:
         for bias in range(-4, 5):
             _, candidate = classify(np.array([w1, w2]), bias)
             candidate_correct = int(np.sum(candidate == y))
@@ -38,9 +39,13 @@ for w1 in range(-3, 4):
                 best_parameters = (w1, w2, bias)
 
 print(f"grid_search_best={best_correct}/4", "at", best_parameters)
-assert correct == 3
-assert best_correct == 3
-print("PASS: bounded search matches the geometric XOR limit")
+assert correct <= 3 and best_correct <= 3
+print("gap_to_XOR_limit=", 3 - correct)
+if search == range(-3, 4):
+    assert best_correct == 3
+    print("PASS: bounded search matches the geometric XOR limit")
+else:
+    print("EXPERIMENT: a narrower search can miss the best linear boundary")
 `;
 
 export const neuralNetworksHiddenRepairCode = `import numpy as np

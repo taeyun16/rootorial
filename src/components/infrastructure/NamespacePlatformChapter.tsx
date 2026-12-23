@@ -98,7 +98,7 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
         <ChapterToc items={[...tocItems[locale]]} />
         <article className="lesson-article">
           <header className="lesson-hero infrastructure-lesson-hero namespace-platform-lesson-hero">
-            <p className="eyebrow">REQUIREMENTS → BOUNDARIES → PATHS → FAILURE → EVIDENCE · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
+            <p className="eyebrow">{isKo ? "서비스를 연결하고 접근 제한하기" : "Connecting services and limiting access"} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">08</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
             <ChapterStartSlot />
@@ -107,13 +107,13 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
               "Expose one public entry point while keeping the data service private. Can the platform survive a zone failure or a surge in traffic? Assemble the network and test normal operation, outbound access, zone loss, and peak load separately.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives"><span>{t("학습 목표", "LEARNING OBJECTIVES")}</span><ul>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary><ul>
               <li>{t("모호한 architecture 문장을 packet path와 observable 조건으로 바꿀 수 있다.", "Translate ambiguous architecture statements into packet paths and observable conditions.")}</li>
               <li>{t("public edge와 private app·data의 exposure 경계를 최소 허용으로 설계할 수 있다.", "Design least-allow exposure boundaries for a public edge and private app/data services.")}</li>
               <li>{t("ingress, 내부 service path와 stateful private egress를 서로 다른 규칙으로 검증할 수 있다.", "Verify ingress, internal service paths, and stateful private egress as separate requirements.")}</li>
               <li>{t("zone 장애와 peak capacity를 정상 요청 성공과 독립적으로 실행할 수 있다.", "Execute zone-failure and peak-capacity scenarios independently of happy-path success.")}</li>
               <li>{t("검사기가 바뀌어 더는 쓸 수 없는 기록(stale)을 찾아 새 버전으로 다시 검사한다.", "Reject stale or tampered evidence and re-run current reference checkers.")}</li>
-            </ul></div>
+            </ul></details>
           </header>
           <ChapterCompassSlot />
 
@@ -153,8 +153,8 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
               "capacity      ip -s link; ss -s (one window)     edge/app ch 7",
             ].join("\n")}</pre>
             <p>{t(
-              "관찰 하나는 자기 주장만 증명합니다. capacity 계산이 통과했다고 data가 private이라는 뜻은 아니고, firewall이 올바르다고 route가 생기지는 않습니다. 그래서 capstone은 일곱 가지를 모두 요구하고, 그다음에 조립한 플랫폼에서 네 가지 scenario를 따로 실행합니다.",
-              "An observation proves only its own claim. A capacity calculation that passes does not show that data is private, and a correct firewall does not create a route. The capstone therefore asks for all seven, and then runs four scenarios on the assembled platform.",
+              "각 명령은 검증의 출발점입니다. app의 ss는 그곳의 리스너를 보여 줍니다. 격리는 host와 다른 namespace에서도 비교하고, 금지한 경로로 접근할 수 없는지 확인해야 합니다. 경로 조회는 실제 왕복으로, 용량은 같은 구간의 부하와 한도로 교차 확인하세요. capacity 계산이 통과했다고 data가 private이라는 뜻은 아니고, firewall이 올바르다고 route가 생기지는 않습니다. 그래서 capstone은 일곱 가지를 모두 요구하고, 그다음에 조립한 플랫폼에서 네 가지 scenario를 따로 실행합니다.",
+              "Each command is a starting point. In app, ss shows a local listener. To check isolation, compare the host and other namespaces and test that forbidden paths fail. Cross-check route lookups with round trips and capacity with load and limits over the same interval. A capacity calculation that passes does not show that data is private, and a correct firewall does not create a route. The capstone therefore asks for all seven, and then runs four scenarios on the assembled platform.",
             )}</p>
             <p>{t(
               "각 검사 기록을 짧은 값으로 요약한 것을 지문(fingerprint)이라고 합니다. 여기서 쓰는 FNV-1a는 실수로 바뀐 내용을 찾을 때 쓰는 비교 방법입니다. 이 값만으로는 누가 기록을 만들었는지, 누가 일부러 고쳤는지 알 수 없습니다.",
@@ -260,7 +260,7 @@ export function NamespacePlatformChapter({ learnerCount = 0 }: { learnerCount?: 
               <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("네 사례", "Four incidents")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("다섯 개념", "Five concepts")}</span>
             </div>
-            <CompleteChapter curriculumSlug={INFRASTRUCTURE_CURRICULUM_SLUG} slug="assemble-a-namespace-platform" canComplete={canComplete} lockedMessage={t("1–7장 증거 모으기, scenario 네 개, 사례 네 개, 개념 확인 다섯 문제를 모두 마치세요.", "Finish collecting the chapter 1–7 evidence, the four scenarios, the four incidents, and the five concept checks.")} />
+            <CompleteChapter steps={{ lab: Object.values(labCompletion).every(Boolean), followUp: incidentsComplete, quiz: conceptsMastered }} curriculumSlug={INFRASTRUCTURE_CURRICULUM_SLUG} slug="assemble-a-namespace-platform" canComplete={canComplete} lockedMessage={t("1–7장 증거 모으기, scenario 네 개, 사례 네 개, 개념 확인 다섯 문제를 모두 마치세요.", "Finish collecting the chapter 1–7 evidence, the four scenarios, the four incidents, and the five concept checks.")} />
           </section>
 
           <CitationSection

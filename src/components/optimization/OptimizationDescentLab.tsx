@@ -1,9 +1,11 @@
+import { SignalReadout } from "../interactive/SignalReadout";
 import { useEffect, useMemo, useState } from "react";
 import { AttemptComparison, type AttemptValues } from "../AttemptComparison";
 import { useLocale } from "../../features/localization/localization";
 import {
   canMasterDescentRepair,
   descentPresets,
+  optimizationDataset,
   simulateGradientDescent,
   type DescentConfig,
   type DescentOutcome,
@@ -69,6 +71,7 @@ export function OptimizationDescentLab({
   const [lastAttempt, setLastAttempt] = useState<{ config: DescentConfig; predicted: DescentOutcome; result: DescentSimulation } | null>(null);
   const [previousAttempt, setPreviousAttempt] = useState<typeof lastAttempt>(null);
   const [inputError, setInputError] = useState("");
+  const [largePrint, setLargePrint] = useState(false);
   const [interactiveReady, setInteractiveReady] = useState(false);
 
   useEffect(() => setInteractiveReady(true), []);
@@ -260,16 +263,30 @@ export function OptimizationDescentLab({
     stepPreview,
   ]);
 
+  const initialY = (x: number) => config.initialWeights.slope * x + config.initialWeights.bias;
+  const bound = Math.max(4, Math.abs(initialY(-1)), Math.abs(initialY(1)));
+  const plotY = (value: number) => 36 - value * 30 / bound;
   return (
     <InteractiveLab
+      preview={<>
+        <svg aria-hidden="true" viewBox="0 0 112 72">
+          <path d="M4 36H108M56 1V71" stroke="#78a89b"/>
+          <line x1="10" x2="102" y1={plotY(initialY(-1))} y2={plotY(initialY(1))} stroke="currentColor" strokeWidth="3"/>
+          {optimizationDataset.map(({x,y}) => <g key={x}>
+            <line x1={56+x*46} x2={56+x*46} y1={plotY(y)} y2={plotY(initialY(x))} stroke="#ffc28c" strokeWidth="2" strokeDasharray="3 2"/>
+            <circle cx={56+x*46} cy={plotY(y)} r="4" fill="white"/>
+          </g>)}
+        </svg>
+        <div><small>{t("시작 직선 · 실제 표본","Initial fit · samples")}</small><b>η {config.learningRate.toFixed(2)}</b>× {config.steps}</div>
+      </>}
       kicker={t("필수 실습 · LEARNING-RATE REPAIR", "REQUIRED LAB · LEARNING-RATE REPAIR")}
       title={t("학습률에 따라 손실이 어떻게 달라질까요?", "How does the learning rate affect loss?")}
       description={t(
         "세 점에 맞출 직선의 절편과 기울기를 조정합니다. 먼저 손실의 변화를 예측하고 실행하세요. 잘 줄지 않는 경우를 찾으면 시작점과 횟수를 그대로 두고 학습률(η)만 바꿔 보세요.",
         "Fit a line to three points by updating its intercept and slope. Predict how the loss will change and run the experiment. Find a rate that works poorly, then change only the rate (η), keeping the starting point and step count fixed.",
       )}
-      actions={<button type="button" className="button button-secondary" onClick={resetLab}>{t("실습 초기화", "Reset lab")}</button>}
-      className="optimization-descent-lab"
+      resetAction={<button type="button" className="button button-secondary" onClick={resetLab}>{t("실습 초기화", "Reset lab")}</button>}
+      className={largePrint ? "optimization-descent-lab large-print" : "optimization-descent-lab"}
     >
       <span className="sr-only" data-interactive-ready={interactiveReady ? "true" : "false"}>
         {interactiveReady ? t("최적화 실습 조작 준비 완료", "Optimization lab controls ready") : t("최적화 실습 준비 중", "Preparing optimization lab")}
@@ -308,6 +325,11 @@ export function OptimizationDescentLab({
       {inputError ? <div className="optimization-input-error" role="alert">{inputError}</div> : null}
 
       <div className="optimization-prediction-row">
+        <button type="button" className="optimization-reading-mode" aria-pressed={largePrint}
+          onClick={() => setLargePrint(value => !value)}>
+          <span aria-hidden="true">{largePrint ? "✓" : "A+"}</span>
+          {t("예측과 그래프 크게 보기", "Enlarge predictions and plots")}
+        </button>
         <DirectChoice
           compact
           label={t("실행 전 예측", "Prediction before running")}
@@ -327,6 +349,9 @@ export function OptimizationDescentLab({
         </div>
       </div>
 
+      {displayed && <SignalReadout title={t("첫 손실과 마지막 손실", "Initial and final loss")}
+        labels={["L₀", "L" + (displayed.snapshots.length - 1)]}
+        values={[displayed.initialLoss, displayed.finalLoss]} selected={1} />}
       <div className="optimization-live-summary" role="status" aria-live="polite">
         <strong>{stepPreview
           ? t("첫 업데이트", "First update")

@@ -1,6 +1,6 @@
 # rootorial 의 게이트. CLAUDE.md 1절을 기계가 읽는 꼴로 옮긴 것이고, 규칙을 새로 만들지 않는다.
-# 꼴은 Sillok 의 baton.toml(baton, taeyun16/baton 의 정책 파일)을 따랐다. baton 자체로는 돌려 보지 않았다:
-# 정본은 아래 실행기다. `accepted`(사람의 확인을 뜻하는 종료 코드)는 이 실행기에만 있는 키다.
+# 꼴은 Sillok 의 baton.toml(baton, taeyun16/baton 의 정책 파일)을 따랐다. baton 도 `accepted = [3]` 을
+# 지원하므로 baton 으로 이 파일을 직접 돌릴 수 있고, baton 이 없는 환경·CI 에서는 아래 실행기도 쓴다.
 #
 #   node tools/gates.mjs --base <기준> --plan    무엇이 왜 발동하는지
 #   node tools/gates.mjs --base <기준>           발동한 게이트를 돌리고 판정
@@ -107,7 +107,7 @@ id = "5"
 name = "린트"
 when = ["src/", "db/", "tests/", "e2e/", "scripts/", "tools/", "biome.json", "*.ts", "package.json", "package-lock.json"]
 base_tree = true
-# Sillok 과 다른 점: 받아들일 수 있다. 처음 들일 때 경고가 809건이고(주로 접근성 규칙) 새 화면이 같은 꼴을 따르면
+# Sillok 과 다른 점: 받아들일 수 있다. 처음 들일 때 809건에서 시작해 현재 경고 533건(19개 규칙, 주로 접근성 규칙·`!`·`useExhaustiveDependencies`; 자동 생성 파일 `worker-configuration.d.ts` 제외)이며 새 화면이 같은 꼴을 따르면
 # 늘 수 있다. 늘릴 때는 어느 규칙이 왜 느는지 적는다. 오류(새 종류의 진단)는 받아들이지 말고 고친다.
 accept = true
 
@@ -127,6 +127,7 @@ accept = true
 [[gate.step]]
 run = ["node", "tools/bundle_gate.mjs", "--base-dir", "{base_dir}", "--output", "{logs}/6-bundle"]
 blocked = [2]
+evidence = "{logs}/6-bundle/gate.md"
 quote = ["| Worker", "Cloudflare 한도", "bundle gate:", "bundle:"]
 timeout_secs = 900
 

@@ -6,6 +6,7 @@ type MatrixGridProps = {
   label: string;
   rowLabels?: string[];
   columnLabels?: string[];
+  maskedLabel?: (row: number, column: number) => string | undefined;
   selectedRow?: number | null;
   selectedColumn?: number | null;
   selectedCell?: { row: number; column: number } | null;
@@ -20,6 +21,7 @@ export function MatrixGrid({
   label,
   rowLabels,
   columnLabels,
+  maskedLabel,
   selectedRow = null,
   selectedColumn = null,
   selectedCell,
@@ -35,6 +37,7 @@ export function MatrixGrid({
       label={label}
       rowLabels={rowLabels}
       columnLabels={columnLabels}
+      maskedLabel={maskedLabel}
       selectedRow={selectedRow}
       selectedColumn={selectedColumn}
       selectedCell={selectedCell}

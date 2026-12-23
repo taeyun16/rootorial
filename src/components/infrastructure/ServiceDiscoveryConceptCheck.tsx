@@ -27,8 +27,8 @@ export function ServiceDiscoveryConceptCheck({
       review: { href: "#ttl", label: t("관련 내용 복습", "Review this topic") },
       index: "01",
       prompt: t(
-        "authority가 새 VIP를 게시했지만 resolver cache의 TTL이 아직 남아 있습니다. 올바른 동작은?",
-        "The authority published a new VIP, but the resolver cache still has TTL remaining. What is correct?",
+        "이 실습에서 authority가 새 VIP를 게시했지만 resolver cache의 TTL이 아직 남아 있습니다. 올바른 동작은?",
+        "In this exercise, the authority published a new VIP, but the resolver cache still has TTL remaining. What is correct?",
       ),
       options: [
         { value: "refresh-on-authority-change", label: t("authority 변경을 감지해 즉시 refresh", "refresh immediately when authority changes") },
@@ -43,12 +43,12 @@ export function ServiceDiscoveryConceptCheck({
     {
       id: "dns-health-boundary",
       hints: {
-        "dns-ttl-is-health-probe": t("주소를 재사용할 수 있는 시간이 건강 상태를 측정하나요?", "Does cache lifetime measure server health?"),
-        "dns-removes-failed-process": t("이름 조회가 프로세스의 실행 상태도 관리하나요?", "Does name resolution manage running processes?"),
+        "dns-ttl-is-health-probe": t("응답의 질문과 A 레코드에서 이름과 주소를 찾아보세요.", "Find the queried name and address in the DNS question and A record."),
+        "dns-removes-failed-process": t("A 레코드의 30은 초 단위 TTL입니다.", "The 30 in the A record is the TTL in seconds."),
       },
       review: { href: "#stable-name", label: t("관련 내용 복습", "Review this topic") },
       index: "02",
-      prompt: t("api.internal이 주소를 반환했습니다. 이 증거만으로 알 수 없는 것은?", "api.internal returned an address. What does that answer not tell you?"),
+      prompt: t("api.internal을 조회해 DNS 응답 api.internal. 30 IN A 10.40.0.10을 받았습니다. 이 응답만으로 알 수 없는 것은?", "A query for api.internal returned the DNS record api.internal. 30 IN A 10.40.0.10. What can’t you tell from this response alone?"),
       options: [
         { value: "dns-answer-is-address-not-readiness", label: t("서버의 요청 처리 가능 여부", "Server readiness") },
         { value: "dns-ttl-is-health-probe", label: t("query한 이름과 answer 주소", "the queried name and answer address") },
@@ -67,14 +67,14 @@ export function ServiceDiscoveryConceptCheck({
       },
       review: { href: "#health", label: t("관련 내용 복습", "Review this topic") },
       index: "03",
-      prompt: t("registered이지만 probe가 실패한 app-b에 신규 connection을 보내야 할까요?", "Should a new connection be sent to app-b when it is registered but its probe is failing?"),
+      prompt: t("등록은 됐지만 상태 검사에 실패한 app-b에 새 연결을 보내야 할까요?", "Should a new connection be sent to app-b when it is registered but its probe is failing?"),
       options: [
-        { value: "all-registered-backends", label: t("registered이면 항상 후보", "registration always makes it eligible") },
-        { value: "affinity-overrides-health", label: t("affinity가 있으면 health보다 우선", "affinity overrides health") },
-        { value: "new-connections-use-healthy-nondraining-backends", label: t("정상이며 연결을 받는 대상", "Healthy, non-draining targets") },
+        { value: "all-registered-backends", label: t("예. 등록된 서버는 항상 후보입니다.", "Yes. Registration always makes it eligible.") },
+        { value: "affinity-overrides-health", label: t("예. 고정 연결 대상이면 상태 검사보다 우선합니다.", "Yes. Affinity overrides health checks.") },
+        { value: "new-connections-use-healthy-nondraining-backends", label: t("아니요. 정상이며 새 연결을 받는 대상만 선택합니다.", "No. Choose only healthy, non-draining targets.") },
       ],
       correctAnswer: infrastructureServiceDiscoveryQuestions["health-eligibility"].correctAnswer,
-      answerLabel: t("정답: registration과 eligibility는 다릅니다", "Answer: registration and eligibility differ"),
+      answerLabel: t("아니요. 상태 검사에 실패한 app-b는 새 연결 대상에서 제외합니다.", "No. Exclude app-b from new connections while its health check fails."),
       correctFeedback: t("맞았습니다. pool에 존재하는 것과 새 flow를 받을 수 있는 것은 별도 상태입니다.", "Correct. Presence in the pool and eligibility for new flows are separate states."),
       incorrectFeedback: t("health와 draining 상태에 따라 새 connection을 받을 후보가 줄어든다는 점을 확인하세요.", "Remember that health and draining state narrow the candidate set for new connections."),
     },

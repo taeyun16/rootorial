@@ -44,9 +44,10 @@ export function VectorPlaneFallback({ value, locale, reason, onChange, onKeyDown
             {n !== 0 ? <><text x={n} y="0.28" textAnchor="middle">{n}</text><text x="0.12" y={-n + 0.08}>{n}</text></> : <text x="0.12" y="0.28">0</text>}
           </g>)}
           <text x="2.65" y="0.25">x</text><text x="0.1" y="-2.65">y</text>
+          <circle className="vector-unit" r="1" fill="none" stroke="#00816a" strokeWidth=".04" strokeDasharray=".1 .07" />
           <path className="vector-plane-guides" d={`M${value.x},0 V${-value.y} H0`} />
           {length > 0.01 ? <path className="vector-plane-arrow" d={`M0,0 L${value.x},${-value.y}`} markerEnd={`url(#${id}-arrow)`} /> : null}
-          <circle cx={value.x} cy={-value.y} r="0.09" fill="currentColor" />
+          <circle cx={value.x} cy={-value.y} r="0.13" fill="white" stroke="currentColor" strokeWidth=".07" />
         </g>
       </svg>
       <div className="vector-plane-inputs">

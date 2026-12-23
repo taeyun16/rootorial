@@ -101,7 +101,7 @@ function assertSequence(inputs: readonly number[]) {
   if (!inputs.length || inputs.length > MAX_SEQUENCE_LENGTH) {
     throw new Error(`A scalar sequence must contain between 1 and ${MAX_SEQUENCE_LENGTH} steps`);
   }
-  inputs.forEach((value, index) => assertFinite(value, `Input ${index}`));
+  inputs.forEach((value, index) => { assertFinite(value, `Input ${index}`); });
 }
 
 function normalizedConfig(config: ScalarRnnConfig): Required<ScalarRnnConfig> {

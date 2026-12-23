@@ -185,7 +185,7 @@ export const chapterPractice: Record<string, PracticeGuide> = {
     },
   },
   "egress-nat-and-conntrack": {
-    target: "#nat-client-settings",
+    target: "#nat-workbench",
     steps: {
       ko: ["요청을 다른 네트워크로 보낼 길을 확인하세요", "전달을 켜고 변환 전후 포트를 비교하세요", "응답에 찍힌 포트로 원래 연결을 찾으세요"],
       en: ["Check the route out of the private network", "Enable forwarding and compare the ports", "Match the reply to the original connection"],

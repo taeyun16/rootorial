@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import { register } from "node:module";
 import test from "node:test";
+import { trainingAdamEpochSupportCode } from "../src/data/trainingNotebook.ts";
 import { workerTestEnv } from "./worker-test-env.mjs";
 
 register("./cloudflare-workers-loader.mjs", import.meta.url);
@@ -39,7 +40,8 @@ test("renders the Rootorial curriculum catalog", async () => {
 
   const html = await response.text();
   assert.match(html, /Rootorial/);
-  assert.match(html, /Technology, understood from the root\./);
+  assert.match(html, /<html[^>]+lang="ko"/);
+  assert.match(html, /<h1[^>]*>복잡한 기술을<br\/><em>바닥부터\.<\/em><\/h1>/);
   assert.match(html, /복잡한 기술을 바닥부터\./);
   assert.match(html, /Transformer를/);
   assert.match(html, /바닥부터/);
@@ -564,7 +566,8 @@ test("SSR-renders the split Adam notebook with fixed setup and learner code", as
   const html = await response.text();
   assert.match(html, /한 epoch 동안의 Adam 상태 추적/);
   assert.match(html, /고정 실행 준비/);
-  assert.match(html, /27줄 · 실행 시 자동 포함/);
+  const setupLines = trainingAdamEpochSupportCode.split("\n").length;
+  assert.ok(html.includes(`${setupLines}줄 · 실행 시 자동 포함`));
   assert.match(html, /핵심 코드 보기/);
 
   const englishResponse = await renderWithPublicationRows(
@@ -575,7 +578,7 @@ test("SSR-renders the split Adam notebook with fixed setup and learner code", as
   const englishHtml = await englishResponse.text();
   assert.match(englishHtml, /Trace Adam state across one epoch/);
   assert.match(englishHtml, /Fixed runtime setup/);
-  assert.match(englishHtml, /27 lines · included automatically/);
+  assert.ok(englishHtml.includes(`${setupLines} lines · included automatically`));
   assert.match(englishHtml, /Show learner code/);
 });
 

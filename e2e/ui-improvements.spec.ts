@@ -92,6 +92,7 @@ test("failed storage deletion still clears transient prediction evidence", async
   await lab.getByRole("button", { name: "Prediction ready · reveal result" }).click();
   await page.evaluate(() => { Storage.prototype.removeItem = () => { throw new DOMException("Blocked", "SecurityError"); }; });
   await page.getByRole("button", { name: "Reset practice progress", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /모든 연습 기록 지우기|Clear all practice records/ }).click();
   await expect(lab.locator('.vector-basics-coordinate input').first()).toHaveValue("1");
   await expect(lab).toHaveAttribute("data-evidence", "unexecuted");
   await expect(lab.locator(".vector-operation-plot")).toHaveCount(0);

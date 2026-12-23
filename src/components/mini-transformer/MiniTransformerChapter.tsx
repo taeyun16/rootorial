@@ -177,8 +177,7 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
             )}</p>
             <NumberExampleLink href="#shift" />
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("문장 앞뒤에 시작과 끝 표시를 붙이고 다음 단어를 정답으로 짝짓습니다.", "Pair each input with its next token, including start and end markers.")}</li>
                 <li>{t("미래를 가려 정답을 미리 읽지 못하는지 확인합니다.", "Check that the model cannot read the answer in advance.")}</li>
@@ -186,7 +185,7 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
                 <li>{t("마지막 점수 계산만 한 번 바꿔 같은 문장의 손실이 줄었는지 봅니다.", "Update the final scoring step once and check the loss on the same sentence.")}</li>
                 <li>{t("단어를 하나씩 덧붙이고 문장 끝이나 길이 한도에서 멈춥니다.", "Append one token at a time until the end marker or length limit.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
 
           <TransformerLearningGuide chapterSlug="mini-transformer" />
@@ -316,7 +315,7 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
               initialCode={miniTransformerLmHeadUpdateCode}
               supportCode={miniTransformerLmHeadUpdateSupportCode}
               description={<p>{t("입력 ID [0,1,2,3,4]를 target [1,2,3,4,5]와 맞춥니다. logits shape (5,8), loss 1.655967, gradient L2 0.728164를 확인하고, learning rate 0.2로 gradient를 빼는 올바른 update가 같은 batch의 loss를 1.552597로 낮추는지 실행해 보세요. 거꾸로 gradient를 더하면 1.764646으로 오릅니다.", "Align input IDs [0,1,2,3,4] with targets [1,2,3,4,5]. Run the cell to verify logits shape (5,8), loss 1.655967, and gradient L2 0.728164, then confirm that a correct subtractive update at learning rate 0.2 lowers same-batch loss to 1.552597. Adding the gradient instead raises it to 1.764646.")}</p>}
-              hint={<p>{t("target 위치에서 1을 뺀 확률 gradient를 다섯 행에 걸쳐 평균한 뒤 W와 b에서 빼야 합니다. learning_rate의 부호를 바꿔 loss가 오르는 경우도 확인해 보세요.", "Subtract one at each target position, average the probability gradient over five rows, then subtract the resulting gradients from W and b. Flip the learning-rate sign to inspect the ascent counterexample.")}</p>}
+              hint={<p>{t("각 행의 정답 위치에서 확률에 1을 빼고 전체를 5로 나눠 G를 만드세요. W의 기울기는 hidden.T @ G, b의 기울기는 G.sum(axis=0)입니다. 각 기울기에 학습률을 곱해 해당 파라미터에서 빼세요. learning_rate를 -0.2로 바꿔 보세요. 초기화한 뒤에는 0.2를 유지하고 updated_projection과 updated_bias의 −를 둘 다 +로 바꾸세요. 두 실행의 방향과 loss를 비교하세요.", "Subtract 1 from each target probability and divide the whole table by 5 to get G. The gradients are hidden.T @ G for W and G.sum(axis=0) for b. Subtract each gradient times the learning rate from its parameter. Try learning_rate = -0.2. Then reset, keep 0.2 and change both minus signs in updated_projection and updated_bias to plus. Compare the directions and losses.")}</p>}
               editorMinHeight={660}
               ariaLabel={t("한 칸 민 cross entropy와 LM head 갱신 NumPy 코드", "NumPy code for shifted cross entropy and an LM-head update")}
             />
@@ -382,7 +381,7 @@ export function MiniTransformerChapter({ learnerCount = 0 }: { learnerCount?: nu
               <span className={`is-optional${debuggerComplete ? " is-complete" : ""}`}>{debuggerComplete ? "✓" : t("선택", "Optional")} {t("디버거 사례 4개", "Four debugger incidents")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
-            <CompleteChapter curriculumSlug={TRANSFORMER_CURRICULUM_SLUG} slug="mini-transformer" canComplete={canComplete} lockedMessage={t("핵심 과제 세 개와 이해 확인 다섯 문제를 마치세요. 나머지 과제와 디버거는 선택입니다.", "Complete the three core challenges and all five concept checks. The remaining challenges and debugger are optional.")} />
+            <CompleteChapter steps={{ lab: labComplete, quiz: conceptsMastered }} curriculumSlug={TRANSFORMER_CURRICULUM_SLUG} slug="mini-transformer" canComplete={canComplete} lockedMessage={t("핵심 과제 세 개와 이해 확인 다섯 문제를 마치세요. 나머지 과제와 디버거는 선택입니다.", "Complete the three core challenges and all five concept checks. The remaining challenges and debugger are optional.")} />
           </section>
 
           <CitationSection

@@ -14,7 +14,7 @@ export class ExperimentDraftStore {
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   private emit(values: Record<string, unknown>, storageAvailable: boolean, restoredIds = this.snapshot.restoredIds) {
     this.snapshot = { values, restoredIds, ready: true, storageAvailable };
-    this.listeners.forEach((listener) => listener());
+    this.listeners.forEach((listener) => { listener(); });
   }
   start() {
     let raw: string | null;

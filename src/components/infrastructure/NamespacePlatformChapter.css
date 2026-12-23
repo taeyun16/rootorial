@@ -9,8 +9,7 @@
 .namespace-platform-node-grid,
 .namespace-platform-edge-grid,
 .namespace-platform-capacity-grid,
-.namespace-platform-incident-grid,
-.namespace-platform-completion-checklist {
+.namespace-platform-incident-grid {
   display: grid;
   gap: 0.8rem;
 }
@@ -612,27 +611,6 @@
   margin-top: 0.75rem;
 }
 
-.namespace-platform-completion-checklist {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 1rem 0;
-}
-
-.namespace-platform-completion-checklist span {
-  min-width: 0;
-  padding: 0.55rem 0.7rem;
-  border: 1px solid var(--line);
-  border-radius: 0.45rem;
-  background: var(--paper-subtle);
-  color: var(--muted);
-  overflow-wrap: anywhere;
-}
-
-.namespace-platform-completion-checklist .is-complete {
-  border-color: var(--success-border);
-  background: var(--success-bg);
-  color: var(--success-fg);
-}
-
 @media (max-width: 760px) {
   .namespace-platform-requirement-grid,
   .namespace-platform-incident-grid,
@@ -669,8 +647,7 @@
 @media (max-width: 480px) {
   .namespace-platform-node-grid,
   .namespace-platform-edge-grid,
-  .namespace-platform-capacity-grid,
-  .namespace-platform-completion-checklist {
+  .namespace-platform-capacity-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 

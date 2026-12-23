@@ -111,7 +111,7 @@ function scenarios(t: (ko: string, en: string) => string) {
         ["add-input", "[3, −2, 1, 7]", true],
       ],
       solution: t("이어 붙인 행은 [1, −2, 0, 4]입니다. 원래 행과 같은 자리끼리 더하면 [2+1, 0−2, 1+0, 3+4]가 됩니다.", "The joined row is [1, −2, 0, 4]. Add matching coordinates of the original row to get [2+1, 0−2, 1+0, 3+4]."),
-      followUp: t("원래 행이 모두 0이었다면 결과는 무엇이고, 왜 그럴까요?", "What if the original row contained only zeros? Explain the result."),
+      followUp: t("두 헤드의 출력은 그대로 두고, 잔차 경로로 더하는 행만 모두 0으로 바꾸면 결과는 무엇이고 왜 그럴까요?", "Keep both head outputs fixed. What if only the row added along the residual path contained zeros? Explain the result."),
       followUpChoices: [
         ["heads-unchanged", "[1, −2, 0, 4]", true],
         ["all-zero", "[0, 0, 0, 0]", t("0을 더하면 더해진 쪽의 값이 사라질까요?", "Does adding zero erase the numbers it is added to?")],

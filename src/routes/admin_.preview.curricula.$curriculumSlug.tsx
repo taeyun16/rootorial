@@ -12,6 +12,9 @@ import { useLocale } from "../features/localization/localization";
 export const Route = createFileRoute(
   "/admin_/preview/curricula/$curriculumSlug",
 )({
+  // An immediate native link can cancel a lazy route import in WebKit.
+  // Keep the list available during hydration so the router won't reload it.
+  codeSplitGroupings: [],
   loader: async ({ params }) => {
     const preview = await getAdminPublicationPreview({
       data: { curriculumSlug: params.curriculumSlug, chapterSlug: null },

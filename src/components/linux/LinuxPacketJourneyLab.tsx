@@ -290,6 +290,9 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
 
   return (
     <InteractiveLab
+      preview={<div className="lab-strip">
+        {["socket", "tcp", "ip", "ethernet"].map(id => <i key={id} data-current={selectedLayer === id}>{id.toUpperCase()}</i>)}
+      </div>}
       kicker={t("필수 실습 · SOCKET → ROUTE → TCP → RECV", "REQUIRED LAB · SOCKET → ROUTE → TCP → RECV")}
       title={t("한 payload의 경로를 예측하고 유실을 복구하세요", "Predict one payload's path and recover its loss")}
       description={t(
@@ -297,7 +300,7 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
         `Predict the two routes first. Each packet has a 1500-byte limit (MTU), including 20 bytes each for IPv4 and TCP headers. Split ${NETWORK_LAB_PAYLOAD_BYTES} bytes of data. How many bytes fit in the last piece? If data goes missing, which byte will the receiver ask for next (ACK)?`,
       )}
       className="network-journey-lab"
-      actions={<button type="button" className="button button-secondary" onClick={reset}>{t("실습 초기화", "Reset lab")}</button>}
+      resetAction={<button type="button" className="button button-secondary" onClick={reset}>{t("실습 초기화", "Reset lab")}</button>}
     >
       <span className="sr-only" data-interactive-ready={interactiveReady ? "true" : "false"} />
       {engineError ? <div className="network-runtime-fallback" role="alert"><strong>{t("실행 오류", "Run error")}</strong><p>{engineError}</p><button type="button" className="button button-secondary" onClick={reset}>{t("모델 다시 시작", "Restart model")}</button></div> : null}
@@ -306,11 +309,11 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
       <fieldset className="network-prediction-fieldset">
         <legend>{t("실행 전 예측 — 모든 결과는 제출 뒤에만 공개됩니다", "Pre-run prediction — results appear only after submission")}</legend>
         <div className="network-prediction-grid">
-          <ChoiceField label={t("fd · connect · send가 끝나는 시점", "When fd, connect, and send are done")} value={answers.boundaryPath} onValueChange={(value) => updateAnswer("boundaryPath", value)} options={[{ value: "", label: "—" }, { value: "fd-handshake-queue", label: t("fd는 프로세스 안의 번호 · connect는 handshake까지 · send는 내 쪽 queue까지", "The fd is local · connect waits for the handshake · send queues locally") }, { value: "wire-dns-delivered", label: t("fd가 wire로 이동 · 이름 해석 뒤 연결 · send는 remote 처리", "The fd travels on the wire · name resolution connects · send proves remote processing") }]} />
-          <ChoiceField label={t("same-link 10.0.0.42", "Same-link 10.0.0.42")} value={answers.localRoute} onValueChange={(value) => updateAnswer("localRoute", value)} options={[{ value: "", label: "—" }, { value: "direct-24-peer", label: "/24 direct · next hop 10.0.0.42 · peer MAC" }, { value: "default-gateway", label: "/0 via 10.0.0.1 · gateway MAC" }]} />
-          <ChoiceField label={t("remote route · frame", "Remote route and frame")} value={answers.remoteRoute} onValueChange={(value) => updateAnswer("remoteRoute", value)} options={[{ value: "", label: "—" }, { value: "default-gateway-preserve-ip", label: "/0 via 10.0.0.1 · gateway MAC · IP dst 203.0.113.20" }, { value: "direct-server-rewrite-ip", label: "/24 direct · server MAC · IP dst 10.0.0.1" }]} />
-          <ChoiceField label={t("MTU · MSS · sequence", "MTU, MSS, and sequence")} value={answers.segmentation} onValueChange={(value) => updateAnswer("segmentation", value)} options={[{ value: "", label: "—" }, { value: "mss-1460-syn-consumes-one", label: "MSS 1460 · payload 1460/1460/80 · seq 1001/2461/3921" }, { value: "mtu-1500-syn-free", label: "MSS 1486 · payload 1500/1500 · seq 1000/2460/3920" }]} />
-          <ChoiceField label={t("gap · RTO · cumulative ACK", "Gap, RTO, and cumulative ACK")} value={answers.lossRecovery} onValueChange={(value) => updateAnswer("lossRecovery", value)} options={[{ value: "", label: "—" }, { value: "gap-rto-cumulative", label: "ACK 2461 → 2461 · RTO seq 2461 · final ACK 4001" }, { value: "skip-gap-new-sequence", label: "ACK 2461 → 4001 · new seq 4001 · final ACK 3921" }]} />
+          <ChoiceField label={t("fd · connect · send가 끝나는 시점", "When fd, connect, and send are done")} value={answers.boundaryPath} onValueChange={(value) => updateAnswer("boundaryPath", value)} options={[{ value: "fd-handshake-queue", label: t("fd는 프로세스 안의 번호 · connect는 handshake까지 · send는 내 쪽 queue까지", "The fd is local · connect waits for the handshake · send queues locally") }, { value: "wire-dns-delivered", label: t("fd가 wire로 이동 · 이름 해석 뒤 연결 · send는 remote 처리", "The fd travels on the wire · name resolution connects · send proves remote processing") }]} />
+          <ChoiceField label={t("same-link 10.0.0.42", "Same-link 10.0.0.42")} value={answers.localRoute} onValueChange={(value) => updateAnswer("localRoute", value)} options={[{ value: "direct-24-peer", label: "/24 direct · next hop 10.0.0.42 · peer MAC" }, { value: "default-gateway", label: "/0 via 10.0.0.1 · gateway MAC" }]} />
+          <ChoiceField label={t("remote route · frame", "Remote route and frame")} value={answers.remoteRoute} onValueChange={(value) => updateAnswer("remoteRoute", value)} options={[{ value: "default-gateway-preserve-ip", label: "/0 via 10.0.0.1 · gateway MAC · IP dst 203.0.113.20" }, { value: "direct-server-rewrite-ip", label: "/24 direct · server MAC · IP dst 10.0.0.1" }]} />
+          <ChoiceField label={t("MTU · MSS · sequence", "MTU, MSS, and sequence")} value={answers.segmentation} onValueChange={(value) => updateAnswer("segmentation", value)} options={[{ value: "mss-1460-syn-consumes-one", label: "MSS 1460 · payload 1460/1460/80 · seq 1001/2461/3921" }, { value: "mtu-1500-syn-free", label: "MSS 1486 · payload 1500/1500 · seq 1000/2460/3920" }]} />
+          <ChoiceField label={t("gap · RTO · cumulative ACK", "Gap, RTO, and cumulative ACK")} value={answers.lossRecovery} onValueChange={(value) => updateAnswer("lossRecovery", value)} options={[{ value: "gap-rto-cumulative", label: "ACK 2461 → 2461 · RTO seq 2461 · final ACK 4001" }, { value: "skip-gap-new-sequence", label: "ACK 2461 → 4001 · new seq 4001 · final ACK 3921" }]} />
         </div>
         <button type="button" className="button button-primary network-prediction-submit" onClick={checkPrediction}>{t("두 경로·TCP 예측 확인", "Check both paths and TCP prediction")}</button>
       </fieldset>
@@ -325,7 +328,7 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
         <button type="button" className="button button-secondary" aria-disabled={!canAccept} aria-describedby="network-step-guidance" onClick={() => runWhen(canAccept, "handshake를 완료해 listener의 accept queue에 연결을 먼저 넣으세요.", "Complete the handshake so the connection reaches the listener's accept queue first.", accept)}>4 · accept(fd 3) → fd 5</button>
         <button type="button" className="button button-secondary" aria-disabled={!canSend} aria-describedby="network-step-guidance" onClick={() => runWhen(canSend, "listener fd 3에서 accept를 실행해 connected fd 5를 먼저 만드세요.", "Run accept on listener fd 3 to create connected fd 5 first.", send)}>5 · send(3000)</button>
         {predictionReady && <>
-          <ChoiceField className="network-disposition-control" label={t("다음 segment의 wire 결과", "Next segment wire result")} value={segmentDisposition} disabled={machine.segments.length !== 3 || machine.segments.every((segment) => segment.transmissions > 0)} onValueChange={setSegmentDisposition} options={[{ value: "", label: "—" }, { value: "deliver", label: t("전달", "Deliver") }, { value: "drop", label: t("유실", "Drop") }]} />
+          <ChoiceField className="network-disposition-control" label={t("다음 segment의 wire 결과", "Next segment wire result")} value={segmentDisposition} disabled={machine.segments.length !== 3 || machine.segments.every((segment) => segment.transmissions > 0)} onValueChange={setSegmentDisposition} options={[{ value: "deliver", label: t("전달", "Deliver") }, { value: "drop", label: t("유실", "Drop") }]} />
           <button type="button" className="button button-secondary" aria-disabled={!canTransmitNext} aria-describedby="network-step-guidance" onClick={() => runWhen(canTransmitNext, "send(3000)으로 전송할 데이터를 먼저 준비하세요.", "Prepare the data with send(3000) first.", transmitNext)}>6–8 · {t("다음 segment 전송", "Transmit next segment")}</button>
           <button type="button" className="button button-primary" aria-disabled={!canFireRto} aria-describedby="network-step-guidance" onClick={() => runWhen(canFireRto, "모든 조각을 한 번씩 전송한 뒤 타임아웃을 실행하세요.", "Choose the first wire result for every segment before firing the gap timeout.", fireRto)}>9 · RTO · {t("첫 gap 재전송", "Retransmit first gap")}</button>
         </>}
@@ -346,6 +349,14 @@ export function LinuxPacketJourneyLab({ onCompletionChange }: { onCompletionChan
         {machine.segments.length === 0 ? <p>{t("send를 실행하면 sequence 범위가 여기에 나타납니다.", "Sequence ranges appear here after send runs.")}</p> : machine.segments.map((segment) => <article key={segment.id} className={segment.acknowledged ? "is-acknowledged" : segment.firstDisposition === "dropped" ? "is-dropped" : undefined}><span>SEGMENT {segment.index + 1}</span><strong>[{segment.sequenceStart}, {segment.sequenceEnd}) · {segment.payloadBytes} B</strong><p>{t("전송", "tx")} {segment.transmissions} · {segment.firstDisposition === "queued" ? t("대기", "queued") : segment.firstDisposition === "delivered" ? t("전달", "delivered") : t("유실", "dropped")} · ACK {segment.acknowledged ? t("완료", "yes") : t("대기", "pending")}</p></article>)}
       </div>
 
+      {lastFrame && <figure className="packet-wrap">
+        <figcaption>{t("최근 프레임 · 캡슐화 순서", "Last frame · encapsulation")}</figcaption>
+        <div data-lit={selectedLayer === "ethernet"}>Ethernet · {lastFrame.destinationMac}
+          <div data-lit={selectedLayer === "ip"}>IPv4 · {lastFrame.destinationIp}
+            <div data-lit={selectedLayer === "tcp"}>TCP · {lastFrame.destinationPort} · seq {lastFrame.sequenceStart}</div>
+          </div>
+        </div>
+      </figure>}
       <div className="network-layer-inspector">
         <div className="network-layer-tabs" role="group" aria-label={t("frame layer 검사", "Inspect frame layers")}>
           {(["socket", "tcp", "ip", "ethernet"] as const).map((layer) => <button type="button" key={layer} aria-pressed={selectedLayer === layer} className={inspectedLayers.includes(layer) ? "is-inspected" : undefined} onClick={() => inspectLayer(layer)}>{layer}</button>)}

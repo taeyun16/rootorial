@@ -210,49 +210,50 @@ export function NetworkPacketTopologyView({ machine, locale }: Props) {
               </marker>
             </defs>
 
-            <path className={`network-topology-link network-topology-l2 ${routeActive ? "is-active" : ""}`} d="M 270 146 L 365 146" markerEnd={`url(#${arrowId})`} />
-            <path className={`network-topology-link network-topology-forward ${serverActive ? "is-active" : ""}`} d="M 535 146 L 630 146" markerEnd={`url(#${arrowId})`} />
-            <path className={`network-topology-link network-topology-endpoint ${serverActive ? "is-active" : ""}`} d="M 180 262 C 330 300, 570 300, 720 262" markerEnd={`url(#${arrowId})`} />
+            <path className={`network-topology-link network-topology-l2 ${routeActive ? "is-active" : ""}`} d="M 224 146 L 346 146" markerEnd={`url(#${arrowId})`} />
+            <path className={`network-topology-link network-topology-forward ${serverActive ? "is-active" : ""}`} d="M 514 146 L 676 146" markerEnd={`url(#${arrowId})`} />
+            <path className={`network-topology-link network-topology-endpoint ${serverActive ? "is-active" : ""}`} d="M 124 256 C 300 282, 600 282, 776 256" markerEnd={`url(#${arrowId})`} />
 
-            <text className="network-topology-edge-label" x="318" y="128" textAnchor="middle">L2 FRAME</text>
-            <text className="network-topology-edge-value" x="318" y="164" textAnchor="middle">{visual.route.nextHopMac ?? "MAC —"}</text>
-            <text className="network-topology-edge-label" x="582" y="128" textAnchor="middle">{t("router가 전달(개념)", "ROUTER FORWARDS (CONCEPT)")}</text>
-            <text className="network-topology-edge-value" x="582" y="164" textAnchor="middle">{t("다음 frame은 그리지 않음", "NEXT FRAME NOT SHOWN")}</text>
-            <text className="network-topology-edge-label" x="450" y="286" textAnchor="middle">END-TO-END IPv4/TCP · {clientEndpoint} → {serverEndpoint}</text>
+            <text className="network-topology-edge-label" x="285" y="120" textAnchor="middle">L2 FRAME</text>
+            <text className="network-topology-edge-value" x="285" y="174" textAnchor="middle">{visual.route.nextHopMac ?? "MAC —"}</text>
+            <text className="network-topology-edge-label" x="595" y="105" textAnchor="middle">{t("router가 전달", "ROUTER FORWARDS")}</text>
+            <text className="network-topology-edge-label" x="595" y="120" textAnchor="middle">{t("(개념)", "(CONCEPT)")}</text>
+            <text className="network-topology-edge-value" x="595" y="174" textAnchor="middle">{t("다음 frame은 그리지 않음", "NEXT FRAME NOT SHOWN")}</text>
+            <text className="network-topology-edge-label" x="450" y="298" textAnchor="middle">END-TO-END IPv4/TCP · {clientEndpoint} → {serverEndpoint}</text>
 
             <g className={`network-topology-node network-topology-client ${visual.client.fd !== null ? "is-active" : ""}`}>
-              <rect x="30" y="44" width="240" height="192" rx="12" />
-              <text className="network-topology-kicker" x="52" y="72">CLIENT · PID 73</text>
-              <text className="network-topology-title" x="52" y="103">fd {visual.client.fd ?? "—"} · {visual.client.state.toUpperCase()}</text>
-              <line x1="52" y1="118" x2="248" y2="118" />
-              <text className="network-topology-label" x="52" y="143">KERNEL SOCKET</text>
-              <text className="network-topology-value" x="52" y="163">{clientEndpoint}</text>
-              <text className="network-topology-label" x="52" y="190">eth0 · {NETWORK_CLIENT_ADDRESS}/24</text>
-              <text className="network-topology-value" x="52" y="210">{NETWORK_CLIENT_MAC}</text>
+              <rect x="24" y="44" width="200" height="192" rx="12" />
+              <text className="network-topology-kicker" x="44" y="72">CLIENT · PID 73</text>
+              <text className="network-topology-title" x="44" y="103">fd {visual.client.fd ?? "—"} · {visual.client.state.toUpperCase()}</text>
+              <line x1="44" y1="118" x2="204" y2="118" />
+              <text className="network-topology-label" x="44" y="143">KERNEL SOCKET</text>
+              <text className="network-topology-value" x="44" y="163">{clientEndpoint}</text>
+              <text className="network-topology-label" x="44" y="190">eth0 · {NETWORK_CLIENT_ADDRESS}/24</text>
+              <text className="network-topology-value" x="44" y="210">{NETWORK_CLIENT_MAC}</text>
             </g>
 
             <g className={`network-topology-node network-topology-gateway ${routeActive ? "is-active" : ""}`}>
-              <rect x="365" y="82" width="170" height="154" rx="12" />
-              <text className="network-topology-kicker" x="450" y="110" textAnchor="middle">FIRST HOP</text>
-              <text className="network-topology-title" x="450" y="140" textAnchor="middle">{visual.route.nextHop ?? NETWORK_GATEWAY_ADDRESS}</text>
-              <text className="network-topology-label" x="450" y="166" textAnchor="middle">{visual.route.interfaceId ?? "eth0"} · /{visual.route.prefixLength ?? 0}</text>
-              <text className="network-topology-value" x="450" y="190" textAnchor="middle">{visual.route.nextHopMac ?? NETWORK_GATEWAY_MAC}</text>
-              <text className="network-topology-label" x="450" y="216" textAnchor="middle">{visual.route.resolution === "cache-hit" ? "NEIGHBOR CACHE" : visual.route.resolution === "arp" ? "ARP RESOLVED" : "ROUTE WAITING"}</text>
+              <rect x="346" y="82" width="168" height="154" rx="12" />
+              <text className="network-topology-kicker" x="430" y="110" textAnchor="middle">FIRST HOP</text>
+              <text className="network-topology-title" x="430" y="140" textAnchor="middle">{visual.route.nextHop ?? NETWORK_GATEWAY_ADDRESS}</text>
+              <text className="network-topology-label" x="430" y="166" textAnchor="middle">{visual.route.interfaceId ?? "eth0"} · /{visual.route.prefixLength ?? 0}</text>
+              <text className="network-topology-value" x="430" y="190" textAnchor="middle">{visual.route.nextHopMac ?? NETWORK_GATEWAY_MAC}</text>
+              <text className="network-topology-label" x="430" y="216" textAnchor="middle">{visual.route.resolution === "cache-hit" ? "NEIGHBOR CACHE" : visual.route.resolution === "arp" ? "ARP RESOLVED" : "ROUTE WAITING"}</text>
             </g>
 
             <g className={`network-topology-node network-topology-server ${serverActive ? "is-active" : ""}`}>
-              <rect x="630" y="44" width="240" height="192" rx="12" />
-              <text className="network-topology-kicker" x="652" y="72">REMOTE · PID 91</text>
-              <text className="network-topology-title" x="652" y="103">{NETWORK_REMOTE_ADDRESS}:{NETWORK_REMOTE_PORT}</text>
-              <line x1="652" y1="118" x2="848" y2="118" />
-              <text className="network-topology-label" x="652" y="143">fd {visual.server.listenerFd ?? 3} · {visual.server.listenerState.toUpperCase()}</text>
-              <text className="network-topology-value" x="652" y="166">{visual.server.acceptedFd !== null ? `accepted fd ${visual.server.acceptedFd}` : visual.server.acceptQueueDepth > 0 ? `accept queue ${visual.server.acceptQueueDepth}` : "accepted fd —"}</text>
-              <text className="network-topology-label" x="652" y="190">KERNEL QUEUE · {visual.server.receiveQueueBytes} B</text>
-              <text className="network-topology-value" x="652" y="212">APPLICATION · {visual.server.applicationReceivedBytes} B</text>
+              <rect x="676" y="44" width="200" height="192" rx="12" />
+              <text className="network-topology-kicker" x="696" y="72">REMOTE · PID 91</text>
+              <text className="network-topology-title" x="696" y="103">{NETWORK_REMOTE_ADDRESS}:{NETWORK_REMOTE_PORT}</text>
+              <line x1="696" y1="118" x2="856" y2="118" />
+              <text className="network-topology-label" x="696" y="143">fd {visual.server.listenerFd ?? 3} · {visual.server.listenerState.toUpperCase()}</text>
+              <text className="network-topology-value" x="696" y="166">{visual.server.acceptedFd !== null ? `accepted fd ${visual.server.acceptedFd}` : visual.server.acceptQueueDepth > 0 ? `accept queue ${visual.server.acceptQueueDepth}` : "accepted fd —"}</text>
+              <text className="network-topology-label" x="696" y="190">KERNEL QUEUE · {visual.server.receiveQueueBytes} B</text>
+              <text className="network-topology-value" x="696" y="212">APPLICATION · {visual.server.applicationReceivedBytes} B</text>
             </g>
 
             {frameActive ? (
-              <g className={`network-packet-marker ${visual.frame?.retransmission ? "is-retransmission" : ""}`} data-packet-marker="true" transform="translate(316 146)">
+              <g className={`network-packet-marker ${visual.frame?.retransmission ? "is-retransmission" : ""}`} data-packet-marker="true" transform="translate(285 146)">
                 <circle r="17" />
                 <text x="0" y="3" textAnchor="middle">{visual.frame?.retransmission ? "RE" : "TX"}</text>
               </g>

@@ -240,6 +240,11 @@ export function NetworkNamespaceTopologyLab({
       </div>
 
       <div className="namespace-prediction-step">
+        <div className="design-scope">
+          <span>127.0.0.1 · {t("리스너 위치", "Listener placement")}</span>
+          <b>:8080 → {draft.appListenerNamespace}</b>
+          <b>:5432 → {draft.dataListenerNamespace}</b>
+        </div>
         <span className="namespace-editor-step">01 · PREDICT</span>
         <InfrastructureChoiceRail<PredictionChoice>
           label={t("실행 전 reachability 결과를 선택하세요", "Choose the reachability outcome before running")}

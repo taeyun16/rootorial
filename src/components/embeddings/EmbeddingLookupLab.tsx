@@ -1,3 +1,4 @@
+import { SignalReadout } from "../interactive/SignalReadout";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   EMBEDDING_DIMENSION,
@@ -366,6 +367,11 @@ export function EmbeddingLookupLab({
   const feedbackPanel = <p className="embeddings-live-feedback" role="status" aria-live="polite">{feedback}</p>;
   return (
     <InteractiveLab
+      preview={<div>
+        <small>{t("입력 → 선택한 토큰 ID", "Text → selected token ID")}</small>
+        <b>{text.slice(0,18)}{text.length > 18 ? "…" : ""}</b>
+        {selectedPiece ? `↳ ${selectedPiece.token} · #${selectedPiece.id}` : "↳ ?"}
+      </div>}
       className="embeddings-lookup-lab"
       kicker={t("필수 LAB · TOKEN → ROW → GRADIENT", "REQUIRED LAB · TOKEN → ROW → GRADIENT")}
       title={t("같은 토큰을 두 번 읽어 보세요", "Read the same token twice")}
@@ -373,7 +379,7 @@ export function EmbeddingLookupLab({
         "먼저 단어가 몇 조각으로 나뉠지 예측하세요. 토큰 번호로 표에서 행을 찾고, 같은 행을 두 번 읽으면 학습할 때 기울기가 어떻게 더해지는지 확인하세요.",
         "Predict how many pieces the words will split into. Find each row by token ID and see how gradients add up when you read a row twice.",
       )}
-      actions={(
+      resetAction={(
         <button type="button" className="button button-ghost" onClick={resetLab}>
           {t("실습 전체 초기화", "Reset lab")}
         </button>
@@ -453,6 +459,10 @@ export function EmbeddingLookupLab({
         </button>
       </fieldset>
 
+      {selectedPiece && selectedRow && <SignalReadout
+        title={<>{selectedPiece.token} → E[{selectedPiece.id}] {beforeUpdate && t("· 갱신 전 → 후", "· before → after")}</>}
+        labels={selectedRow.map((_, i) => "d" + i)} values={selectedRow}
+        reference={beforeUpdate?.[selectedPiece.id]} />}
       {showShapeFeedback && feedbackPanel}
       {runtimeError ? (
         <div className="embeddings-runtime-fallback" role="alert">

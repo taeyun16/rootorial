@@ -38,6 +38,7 @@ const copy = {
     intro: "명령을 선택하고 BEFORE와 AFTER를 비교해 보세요. 이동 경로가 아니라 kernel object의 소유권 변화가 핵심입니다.",
     commandList: "비교할 kernel 연산",
     commandHelp: "명령을 선택해 소유권 변화를 비교하세요. 방향키로 단계 사이를 이동할 수 있습니다.",
+    scrollHint: "그림을 옆으로 밀면 app netns까지 볼 수 있습니다.",
     before: "BEFORE",
     after: "AFTER",
     baseline: "BASELINE",
@@ -113,6 +114,7 @@ const copy = {
     intro: "Choose a command and compare BEFORE with AFTER. The ownership delta matters more than a drawn travel path.",
     commandList: "Kernel operations to compare",
     commandHelp: "Choose a command to compare its ownership effect. Use the arrow keys to move between steps.",
+    scrollHint: "Swipe each figure sideways to see the app netns.",
     before: "BEFORE",
     after: "AFTER",
     baseline: "BASELINE",
@@ -352,6 +354,8 @@ export function NetworkNamespaceOwnershipStory({
   const t = copy[locale];
   const initialIndex = Math.max(0, ownershipStoryStepIds.indexOf(initialStep));
   const [activeIndex, setActiveIndex] = useState(initialIndex);
+  const [ready, setReady] = useState(false);
+  useEffect(() => { setReady(true); }, []);
   const commandListRef = useRef<HTMLOListElement>(null);
   const titleId = useId();
   const introId = useId();
@@ -417,7 +421,7 @@ export function NetworkNamespaceOwnershipStory({
       data-testid="namespace-ownership-scenario-player"
       data-component="namespace-ownership-delta-explorer"
       data-active-stage={activeStepId}
-      data-interactive-ready="true"
+      data-interactive-ready={ready}
     >
       <header className="namespace-ownership-story-header">
         <p>{t.kicker}</p>
@@ -444,6 +448,7 @@ export function NetworkNamespaceOwnershipStory({
                 >
                   <button
                     type="button"
+                    disabled={!ready}
                     aria-current={active ? "step" : undefined}
                     aria-label={`${index + 1} of ${ownershipStoryStepIds.length}: ${step.label}`}
                     tabIndex={active ? 0 : -1}
@@ -462,6 +467,7 @@ export function NetworkNamespaceOwnershipStory({
         </div>
 
         <div className="namespace-ownership-comparison">
+          <p className="namespace-ownership-scroll-hint">{t.scrollHint}</p>
           <SnapshotScene
             copy={t}
             side="before"

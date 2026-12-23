@@ -13,6 +13,7 @@ type ArrayDiagramProps = {
   columnLabels?: string[];
   axisLabels?: string[];
   activeAxis?: number | null;
+  maskedLabel?: (row: number, column: number) => string | undefined;
   selectedRow?: number | null;
   selectedColumn?: number | null;
   selectedCell?: { row: number; column: number } | null;
@@ -53,6 +54,7 @@ export function ArrayDiagram({
   columnLabels,
   axisLabels,
   activeAxis = null,
+  maskedLabel,
   selectedRow = null,
   selectedColumn = null,
   selectedCell,
@@ -150,13 +152,13 @@ export function ArrayDiagram({
         </ol>
       ) : null}
       <div className="array-diagram-scroll">
-        <table aria-label={`${label}, shape ${formatShape(shape)}`}>
+        <table data-columns={values[0]?.length} aria-label={`${label}, shape ${formatShape(shape)}`}>
           {columnLabels ? (
             <thead>
               <tr>
                 {rowLabels ? <th aria-hidden="true" /> : null}
                 {columnLabels.map((column, index) => (
-                  <th className={activeAxis === 1 ? "is-active" : undefined} scope="col" key={`${column}-${index}`}>
+                  <th data-selected={selectedCell?.column === index} className={activeAxis === 1 ? "is-active" : undefined} scope="col" key={`${column}-${index}`}>
                     {column}
                   </th>
                 ))}
@@ -167,7 +169,7 @@ export function ArrayDiagram({
             {values.map((row, rowIndex) => (
               <tr key={rowIndex}>
                 {rowLabels ? (
-                  <th className={activeAxis === 0 ? "is-active" : undefined} scope="row">
+                  <th data-selected={selectedCell?.row === rowIndex} className={activeAxis === 0 ? "is-active" : undefined} scope="row">
                     {rowLabels[rowIndex]}
                   </th>
                 ) : null}
@@ -185,6 +187,7 @@ export function ArrayDiagram({
                     value === null ? "array-cell-empty" : "",
                   ].filter(Boolean).join(" ") || undefined;
                   const text = formatValue(value);
+                  const mask = maskedLabel?.(rowIndex, columnIndex);
                   const ariaLabel = value === null
                     ? `${label}, ${emptyCellLabel}`
                     : `${label}, ${rowLabels?.[rowIndex] ?? `row ${rowIndex + 1}`}, ${columnLabels?.[columnIndex] ?? `column ${columnIndex + 1}`}: ${text}`;
@@ -197,7 +200,8 @@ export function ArrayDiagram({
                           type="button"
                           className={cellClassName}
                           style={style}
-                          aria-label={ariaLabel}
+                          data-masked={mask ? true : undefined}
+                          aria-label={mask ? `${ariaLabel}, ${mask}` : ariaLabel}
                           aria-pressed={selectedCell !== undefined ? selected : undefined}
                           data-array-row={rowIndex}
                           data-array-column={columnIndex}

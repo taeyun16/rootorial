@@ -172,8 +172,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
             )}</p>
             <NumberExampleLink href="#residual" />
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("같은 단어도 위치에 따라 입력 숫자가 달라지는 이유를 설명합니다.", "Explain why the same word gets different inputs at different positions.")}</li>
                 <li>{t("단어 하나의 숫자 네 개로 평균과 분산을 구합니다.", "Calculate the mean and variance of four numbers for one word.")}</li>
@@ -181,7 +180,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
                 <li>{t("같은 계산을 각 단어에 따로 적용하는 과정을 따라갑니다.", "Follow the same calculation applied separately to each word.")}</li>
                 <li>{t("각 단계의 입력에 새 값을 더하고, 한 번을 생략하면 어떻게 달라지는지 비교합니다.", "Add each update to its input and compare the effect of skipping either addition.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
 
           <TransformerLearningGuide chapterSlug="transformer-block" />
@@ -374,7 +373,7 @@ export function TransformerBlockChapter({ learnerCount = 0 }: { learnerCount?: n
               <span className={`is-optional${debuggerComplete ? " is-complete" : ""}`}>{debuggerComplete ? "✓" : t("선택", "Optional")} {t("디버거 사례 4개", "Four debugger incidents")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
-            <CompleteChapter curriculumSlug={TRANSFORMER_CURRICULUM_SLUG} slug="transformer-block" canComplete={canComplete} lockedMessage={t("핵심 과제 세 개와 이해 확인 다섯 문제를 마치세요. 나머지 과제와 디버거는 선택입니다.", "Complete the three core challenges and all five concept checks. The remaining challenges and debugger are optional.")} />
+            <CompleteChapter steps={{ lab: labComplete, quiz: conceptsMastered }} curriculumSlug={TRANSFORMER_CURRICULUM_SLUG} slug="transformer-block" canComplete={canComplete} lockedMessage={t("핵심 과제 세 개와 이해 확인 다섯 문제를 마치세요. 나머지 과제와 디버거는 선택입니다.", "Complete the three core challenges and all five concept checks. The remaining challenges and debugger are optional.")} />
           </section>
 
           <CitationSection

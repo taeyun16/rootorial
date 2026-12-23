@@ -1,5 +1,5 @@
 import { verifyWebhook } from "@clerk/backend/webhooks";
-import { enqueueSystemEvent, systemEventRows, type SystemEventBindings } from "./system-events";
+import { enqueueSystemEvent, systemEventRows, type SystemEventBindings } from "./system-events.server";
 
 const WEBHOOK_PATH = "/api/webhooks/clerk";
 

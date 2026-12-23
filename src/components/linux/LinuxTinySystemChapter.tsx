@@ -99,7 +99,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
         <article className="lesson-article">
           <header className="lesson-hero linux-lesson-hero linux-tiny-system-hero">
             <p className="eyebrow">
-              ARTIFACT → BOOT → PID 1 → FILE → SOCKET → RECV · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
+              {isKo ? "작은 운영체제에서 서비스 시작하기" : "Starting a service on a tiny system"} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">08</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
@@ -112,8 +112,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("미리 만드는 kernel image·rootfs와, 실행 중에 생기는 PID, mount, route, listener를 구분할 수 있다.", "Distinguish kernel-image and rootfs build artifacts from runtime state such as PIDs, mounts, routes, and listeners.")}</li>
                 <li>{t("firmware → kernel → rootfs → PID 1 → mount·network → service를 의존 순서대로 조립하고, 처음 실패한 단계를 찾을 수 있다.", "Assemble firmware → kernel → rootfs → PID 1 → mount and network → service in dependency order, and find the first stage that failed.")}</li>
@@ -121,7 +120,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
                 <li>{t("boot log, ps, mount, credentials, ip, ss, event trace가 각각 어디까지 준비됐는지를 보여 주는지 구분할 수 있다.", "Tell how much of the system each probe shows to be ready: boot logs, ps, mounts, credentials, ip, ss, and event traces.")}</li>
                 <li>{t("이미 맞는 설정과 최소 권한은 그대로 두고, 여러 층에 걸친 장애의 첫 원인만 고칠 수 있다.", "Fix only the first cause of a failure that spans several layers, keeping what already works and least privilege intact.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
           <ChapterCompassSlot />
 
@@ -225,12 +224,12 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
               <article><code>boot log · ps</code><strong>{t("kernel · PID 1 · child", "kernel · PID 1 · child")}</strong><p>{t("어디까지 실행됐는가", "How far did it get?")}</p></article>
               <article><code>mount · credentials · trace</code><strong>{t("mount · 권한 · 읽기", "mount · permission · read")}</strong><p>{t("report 바이트를 읽어 왔는가", "Did reportd read the report bytes?")}</p></article>
               <article><code>ip address · ip route get</code><strong>{t("link · address · route", "link · address · route")}</strong><p>{t("kernel에 network 경로가 있는가", "Does the kernel have a network path?")}</p></article>
-              <article><code>ss -lnt · ss -tn</code><strong>{t("listener · connection", "listener · connection")}</strong><p>{t("port가 열려 있고 accept한 연결이 있는가", "Is the port open, with an accepted connection?")}</p></article>
+              <article><code>ss -lnt · ss -tn</code><strong>{t("listener · connection", "listener · connection")}</strong><p>{t("LISTEN과 ESTAB이 보이는가? accept 완료는 reportd 이벤트에서 별도로 확인하세요.", "Are LISTEN and ESTAB present? Verify accept separately in reportd events.")}</p></article>
               <article><code>reportd send · peer recv</code><strong>{t("application", "application")}</strong><p>{t("상대 process가 바이트를 받아 갔는가", "Did the remote process read the bytes?")}</p></article>
             </div>
           </section>
 
-          <div id="assembly-lab">
+          <div id="assembly-lab" className="lab-entry">
             <LinuxTinySystemAssemblyLab onCompletionChange={setAssemblyComplete} />
           </div>
 
@@ -285,6 +284,7 @@ export function LinuxTinySystemChapter({ learnerCount = 0 }: { learnerCount?: nu
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("다섯 개념 확인", "Five concept checks")}</span>
             </div>
             <CompleteChapter
+              steps={{ lab: assemblyComplete, followUp: incidentsComplete, quiz: conceptsMastered }}
               curriculumSlug={LINUX_CURRICULUM_SLUG}
               slug="assemble-a-tiny-linux"
               canComplete={canComplete}

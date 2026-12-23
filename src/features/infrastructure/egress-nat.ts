@@ -103,14 +103,17 @@ const firstBlockedStage: Record<Exclude<NatFlowFailureReason, "connected">, NatF
   "egress-address-missing": "source-translation",
   "listener-missing": "external-listener",
   "external-return-route-missing": "reply-to-translated-source",
-  "conntrack-disabled": "conntrack-lookup",
+  "conntrack-disabled": "source-translation",
   "asymmetric-return": "conntrack-lookup",
 };
 
+export function selectedNatAddress(draft: NatFlowDraft) {
+  if (draft.mode === "snat") return draft.natTarget === "unowned-address" ? "203.0.113.99" : "203.0.113.10";
+  return draft.egressAddressMode === "dynamic" ? "203.0.113.77" : "203.0.113.10";
+}
+
 function tuplesFor(draft: NatFlowDraft): NatTupleLedger {
-  const publicAddress = draft.egressAddressMode === "dynamic"
-    ? "203.0.113.77"
-    : "203.0.113.10";
+  const publicAddress = selectedNatAddress(draft);
   return {
     original: "10.20.0.2:41000 → 198.51.100.20:443",
     translated: `${publicAddress}:61000 → 198.51.100.20:443`,
@@ -147,11 +150,11 @@ function failureReason(draft: NatFlowDraft): NatFlowFailureReason {
   if (draft.natHook === "none") return "nat-rule-missing";
   if (draft.natHook !== "postrouting") return "wrong-nat-hook";
   if (!draft.egressAddressPresent) return "egress-address-missing";
-  if (draft.mode === "snat" && draft.egressAddressMode === "dynamic") return "stale-snat-address";
+  if (!draft.conntrackEnabled) return "conntrack-disabled";
   if (draft.mode === "snat" && draft.natTarget !== "egress-address") return "snat-address-unowned";
+  if (draft.mode === "snat" && draft.egressAddressMode === "dynamic") return "stale-snat-address";
   if (!draft.externalListener) return "listener-missing";
   if (!draft.externalReturnRoute) return "external-return-route-missing";
-  if (!draft.conntrackEnabled) return "conntrack-disabled";
   if (draft.returnRouter !== "same-router") return "asymmetric-return";
   return "connected";
 }
@@ -159,18 +162,8 @@ function failureReason(draft: NatFlowDraft): NatFlowFailureReason {
 export function evaluateNatFlow(draft: NatFlowDraft): NatFlowEvaluation {
   const reason = failureReason(draft);
   const tuples = tuplesFor(draft);
-  const forwardReachedExternal = ![
-    "private-route-missing",
-    "client-link-down",
-    "forwarding-disabled",
-    "nat-rule-missing",
-    "wrong-nat-hook",
-    "snat-address-unowned",
-    "stale-snat-address",
-    "egress-address-missing",
-    "listener-missing",
-  ].includes(reason);
-  const conntrack = draft.conntrackEnabled && forwardReachedExternal
+  const stages = stagesFor(reason);
+  const conntrack = stages.some(stage => stage.id === "source-translation" && stage.status === "passed")
     ? {
         state: reason === "connected" ? "ESTABLISHED" as const : "NEW" as const,
         original: tuples.original,
@@ -182,7 +175,7 @@ export function evaluateNatFlow(draft: NatFlowDraft): NatFlowEvaluation {
     reason,
     mode: draft.mode,
     topologyState: topologyStateFor(reason),
-    stages: stagesFor(reason),
+    stages,
     tuples,
     conntrack,
   };

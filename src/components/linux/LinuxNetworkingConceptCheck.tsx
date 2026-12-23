@@ -28,8 +28,8 @@ export function LinuxNetworkingConceptCheck({
       review: { href: "#socket-boundary", label: t("관련 내용 복습", "Review this topic") },
       index: "01",
       prompt: isKo
-        ? <><code>socket()</code>이 프로세스에 <code>fd 4</code>를 반환했습니다. 이어서 <code>send(fd 4, buffer)</code>를 호출할 때 fd와 byte의 경계를 올바르게 설명한 것은?</>
-        : <><code>socket()</code> returned <code>fd 4</code> to a process. When it next calls <code>send(fd 4, buffer)</code>, which statement correctly describes the fd and byte boundary?</>,
+        ? <><code>socket()</code>이 프로세스에 <code>fd 4</code>를 반환했습니다. TCP 연결을 맺고 이 모델의 일반 복사 방식으로 <code>send(4, buf, n, 0)</code>가 n바이트를 수락했을 때 fd와 byte의 경계를 올바르게 설명한 것은?</>
+        : <><code>socket()</code> returned <code>fd 4</code> to a process. After a TCP connection is established, <code>send(4, buf, n, 0)</code> accepts n bytes using the ordinary copy path in this model. Which statement correctly describes the fd and byte boundary?</>,
       options: [
         {
           value: "fd-number-crosses-network",

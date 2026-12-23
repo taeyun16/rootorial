@@ -911,8 +911,7 @@ export function receiveTcpApplication(
     && client.sendUnacknowledged === client.sendNext
     && client.receiverBufferedRanges.length === 0;
   if (
-    !accepted
-    || accepted.state !== "established"
+    accepted?.state !== "established"
     || !Number.isInteger(requestedBytes)
     || requestedBytes <= 0
     || requestedBytes > accepted.receiveQueueBytes
@@ -1134,7 +1133,7 @@ function hasRecoveredNetworkTransport(
 ): boolean {
   if (!Object.values(evidence).every(Boolean)) return false;
   const socket = machine.sockets.find((candidate) => candidate.fd === NETWORK_CLIENT_SOCKET_FD);
-  if (!socket || socket.state !== "established") return false;
+  if (socket?.state !== "established") return false;
   const listener = machine.listeners.find((candidate) => candidate.fd === NETWORK_SERVER_LISTENER_FD);
   const accepted = machine.acceptedSockets.find((candidate) => candidate.fd === NETWORK_SERVER_ACCEPTED_FD);
   if (

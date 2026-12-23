@@ -214,7 +214,6 @@ export function fullDatasetLoss(state: TrainingState) {
 }
 
 function gradientsForBatch(
-  state: TrainingState,
   batchIndices: readonly number[],
   probabilities: readonly (readonly number[])[],
 ) {
@@ -327,7 +326,6 @@ export function advanceTrainingStep(
     / rowLossesBefore.length;
   const fullLossBefore = fullDatasetLoss(stateBefore);
   const { gradientWeights, gradientBias } = gradientsForBatch(
-    stateBefore,
     batchIndices,
     probabilitiesBefore,
   );
@@ -374,8 +372,7 @@ export function evaluateTrainingMastery(
   }
   const first = history[0];
   if (
-    !first
-    || first.predictionAtRun !== "batch-down-full-up"
+    first?.predictionAtRun !== "batch-down-full-up"
     || first.actualOutcome !== "batch-down-full-up"
   ) {
     return { mastered: false, reason: "prediction" };
@@ -394,7 +391,7 @@ export function evaluateTrainingMastery(
   const hasPriorMoment = second?.stateBefore.adam.mWeights.some((row) => (
     row.some((value) => Math.abs(value) > 1e-8)
   ));
-  if (!second || second.stateBefore.adam.step !== 1 || second.stateAfter.adam.step !== 2 || !hasPriorMoment) {
+  if (second?.stateBefore.adam.step !== 1 || second.stateAfter.adam.step !== 2 || !hasPriorMoment) {
     return { mastered: false, reason: "adam-memory" };
   }
   const inspectedSnapshot = inspection

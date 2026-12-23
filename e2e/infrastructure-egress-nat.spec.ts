@@ -72,10 +72,20 @@ async function completeMode(lab: Locator, locale: "ko" | "en", mode: "snat" | "m
     await setSwitch(lab, "nat-egress-address-present");
     await choose(lab, "nat-return-router", "same-router");
   }
-  await choose(lab, "nat-prediction", "round-trip");
   const visual = lab.getByTestId("nat-conntrack-visualization");
+  const run = lab.getByRole("button", { name: ko ? "forward·return NAT flow 실행" : "Run forward and return NAT flow" });
+  await setSwitch(lab, "nat-conntrack", false);
+  await choose(lab, "nat-prediction", "round-trip");
+  await run.click();
+  await expect(visual.locator('[data-flow-stage="source-translation"]')).toHaveAttribute("data-stage-status", "blocked");
+  await expect(visual.locator('[data-flow-stage="reverse-translation"]')).toHaveAttribute("data-stage-status", "not-run");
+  await expect(visual.locator("div").filter({ hasText: /^RESTORED/ }).last()).toContainText(ko ? "도달하지 않음" : "Not reached");
+  await setSwitch(lab, "nat-conntrack");
+  await choose(lab, "nat-prediction", "round-trip");
   await expect(visual).toHaveAttribute("data-grade-state", "not-run");
   await lab.getByRole("button", { name: ko ? "forward·return NAT flow 실행" : "Run forward and return NAT flow" }).click();
+  await expect(visual).toHaveAttribute("data-grade-state", "passed");
+  await lab.locator('.nat-mode-toolbar button[aria-pressed="true"]').press("Enter");
   await expect(visual).toHaveAttribute("data-grade-state", "passed");
 }
 
@@ -114,6 +124,8 @@ async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = 
     await questions.nth(0).getByRole("button", { name: answers[0] }).click();
   }
   await submit.click();
+  await expect(questions.nth(4)).toContainText(locale === "ko" ? "상태를 동기화" : "synchronized state");
+  await expect(page.locator("#reply-path")).toContainText(locale === "ko" ? "변환 기록을 동기화" : "synchronized mappings");
 }
 
 function natOverflow(page: TestPage) {
@@ -212,4 +224,53 @@ test("keeps the English draft usable at 390px without untranslated text or overf
   expect(undersizedTargets).toEqual([]);
   expect(consoleErrors).toEqual([]);
   expect((await page.goto(publicAddress(`${publicPath}?lang=en`)))?.status()).toBe(404);
+});
+
+test("starting NAT twice keeps the lab heading and mode controls together", async ({ page, browserName }, info) => {
+  if (process.env.E2E_ADMIN_EMAIL) await signInAsAdmin(page);
+  await page.goto(previewPath);
+  const lab = page.locator(".nat-conntrack-lab");
+  await expect(lab).toHaveAttribute("data-interactive-ready","true", {timeout:30000});
+  const start = page.locator(".lesson-first-action");
+  const title = lab.locator("h3").first();
+  const modes = lab.locator(".nat-mode-toolbar button");
+  for (const width of [754, 377, 320, 390, 443, 782, 1440]) {
+    await page.setViewportSize({width, height:width < 500 ? 760 : 844});
+    for (let pass=0;pass<2;pass++) {
+      await page.evaluate(() => window.scrollTo({ top:0, behavior:"instant" }));
+      if (pass === 1 && width !== 754) await start.press("Enter");
+      else await start.click();
+      await expect(page.locator(await start.getAttribute("href") as string)).toBeFocused();
+      if (width === 754 && pass === 1) await page.waitForTimeout(2200);
+      else await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const geometry = await lab.evaluate(root => ({
+        viewport: innerWidth,
+        width: root.getBoundingClientRect().width,
+        sticky: Math.max(...Array.from(document.querySelectorAll(".article-toc,.chapter-header"))
+          .filter(el => {
+            const box = el.getBoundingClientRect();
+            const labBox = root.getBoundingClientRect();
+            return ["fixed","sticky"].includes(getComputedStyle(el).position) &&
+              box.left < labBox.right && box.right > labBox.left;
+          }).map(el => el.getBoundingClientRect().bottom),0),
+        heading: root.querySelector("h3")?.getBoundingClientRect().top ?? -1,
+        modes: root.querySelector(".nat-mode-toolbar")?.getBoundingClientRect().bottom ?? -1,
+        overflow: document.documentElement.scrollWidth - innerWidth,
+      }));
+      console.log(JSON.stringify(geometry));
+      if (pass) await page.screenshot({path:info.outputPath("nat-" + width + ".jpg")});
+      expect.soft(geometry.heading).toBeGreaterThanOrEqual(geometry.sticky);
+      expect.soft(geometry.modes).toBeGreaterThan(geometry.heading);
+      expect.soft(geometry.overflow).toBeLessThanOrEqual(1);
+      await expect(lab).toBeFocused();
+      await expect(title).toBeInViewport({ratio:1});
+      await expect(modes.nth(1)).toBeInViewport({ratio:1});
+      await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+      await expect(modes.first()).toBeFocused();
+    }
+    await modes.nth(1).press("Space");
+    await expect(lab).toHaveAttribute("data-active-mode", "masquerade");
+    await modes.first().press("Enter");
+    await expect(lab).toHaveAttribute("data-active-mode", "snat");
+  }
 });

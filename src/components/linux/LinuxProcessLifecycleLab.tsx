@@ -237,13 +237,24 @@ export function LinuxProcessLifecycleLab({
 
   return (
     <InteractiveLab
+      preview={<>
+        <svg aria-hidden="true" viewBox="0 0 108 72" fill="none" strokeWidth="2">
+          <path d="M10 36H49L71 13H98M49 36L71 59H98" stroke="#82a59b"/>
+          <path d={stdout === "terminal" ? "M10 36H49L71 13H98" : "M10 36H49L71 59H98"} stroke="currentColor" strokeWidth="4"/>
+          <circle cx="10" cy="36" r="7" fill="currentColor"/>
+          <rect x="81" y="4" width="22" height="18" rx="3" stroke={stdout === "terminal" ? "currentColor" : "#82a59b"} fill="#133b34"/>
+          <path d="M86 9L89 13L86 16M93 17H98" stroke="white"/>
+          <path d="M85 47H97L102 52V69H85Z" fill="#133b34" stroke={stdout === "terminal" ? "#82a59b" : "currentColor"}/>
+        </svg>
+        <div><small>stdout · fd 1</small><b>→ {stdout === "terminal" ? "tty" : "out.log"}</b></div>
+      </>}
       kicker={t("필수 실습 · PROCESS LIFECYCLE", "REQUIRED LAB · PROCESS LIFECYCLE")}
       title={t("두 자식을 만들고 멈추고 거두세요", "Create, stop, resume, and reap two children")}
       description={t(
         "이 모델은 일반적인 셸의 fork→exec→run→exit→wait 인과관계와 작은 round-robin worker queue만 재현합니다. 실제 Linux CFS를 흉내 낸 스케줄러가 아닙니다.",
         "This model follows the fork → exec → run → exit → wait sequence of a typical shell and adds a tiny round-robin worker queue. It does not claim to emulate Linux CFS.",
       )}
-      actions={<button type="button" className="button button-secondary" onClick={resetLab}>{t("실습 초기화", "Reset lab")}</button>}
+      resetAction={<button type="button" className="button button-secondary" onClick={resetLab}>{t("실습 초기화", "Reset lab")}</button>}
       className="process-lifecycle-lab"
     >
       <span className="sr-only" data-interactive-ready={interactiveReady ? "true" : "false"}>
@@ -276,6 +287,12 @@ export function LinuxProcessLifecycleLab({
 
       <LinuxProcessStateView machine={machine} locale={locale} />
 
+      <figure className="fork-tree"><figcaption>PID 42 · {t("자식 프로세스", "Child processes")} × {children.length}</figcaption>
+        <div>{children.map(child => <span key={child.pid} data-selected={targetPid === child.pid} data-state={child.state}>
+          <b>{targetPid === child.pid && "→ "}PID {child.pid}</b>
+          {processStateLabel(child.state, locale)}
+        </span>)}</div>
+      </figure>
       <div className="process-action-grid">
         <fieldset>
           <legend>{t("실행 순서 예측", "Predict the run order")}</legend>

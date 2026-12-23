@@ -53,8 +53,6 @@ X = np.array([
     [1.0, 1.0],
 ])
 y = np.array([0, 0, 1, 1, 2, 2, 1])
-batches = [np.array([0, 1]), np.array([2, 3]),
-           np.array([4, 5]), np.array([6])]
 
 def stable_softmax(logits):
     shifted = logits - np.max(logits, axis=1, keepdims=True)
@@ -67,9 +65,8 @@ def mean_cross_entropy(features, labels, weights, intercept):
     return -np.mean(np.log(
         probabilities[np.arange(len(labels)), labels]
     ))
-`;
 
-export const trainingAdamEpochCode = `W = np.array([
+W = np.array([
     [0.8, 0.0, -0.8],
     [0.0, 0.8, -0.8],
 ])
@@ -84,16 +81,26 @@ learning_rate = 0.15
 beta_1 = 0.9
 beta_2 = 0.999
 epsilon = 1e-8
+`;
 
+export const trainingAdamEpochCode = `batches = [np.array([0, 1]), np.array([2, 3]),
+           np.array([4, 5]), np.array([6])]
+reset_moments = False
+seen = []
 initial_full_loss = mean_cross_entropy(X, y, W, bias)
 print(f"initial_full_loss={initial_full_loss:.6f}")
 
 for batch_indices in batches:
+    seen.extend(batch_indices.tolist())
     step += 1
     batch_X = X[batch_indices]
     batch_y = y[batch_indices]
 
-    # A fresh array is the batch gradient buffer; Adam memory stays outside.
+    if reset_moments:
+        m_W.fill(0)
+        v_W.fill(0)
+        m_bias.fill(0)
+        v_bias.fill(0)
     probabilities = stable_softmax(batch_X @ W + bias)
     grad_logits = probabilities.copy()
     grad_logits[np.arange(len(batch_y)), batch_y] -= 1
@@ -127,11 +134,18 @@ for batch_indices in batches:
 
 final_full_loss = mean_cross_entropy(X, y, W, bias)
 print(f"final_full_loss={final_full_loss:.6f}")
-print(f"adam_step={step}", f"tail_batch={batches[-1].tolist()}")
-
-assert step == 4
-assert batches[-1].tolist() == [6]
-assert np.isclose(final_full_loss, 0.225353, atol=1e-6)
-assert final_full_loss < initial_full_loss
-print("PASS: fresh batch gradients and persistent Adam state complete one epoch")
+print(f"adam_step={step}", f"tail_batch={batch_indices.tolist()}")
+missing = sorted(set(range(len(y))) - set(seen))
+print("missing_rows=", missing)
+assert 0 < step <= len(batches)
+if missing:
+    print("EXPERIMENT: incomplete epoch. Restore the missing rows and compare loss.")
+elif reset_moments:
+    print("EXPERIMENT: moment buffers were cleared at every update. Compare with 0.225353.")
+else:
+    assert step == 4
+    assert batches[-1].tolist() == [6]
+    np.testing.assert_allclose(final_full_loss, 0.225353, atol=1e-6)
+    assert final_full_loss < initial_full_loss
+    print("PASS: fresh batch gradients and persistent Adam state complete one epoch")
 `;

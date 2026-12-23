@@ -1,7 +1,6 @@
 import { getCurriculum } from "../../data/curriculum.ts";
 import {
   conceptQuestionKey,
-  conceptQuestionRegistry,
   getConceptQuestion,
   getPublishedChapter,
   type ConceptQuestionKey,

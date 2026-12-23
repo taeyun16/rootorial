@@ -29,8 +29,8 @@ export const advancedChapterNotes: Record<AdvancedLinuxNetworkingSlug, AdvancedC
         "A metric only breaks ties. When 198.51.100.0/24 appears twice through different gateways, the entry with the lower metric is selected; this is how a backup path stays in the table without being used. Conversely, a /24 with metric 500 still wins over a default route with metric 0.",
       ),
       t(
-        "선택된 경로 하나는 세 가지를 함께 정합니다. 패킷이 나갈 인터페이스(dev), 다음 홉(via, 같은 링크라면 목적지 자체), 그리고 패킷에 적힐 출발지 주소(src)입니다. ip route get은 목적지 하나에 대해 이 셋을 한 줄로 보여 줍니다.",
-        "One selected route fixes three things together: the interface the packet leaves through (dev), the next hop (via, or the destination itself when it is on-link), and the source address written into the packet (src). ip route get prints all three on one line for a single destination.",
+        "이 실습에서는 호스트가 출발지 주소를 지정하지 않고 보냅니다. ip route get으로 선택한 인터페이스(dev), 게이트웨이(via가 없으면 여기서는 목적지에 직접 전송), 커널이 고른 출발지 주소(src)를 확인하세요. 이미 출발지 주소가 정해진 패킷을 전달하는 경우와 구분하세요.",
+        "In this lab the sending application does not specify a source address. Inspect ip route get for the interface (dev), gateway (via, omitted for our direct route) and selected source address (src). A forwarded packet already has a source address.",
       ),
     ],
     boundary: [
@@ -39,8 +39,8 @@ export const advancedChapterNotes: Record<AdvancedLinuxNetworkingSlug, AdvancedC
         "A router rebuilds the frame because a MAC address has meaning only on one link. The router's interface on link A received the frame because the frame carried that interface's MAC. To send the packet on, the router consults its own routing table, resolves the next hop's MAC on link B with ARP, and attaches a new Ethernet header for that link. The source and destination in the IP header are left alone.",
       ),
       t(
-        "TTL은 라우팅 루프에 빠진 패킷이 영원히 돌지 않게 하려고 있습니다. 라우터마다 TTL을 1 줄이고, 0이 되면 패킷을 버린 뒤 출발지에 ICMP time exceeded를 돌려보냅니다. 그리고 Linux 호스트는 net.ipv4.ip_forward가 1일 때만 인터페이스 사이에서 패킷을 전달합니다. 0이면 다른 호스트로 가는 패킷은 도착하자마자 버려지며, 아래 세 번째 장애가 이 경우입니다.",
-        "TTL exists so that a packet caught in a routing loop does not circulate forever. Each router decrements TTL by one and, at 0, discards the packet and returns ICMP time exceeded to the source. Separately, a Linux host forwards packets between its interfaces only when net.ipv4.ip_forward is 1. At 0, a packet addressed to another host is dropped on arrival, which is the third incident below.",
+        "TTL은 패킷이 무한히 순환하는 것을 막습니다. 여기서는 라우터가 유니캐스트 패킷을 전달할 때마다 TTL을 1 줄이고, 0이 되면 폐기하고 ICMP Time Exceeded로 알립니다. 실제 네트워크에서는 ICMP 오류 생성 제한이나 필터링으로 이 응답이 보이지 않을 수 있습니다. 이 실습의 세 번째 장애는 라우터의 net.ipv4.ip_forward가 0이어서 발생합니다.",
+        "TTL prevents endless routing loops. In this example each forwarding hop subtracts one from the unicast packet’s TTL. At zero the router discards it and sends ICMP Time Exceeded. ICMP suppression, rate limits or filtering can prevent a reply from reaching you. In the third incident this router has net.ipv4.ip_forward set to 0.",
       ),
     ],
   },
@@ -65,16 +65,16 @@ export const advancedChapterNotes: Record<AdvancedLinuxNetworkingSlug, AdvancedC
     ],
     boundary: [
       t(
-        "TCP는 패킷이 아니라 바이트에 번호를 붙입니다. 그림에서 클라이언트는 sequence 1001부터 5바이트를 보내고 서버 커널은 ack 1006으로 답합니다. 1006 앞의 바이트를 모두 받았다는 뜻입니다. 커널은 바이트가 socket의 receive queue에 들어오면 application과 상관없이 ACK를 보냅니다. application이 recv를 부르지 않으면 ACK는 계속 나가면서 queue(ss의 Recv-Q)만 커지고, receive window가 다 차면 보내는 쪽이 멈춥니다.",
-        "TCP numbers bytes, not packets. In the figure the client sends 5 bytes starting at sequence 1001, and the server's kernel answers ack 1006: every byte before 1006 has arrived. The kernel sends that ACK on its own as soon as the bytes are in the socket's receive queue. If the application never calls recv, ACKs keep going out while the queue (Recv-Q in ss) grows, until the receive window is full and the sender has to stop.",
+        "TCP는 데이터 바이트에 순서 번호를 붙입니다. 그림의 첫 바이트는 1001이고 5바이트를 모두 받으면 ACK는 1006입니다. 앞선 바이트가 빠짐없이 모였다는 뜻이며 실제 도착 순서는 알 수 없습니다. TCP는 ACK를 잠시 지연할 수 있고 앱의 recv를 기다릴 필요가 없습니다. 앱이 읽지 않으면 Recv-Q가 커지고 수신 윈도가 0이 되면 새 데이터 전송이 제한됩니다.",
+        "TCP numbers data bytes. Five bytes starting at 1001 lead to ACK 1006 once the prefix is complete, regardless of arrival order. TCP may delay an ACK and need not wait for the application to call recv. If the application stops reading, Recv-Q can grow and a zero receive window restricts new data.",
       ),
       t(
-        "연결은 양쪽이 FIN을 보내고 서로 ACK해야 닫힙니다. 먼저 닫은 쪽(active close)은 마지막 ACK를 보낸 뒤 TIME-WAIT 상태로 남습니다. Linux에서는 60초입니다. 그동안 같은 4-tuple은 새 연결에 쓰이지 않으므로, 늦게 도착한 옛 연결의 패킷이 새 연결에 섞이지 않습니다. 짧은 연결을 아주 많이 여는 쪽에 TIME-WAIT가 쌓이는 이유입니다. listener가 없는 포트에 SYN이 오면 커널은 RST로 답하고, 보내는 쪽은 이것을 connection refused로 봅니다.",
-        "A connection closes when each side has sent a FIN and the other has acknowledged it. The side that closes first (the active close) stays in TIME-WAIT after sending the last ACK: 60 seconds on Linux. During that time the same four-tuple is not reused, so late packets from the old connection cannot slip into a new one. This is why TIME-WAIT piles up on whichever side opens and closes many short connections. When a SYN arrives for a port with no listener, the kernel answers with RST, and the sender reports connection refused.",
+        "정상적인 양방향 종료에서는 각 방향의 FIN이 확인됩니다. 보통 먼저 닫은 쪽은 마지막 ACK를 보낸 뒤 TIME-WAIT에 머물며 늦은 세그먼트와 FIN 재전송에 대비합니다. Linux의 tcp_tw_reuse는 안전 조건이 맞으면 재사용을 허용할 수 있습니다. RST로 연결이 중단되는 경로도 있습니다. 닫힌 포트에 SYN이 도달하면 일반적으로 RST가 돌아오지만 방화벽도 거절 응답을 만들 수 있습니다.",
+        "In an orderly close, a FIN is acknowledged in each direction. The active closer normally enters TIME-WAIT after the last ACK to cover delayed segments and retransmitted FINs. Linux tcp_tw_reuse can permit reuse under safe conditions. A reset can also abort a connection. A SYN reaching a closed port normally elicits a reset, but a firewall can also reject the connection.",
       ),
       t(
-        "UDP에는 연결도 handshake도 없습니다. socket은 데이터그램을 받을 준비만 하고, ss는 그 상태를 UNCONN으로 적습니다. 받는 socket이 없는 포트로 보내면 상대 커널이 ICMP port unreachable을 돌려줄 수 있지만, 한 번 보내고 마는 프로그램은 그것을 오류로 알리지 않습니다. 그래서 UDP 서비스가 살아 있는지는 응답이 돌아오는지로만 확인할 수 있습니다.",
-        "UDP has no connection and no handshake. A socket is only ready to receive datagrams, and ss shows that state as UNCONN. Sending to a port with no socket may make the peer's kernel return ICMP port unreachable, but a program that sends once and moves on does not report it as an error. Whether a UDP service is alive can only be checked by whether an answer comes back.",
+        "UDP에는 TCP식 핸드셰이크가 없습니다. 이 예시에서 상대를 지정하지 않은 소켓은 ss에 UNCONN으로 나옵니다. UDP도 connect로 기본 상대를 정할 수 있습니다. 전송이 성공해도 상대의 수신을 보장하지 않으며, ICMP Port Unreachable이 나중에 오류로 전달될 수 있습니다. 서비스 동작은 기대한 응답이나 서버 측 기록으로 확인하세요.",
+        "UDP has no TCP-style handshake. Our unconnected socket appears as UNCONN in ss. A UDP application can still call connect to set a default peer. A successful send does not prove that the datagram arrived. ICMP Port Unreachable can surface later as an error. Check the expected response or server-side evidence.",
       ),
     ],
   },
@@ -85,26 +85,26 @@ export const advancedChapterNotes: Record<AdvancedLinuxNetworkingSlug, AdvancedC
     ),
     foundation: [
       t(
-        "application은 DNS와 직접 통신하지 않습니다. getaddrinfo를 부르면 libc가 /etc/nsswitch.conf에 적힌 순서대로 출처를 찾아봅니다. 보통 /etc/hosts가 먼저이고, 그다음이 /etc/resolv.conf에 적힌 DNS resolver입니다. 이 resolver는 해당 zone의 authoritative server에 물어 실제 record를 받아 오고 그 답을 cache에 둡니다.",
-        "An application does not speak DNS itself. It calls getaddrinfo, and libc consults the sources listed in /etc/nsswitch.conf in order: usually /etc/hosts first, then the DNS resolver named in /etc/resolv.conf. That resolver asks the zone's authoritative servers, which hold the actual record, and keeps the answer in its cache.",
+        "glibc에서 getaddrinfo를 쓰면 /etc/nsswitch.conf의 hosts 항목과 각 조회 결과에 따른 규칙이 출처를 결정합니다. files dns라면 보통 /etc/hosts부터 확인합니다. 자체 resolver나 cache를 쓰는 프로그램은 getent와 다른 답을 얻을 수 있습니다.",
+        "On glibc, getaddrinfo follows the hosts entry in /etc/nsswitch.conf, including rules for each lookup result. With files dns it normally checks /etc/hosts first. Programs using their own resolver or cache may disagree with getent.",
       ),
       t(
-        "record마다 초 단위 TTL이 붙습니다. resolver는 TTL이 남아 있는 동안 cache의 답을 다시 쓸 수 있고, 다 지나면 다시 물어야 합니다. 따라서 record를 바꾼 뒤에도 클라이언트는 최대 TTL만큼 이전 주소를 계속 쓸 수 있으며, 아래 두 번째 장애가 이 경우입니다. TTL을 짧게 잡으면 이 구간이 줄어드는 대신 질의가 늘어납니다. 이 TTL은 3장에서 본 IP header의 TTL(라우터 hop 수)과 이름만 같은 다른 값입니다.",
-        "Every record carries a TTL in seconds. A resolver may reuse a cached answer while TTL remains and must ask again once it has run out. After a record changes, clients can therefore keep using the old address for up to one TTL, which is the second incident below. A shorter TTL narrows that window at the cost of more queries. This TTL is unrelated to the IP header's TTL from chapter 3, which counts router hops; the two only share a name.",
+        "DNS TTL은 보통 캐시에서 답을 재사용할 수 있는 최대 시간(초)입니다. 일찍 버리거나 갱신할 수도 있습니다. 이 실습에서는 남은 TTL이 끝나면 다음 조회에서 새로 묻습니다. 두 번째 장애처럼 이미 받은 주소는 기존 TTL이 남아 있는 동안 계속 쓰일 수 있습니다. 갱신 실패 시 만료된 응답을 제공하는 serve-stale 정책은 따로 다룹니다. IP 헤더의 TTL과 구분하세요.",
+        "A DNS TTL normally caps cache reuse in seconds. Entries can be evicted or refreshed earlier. This lab refreshes on the next lookup after expiry. A previously cached address can persist for its remaining TTL, as in the second incident. Serving stale data when refresh fails is a separate policy. IP TTL has a different purpose.",
       ),
       t(
-        "이름 하나에 주소가 여럿일 수 있습니다(A record 여러 개, 또는 /etc/hosts의 여러 줄). getaddrinfo는 주소를 모두 돌려주고, 대부분의 클라이언트는 앞의 주소부터 연결을 시도합니다. 그래서 요청 하나가 성공해도 나머지 주소가 살아 있다는 뜻은 아닙니다. 주소마다 따로 확인해야 합니다.",
-        "One name can have several addresses (several A records, or several lines in /etc/hosts). getaddrinfo returns them all, and most clients try them from the first. One successful request therefore says nothing about the other addresses; each has to be checked on its own.",
+        "이름 하나에 주소가 여럿일 수 있습니다(A record 여러 개, 또는 /etc/hosts의 여러 줄). getaddrinfo의 결과와 순서는 주소 계열, 설정과 정책에 따라 다르고, 클라이언트가 여러 주소를 병렬로 시도하기도 합니다. 그래서 요청 하나가 성공해도 나머지 주소가 살아 있다는 뜻은 아닙니다. 주소마다 따로 확인해야 합니다.",
+        "One name can have several addresses (several A records, or several lines in /etc/hosts). Address family, configuration and policy affect which addresses getaddrinfo returns and in what order. Clients may try several in parallel. One successful request therefore says nothing about the other addresses; each has to be checked on its own.",
       ),
       t(
-        "DNS의 답은 record의 모음이고, record마다 type이 있습니다. A는 IPv4 주소, CNAME은 다른 이름, TXT는 글입니다. 답의 머리에는 결과 코드(rcode)가 있습니다. NOERROR는 답이 있다는 뜻이고, NXDOMAIN은 서버가 그런 이름이 없다고 답한 것입니다. 서버에 닿지 못해 답이 아예 없는 것은 이 둘과 다른 실패라서, 이름이 아니라 DNS 서버까지의 경로와 서버 자체를 봐야 합니다. 그리고 dig·drill 같은 도구는 DNS 서버에만 묻지만, 애플리케이션은 /etc/hosts를 먼저 봅니다. 둘의 답이 다르면 hosts 파일이 원인일 수 있습니다.",
-        "A DNS answer is a set of records, and every record has a type: A is an IPv4 address, CNAME is another name, TXT is text. The header carries a result code (rcode). NOERROR means there is an answer; NXDOMAIN means the server replied that the name does not exist. Getting no reply at all because the server cannot be reached is a different failure from both, and the thing to check is the path to the DNS server and the server itself, not the name. Tools such as dig and drill ask only the DNS server, while applications read /etc/hosts first; when the two disagree, the hosts file may be why.",
+        "DNS의 답은 record의 모음이고, record마다 type이 있습니다. A는 IPv4 주소, CNAME은 다른 이름, TXT는 글입니다. 답의 머리에는 결과 코드(rcode)가 있습니다. NOERROR는 오류가 없다는 뜻으로 요청한 레코드가 없어도 나올 수 있고, NXDOMAIN은 서버가 그런 이름이 없다고 답한 것입니다. 서버에 닿지 못해 답이 아예 없는 것은 이 둘과 다른 실패라서, 이름이 아니라 DNS 서버까지의 경로와 서버 자체를 봐야 합니다. dig와 drill은 DNS 응답을 보여 줍니다. getent와 다르면 조회한 주소 계열, NSS 설정, /etc/hosts와 캐시를 비교하세요.",
+        "A DNS answer is a set of records, and every record has a type: A is an IPv4 address, CNAME is another name, TXT is text. The header carries a result code (rcode). NOERROR means no error, even if the requested record is absent. NXDOMAIN means the server replied that the name does not exist. Getting no reply at all because the server cannot be reached is a different failure from both, and the thing to check is the path to the DNS server and the server itself, not the name. dig and drill show DNS responses. If getent disagrees, compare address families, NSS configuration, /etc/hosts and caches.",
       ),
     ],
     boundary: [
       t(
-        "네 질문은 각각 확인하는 도구와 실패했을 때의 모습이 다릅니다. 이름은 getent나 dig로 확인하고, 실패하면 NXDOMAIN이나 resolver timeout이 납니다. 경로는 ip route get으로 확인하고, 실패하면 Network is unreachable이 납니다. TCP는 nc -vz나 ss로 확인합니다. connection refused는 호스트가 RST로 답했다는 뜻이므로 listener가 없는 것이고, timeout은 아무 답도 돌아오지 않았다는 뜻이므로 경로, 방화벽, 또는 호스트 자체를 의심합니다. application은 curl로 확인하고, 실패하면 오류 status나 기대와 다른 본문이 옵니다.",
-        "Each of the four questions has its own tool and its own failure signature. Name: check with getent or dig; failure is NXDOMAIN or a resolver timeout. Route: check with ip route get; failure is Network is unreachable. TCP: check with nc -vz or ss; connection refused means the host answered with RST, so nothing listens there, while a timeout means no answer came back, so suspect the path, a firewall, or the host itself. Application: check with curl; failure is an error status or an unexpected body.",
+        "네 질문은 각각 확인하는 도구와 실패했을 때의 모습이 다릅니다. getent로 시스템 조회 결과를 확인하고, dig로 DNS의 NXDOMAIN 응답과 응답 시간 초과를 구별합니다. 경로는 ip route get으로 확인하고, 실패하면 Network is unreachable이 납니다. TCP는 nc -vz나 ss로 확인합니다. connection refused가 뜨면 서버의 listener와 방화벽의 거절 규칙을 함께 확인하고, timeout은 아무 답도 돌아오지 않았다는 뜻이므로 경로, 방화벽, 또는 호스트 자체를 의심합니다. application은 curl로 확인하고, 실패하면 오류 status나 기대와 다른 본문이 옵니다.",
+        "Each of the four questions has its own tool and its own failure signature. Check system lookup with getent. Use dig to distinguish an NXDOMAIN response from a DNS timeout. Route: check with ip route get; failure is Network is unreachable. TCP: check with nc -vz or ss; a refusal calls for checking both listeners and firewall rejection rules, while a timeout means no answer came back, so suspect the path, a firewall, or the host itself. Application: check with curl; failure is an error status or an unexpected body.",
       ),
     ],
   },
@@ -115,26 +115,26 @@ export const advancedChapterNotes: Record<AdvancedLinuxNetworkingSlug, AdvancedC
     ),
     foundation: [
       t(
-        "순서는 의존 관계를 따릅니다. 경로는 인터페이스가 UP이고 주소가 있어야 쓸 수 있고, ARP는 경로가 다음 홉을 정한 뒤에 일어나며, SYN은 ARP가 성공해야 나가고, listener는 SYN이 도착한 뒤에야 의미가 있습니다. 앞 경계가 깨진 채로 뒤 경계를 고치면 증상이 그대로여서 아무것도 알 수 없습니다.",
-        "The order follows dependency. A route is usable only when the interface is up and has an address; ARP runs only after a route has chosen a next hop; a SYN leaves only after ARP succeeded; a listener matters only once the SYN arrives. Fixing a later boundary while an earlier one is broken leaves the symptom unchanged and teaches you nothing.",
+        "이 실습의 IPv4 이더넷 경로에서 링크·주소와 경로를 먼저 확인합니다. 경로로 다음 홉을 고른 뒤 이웃 표에 쓸 수 있는 MAC 주소가 없으면 ARP로 알아냅니다. 새로 ARP를 하지 않아도 캐시된 주소로 SYN을 보낼 수 있습니다. 패킷이 서버에 도달한 뒤에는 필터와 listener도 확인합니다.",
+        "For this IPv4 Ethernet lab, first check link, address and route. The route selects a next hop. If there is no usable neighbor entry, ARP resolves its MAC. A cached entry can carry a SYN without a new ARP exchange. At the server check filtering and the listener.",
       ),
       t(
         "명령을 실행하기 전에 두 질문으로 범위를 좁힙니다. 한 목적지만 실패하는가, 모든 목적지가 실패하는가? 한 호스트에서만 실패하는가, 여러 호스트에서 실패하는가? 한 호스트에서 모든 목적지가 실패하면 그 호스트의 링크·주소·기본 경로를 봅니다. 여러 호스트에서 한 목적지만 실패하면 그 서버의 listener나 돌아오는 경로를 봅니다.",
         "Before running commands, narrow the scope with two questions. Does one destination fail, or every destination? Does it fail from one host, or from several? Every destination failing from one host points at that host's link, address, or default route. One destination failing from several hosts points at that server's listener or its return route.",
       ),
       t(
-        "오류 문구는 경계의 이름입니다. Network is unreachable은 일치하는 경로가 없다는 뜻이고, No route to host는 다음 홉의 ARP가 실패했다는 뜻입니다. Connection refused는 호스트에 닿았지만 listener가 없다는 뜻이고, Connection timed out은 답이 돌아오지 않았다는 뜻이며, Could not resolve host는 이름 해석이 실패했다는 뜻입니다.",
-        "An error message names a boundary. Network is unreachable means no route matched. No route to host means ARP for the next hop failed. Connection refused means the host was reached but nothing listens. Connection timed out means no answer came back, and Could not resolve host means name resolution failed.",
+        "오류 문구는 다음 관측의 단서입니다. Network is unreachable이면 경로를 확인하고, No route to host이면 이웃 해석과 ICMP 거절도 확인합니다. Connection refused이면 listener와 방화벽을 확인합니다. Connection timed out은 답이 돌아오지 않았다는 뜻이며, Could not resolve host는 이름 해석이 실패했다는 뜻입니다.",
+        "An error points to the next check. For Network is unreachable inspect routes. For No route to host check neighbor resolution and ICMP rejection too. For Connection refused check listeners and firewall policy. Connection timed out means no answer came back, and Could not resolve host means name resolution failed.",
       ),
       t(
-        "두 가지 장애는 앞의 순서로 걸러지지 않습니다. 첫째는 특정 포트만 버리는 방화벽입니다. ping은 되고 다른 포트는 바로 거절(RST)되는데 그 포트만 timeout이면, 경로가 아니라 그 포트의 패킷을 버리는 규칙을 찾습니다. 둘째는 MTU입니다. 연결과 작은 응답은 되는데 큰 응답만 멈추면, 경로 중간의 MTU가 작고 그것을 알리는 ICMP(fragmentation needed)가 어딘가에서 버려지는 경우입니다. 보내는 쪽이 path MTU를 배웠는지는 ip route get의 cache 줄에 mtu가 있는지로 확인합니다.",
-        "Two faults slip past the order above. The first is a firewall that drops one port. If ping works and other ports are refused at once (RST) while that one port times out, look for a rule dropping that port, not for a route problem. The second is MTU. If connections and small responses work but large responses stall, a link in the middle has a smaller MTU and the ICMP message that reports it (fragmentation needed) is being dropped somewhere. Whether the sender has learned the path MTU shows as mtu on the cache line of ip route get.",
+        "ping은 되는데 특정 포트만 시간 초과라면 포트별 필터의 카운터와 양쪽 캡처를 비교하세요. 작은 응답은 오고 큰 응답은 멈출 때는 경로 MTU 문제도 후보입니다. IPv4에서 DF가 설정된 큰 패킷을 전달할 수 없고 ICMP Fragmentation Needed까지 차단되면 이런 현상이 나타날 수 있습니다. 재전송과 크기별 결과를 비교해 원인을 좁히세요.",
+        "If ping works but one port times out, compare filter counters and captures on both ends. If small replies arrive but larger ones stall, investigate path MTU. One possible cause is a large IPv4 packet with DF set that cannot be forwarded while ICMP Fragmentation Needed is filtered. Compare retransmissions and results at different sizes before concluding.",
       ),
     ],
     boundary: [
       t(
-        "capture는 인터페이스 하나, filter 하나, 시간 구간 하나에 대한 진술입니다. \"여기에 패킷이 없다\"는 그만큼만 뜻합니다. 그래서 capture 위치는 ip route get이 알려 준 egress로 정하고, filter는 추적하는 flow의 host와 port로 쓰며, 이웃한 두 지점을 비교합니다. SYN이 클라이언트 egress에는 보이고 라우터 egress에는 보이지 않는다면 실패는 라우터 안, 곧 forwarding이나 filter 규칙에 있습니다.",
-        "A capture is a statement about one interface, one filter, and one time window. \"No packet here\" means exactly that much. So take the capture point from the egress that ip route get reports, write the filter from the host and port of the flow you are tracing, and compare two adjacent points. A SYN that is visible on the client's egress but not on the router's egress places the failure inside the router: forwarding or a filter rule.",
+        "캡처 결과는 관측 지점, 필터, 시간 구간에 한정됩니다. ip route get으로 송신 인터페이스를 확인하고 같은 흐름을 추적하세요. 클라이언트 송신에는 SYN이 보이는데 라우터 송신에는 없다면 먼저 라우터 수신 지점에서도 확인하세요. 수신을 확인한 뒤 경로·전달 설정·필터 카운터를 비교하고 캡처 자체의 누락도 점검합니다.",
+        "Captures cover a specific point, filter and time window. Check egress with ip route get and follow the same flow. If a SYN appears at client egress but not router egress, check router ingress too. Once arrival is confirmed, compare routing, forwarding and filter counters and check for missed captures.",
       ),
     ],
   },

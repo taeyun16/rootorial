@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   evaluateNatFlow,
+  selectedNatAddress,
   natFlowPresets,
   type NatFlowDraft,
   type NatFlowFailureReason,
@@ -104,7 +105,7 @@ export function NatConntrackLab({
     "egress-address-missing": message("egress에 바꿔 쓸 source 주소가 없음", "the egress has no address to translate to"),
     "listener-missing": message("외부 listener가 닫힘", "the external listener is closed"),
     "external-return-route-missing": message("upstream에 바뀐 source 주소로 돌아오는 route가 없음", "the upstream has no route back to the translated source"),
-    "conntrack-disabled": message("주소를 되돌릴 conntrack state가 없음", "there is no conntrack state to reverse the translation"),
+    "conntrack-disabled": message("conntrack이 꺼져 첫 패킷의 NAT 변환 기록을 만들 수 없음", "conntrack is off, so the first packet cannot create a stateful NAT binding"),
     "asymmetric-return": message("reply가 처음 NAT한 router를 지나지 않음", "the reply skips the router that did the NAT"),
   } satisfies Record<NatFlowFailureReason, LocalizedMessage>)[reason];
 
@@ -138,15 +139,18 @@ export function NatConntrackLab({
     }
   }
 
-  const publicAddress = draft.egressAddressMode === "dynamic" ? "203.0.113.77" : "203.0.113.10";
+  const rule = draft.mode === "snat" ? "snat to " + selectedNatAddress(draft) : "masquerade";
+  const natSummary = draft.natHook === "none" ? "no source NAT rule"
+    : draft.natHook === "prerouting" ? `prerouting · ${rule} · invalid hook` : `postrouting · ${rule}`;
   const commandEvidence = `client$ ip route → ${draft.privateRoute ? "default via 10.20.0.1" : "no default route"}\n`
     + `router$ sysctl net.ipv4.ip_forward → ${draft.forwarding ? "1" : "0"}\n`
-    + `router$ nft list chain ip nat ${draft.natHook} → ${draft.natHook === "none" ? "no source NAT rule" : `${draft.mode.toUpperCase()} to ${publicAddress}`}\n`
-    + `router$ conntrack -L → ${evaluation?.conntrack ? `${evaluation.conntrack.state} ${evaluation.conntrack.original}` : t("실행 전 숨김", "hidden before run")}`;
+    + `router · NAT → ${natSummary}\n`
+    + `router · conntrack → ${evaluation?.conntrack ? `${evaluation.conntrack.state} ${evaluation.conntrack.original}` : evaluation ? t("변환 기록 없음", "no NAT binding") : t("실행 전 숨김", "hidden before run")}`;
 
   return (
     <section
-      className="interactive-lab nat-conntrack-lab"
+      id="nat-workbench"
+      className="interactive-lab nat-conntrack-lab practice-start"
       aria-labelledby="nat-conntrack-lab-title"
       data-interactive-ready={interactiveReady ? "true" : "false"}
       data-active-mode={draft.mode}
@@ -161,11 +165,15 @@ export function NatConntrackLab({
       </div>
 
       <div className="nat-mode-toolbar" role="group" aria-label={t("NAT mode와 초기화", "NAT mode and reset")}>
-        <button type="button" className="button button-ghost" aria-pressed={draft.mode === "snat"} onClick={() => applyScaffold("snat")}>SNAT {completed.snat ? "✓" : ""}</button>
-        <button type="button" className="button button-ghost" aria-pressed={draft.mode === "masquerade"} onClick={() => applyScaffold("masquerade")}>MASQUERADE {completed.masquerade ? "✓" : ""}</button>
+        <button type="button" className="button button-ghost" aria-pressed={draft.mode === "snat"} onClick={() => { if (draft.mode !== "snat") applyScaffold("snat"); }}>SNAT {completed.snat ? "✓" : ""}</button>
+        <button type="button" className="button button-ghost" aria-pressed={draft.mode === "masquerade"} onClick={() => { if (draft.mode !== "masquerade") applyScaffold("masquerade"); }}>MASQUERADE {completed.masquerade ? "✓" : ""}</button>
         <button type="button" className="button button-ghost" onClick={() => applyScaffold(draft.mode)}>{t("현재 mode 초기화", "Reset current mode")}</button>
       </div>
 
+      <div className="design-scope">
+        <span>{t("출발지 변환 규칙", "Source translation rule")}</span>
+        <b>{natSummary}</b>
+      </div>
       <NatConntrackView
         draft={draft}
         evaluation={evaluation}
@@ -253,7 +261,7 @@ export function NatConntrackLab({
               compact
               options={[
                 { value: "unowned-address", label: "203.0.113.99", detail: t("router 미소유", "Not owned by router") },
-                { value: "egress-address", label: publicAddress, detail: t("egress 소유", "Owned by egress") },
+                { value: "egress-address", label: "203.0.113.10", detail: t("고정 SNAT 주소", "Fixed SNAT address") },
               ]}
               onChange={(value) => setField("natTarget", value)}
             /> : <p className="nat-derived-state">{t("MASQUERADE는 실행 시점의 egress interface address를 직접 읽습니다.", "Masquerade reads the egress interface address at execution time.")}</p>}
@@ -291,7 +299,7 @@ export function NatConntrackLab({
       />
 
       <div className="nat-command-evidence">
-        <span>{t("현재 namespace-scoped command 증거", "Current namespace-scoped command evidence")}</span>
+        <span>{t("네임스페이스별 설정과 변환 기록 · 모델", "Namespace settings and NAT state · model")}</span>
         <pre>{commandEvidence}</pre>
       </div>
 

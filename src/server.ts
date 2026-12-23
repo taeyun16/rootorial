@@ -1,11 +1,11 @@
 import { BACKUP_CRON, type BackupBindings, runScheduledBackup } from "./features/backup/d1-backup.server";
 import { createStartHandler, defaultStreamHandler } from "@tanstack/react-start/server";
-import { handleClerkWebhook } from "./features/system-events/clerk-webhook";
+import { handleClerkWebhook } from "./features/system-events/clerk-webhook.server";
 import {
   consumeSystemEventBatch,
   dispatchPendingSystemEvents,
   type SystemEventBindings,
-} from "./features/system-events/system-events";
+} from "./features/system-events/system-events.server";
 import { renderLlmsText } from "./features/llms/llms";
 import {
   loadPublicationCatalog,

@@ -386,6 +386,10 @@ export function NamespacePlatformLab({
       {runtimeFailed ? <div className="namespace-platform-runtime-alert" role="alert">{t("브라우저 platform 모델 실행이 중단됐습니다. 현재 작업 공간을 초기화하세요.", "The browser platform model stopped. Reset the current workspace.")}</div> : null}
 
       <section id="platform-checks" className="namespace-platform-evidence-workspace practice-start" aria-labelledby="namespace-platform-evidence-title">
+        <div className="design-scope">
+          <span>{t("검사 기록", "Checker records")}</span>
+          <progress value={receipts.length} max={7} aria-label={t("검사 기록", "Checker records")} />
+        </div>
         <header><div><span>01 · VERSIONED EVIDENCE</span><h4 id="namespace-platform-evidence-title">{t("1~7장 기본 동작 확인", "Directly re-run the Chapter 1–7 reference checkers")}</h4></div><strong>{receipts.length} / 7</strong></header>
         <div className="namespace-platform-action-row">
           <button type="button" className="button button-primary" onClick={assembleEvidence}>{t("7개 검사기 실행", "Run seven checkers")}</button>
@@ -395,6 +399,15 @@ export function NamespacePlatformLab({
           "먼저 앞선 일곱 장의 기본 동작을 확인하세요. 장마다 검사기 버전(v1 등)과 기록의 비교값(fnv1a32)을 보여 줍니다. 비교값이 달라지면 검사 내용이나 결과가 바뀐 것입니다.",
           "Check the seven earlier chapters first. Each record shows a checker version (such as v1) and a fingerprint (fnv1a32). A different fingerprint means the check or its results changed.",
         )}</p>
+        <div className="checker-count">
+          {chapters.slice(0,7).map((chapter,index) => {
+            const verified = receipts.some(receipt => receipt.chapterId === chapter.slug);
+            return <span key={chapter.slug} data-lit={verified} title={chapter.title}>
+              {verified ? "✓" : "○"} 0{index + 1}
+              <span className="sr-only">{chapter.title}</span>
+            </span>;
+          })}
+        </div>
         {receipts.length > 0 && (
           <ol className="platform-records" aria-label={t("장별 검사 기록", "Check records by chapter")}>
             {receipts.map(({ chapterId, adapterRevision, fingerprint }) => (

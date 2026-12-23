@@ -1,3 +1,4 @@
+import { SignalReadout } from "./interactive/SignalReadout";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   attentionMemorySlots,
@@ -397,6 +398,16 @@ export function AttentionPipelineExplorer({
 
   return (
     <InteractiveLab
+      preview={<>
+        <svg aria-hidden="true" viewBox="-50 -36 100 72">
+          <path d="M-48 0H48M0 -34V34" stroke="#8ab6aa"/>
+          {queryValues.every(v => v.trim() && Number.isFinite(Number(v))) && <g transform={`rotate(${-Math.atan2(Number(queryValues[1]),Number(queryValues[0]))*180/Math.PI})`}>
+            <line x2={Math.min(30,Math.hypot(...queryValues.map(Number))*16)} strokeWidth="3" stroke="currentColor"/>
+            <circle cx={Math.min(30,Math.hypot(...queryValues.map(Number))*16)} r="4" fill="currentColor"/>
+          </g>}
+        </svg>
+        <div><small>{t("질문 벡터","Query vector")}</small><b>q = [{queryValues.join(", ")}]</b></div>
+      </>}
       className="attention-pipeline attention-routing-lab"
       kicker={t("필수 LAB · PREDICT → ROUTE → INSPECT", "REQUIRED LAB · PREDICT → ROUTE → INSPECT")}
       title={t("질문에 따라 어떤 단어에 더 주목할까요?", "Which word gets more attention for this query?")}
@@ -404,7 +415,7 @@ export function AttentionPipelineExplorer({
         "어느 단어에 가장 주목할지 예측한 뒤 점수와 가중치를 확인하세요. 다음에는 질문(Q)과 키(K)를 고정하고 가져올 값(V)만 바꿔 봅니다.",
         "Predict which word gets the most attention, then check the scores and weights. Keep the query (Q) and keys (K) fixed and change only the value (V).",
       )}
-      actions={(
+      resetAction={(
         <button type="button" className="button button-ghost attention-lab-reset" onClick={resetLab}>
           {t("Attention 실습 전체 초기화", "Reset the Attention lab")}
         </button>
@@ -478,6 +489,8 @@ export function AttentionPipelineExplorer({
       </div>
 
       {!showBelow && feedbackPanel}
+      {run && <SignalReadout title={t("query가 나눈 비중 · 합 1", "Attention shares · sum 1")}
+        labels={slotLabels} values={run.weights[0]} unit={1} selected={selectedSlotIndex} />}
       {runtimeError ? (
         <div className="attention-runtime-fallback" role="alert">
           <strong>{t("브라우저에서 Attention을 실행하지 못했습니다", "Attention failed to run in the browser")}</strong>

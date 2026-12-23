@@ -71,7 +71,7 @@ test("completes lookup evidence, four repairs, and concepts in the Korean admin 
   await expect(page.getByText("필수 LAB · TOKEN → ROW → GRADIENT", { exact: true })).toBeVisible();
   await expect(page.getByText("별도 활동 · EMBEDDING RULE DEBUGGER", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "forward의 gather와 backward의 scatter-add를 실제 NumPy로 이어 봅니다" })).toBeVisible();
-  await expect(page.getByText("lookup, one-hot, masked mean이 같은 값을 내는지 확인", { exact: true })).toBeVisible();
+  await expect(page.getByText("lookup과 one-hot 곱을 비교하고 PAD를 뺀 평균 계산", { exact: true })).toBeVisible();
   await expect(page.getByText("반복되는 token의 scatter-add 고치기", { exact: true })).toBeVisible();
   await expect(page.locator(".embeddings-python-bridge .notebook-cell")).toHaveCount(2);
 
@@ -206,7 +206,7 @@ test("keeps the English draft keyboard-usable at 390px with fallback and no heav
   await expect(page).toHaveTitle("[Preview] 05. Tokens and Embeddings · Rootorial");
   await expect(page.getByRole("heading", { name: "Tokens and Embeddings" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Connect forward gather to backward scatter-add in real NumPy" })).toBeVisible();
-  await expect(page.getByText("Check that lookup, one-hot, and masked mean agree", { exact: true })).toBeVisible();
+  await expect(page.getByText("Compare lookup with one-hot multiplication, then compute a masked mean", { exact: true })).toBeVisible();
   await expect(page.getByText("Fix scatter-add for repeated tokens", { exact: true })).toBeVisible();
   await expect(page.locator(".embeddings-python-bridge .notebook-cell")).toHaveCount(2);
 

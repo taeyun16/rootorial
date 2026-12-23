@@ -42,8 +42,8 @@ const scenarioCopy: Record<EmbeddingDebuggerScenarioId, {
   "masked-pooling": {
     title: { ko: "사례 04 · PAD 두 개를 붙이자 문장 vector가 줄었습니다", en: "Incident 04 · Two PAD tokens shrank the sentence vector" },
     clue: {
-      ko: "plain mean은 PAD를 합과 분모 모두에서 제외하고 실제 token 수로 나눠야 합니다.",
-      en: "Plain mean must exclude PAD from both sum and denominator, then divide by the real-token count.",
+      ko: "masked mean은 PAD를 합과 분모 모두에서 제외하고 실제 token 수로 나눠야 합니다.",
+      en: "A masked mean must exclude PAD from both sum and denominator, then divide by the real-token count.",
     },
     options: ["mask-pad", "include-pad", "sum-only"],
   },

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import type { AdminDashboard as Dashboard, FeedbackStatus } from "../features/admin/admin";
+import { AdminAccessState } from "./AdminAccessState";
 import { AuthControls } from "./AuthControls";
 import { RootorialMark } from "./RootorialMark";
 import { AdminPublicationManager } from "./AdminPublicationManager";
@@ -58,15 +59,7 @@ export function AdminDashboard({ initialData }: { initialData: Dashboard }) {
     : [], [data, filter]);
 
   if (!data.available) {
-    return (
-      <main className="admin-access-state">
-        <RootorialMark className="admin-access-mark" />
-        <p className="eyebrow">ADMIN CONSOLE</p>
-        <h1>{data.reason === "unauthorized" ? "관리자 계정으로 로그인해 주세요" : data.reason === "forbidden" ? "관리자 권한이 필요합니다" : "관리자 콘솔에 연결할 수 없습니다"}</h1>
-        <p>{data.message}</p>
-        <div className="admin-access-actions"><AuthControls /><Link className="button button-secondary" to="/">홈으로 돌아가기</Link></div>
-      </main>
-    );
+    return <AdminAccessState kicker="ADMIN CONSOLE" reason={data.reason} />;
   }
 
   const maxDay = Math.max(1, ...data.dailyActivity.map((day) => day.questions + day.answers + day.feedback));

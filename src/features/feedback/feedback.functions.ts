@@ -4,7 +4,7 @@ import { env } from "cloudflare:workers";
 import { and, eq, gte, sql } from "drizzle-orm";
 import { getDb } from "../../../db";
 import { contentFeedback, notificationDeliveries, systemEvents } from "../../../db/schema";
-import { enqueueSystemEvent, systemEventRows, type SystemEventQueueBody } from "../system-events/system-events";
+import { enqueueSystemEvent, systemEventRows, type SystemEventQueueBody } from "../system-events/system-events.server";
 import {
   type SubmitFeedbackResult,
   validateSubmitFeedbackInput,

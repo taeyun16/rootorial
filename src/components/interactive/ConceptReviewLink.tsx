@@ -27,6 +27,16 @@ export function ConceptReviewLink({ review, returnTo, returnLabel }: {
       entry = note;
     }
     section.insertBefore(entry, section.firstChild);
+    // The return control is inserted after native fragment navigation. A late
+    // layout change above the review section can put it outside the viewport.
+    const frame = requestAnimationFrame(() => {
+      if (window.location.hash !== review.href || !entry.isConnected) return;
+      const rect = back.getBoundingClientRect();
+      const top = Number.parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+      if (rect.top < top - 1 || rect.bottom > innerHeight) {
+        section.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+    });
     const leave = () => setVisiting(false);
     const onHashChange = () => {
       if (window.location.hash === review.href) return;
@@ -45,6 +55,7 @@ export function ConceptReviewLink({ review, returnTo, returnLabel }: {
     window.addEventListener("hashchange", onHashChange);
     document.addEventListener("click", onReview, true);
     return () => {
+      cancelAnimationFrame(frame);
       entry.remove();
       window.removeEventListener("hashchange", onHashChange);
       document.removeEventListener("click", onReview, true);

@@ -17,7 +17,9 @@ type ProgressContextValue = ClientProgress & {
   saveResume: (point: ResumePoint) => Promise<void>;
   retry: () => void;
   resetLocal?: () => boolean;
+  resetFailed?: boolean;
 };
+const practiceKey = "rootorial-progress:rehearsal:v1";
 const initial: ClientProgress = { completed: [], resume: null, status: "loading", storageAvailable: true };
 const ProgressContext = createContext<ProgressContextValue | null>(null);
 
@@ -30,6 +32,7 @@ const browserStorage = {
 
 function StoredProgressProvider({ children, storageKey, remote, reviewTransport, reviewsEnabled = true }: { reviewTransport?: ReviewTransport; reviewsEnabled?: boolean; children: ReactNode; storageKey: string; remote?: ProgressTransport }) {
   const [state, setState] = useState<ClientProgress>(initial);
+  const [resetFailed, setResetFailed] = useState(false);
   const [practiceEpoch, setPracticeEpoch] = useState(0);
   const clientRef = useRef<ProgressClient | null>(null);
   const reviews = useMemo<ReviewStore | null>(() => {
@@ -85,20 +88,23 @@ function StoredProgressProvider({ children, storageKey, remote, reviewTransport,
   const saveResume = useCallback((point: ResumePoint) => clientRef.current?.resume(point) ?? Promise.resolve(), []);
   const retry = useCallback(() => { void clientRef.current?.retry(); }, []);
   const resetLocal = useCallback(() => {
+    if (storageKey !== practiceKey || remote) return false;
     const reviewsReset = reviews?.reset?.() ?? true;
     const draftsReset = drafts.reset();
     const progressReset = clientRef.current?.reset() ?? false;
     // Reset transient quiz/prediction evidence even when disk removal fails and
     // LocalLearningTools correctly avoids reloading old persisted progress.
     setPracticeEpoch(epoch => epoch + 1);
-    return reviewsReset && draftsReset && progressReset;
-  }, [drafts, reviews]);
+    const success = reviewsReset && draftsReset && progressReset;
+    setResetFailed(!success);
+    return success;
+  }, [drafts, reviews, storageKey, remote]);
   const storageAvailable = state.storageAvailable && draftState.storageAvailable;
   const status = !storageAvailable && state.status === "local" ? "memory" : state.status;
   return (
     <ReviewContext.Provider value={reviews}>
       <ExperimentDraftContext.Provider value={drafts}>
-        <ProgressContext.Provider value={{ ...state, status, storageAvailable, markComplete, saveResume, retry, resetLocal: remote ? undefined : resetLocal }}>
+        <ProgressContext.Provider value={{ ...state, status, storageAvailable, markComplete, saveResume, retry, resetFailed, resetLocal: storageKey === practiceKey && !remote ? resetLocal : undefined }}>
           <Fragment key={practiceEpoch}>{children}</Fragment>
         </ProgressContext.Provider>
       </ExperimentDraftContext.Provider>
@@ -127,7 +133,7 @@ function IdentityProgressProvider({ children }: { children: ReactNode }) {
 
 export function ProgressProvider({ children, isolated = false, reviewsEnabled = true }: { children: ReactNode; isolated?: boolean; reviewsEnabled?: boolean }) {
   const clerkEnabled = useClerkEnabled();
-  if (isolated) return <StoredProgressProvider key="rehearsal" reviewsEnabled={reviewsEnabled} storageKey="rootorial-progress:rehearsal:v1">{children}</StoredProgressProvider>;
+  if (isolated) return <StoredProgressProvider key="rehearsal" reviewsEnabled={reviewsEnabled} storageKey={practiceKey}>{children}</StoredProgressProvider>;
   return clerkEnabled ? <IdentityProgressProvider>{children}</IdentityProgressProvider> : <StoredProgressProvider storageKey={anonymousProgressKey}>{children}</StoredProgressProvider>;
 }
 

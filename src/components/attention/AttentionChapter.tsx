@@ -184,8 +184,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
             )}</p>
             <NumberExampleLink href="#routing" />
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("질문, 질문과 비교할 단서(키), 가져올 값의 역할을 구분합니다.", "Distinguish the question, the clues it matches (keys), and the values to retrieve.")}</li>
                 <li>{t("질문을 바꾸면 어떤 단어가 높은 점수를 받을지 예측합니다.", "Predict which word scores highest when the query changes.")}</li>
@@ -193,7 +192,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
                 <li>{t("각 단어의 값을 그 비율로 섞어 결과의 첫 숫자를 구합니다.", "Mix values in those proportions to get the first output number.")}</li>
                 <li>{t("키를 그대로 두고 값만 바꾸면 무엇이 달라지는지 확인합니다.", "Change a value while keeping the keys fixed and check what changes.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
 
           <TransformerLearningGuide chapterSlug="attention" />
@@ -425,6 +424,7 @@ export function AttentionChapter({ learnerCount = 0 }: { learnerCount?: number }
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
             <CompleteChapter
+              steps={{ lab: labComplete, quiz: conceptsMastered }}
               curriculumSlug={TRANSFORMER_CURRICULUM_SLUG}
               slug="attention"
               canComplete={canComplete}

@@ -1,3 +1,4 @@
+import { SignalReadout } from "../interactive/SignalReadout";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   evaluateSequenceLabMastery,
@@ -324,6 +325,16 @@ export function SequenceMemoryLab({
 
   return (
     <InteractiveLab
+      preview={<>
+        <svg aria-hidden="true" viewBox="0 0 112 72">
+          <path d="M0 36H112" stroke="#8ab6aa"/>
+          {presetTokens.map(({input,id},i) => <g key={id} transform={`translate(${112*(i+0.5)/presetTokens.length} 36)`}>
+            <path d={`M0 0V${-input*24}`} stroke="currentColor" strokeWidth="3"/>
+            <circle cy={-input*24} r="4" fill={input < 0 ? "#ffba83" : "currentColor"}/>
+          </g>)}
+        </svg>
+        <div><small>{cellKind.toUpperCase()} · {t("입력 순서","Input order")}</small><b>t0 → t{presetTokens.length-1}</b></div>
+      </>}
       className="sequences-memory-lab"
       kicker={t("필수 LAB · ORDER → STATE → MEMORY", "REQUIRED LAB · ORDER → STATE → MEMORY")}
       title={t("같은 숫자를 다른 순서로 읽으면 무엇이 남을까요?", "What changes when you read the same numbers in a different order?")}
@@ -331,7 +342,7 @@ export function SequenceMemoryLab({
         "긴 간격에서는 첫 입력을 살짝 바꿀 때 마지막 기억이 얼마나 달라질지 예측하세요. 단순 RNN은 이전의 기억을 다음 단계로 넘깁니다. LSTM을 고르면 저장한 값 c와 그중 밖으로 보여 주는 값 h를 따로 읽어 보세요.",
         "For the long gap, predict how much a tiny change to the first input affects the final memory. A simple RNN passes its previous state to the next step. For the LSTM, compare the stored value c with the visible output h at each step.",
       )}
-      actions={(
+      resetAction={(
         <button type="button" className="button button-ghost" onClick={resetLab}>
           {t("실습 전체 초기화", "Reset lab")}
         </button>
@@ -471,6 +482,9 @@ export function SequenceMemoryLab({
             </strong>
           </header>
 
+          <SignalReadout title={cellKind.toUpperCase() + " · hₜ"}
+            labels={trace.steps.map(s => "t" + s.index + " · " + s.tokenId)}
+            values={trace.steps.map(s => s.hidden)} selected={selectedStep ?? undefined} />
           <div className="sequences-timestep-picker" role="group" aria-label={t("검사할 timestep", "Timestep to inspect")}>
             {trace.steps.map((step, index) => (
               <button

@@ -1,6 +1,6 @@
 import { NumberExample, NumberExampleLink, NumberOptions } from "../formula-explorers/NumberExample";
 import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
-import { ChapterStartLink } from "../ChapterStartLink";
+import { ChapterHeroAction } from "../ChapterHeroAction";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -156,7 +156,7 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
             </p>
             <div className="lesson-number">02</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
-            <ChapterStartLink href="#descent">{t("시작하기 · 학습률 결과 예측", "Start · predict the learning-rate outcome")}</ChapterStartLink>
+            <ChapterHeroAction href="#descent">{t("시작하기 · 학습률 결과 예측", "Start · predict the learning-rate outcome")}</ChapterHeroAction>
             <p className="lesson-deck">
               {t(
                 "손실은 예측이 빗나간 정도이고, 학습률은 직선을 한 번에 얼마나 고칠지 정하는 수입니다. 손실이 15에서 한 번 줄었다면 같은 학습률로 열두 번 고친 뒤에도 더 작아질까요?",
@@ -165,8 +165,7 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
             </p>
             <NumberExampleLink href="#gradient" />
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("직선으로 값을 예측하고 실제 값과 비교합니다.", "Predict with a line and compare with the actual value.")}</li>
                 <li>{t("오차를 제곱한 뒤 평균을 내서 손실을 구합니다.", "Square the errors and average them to measure loss.")}</li>
@@ -174,7 +173,7 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
                 <li>{t("학습률을 바꿔 손실이 천천히 줄거나 오히려 커지는 경우를 비교합니다.", "Change the learning rate and compare slow progress with growing loss.")}</li>
                 <li>{t("다음 장의 뉴런에도 같은 계산을 적용해 봅니다.", "Apply the same update to a neuron in the next chapter.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
 
           <TransformerLearningGuide chapterSlug="optimization" />
@@ -240,7 +239,7 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
               <span className="callout-mark">!</span>
               <div>
                 <strong>{t("Loss는 accuracy가 아닙니다", "Loss is not accuracy")}</strong>
-                <p>{t("MSE는 연속적인 오차 크기입니다. 원본 강의 노트의 SSE와 이번 MSE는 같은 최솟값을 갖지만, 평균을 내면 gradient 크기와 읽기 좋은 학습률 범위가 달라집니다. 이 챕터에서는 항상 MSE를 사용합니다.", "MSE is a continuous error magnitude. The source notebook's SSE and this chapter's MSE share the same minimum, but averaging changes the scale of the gradient and therefore which learning rates work. This chapter consistently uses MSE.")}</p>
+                <p>{t("MSE는 연속적인 오차 크기입니다. 원본 강의 노트의 SSE와 이번 MSE는 같은 가중치에서 최소가 되지만, 평균을 내면 gradient 크기와 읽기 좋은 학습률 범위가 달라집니다. 이 챕터에서는 항상 MSE를 사용합니다.", "MSE is a continuous error magnitude. The source notebook's SSE and this chapter's MSE have the same minimizers, but averaging changes the scale of the gradient and therefore which learning rates work. This chapter consistently uses MSE.")}</p>
               </div>
             </div>
           </section>
@@ -290,7 +289,7 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
           <section className="article-section optimization-notebook-section" id="numpy-check">
             <div className="margin-label">05 — NUMPY · OPTIONAL</div>
             <h2>{t("실제 NumPy로 경사하강 과정과 gradient 식을 함께 확인하세요", "Check the descent trace and the gradient rule in real NumPy")}</h2>
-            <p>{t("첫 셀은 필수 실습의 경사하강 과정을 그대로 재현합니다. 두 번째 셀은 식으로 구한 gradient를 중앙차분으로 잰 값과 견주고, SSE 식을 MSE에 그대로 옮겨 쓴 한 줄을 직접 고치게 합니다. 두 셀은 서로 독립이라 실행 순서가 결과를 바꾸지 않습니다.", "The first cell reproduces the descent trace from the required lab. The second compares the analytic gradient with a central finite-difference estimate and asks you to fix one line that wrongly uses the SSE formula for MSE. The cells are independent, so the order you run them in does not change the results.")}</p>
+            <p>{t("첫 셀은 필수 실습과 같은 데이터로 시작해 0~6단계를 출력합니다. 두 번째 셀은 식으로 구한 gradient를 중앙차분으로 잰 값과 견주고, 제곱을 미분한 계수 2와 평균을 내는 계수 1/n을 모두 빠뜨린 한 줄을 직접 고치게 합니다. 두 셀은 서로 독립이라 실행 순서가 결과를 바꾸지 않습니다.", "The first cell prints steps 0 through 6 using the required lab’s data. The second compares the analytic gradient with a central finite-difference estimate and asks you to fix a line that omits both the factor 2 from differentiation and the factor 1/n from averaging. The cells are independent, so the order you run them in does not change the results.")}</p>
             <div className="concept-callout">
               <span className="callout-mark">ε</span>
               <div>
@@ -316,7 +315,7 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
               <NotebookCell
                 title={t("NumPy로 MSE gradient descent 실행", "Run MSE gradient descent with NumPy")}
                 initialCode={optimizationNumpyCode}
-                description={<p>{t("필수 실습과 같은 X, y, W, η를 사용하고 각 step의 W, loss, gradient를 출력합니다.", "Uses the same X, y, W, and η as the required lab and prints W, loss, and gradient at every step.")}</p>}
+                description={<p>{t("X, y, 초기 W는 필수 실습과 같습니다. 이 셀의 시작 학습률은 0.30이고 실습은 1.10입니다. 같은 학습률로 맞춰 각 단계의 W, loss, gradient를 비교하세요.", "X, y and the initial W match the required lab. This cell starts at 0.30 and the lab at 1.10. Match the rates to compare W, loss and gradient step by step.")}</p>}
                 hint={<p>{t("learning_rate를 0.02와 1.10으로 바꾸고 loss 열이 어떻게 달라지는지 비교하세요.", "Change learning_rate to 0.02 and 1.10 and compare the loss column.")}</p>}
                 editorMinHeight={360}
                 ariaLabel={t("최적화 NumPy 코드", "Optimization NumPy code")}
@@ -381,6 +380,7 @@ export function OptimizationChapter({ learnerCount = 0 }: { learnerCount?: numbe
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
             <CompleteChapter
+              steps={{ lab: descentLabComplete, quiz: conceptsMastered }}
               curriculumSlug={TRANSFORMER_CURRICULUM_SLUG}
               slug="optimization"
               canComplete={canComplete}

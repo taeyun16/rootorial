@@ -101,7 +101,7 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
         <article className="lesson-article">
           <header className="lesson-hero infrastructure-lesson-hero network-policy-lesson-hero">
             <p className="eyebrow">
-              REACHABLE PATH → HOOK → ORDERED RULES → CONNTRACK STATE → DEFAULT DENY · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
+              {isKo ? "패킷을 통과시킬지 결정하는 규칙" : "Which packets are allowed through?"} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">04</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
@@ -111,8 +111,7 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
               "A route reaches the server. Which connections should it accept? Reorder firewall rules and find the decision that allows or blocks each request and reply.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("router 자신에게 오는 packet은 INPUT hook에서, 지나가는 packet은 FORWARD hook에서 다룰 수 있다.", "Handle packets addressed to the router on the INPUT hook and packets passing through on the FORWARD hook.")}</li>
                 <li>{t("필요한 source, destination, protocol, port만 허용하고, base chain의 기본 처리를 거부로 닫을 수 있다.", "Allow only the source, destination, protocol, and port you need, and close the base chain with a default deny.")}</li>
@@ -120,7 +119,7 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
                 <li>{t("NEW 요청과 conntrack의 ESTABLISHED reply를 구분해, reply를 위해 넓은 port 범위를 여는 일을 피할 수 있다.", "Separate a NEW request from its conntrack ESTABLISHED reply and avoid broad reverse-port allows.")}</li>
                 <li>{t("nftables counter를 보고 잘못된 hook, 잘못된 rule 순서, reply를 놓친 state 처리, 기본값이 허용인 chain을 구분할 수 있다.", "Use nftables counters to tell a wrong hook, wrong rule order, missing reply state, and an accept-by-default chain apart.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
           <ChapterCompassSlot />
 
@@ -186,8 +185,8 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
             <div className="margin-label">05 — NEW REQUEST · ESTABLISHED REPLY</div>
             <h2>{t("reply port 범위를 여는 대신 기존 connection state를 허용합니다", "Allow existing connection state instead of opening a reply-port range")}</h2>
             <p>{t(
-              "client의 NEW SYN이 정확한 service allow를 통과하면 app의 reply tuple은 conntrack에서 같은 flow의 reply direction으로 분류됩니다. reply가 client의 ephemeral port로 간다고 해서 넓은 port 범위를 열 필요는 없습니다. ESTABLISHED rule이 terminal drop보다 앞에 있어야 request와 reply가 함께 완성됩니다.",
-              "Once the client's NEW SYN passes the exact service allow, conntrack classifies the app's reply tuple as the reply direction of that flow. The reply goes to an ephemeral port on the client, but that is no reason to open a wide range of ports. The ESTABLISHED rule must precede the terminal drop so request and reply both complete.",
+              "client의 NEW SYN이 정확한 service allow를 통과하면 app의 reply tuple은 conntrack에서 같은 flow의 reply direction으로 분류됩니다. reply가 client의 ephemeral port로 간다고 해서 넓은 port 범위를 열 필요는 없습니다. ESTABLISHED rule이 terminal drop보다 앞에 있어야 request와 reply가 함께 완성됩니다. 이 규칙은 추적된 다른 연결과 원래 방향의 established 패킷에도 적용됩니다. 특정 서비스의 응답만 허용하려면 reply 방향과 원래 주소·포트 등도 제한하세요.",
+              "Once the client's NEW SYN passes the exact service allow, conntrack classifies the app's reply tuple as the reply direction of that flow. The reply goes to an ephemeral port on the client, but that is no reason to open a wide range of ports. The ESTABLISHED rule must precede the terminal drop so request and reply both complete. It can also match established traffic in the original direction and on other connections. To match only this service’s replies, constrain the direction and the original addresses and ports too.",
             )}</p>
           </section>
 
@@ -241,6 +240,7 @@ export function NetworkPolicyChapter({ learnerCount = 0 }: { learnerCount?: numb
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("개념 확인", "Concept check")}</span>
             </div>
             <CompleteChapter
+              steps={{ lab: Object.values(policyCompletion).every(Boolean), followUp: incidentsComplete, quiz: conceptsMastered }}
               curriculumSlug={INFRASTRUCTURE_CURRICULUM_SLUG}
               slug="network-policy-and-firewalls"
               canComplete={canComplete}

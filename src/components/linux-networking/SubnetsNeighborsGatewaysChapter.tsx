@@ -56,17 +56,17 @@ export function SubnetsNeighborsGatewaysChapter({ learnerCount = 0, continuation
         <ChapterToc items={[...tocItems[locale]]} />
         <article className="lesson-article">
           <header className="lesson-hero linux-lesson-hero linux-network-foundations-hero subnet-lesson-hero">
-            <p className="eyebrow">PREFIX → ROUTE DECISION → NEXT HOP → ARP → FRAME · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
+            <p className="eyebrow">{isKo ? "데이터를 처음 건네는 상대 찾기" : "Choosing the first hop"} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">02</div><h1><BreakableTitle text={chapter.title} /></h1>
             <ChapterStartSlot />
             <p className="lesson-deck">{isKo ? <>주소가 있다고 곧바로 목적지 MAC을 아는 것은 아닙니다. 먼저 <em>같은 링크인지</em> 확인하고, 그 결과로 <em>ARP할 다음 홉</em>을 선택해야 합니다.</> : <>An address does not immediately reveal the destination MAC. First decide <em>whether the destination is on-link</em>, then select <em>the next hop to resolve with ARP</em>.</>}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives"><span>{t("학습 목표", "LEARNING OBJECTIVES")}</span><ul>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary><ul>
               <li>{t("IPv4 주소와 /24에서 네트워크 경계를 계산할 수 있다.", "Derive a network boundary from an IPv4 address and /24 prefix.")}</li>
               <li>{t("같은 링크 목적지와 원격 목적지의 다음 홉을 구분할 수 있다.", "Distinguish the next hop for on-link and remote destinations.")}</li>
               <li>{t("Ethernet 목적지와 IP 목적지가 서로 다를 수 있음을 설명할 수 있다.", "Explain why Ethernet and IP destinations can differ.")}</li>
               <li>{t("프리픽스·이웃·기본 경로·게이트웨이 장애를 최소 변경으로 복구할 수 있다.", "Repair prefix, neighbor, default-route, and gateway faults with the smallest change.")}</li>
-            </ul></div>
+            </ul></details>
           </header>
           <ChapterCompassSlot />
 
@@ -86,7 +86,7 @@ export function SubnetsNeighborsGatewaysChapter({ learnerCount = 0, continuation
 
           <section className="article-section concept-check" id="check"><div className="margin-label">07 — CONCEPT CHECK</div><SubnetConceptCheck onMasteryChange={setConceptsMastered} />
             <PredictionPair task={predictionTask} />
-            <div className="network-view-completion-checklist" role="status" aria-live="polite"><span className={labComplete ? "is-complete" : undefined}>{labComplete ? "✓" : "○"} {t("여섯 단계 관찰과 경로 비교", "Six path states and a route comparison")}</span><span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("네 가지 장애 복구", "Four incident repairs")}</span><span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("다섯 개념 확인", "Five concept checks")}</span></div><CompleteChapter curriculumSlug={LINUX_NETWORKING_CURRICULUM_SLUG} slug="subnets-neighbors-and-gateways" canComplete={canComplete} lockedMessage={t("여섯 단계 관찰과 경로 비교, 네 가지 장애 복구와 다섯 개념 확인을 완료하세요.", "Complete all six path states, the route comparison, four incident repairs, and five concept checks.")} />          </section>
+            <div className="network-view-completion-checklist" role="status" aria-live="polite"><span className={labComplete ? "is-complete" : undefined}>{labComplete ? "✓" : "○"} {t("여섯 단계 관찰과 경로 비교", "Six path states and a route comparison")}</span><span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("네 가지 장애 복구", "Four incident repairs")}</span><span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("다섯 개념 확인", "Five concept checks")}</span></div><CompleteChapter steps={{ lab: labComplete, followUp: incidentsComplete, quiz: conceptsMastered }} curriculumSlug={LINUX_NETWORKING_CURRICULUM_SLUG} slug="subnets-neighbors-and-gateways" canComplete={canComplete} lockedMessage={t("여섯 단계 관찰과 경로 비교, 네 가지 장애 복구와 다섯 개념 확인을 완료하세요.", "Complete all six path states, the route comparison, four incident repairs, and five concept checks.")} />          </section>
 
           <CitationSection
             citations={[

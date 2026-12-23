@@ -75,6 +75,7 @@ for (const width of [360, 390, 1440]) {
       await resume.click();
       await expect(transfer.locator(".concept-feedback")).toHaveCount(0);
       await page.getByRole("button", { name: "Reset practice progress", exact: true }).click();
+      await page.getByRole("dialog").getByRole("button", { name: /모든 연습 기록 지우기|Clear all practice records/ }).click();
       await expect(resume).toHaveCount(0);
     }
   });
@@ -291,7 +292,7 @@ test("embedding retry explains only the mistaken dimension next to the predictio
 for (const [slug, wrong, correct, question, reason] of [
   ["self-attention", "qkv-identical", "same-x-separate-qkv", "한 단어", "같은 입력"],
   ["transformer-block", "token-axis-normalized", "feature-axis-centered-with-epsilon", "한 행", "평균"],
-  ["mini-transformer", "future-token-mixing", "causal-prefix-preserves-shape", "다음 단어", "미래"],
+  ["mini-transformer", "future-token-mixing", "causal-prefix-preserves-shape", "0행 1열", "미래의 ‘the’"],
 ]) {
   test("first challenge keeps its question above the controls during retry · " + slug, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 820 });

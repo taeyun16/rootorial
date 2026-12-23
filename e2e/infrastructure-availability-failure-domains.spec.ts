@@ -194,3 +194,52 @@ test("keeps the English availability draft usable at 390px", async ({ page }) =>
   expect(consoleErrors).toEqual([]);
   expect((await page.goto(publicAddress(`${publicPath}?lang=en`)))?.status()).toBe(404);
 });
+
+for (const lang of ["ko", "en"]) {
+  test("dependency status badges stay whole · " + lang, async ({page},info) => {
+    if (process.env.E2E_ADMIN_EMAIL) await signInAsAdmin(page);
+    await page.goto(previewPath + "?lang=" + lang + "#zone-placement");
+    await expect(page.locator("html")).toHaveAttribute("data-hydrated","true",{timeout:30000});
+    const control = page.locator('[data-control-id="optional-dependency-policy"]');
+    const badge = control.locator("b");
+    const lab = page.locator(".availability-lab");
+    const checkLabels = async () => {
+      const labels = lab.locator(".availability-checks li > strong");
+      await expect(labels).toHaveCount(5);
+      expect(await labels.evaluateAll(nodes => nodes.filter(el => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        if (!el.parentElement) throw new Error("missing check row");
+        const row = el.parentElement.getBoundingClientRect();
+        return range.getClientRects().length !== 1 || el.getBoundingClientRect().right > row.right + 1;
+      }).map(el => el.textContent))).toEqual([]);
+    };
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320,360,390,443,1440]) {
+      await page.setViewportSize({width,height:844});
+      await checkLabels();
+      for (const state of ["DEGRADED","REQUIRED"]) {
+        await expect(badge).toHaveText(state);
+        const geometry = await control.evaluate(el => {
+          const label = el.querySelector("b");
+          if (!label) throw new Error("missing status label");
+          const range = document.createRange();
+          range.selectNodeContents(label);
+          const rect = label.getBoundingClientRect();
+          return [range.getClientRects().length, rect.left >= el.getBoundingClientRect().left, rect.right <= el.getBoundingClientRect().right, label.scrollWidth <= label.clientWidth + 1];
+        });
+        expect(geometry).toEqual([1,true,true,true]);
+        if (width === 320) await control.screenshot({path:info.outputPath(lang + "-" + state + ".png")});
+        await control.press("Space");
+        await expect(control).toBeFocused();
+      }
+    }
+    await page.setViewportSize({width:320,height:844});
+    await choose(lab,"availability-prediction","target-missed");
+    await lab.getByRole("button", {name:/10,000/}).press("Enter");
+    await expect(lab.locator('[data-check-status="blocked"]')).toBeVisible();
+    await checkLabels();
+    await completeMode(lab,lang === "ko" ? "ko" : "en","placement");
+    await checkLabels();
+  });
+}

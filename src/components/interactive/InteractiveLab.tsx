@@ -4,7 +4,9 @@ type InteractiveLabProps = {
   kicker: string;
   title: string;
   description: string;
+  preview?: ReactNode;
   actions?: ReactNode;
+  resetAction?: ReactNode;
   children: ReactNode;
   className?: string;
 };
@@ -14,6 +16,8 @@ export function InteractiveLab({
   title,
   description,
   actions,
+  preview,
+  resetAction,
   children,
   className,
 }: InteractiveLabProps) {
@@ -26,9 +30,11 @@ export function InteractiveLab({
           <h3 id={titleId}>{title}</h3>
           <span>{description}</span>
         </div>
+        {preview && <div className="lab-preview" aria-hidden="true">{preview}</div>}
         {actions ? <div className="interactive-lab-actions">{actions}</div> : null}
       </header>
       {children}
+      {resetAction && <footer className="interactive-lab-actions lab-reset">{resetAction}</footer>}
     </section>
   );
 }

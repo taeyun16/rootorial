@@ -252,7 +252,7 @@ export function tokenizeMiniTransformer(
 
 export function decodeMiniTransformerTokens(tokenIds: readonly number[]): string {
   if (!Array.isArray(tokenIds)) throw new Error("Decoded token ids must be an array");
-  tokenIds.forEach((id, index) => assertTokenId(id, `Decoded token ${index}`));
+  tokenIds.forEach((id, index) => { assertTokenId(id, `Decoded token ${index}`); });
   const visible = tokenIds
     .filter((id) => id !== MINI_TRANSFORMER_BOS_ID && id !== MINI_TRANSFORMER_EOS_ID)
     .map((id) => miniTransformerVocabulary[id].text);
@@ -344,7 +344,7 @@ function splitHeads(matrix: NumericMatrix): readonly NumericMatrix[] {
 function concatHeads(heads: readonly NumericMatrix[]): NumericMatrix {
   if (heads.length !== MINI_TRANSFORMER_HEAD_COUNT) throw new Error("Attention must preserve every head");
   const tokenCount = heads[0]?.length ?? 0;
-  heads.forEach((head, index) => assertFiniteMatrix(head, `Head ${index}`, tokenCount, MINI_TRANSFORMER_HEAD_DIMENSION));
+  heads.forEach((head, index) => { assertFiniteMatrix(head, `Head ${index}`, tokenCount, MINI_TRANSFORMER_HEAD_DIMENSION); });
   return freezeMatrix(Array.from({ length: tokenCount }, (_, tokenIndex) => heads.flatMap((head) => [...head[tokenIndex]])));
 }
 
@@ -491,7 +491,7 @@ function runForwardFromTokenIds(
   if (!Array.isArray(tokenIds) || tokenIds.length === 0 || tokenIds.length > MINI_TRANSFORMER_MAX_CONTEXT) {
     throw new Error(`Forward token ids must contain between 1 and ${MINI_TRANSFORMER_MAX_CONTEXT} tokens`);
   }
-  tokenIds.forEach((id, index) => assertTokenId(id, `Forward token ${index}`));
+  tokenIds.forEach((id, index) => { assertTokenId(id, `Forward token ${index}`); });
   const embeddings = freezeMatrix(tokenIds.map((id) => miniTransformerFixture.tokenEmbeddings[id]));
   const positionSignal = createSinusoidalPositionSignal(tokenIds.length, MINI_TRANSFORMER_MODEL_DIMENSION);
   const scaledPositionSignal = freezeMatrix(positionSignal.map((row) => row.map((value) => value * config.positionScale)));
@@ -549,7 +549,7 @@ export function runMiniTransformerTokenIds(
 ): MiniTransformerForwardTrace {
   validateMiniTransformerConfig(config);
   if (!Array.isArray(tokenIds)) throw new Error("Forward token ids must be an array");
-  tokenIds.forEach((id, index) => assertTokenId(id, `Forward token ${index}`));
+  tokenIds.forEach((id, index) => { assertTokenId(id, `Forward token ${index}`); });
   const typedIds = [...tokenIds] as MiniTransformerTokenId[];
   return runForwardFromTokenIds(typedIds, config, tokenizationFromIds(typedIds));
 }
@@ -587,7 +587,7 @@ export function generateMiniTransformer(
 ): MiniTransformerGenerationTrace {
   validateMiniTransformerConfig(config);
   if (!Array.isArray(learnerSelectedTokenIds)) throw new Error("Learner-selected tokens must be an array");
-  learnerSelectedTokenIds.forEach((id, index) => assertTokenId(id, `Learner selection ${index}`));
+  learnerSelectedTokenIds.forEach((id, index) => { assertTokenId(id, `Learner selection ${index}`); });
   const initial = tokenizeMiniTransformer(prompt, config.addBos);
   if (initial.tokenIds.length + config.maxNewTokens > MINI_TRANSFORMER_MAX_CONTEXT) {
     throw new Error("Prompt plus maxNewTokens exceeds the context limit");
@@ -652,7 +652,7 @@ export function createShiftedNextTokenTargets(
   if (!Array.isArray(inputTokenIds) || inputTokenIds.length === 0) {
     throw new Error("Next-token shifting needs at least one input token");
   }
-  inputTokenIds.forEach((id, index) => assertTokenId(id, `Shift input ${index}`));
+  inputTokenIds.forEach((id, index) => { assertTokenId(id, `Shift input ${index}`); });
   assertTokenId(terminalTokenId, "Terminal token");
   return Object.freeze([
     ...inputTokenIds.slice(1),
@@ -679,7 +679,7 @@ export function meanNextTokenCrossEntropy(
   if (!Array.isArray(targetTokenIds) || targetTokenIds.length !== logits.length) {
     throw new Error("Next-token loss needs one target per logit row");
   }
-  targetTokenIds.forEach((id, index) => assertTokenId(id, `Next-token target ${index}`));
+  targetTokenIds.forEach((id, index) => { assertTokenId(id, `Next-token target ${index}`); });
   return logits.reduce((sum, row, rowIndex) => (
     sum + crossEntropyRow(row, targetTokenIds[rowIndex] as MiniTransformerTokenId)
   ), 0) / logits.length;

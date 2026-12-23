@@ -25,7 +25,7 @@ import {
   notificationDeliveries,
   systemEvents,
 } from "../../../db/schema";
-import { enqueueSystemEvent, systemEventRows, type SystemEventQueueBody } from "../system-events/system-events";
+import { enqueueSystemEvent, systemEventRows, type SystemEventQueueBody } from "../system-events/system-events.server";
 import { loadPublicationCatalog } from "../publication/publication.server";
 import {
   isDiscussionPublicationAllowed,

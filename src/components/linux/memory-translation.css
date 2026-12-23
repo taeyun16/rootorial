@@ -1,0 +1,41 @@
+.virtual-memory-lab .memory-address-parts,
+.virtual-memory-lab .memory-live-feedback,
+.virtual-memory-lab .memory-translation-strip {
+  margin: 0;
+  padding: 1rem;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-support);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
+.virtual-memory-lab .memory-translation-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.memory-translation-strip > div {
+  flex: 1 1 16rem;
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+}
+
+.memory-translation-strip code {
+  font: 600 var(--text-code)/1.6 var(--mono);
+  color: var(--ink);
+  background: var(--paper-subtle);
+  white-space: normal;
+}
+
+.memory-translation-strip > p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.memory-translation-strip > p b {
+  display: block;
+  margin-top: 0.25rem;
+}

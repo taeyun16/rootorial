@@ -47,7 +47,7 @@ export function InterfacesAddressesLoopbackConceptCheck({
         },
         {
           value: "interface-exists-while-link-down",
-          label: t("eth0 존재, 관리·운용 모두 DOWN", "eth0 present, admin and link down"),
+          label: t("eth0 존재, 관리·운용 모두 DOWN", "eth0 present, admin and operational states down"),
         },
       ],
       correctAnswer: "interface-exists-while-link-down",

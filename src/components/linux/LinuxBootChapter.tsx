@@ -1,4 +1,5 @@
 import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
+import { PreviousChapterLink } from "../ChapterSequenceNavigation";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -94,7 +95,7 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
         <article className="lesson-article">
           <header className="lesson-hero linux-lesson-hero linux-boot-hero">
             <p className="eyebrow">
-              BOOT BOUNDARIES · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
+              {isKo ? "전원 버튼에서 첫 프로그램까지" : "From power on to the first program"} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">02</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
@@ -107,8 +108,7 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("펌웨어, 커널, root filesystem, init과 셸의 역할과 인계 순서를 구분할 수 있다.", "Distinguish the roles and handoff order of firmware, the kernel, the root filesystem, init, and the shell.")}</li>
                 <li>{t("부팅 표식을 단계에 연결해 시스템이 어디까지 진행했는지 판단할 수 있다.", "Map boot markers to stages and determine how far the system progressed.")}</li>
@@ -116,7 +116,7 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
                 <li>{t("가장 이른 실패 경계를 찾아 최소 수정으로 프롬프트를 복구할 수 있다.", "Find the earliest stage that failed and bring back the prompt with the smallest fix.")}</li>
                 <li>{t("init에서 셸로 이어지는 관계를 다음 챕터의 부모·자식 프로세스로 연결할 수 있다.", "Connect init's path to the shell with the parent-child processes in the next chapter.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
           <ChapterCompassSlot />
 
@@ -131,13 +131,7 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
               <div>
                 <strong>{t("선행 개념", "Prerequisites")}</strong>
                 <p>{t("터미널·셸·프롬프트를 구분하고, /가 파일시스템 루트이며 오류가 시스템 상태의 단서라는 지난 챕터의 규칙만 사용합니다. PID와 시그널 지식은 아직 필요하지 않습니다.", "You need only what the previous chapter taught: the difference between terminal, shell, and prompt; that / is the root of the filesystem; and that an error message is information. You do not need prior knowledge of PIDs or signals.")}</p>
-                <Link
-                  to="/curricula/$curriculumSlug/chapters/$chapterSlug"
-                  params={{ curriculumSlug: LINUX_CURRICULUM_SLUG, chapterSlug: "shell-and-filesystem" }}
-                  search={isKo ? {} : { lang: "en" }}
-                >
-                  {t("이전 챕터 다시 보기", "Review the previous chapter")} →
-                </Link>
+                <PreviousChapterLink />
               </div>
             </div>
           </section>
@@ -154,7 +148,7 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
             <ol className="boot-handoff-overview">
               <li><span>01</span><strong>{t("펌웨어", "Firmware")}</strong><p>{t("CPU와 가상 하드웨어를 초기화하고 실행할 커널 이미지로 인계합니다.", "Initializes the CPU and virtual hardware, then hands off to an available kernel image.")}</p></li>
               <li><span>02</span><strong>{t("커널", "Kernel")}</strong><p>{t("메모리와 장치를 준비하고 root filesystem을 연 뒤 init을 실행합니다.", "Prepares memory and devices, opens the root filesystem, then launches init.")}</p></li>
-              <li><span>03</span><strong>init · PID 1</strong><p>{t("첫 사용자 공간 프로세스입니다. 이 고정 게스트에서는 BusyBox init이 직렬 /bin/sh를 직접 시작합니다.", "Runs as the first userspace process. In this fixed guest, BusyBox init starts serial /bin/sh directly.")}</p></li>
+              <li><span>03</span><strong>init · PID 1</strong><p>{t("첫 사용자 공간 프로세스입니다. 이 부팅 모델에서는 init이 직렬 콘솔의 /bin/sh를 직접 시작합니다.", "Runs as the first userspace process. In this boot model, init starts /bin/sh directly on the serial console.")}</p></li>
               <li><span>04</span><strong>{t("직렬 콘솔 셸", "Serial console shell")}</strong><p>{t("사용자의 명령을 읽고 다음 챕터에서 만날 자식 프로세스를 실행합니다. 일반 배포판은 중간에 getty나 로그인 단계를 둘 수 있습니다.", "Reads user commands and launches the child processes explored in the next chapter. A general distribution may insert getty or login steps.")}</p></li>
             </ol>
             <div className="concept-callout misconception-callout">
@@ -166,7 +160,7 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
             </div>
           </section>
 
-          <div id="boot-lab">
+          <div id="boot-lab" className="lab-entry">
             <LinuxBootSequenceLab onCompletionChange={setBootLabComplete} />
           </div>
 
@@ -211,10 +205,10 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
                 "After boot, the handoffs remain visible as parent-child relationships. Predict which process existed before the prompt and which process will parent the next command. The next chapter works with signals and process termination.",
               )}
             </p>
-            <pre className="boot-process-preview" aria-label={t("고정 게스트 부팅 뒤 프로세스 트리", "Process tree after boot in the fixed guest")}>{`PID  PPID  COMMAND\n  1     0  init\n 42     1  sh\n 73    42  ps`}</pre>
+            <pre className="boot-process-preview" aria-label={t("부팅 모델의 예시 프로세스 트리", "Example process tree in the boot model")}>{`PID  PPID  COMMAND\n  1     0  init\n 42     1  sh\n 73    42  ps`}</pre>
             <details className="boot-transfer-answer">
               <summary>{t("예측 확인", "Check prediction")}</summary>
-              <p>{t("이 고정 게스트에서는 init(PID 1)이 직렬 sh(PID 42)를 직접 시작했습니다. 따라서 이 셸에서 실행한 ps(PID 73)는 sh를 부모로 갖습니다. 일반 배포판에서는 그 사이에 getty나 로그인 프로세스가 보일 수 있습니다.", "In this fixed guest, init (PID 1) started the serial sh (PID 42) directly, so ps (PID 73), launched from that shell, has sh as its parent. A general distribution may show getty or login processes in between.")}</p>
+              <p>{t("표의 PID는 설명을 위한 예시이며 실제 게스트와 다를 수 있습니다. 이 모델에서는 init(PID 1)이 직렬 sh(PID 42)를 직접 시작했습니다. 따라서 이 셸에서 실행한 ps(PID 73)는 sh를 부모로 갖습니다. 일반 배포판에서는 그 사이에 getty나 로그인 프로세스가 보일 수 있습니다.", "The PIDs in this example can differ from those in the live guest. In the model, init (PID 1) started the serial sh (PID 42) directly, so ps (PID 73), launched from that shell, has sh as its parent. A general distribution may show getty or login processes in between.")}</p>
             </details>
           </section>
 
@@ -239,6 +233,7 @@ export function LinuxBootChapter({ learnerCount = 0 }: { learnerCount?: number }
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
             <CompleteChapter
+              steps={{ lab: bootLabComplete, followUp: diagnosticsComplete, quiz: conceptsMastered }}
               curriculumSlug={LINUX_CURRICULUM_SLUG}
               slug="boot-to-shell"
               canComplete={canComplete}

@@ -8,6 +8,9 @@ import {
 import { LocalLearningContext, LocalLearningTools } from "../components/LocalLearning";
 import { getLocalLearningMode } from "../features/publication/local-learning.functions";
 import { useEffect, useState } from "react";
+import readerCss from "../styles/reader.css?url";
+import labCss from "../styles/lab-studio.css?url";
+import learningCss from "../styles/learning-studio.css?url";
 import appCss from "../styles/globals.css?url";
 import { ClerkBoundary } from "../components/ClerkBoundary";
 import { ContentFeedback } from "../components/ContentFeedback";
@@ -40,6 +43,9 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: "stylesheet", href: appCss },
+      { rel: "stylesheet", href: learningCss },
+      { rel: "stylesheet", href: labCss },
+      { rel: "stylesheet", href: readerCss },
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
     ],
   }),

@@ -433,7 +433,7 @@ export function LinuxNetworkViewFigure({
         </dl>
       ) : null}
     >
-      <div className="network-figure-prediction">
+      <div className="network-figure-prediction" data-result={!prediction ? "pending" : predictionCorrect ? "correct" : "retry"}>
         <DirectChoiceGroup
           label={locale === "ko" ? "localhost 이름 해석 다음에 전달을 결정하는 것은?" : "After resolving localhost, what determines delivery?"}
           value={prediction}
@@ -451,8 +451,21 @@ export function LinuxNetworkViewFigure({
           : predictionCorrect
             ? locale === "ko" ? "예측이 맞았습니다. 한 번에 한 상태만 바꾸세요." : "Prediction confirmed. Change one state at a time."
             : locale === "ko" ? "이 경로는 Ethernet을 지나지 않습니다. 현재 local network view를 다시 보세요." : "This path does not cross Ethernet. Reconsider the current local network view."}</p>
+        {predictionCorrect && <div className="network-trace-progress">
+          <span>{locale === "ko" ? "관찰한 단계" : "Observed steps"} · {visited.size} / {networkViewPhaseIds.length}</span>
+          <progress value={visited.size} max={networkViewPhaseIds.length} aria-label={locale === "ko" ? "관찰한 단계" : "Observed steps"} />
+        </div>}
       </div>
       {predictionCorrect ? <>
+      <figure className="interface-state">
+        <figcaption>{currentCommand}</figcaption>
+        {interfaceRows.map(({id, state:link, address}) => {
+          return <div key={id} data-live={currentActiveInterface === id || currentActiveInterface === "all"}>
+            <b>{id}</b><span>{stateLabel(link.adminState)}</span>
+            <span>{carrierLabel(link)}</span><code>{address ? address.address + "/" + address.prefixLength : t.noAddress}</code>
+          </div>;
+        })}
+      </figure>
       <div className="linux-network-view-workspace">
         <div className="linux-network-command-column">
           <ol

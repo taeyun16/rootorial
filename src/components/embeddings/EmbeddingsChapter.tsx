@@ -189,8 +189,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
             </p>
             <NumberExampleLink href="#lookup" />
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("문장을 작은 조각인 토큰으로 나누고 각 토큰의 번호를 찾습니다.", "Split text into pieces called tokens and find their IDs.")}</li>
                 <li>{t("토큰 번호로 표에서 숫자 한 줄을 가져옵니다.", "Use a token ID to look up a row of numbers.")}</li>
@@ -198,7 +197,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
                 <li>{t("숫자 두 줄이 비슷한 방향을 가리키는지 비교합니다.", "Compare the directions of two rows of numbers.")}</li>
                 <li>{t("빈칸을 빼고 평균을 내면 어떤 순서 정보가 사라지는지 확인합니다.", "Leave out padding and see what averaging loses about word order.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
 
           <TransformerLearningGuide chapterSlug="embeddings" />
@@ -276,8 +275,8 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
             <div className="margin-label">04 — ROW GRADIENT</div>
             <h2>{t("backward의 기여는 forward에서 읽은 행으로 돌아갑니다", "Backward contributions return to the rows read in the forward pass")}</h2>
             <p>{t(
-              "IDs [2,2,5]는 row 2를 두 위치에서, row 5를 한 위치에서 읽습니다. 각 위치의 upstream gradient는 해당 row에 scatter-add됩니다. 같은 방향이면 두 배로 더해지고, 반대 방향이면 일부 또는 전부 상쇄될 수 있습니다.",
-              "IDs [2,2,5] read row 2 at two positions and row 5 at one. Each position's upstream gradient is scatter-added into that row. Aligned contributions add to twice the size; opposing contributions may partially or fully cancel.",
+              "IDs [2,2,5]는 row 2를 두 위치에서, row 5를 한 위치에서 읽습니다. 각 위치의 upstream gradient는 해당 row에 scatter-add됩니다. 같은 벡터가 두 번 들어오면 그 벡터의 두 배가 되고, 반대 방향이면 일부 또는 전부 상쇄될 수 있습니다.",
+              "IDs [2,2,5] read row 2 at two positions and row 5 at one. Each position's upstream gradient is scatter-added into that row. Two identical contributions double the vector; opposing contributions may partially or fully cancel.",
             )}</p>
             <div className="embeddings-gradient-trace">
               <article><span>t0 · ID 2</span><strong>g = [0.2,-0.1]</strong></article>
@@ -328,8 +327,8 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
             <div className="margin-label">06 — MASKED MEAN</div>
             <h2>{t("PAD를 제외해 길이가 달라도 같은 내용의 평균을 지킵니다", "Exclude PAD so equivalent content keeps the same mean across lengths")}</h2>
             <p>{t(
-              "batch를 직사각형 [B,T]로 만들기 위해 짧은 문장에 PAD를 붙일 수 있습니다. masked mean은 PAD row를 합과 분모 모두에서 빼고 실제 token 수로 나눕니다.",
-              "To form a rectangular [B,T] batch, shorter sentences may receive PAD. A masked mean removes PAD rows from both sum and denominator, dividing by the real-token count.",
+              "batch를 직사각형 [B,T]로 만들기 위해 짧은 문장에 PAD를 붙일 수 있습니다. masked mean은 PAD row를 합과 분모 모두에서 빼고 실제 token 수로 나눕니다. 이 식은 실제 토큰이 하나 이상일 때만 정의됩니다.",
+              "To form a rectangular [B,T] batch, shorter sentences may receive PAD. A masked mean removes PAD rows from both sum and denominator, dividing by the real-token count. This formula requires at least one non-PAD token.",
             )}</p>
             <MathFormula latex={String.raw`\bar{\mathbf e}=\frac{\sum_t m_t\mathbf e_t}{\sum_t m_t}\qquad m_t=0\;\text{for PAD}`} display />
             <div className="embeddings-pooling-cases">
@@ -352,7 +351,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
             <div className="margin-label">07 — NUMPY BRIDGE · OPTIONAL</div>
             <h2>{t("forward의 gather와 backward의 scatter-add를 실제 NumPy로 이어 봅니다", "Connect forward gather to backward scatter-add in real NumPy")}</h2>
             <p>{t(
-              "forward의 E[ids]는 token 위치마다 table의 행을 모아 옵니다(gather). backward는 그 길을 거꾸로 따라 위치마다 받은 upstream gradient를 원래 행에 더합니다(scatter-add). 같은 ID가 여러 번 나오면 그 행에 기여가 모두 쌓여야 합니다. 첫 셀은 lookup, one-hot, masked mean이 같은 값을 내는지 한 번에 확인하고, 둘째 셀에서는 반복되는 index를 한 번만 더하는 버그를 직접 고칩니다.",
+              "forward의 E[ids]는 token 위치마다 table의 행을 모아 옵니다(gather). backward는 그 길을 거꾸로 따라 위치마다 받은 upstream gradient를 원래 행에 더합니다(scatter-add). 같은 ID가 여러 번 나오면 그 행에 기여가 모두 쌓여야 합니다. 첫 셀에서는 lookup과 one-hot 곱의 결과를 비교한 뒤 문장별로 PAD를 뺀 평균을 구하고, 둘째 셀에서는 반복되는 index를 한 번만 더하는 버그를 직접 고칩니다.",
               "Forward E[ids] gathers one table row per token position. Backward follows those paths in reverse and scatter-adds each upstream gradient into its source row, so repeated IDs must accumulate every contribution in one row. The first cell verifies lookup, one-hot equivalence, and masked mean in one trace; the second repairs a repeated-index accumulation bug.",
             )}</p>
             <div className="concept-callout">
@@ -366,7 +365,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
               </div>
             </div>
             <NotebookCell
-              title={t("lookup, one-hot, masked mean이 같은 값을 내는지 확인", "Check that lookup, one-hot, and masked mean agree")}
+              title={t("lookup과 one-hot 곱을 비교하고 PAD를 뺀 평균 계산", "Compare lookup with one-hot multiplication, then compute a masked mean")}
               initialCode={embeddingsLookupMaskedMeanCode}
               description={<p>{t("교육용 E[11,2]와 IDs[2,3]를 직접 실행합니다. direct lookup과 one-hot 곱의 최대 차이가 0인지, PAD 0을 뺀 두 문장의 평균이 [2,2] shape인지 확인하세요.", "Run the small teaching example with E[11,2] and IDs[2,3]. Verify that direct lookup and one-hot multiplication have zero maximum difference, then confirm that excluding PAD 0 produces two means with shape [2,2].")}</p>}
               hint={<p>{t("둘째 문장의 마지막 ID 0을 3으로 바꿔 mask와 분모가 결과에 어떻게 반영되는지 비교한 뒤 셀을 초기화하세요.", "Change the final ID in the second sentence from 0 to 3, compare how the mask and denominator affect the result, then reset the cell.")}</p>}
@@ -448,6 +447,7 @@ export function EmbeddingsChapter({ learnerCount = 0 }: { learnerCount?: number 
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
             <CompleteChapter
+              steps={{ lab: lookupLabComplete, quiz: conceptsMastered }}
               curriculumSlug={TRANSFORMER_CURRICULUM_SLUG}
               slug="embeddings"
               canComplete={canComplete}

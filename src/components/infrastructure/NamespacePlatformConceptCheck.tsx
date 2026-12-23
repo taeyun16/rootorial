@@ -80,7 +80,7 @@ export function NamespacePlatformConceptCheck({
       },
       review: { href: "#failure-capacity", label: t("관련 내용 복습", "Review this topic") },
       index: "04",
-      prompt: t("zone A가 사라져도 service path가 살아 있으려면 어떤 배치가 필요한가요?", "Which placement is required for the service path to survive loss of Zone A?"),
+      prompt: t("이 실습의 두 zone 중 A가 사라져도 service path가 살아 있으려면 어떤 배치가 필요한가요?", "In this two-zone lab, which placement keeps the service path available after losing Zone A?"),
       options: [
         { value: "more-zone-a-replicas", label: t("zone A에 replica 수만 증가", "Only add replicas in Zone A") },
         { value: "independent-zone-b-path", label: t("B에도 세 계층을 배치", "All three tiers in B") },

@@ -36,7 +36,9 @@ print("masked_mean.shape=", masked_mean.shape)
 print("masked_mean=", np.round(masked_mean, 6))
 
 np.testing.assert_allclose(direct, via_one_hot)
-np.testing.assert_allclose(masked_mean, [[0.5666667, 0.4833333], [0.54, 0.615]])
+print("valid_token_counts=", mask.sum(axis=1).ravel().tolist())
+for row, mean in zip(ids, masked_mean):
+    np.testing.assert_allclose(mean, E[row[row != 0]].mean(axis=0))
 print("PASS: direct lookup equals one-hot multiplication and PAD is excluded")
 `;
 

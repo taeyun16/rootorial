@@ -258,7 +258,7 @@ test("completes assembly, incidents, and concepts in the Korean admin draft prev
   await firstIncident.getByRole("button", { name: "상태 재계산·진단" }).click();
   await expect(firstIncident).toHaveClass(/is-incorrect/);
   await expect(firstIncident.locator(".tiny-system-incident-feedback")).toContainText(
-    "initramfs manifest에는 /init만 있습니다",
+    "initramfs에 초기 프로그램 /init이 있고 /sbin/init은 없습니다",
   );
 
   await completeAssembly(page, "ko");

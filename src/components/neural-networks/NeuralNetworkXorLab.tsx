@@ -188,13 +188,20 @@ export function NeuralNetworkXorLab({
 
   return (
     <InteractiveLab
+      preview={<>
+        <svg aria-hidden="true" viewBox="0 0 100 72">
+          <path d="M24 10H76V62H24Z" stroke="#97c6b5" strokeDasharray="3 3" fill="none"/>
+          {xorDataset.map(({input}) => <circle key={input.join("")} cx={24+52*input[0]} cy={62-52*input[1]} r="8" fill={marked.includes(input.join("")) ? "currentColor" : "#103d37"} stroke="currentColor" strokeWidth="2"/>)}
+        </svg>
+        <div><small>{t("선택한 입력점","Points marked")}</small><b>{marked.length} / {xorDataset.length}</b></div>
+      </>}
       kicker={t("필수 LAB · XOR FORWARD PASS", "REQUIRED LAB · XOR FORWARD PASS")}
       title={t("직선 하나로 네 점을 나눌 수 있을까요?", "Can one line separate all four points?")}
       description={t(
         "두 숫자가 다르면 1, 같으면 0입니다. 먼저 1인 점을 모두 눌러 보세요. 다시 누르면 선택이 풀립니다. 이 연습은 건너뛰어도 됩니다.",
         "XOR gives 1 for different bits and 0 for matching bits. Select every point that gives 1. Press again to undo. You can skip this warm-up.",
       )}
-      actions={<button type="button" className="button button-secondary" onClick={resetLab}>{t("전체 초기화", "Reset lab")}</button>}
+      resetAction={<button type="button" className="button button-secondary" onClick={resetLab}>{t("전체 초기화", "Reset lab")}</button>}
       className="neural-xor-lab"
     >
       <div className="xor-warmup">
@@ -279,6 +286,15 @@ export function NeuralNetworkXorLab({
         {!evidence.linearFailureObserved ? <p className="neural-builder-hint">{t("먼저 1단계의 직선 경계를 실행해 한계를 관찰하세요.", "Run the linear boundary in step 1 before rebuilding it.")}</p> : null}
       </section>
 
+      {run && <figure className="xor-comparison">
+        <figcaption>XOR · {t("예측 → 정답", "Output → target")} · {run.correctCount}/4</figcaption>
+        <div>{run.rows.map(({input, predictedClass, label}) =>
+          <div key={input.join("")} data-hit={predictedClass === label}>
+            <small>({input.join(", ")})</small>
+            <strong>{predictedClass} → {label}</strong>
+            <b>{predictedClass === label ? "✓" : "×"}</b>
+          </div>)}</div>
+      </figure>}
       {run ? <NeuralNetworkStateView run={run} /> : null}
 
       <p className="lab-term-help">{t("ablation은 구성 요소를 하나 지워 비교하는 검사입니다. 여기서는 h₁ 또는 h₂를 0으로 둔 결과와 원래 결과를 비교합니다.", "Ablation removes one component to compare outcomes. Here, compare the original output with h₁ or h₂ set to zero.")}</p>

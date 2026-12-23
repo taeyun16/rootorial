@@ -66,7 +66,7 @@ test("moves from the Linux roadmap through the sample chapter and persists progr
 
   await page.getByRole("button", { name: ".", exact: true }).click();
   await page.getByRole("button", { name: "/home/student/readme.txt", exact: true }).click();
-  await page.getByRole("button", { name: "student가 root 소유 파일을 쓸 수 없어서", exact: true }).click();
+  await page.getByRole("button", { name: "student에게 이 파일의 쓰기 권한이 없어서", exact: true }).click();
   await page.getByRole("button", { name: "/var/log/boot.log", exact: true }).click();
   await page.getByRole("button", { name: "현재 자격으로 해당 경로의 연산이 거부됨", exact: true }).click();
   await page.getByRole("button", { name: "답 확인하기" }).click();

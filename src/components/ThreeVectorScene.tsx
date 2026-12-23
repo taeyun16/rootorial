@@ -5,9 +5,8 @@ import type {
   BufferAttribute,
   Line,
   Material,
-  Mesh,
   Object3D,
-  PerspectiveCamera,
+  OrthographicCamera,
   Scene,
   WebGLRenderer,
 } from "three";
@@ -17,13 +16,15 @@ export type ConceptVector = {
   y: number;
 };
 
+export type SceneStatus = { motionAvailable: boolean; interactive: boolean; fallback?: boolean };
+
 type ThreeVectorSceneProps = {
   value: ConceptVector;
   playing: boolean;
   locale: "ko" | "en";
   onChange: (value: ConceptVector) => void;
   onUserInteraction: () => void;
-  onSceneStatusChange: (status: { motionAvailable: boolean; interactive: boolean }) => void;
+  onSceneStatusChange: (status: SceneStatus) => void;
 };
 
 type SceneController = {
@@ -45,6 +46,15 @@ function clamp(value: number) {
   return Math.max(-LIMIT, Math.min(LIMIT, value));
 }
 
+function describeVector(value: ConceptVector, locale: "ko" | "en") {
+  const x = value.x.toFixed(2);
+  const y = value.y.toFixed(2);
+  const magnitude = Math.hypot(Number(x), Number(y)).toFixed(2);
+  return locale === "ko"
+    ? `벡터 좌표 x ${x}, y ${y}, 크기 ${magnitude}`
+    : `Vector coordinates x ${x}, y ${y}, magnitude ${magnitude}`;
+}
+
 function disposeScene(scene: Scene, renderer: WebGLRenderer) {
   scene.traverse((object: Object3D) => {
     const resource = object as Object3D & {
@@ -54,7 +64,7 @@ function disposeScene(scene: Scene, renderer: WebGLRenderer) {
 
     resource.geometry?.dispose();
     if (Array.isArray(resource.material)) {
-      resource.material.forEach((material) => material.dispose());
+      resource.material.forEach((material) => { material.dispose(); });
     } else {
       resource.material?.dispose();
     }
@@ -120,7 +130,7 @@ export function ThreeVectorScene({
     const connection = (navigator as NavigatorWithConnection).connection;
     if (connection?.saveData) {
       setFallback("save-data");
-      onSceneStatusChangeRef.current({ motionAvailable: false, interactive: true });
+      onSceneStatusChangeRef.current({ motionAvailable: false, interactive: true, fallback: true });
       return;
     }
 
@@ -128,7 +138,7 @@ export function ThreeVectorScene({
     let frameId = 0;
     let renderer: WebGLRenderer | null = null;
     let scene: Scene | null = null;
-    let camera: PerspectiveCamera | null = null;
+    let camera: OrthographicCamera | null = null;
     let resizeObserver: ResizeObserver | null = null;
     let intersectionObserver: IntersectionObserver | null = null;
     let visible = true;
@@ -151,7 +161,7 @@ export function ThreeVectorScene({
           });
         } catch {
           setFallback("unavailable");
-          onSceneStatusChangeRef.current({ motionAvailable: false, interactive: true });
+          onSceneStatusChangeRef.current({ motionAvailable: false, interactive: true, fallback: true });
           return;
         }
 
@@ -160,124 +170,59 @@ export function ThreeVectorScene({
         renderer.outputColorSpace = THREE.SRGBColorSpace;
 
         scene = new THREE.Scene();
-        camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
-        camera.position.set(3.4, 2.7, 7.2);
-        camera.lookAt(0, 0, 0);
-
-        const ambient = new THREE.AmbientLight(0xcfe8dc, 1.45);
-        const key = new THREE.DirectionalLight(0xfaf7ef, 2.2);
-        key.position.set(3, 5, 6);
-        const point = new THREE.PointLight(0x9fcbb7, 4.2, 8, 2);
-        point.position.set(1.6, 1.4, 2.4);
-        scene.add(ambient, key, point);
-
-        const grid = new THREE.GridHelper(7, 14, 0x739783, 0x31443a);
+        // One scene unit is one graph unit in both directions, even on narrow screens.
+        camera = new THREE.OrthographicCamera(-3, 3, 3, -3, 0.1, 30);
+        camera.position.set(0, 0, 8);
+        const grid = new THREE.GridHelper(24, 48, 0x949eba, 0xcfd6ec);
         grid.rotation.x = Math.PI / 2;
         grid.position.z = -0.08;
-        const gridMaterial = grid.material as Material & { opacity: number; transparent: boolean };
-        gridMaterial.opacity = 0.38;
+        const gridMaterial = grid.material as Material;
+        gridMaterial.opacity = 0.72;
         gridMaterial.transparent = true;
         scene.add(grid);
 
-        const layerGeometry = new THREE.PlaneGeometry(6.8, 5.2);
-        const layerMaterial = new THREE.MeshBasicMaterial({
-          color: 0x16201b,
-          opacity: 0.18,
-          transparent: true,
-          side: THREE.DoubleSide,
-          depthWrite: false,
-        });
-        const backLayer = new THREE.Mesh(layerGeometry, layerMaterial);
-        backLayer.position.z = -0.16;
-        scene.add(backLayer);
-
         const axisMaterial = new THREE.LineBasicMaterial({
-          color: 0xd8ded9,
+          color: 0x707c99,
           opacity: 0.72,
           transparent: true,
         });
         const xAxis = new THREE.Line(
           new THREE.BufferGeometry().setFromPoints([
-            new THREE.Vector3(-3.25, 0, 0.02),
-            new THREE.Vector3(3.25, 0, 0.02),
+            new THREE.Vector3(-12, 0, 0.02),
+            new THREE.Vector3(12, 0, 0.02),
           ]),
           axisMaterial,
         );
         const yAxis = new THREE.Line(
           new THREE.BufferGeometry().setFromPoints([
-            new THREE.Vector3(0, -2.45, 0.02),
-            new THREE.Vector3(0, 2.45, 0.02),
+            new THREE.Vector3(0, -12, 0.02),
+            new THREE.Vector3(0, 12, 0.02),
           ]),
           axisMaterial,
         );
         scene.add(xAxis, yAxis);
 
-        const arrow = new THREE.ArrowHelper(
-          new THREE.Vector3(1, 1, 0).normalize(),
-          new THREE.Vector3(0, 0, 0.08),
-          2,
-          0x9fe0b8,
-          0.26,
-          0.16,
-        );
-        const arrowLineMaterial = arrow.line.material as Material & {
-          transparent: boolean;
-          opacity: number;
-        };
-        const arrowConeMaterial = arrow.cone.material as Material & {
-          transparent: boolean;
-          opacity: number;
-        };
-        arrowLineMaterial.transparent = true;
-        arrowLineMaterial.opacity = 0.96;
-        arrowConeMaterial.transparent = true;
-        arrowConeMaterial.opacity = 0.98;
-        scene.add(arrow);
-
-        const endpoint = new THREE.Mesh(
-          new THREE.SphereGeometry(0.13, 28, 20),
-          new THREE.MeshStandardMaterial({
-            color: 0xf5fbf7,
-            emissive: 0x8fd7ac,
-            emissiveIntensity: 1.8,
-            roughness: 0.24,
-            metalness: 0.08,
-          }),
-        );
-        endpoint.position.z = 0.12;
-        scene.add(endpoint);
-
-        const halo = new THREE.Mesh(
-          new THREE.TorusGeometry(0.22, 0.018, 10, 42),
-          new THREE.MeshBasicMaterial({
-            color: 0xb7f0ca,
-            opacity: 0.72,
-            transparent: true,
-            depthWrite: false,
-          }),
-        );
-        halo.position.z = 0.13;
-        scene.add(halo);
-
-        const trail = Array.from({ length: 5 }, (_, index) => {
-          const node = new THREE.Mesh(
-            new THREE.SphereGeometry(0.1 - index * 0.008, 18, 12),
-            new THREE.MeshBasicMaterial({
-              color: 0x8ac6a3,
-              opacity: 0.3 - index * 0.04,
-              transparent: true,
-              depthWrite: false,
-            }),
-          );
-          scene?.add(node);
-          return node;
-        });
+        const target = new THREE.Mesh(new THREE.RingGeometry(0.98, 1.02, 128),
+          new THREE.MeshBasicMaterial({ color: 0x00816a }));
+        target.position.z = 0.03;
+        scene.add(target);
+        const ink = new THREE.MeshBasicMaterial({ color: 0x5041cf });
+        const shaft = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.078), ink);
+        const tip = new THREE.Mesh(new THREE.ConeGeometry(0.155, 0.35, 24), ink);
+        const origin = new THREE.Mesh(new THREE.CircleGeometry(0.09, 32), ink);
+        origin.position.z = 0.09;
+        const endpoint = new THREE.Mesh(new THREE.CircleGeometry(0.118, 40),
+          new THREE.MeshBasicMaterial({ color: 0xffffff }));
+        const halo = new THREE.Mesh(new THREE.RingGeometry(0.115, 0.19, 48), ink);
+        const handle = new THREE.Mesh(new THREE.RingGeometry(0.19, 0.31, 48),
+          new THREE.MeshBasicMaterial({ color: 0x5645ec, opacity: 0.18, transparent: true }));
+        scene.add(shaft, tip, origin, endpoint, halo, handle);
 
         function guideLine() {
           const geometry = new THREE.BufferGeometry();
           geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(6), 3));
           const material = new THREE.LineDashedMaterial({
-            color: 0x9fcbb7,
+            color: 0x5041cf,
             dashSize: 0.09,
             gapSize: 0.07,
             opacity: 0.5,
@@ -302,23 +247,17 @@ export function ThreeVectorScene({
 
         function update(next: ConceptVector) {
           const safe = { x: clamp(next.x), y: clamp(next.y) };
-          const direction = new THREE.Vector3(safe.x, safe.y, 0);
-          const length = Math.max(0.001, direction.length());
-          arrow.setDirection(direction.normalize());
-          arrow.setLength(length, Math.min(0.28, length * 0.16), Math.min(0.18, length * 0.1));
-          endpoint.position.set(safe.x, safe.y, 0.12);
-          halo.position.set(safe.x, safe.y, 0.13);
+          const length = Math.hypot(safe.x, safe.y);
+          const angle = Math.atan2(safe.y, safe.x);
+          shaft.scale.x = length;
+          shaft.rotation.z = angle;
+          shaft.position.set(safe.x / 2, safe.y / 2, 0.06);
+          tip.visible = length > 0.52;
+          tip.rotation.z = angle - Math.PI / 2;
+          tip.position.set(safe.x - 0.34 * Math.cos(angle), safe.y - 0.34 * Math.sin(angle), 0.08);
+          for (const part of [endpoint, halo, handle]) part.position.set(safe.x, safe.y, 0.26);
           setLine(xGuide, [safe.x, 0], [safe.x, safe.y]);
           setLine(yGuide, [0, safe.y], [safe.x, safe.y]);
-
-          trail.forEach((node: Mesh, index) => {
-            const offset = index + 1;
-            node.position.set(
-              safe.x + offset * 0.16,
-              safe.y - offset * 0.045 - offset * offset * 0.025,
-              0.06 - offset * 0.035,
-            );
-          });
         }
 
         function render() {
@@ -362,12 +301,7 @@ export function ThreeVectorScene({
           if (canvas.hasPointerCapture(event.pointerId)) {
             canvas.releasePointerCapture(event.pointerId);
           }
-          const current = valueRef.current;
-          setAnnouncement(
-            localeRef.current === "ko"
-              ? `벡터 좌표 x ${current.x.toFixed(2)}, y ${current.y.toFixed(2)}`
-              : `Vector coordinates x ${current.x.toFixed(2)}, y ${current.y.toFixed(2)}`,
-          );
+          setAnnouncement(describeVector(valueRef.current, localeRef.current));
         };
 
         canvas.addEventListener("pointerdown", handlePointerDown);
@@ -380,7 +314,11 @@ export function ThreeVectorScene({
           const { width, height } = canvas.getBoundingClientRect();
           if (width === 0 || height === 0) return;
           renderer.setSize(width, height, false);
-          camera.aspect = width / height;
+          const shortSide = Math.min(width, height);
+          camera.right = (width / shortSide) * 3;
+          camera.left = -camera.right;
+          camera.top = (height / shortSide) * 3;
+          camera.bottom = -camera.top;
           camera.updateProjectionMatrix();
           render();
         };
@@ -449,7 +387,6 @@ export function ThreeVectorScene({
             }
           }
 
-          halo.rotation.z += 0.006;
           render();
           scheduleLoop();
         }
@@ -490,7 +427,7 @@ export function ThreeVectorScene({
       .catch(() => {
         if (!cancelled) {
           setFallback("unavailable");
-          onSceneStatusChangeRef.current({ motionAvailable: false, interactive: true });
+          onSceneStatusChangeRef.current({ motionAvailable: false, interactive: true, fallback: true });
         }
       });
 
@@ -521,11 +458,7 @@ export function ThreeVectorScene({
     event.preventDefault();
     onUserInteraction();
     onChange(next);
-    setAnnouncement(
-      locale === "ko"
-        ? `벡터 좌표 x ${next.x.toFixed(2)}, y ${next.y.toFixed(2)}`
-        : `Vector coordinates x ${next.x.toFixed(2)}, y ${next.y.toFixed(2)}`,
-    );
+    setAnnouncement(describeVector(next, locale));
   }
 
   if (fallback) {
@@ -533,9 +466,7 @@ export function ThreeVectorScene({
       onKeyDown={handleKeyDown} announcement={announcement} onChange={(next) => {
         onUserInteraction();
         onChange(next);
-        setAnnouncement(locale === "ko"
-          ? `벡터 좌표 x ${next.x.toFixed(2)}, y ${next.y.toFixed(2)}`
-          : `Vector coordinates x ${next.x.toFixed(2)}, y ${next.y.toFixed(2)}`);
+        setAnnouncement(describeVector(next, locale));
       }} />;
   }
 
@@ -550,16 +481,17 @@ export function ThreeVectorScene({
         aria-describedby={instructionsId}
         aria-label={
           locale === "ko"
-            ? "키보드로 조작하는 3차원 벡터 좌표 평면"
-            : "Keyboard-controlled three-dimensional vector plane"
+            ? "키보드로 조작하는 벡터 좌표 평면"
+            : "Keyboard-controlled vector plane"
         }
         onKeyDown={handleKeyDown}
       />
-      <span className="sr-only" id={instructionsId} aria-live="polite">
-        {announcement || (locale === "ko"
+      <span className="sr-only" id={instructionsId}>
+        {locale === "ko"
           ? "끝점을 드래그하거나 방향키로 움직일 수 있습니다. Shift와 방향키를 함께 누르면 더 크게 이동합니다."
-          : "Drag the endpoint or use the arrow keys. Hold Shift with an arrow key for a larger step.")}
+          : "Drag the endpoint or use the arrow keys. Hold Shift with an arrow key for a larger step."}
       </span>
+      <span className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</span>
     </>
   );
 }

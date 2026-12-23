@@ -174,8 +174,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
             </p>
             <NumberExampleLink href="#recurrence" />
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("입력의 순서를 뒤집어도 평균이 같은 이유를 설명합니다.", "Explain why reversing the input leaves its mean unchanged.")}</li>
                 <li>{t("한 번에 하나씩 읽으며 지금까지의 기억을 숫자로 기록합니다.", "Read one input at a time and record the memory after each step.")}</li>
@@ -183,7 +182,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
                 <li>{t("첫 입력이 마지막 기억에 얼마나 영향을 주는지 살펴봅니다.", "Check how much the first input affects the final memory.")}</li>
                 <li>{t("긴 문장에서 앞 단어를 직접 다시 읽는 방법이 왜 유용한지 설명합니다.", "Explain why looking back at an earlier word can help with long sentences.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
 
           <TransformerLearningGuide chapterSlug="sequences" />
@@ -396,6 +395,7 @@ export function SequencesChapter({ learnerCount = 0 }: { learnerCount?: number }
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
             <CompleteChapter
+              steps={{ lab: memoryLabComplete, quiz: conceptsMastered }}
               curriculumSlug={TRANSFORMER_CURRICULUM_SLUG}
               slug="sequences"
               canComplete={canComplete}

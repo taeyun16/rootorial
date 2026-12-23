@@ -26,6 +26,8 @@ export function NatConntrackView({
   const topologyTitleId = useId();
   const topologyDescriptionId = useId();
   const visual = buildNatVisualState(draft, evaluation);
+  const reached = (id: NatFlowStage["id"]) => visual.stages.some(stage => stage.id === id && stage.status === "passed");
+  const pending = evaluation ? t("도달하지 않음", "Not reached") : t("실행 전", "Before run");
   const forward = visual.stages.filter(({ direction }) => direction === "forward");
   const reply = visual.stages.filter(({ direction }) => direction === "return");
   const statusLabel = evaluation
@@ -67,8 +69,8 @@ export function NatConntrackView({
           "Private client, NAT router, and external service topology map",
         )}</span>
         <span className="sr-only" id={topologyDescriptionId}>{t(
-          `${draft.mode === "snat" ? "SNAT" : "MASQUERADE"}를 거쳐 private client의 요청이 나가고, 바깥 service의 reply가 같은 router의 conntrack state로 돌아오는 지도`,
-          `Map of a private-client request and external-service reply traversing ${draft.mode === "snat" ? "SNAT" : "masquerade"} through the same router conntrack state`,
+          "클라이언트에서 NAT 라우터를 거쳐 서비스로 향하는 요청과 선택한 응답 경로",
+          "Request via the NAT router to the service and the selected return path",
         )}</span>
         <NatNode
           id="private-client"
@@ -78,7 +80,7 @@ export function NatConntrackView({
           state={visual.nodes[0].state}
           rows={[
             "eth0 · veth · 10.20.0.2/24",
-            t("default route → 10.20.0.1", "default route → 10.20.0.1"),
+            draft.privateRoute ? "default route → 10.20.0.1" : t("기본 경로 없음", "No default route"),
             "socket · 10.20.0.2:41000",
           ]}
           controls={nodeControls?.client}
@@ -95,7 +97,7 @@ export function NatConntrackView({
             `${draft.natHook} · ${visual.translationState}`,
             visual.conntrack
               ? `conntrack · ${visual.conntrack.state}`
-              : t("conntrack · 실행 전 비공개", "conntrack · hidden before run"),
+              : evaluation ? t("conntrack · 변환 기록 없음", "conntrack · no NAT binding") : t("conntrack · 실행 전 비공개", "conntrack · hidden before run"),
           ]}
           controls={nodeControls?.router}
         />
@@ -117,11 +119,15 @@ export function NatConntrackView({
         />
       </div>
 
+      <div className="nat-direction"><b>{draft.mode.toUpperCase()}</b>
+        <span>{draft.natHook} → {draft.returnRouter}</span>
+        <strong>{visual.returnState}</strong>
+      </div>
       <div className="nat-tuple-ledger" aria-label={t("packet tuple 변환 ledger", "Packet tuples, step by step")}>
         <div><span>ORIGINAL</span><code>{visual.tupleLedger.original}</code></div>
-        <div><span>TRANSLATED</span><code>{visual.tupleLedger.translated}</code></div>
-        <div><span>REPLY</span><code>{visual.tupleLedger.reply}</code></div>
-        <div><span>RESTORED</span><code>{visual.tupleLedger.restored}</code></div>
+        <div><span>TRANSLATED</span><code>{reached("source-translation") ? visual.tupleLedger.translated : pending}</code></div>
+        <div><span>REPLY</span><code>{reached("external-listener") ? visual.tupleLedger.reply : pending}</code></div>
+        <div><span>RESTORED</span><code>{reached("reverse-translation") ? visual.tupleLedger.restored : pending}</code></div>
       </div>
 
       <div className="nat-path-grid">

@@ -298,6 +298,10 @@ export function NetworkObservabilityCapacityLab({
                 capacityGradeState={activeResult ? activeResult.passed ? "passed" : "failed" : "not-run"}
               />
               <div id="probe-locations" className="network-observability-evidence-grid practice-start">
+                <div className="design-scope">
+                  <span>{t("프로브별 관찰 위치", "Probe locations")}</span>
+                  {evidenceDraft.receipts.map((receipt, index) => <b key={receipt.probeId}>{index+1} · {receipt.namespaceId}</b>)}
+                </div>
                 {evidenceDraft.receipts.map((receipt, index) => (
                   <article data-probe-editor={receipt.probeId} key={receipt.probeId}>
                     <span>{String(index + 1).padStart(2, "0")} · {probeTitle(receipt.probeId)}</span>

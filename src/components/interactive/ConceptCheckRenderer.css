@@ -61,3 +61,20 @@
   overflow-x: auto;
   overflow-y: hidden;
 }
+.concept-feedback-kept { font-weight: 600; }
+
+.concept-check-actions { flex-wrap: wrap; }
+.concept-answer-count { display: block; color: var(--ink); }
+.concept-check-actions .concept-unanswered {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: var(--accent);
+  font-size: var(--text-support);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 640px) {
+  .concept-check .concept-check-actions { gap: 8px; }
+}

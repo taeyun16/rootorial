@@ -116,14 +116,14 @@ async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = 
     ? [
         "만료 전에는 cache, 만료 경계부터 authority",
         "서버의 요청 처리 가능 여부",
-        "정상이며 연결을 받는 대상",
+        "아니요. 정상이며 새 연결을 받는 대상만 선택합니다.",
         "transport connection flow",
         "현재 healthy set에서 다시 매핑",
       ]
     : [
         "use the cache until it expires, then ask the authority",
         "Server readiness",
-        "Healthy, non-draining targets",
+        "No. Choose only healthy, non-draining targets.",
         "a transport connection flow",
         "remap against the current healthy set",
       ];
@@ -135,6 +135,8 @@ async function answerConcepts(page: TestPage, locale: "ko" | "en", retryFirst = 
   for (let index = 1; index < answers.length; index += 1) {
     await questions.nth(index).getByRole("button", { name: answers[index], exact: true }).click();
   }
+  await expect(questions.nth(1)).toContainText("api.internal. 30 IN A 10.40.0.10");
+  await expect(questions.nth(2).getByRole("button",{name:isKo ? /^예\./ : /^Yes\./})).toHaveCount(2);
   const submit = page.getByRole("button", { name: isKo ? "service path 판단 확인" : "Check service path decisions" });
   await submit.click();
   if (retryFirst) {

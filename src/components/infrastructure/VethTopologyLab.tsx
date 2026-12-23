@@ -148,13 +148,13 @@ export function VethTopologyLab({
       : "10.20.0.0/24 via 10.30.0.1";
   };
   const commandEvidence = draft.mode === "bridge"
-    ? `client$ ip -br addr show eth0 → ${draft.clientAddress} ${draft.clientLinkUp ? "UP" : "DOWN"}\n` +
+    ? `client$ ip -br addr show eth0 → eth0 ${draft.clientLinkUp ? "UP" : "DOWN"} ${draft.clientAddress}\n` +
       `host$ bridge link → client:${draft.clientPeerTarget === "bridge" ? "master br0" : "no master"} · app:${draft.appPeerTarget === "bridge" ? "master br0" : "no master"}\n` +
-      `app$ ip -br addr show eth0 → ${draft.appAddress} ${draft.appLinkUp ? "UP" : "DOWN"}`
-    : `client$ ip route → ${routeText(draft.clientForwardRoute, "forward")}\n` +
+      `app$ ip -br addr show eth0 → eth0 ${draft.appLinkUp ? "UP" : "DOWN"} ${draft.appAddress}`
+    : `client route plan → ${routeText(draft.clientForwardRoute, "forward")}\n` +
       `router$ ip -br addr → left ${draft.routerClientAddress} · right ${draft.routerAppAddress}\n` +
       `router$ sysctl net.ipv4.ip_forward → ${draft.forwarding ? "1" : "0"}\n` +
-      `app$ ip route → ${routeText(draft.appReturnRoute, "return")}`;
+      `app route plan → ${routeText(draft.appReturnRoute, "return")}`;
 
   return (
     <section
@@ -196,6 +196,10 @@ export function VethTopologyLab({
             aria-label={t("topology 직접 조작 inspector", "Direct topology inspector")}
           >
             <section data-inspector-node="client">
+              <div className="design-scope">
+                <span>veth · {draft.clientLinkUp ? "UP" : "DOWN"}</span>
+                <b>client ↔ {draft.clientPeerTarget === "bridge" ? "br0" : draft.clientPeerTarget}</b>
+              </div>
               <header><span>CLIENT ENDPOINT</span><strong>{t("peer·link·address", "Peer, link, and address")}</strong></header>
               <InfrastructureChoiceRail<VethPeerTarget>
                 controlId="veth-client-peer-target"
@@ -311,7 +315,7 @@ export function VethTopologyLab({
       />
 
       <div className="veth-command-evidence">
-        <span>{t("현재 namespace-scoped command 증거", "Current namespace-scoped command evidence")}</span>
+        <span>{t("네임스페이스별 설정 요약 · 모델", "Namespace configuration summary · model")}</span>
         <pre>{commandEvidence}</pre>
       </div>
 
@@ -339,7 +343,7 @@ export function VethTopologyLab({
 
 function peerChoices(t: (ko: string, en: string) => string) {
   return [
-    { value: "host", label: t("host에 dangling", "Dangling on host"), eyebrow: "NO OWNER" },
+    { value: "host", label: t("host에 dangling", "Dangling on host"), eyebrow: "HOST" },
     { value: "bridge", label: "br0 port", eyebrow: "L2" },
     { value: "router", label: "router netns", eyebrow: "L3" },
   ] as const;

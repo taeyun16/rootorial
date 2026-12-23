@@ -127,6 +127,13 @@ export function NetworkPolicyView({
         </article>
       </div>
 
+      <div className="rule-scan">
+        <strong>{visual.hook.toUpperCase()}</strong>
+        {visual.rules.map(rule => <span key={rule.id} data-verdict={rule.verdict}>
+          <b>{rule.position}</b>{ruleLabel(rule.id)} · {rule.verdict.toUpperCase()}
+        </span>)}
+        <strong>{t("기본 동작", "Default")} · {visual.defaultPolicy}</strong>
+      </div>
       <div className="network-policy-trace-grid">
         <div className="network-policy-chain">
           <div><span>{t("ordered terminal rules", "Ordered terminal rules")}</span><strong>hook {visual.hook} · policy {visual.defaultPolicy}</strong></div>

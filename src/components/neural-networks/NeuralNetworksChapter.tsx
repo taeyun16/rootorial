@@ -1,6 +1,6 @@
 import { NumberExample, NumberExampleLink, NumberOptions } from "../formula-explorers/NumberExample";
 import { PredictionPair, type PredictionTask } from "../interactive/PredictionPair";
-import { ChapterStartLink } from "../ChapterStartLink";
+import { ChapterHeroAction } from "../ChapterHeroAction";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -182,7 +182,7 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
             </p>
             <div className="lesson-number">03</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
-            <ChapterStartLink href="#xor-lab">{t("시작하기 · 직선 경계 예측", "Start · predict a linear boundary")}</ChapterStartLink>
+            <ChapterHeroAction href="#xor-lab">{t("시작하기 · 직선 경계 예측", "Start · predict a linear boundary")}</ChapterHeroAction>
             <p className="lesson-deck">
               {isKo ? (
                 <>두 숫자가 다르면 1, 같으면 0입니다. 이 규칙을 XOR이라고 합니다. 직선 하나로 1인 점과 0인 점을 가를 수 있을까요? 최대 몇 점을 맞힐지 예측하고 예시 직선의 결과를 확인한 뒤, <em>은닉층</em>의 뉴런들이 경계를 만드는 과정을 살펴봅니다.</>
@@ -192,8 +192,7 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
             </p>
             <NumberExampleLink href="#hidden" />
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("점수를 확률로 바꾸고, 0.5를 기준으로 0과 1을 구분합니다.", "Turn a score into a probability and classify it using a threshold of 0.5.")}</li>
                 <li>{t("같은 오답이라도 더 확신할수록 벌점이 커지는 이유를 설명합니다.", "Explain why a confident mistake costs more than a near miss.")}</li>
@@ -201,7 +200,7 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
                 <li>{t("두 뉴런의 중간 결과를 그대로 쓸 때와 변환할 때를 비교합니다.", "Compare passing two intermediate scores through with transforming them first.")}</li>
                 <li>{t("오차를 거꾸로 따라가 첫 층의 가중치를 바꾸고 손실을 비교합니다.", "Trace the error back to the first layer, update its weights, and compare losses.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
 
           <TransformerLearningGuide chapterSlug="neural-networks" />
@@ -317,6 +316,16 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
               "forward는 Z¹, H, z², p를 저장합니다. BCE에서 시작한 출력 신호 δ²=p−y는 W²ᵀ를 거쳐 hidden으로 돌아오고, sigmoid의 국소 미분 H⊙(1−H)를 만나 δ¹이 됩니다. 네 행의 기여를 평균하면 각 gradient는 자기가 바꿀 weight와 같은 shape가 됩니다.",
               "Forward caches Z¹, H, z², and p. The output signal δ²=p−y travels through W²ᵀ back to hidden, then meets sigmoid's local derivative H⊙(1−H) to become δ¹. Averaging parameter contributions over four rows gives every gradient the same shape as the weight it updates.",
             )}</p>
+            <div className="neural-backprop-symbol-key">
+              <strong>{t("기호가 낯설다면 이 순서로 읽으세요", "New to these symbols? Read them in this order")}</strong>
+              <ol>
+                <li><b>δ² = p − y</b><span>{t("출력에서 본 오차 신호입니다. 예측 확률 p가 정답 y보다 크면 양수, 작으면 음수입니다.", "The error signal at the output. It is positive when the predicted probability p is above the answer y, negative when below.")}</span></li>
+                <li><b>δ²(W²)ᵀ</b><span>{t("그 신호를 hidden 뉴런마다 나눠 돌려보냅니다. 출력 weight가 큰 뉴런일수록 더 많이 받습니다.", "Sends that signal back to each hidden neuron. A neuron with a larger output weight receives more of it.")}</span></li>
+                <li><b>⊙ · H⊙(1−H)</b><span>{t("⊙는 같은 자리의 값끼리 곱한다는 뜻입니다. H⊙(1−H)는 sigmoid의 기울기라서, hidden 값이 0이나 1에 가까울수록 돌아오는 신호가 작아집니다.", "⊙ multiplies values in the same position. H⊙(1−H) is the slope of sigmoid, so the returning signal shrinks when a hidden value is near 0 or 1.")}</span></li>
+                <li><b>δ¹</b><span>{t("이렇게 줄어든 값이 hidden 층의 오차 신호입니다.", "What remains is the error signal of the hidden layer.")}</span></li>
+                <li><b>∇<sub>W¹</sub>L = ¼ Xᵀδ¹</b><span>{t("입력과 δ¹을 곱해 네 예시를 평균하면, W¹의 각 칸을 조금 키울 때 loss가 얼마나 변하는지 나옵니다.", "Multiply the inputs by δ¹ and average over the four examples. The result says how the loss changes when each entry of W¹ grows a little.")}</span></li>
+              </ol>
+            </div>
             <div className="neural-backprop-rule-grid">
               <article>
                 <span>OUTPUT SIGNAL</span>
@@ -359,7 +368,7 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
             <NotebookCell
               title={t("직선 하나로 XOR을 탐색", "Search XOR with one line")}
               initialCode={neuralNetworksLinearBoundaryCode}
-              description={<p>{t("대표 직선의 네 확률을 읽은 뒤 작은 정수 weight·bias 공간을 전수 탐색합니다. 출력의 single_affine_correct와 grid_search_best가 왜 모두 3/4인지 설명해 보세요.", "Read the representative line's four probabilities, then exhaustively search a small integer weight-and-bias space. Explain why both single_affine_correct and grid_search_best remain 3/4.")}</p>}
+              description={<p>{t("대표 직선의 네 확률을 읽은 뒤 작은 정수 weight·bias 공간을 전수 탐색합니다. 기본 설정에서 single_affine_correct와 grid_search_best가 모두 3/4인 이유를 설명하세요. 가중치나 탐색 범위를 바꾸면 이보다 낮을 수도 있습니다.", "Read the representative line's four probabilities, then exhaustively search a small integer weight-and-bias space. Explain why single_affine_correct and grid_search_best both reach 3/4 with the defaults. Other weights or a smaller search can score lower.")}</p>}
               hint={<p>{t("대표 weight나 탐색 범위를 바꿔 보세요. 4/4를 찾았다고 생각하면 predictions와 네 점의 위치를 함께 확인한 뒤 셀을 초기화하세요.", "Change the representative weights or the search range. If you think you found 4/4, inspect the predictions alongside all four points, then reset the cell.")}</p>}
               editorMinHeight={430}
               ariaLabel={t("affine 하나로는 XOR을 풀 수 없음을 보이는 NumPy 코드", "NumPy code for the single-affine XOR limit")}
@@ -462,6 +471,7 @@ export function NeuralNetworksChapter({ learnerCount = 0 }: { learnerCount?: num
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
             <CompleteChapter
+              steps={{ lab: xorLabComplete, followUp: backpropLabComplete, quiz: conceptsMastered }}
               curriculumSlug={TRANSFORMER_CURRICULUM_SLUG}
               slug="neural-networks"
               canComplete={canComplete}

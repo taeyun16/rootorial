@@ -251,3 +251,141 @@
   font-size: 14px;
   line-height: 1.7;
 }
+
+/* Give the first prediction a local comparison, independent of the later free-form lab. */
+.vector-first-action { container-type: inline-size; padding: clamp(12px, 3vw, 24px); }
+.vector-first-action > p { margin-block: 10px; font-size: var(--text-ui); line-height: 1.65; }
+.vector-first-experiment { display: grid; gap: 12px 20px; align-items: center; }
+.endpoint-plot {
+  display: block;
+  width: 100%;
+  max-height: 208px;
+  border-radius: 6px;
+  background: var(--paper-subtle);
+  font: 650 13px var(--mono);
+}
+.endpoint-plot text:not([fill]) { fill: var(--ink); }
+.vector-first-action fieldset {
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 12px;
+}
+.vector-first-action legend { margin-bottom: 8px; font-size: var(--text-support); font-weight: 650; }
+.vector-first-action label {
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid var(--control-border);
+  border-radius: 6px;
+  background: var(--white);
+  cursor: pointer;
+  font: 600 var(--text-caption) var(--mono);
+}
+.vector-first-action input { margin: 0; accent-color: var(--accent); }
+.vector-first-action label:has(:checked) { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); border-color: var(--accent); }
+.vector-first-action label:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.vector-first-experiment .button { width: 100%; min-height: var(--touch-target); }
+.vector-first-experiment .button:disabled { opacity: 1; color: var(--muted); background: var(--paper-pressed); }
+.vector-verdict { padding: 12px; border-left: 3px solid var(--annotation); background: var(--warning-bg); }
+.vector-verdict[data-correct="true"] { border-color: var(--accent); background: var(--success-bg); }
+.vector-first-action .vector-shape-bridge, .learning-guide-instruction { font-size: var(--text-support); line-height: 1.65; }
+.vector-first-action .vector-required, .curriculum-chapter-compass .compass-start {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-weight: 750;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+@container (min-width: 600px) {
+  .vector-first-experiment { grid-template-columns: 1fr 1fr; }
+}
+@container (max-width: 265px) {
+  .vector-first-action label { flex-direction: column; gap: 2px; padding: 6px 0; }
+}
+.vector-first-action small,
+.optional-learning-section > summary > span,
+.chapter-resume dd,
+.transformer-learning-guide-path a strong,
+.transformer-learning-guide-path aside strong,
+.transformer-learning-guide-budget { font-size: var(--text-caption); line-height: 1.6; }
+.curriculum-chapter-compass-body li strong { font-size: var(--text-support); }
+
+/* Keep the small chapter plan readable next to the first experiment. */
+.chapter-shell .lesson-article > :is(.transformer-learning-guide,.curriculum-chapter-compass) {
+  background: #f8f9fd;
+  color: #22293f;
+  padding: clamp(18px,3vw,42px);
+  width: auto;
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid #dee2ee;
+  border-radius: 0;
+  box-shadow: none;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.chapter-shell .lesson-article :is(.transformer-learning-guide-header,.curriculum-chapter-compass > header) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  min-height: auto;
+  margin: 0 0 16px;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.chapter-shell .lesson-article :is(.transformer-learning-guide-header,.curriculum-chapter-compass > header) h2 {
+  margin: 0;
+  color: #20233d;
+  font: 710 clamp(21px,2vw,26px)/1.4 var(--sans);
+}
+.chapter-shell .transformer-learning-guide-header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  font: 680 15px/1.45 var(--sans);
+  color: #493599;
+  background: #fff;
+  border-radius: 9px;
+  border: 1px solid #c7c8e1;
+}
+.chapter-shell .transformer-learning-guide-path { display: block; border-bottom: 0; }
+.chapter-shell .transformer-learning-guide-path > div { padding: 0; }
+.chapter-shell .transformer-learning-guide-path ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,204px),1fr));
+  gap: 10px;
+}
+.chapter-shell .transformer-learning-guide-path .learning-guide-action {
+  height: 100%;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  border-radius: 10px;
+  border: 1px solid #d4d8ea;
+}
+.chapter-shell .transformer-learning-guide-path .learning-guide-action:hover,
+.chapter-shell .transformer-learning-guide-header a:hover { background: #eeecff; border-color: #6151c4; }
+.chapter-shell .transformer-learning-guide-path aside { padding: 6px 0; border: none; background: transparent; }
+.chapter-shell .learning-guide-optional summary { color: #473994; padding: 10px 0; font-size: 15px; }
+.chapter-shell .transformer-learning-guide > .chapter-terms { margin: 0; padding: 16px 0 10px; border-top: 1px solid #d4d8ea; }
+.chapter-shell .transformer-learning-guide > .formula-review { margin: 0; }
+.chapter-shell .transformer-learning-guide > .optional-learning-section,
+.chapter-shell .curriculum-chapter-compass > .learning-lab-glossary { margin: 16px 0 0; background: #fff; }
+.chapter-shell .curriculum-chapter-compass-body { margin: 0; gap: 16px; align-items: center; }
+.chapter-shell .curriculum-chapter-compass-body ol { grid-template-columns: minmax(0,1fr); gap: 6px; }
+.chapter-shell .curriculum-chapter-compass-body li { grid-template-columns: 30px minmax(0,1fr); align-items: baseline; padding: 6px 0; border: 0; }
+.chapter-shell .curriculum-chapter-compass-body a { min-height: 44px; display: inline-flex; align-items: center; color: #473994; }
+.chapter-shell .curriculum-chapter-compass-evidence { background: #eeedff; padding: 16px; border-radius: 10px; border: 0; }
+.chapter-shell .curriculum-chapter-compass-evidence p { margin-top: 6px; font-weight: 600; }
+.chapter-shell .curriculum-chapter-compass-terms { margin-top: 16px; gap: 14px; }
+.chapter-shell .curriculum-chapter-compass-terms .button { font-size: 15px; min-height: 44px; background: white; border: 1px solid #d4d8ea; border-radius: 9px; color: #473994; }
+.chapter-shell .lesson-article :is(.curriculum-chapter-compass-body li span,.learning-guide-action > span) { color: #5441bf; font: 700 15px/1.4 var(--mono); }
+.chapter-shell .lesson-article :is(.curriculum-chapter-compass-body li strong,.learning-guide-action strong,.chapter-terms) { font-size: 15px; }
+@media (max-width:760px) {
+  .chapter-shell .lesson-article > :is(.transformer-learning-guide,.curriculum-chapter-compass) { padding: 20px 12px; }
+}

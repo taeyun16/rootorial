@@ -92,7 +92,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
         <ChapterToc items={[...tocItems[locale]]} />
         <article className="lesson-article">
           <header className="lesson-hero linux-lesson-hero linux-memory-hero">
-            <p className="eyebrow">VA → VPN + OFFSET → PTE → FRAME · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
+            <p className="eyebrow">{isKo ? "프로그램이 보는 주소와 실제 저장 위치" : "From a program address to physical memory"} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">05</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
             <ChapterStartSlot />
@@ -104,8 +104,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("/proc/<pid>/maps 행의 범위, rwx, p/s, pathname을 보고 stack, heap, anonymous mapping, file-backed mapping을 가려낼 수 있고, mapping돼 있는 것과 지금 RAM에 올라와 있는 것을 구분할 수 있다.", "Classify stack, heap, anonymous, and file-backed mappings from the range, rwx, p/s, and pathname in /proc/<pid>/maps, and tell being mapped apart from being in RAM.")}</li>
                 <li>{t("4 KiB page를 쓰는 학습용 모델에서 VA를 VPN과 offset으로 나누고, 그 프로세스의 PTE가 가리키는 frame에 같은 offset을 붙일 수 있다.", "In the 4 KiB teaching model, split a VA into a VPN and offset, then attach the same offset to the frame in that process's PTE.")}</li>
@@ -113,7 +112,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
                 <li>{t("필요할 때 page를 주는 fault나 COW처럼 kernel이 처리하고 넘어가는 fault를, mapping이 없거나 권한이 없어 나는 fault와 구분하고, fork 뒤 첫 쓰기에서 frame이 어떻게 바뀌는지 예측할 수 있다.", "Tell faults the kernel can resolve, such as demand allocation and COW, apart from unmapped and protection faults, and predict how frames change on the first write after fork.")}</li>
                 <li>{t("stack·heap·mmap의 수명을 읽되 주소 성장 방향이나 allocator 구현을 보편 규칙으로 오해하지 않고 file-backed mapping을 다음 저장장치 계층으로 연결할 수 있다.", "Read stack, heap, and mmap lifetimes without treating address-growth direction or allocator internals as universal rules, then connect file-backed mappings to the next storage layer.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
           <ChapterCompassSlot />
 
@@ -195,7 +194,7 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
             </details>
           </section>
 
-          <div id="memory-lab"><LinuxVirtualMemoryLab onCompletionChange={setMemoryLabComplete} /></div>
+          <div id="memory-lab" className="lab-entry"><LinuxVirtualMemoryLab onCompletionChange={setMemoryLabComplete} /></div>
 
           <section className="article-section" id="incidents">
             <div className="margin-label">06 — DEBUG MEMORY INCIDENTS</div>
@@ -207,9 +206,10 @@ export function LinuxMemoryChapter({ learnerCount = 0 }: { learnerCount?: number
           <section className="article-section linux-real-bridge" id="real-linux">
             <div className="margin-label">07 — REAL LINUX BOUNDARY</div>
             <h2>{t("실제 관찰은 선택 사항이며 PFN을 약속하지 않습니다", "Real observation is optional and does not promise PFNs")}</h2>
-            <p>{t("필수 실습의 frame 번호는 학습용입니다. 실제 Linux에서는 /proc/self/maps로 VMA를 읽고 /proc/self/status의 VmSize와 VmRSS를 견줘 볼 수 있지만, maps만으로는 page마다 RAM에 있는지나 PFN을 알 수 없습니다. /proc/self/pagemap의 PFN 정보는 보안 때문에 막혀 있을 수 있으니, 이 챕터는 완료하는 데 관리자 권한을 요구하지 않습니다.", "Frame numbers in the required lab are teaching-only. On real Linux, /proc/self/maps exposes VMAs and /proc/self/status lets you compare VmSize with VmRSS, but maps alone does not reveal per-page residency or PFNs. PFN information in /proc/self/pagemap may be security-restricted, so this chapter never requires elevated privileges for completion.")}</p>
-            <pre className="memory-observation-command" aria-label={t("선택 Linux 관찰 명령", "Optional Linux observation commands")}>{`$ sed -n '1,12p' /proc/self/maps
-$ grep -E 'Vm(Size|RSS)' /proc/self/status
+            <p>{t("필수 실습의 frame 번호는 학습용입니다. /proc/self는 파일을 여는 프로세스를 가리키므로 sed와 grep이 서로 다른 프로세스를 보게 됩니다. 아래에서는 셸 PID($$)를 고정해 같은 셸의 VMA 및 VmSize·VmRSS를 관찰합니다. maps만으로는 page마다 RAM에 있는지나 PFN을 알 수 없습니다. /proc/self/pagemap의 PFN 정보는 보안 때문에 막혀 있을 수 있으니, 이 챕터는 완료하는 데 관리자 권한을 요구하지 않습니다.", "Frame numbers in the required lab are teaching-only. /proc/self refers to the process opening the file, so sed and grep would see different processes. Use the shell PID ($$) below to inspect one shell’s VMAs, VmSize and VmRSS. The maps file alone does not reveal per-page residency or PFNs. PFN information in /proc/self/pagemap may be security-restricted, so this chapter never requires elevated privileges for completion.")}</p>
+            <pre className="memory-observation-command" aria-label={t("선택 Linux 관찰 명령", "Optional Linux observation commands")}>{`$ pid=$$
+$ sed -n '1,12p' /proc/"$pid"/maps
+$ grep -E 'Vm(Size|RSS)' /proc/"$pid"/status
 $ getconf PAGESIZE`}</pre>
             <p>{t("출력 주소, 크기와 순서는 kernel, architecture, ASLR, allocator에 따라 달라집니다. stack은 흔히 낮은 주소 쪽으로, 전통적 brk heap은 높은 주소 쪽으로 자라지만 이를 모든 platform과 allocation의 보편 법칙으로 사용하지 마세요.", "Output addresses, sizes, and ordering vary with the kernel, architecture, ASLR, and allocator. Stacks commonly grow toward lower addresses and traditional brk heaps toward higher ones, but do not treat that as a universal rule for every platform and allocation.")}</p>
           </section>
@@ -240,6 +240,7 @@ $ getconf PAGESIZE`}</pre>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
             <CompleteChapter
+              steps={{ lab: memoryLabComplete, followUp: incidentsComplete, quiz: conceptsMastered }}
               curriculumSlug={LINUX_CURRICULUM_SLUG}
               slug="memory-and-virtual-addresses"
               canComplete={canComplete}

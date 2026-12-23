@@ -96,7 +96,7 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
         <article className="lesson-article">
           <header className="lesson-hero linux-lesson-hero linux-processes-hero">
             <p className="eyebrow">
-              FORK → EXEC → EXIT → WAIT · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
+              {isKo ? "프로그램이 자식을 만들고 기다리는 과정" : "How a parent starts and waits for a child"} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">03</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
@@ -109,8 +109,7 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
               )}
             </p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("프로그램 파일과 실행 중인 프로세스를 구분하고 PID·PPID로 부모·자식 관계를 읽을 수 있다.", "Distinguish a program file from a running process and read parent-child relationships from PID and PPID.")}</li>
                 <li>{t("일반적인 셸 모델에서 fork는 자식을 만들고 exec는 같은 PID의 프로그램 이미지를 교체함을 설명할 수 있다.", "Explain that fork creates a child while exec replaces the program image within that same PID in a typical shell model.")}</li>
@@ -118,7 +117,7 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
                 <li>{t("R·S·T·Z 상태와 SIGSTOP, SIGCONT, SIGTERM, SIGKILL의 상태 변화를 관찰할 수 있다.", "Observe R, S, T, and Z states and transitions caused by SIGSTOP, SIGCONT, SIGTERM, and SIGKILL.")}</li>
                 <li>{t("종료한 자식이 wait 전에는 zombie로 남는 이유를 설명하고 상황에 맞는 복구 동작을 선택할 수 있다.", "Explain why an exited child remains a zombie before wait and choose an appropriate recovery action for each state.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
           <ChapterCompassSlot />
 
@@ -184,7 +183,7 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
             </details>
           </section>
 
-          <div id="lifecycle">
+          <div id="lifecycle" className="lab-entry">
             <LinuxProcessLifecycleLab onCompletionChange={setLifecycleLabComplete} />
           </div>
 
@@ -209,7 +208,7 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
           <section className="article-section" id="incidents">
             <div className="margin-label">07 — DEBUG STATE</div>
             <h2>{t("이름을 외우지 말고 목표 상태가 생겼는지 확인합니다", "Do not memorize names; verify that the goal state actually appears")}</h2>
-            <p>{t("signal 하나만 보내고 성공이라고 가정하지 않습니다. stopped worker는 같은 PID의 새 출력, sleeping reader는 입력 전달, zombie는 행 제거, 무응답 worker는 status 137 회수까지 확인해야 합니다.", "Do not assume one signal means success. Verify a new output from the same stopped PID, delivered input for a sleeping reader, removal of a zombie row, and collection of status 137 for an unresponsive worker.")}</p>
+            <p>{t("signal 하나만 보내고 성공이라고 가정하지 않습니다. stopped worker는 같은 PID의 새 출력, sleeping reader는 입력 전달, zombie는 행 제거, 무응답 worker는 부모가 종료 상태를 회수했는지 확인하세요. 이 모델의 137은 SIGKILL(9)을 128+9로 나타낸 셸 상태입니다. waitpid의 원시 상태값과 구분하세요.", "Do not assume one signal means success. Verify a new output from the same stopped PID, delivered input for a sleeping reader, removal of a zombie row, and collection of the unresponsive worker’s termination status. This model displays SIGKILL (9) as shell status 128 + 9 = 137. The raw waitpid status is encoded differently.")}</p>
             <LinuxProcessIncidentLab onCompletionChange={setIncidentsComplete} />
           </section>
 
@@ -240,6 +239,7 @@ export function LinuxProcessesChapter({ learnerCount = 0 }: { learnerCount?: num
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
             <CompleteChapter
+              steps={{ lab: lifecycleLabComplete, followUp: incidentsComplete, quiz: conceptsMastered }}
               curriculumSlug={LINUX_CURRICULUM_SLUG}
               slug="processes-and-signals"
               canComplete={canComplete}

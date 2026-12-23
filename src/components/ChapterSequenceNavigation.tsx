@@ -116,6 +116,7 @@ export function ChapterSequenceNavigation({
   chapterSlug: string;
 }) {
   const { locale } = useLocale();
+  const access = useChapterNavigationAccess();
   const curriculum = getCurriculum(curriculumSlug);
   if (!curriculum) return null;
   const chapters = curriculum.chapters[locale];
@@ -131,6 +132,8 @@ export function ChapterSequenceNavigation({
     ? getCurriculum(curriculum.recommendedContinuation.curriculumSlug)
     : undefined;
 
+  const hasContinuation = continuation?.chapters[locale].some(chapter =>
+    navigationHasChapter(access, continuation.slug, chapter.slug));
   return (
     <div className="continuous-chapter-nav-shell">
       <nav
@@ -167,7 +170,7 @@ export function ChapterSequenceNavigation({
             direction="next"
             label={`${locale === "ko" ? "다음" : "Next"}: ${next.title}`}
           />
-        ) : continuation ? (
+        ) : continuation && hasContinuation ? (
           <Destination
             curriculumSlug={continuation.slug}
             chapterSlug={null}

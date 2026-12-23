@@ -7,7 +7,8 @@ import { loadPublicationCatalog } from "../publication/publication.server";
 import { validateReviewBatch } from "./review-changes";
 import { d1ReviewRepository } from "./review-repository.server";
 import { readCompletedFromMetadata, validateCompletedSlugs } from "./progress";
-import { d1ProgressRepository, importProgressOnce, validateResume } from "./progress-repository";
+import { validateResume } from "./progress-repository";
+import { d1ProgressRepository, importProgressOnce } from "./progress-repository.server";
 
 function identityInput(input: unknown) {
   if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Invalid progress request");

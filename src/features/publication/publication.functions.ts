@@ -198,7 +198,7 @@ export const getAdminPublicationPreview = createServerFn({ method: "GET" })
       : curriculumPublicationKey(data.curriculumSlug);
     const resource = catalog.resources[resourceKey];
     const curriculum = getCurriculum(data.curriculumSlug);
-    if (!resource || !resource.previewReady || !curriculum) return null;
+    if (!resource?.previewReady || !curriculum) return null;
     if (
       data.chapterSlug &&
       !curriculum.chapters.ko.some(

@@ -92,6 +92,13 @@ export function VethTopologyView({
         <BoundaryCard boundary={visual.boundaries[2]} t={t} listenerUp={preview.machine.listener.up} />
       </div>
 
+      <div className="veth-pairs">
+        {visual.links.map(link => <div key={link.id} data-paired={link.placement === "attached"}>
+          <strong>{link.endpointA.id}</strong>
+          <span>{link.state.toUpperCase()} · {link.placement}</span>
+          <strong>{link.endpointB.id}</strong>
+        </div>)}
+      </div>
       {controls}
 
       <div className="veth-path-grid">

@@ -74,27 +74,6 @@
   margin: 0;
 }
 
-.network-view-completion-checklist {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.55rem;
-  margin-block: 1.5rem;
-}
-
-.network-view-completion-checklist span {
-  padding: 0.55rem 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--muted);
-  font-size: var(--text-caption);
-}
-
-.network-view-completion-checklist span.is-complete {
-  border-color: var(--chapter-accent);
-  background: color-mix(in srgb, var(--chapter-accent) 9%, var(--paper-raised));
-  color: var(--ink);
-}
-
 .network-view-incident-lab {
   margin-block: 2rem;
 }

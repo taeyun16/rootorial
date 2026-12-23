@@ -385,6 +385,23 @@ second.length  = 18`}</code></pre>
           </div>
           <div className="practice-learner-controls" ref={firstControlRef}>
             <strong>{t("편집 가능 영역", "EDITABLE REGION")}</strong>
+            <div className="reshape-preview" aria-live="polite">
+              {[reshapeVisibleFixture, reshapeSecondFixture].map(({elementCount:size, rows}) => {
+                const columns = reshapeColumns === -1 ? size / rows : reshapeColumns;
+                const ran = Boolean(attempts[activeId]);
+                const fits = columns !== "" && rows * columns === size;
+                return <div key={size} data-fit={ran ? fits : undefined}>
+                  <b>{size}{t("개", " items")}</b>
+                  <div className="reshape-shape">
+                    {ran && fits ? t("결과", "Result") : t("요청", "Request")} ({rows}, {ran && fits ? columns : reshapeColumns || "?"})
+                  </div>
+                  <div aria-hidden="true" style={{gridTemplateColumns: "repeat(" + (ran && fits ? columns : size) + ", 1fr)"}}>
+                    {Array.from({length:size}, (_, id) => id + 1).map(value => <i key={value} />)}
+                  </div>
+                  {ran && <span>{fits ? "✓ " + (size / rows) + t("열"," columns") : "× ShapeError"}</span>}
+                </div>;
+              })}
+            </div>
             <PracticeChoice
               controlId="prediction"
               label={t("두 테스트 결과 예측", "Predict both test results")}
@@ -416,6 +433,9 @@ second.length  = 18`}</code></pre>
             />
           </div>
           <div className="practice-actions">
+            {(!reshapePrediction || reshapeColumns === "") && <span className="reshape-next" role="status">
+              {!reshapePrediction ? t("먼저 두 테스트의 결과를 예측하세요.", "Predict both outcomes first.") : t("learner_columns를 고르면 실행할 수 있습니다.", "Choose learner_columns to run.")}
+            </span>}
             <button
               type="button"
               className="button button-primary"

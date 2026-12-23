@@ -21,16 +21,118 @@ test("starts the localized Three.js lesson preview from the landing page", async
     "/curricula/transformer-from-zero/chapters/vectors?lang=en",
   );
   await expect(canvas).toHaveAttribute("data-ready", "true");
+  await expect(stage.getByText("Drag the white dot")).toBeVisible();
+  const disclosure = stage.getByRole("button", { name: "Vector values and Python code" });
+  await expect(disclosure).toHaveAttribute("aria-expanded", "false");
+  await expect(stage.locator(".concept-stage-metrics")).toBeHidden();
+  await expect(stage.locator(".concept-stage-code")).toBeHidden();
+  await disclosure.press("Enter");
+  await expect(disclosure).toHaveAttribute("aria-expanded", "true");
+  await expect(stage.getByRole("complementary", { name: "Python code and output" })).toBeVisible();
+  await expect(stage.locator(".concept-stage-metrics")).toBeVisible();
 
+  const mission = stage.locator(".concept-stage-mission");
+  await expect(mission).toHaveCount(0);
   await page.getByRole("button", { name: "Try a 60-second lesson" }).click();
   await expect(canvas).toBeFocused();
+  // The click must change what the learner sees, even when the scene is already on screen.
+  await expect(mission).toBeVisible();
+  await expect(mission.getByRole("status")).toContainText("1/2");
+  await expect(stage.getByRole("button", { name: "Play motion" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Pause motion" }).click();
   const vectorValue = stage.locator(".concept-stage-metrics dd").first();
   const before = await vectorValue.textContent();
   await canvas.press("ArrowRight");
   await expect(vectorValue).not.toHaveText(before ?? "");
+  await expect(mission.getByRole("status")).toContainText("2/2");
+  await expect(mission.getByRole("status")).toContainText(/1\.00.*0\.05/);
+  await expect(stage).toHaveAttribute("data-mission", "unit");
+
+  // Reset to (1.63, 1.15), then step to (0.63, 0.75): magnitude 0.98, within the 0.05 tolerance of a unit vector.
+  await stage.getByRole("button", { name: "Reset" }).click();
+  await expect(vectorValue).toHaveText("[1.63, 1.15]");
+  await expect(stage).toHaveAttribute("data-mission", "unit");
+  for (const key of ["Shift+ArrowLeft", "Shift+ArrowLeft", "Shift+ArrowDown", "ArrowUp"]) await canvas.press(key);
+  await expect(vectorValue).toHaveText("[0.63, 0.75]");
+  await expect(canvas).toHaveAccessibleDescription(/arrow keys/);
+  await expect(stage.locator('[aria-live="polite"]')).toContainText("magnitude 0.98");
+  await expect(stage).toHaveAttribute("data-mission", "done");
+  await expect(mission.getByRole("status")).toContainText("unit vector");
+  await expect(mission.getByRole("status")).toContainText("passed with a magnitude of 0.98");
+  await canvas.press("ArrowDown");
+  await expect(stage.locator(".concept-stage-metrics dd").nth(1)).toHaveText("0.91");
+  await expect(mission.getByRole("status")).toContainText("passed with a magnitude of 0.98");
+  await disclosure.press("Space");
+  await expect(disclosure).toBeFocused();
+  await expect(disclosure).toHaveAttribute("aria-expanded", "false");
 });
+
+test("shows the Korean 60-second mission after the preview button on a wide screen", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  const stage = page.getByTestId("rootorial-learning-scene").first();
+  await expect(stage.locator("canvas")).toHaveAttribute("data-ready", "true");
+  await expect(stage.getByText("흰 점을 끌어 보세요")).toBeVisible();
+  await page.getByRole("button", { name: "60초 학습 미리보기" }).click();
+  const status = stage.locator(".concept-stage-mission").getByRole("status");
+  await expect(status).toBeInViewport();
+  await expect(status).toContainText("1/2");
+  await expect(stage.locator(".concept-stage-mission")).not.toContainText(/[A-Za-z]{4,}/);
+
+  // Reach (0.03, 0.85) without crossing the target, then return there after passing.
+  await stage.getByRole("button", { name: "초기화" }).click();
+  const canvas = stage.locator("canvas");
+  const magnitude = stage.locator(".concept-stage-mission span");
+  for (const key of ["Shift+ArrowLeft", "Shift+ArrowLeft", "Shift+ArrowLeft", "ArrowLeft",
+    "Shift+ArrowDown", "ArrowUp", "ArrowUp"]) await canvas.press(key);
+  await expect(magnitude).toHaveText("지금 ‖v‖ = 0.85");
+  await expect(status).toContainText(/2\/2.*1\.00.*0\.05/);
+  await canvas.press("Shift+ArrowRight");
+  await expect(status).toContainText("통과 당시 크기는 1.00");
+  await canvas.press("Shift+ArrowLeft");
+  await expect(magnitude).toHaveText("지금 ‖v‖ = 0.85");
+  await expect(status).toContainText("통과 당시 크기는 1.00");
+});
+
+for (const [width, lang] of [[1440, "ko"], [320, "en"]] as const) {
+  test(`keeps a continuous home mission drag stable at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(`/?lang=${lang}`);
+    const stage = page.locator("#hero-learning-preview");
+    const canvas = stage.locator("canvas");
+    await expect(canvas).toHaveAttribute("data-ready", "true");
+    await page.getByRole("button", { name: /60초 학습 미리보기|Try a 60-second lesson/ }).click();
+    await expect(canvas).toBeFocused();
+    await page.evaluate(() => document.fonts.ready);
+    await canvas.scrollIntoViewIfNeeded();
+    const bounds = await canvas.boundingBox();
+    if (!bounds) throw new Error("Missing vector canvas");
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
+    const x = bounds.x + bounds.width / 2;
+    let y = bounds.y + bounds.height * 0.25;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await expect(stage).toHaveAttribute("data-mission", "unit");
+    expect(await canvas.boundingBox()).toEqual(bounds);
+    // Approach the origin slowly enough to sample the target without relying on an exact camera projection.
+    while (y < bounds.y + bounds.height / 2 && await stage.getAttribute("data-mission") === "unit") {
+      y += 3;
+      await page.mouse.move(x, y);
+    }
+    await expect(stage).toHaveAttribute("data-mission", "done");
+    expect(await canvas.boundingBox()).toEqual(bounds);
+    const magnitude = async () => Number((await stage.locator(".concept-stage-mission span").textContent())?.split("= ")[1]);
+    const passed = await magnitude();
+    await page.mouse.move(x, y + 1);
+    expect(Math.abs(await magnitude() - passed)).toBeLessThan(0.05);
+    await page.mouse.move(x, y + 10);
+    await page.mouse.up();
+    expect(await magnitude()).toBeLessThan(passed);
+    expect(await canvas.boundingBox()).toEqual(bounds);
+  });
+}
 
 test("keeps the English chapter free of untranslated Korean UI", async ({ page }) => {
   const consoleErrors = watchConsoleErrors(page);

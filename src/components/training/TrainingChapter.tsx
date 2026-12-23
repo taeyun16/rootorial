@@ -192,8 +192,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
             </p>
             <NumberExampleLink href="#softmax-ce" />
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("한 표본의 후보별 점수를 합이 1인 확률로 바꿉니다.", "Turn one sample’s scores into probabilities that sum to one.")}</li>
                 <li>{t("정답에 준 확률로 벌점을 구하고 한 묶음의 평균을 냅니다.", "Use the probability of each target to calculate a penalty, then average the penalties.")}</li>
@@ -201,7 +200,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
                 <li>{t("이번 묶음에서 계산한 기울기와 다음 묶음까지 남는 기록을 구분합니다.", "Distinguish the current gradients from the information kept for the next update.")}</li>
                 <li>{t("훈련에 쓴 표본과 따로 남겨 둔 표본의 손실을 비교합니다.", "Compare loss on training examples with loss on held-out examples.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
 
           <TransformerLearningGuide chapterSlug="training" />
@@ -352,8 +351,8 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
                 "Each batch creates a new grad_logits array while m, v, and step persist outside the loop. Confirm that the final one-row batch [6] runs and reaches adam_step=4 with final_full_loss=0.225353.",
               )}</p>}
               hint={<p>{t(
-                "batches의 마지막 배열을 지우거나 Adam state 초기화를 for loop 안으로 옮겨 보세요. update 횟수, 마지막 batch 처리, 최종 loss 가운데 무엇이 먼저 틀어지는지 견줘 볼 수 있습니다.",
-                "Remove the final array from batches or move Adam-state initialization inside the for loop. Compare which rule breaks first: update count, tail handling, or final loss.",
+                "batches의 마지막 배열을 지우거나 reset_moments를 True로 바꿔 매번 두 모멘트를 지워 보세요. update 횟수, 마지막 batch 처리, 최종 loss 가운데 무엇이 먼저 틀어지는지 견줘 볼 수 있습니다.",
+                "Remove the final array from batches or set reset_moments to True to clear both moment buffers before each update. Compare which rule breaks first: update count, tail handling, or final loss.",
               )}</p>}
               editorMinHeight={980}
               ariaLabel={t("한 epoch 동안 Adam을 추적하는 NumPy 코드", "NumPy code for a one-epoch Adam trace")}
@@ -479,6 +478,7 @@ export function TrainingChapter({ learnerCount = 0 }: { learnerCount?: number })
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
             <CompleteChapter
+              steps={{ lab: batchLabComplete, quiz: conceptsMastered }}
               curriculumSlug={TRANSFORMER_CURRICULUM_SLUG}
               slug="training"
               canComplete={canComplete}

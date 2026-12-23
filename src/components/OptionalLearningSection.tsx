@@ -16,7 +16,7 @@ export function LearningDisclosure({ title, children, optional = false }: { titl
       if (!id) return;
       const target = document.getElementById(id);
       const details = detailsRef.current;
-      if (!target || !details || !details.contains(target)) return;
+      if (!target || !details?.contains(target)) return;
       details.open = true;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {

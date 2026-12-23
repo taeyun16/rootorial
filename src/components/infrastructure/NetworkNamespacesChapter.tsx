@@ -98,7 +98,7 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
         <article className="lesson-article">
           <header className="lesson-hero infrastructure-lesson-hero network-namespaces-lesson-hero">
             <p className="eyebrow">
-              PROCESS → NETNS → INTERFACES / ROUTES / NEIGHBORS / SOCKETS · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
+              {isKo ? "프로그램마다 다른 네트워크 환경" : "Separate networks for different programs"} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}
             </p>
             <div className="lesson-number">01</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
@@ -108,16 +108,15 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
               "Two programs on one machine connect to 127.0.0.1. Why does only one succeed? Separate the network namespaces and compare the interfaces and sockets each program can see.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t(
                   "namespace별 lo 상태, process 위치와 socket table을 조작해 network view가 분리된다는 사실을 확인할 수 있다.",
                   "Change namespace-local lo state, process placement, and socket tables to show that network views are isolated.",
                 )}</li>
                 <li>{t(
-                  "127.0.0.1과 localhost가 호출 process의 현재 network namespace에만 닫혀 있음을 설명할 수 있다.",
-                  "Explain why 127.0.0.1 and localhost are confined to the calling process's current network namespace.",
+                  "새 소켓으로 127.0.0.1에 연결할 때 어느 네트워크 네임스페이스를 사용하는지 설명할 수 있다.",
+                  "Explain which network namespace a new socket uses for a connection to 127.0.0.1.",
                 )}</li>
                 <li>{t(
                   "process의 실행 위치, interface의 단일 소유권, socket 생성 시점의 namespace를 서로 구분할 수 있다.",
@@ -132,7 +131,7 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
                   "Predict that connecting isolated namespaces requires separate veth endpoints, a bridge or router, and routes in both directions.",
                 )}</li>
               </ul>
-            </div>
+            </details>
           </header>
           <ChapterCompassSlot />
 
@@ -171,8 +170,8 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
               "Localhost is not a global service-discovery address for the host",
             )}</h2>
             <p>{t(
-              "connect(127.0.0.1:8080)은 호출 thread가 속한 network namespace의 lo interface와 socket table만 조회합니다. host의 curl은 app namespace의 listener를 찾지 못하고, app namespace 안에서 실행한 curl만 그 listener에 도달합니다. 새로 만든 namespace는 lo가 down인 상태로 시작하므로, lo를 올리기 전에는 그 안에서 하는 loopback 연결도 실패합니다. 그래서 interface 상태도 함께 확인해야 합니다.",
-              "connect(127.0.0.1:8080) consults only the lo interface and socket table in the calling thread's network namespace. A host curl cannot discover a listener in the app namespace; only a curl executed inside app can reach it. A new namespace also starts with lo down, so even a loopback connection inside it fails until lo is brought up. Check that state too.",
+              "이 실습에서는 curl이 실행된 곳에서 소켓을 새로 만듭니다. 127.0.0.1:8080은 소켓이 생성된 네임스페이스의 루프백을 가리킵니다. 기존 소켓을 넘겨받은 경우는 다릅니다. host의 curl은 app namespace의 listener를 찾지 못하고, app namespace 안에서 실행한 curl만 그 listener에 도달합니다. 새로 만든 namespace는 lo가 down인 상태로 시작하므로, lo를 올리기 전에는 그 안에서 하는 loopback 연결도 실패합니다. 그래서 interface 상태도 함께 확인해야 합니다.",
+              "In this lab curl creates a fresh socket where it runs. Connecting to 127.0.0.1:8080 uses loopback in the socket’s creation namespace. Inheriting a socket created elsewhere is a different case. A host curl cannot discover a listener in the app namespace; only a curl executed inside app can reach it. A new namespace also starts with lo down, so even a loopback connection inside it fails until lo is brought up. Check that state too.",
             )}</p>
             <div className="namespace-loopback-strip" role="group" aria-label={t("host와 app namespace의 loopback 비교", "Comparison of host and app namespace loopback")}>
               <span><small>HOST PROCESS</small><strong>127.0.0.1</strong><p>host lo → host sockets</p></span>
@@ -185,8 +184,8 @@ export function NetworkNamespacesChapter({ learnerCount = 0 }: { learnerCount?: 
                 "Predict: if both host and app listen on 127.0.0.1:8080, which server does a host curl reach?",
               )}</summary>
               <p>{t(
-                "host namespace의 server에만 도달합니다. 같은 IP와 port 문자열은 충돌하지 않습니다. 두 bind는 서로 다른 socket table에 있고, 호출 process의 namespace가 조회할 table을 먼저 결정합니다.",
-                "It reaches only the server in the host namespace. The identical IP and port strings do not conflict: the binds live in different socket tables, and the calling process's namespace selects which table is searched.",
+                "host namespace의 server에만 도달합니다. 같은 IP와 port 문자열은 충돌하지 않습니다. 두 bind는 서로 다른 socket table에 있고, 새 소켓이 속한 namespace에서 조회합니다.",
+                "It reaches only the server in the host namespace. The identical IP and port strings do not conflict: the binds live in different socket tables, and the new socket’s namespace selects the table.",
               )}</p>
             </details>
           </section>
@@ -295,6 +294,7 @@ sudo ip netns exec app ss -lnt '( sport = :8080 )'`}</pre>
               </span>
             </div>
             <CompleteChapter
+              steps={{ lab: topologyLabComplete, followUp: incidentsComplete, quiz: conceptsMastered }}
               curriculumSlug={INFRASTRUCTURE_CURRICULUM_SLUG}
               slug="network-namespaces-and-boundaries"
               canComplete={canComplete}

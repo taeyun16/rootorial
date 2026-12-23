@@ -207,7 +207,6 @@ export function LinuxProcessIncidentLab({
                 disabled={solved}
                 onValueChange={(value) => setActions((current) => ({ ...current, [id]: value }))}
                 options={[
-                  { value: "", label: t("동작 선택", "Choose an action") },
                   ...processIncidentActionIds.map((action) => ({ value: action, label: actionCopy[action][locale] })),
                 ]}
               />

@@ -98,6 +98,22 @@ export function ServicePathView({
         <span className={`service-state-badge is-${visual?.pathState ?? "not-run"}`}>{reason}</span>
       </div>
 
+      {draft.mode === "dns-lifecycle" ? <div className="expiry-clock">
+        <strong>TTL · {draft.ttlSeconds}s</strong>
+        {[draft.beforeExpirySeconds, draft.atExpirySeconds].map((at,index) => {
+          const seconds = Math.max(0, draft.cacheStoredAtSeconds + draft.ttlSeconds - at);
+          return <div key={index === 0 ? "before" : "at"}>
+            <span>t = {at}s</span>
+            <meter min={0} max={Math.max(1,draft.ttlSeconds)} value={seconds} aria-label={"TTL · t=" + at} />
+            <b>{seconds}s {t("남음", "left")}</b>
+          </div>;
+        })}
+      </div> : <div className="backend-strip">
+        <strong>{draft.algorithm}</strong>
+        {draft.backends.map(backend => <span key={backend.id} data-lit={backend.id === selectedBackend}>
+          {backend.registered && backend.health === "healthy" ? "✓ " : "× "}{backend.id}
+        </span>)}
+      </div>}
       <div className="service-map" role="group" aria-labelledby={`${titleId} ${descriptionId}`}>
         <p className="sr-only" id={descriptionId}>{describePath()}</p>
         <svg className="service-map-connectors" viewBox="0 0 1000 180" preserveAspectRatio="none" aria-hidden="true">
@@ -131,6 +147,10 @@ export function ServicePathView({
 
       {draft.mode === "dns-lifecycle" ? (
         <div id="service-settings" className="service-direct-controls practice-start">
+          <div className="design-scope">
+            <span>DNS · TTL {draft.ttlSeconds}s</span>
+            <b>{t("만료", "Expiry")} · t={draft.cacheStoredAtSeconds + draft.ttlSeconds}</b>
+          </div>
           <div className="service-ttl-timeline" aria-label={t("DNS TTL handoff timeline", "DNS TTL handoff timeline")}>
             <div data-time-state="cached"><span>t={draft.cacheStoredAtSeconds}</span><strong>{t("주소 저장", "CACHE STORED")}</strong><code>{draft.cachedAddress}</code></div>
             {[draft.beforeExpirySeconds, draft.atExpirySeconds].map((at, index) => {

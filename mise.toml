@@ -1,0 +1,3 @@
+[tools]
+# baton.toml 의 toolchain_expect("v22.") 및 CI(Node 22)와 맞춘다.
+node = "22"

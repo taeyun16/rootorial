@@ -14,6 +14,7 @@
 			"tools/**",
 			"*.ts",
 			"!src/routeTree.gen.ts",
+			"!worker-configuration.d.ts",
 			"!**/*.css",
 			"!**/*.svg",
 			"!!outputs",
@@ -49,7 +50,6 @@
 				"useValidAnchor": "warn"
 			},
 			"correctness": {
-				"noComponentHookFactories": "warn",
 				"useExhaustiveDependencies": "warn"
 			},
 			"security": {
@@ -57,10 +57,7 @@
 			},
 			"suspicious": {
 				"noArrayIndexKey": "warn",
-				"noControlCharactersInRegex": "warn",
-				"noEmptyInterface": "warn",
-				"noImplicitAnyLet": "warn",
-				"useIterableCallbackReturn": "warn"
+				"noControlCharactersInRegex": "warn"
 			}
 		}
 	}

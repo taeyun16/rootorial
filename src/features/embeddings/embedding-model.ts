@@ -93,7 +93,7 @@ function assertTable(table: readonly (readonly number[])[]): asserts table is Em
   if (table.length !== embeddingVocabulary.length) {
     throw new Error("Embedding table must have one row per vocabulary item");
   }
-  table.forEach((row, index) => assertVector(row, `Embedding row ${index}`));
+  table.forEach((row, index) => { assertVector(row, `Embedding row ${index}`); });
 }
 
 function assertTokenId(id: number) {

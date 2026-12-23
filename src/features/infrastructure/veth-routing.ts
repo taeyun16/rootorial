@@ -278,8 +278,9 @@ function createMachine(draft: VethTopologyDraft): VethTopologyMachine {
 function pathStages(
   direction: "forward" | "return",
   rows: ReadonlyArray<{ id: string; label: string; ready: boolean; reason: VethTopologyFailureReason }>,
+  canStart = true,
 ): VethTopologyPathStage[] {
-  let blocked = false;
+  let blocked = !canStart;
   return rows.map((row) => {
     if (blocked) return { id: row.id, direction, label: row.label, status: "pending", reason: null };
     if (!row.ready) {
@@ -326,38 +327,33 @@ export function evaluateVethTopology(draft: VethTopologyDraft): VethTopologyEval
     "return-route": returnRoute,
     "app-listener": draft.appListenerUp,
   };
-  let reason: VethTopologyFailureReason = "connected";
-  if (!validAddresses) reason = "invalid-address";
-  else if (!distinctAddresses) reason = "duplicate-address";
-  else if (!peerPlacement) reason = draft.mode === "bridge" ? "bridge-port-missing" : "veth-peer-missing";
-  else if (!linksUp) reason = "interface-down";
-  else if (!addressPlan) reason = routerSubnetsOverlap ? "overlapping-router-subnets" : "invalid-address";
-  else if (draft.mode === "router" && draft.clientForwardRoute === "wrong-gateway") reason = "gateway-off-link";
-  else if (!clientForwardRoute) reason = "no-forward-route";
-  else if (!transitForwarding) reason = "forwarding-disabled";
-  else if (draft.mode === "router" && draft.appReturnRoute === "wrong-gateway") reason = "gateway-off-link";
-  else if (!returnRoute) reason = "no-return-route";
-  else if (!draft.appListenerUp) reason = "listener-missing";
-  const sharedReady = validAddresses && distinctAddresses && peerPlacement && linksUp && addressPlan;
+  const routeFailure: VethTopologyFailureReason =
+    !validAddresses ? "invalid-address" :
+    !distinctAddresses ? "duplicate-address" :
+    routerSubnetsOverlap ? "overlapping-router-subnets" :
+    !addressPlan ? "invalid-address" :
+    draft.clientForwardRoute === "wrong-gateway" ? "gateway-off-link" : "no-forward-route";
+  const addressed = validAddresses && distinctAddresses && addressPlan;
+  const peerFailure = draft.mode === "bridge" ? "bridge-port-missing" : "veth-peer-missing";
   const forwardPath = pathStages("forward", [
-    { id: "client-route", label: "client route lookup", ready: sharedReady && clientForwardRoute, reason: reason === "connected" ? "no-forward-route" : reason },
-    { id: "client-veth", label: "client veth pair", ready: linksUp && peerPlacement, reason: !linksUp ? "interface-down" : "veth-peer-missing" },
+    { id: "client-route", label: "client route lookup", ready: addressed && clientForwardRoute, reason: routeFailure },
+    { id: "client-veth", label: "client veth pair", ready: draft.clientLinkUp && draft.clientPeerTarget === expectedTarget, reason: draft.clientPeerTarget !== expectedTarget ? peerFailure : "interface-down" },
     { id: "transit", label: draft.mode === "bridge" ? "br0 L2 forwarding" : "router IP forwarding", ready: transitForwarding, reason: draft.mode === "bridge" ? "bridge-port-missing" : "forwarding-disabled" },
-    { id: "app-veth", label: "app veth pair", ready: linksUp && peerPlacement, reason: !linksUp ? "interface-down" : "veth-peer-missing" },
+    { id: "app-veth", label: "app veth pair", ready: draft.appLinkUp && draft.appPeerTarget === expectedTarget, reason: draft.appPeerTarget !== expectedTarget ? peerFailure : "interface-down" },
     { id: "app-listener", label: "app 0.0.0.0:8080", ready: draft.appListenerUp, reason: "listener-missing" },
   ]);
   const returnPath = pathStages("return", [
-    { id: "app-return-route", label: "app return route", ready: sharedReady && returnRoute, reason: reason === "connected" ? "no-return-route" : reason },
-    { id: "app-veth-return", label: "app veth pair", ready: linksUp && peerPlacement, reason: !linksUp ? "interface-down" : "veth-peer-missing" },
+    { id: "app-return-route", label: "app return route", ready: addressed && returnRoute, reason: draft.appReturnRoute === "wrong-gateway" ? "gateway-off-link" : "no-return-route" },
+    { id: "app-veth-return", label: "app veth pair", ready: draft.appLinkUp && draft.appPeerTarget === expectedTarget, reason: draft.appPeerTarget !== expectedTarget ? peerFailure : "interface-down" },
     { id: "transit-return", label: draft.mode === "bridge" ? "br0 L2 forwarding" : "router IP forwarding", ready: transitForwarding, reason: draft.mode === "bridge" ? "bridge-port-missing" : "forwarding-disabled" },
-    { id: "client-veth-return", label: "client veth pair", ready: linksUp && peerPlacement, reason: !linksUp ? "interface-down" : "veth-peer-missing" },
+    { id: "client-veth-return", label: "client veth pair", ready: draft.clientLinkUp && draft.clientPeerTarget === expectedTarget, reason: draft.clientPeerTarget !== expectedTarget ? peerFailure : "interface-down" },
     { id: "client-reply", label: "client receives reply", ready: true, reason: "connected" },
-  ]);
+  ], forwardPath.every(stage => stage.status === "passed"));
   return {
     passed: Object.values(checks).every(Boolean),
     mode: draft.mode,
     checks,
-    reason,
+    reason: [...forwardPath, ...returnPath].find(stage => stage.status === "blocked")?.reason ?? "connected",
     forwardPath,
     returnPath,
     machine,

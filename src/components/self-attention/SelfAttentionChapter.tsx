@@ -188,8 +188,7 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
             </p>
             <NumberExampleLink href="#projections" />
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives">
-              <span>{t("학습 목표", "LEARNING OBJECTIVES")}</span>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary>
               <ul>
                 <li>{t("한 단어의 숫자에서 질문, 비교할 단서, 가져올 값을 만듭니다.", "Turn one token into a query, a clue to match, and a value to retrieve.")}</li>
                 <li>{t("점수를 작게 조절하면 한 단어에 쏠리던 비율이 어떻게 달라지는지 봅니다.", "See how scaling scores down spreads attention across words.")}</li>
@@ -197,7 +196,7 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
                 <li>{t("여러 묶음에서 따로 구한 결과를 같은 단어끼리 이어 붙입니다.", "Join the results from separate groups for the same word.")}</li>
                 <li>{t("미래를 가리는 일과 단어의 위치를 알려 주는 일을 구분합니다.", "Distinguish hiding the future from telling the model the position of a word.")}</li>
               </ul>
-            </div>
+            </details>
           </header>
 
           <TransformerLearningGuide chapterSlug="self-attention" />
@@ -369,7 +368,7 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
               initialCode={selfAttentionForwardTraceCode}
               supportCode={selfAttentionForwardTraceSupportCode}
               description={<p>{t("[4,4] 입력을 Q/K/V로 projection하고 [2,4,2] head로 나눕니다. sat의 head 1 score [2,1,0,1](scaling 전), mask 뒤의 weight, context, [4] concat이 위의 수치 추적과 같은지 확인하세요.", "Project the [4,4] input into Q/K/V and split it into [2,4,2] heads. Verify that sat's head 1 raw scores [2,1,0,1], masked weights, context, and [4] concatenation match the worked trace above.")}</p>}
-              hint={<p>{t("key_visible의 마지막 값을 True로 바꿔, padding key가 실제 행의 분모와 context를 어떻게 바꾸는지 본 뒤 셀을 초기화하세요.", "Change the final key_visible value to True, observe how a padding key changes active-row denominators and contexts, then reset the cell.")}</p>}
+              hint={<p>{t("key_visible의 마지막 값(PAD)만 True로 바꾸세요. sat은 미래의 PAD를 볼 수 없어 weights_sat의 끝은 0입니다. 인과 마스크를 뺀 비교값 padding_weight_without_causal은 어떻게 바뀌나요? 원래대로 돌리고 두 번째 값(cat)만 False로 바꿔 sat의 가중치와 context를 비교하세요.", "Set only the final key_visible entry (PAD) to True. In weights_sat the future PAD still gets zero. What changes in padding_weight_without_causal when the causal mask is removed? Restore the original, then set only the second entry (cat) to False and compare sat’s weights and context.")}</p>}
               editorMinHeight={850}
               ariaLabel={t("Self-Attention의 projection과 concat NumPy 코드", "NumPy code for self-attention projections and concatenation")}
             />
@@ -419,7 +418,7 @@ export function SelfAttentionChapter({ learnerCount = 0 }: { learnerCount?: numb
               <span className={`is-optional${debuggerComplete ? " is-complete" : ""}`}>{debuggerComplete ? "✓" : t("선택", "Optional")} {t("causal multi-head 바로잡기", "Causal multi-head repairs")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("이해 확인 5문제", "Five concept questions")}</span>
             </div>
-            <CompleteChapter curriculumSlug={TRANSFORMER_CURRICULUM_SLUG} slug="self-attention" canComplete={canComplete} lockedMessage={t("핵심 과제 세 개와 이해 확인 다섯 문제를 마치세요. 나머지 과제와 디버거는 선택입니다.", "Complete the three core challenges and all five concept checks. The remaining challenges and debugger are optional.")} />
+            <CompleteChapter steps={{ lab: labComplete, quiz: conceptsMastered }} curriculumSlug={TRANSFORMER_CURRICULUM_SLUG} slug="self-attention" canComplete={canComplete} lockedMessage={t("핵심 과제 세 개와 이해 확인 다섯 문제를 마치세요. 나머지 과제와 디버거는 선택입니다.", "Complete the three core challenges and all five concept checks. The remaining challenges and debugger are optional.")} />
           </section>
 
           <CitationSection

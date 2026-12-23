@@ -1,7 +1,7 @@
+import { TraceRail } from "../interactive/SignalReadout";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   TRANSFORMER_BLOCK_LAYER_NORM_EPSILON,
-  canonicalTransformerBlockConfig,
   emptyTransformerBlockLabEvidence,
   evaluateTransformerBlockLabMastery,
   gradeTransformerBlockChallenge,
@@ -345,11 +345,14 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
 
   return (
     <InteractiveLab
+      preview={<div className="lab-strip">
+        {transformerBlockChallengeIds.map((id, i) => <i key={id} data-current={challengeId === id}>{["E+P","LN","Attn","FFN","out"][i]}</i>)}
+      </div>}
       kicker={t("CORE LAB · 핵심 3 + 선택 2 · PREDICT → CONFIGURE → ASSEMBLE → INSPECT", "CORE LAB · 3 CORE + 2 OPTIONAL · PREDICT → CONFIGURE → ASSEMBLE → INSPECT")}
       title={t("한 행을 정규화하고 블록을 조립하세요", "Normalize a row and build a block")}
       description={t("② LayerNorm, ④ 행별 FFN, ⑤ 다음 블록에 전달을 마치면 통과합니다. ①과 ③은 선택 복습입니다.", "Complete the three core challenges: LayerNorm, FFN, and block handoff. The other two are optional.")}
       className="transformer-block-workbench"
-      actions={<button ref={resetButtonRef} type="button" className="button button-ghost" aria-label={t("실습 전체 초기화 · Transformer block 실습 전체 초기화", "Reset entire lab · Reset the entire Transformer block lab")} onClick={resetAll}>{t("실습 전체 초기화", "Reset entire lab")}</button>}
+      resetAction={<button ref={resetButtonRef} type="button" className="button button-ghost" aria-label={t("실습 전체 초기화 · Transformer block 실습 전체 초기화", "Reset entire lab · Reset the entire Transformer block lab")} onClick={resetAll}>{t("실습 전체 초기화", "Reset entire lab")}</button>}
     >
       <div data-interactive-ready={interactiveReady ? "true" : "false"}>
         <div className="transformer-block-preset-row" role="group" aria-label={t("Transformer block challenge preset", "Transformer block challenges")}>
@@ -389,6 +392,12 @@ export function TransformerBlockLab({ onCompletionChange }: { onCompletionChange
 
         <StepExplorer stages={stages} activeStage={activeStage} onStageChange={(stage) => { setActiveStage(stage); setSelectedCell(null); }} ariaLabel={t("Transformer block 계산 단계", "Transformer block computation stages")} panelId="transformer-block-stage-panel" />
 
+        <TraceRail title={t("잔차 경로 · 첫 특징 d0", "Residual path · first feature d0") + " · " + rowLabels[row]}
+          nodes={[
+            { name: "x₀", value: trace?.x0[row]?.[0]?.toFixed(3) ?? "E + P" },
+            { name: configState.firstResidual ? "x₀ + Attn" : "Attn", value: trace?.residual1[row]?.[0]?.toFixed(3) ?? "x₁", state: configState.firstResidual ? "active" : "stop" },
+            { name: configState.secondResidual ? "x₁ + FFN" : "FFN", value: trace?.output[row]?.[0]?.toFixed(3) ?? "x₂", state: configState.secondResidual ? "active" : "stop" },
+          ]} />
         <div className="transformer-block-stage-panel" id="transformer-block-stage-panel">
           {!trace ? <header><span>{activeStage.toUpperCase()}</span><strong>{t("아직 조립해 실행한 결과가 없습니다", "No assembly trace yet")}</strong><p>{t("예측을 고르고 block을 실행하면 이 단계의 행렬과 조건이 나타납니다.", "Choose a prediction and run the block to reveal this stage's matrices and conditions.")}</p></header> : null}
           {trace && activeStage === "position-input" ? <>

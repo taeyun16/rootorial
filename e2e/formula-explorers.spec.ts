@@ -49,34 +49,77 @@ for (const width of [1440, 390]) {
   });
 }
 
-for (const width of [360, 390, 1440]) for (const lang of ["ko", "en"]) {
-  test("sigmoid mobile labels remain readable and separated at " + width + "px " + lang, async ({ browser }) => {
-    const context = await browser.newContext({ viewport: { width, height: 900 }, isMobile: width < 600, hasTouch: width < 600 });
-    const page = await context.newPage();
-    try {
-    await page.goto(preview + "/admin/preview/curricula/transformer-from-zero/chapters/neural-networks?lang=" + lang);
+for (const lang of ["ko", "en"]) {
+  test("finite differences show verifiable small steps and sign changes · " + lang, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 820 });
+    await page.goto(preview + "/admin/preview/curricula/transformer-from-zero/chapters/optimization?lang=" + lang);
     await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
-    const example = page.locator('[data-formula-explorer="sigmoid-bce"]');
-    await expect(example.getByRole("status")).toBeVisible();
-    for (const svg of await example.locator(".formula-explorer-plot svg").all()) {
-      const result = await svg.evaluate(node => {
-        const box = node.getBoundingClientRect();
-        const labels = [...node.querySelectorAll("text")].map(text => {
-          const bounds = text.getBoundingClientRect();
-          return { text: text.textContent, x: bounds.left, y: bounds.top, right: bounds.right, bottom: bounds.bottom,
-            fontPx: parseFloat(getComputedStyle(text).fontSize) * text.getScreenCTM()!.a };
-        });
-        const clipped = labels.filter(label => label.x < box.left - 1 || label.right > box.right + 1 || label.y < box.top - 1 || label.bottom > box.bottom + 1);
-        const overlaps = labels.flatMap((a, index) => labels.slice(index + 1).filter(b => a.x < b.right && a.right > b.x && a.y < b.bottom && a.bottom > b.y).map(b => [a.text, b.text]));
-        return { minFont: Math.min(...labels.map(label => label.fontPx)), clipped, overlaps };
-      });
-      expect(result.clipped).toEqual([]);
-      expect(result.overlaps).toEqual([]);
-      if (width < 600) expect(result.minFont).toBeGreaterThanOrEqual(12);
-    }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width + 1);
-    } finally { await context.close(); }
+    const example = page.locator('[data-formula-explorer="finite-difference"]');
+    await page.locator("details.optional-learning-section").filter({ has: example }).locator(":scope > summary").click();
+    const result = example.getByRole("status");
+    const sliders = example.getByRole("slider");
+    await sliders.last().press("Home");
+    // (0.65^4 − 0.55^4) / (4 × 0.1)
+    await expect.soft(result).toContainText("0.0446265625", { timeout: 1500 });
+    await expect.soft(result).toContainText("0.0228765625", { timeout: 1500 });
+    await expect(result).toContainText("0.2175");
+    const markers = example.locator("circle");
+    await expect(markers).toHaveCount(2);
+    await expect.poll(() => markers.evaluateAll(([a, b]) =>
+      b.getBoundingClientRect().left - a.getBoundingClientRect().right)).toBeGreaterThan(1);
+    await sliders.first().fill("-0.6");
+    await expect(result).toContainText("-0.2175");
+    await expect(result).toContainText("-0.216");
+    await sliders.first().fill("0.1");
+    const tick = example.locator("svg text").filter({ hasText: /^-0\.004$/ });
+    await expect(tick).toBeVisible();
+    expect(await tick.evaluate(node =>
+      node.getBoundingClientRect().left - (node.closest("svg")?.getBoundingClientRect().left ?? Infinity)
+    )).toBeGreaterThanOrEqual(0);
+    await sliders.first().fill("0");
+    await expect(result).toContainText("0.0000015625");
+    await expect(result).toContainText("0 / 0.1 = 0");
+    await sliders.first().fill("1");
+    await sliders.last().press("End");
+    await expect(result).toContainText("4 / 2 = 2");
+    await expect(result).not.toContainText("e-");
+    expect(await example.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   });
+
+  for (const width of [320, 360, 390, 768, 1440]) {
+    test(`plot labels remain readable and separated at ${width}px ${lang}`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width, height: 900 }, isMobile: width < 600, hasTouch: width < 600 });
+      const page = await context.newPage();
+      try {
+        for (const chapter of ["optimization", "neural-networks", "transformer-block"]) {
+          await page.goto(preview + "/admin/preview/curricula/transformer-from-zero/chapters/" + chapter + "?lang=" + lang);
+          await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+          const plots = page.locator(".formula-explorer-plot svg");
+          if (chapter === "optimization") {
+            await page.locator("details.optional-learning-section").filter({ has: plots }).locator(":scope > summary").click();
+          }
+          await expect(plots).toHaveCount(chapter === "optimization" ? 1 : 2);
+          await page.evaluate(() => document.fonts.ready);
+          for (const svg of await plots.all()) {
+            await svg.scrollIntoViewIfNeeded();
+            await expect(svg).toBeVisible();
+            await expect.poll(() => svg.evaluate(node => {
+              const box = node.getBoundingClientRect();
+              const labels = [...node.querySelectorAll("text")].map(text => {
+                const bounds = text.getBoundingClientRect();
+                return { text: text.textContent, x: bounds.left, y: bounds.top, right: bounds.right, bottom: bounds.bottom,
+                  fontPx: parseFloat(getComputedStyle(text).fontSize) * text.getScreenCTM()!.a };
+              });
+              const clipped = labels.filter(label => label.x < box.left - 1 || label.right > box.right + 1 || label.y < box.top - 1 || label.bottom > box.bottom + 1);
+              const overlaps = labels.flatMap((a, index) => labels.slice(index + 1).filter(b => a.x < b.right && a.right > b.x && a.y < b.bottom && a.bottom > b.y).map(b => [a.text, b.text]));
+              return { readable: labels.length > 0 && labels.every(label => label.fontPx >= 12), clipped, overlaps };
+            }), { message: chapter }).toEqual({ readable: true, clipped: [], overlaps: [] });
+          }
+          expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width + 1);
+        }
+      } finally { await context.close(); }
+    });
+  }
 }
 
 test("rounded normalization uses approximation while exact coordinates retain equality", async ({ page }) => {

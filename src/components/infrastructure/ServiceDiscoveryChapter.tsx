@@ -83,7 +83,7 @@ export function ServiceDiscoveryChapter({ learnerCount = 0 }: { learnerCount?: n
         <ChapterToc items={[...tocItems[locale]]} />
         <article className="lesson-article">
           <header className="lesson-hero infrastructure-lesson-hero service-discovery-lesson-hero">
-            <p className="eyebrow">NAME → TTL CACHE → L4 VIP → HEALTHY SET → CONNECTION · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
+            <p className="eyebrow">{isKo ? "요청을 받을 서버 고르기" : "Choosing a server for a request"} · {isKo ? `약 ${chapter.estimatedMinutes}분` : `ABOUT ${chapter.estimatedMinutes} MIN`}</p>
             <div className="lesson-number">05</div>
             <h1><BreakableTitle text={chapter.title} /></h1>
             <ChapterStartSlot />
@@ -92,13 +92,13 @@ export function ServiceDiscoveryChapter({ learnerCount = 0 }: { learnerCount?: n
               "The service name stays the same but a server address changes. Where will an existing connection and the next new connection go? Vary the DNS cache lifetime and server health to find out.",
             )}</p>
             <PublicLearningProof count={learnerCount} locale={locale} scope="chapter" />
-            <div className="lesson-objectives"><span>{t("학습 목표", "LEARNING OBJECTIVES")}</span><ul>
+            <details className="lesson-objectives"><summary>{t("학습 목표", "LEARNING OBJECTIVES")}</summary><ul>
               <li>{t("authority record 변경과 resolver cache 만료를 분리하고 TTL 경계값을 확인할 수 있다.", "Separate a record change at the authority from resolver-cache expiry, and find the exact moment the TTL runs out.")}</li>
               <li>{t("stable name, VIP listener와 backend endpoint를 서로 다른 service-path object로 추적할 수 있다.", "Track the stable name, VIP listener, and backend endpoints as distinct service-path objects.")}</li>
               <li>{t("registered, healthy, draining state를 분리해 신규 connection 후보 set을 만들 수 있다.", "Separate registered, healthy, and draining state to build the new-connection candidate set.")}</li>
               <li>{t("L4 load balancer는 HTTP 요청마다가 아니라 connection마다 backend를 고른다는 점을 설명할 수 있다.", "Explain that Layer 4 selection applies to connection flows rather than individual HTTP requests.")}</li>
               <li>{t("고정돼 있던 backend가 실패하면, 지금 healthy한 backend 가운데에서 다시 연결할 수 있다.", "Remap affinity against the current healthy set after a sticky target fails.")}</li>
-            </ul></div>
+            </ul></details>
           </header>
           <ChapterCompassSlot />
 
@@ -139,8 +139,8 @@ export function ServiceDiscoveryChapter({ learnerCount = 0 }: { learnerCount?: n
             <div className="margin-label">04 — REGISTRATION IS NOT READINESS</div>
             <h2>{t("pool에 존재하는 backend와 신규 flow를 받을 backend를 분리합니다", "Separate backends present in the pool from backends eligible for new flows")}</h2>
             <p>{withInlineCode(t(
-              "registered는 control plane이 endpoint를 알고 있다는 뜻입니다. health probe는 실제 backend namespace의 service port에서 readiness를 관찰해야 하며, draining은 기존 connection을 마치되 새 connection을 받지 않는 상태입니다. 이 챕터의 후보 조건은 `registered && healthy && !draining`입니다.",
-              "Registered means the control plane knows the endpoint. A health probe must observe readiness at the real service port in the backend namespace. Draining allows existing connections to finish while rejecting new ones. This chapter's candidate condition is `registered && healthy && !draining`.",
+              "registered는 control plane이 endpoint를 알고 있다는 뜻입니다. 이 모델은 적격 대상이 없으면 새 연결을 거부하며, 모두 비정상일 때도 전송하는 fail-open 정책은 쓰지 않습니다. 여기서 health probe는 실제 backend namespace의 service port에서 readiness를 관찰해야 하며, draining은 기존 connection을 마치되 새 connection을 받지 않는 상태입니다. 이 챕터의 후보 조건은 `registered && healthy && !draining`입니다.",
+              "Registered means the control plane knows the endpoint. This model rejects new connections if no candidate qualifies. It does not use fail-open routing when all targets are unhealthy. Here a health probe must observe readiness at the real service port in the backend namespace. Draining allows existing connections to finish while rejecting new ones. This chapter's candidate condition is `registered && healthy && !draining`.",
             ))}</p>
             <div className="service-health-grid"><article><span>REGISTERED</span><strong>discovered</strong><p>{t("pool membership 사실", "Pool-membership fact")}</p></article><article><span>HEALTHY</span><strong>probe passed</strong><p>{t("현재 service readiness 증거", "Current service-readiness evidence")}</p></article><article><span>DRAINING</span><strong>no new flow</strong><p>{t("기존 flow만 종료", "Only existing flows finish")}</p></article></div>
           </section>
@@ -149,8 +149,8 @@ export function ServiceDiscoveryChapter({ learnerCount = 0 }: { learnerCount?: n
             <div className="margin-label">05 — AFFINITY STAYS INSIDE THE HEALTHY SET</div>
             <h2>{t("sticky mapping은 같은 backend로 이어 주지만 health 검사 결과를 뒤집지는 못합니다", "A sticky mapping keeps a client on one backend, but it cannot override a failed health check")}</h2>
             <p>{t(
-              "round-robin은 eligible set에 새 flow를 순환 배치합니다. source affinity는 같은 key를 늘 같은 endpoint로 보냅니다. endpoint 안에 session 상태를 두는 workload에는 도움이 되지만, 부하가 고르게 나뉘지 않을 수 있습니다. 어느 algorithm이든 target이 unhealthy가 되면 현재 eligible set에서 다시 선택해야 합니다.",
-              "Round robin rotates new flows across the eligible set. Source affinity maps the same key to the same endpoint, which can preserve continuity for workloads with session-local state but may skew distribution. Under either algorithm, an unhealthy target must be reselected from the current eligible set.",
+              "round-robin은 eligible set에 새 flow를 순환 배치합니다. source affinity는 매핑이 유효하고 대상이 적격인 동안 같은 key를 같은 endpoint로 보냅니다. endpoint 안에 session 상태를 두는 workload에는 도움이 되지만, 부하가 고르게 나뉘지 않을 수 있습니다. 어느 algorithm이든 target이 unhealthy가 되면 현재 eligible set에서 다시 선택해야 합니다.",
+              "Round robin rotates new flows across the eligible set. Source affinity maps the same key to the same endpoint while its mapping is valid and the target remains eligible, which can preserve continuity for workloads with session-local state but may skew distribution. Under either algorithm, an unhealthy target must be reselected from the current eligible set.",
             )}</p>
           </section>
 
@@ -171,7 +171,7 @@ export function ServiceDiscoveryChapter({ learnerCount = 0 }: { learnerCount?: n
           <section className="article-section" id="real-linux">
             <div className="margin-label">08 — OPTIONAL LINUX OBSERVATION</div>
             <h2>{t("resolver, VIP, backend 증거를 각각의 namespace에서 읽습니다", "Read resolver, VIP, and backend evidence in their own namespaces")}</h2>
-            <p>{t("아래의 읽기 전용 명령은 이름 붙인 namespace와 필요한 권한이 있을 때만 실행해 보세요. 실제 DNS cache와 health checker는 환경마다 다르게 동작합니다. 외부 network나 root 권한은 완료 조건이 아니고, 필요한 것은 모두 브라우저의 모델로 할 수 있습니다.", "Try these read-only observations only with named namespaces and suitable permission. Real DNS caches and health checkers vary by environment; external networking and root access are not completion requirements. Everything required can be done with the model in the browser.")}</p>
+            <p>{t("실습 전용 DNS와 아래 namespace가 준비된 격리 환경에서만 실행하세요. 처음 두 명령은 현재 셸에서 이름을 조회하며 DNS 요청을 보낼 수 있습니다. dig가 없는 경우 getent의 결과만으로 DNS TTL을 판단할 수 없습니다. 실제 DNS cache와 health checker는 환경마다 다르게 동작합니다. 외부 network나 root 권한은 완료 조건이 아니고, 필요한 것은 모두 브라우저의 모델로 할 수 있습니다.", "Use only an isolated lab with its own DNS, the listed namespaces and suitable permission. The first two lookups run in the current shell and may send DNS queries. If dig is unavailable, getent alone cannot show the DNS TTL. Completion requires neither external networking nor root access. Everything required can be done with the model in the browser.")}</p>
             <pre className="network-observation-command" aria-label={t("선택 service discovery 관찰 명령", "Optional service-discovery observation commands")}>{`dig +noall +answer api.internal
 getent ahostsv4 api.internal
 ip netns exec edge ss -lnt '( sport = :8080 )'
@@ -196,7 +196,7 @@ ip netns exec app-c ss -lnt '( sport = :8080 )'`}</pre>
               <span className={incidentsComplete ? "is-complete" : undefined}>{incidentsComplete ? "✓" : "○"} {t("service-path 사례 진단", "Service-path incident diagnosis")}</span>
               <span className={conceptsMastered ? "is-complete" : undefined}>{conceptsMastered ? "✓" : "○"} {t("개념 확인", "Concept check")}</span>
             </div>
-            <CompleteChapter curriculumSlug={INFRASTRUCTURE_CURRICULUM_SLUG} slug="service-discovery-and-load-balancing" canComplete={canComplete} lockedMessage={t("두 service-path mode, 네 사례와 다섯 개념 확인을 모두 완료하세요.", "Complete both service-path modes, all four incidents, and all five concept checks.")} />
+            <CompleteChapter steps={{ lab: Object.values(labCompletion).every(Boolean), followUp: incidentsComplete, quiz: conceptsMastered }} curriculumSlug={INFRASTRUCTURE_CURRICULUM_SLUG} slug="service-discovery-and-load-balancing" canComplete={canComplete} lockedMessage={t("두 service-path mode, 네 사례와 다섯 개념 확인을 모두 완료하세요.", "Complete both service-path modes, all four incidents, and all five concept checks.")} />
           </section>
 
           <CitationSection

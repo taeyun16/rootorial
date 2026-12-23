@@ -1,3 +1,4 @@
+import { TraceRail } from "../interactive/SignalReadout";
 import { useEffect, useState } from "react";
 import {
   canMasterStorageLab,
@@ -65,7 +66,17 @@ export function LinuxStoragePathLab({
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [interactiveReady, setInteractiveReady] = useState(false);
   const [engineError, setEngineError] = useState("");
-  const labComplete = canMasterStorageLab(machine, evidence);
+  // The unmounted view is a separate path experiment. Keep the mounted
+  // machine itself so the restored trace still has the same provenance.
+  const [mountedTask, setMountedTask] = useState<{
+    machine: StorageMachine;
+    path: string;
+    offset: string;
+    prediction: typeof prediction;
+    trace: typeof trace;
+    submitted: typeof submitted;
+  } | null>(null);
+  const labComplete = canMasterStorageLab(mountedTask?.machine ?? machine, evidence);
 
   useEffect(() => setInteractiveReady(true), []);
   useEffect(() => {
@@ -85,6 +96,7 @@ export function LinuxStoragePathLab({
   const resultCurrent = submitted?.key === inputKey && submitted.machine === machine && !engineError;
 
   const reset = () => {
+    setMountedTask(null);
     setMachine(createStorageMachine());
     setPath("/srv/data/report.bin");
     setOffset("0x1340");
@@ -99,20 +111,16 @@ export function LinuxStoragePathLab({
     onCompletionChange(false);
   };
 
-  const showUnderlay = () => {
-    const nextMachine = setStorageMountActive(createStorageMachine(), "/srv/data", false);
-    setMachine(nextMachine);
-    setPath("/srv/data/README.local");
-    setOffset("0");
-    setPrediction(initialPrediction);
-    setTrace(null);
-    setSubmitted(null);
-    setEvidence(emptyStorageLabEvidence);
-    setFeedback({
-      correct: true,
-      text: t("mount를 풀면 rootfs의 README.local이 다시 보입니다. 필수 과제를 시작하려면 초기화하세요.", "With the mount removed, README.local on rootfs is visible again. Reset to start the required task."),
-    });
-    onCompletionChange(false);
+  const toggleMount = () => {
+    setMountedTask(mountedTask ? null : { machine, path, offset, prediction, trace, submitted });
+    setMachine(mountedTask?.machine ?? setStorageMountActive(machine, "/srv/data", false));
+    setPath(mountedTask?.path ?? "/srv/data/README.local");
+    setOffset(mountedTask?.offset ?? "0");
+    setPrediction(mountedTask?.prediction ?? initialPrediction);
+    setTrace(mountedTask?.trace ?? null);
+    setSubmitted(mountedTask?.submitted ?? null);
+    setEngineError("");
+    setFeedback(null);
   };
 
   const runPathTrace = () => {
@@ -138,8 +146,7 @@ export function LinuxStoragePathLab({
       };
       const actualTrace = traceStorageOffset(machine, path, byteOffset);
       const nextEvidence = storageLabEvidenceAfterResolution(machine, path, submitted, evidence);
-      const correct = path === "/srv/data/report.bin"
-        && byteOffset === 0x1340
+      const correct = (mountedTask || (path === "/srv/data/report.bin" && byteOffset === 0x1340))
         && actualTrace.found
         && actualTrace.device === submitted.device
         && actualTrace.inode === submitted.inode
@@ -149,12 +156,16 @@ export function LinuxStoragePathLab({
         && actualTrace.deviceByteAddress === submitted.deviceByteAddress;
       setTrace(actualTrace);
       setSubmitted({ key: inputKey, label: inputLabel, machine });
-      setEvidence(nextEvidence);
       setEngineError("");
-      updateCompletion(machine, nextEvidence);
+      if (!mountedTask) {
+        setEvidence(nextEvidence);
+        updateCompletion(machine, nextEvidence);
+      }
       setFeedback({
         correct,
-        text: correct
+        text: correct && mountedTask
+          ? t("비교 예측이 맞았습니다. 마운트를 복원하면 원래 과제를 이어갈 수 있습니다.", "Comparison correct. Remount to continue the original task.")
+          : correct
           ? t("예측이 맞았습니다. datafs inode 17의 logical block 1은 device block 44에 있고, block 안 offset 0x340은 그대로이므로 주소는 0x2c340입니다.", "Prediction correct. Logical block 1 of datafs inode 17 maps to device block 44; the in-block offset 0x340 carries over, giving 0x2c340.")
           : actualTrace.found
             ? t(`실제 trace는 ${actualTrace.device}:inode ${actualTrace.inode}, LBN ${actualTrace.logicalBlock}, block 안 0x${actualTrace.inBlockOffset?.toString(16)}, device block ${actualTrace.deviceBlock}, byte 0x${actualTrace.deviceByteAddress?.toString(16)}입니다. inode 번호는 filesystem과 짝을 지어야 뜻이 있으니, 둘을 함께 다시 입력하세요.`, `The trace is ${actualTrace.device}:inode ${actualTrace.inode}, LBN ${actualTrace.logicalBlock}, in-block 0x${actualTrace.inBlockOffset?.toString(16)}, device block ${actualTrace.deviceBlock}, byte 0x${actualTrace.deviceByteAddress?.toString(16)}. An inode number only means something together with its filesystem, so enter both again.`)
@@ -162,7 +173,7 @@ export function LinuxStoragePathLab({
       });
     } catch {
       setEngineError(t("저장 경로 모델을 실행하지 못했습니다. 실습을 초기화해 다시 시작하세요.", "The storage-path model could not run. Reset the lab to start again."));
-      onCompletionChange(false);
+      if (!mountedTask) onCompletionChange(false);
     }
   };
 
@@ -318,18 +329,26 @@ export function LinuxStoragePathLab({
 
   return (
     <InteractiveLab
+      preview={<div><small>/srv/data · mount</small><b>{machine.mounts.find(mount => mount.path === "/srv/data")?.active ? "datafs" : "rootfs"}</b>+ {offset || "—"}</div>}
       kicker={t("필수 실습 · PATH → BLOCK → DURABILITY", "REQUIRED LAB · PATH → BLOCK → DURABILITY")}
       title={t("파일 하나의 이름, inode, block, crash 뒤 운명을 직접 바꿔 보세요", "Change one file's names, inode, blocks, and what survives a crash")}
       description={t("예측 → 경로 추적 → hard link·unlink → fsync 없이 crash → 두 번째 write·fsync·crash를 실제로 차례대로 해야 마칠 수 있습니다. link와 unlink는 이미 디스크에 반영됐다고 보고, 두 번의 crash에서는 파일 내용이 남는지만 봅니다.", "To finish, actually run each step in order: predict → trace the path → hard link and unlink → crash without fsync → write, fsync, and crash again. Link and unlink are treated as already on disk, so the two crashes only compare whether the file contents survive.")}
       className="storage-path-lab"
-      actions={<button type="button" className="button button-secondary" onClick={reset}>{t("실습 초기화", "Reset lab")}</button>}
+      resetAction={<button type="button" className="button button-secondary" onClick={reset}>{t("실습 초기화", "Reset lab")}</button>}
     >
       <span className="sr-only" data-interactive-ready={interactiveReady ? "true" : "false"} />
       {engineError ? <div className="storage-engine-error" role="alert">{engineError}</div> : null}
       <div className="storage-lab-body">
         <div className="storage-preset-row" role="group" aria-label={t("mount 상태 고르기", "Mount state")}>
-          <button type="button" className="button button-ghost" onClick={reset}>{t("과제 시작 상태", "Task start")}</button>
-          <button type="button" className="button button-ghost" onClick={showUnderlay}>{t("unmount해 가려진 쪽 보기", "Unmount to see what was hidden")}</button>
+          <div className="mount-view" role="status">
+            <strong>/srv/data → {mountedTask ? "rootfs" : "datafs"}</strong>
+            <span>{mountedTask
+              ? t("비교 중 · README.local이 보입니다. 원래 과제의 입력과 진행은 보존됩니다.", "Comparing · README.local is visible. Your task inputs and progress are preserved.")
+              : t("datafs가 rootfs의 디렉터리를 가립니다.", "The datafs mount hides the directory on rootfs.")}</span>
+          </div>
+          <button type="button" className="button button-ghost" onClick={toggleMount}>{mountedTask
+            ? t("다시 mount하고 과제 이어가기", "Remount and resume task")
+            : t("unmount해 가려진 쪽 보기", "Unmount to see what was hidden")}</button>
         </div>
 
         <div className="storage-control-grid">
@@ -352,8 +371,14 @@ export function LinuxStoragePathLab({
           </div>
         ) : null}
 
-        {feedback ? <p className={`storage-feedback ${feedback.correct ? "is-correct" : "is-incorrect"}`} role="status" aria-live="polite">{feedback.text}</p> : <p className="storage-feedback" role="status" aria-live="polite">{t("힌트: 0x1340 ÷ 0x1000에서 quotient와 remainder를 먼저 구하세요.", "Hint: start with the quotient and remainder of 0x1340 ÷ 0x1000.")}</p>}
+        {feedback ? <p className={`storage-feedback ${feedback.correct ? "is-correct" : "is-incorrect"}`} role="status" aria-live="polite">{feedback.text}</p> : !mountedTask && <p className="storage-feedback" role="status" aria-live="polite">{t("힌트: 0x1340 ÷ 0x1000에서 quotient와 remainder를 먼저 구하세요.", "Hint: start with the quotient and remainder of 0x1340 ÷ 0x1000.")}</p>}
 
+        {trace && resultCurrent && trace.device && trace.deviceByteAddress !== null && <TraceRail title={path + " · " + offset} nodes={[
+          { name: trace.device, value: "inode " + trace.inode },
+          { name: "LBN", value: trace.logicalBlock },
+          { name: t("장치 블록", "Device block"), value: trace.deviceBlock },
+          { name: "+ " + trace.inBlockOffset + " B", value: "0x" + trace.deviceByteAddress.toString(16), state: "active" },
+        ]} />}
         {trace ? (
           <div className="storage-trace" role="group" aria-label={t("최근 path와 block trace", "Latest path and block trace")}>
             <article><span>namespace</span><strong>{trace.device ?? "—"}</strong></article>
@@ -370,7 +395,7 @@ export function LinuxStoragePathLab({
 
         <StorageStateView machine={machine} locale={locale} />
 
-        <div className="storage-control-grid" role="group" aria-label={t("link와 crash 단계", "Link and crash steps")}>
+        {!mountedTask && <div className="storage-control-grid" role="group" aria-label={t("link와 crash 단계", "Link and crash steps")}>
           <button type="button" className="button button-secondary" onClick={createLink} disabled={!evidence.pathPredictionCorrect}>{t("report.link 만들기", "Create report.link")}</button>
           <button type="button" className="button button-secondary" onClick={unlinkOriginal} disabled={!evidence.hardLinkIdentityVerified}>{t("원본 report.bin unlink", "Unlink original report.bin")}</button>
           <label className="storage-wide-control"><span>{t("cache에 쓸 값", "Value to write into cache")}</span><input aria-label={t("cache write 값", "Cache write value")} value={writeValue} onChange={(event) => setWriteValue(event.target.value)} /></label>
@@ -378,7 +403,7 @@ export function LinuxStoragePathLab({
           <button type="button" className="button button-secondary" onClick={fsyncFile} disabled={!canFsyncSecondRound}>{t("두 번째 round: file fsync", "Second round: fsync file")}</button>
           <label className="storage-wide-control"><span>{t("crash 뒤 version marker 예측", "Predict version marker after crash")}</span><input aria-label={t("crash 뒤 남을 version marker 예측", "Predicted version marker after crash")} value={crashPrediction} onChange={(event) => setCrashPrediction(event.target.value)} /></label>
           <button type="button" className="button button-primary storage-run-action" onClick={injectCrash} disabled={!evidence.unlinkLifetimeVerified}>{t("이 round crash 주입·확인", "Crash this round and evaluate")}</button>
-        </div>
+        </div>}
 
         <div className="storage-evidence" role="status" aria-live="polite">
           {evidenceRows.map(([complete, label]) => <span key={label} className={complete ? "is-complete" : undefined}>{complete ? "✓" : "○"} {label}</span>)}

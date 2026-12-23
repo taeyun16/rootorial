@@ -36,12 +36,13 @@ for (const width of [1440, 390]) {
     await expect(selected).toContainText("W = [4.6, 3.4]");
     await expect(selected).toContainText("∇L(W) = [7.2, 1.867]");
     await expect(selected).toContainText("loss = 14.267");
-    await expect(lab.locator('svg[data-selected-step="1"]')).toContainText("solid: selected update 1");
+    await expect(lab.locator('svg[data-selected-step="1"]')).toContainText("solid · step 1");
     const chart = lab.locator(".optimization-selectable-trace");
     await chart.scrollIntoViewIfNeeded();
-    const box = (await chart.boundingBox())!;
-    await chart.click({ position: { x: box.width * 52 / 420, y: box.height / 2 } });
-    await expect(step).toHaveValue("0");
+    for (const index of [12, 5, 0]) {
+      await chart.locator(".optimization-loss-point").nth(index).click();
+      await expect(step).toHaveValue(String(index));
+    }
 
     await lab.getByText("Numeric table of every update", { exact: true }).click();
     await expect(lab.locator(".optimization-numeric-trace tbody tr")).toHaveCount(13);
@@ -105,3 +106,102 @@ test("shows the flat loss when the intercept oscillates across the target", asyn
   await expect(lab.locator(".optimization-trace-summary")).toContainText("Final loss0");
   await expect(lab.locator(".optimization-evidence .is-complete")).toHaveCount(3);
 });
+
+test("η 1.10 keeps 12-step results and readable plots after resize", async ({ page }, info) => {
+  await page.setViewportSize({ width: 443, height: 900 });
+  await page.goto((process.env.CONTENT_PREVIEW_URL ?? "http://localhost:3101") + "/admin/preview/curricula/transformer-from-zero/chapters/optimization");
+  const lab = page.locator(".optimization-descent-lab");
+  await expect(lab.locator('[data-interactive-ready=true]')).toHaveCount(1);
+  await lab.getByRole("button", {name:"η 1.10"}).press("Enter");
+  await lab.locator('[data-choice-value="diverging"]').press("Space");
+  await lab.getByRole("button", {name:"12회 실행"}).press("Enter");
+  const summary = lab.locator(".optimization-trace-summary");
+  const result = (await summary.textContent()) ?? "";
+  console.log(result);
+  for (const width of [320,390,442,443,444,460,466,480,493,499,500,501,540,687,782,1440]) {
+    await page.setViewportSize({width, height:900});
+    await expect(summary).toHaveText(result);
+    const choices = lab.locator(".optimization-prediction-row [data-choice-value]");
+    const charts = lab.locator(".optimization-chart-grid svg");
+    // CSS font-size alone misses scaling by the SVG viewBox.
+    await expect.poll(() => charts.locator("text").evaluateAll(nodes => nodes.every(node => {
+      const text = node as SVGTextElement;
+      const bounds = text.getBoundingClientRect();
+      const frame = text.ownerSVGElement!.getBoundingClientRect();
+      return parseFloat(getComputedStyle(text).fontSize) * (text.getScreenCTM()?.a ?? 0) >= 14
+        && bounds.left >= frame.left - 1 && bounds.right <= frame.right + 1;
+    }))).toBe(true);
+    const [a,b] = await charts.evaluateAll(items => items.map(item => item.getBoundingClientRect()));
+    await charts.first().scrollIntoViewIfNeeded();
+    const layout = await lab.evaluate(root => ({
+      viewport: innerWidth, container: root.clientWidth,
+      choices: Array.from(root.querySelectorAll(".optimization-prediction-row [data-choice-value] strong"), text => {
+        const rect = text.getBoundingClientRect();
+        const style = getComputedStyle(text);
+        return [text.parentElement?.clientWidth ?? 0, Math.round(rect.height / parseFloat(style.lineHeight)), parseFloat(style.fontSize)];
+      }),
+    }));
+    console.log(JSON.stringify({...layout, plot: a.width, vertical: b.top >= a.bottom}));
+    expect.soft(layout.viewport).toBe(width);
+    if (width <= 540) {
+      expect.soft(layout.choices.every(([w, lines, font]) => w >= layout.container * .72 && lines <= 2 && font >= 15)).toBe(true);
+      expect.soft(a.width).toBeGreaterThan(layout.container * .82);
+    }
+    if (width === 466) {
+      await choices.first().evaluate(el => el.scrollIntoView({block:"center", behavior:"instant"}));
+      await expect(choices.last()).toBeInViewport({ratio:1});
+      await page.screenshot({path: info.outputPath("choices-466.png")});
+      await charts.first().scrollIntoViewIfNeeded();
+    }
+    await page.screenshot({path: info.outputPath("loss-" + width + ".png")});
+    expect.soft(await choices.evaluateAll(items => items.every(item => item.clientHeight >= 42 && item.clientWidth >= 106))).toBe(true);
+    expect.soft(a.width).toBeGreaterThan(230);
+    expect.soft(width <= 687 ? b.top >= a.bottom : width !== 1440 || b.top === a.top).toBe(true);
+  }
+});
+
+for (const ratio of [1, 2, 0.5]) {
+  test.describe("pixel density " + ratio, () => {
+    test.use({deviceScaleFactor:ratio});
+    test("fresh learning rate layout by CSS width and raster scale", async ({page}, info) => {
+      const width = ratio === 0.5 ? 986 : 493;
+      await page.setViewportSize({width, height:1000});
+      await page.goto((process.env.CONTENT_PREVIEW_URL ?? "http://localhost:3101") + "/admin/preview/curricula/transformer-from-zero/chapters/optimization");
+      const lab = page.locator(".optimization-descent-lab");
+      await expect(lab.locator("[data-interactive-ready=true]")).toHaveCount(1, {timeout:30000});
+      await lab.getByRole("button", {name:"η 1.10"}).press("Enter");
+      await lab.locator('[data-choice-value="diverging"]').press("Space");
+      await lab.getByRole("button", {name:"12회 실행"}).press("Enter");
+      const summary = lab.locator(".optimization-trace-summary");
+      const result = (await summary.textContent()) ?? "";
+      await page.evaluate(() => document.fonts.ready);
+      const metrics = await lab.evaluate(root => {
+        const labels = Array.from(root.querySelectorAll(".optimization-prediction-row button[data-choice-value]"));
+        const plots = Array.from(root.querySelectorAll(".optimization-chart-grid svg"));
+        return {
+          width:innerWidth, labWidth:root.clientWidth, dpr:devicePixelRatio, scale:visualViewport?.scale,
+          columns:new Set(labels.map(item=>item.getBoundingClientRect().left)).size,
+          button:labels[0].clientWidth, font:getComputedStyle(labels[0].querySelector("strong") ?? labels[0]).fontSize,
+          chartWidth:plots[0].getBoundingClientRect().width,
+          stacked:plots[0].getBoundingClientRect().bottom <= plots[1].getBoundingClientRect().top,
+        };
+      });
+      console.log(JSON.stringify(metrics));
+      await lab.locator(".optimization-prediction-row").screenshot({path:info.outputPath("predict-" + ratio + ".png")});
+      await lab.locator(".optimization-chart-grid").screenshot({path:info.outputPath("plot-" + ratio + ".png")});
+      expect(metrics.columns).toBe(1);
+      const large = lab.locator(".optimization-reading-mode");
+      await page.setViewportSize({width:1440, height:1000});
+      await large.press("Space");
+      const plots = lab.locator(".optimization-chart-grid svg");
+      const stacked = () => plots.evaluateAll(([a,b]) => a.getBoundingClientRect().bottom <= b.getBoundingClientRect().top);
+      await expect.poll(stacked).toBe(true);
+      await expect(lab.locator(".optimization-prediction-row button strong").first()).toHaveCSS("font-size","20px");
+      await large.press("Enter");
+      await expect.poll(stacked).toBe(false);
+      expect(metrics.stacked).toBe(true);
+      expect(metrics.chartWidth).toBeGreaterThan(metrics.labWidth * .8);
+      await expect(summary).toHaveText(result);
+    });
+  });
+}

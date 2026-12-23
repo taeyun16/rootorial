@@ -1,3 +1,4 @@
+import { TraceRail } from "../interactive/SignalReadout";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "../../features/localization/localization";
 import {
@@ -7,7 +8,6 @@ import {
   fullDatasetLoss,
   trainingBatchPlans,
   trainingClassNames,
-  trainingLabels,
   type BatchPlanId,
   type ParameterInspection,
   type TrainingPrediction,
@@ -205,6 +205,15 @@ export function TrainingBatchLab({
 
   return (
     <InteractiveLab
+      preview={<>
+        <svg aria-hidden="true" viewBox="0 0 112 72">
+          {trainingBatchPlans[batchPlan].map((batch, i) => <g key={batch.join("-")} transform={`translate(${i*28} 0)`}>
+            <rect x="1" y="5" width="24" height="62" rx="6" fill={i === state.cursor ? "currentColor" : "#2d6257"}/>
+            {batch.map((id,j) => <text key={id} fontSize="15" x="13" y={28+j*23} fill={i === state.cursor ? "#143932" : "white"} textAnchor="middle">{id+1}</text>)}
+          </g>)}
+        </svg>
+        <div><small>{t("갱신한 묶음","Batches updated")}</small><b>{state.cursor} / {trainingBatchPlans[batchPlan].length}</b></div>
+      </>}
       className="training-batch-lab"
       kicker={t("필수 LAB · MINI-BATCH → ADAM", "REQUIRED LAB · MINI-BATCH → ADAM")}
       title={t("이번 묶음과 전체 표본의 손실을 비교하세요", "Compare loss on this batch and all samples")}
@@ -212,7 +221,7 @@ export function TrainingBatchLab({
         "교차 엔트로피(CE)는 정답에 낮은 확률을 줄수록 커지는 벌점입니다. 이번 묶음의 평균과 일곱 표본 전체의 평균을 각각 예측한 뒤, 실행 전후의 두 값을 비교하세요.",
         "Cross-entropy (CE) is a penalty that grows as the model gives the right answer less probability. Predict the change in the average for this batch and for all seven samples. Compare both averages before and after the update.",
       )}
-      actions={(
+      resetAction={(
         <button type="button" className="button button-ghost" onClick={() => reset()}>
           {t("실습 초기화", "Reset lab")}
         </button>
@@ -245,6 +254,12 @@ export function TrainingBatchLab({
         "Start with samples grouped by class. Switch to the interleaved order and compare which samples appear together.",
       )}</p>
 
+      <TraceRail title={t("한 epoch의 표본 순서", "Sample order in one epoch")}
+        nodes={trainingBatchPlans[batchPlan].map((batch, index) => ({
+          name: (batch.length === 1 ? "Tail " : "Batch ") + (index + 1),
+          value: batch.map(id => "#" + (id + 1)).join(" · "),
+          state: index < state.cursor ? "done" : index === state.cursor ? "active" : undefined,
+        }))} />
       <div className="training-batch-planner">
         <div>
           <span>{t("표본", "SAMPLES")}</span>

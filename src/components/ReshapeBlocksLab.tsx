@@ -72,10 +72,10 @@ export function ReshapeBlocksLab() {
 
   return (
     <InteractiveLab
+      preview={<div className="lab-strip"><i>6 {isKo ? "개 원소" : "values"}</i>→<i data-current="true">{target.label}</i></div>}
       kicker="RESHAPE BLOCKS"
       title={isKo ? "값은 그대로 두고 shape만 다시 배치해 보세요" : "Keep the values and rearrange only the shape"}
       description={isKo ? "원소 여섯 개가 목표 shape를 채울 수 있는지 먼저 예측한 뒤 NumPy의 결과를 확인합니다." : "Predict whether six values can fill the target shape before revealing NumPy's result."}
-      actions={<code className="array-lab-source-count">6 {isKo ? "개 원소" : "values"}</code>}
       className="reshape-blocks-lab"
     >
       <StepExplorer

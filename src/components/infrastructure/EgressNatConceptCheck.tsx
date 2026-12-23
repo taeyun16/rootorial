@@ -46,10 +46,10 @@ export function EgressNatConceptCheck({ onMasteryChange }: { onMasteryChange: (m
     },
     {
       id: "stateful-return-path",
-      prompt: ["NAT한 연결의 reply가 돌아오려면 무엇이 꼭 필요할까요?", "What must hold for the reply to a NATed connection to get back?"],
+      prompt: ["이 실습처럼 변환 상태를 공유하지 않는 라우터에서 NAT한 연결의 reply가 돌아오려면 무엇이 꼭 필요할까요?", "In this lab the routers do not share state. How must a reply return?"],
       options: [["client-route-restores-state", "client의 route가 conntrack state를 되살린다", "the client route restores the conntrack state"], ["any-router-can-reverse", "어느 router든 주소를 되돌릴 수 있다", "any router can reverse the translation"], ["reply-must-cross-original-stateful-router", "reply가 처음 NAT한 router를 지나간다", "the reply passes through the router that did the NAT"]],
       answer: ["정답: 같은 router를 다시 지나야 합니다", "Answer: the reply must pass through the same router"],
-      why: ["translation 기록은 packet을 바꾼 router의 conntrack table에만 있습니다. reply가 다른 router로 들어오면 그 router에는 일치하는 entry가 없어 destination을 private address로 되돌릴 수 없습니다.", "The translation record exists only in the conntrack table of the router that rewrote the packet. A reply arriving at a different router finds no matching entry there, so its destination cannot be restored to the private address."],
+      why: ["다른 라우터와 상태를 동기화하는 이중화 구성은 예외입니다. 이 실습에서 translation 기록은 packet을 바꾼 router의 conntrack table에만 있습니다. reply가 다른 router로 들어오면 그 router에는 일치하는 entry가 없어 destination을 private address로 되돌릴 수 없습니다.", "A failover peer with synchronized state can also translate replies. In this lab the translation record exists only in the conntrack table of the router that rewrote the packet. A reply arriving at a different router finds no matching entry there, so its destination cannot be restored to the private address."],
     },
   ];
 

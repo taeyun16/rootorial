@@ -1,3 +1,4 @@
+import { SignalReadout } from "../interactive/SignalReadout";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   canonicalSelfAttentionConfig,
@@ -339,11 +340,14 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
 
   return (
     <InteractiveLab
+      preview={<div className="lab-strip">
+        {selfAttentionChallengeIds.map((id, i) => <i key={id} data-current={challengeId === id}>{["QKV","√d","mask","PAD","heads"][i]}</i>)}
+      </div>}
       kicker={t("CORE LAB · 핵심 3 + 선택 2 · PREDICT → CONFIGURE → RUN → INSPECT", "CORE LAB · 3 CORE + 2 OPTIONAL · PREDICT → CONFIGURE → RUN → INSPECT")}
       title={t("한 문장에서 질문과 단서를 만들어 보세요", "Build queries and keys from one sentence")}
       description={t("1번 Q·K·V 만들기, 3번 미래 가리기, 5번 헤드 합치기를 마치면 통과합니다. 점수 조절과 빈칸 가리기는 선택입니다.", "Complete tasks 1, 3 and 5 to project Q, K and V, mask future tokens and join heads. The scaling and padding challenges are optional, for a closer look.")}
       className="self-attention-workbench"
-      actions={<button ref={resetButtonRef} type="button" className="button button-ghost" aria-label={t("실습 전체 초기화 · Self-Attention 실습 전체 초기화", "Reset entire lab · Reset the entire Self-Attention lab")} onClick={resetAll}>{t("실습 전체 초기화", "Reset entire lab")}</button>}
+      resetAction={<button ref={resetButtonRef} type="button" className="button button-ghost" aria-label={t("실습 전체 초기화 · Self-Attention 실습 전체 초기화", "Reset entire lab · Reset the entire Self-Attention lab")} onClick={resetAll}>{t("실습 전체 초기화", "Reset entire lab")}</button>}
     >
       <div data-interactive-ready={interactiveReady ? "true" : "false"}>
         <div className="self-attention-preset-row" role="group" aria-label={t("Self-Attention challenge preset", "Self-Attention challenges")}>
@@ -387,6 +391,8 @@ export function SelfAttentionLab({ onCompletionChange }: { onCompletionChange: (
 
         <StepExplorer stages={stages} activeStage={activeStage} onStageChange={(stage) => { setActiveStage(stage as SelfAttentionInspectStage); setSelectedCell(null); }} ariaLabel={t("Self-Attention 계산 단계", "Self-Attention computation stages")} panelId="self-attention-stage-panel" />
 
+        {head && <SignalReadout title={"Head " + selectedHead + " · Q[" + rowLabels[selectedQuery] + "] → K"}
+          labels={rowLabels} values={head.weights[selectedQuery]} unit={1} />}
         <div className="self-attention-stage-panel" id="self-attention-stage-panel">
           {!trace ? <header><span>{activeStage.toUpperCase()}</span><strong>{t("아직 실행한 결과가 없습니다", "No executed trace yet")}</strong><p>{t("예측을 고른 뒤 실행하면 이 단계의 실제 행렬이 나타납니다.", "Choose a prediction and run the pipeline to reveal the actual matrices for this stage.")}</p></header> : null}
           {trace && head && activeStage === "projections" ? <>

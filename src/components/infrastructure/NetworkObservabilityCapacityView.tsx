@@ -150,6 +150,15 @@ export function NetworkObservabilityCapacityView({
         </div>
       ) : null}
 
+      <div className="capacity-margin">
+        <strong>{t("한도 − 요구량", "Capacity − demand")}</strong>
+        {state.metrics.map(metric => {
+          const margin = metric.capacity - metric.demand;
+          return <span key={metric.resource} data-negative={margin < 0}>
+            {resourceLabel(metric.resource)} <b>{margin >= 0 ? "+" : "−"}{formatMetric(Math.abs(margin))} {metric.unit}</b>
+          </span>;
+        })}
+      </div>
       <div className="network-observability-capacity-grid" aria-hidden="true">
         {state.metrics.map((metric) => {
           const displayedPercent = metric.displayedUtilization === null

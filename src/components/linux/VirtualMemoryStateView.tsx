@@ -14,7 +14,9 @@ function vmaPermissions(entry: VirtualMemoryMachine["processes"][MemoryProcessId
 export function VirtualMemoryStateView({
   machine,
   locale,
+  selected,
 }: {
+  selected?: { processId: MemoryProcessId; vpn: number; frame: number | null };
   machine: VirtualMemoryMachine;
   locale: "ko" | "en";
 }) {
@@ -34,7 +36,7 @@ export function VirtualMemoryStateView({
               </header>
               <div className="virtual-memory-page-list">
                 {process.pages.map((entry) => (
-                  <article key={entry.vpn} className={!entry.present ? "is-not-present" : entry.cow ? "is-cow" : undefined}>
+                  <article key={entry.vpn} data-traced={selected?.processId === processId && selected.vpn === entry.vpn} className={!entry.present ? "is-not-present" : entry.cow ? "is-cow" : undefined}>
                     <div>
                       <span>VPN 0x{entry.vpn.toString(16)}</span>
                       <strong>{entry.region}</strong>
@@ -57,7 +59,7 @@ export function VirtualMemoryStateView({
         </header>
         <div>
           {machine.frames.map((frame) => (
-            <article key={frame.id}>
+            <article key={frame.id} data-traced={selected?.frame === frame.id}>
               <strong>F{frame.id}</strong>
               <span>{frame.source}</span>
               <code>{Object.entries(frame.bytes).length > 0
