@@ -712,3 +712,17 @@ main.chapter-shell { background: var(--canvas); }
 .admin-shell .button:disabled { opacity: .5; cursor: not-allowed; }
 .linux-lab-shell .shell-inspection { background: var(--accent-soft); color: var(--text); }
 .linux-lab-shell .shell-inspection :is(b, strong) { color: var(--ink); }
+
+/* Device fonts differ in width: Linux, Windows and Android run wider than macOS.
+   Keep the name on one line and let the sign-in notice wrap instead of leaving the screen. */
+.wordmark-name { white-space: nowrap; overflow-wrap: normal; }
+@media (max-width: 760px) {
+  :is(.site-shell, .chapter-shell) .wordmark { font-size: 18px; }
+  .site-shell > .topbar .wordmark { container: none; flex: none; max-width: none; }
+  .site-shell > .topbar :is(.topnav, .auth-controls) { flex-shrink: 1; min-width: 0; }
+  .site-shell > .topbar .language-switcher { flex: none; }
+  .site-shell > .topbar .auth-setup-label { min-width: 0; white-space: normal; line-height: 1.25; }
+}
+@media (max-width: 359px) {
+  .chapter-topbar .auth-controls .auth-button { padding-inline: 4px; }
+}

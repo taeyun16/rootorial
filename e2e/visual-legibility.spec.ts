@@ -322,3 +322,43 @@ test("administrator screens and the preview index take the current colours and t
   await open(page, previewAddress("/admin/preview/curricula/?lang=ko"));
   expect(await page.locator(".local-preview-index h1").evaluate((element) => getComputedStyle(element).fontFamily)).toBe(heading);
 });
+
+// 이 사이트는 기기에 있는 글꼴을 쓴다. Linux·Windows·Android의 글꼴은 맥보다 넓다.
+test("headers fit narrow screens when the device font is wide", async ({ page }) => {
+  const measure = async (header: string) => page.locator(header).evaluate((element) => {
+    const name = element.querySelector(".wordmark-name") as Element;
+    const range = document.createRange();
+    range.selectNodeContents(name);
+    const shown = [...element.querySelectorAll("a, button, .auth-setup-label, .wordmark-name, .chapter-progress-label")]
+      .map((item) => item.getBoundingClientRect()).filter((box) => box.width > 0);
+    const actions = element.querySelector(".topnav, .chapter-header-actions") as Element;
+    return {
+      past: Math.max(0, Math.ceil(Math.max(...shown.map((box) => box.right)) - innerWidth)),
+      nameLines: new Set([...range.getClientRects()].map((box) => Math.round(box.y))).size,
+      nameUnderActions: name.getBoundingClientRect().width > 0 && range.getBoundingClientRect().right > actions.getBoundingClientRect().left,
+    };
+  });
+  for (const lang of ["ko", "en"]) {
+    for (const [address, header] of [
+      [`/?lang=${lang}`, ".platform-home > .topbar"],
+      [`/curricula/transformer-from-zero?lang=${lang}`, ".course-home > .topbar"],
+      [previewAddress(`/admin/preview/curricula/transformer-from-zero/chapters/vectors?lang=${lang}`), ".chapter-topbar"],
+      [`/experiments/linux?lang=${lang}`, ".linux-lab-shell > .topbar"],
+    ]) {
+      await open(page, address);
+      await page.addStyleTag({ content: ':root, :root * { --sans: Verdana, "DejaVu Sans", sans-serif !important; }' });
+      for (const signIn of [false, true]) {
+        // 운영에서는 이 자리에 로그인·가입 버튼이 나온다.
+        if (signIn) await page.locator(`${header} .auth-controls`).evaluate((element, labels) => {
+          element.innerHTML = `<button class="auth-button auth-button-quiet" type="button">${labels[0]}</button><button class="auth-button auth-button-primary" type="button">${labels[1]}</button>`;
+        }, lang === "ko" ? ["로그인", "가입하기"] : ["Sign in", "Sign up"]);
+        for (const width of [320, 360, 390, 430, 480]) {
+          await page.setViewportSize({ width, height: 820 });
+          const { past, nameLines, nameUnderActions } = await measure(header);
+          expect.soft({ past, wrapped: nameLines > 1, nameUnderActions }, `${header} ${lang} ${width}px${signIn ? " signed-out buttons" : ""}`)
+            .toEqual({ past: 0, wrapped: false, nameUnderActions: false });
+        }
+      }
+    }
+  }
+});
