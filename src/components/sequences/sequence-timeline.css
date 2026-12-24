@@ -50,3 +50,7 @@
   .figure-first .sequences-preset-bar button { padding-inline: 6px; }
   .figure-first :is(.sequences-preset-bar, .sequences-cell-picker, .sequences-prediction-fieldset, .sequences-timestep-picker) { padding-inline: 14px; }
 }
+/* The three answers are sentences: stacked, not squeezed into three phone columns. */
+@container bench (max-width: 700px) {
+  .chapter-shell .interactive-lab .sequences-prediction-fieldset .direct-choice-group > div { grid-template-columns: minmax(0, 1fr); }
+}

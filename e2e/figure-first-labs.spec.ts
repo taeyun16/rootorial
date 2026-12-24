@@ -174,6 +174,19 @@ for (const [name, spec] of Object.entries(figureLabs)) {
   }
 }
 
+test("the verdict is on screen after a run even when fonts make it taller", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${base}/admin/preview${linux}memory-and-virtual-addresses?lang=ko`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await page.addStyleTag({ content: ".virtual-memory-lab .ff-verdict { padding-bottom: 60px !important; }" });
+  const lab = page.locator(".virtual-memory-lab");
+  await lab.locator(".memory-preset-row button").nth(1).click();
+  await tapShape(page, lab.locator('[data-spot="mapped"]'));
+  await lab.locator(".memory-run-access").click();
+  await expect(lab.locator(".ff-verdict").first()).toHaveAttribute("data-tone", "error");
+  await expect(lab.locator(".ff-verdict").first()).toBeInViewport({ ratio: 0.98 });
+});
+
 test("the packet route can be explored without a prediction, and that does not count as finished", async ({ page }) => {
   await page.goto(`${base}/admin/preview${linux}networking-from-a-packet?lang=en`);
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");

@@ -125,8 +125,8 @@ test("the administrator sign-in screens follow the chosen language", async ({ pa
 
 for (const slug of ["vectors", "optimization", "neural-networks", "training", "embeddings", "sequences", "attention", "self-attention", "transformer-block", "mini-transformer"]) {
   test(`lab options in ${slug} are wide enough to read without breaking every word`, async ({ page }) => {
-    for (const width of [1440, 390]) {
-      await open(page, chapter("transformer-from-zero", slug), width);
+    for (const [width, locale] of [[1440, "ko"], [390, "ko"], [390, "en"]] as const) {
+      await open(page, chapter("transformer-from-zero", slug, locale), width);
       const cramped = await page.evaluate(() => {
         for (const details of document.querySelectorAll("details")) details.open = true;
         return [...document.querySelectorAll<HTMLElement>(".direct-choice button strong")].filter((label) => {
@@ -136,7 +136,7 @@ for (const slug of ["vectors", "optimization", "neural-networks", "training", "e
           return lines > 3 && label.getBoundingClientRect().width < 130;
         }).map((label) => label.textContent);
       });
-      expect(cramped, `${width}px`).toEqual([]);
+      expect(cramped, `${locale} ${width}px`).toEqual([]);
     }
   });
 }
