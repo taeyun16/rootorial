@@ -448,64 +448,63 @@ const transferHeaders = {
   en: { first: "Applied to a new problem", retry: "Correct after a hint", reveal: "Correct after viewing the answer", followFirst: "Applied to the changed condition" },
 } as const;
 
+// One test per chapter: ten chapters opened three times each came within seconds of the time limit on CI.
 for (const lang of ["ko", "en"] as const) {
-  test("transfer feedback says how the answer was reached · " + lang, async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    const copy = transferHeaders[lang];
-    for (const [slug, answer, , followAnswer] of transferCases) {
-      await test.step(slug, async () => {
-        const first = page.locator('.foundation-transfer-check [data-check-purpose="transfer"]');
-        const header = first.locator(".concept-feedback-correct .concept-feedback-header strong");
-        const status = first.locator(".concept-check-summary");
-        const open = async () => {
-          await page.goto(route(slug, lang));
-          await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
-        };
-        const wrongValue = () => first.locator(".concept-option").evaluateAll((items, value) =>
-          items.map(item => item.getAttribute("data-option-value")).find(item => item !== value) ?? "", answer);
-        const submit = () => first.locator('button[type="submit"]').click();
+  const copy = transferHeaders[lang];
+  for (const [slug, answer, , followAnswer] of transferCases) {
+    test(`transfer feedback says how the answer was reached · ${lang} · ${slug}`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      const first = page.locator('.foundation-transfer-check [data-check-purpose="transfer"]');
+      const header = first.locator(".concept-feedback-correct .concept-feedback-header strong");
+      const status = first.locator(".concept-check-summary");
+      const open = async () => {
+        await page.goto(route(slug, lang));
+        await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+      };
+      const wrongValue = () => first.locator(".concept-option").evaluateAll((items, value) =>
+        items.map(item => item.getAttribute("data-option-value")).find(item => item !== value) ?? "", answer);
+      const submit = () => first.locator('button[type="submit"]').click();
 
-        // 1. First attempt.
-        await open();
-        await first.locator(`[data-option-value="${answer}"]`).click();
-        await submit();
-        await expect(header).toHaveText(copy.first);
-        const firstStatus = (await status.textContent())?.trim();
-        const followUp = page.locator('.foundation-transfer-check [data-check-purpose="follow-up"]');
-        await followUp.locator(`[data-option-value="${followAnswer}"]`).click();
-        await followUp.locator('button[type="submit"]').click();
-        await expect(followUp.locator(".concept-feedback-correct .concept-feedback-header strong")).toHaveText(copy.followFirst);
+      // 1. First attempt.
+      await open();
+      await first.locator(`[data-option-value="${answer}"]`).click();
+      await submit();
+      await expect(header).toHaveText(copy.first);
+      const firstStatus = (await status.textContent())?.trim();
+      const followUp = page.locator('.foundation-transfer-check [data-check-purpose="follow-up"]');
+      await followUp.locator(`[data-option-value="${followAnswer}"]`).click();
+      await followUp.locator('button[type="submit"]').click();
+      await expect(followUp.locator(".concept-feedback-correct .concept-feedback-header strong")).toHaveText(copy.followFirst);
 
-        // 2. One wrong attempt with its hint, then the answer.
-        await open();
-        await first.locator(`[data-option-value="${await wrongValue()}"]`).click();
-        await submit();
-        await expect(first.locator(".concept-feedback-incorrect details")).toHaveJSProperty("open", false);
-        await first.locator(`[data-option-value="${answer}"]`).click();
-        await submit();
-        await expect(header).toHaveText(copy.retry);
-        const retryStatus = (await status.textContent())?.trim();
-        expect(retryStatus).not.toBe(firstStatus);
-        // Changing the answer and returning to it keeps the earlier attempt on record.
-        await first.locator(`[data-option-value="${await wrongValue()}"]`).click();
-        await first.locator(`[data-option-value="${answer}"]`).click();
-        await submit();
-        await expect(header).toHaveText(copy.retry);
+      // 2. One wrong attempt with its hint, then the answer.
+      await open();
+      await first.locator(`[data-option-value="${await wrongValue()}"]`).click();
+      await submit();
+      await expect(first.locator(".concept-feedback-incorrect details")).toHaveJSProperty("open", false);
+      await first.locator(`[data-option-value="${answer}"]`).click();
+      await submit();
+      await expect(header).toHaveText(copy.retry);
+      const retryStatus = (await status.textContent())?.trim();
+      expect(retryStatus).not.toBe(firstStatus);
+      // Changing the answer and returning to it keeps the earlier attempt on record.
+      await first.locator(`[data-option-value="${await wrongValue()}"]`).click();
+      await first.locator(`[data-option-value="${answer}"]`).click();
+      await submit();
+      await expect(header).toHaveText(copy.retry);
 
-        // 3. The worked answer was opened before answering.
-        await open();
-        await first.locator(`[data-option-value="${await wrongValue()}"]`).click();
-        await submit();
-        await first.locator(".concept-feedback-incorrect summary").click();
-        await expect(first.locator(".concept-feedback-incorrect details")).toHaveJSProperty("open", true);
-        await first.locator(`[data-option-value="${answer}"]`).click();
-        await submit();
-        await expect(header).toHaveText(copy.reveal);
-        const revealStatus = (await status.textContent())?.trim();
-        expect(new Set([firstStatus, retryStatus, revealStatus]).size).toBe(3);
-        await expect(followUp).toBeVisible();
-        if (lang === "en") await expect(first).not.toContainText(/[가-힣]/);
-      });
-    }
-  });
+      // 3. The worked answer was opened before answering.
+      await open();
+      await first.locator(`[data-option-value="${await wrongValue()}"]`).click();
+      await submit();
+      await first.locator(".concept-feedback-incorrect summary").click();
+      await expect(first.locator(".concept-feedback-incorrect details")).toHaveJSProperty("open", true);
+      await first.locator(`[data-option-value="${answer}"]`).click();
+      await submit();
+      await expect(header).toHaveText(copy.reveal);
+      const revealStatus = (await status.textContent())?.trim();
+      expect(new Set([firstStatus, retryStatus, revealStatus]).size).toBe(3);
+      await expect(followUp).toBeVisible();
+      if (lang === "en") await expect(first).not.toContainText(/[가-힣]/);
+    });
+  }
 }
