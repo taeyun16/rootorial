@@ -1250,8 +1250,8 @@ test("renders the interactive vectors chapter", async () => {
   assert.match(html, /LIVE CONCEPT LAB/);
   assert.match(html, /좌표를 탭하거나 방향키로 움직여 보세요/);
   assert.match(html, /원소별로 곱하고 모두 더하기/);
-  assert.match(html, /연산을 바꾸고 결과를 예측하세요/);
-  assert.match(html, /예측 완료 · 결과 보기/);
+  assert.match(html, /결과 화살표가 어디서 끝날까요\?/);
+  assert.match(html, /class="stage-v"/);
   assert.match(html, /수식은 기호로 압축한 문장입니다/);
   assert.match(html, /아래 첨자와 위 첨자는 달라요/);
   assert.match(html, /data-latex="\\sqrt\{13\} \\approx 3\.606"/);
@@ -1271,7 +1271,7 @@ test("renders the interactive vectors chapter", async () => {
   assert.match(html, /숫자보다 먼저 축의 의미를 읽어 보세요/);
   assert.match(html, /예측 확인하기/);
   assert.match(html, /미션 초기화/);
-  assert.match(html, /영벡터를 정규화할 수 없는 이유 확인/);
+  assert.match(html, /영벡터를 정규화하면\?/);
   assert.match(html, /벡터를 만들고 크기와 방향 확인하기/);
   assert.match(html, /두 벡터의 내적은 관계를 하나의 점수로 바꿉니다/);
   assert.doesNotMatch(html, /행렬곱은 내적을 표 전체로 확장합니다/);

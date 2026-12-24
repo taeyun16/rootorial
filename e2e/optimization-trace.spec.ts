@@ -75,7 +75,7 @@ for (const width of [1440, 390]) {
     await predict("converging");
     await run.click();
     await expect(selected).toContainText("loss = 0");
-    expect(await chart.locator("polyline").getAttribute("points")).not.toMatch(/NaN|Infinity/);
+    expect(await chart.locator(".optimization-loss-line").getAttribute("points")).not.toMatch(/NaN|Infinity/);
     await lab.getByRole("button", { name: "Reset lab", exact: true }).click();
     await expect(lab.locator(".optimization-trace-explorer")).toHaveCount(0);
     await expect(run).toBeDisabled();
@@ -188,7 +188,7 @@ for (const ratio of [1, 2, 0.5]) {
       });
       console.log(JSON.stringify(metrics));
       await lab.locator(".optimization-prediction-row").screenshot({path:info.outputPath("predict-" + ratio + ".png")});
-      await lab.locator(".optimization-chart-grid").screenshot({path:info.outputPath("plot-" + ratio + ".png")});
+      await lab.locator(".ff-stage").screenshot({path:info.outputPath("plot-" + ratio + ".png")});
       expect(metrics.columns).toBe(1);
       const large = lab.locator(".optimization-reading-mode");
       await page.setViewportSize({width:1440, height:1000});

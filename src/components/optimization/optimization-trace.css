@@ -23,3 +23,38 @@
   .optimization-numeric-trace { padding-inline: 16px; }
   .optimization-step-controls label { order: -1; flex-basis: 100%; }
 }
+
+/* Guess first: four sketched paths, one picked, then the calculated loss on top of it. */
+.optimization-guess polyline:first-child { fill: none; stroke: #9aa3ba; stroke-width: 2.5; stroke-dasharray: 3 6; stroke-linecap: round; }
+.optimization-chart.optimization-readable-chart .optimization-guess text { fill: #55617c; font-weight: 650; paint-order: stroke; stroke: white; stroke-width: 4px; }
+.optimization-guess:hover polyline:first-child { stroke: var(--accent); }
+.optimization-guess[data-picked="true"] polyline:first-child { stroke: var(--ff-guess); stroke-width: 4; stroke-dasharray: 9 6; }
+.optimization-chart.optimization-readable-chart .optimization-guess[data-picked="true"] text { fill: var(--ink); font-weight: 800; }
+.optimization-loss-start { fill: var(--accent); }
+.optimization-residual { stroke: #e0803d; stroke-width: 2.5; stroke-dasharray: 4 3; }
+.optimization-chart.optimization-readable-chart text.is-guess { fill: var(--ff-guess); font-weight: 650; }
+.optimization-trace-start .optimization-selectable-trace { cursor: default; }
+.figure-first .optimization-config-grid { grid-template-columns: minmax(0, .8fr) minmax(0, .8fr) minmax(0, 1.4fr); align-items: end; padding: 14px 22px; background: var(--paper); }
+.figure-first .optimization-evidence { background: var(--paper); }
+.chapter-shell .optimization-descent-lab .optimization-chart-grid { padding: 10px 12px; gap: 12px; background: var(--paper-subtle); }
+@media (min-width: 1101px) {
+  @container bench (min-width: 700px) {
+    .chapter-shell .optimization-descent-lab.figure-first:not(.large-print) .optimization-chart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .chapter-shell .optimization-descent-lab.figure-first:not(.large-print) .optimization-prediction-row .direct-choice > div { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+}
+.figure-first .optimization-preset-bar { padding: 10px 22px; background: var(--paper); }
+.figure-first .optimization-preset-bar .optimization-rate-control { flex: 1 1 220px; display: grid; gap: 0; min-width: 0; color: var(--text); font: 650 14px/1.5 var(--sans); }
+.figure-first .optimization-rate-control input[type="range"] { min-height: 32px; accent-color: var(--accent); }
+.figure-first .optimization-prediction-row { padding: 14px 22px; background: var(--paper); }
+.figure-first .optimization-step-controls { padding: 10px 22px; }
+.figure-first .optimization-selected-snapshot { padding: 4px 22px 12px; }
+@container bench (max-width: 700px) {
+  .figure-first .optimization-config-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 14px; }
+  .figure-first .optimization-config-grid > .direct-choice { grid-column: 1 / -1; }
+  /* One column: the verdict follows the loss chart, before the second plot. */
+  .figure-first .optimization-trace-explorer > .ff-stage, .figure-first .optimization-trace-start > .ff-stage { display: grid; }
+  .chapter-shell .optimization-descent-lab.figure-first .optimization-chart-grid { display: contents; }
+  .chapter-shell .optimization-descent-lab.figure-first .ff-stage svg { box-sizing: border-box; padding: 4px; }
+  .figure-first .ff-stage > .optimization-chart-grid > svg:last-child { order: 2; }
+}

@@ -1,0 +1,39 @@
+.chapter-shell .figure-first .translation-route.memory-map { display: block; padding: 0; background: none; color: inherit; border-radius: 0; }
+.map-cpu > rect:first-child, .map-table rect, .map-frame rect { fill: var(--paper); stroke: #7c879f; stroke-width: 2; }
+.map-table[data-active="true"] rect { stroke: var(--accent); stroke-width: 3.5; }
+.map-table[data-active="false"] { opacity: .72; }
+.map-cpu .map-vpn { fill: var(--accent); stroke: none; }
+.map-cpu .map-offset { fill: #ffe7d6; stroke: var(--ff-warm); stroke-width: 1.5; }
+.map-frame[data-new="true"] rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 3.5; }
+.map-link { fill: none; stroke: #99a3bd; stroke-width: 2.5; }
+.map-link[data-dim="true"] { opacity: .7; }
+.map-old { fill: none; stroke: var(--ff-guess); stroke-width: 2.5; stroke-dasharray: 5 6; }
+.map-flow { fill: none; stroke: var(--accent); stroke-width: 5; }
+.route-stop { fill: none; stroke: var(--danger-fg); stroke-width: 4; stroke-linecap: round; }
+.route-line { fill: none; stroke: #7c879f; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.route-frame { fill: var(--paper-pressed); stroke: #7c879f; stroke-width: 2; }
+.route-frame.is-new { fill: var(--accent-soft); stroke: var(--accent); }
+.route-frame.is-missing { fill: none; stroke-dasharray: 4 4; }
+.map-card-frame { fill: var(--paper); stroke: var(--control-border); stroke-width: 1.5; }
+.map-card:hover .map-card-frame { stroke: var(--accent); }
+.map-card[data-picked="true"] .map-card-frame { stroke: var(--ff-guess); stroke-width: 3; stroke-dasharray: 7 5; }
+.map-card[data-actual="true"] .map-card-frame { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 3; stroke-dasharray: none; }
+.figure-first .ff-stage svg.memory-map-figure text { fill: var(--text); font: 600 13px var(--sans); }
+.figure-first .ff-stage svg.memory-map-figure .map-strong { fill: var(--ink); font: 750 17px var(--mono); }
+.figure-first .ff-stage svg.memory-map-figure .map-code { fill: var(--ink); font: 600 13px var(--mono); }
+.figure-first .ff-stage svg.memory-map-figure :is(.map-name, .map-question) { fill: var(--ink); font: 700 14px var(--sans); }
+.figure-first .ff-stage svg.memory-map-figure .map-on-dark { fill: white; font-weight: 700; }
+.figure-first .ff-stage svg.memory-map-figure .map-offset-text { fill: #7a3209; font-weight: 700; }
+.figure-first .ff-stage svg.memory-map-figure .map-status { fill: var(--ink); font: 650 14px var(--mono); }
+.figure-first .ff-stage svg.memory-map-figure .map-tag { fill: var(--ff-guess); font: 750 12px var(--sans); }
+.figure-first .ff-stage svg.memory-map-figure [data-actual="true"] .map-tag { fill: var(--accent-hover); }
+@container bench (max-width: 700px) {
+  .figure-first .ff-stage svg.memory-map-figure :is(.map-status, .map-card > text) { font-size: 12px; }
+}
+.chapter-shell .virtual-memory-lab.figure-first .memory-just-show { grid-column: 1 / -1; }
+/* Only the four-column layout has room for both buttons on one row; narrower grids keep their own columns. */
+@container bench (min-width: 881px) {
+  .chapter-shell .virtual-memory-lab.figure-first .memory-control-grid { grid-template-columns: 2fr 1fr 2fr .7fr; }
+  .chapter-shell .virtual-memory-lab.figure-first .memory-run-access { grid-column: 1 / 4; }
+  .chapter-shell .virtual-memory-lab.figure-first .memory-just-show { grid-column: 4; align-self: stretch; }
+}

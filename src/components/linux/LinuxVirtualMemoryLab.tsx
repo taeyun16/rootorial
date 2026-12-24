@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   accessVirtualMemory,
   canMasterVirtualMemoryLab,
@@ -18,6 +18,10 @@ import { useLocale } from "../../features/localization/localization";
 import { ChoiceField } from "../interactive/ChoiceField";
 import { InteractiveLab } from "../interactive/InteractiveLab";
 import { VirtualMemoryStateView } from "./VirtualMemoryStateView";
+import { usePlayback } from "../../features/learning/usePlayback";
+import { revealFigure } from "../../features/learning/revealFigure";
+import { MemoryRouteFigure } from "./MemoryRouteFigure";
+import "../interactive/figure-first.css";
 import "./memory-translation.css";
 
 const emptyEvidence: MemoryLabEvidence = {
@@ -31,7 +35,8 @@ const emptyEvidence: MemoryLabEvidence = {
 type ValidationError = "address" | "prediction" | "byte";
 
 type Feedback = {
-  correct: boolean;
+  /** Null when the learner looked without predicting. */
+  correct: boolean | null;
   text: string;
 };
 
@@ -97,11 +102,13 @@ export function LinuxVirtualMemoryLab({
   const [writeValue, setWriteValue] = useState("99");
   const [prediction, setPrediction] = useState<MemoryPrediction | "">("");
   const [result, setResult] = useState<MemoryAccessResult | null>(null);
-  const [submitted, setSubmitted] = useState<{ key: string; label: string; prediction: MemoryPrediction; previousFrame: number | null; before: ReturnType<typeof heapIsolation> } | null>(null);
+  const [submitted, setSubmitted] = useState<{ key: string; label: string; prediction: MemoryPrediction | null; previousFrame: number | null; before: ReturnType<typeof heapIsolation> } | null>(null);
   const [evidence, setEvidence] = useState(emptyEvidence);
   const [validationError, setValidationError] = useState<ValidationError | null>(null);
   const [interactiveReady, setInteractiveReady] = useState(false);
   const [engineError, setEngineError] = useState(false);
+  const { progress, play } = usePlayback(1300);
+  const stageRef = useRef<HTMLElement>(null);
 
   useEffect(() => setInteractiveReady(true), []);
 
@@ -152,13 +159,14 @@ export function LinuxVirtualMemoryLab({
     setValidationError(null);
   };
 
-  const runAccess = () => {
+  /** Without a prediction the access still runs, but nothing is recorded as progress. */
+  const runAccess = (graded = true) => {
     const parsedWriteValue = Number(writeValue);
     if (parsedAddress === null) {
       setValidationError("address");
       return;
     }
-    if (!prediction) {
+    if (graded && !prediction) {
       setValidationError("prediction");
       return;
     }
@@ -177,20 +185,19 @@ export function LinuxVirtualMemoryLab({
       return;
     }
     const predictionCorrect = prediction === access.prediction;
-    const nextEvidence = memoryLabEvidenceAfterAccess(
-      machine,
-      access,
-      predictionCorrect,
-      evidence,
-    );
+    const nextEvidence = graded
+      ? memoryLabEvidenceAfterAccess(machine, access, predictionCorrect, evidence)
+      : evidence;
     setMachine(access.machine);
     setResult(access);
-    setSubmitted({ key: inputKey, label: inputLabel, prediction, previousFrame: frame, before: heapIsolation(machine) });
+    setSubmitted({ key: inputKey, label: inputLabel, prediction: graded && prediction ? prediction : null, previousFrame: frame, before: heapIsolation(machine) });
     setEvidence(nextEvidence);
     const mastered = canMasterVirtualMemoryLab(access.machine, nextEvidence);
     onCompletionChange(mastered);
 
     setValidationError(null);
+    play();
+    revealFigure(stageRef.current);
   };
 
   const getFeedback = (): Feedback | null => {
@@ -221,6 +228,9 @@ export function LinuxVirtualMemoryLab({
           : access.prediction === "protection-fault"
             ? t("이 메모리 영역에는 요청한 동작을 할 권한이 없어 명령이 멈췄습니다.", "This memory region does not allow the requested operation, so the instruction stopped.")
             : t("이 프로세스에 할당되지 않은 주소입니다. 이 모델에서는 잘못된 메모리 접근을 알리는 신호(SIGSEGV)가 발생합니다.", "This address is outside the process's mapped regions. The model signals an invalid memory access (SIGSEGV).");
+    if (!prediction) {
+      return { correct: null, text: `${t("바로 보기:", "Just showing:")} ${outcome} ${t("완료 기록은 예측하고 실행했을 때만 남습니다. 이미 바뀐 페이지는 초기화하면 처음으로 돌아갑니다.", "Progress is recorded only when you predict and run. Reset the lab to restore pages that already changed.")}` };
+    }
     return {
       correct: predictionCorrect,
       text: predictionCorrect
@@ -250,24 +260,13 @@ export function LinuxVirtualMemoryLab({
 
   return (
     <InteractiveLab
-      preview={<>
-        <svg aria-hidden="true" viewBox="0 0 100 72">
-          {[0,1].map(i => <g key={i} transform={`translate(0 ${i*36})`}>
-            <rect y="2" width="64" height="30" rx="6" fill={(i ? "child" : "parent") === processId ? "currentColor" : "#36685c"}/>
-            <text x="32" y="22" fontSize="14" textAnchor="middle" fill={(i ? "child" : "parent") === processId ? "#103d37" : "white"}>{i ? "421" : "420"}</text>
-          </g>)}
-          <path d={processId === "child" ? "M64 53H76V36H96" : "M64 17H76V36H96"} stroke="currentColor" strokeWidth="3" fill="none"/>
-          <path d="M88 29L98 36L88 43Z" fill="currentColor"/>
-        </svg>
-        <div><small>PID · {operation}</small><b>{address || "—"}</b></div>
-      </>}
       kicker={t("필수 실습 · PAGE TABLE + COW", "REQUIRED LAB · PAGE TABLE + COW")}
       title={t("가상 주소 하나를 번역하고 fault를 처리하세요", "Translate one virtual address and handle its fault")}
       description={t(
-        "가상 주소(VA)를 페이지 번호와 그 안의 위치로 나누세요. 최근 변환 기록(TLB)에 없어도 페이지 표의 항목(PTE)에서 찾을 수 있습니다. 부모와 자식이 같은 페이지를 공유하다가 한쪽이 쓰면 어떻게 될까요?",
-        "Split the virtual address (VA) into a page number and an offset. Even if the recent translation cache (TLB) misses, a page table entry (PTE) can supply the mapping. What happens when one process writes to a page shared by parent and child?",
+        "프로그램은 가상 주소(VA)를 쓰고, 페이지 표가 그 주소를 물리 메모리의 프레임으로 바꿉니다. 요청이 어디에서 끝날지 그림에서 고르고 실행하세요.",
+        "A program uses a virtual address (VA), and the page table turns it into a frame of physical memory. Pick how the request ends in the figure, then run it.",
       )}
-      className="virtual-memory-lab"
+      className="virtual-memory-lab figure-first"
       resetAction={<button type="button" className="button button-secondary" disabled={!interactiveReady} onClick={reset}>{t("실습 초기화", "Reset lab")}</button>}
     >
       <div className="memory-ready" role="status" data-interactive-ready={interactiveReady}>
@@ -284,6 +283,17 @@ export function LinuxVirtualMemoryLab({
           <button type="button" className="button button-ghost" aria-pressed={preset === "protection"} onClick={() => setPreset("protection")}>{t("보호 fault 비교", "Compare protection fault")}</button>
         </div>
 
+        <figure className="ff-stage" ref={stageRef}>
+          <MemoryRouteFigure machine={machine} processId={processId} operation={operation} address={parsedAddress} writeValue={writeValue}
+            prediction={prediction} onPredict={setPrediction} result={current} previousFrame={submitted?.previousFrame ?? null} progress={progress} />
+          <figcaption>
+            <p className={`memory-live-feedback ff-verdict${feedback && feedback.correct !== null ? feedback.correct ? " is-correct" : " is-incorrect" : ""}`}
+              data-tone={!feedback || feedback.correct === null ? "idle" : feedback.correct ? "correct" : "error"} role="status" aria-live="polite">
+              {feedback?.text ?? t("예시 1부터 차례로 예측하면 필요한 항목을 모두 채울 수 있습니다.", "Predict examples 1 through 3 in order to complete every item.")}
+            </p>
+          </figcaption>
+        </figure>
+
         <div className="memory-control-grid">
           <h4 className="bench-heading"><b>01</b>{t("CPU 요청 구성", "Set the CPU request")}</h4>
           <ChoiceField label={t("프로세스", "Process")} value={processId} onValueChange={setProcessId} options={[{ value: "parent", label: t("부모 PID 420", "Parent PID 420") }, { value: "child", label: t("자식 PID 421", "Child PID 421") }]} />
@@ -296,24 +306,6 @@ export function LinuxVirtualMemoryLab({
             <span>{t("쓸 값", "Write value")}</span>
             <input aria-label={t("쓸 byte 값", "Byte value to write")} type="number" min="0" max="255" value={writeValue} onChange={(event) => setWriteValue(event.target.value)} disabled={operation !== "write"} />
           </label>
-          <div className="translation-route" aria-live="polite" data-outcome={current?.prediction}>
-            <div><small>PID {process.pid} · {operation}</small>
-              <strong>{parsedAddress !== null ? hexAddress(parsedAddress) : "—"}</strong>
-              <span>VPN {parts?.vpn ?? "—"} · <mark>offset {parts?.offset ?? "—"}</mark></span>
-            </div>
-            <div><small>{processId} · PTE</small>
-              <strong>{page?.present ? [page.readable ? "r" : "-", page.writable ? "w" : "-", page.executable ? "x" : "-"].join("") : page ? t("미적재", "Absent") : "—"}</strong>
-              <span>{page ? page.region : t("매핑 없음", "No mapping")}{page?.cow && " · COW"}</span>
-            </div>
-            <div><small>{t("물리 프레임", "Physical frame")}</small>
-              <strong>{current && submitted && submitted.previousFrame !== null && submitted.previousFrame !== frame && <span className="prior-frame">F{submitted.previousFrame} → </span>}{frame !== null ? "F" + frame : "—"}</strong>
-              <span>{current?.physicalAddress === null ? t("접근 차단", "Blocked") : frame !== null && parts ? <>{frame} × {MEMORY_PAGE_SIZE} + <mark>{parts.offset}</mark></> : page ? t("할당 전", "Unallocated") : "—"}</span>
-            </div>
-            <div><small>{current ? current.prediction : t("접근 결과", "Access result")}</small>
-              <strong>{current ? current.physicalAddress === null ? "Fault" : hexAddress(current.physicalAddress) : "?"}</strong>
-              <span>{current ? current.value === null ? t("데이터 없음", "No data") : "byte = " + current.value : t("실행 대기", "Pending")}</span>
-            </div>
-          </div>
           <h4 className="bench-heading"><b>02</b>{t("어떤 접근이 일어날까요?", "Predict the access")}</h4>
           {showWriteQuestion && (
             <p className="memory-write-question lab-term-help">
@@ -330,7 +322,8 @@ export function LinuxVirtualMemoryLab({
             { value: "protection-fault", label: "protection fault" },
             { value: "segmentation-fault", label: "unmapped → SIGSEGV" },
           ]} />
-          <button type="button" className="button button-primary memory-run-access" onClick={runAccess}>{t("CPU 접근 실행·확인", "Run and evaluate CPU access")}</button>
+          <button type="button" className="button button-primary memory-run-access" onClick={() => runAccess()}>{t("CPU 접근 실행·확인", "Run and evaluate CPU access")}</button>
+          <button type="button" className="button button-secondary memory-just-show" onClick={() => runAccess(false)}>{t("바로 보기", "Just show me")}</button>
         </div>
 
         <p className="memory-address-parts" aria-live="polite">
@@ -351,14 +344,6 @@ export function LinuxVirtualMemoryLab({
           </div>
         ) : null}
 
-        {feedback ? (
-          <div className={`memory-live-feedback ${feedback.correct ? "is-correct" : "is-incorrect"}`} role="status" aria-live="polite" tabIndex={-1}>
-            {feedback.text}
-          </div>
-        ) : (
-          <p className="memory-live-feedback" role="status" aria-live="polite">{t("예시 1부터 차례로 예측하면 필요한 항목을 모두 채울 수 있습니다.", "Predict examples 1 through 3 in order to complete every item.")}</p>
-        )}
-
         {result && <MemoryTranslation result={result} />}
 
         <div className="memory-isolation-proof" role="group" aria-label={t("COW 격리 증거", "COW isolation check")}>
@@ -374,7 +359,10 @@ export function LinuxVirtualMemoryLab({
               : t("아직 공유 중", "STILL SHARED")}</strong>
         </div>
 
-        <VirtualMemoryStateView selected={parts ? { processId, vpn: parts.vpn, frame } : undefined} machine={machine} locale={locale} />
+        <details className="ff-details">
+          <summary>{t("전체 페이지 표와 프레임 보기", "See every page table row and frame")}</summary>
+          <VirtualMemoryStateView selected={parts ? { processId, vpn: parts.vpn, frame } : undefined} machine={machine} locale={locale} />
+        </details>
 
         <div className="memory-evidence" role="status" aria-live="polite">
           {evidenceRows.map(([complete, label]) => (

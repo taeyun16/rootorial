@@ -1,0 +1,55 @@
+.figure-first .xor-plane { max-width: min(420px, 52svh); margin: auto; }
+.figure-first .xor-hidden { padding: 8px 12px 4px; box-sizing: border-box; }
+.xor-axes rect { fill: var(--paper); stroke: var(--line); }
+.xor-axes path { fill: none; stroke: #99a3bd; }
+.xor-axes .xor-guide { stroke: #d5daea; stroke-dasharray: 3 4; }
+.xor-axes text { font: 650 14px var(--sans); }
+.xor-side { fill: #5041cf1f; }
+.xor-line { stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; }
+.xor-diagonals line { stroke-width: 2.5; stroke-dasharray: 5 5; }
+.xor-diagonals line[data-label="1"] { stroke: var(--accent); opacity: .55; }
+.xor-diagonals line[data-label="0"] { stroke: #7c879f; }
+.xor-diagonals .xor-best { stroke: var(--ff-warm); stroke-dasharray: 10 6; }
+.xor-grip { cursor: grab; touch-action: none; }
+.xor-grip:active { cursor: grabbing; }
+.xor-grip circle { fill: var(--paper); stroke: var(--accent); stroke-width: 3.5; }
+.xor-grip .xor-grip-target { fill: transparent; stroke: none; }
+.xor-dot circle { fill: var(--paper); stroke: #55617c; stroke-width: 2.5; }
+.figure-first .ff-stage svg .xor-dot text { fill: var(--ink); font: 750 15px var(--mono); pointer-events: none; }
+.xor-dot[data-label="1"] circle { fill: var(--accent); stroke: var(--accent); }
+.figure-first .ff-stage svg .xor-dot[data-label="1"] text { fill: white; }
+.xor-dot[data-label="unknown"][data-marked="true"] circle { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 4; }
+.figure-first .ff-stage svg .xor-dot[data-label] .xor-dot-name { fill: var(--text); font: 600 12px var(--mono); paint-order: stroke; stroke: white; stroke-width: 4px; }
+.xor-wrong { fill: none; stroke: var(--danger-fg); stroke-width: 3.5; stroke-linecap: round; }
+.xor-origin { opacity: .28; }
+.xor-unit line { stroke-width: 3; }
+.xor-unit-1 line { stroke: var(--ff-cool); } .xor-unit-2 line { stroke: var(--ff-warm); }
+.figure-first .ff-stage svg .xor-unit text { font: 800 15px var(--sans); paint-order: stroke; stroke: white; stroke-width: 4px; }
+.figure-first .ff-stage svg .xor-unit-1 text { fill: var(--ff-cool); } .figure-first .ff-stage svg .xor-unit-2 text { fill: var(--ff-warm); }
+.xor-carry { fill: none; stroke: #99a3bd; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.xor-hidden[data-stale="true"] { opacity: .5; }
+.figure-first .ff-stage svg .xor-score { fill: var(--accent); font: 800 16px var(--sans); }
+.figure-first .ff-stage svg .xor-caption { font: 600 13px var(--sans); }
+.figure-first .ff-stage svg .xor-empty { font: 600 14px var(--sans); }
+
+.xor-sliders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; padding: 0 22px 12px; }
+.xor-sliders label { display: grid; color: var(--muted); font: 600 13px/1.5 var(--sans); }
+.xor-sliders input { width: 100%; min-height: 32px; margin: 0; accent-color: var(--accent); }
+
+.figure-first .neural-prediction-step.ff-split { margin: 0; padding: 0; gap: 0; align-items: stretch; }
+.figure-first .xor-warmup { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 0 0 14px; }
+.figure-first .xor-warmup fieldset { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.figure-first .xor-warmup button { border-radius: 10px; border-color: var(--control-border); font-size: 13px; }
+.figure-first .xor-warmup button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-hover); }
+.figure-first .xor-warmup p { font-size: 14px; }
+.figure-first .neural-builder > header { padding: 14px 22px; background: var(--paper); }
+.figure-first .neural-preset-bar button { border-radius: 10px; }
+.figure-first .neural-config-grid { padding: 14px 22px; gap: 12px 20px; }
+.chapter-shell .interactive-lab.figure-first .neural-config-grid .direct-choice.is-compact > div { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.chapter-shell .interactive-lab.figure-first .neural-config-grid button { padding: 6px 10px; }
+.figure-first .neural-run-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 0 22px 16px; }
+.figure-first .neural-run-row :is(.neural-run-button, .neural-builder-hint) { margin: 0; }
+@container bench (max-width: 700px) {
+  .figure-first .neural-config-grid, .figure-first .neural-builder > header { padding: 14px; }
+  .figure-first .neural-run-row, .xor-sliders { padding-inline: 14px; }
+}

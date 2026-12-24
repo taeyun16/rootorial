@@ -1,4 +1,3 @@
-import { SignalReadout } from "../interactive/SignalReadout";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   evaluateSequenceLabMastery,
@@ -14,6 +13,10 @@ import {
 import { useLocale } from "../../features/localization/localization";
 import { InteractiveLab } from "../interactive/InteractiveLab";
 import { DirectChoice } from "../interactive/DirectChoice";
+import { usePlayback } from "../../features/learning/usePlayback";
+import { revealFigure } from "../../features/learning/revealFigure";
+import { SequenceTimeline } from "./SequenceTimeline";
+import "../interactive/figure-first.css";
 
 type SequenceTrace = ReturnType<typeof runSequenceTrace>;
 
@@ -47,6 +50,7 @@ type LabFeedback =
       cellGradient: number | null;
       inspectedCount: number;
     }
+  | { kind: "explore"; outcome: SequencePrediction; signalGradient: number }
   | { kind: "retry" }
   | { kind: "reset" };
 
@@ -152,6 +156,11 @@ function feedbackText(feedback: LabFeedback, locale: "ko" | "en") {
       ? `t${feedback.index} 검사: hidden=${format(feedback.hidden)}, ${gradients}. 서로 다른 두 timestep 비교를 기록했습니다.`
       : `Inspected t${feedback.index}: hidden=${format(feedback.hidden)}, ${gradients}. Recorded a comparison across two different timesteps.`;
   }
+  if (feedback.kind === "explore") {
+    return isKo
+      ? `바로 보기: ${predictionCopy[feedback.outcome].ko}. 민감도 ${format(feedback.signalGradient)}. gain이나 간격을 바꾸면 그림이 따라옵니다. 여기서 본 설정은 연습용이 됩니다.`
+      : `Just showing: ${predictionCopy[feedback.outcome].en}. Sensitivity ${format(feedback.signalGradient)}. Change the gain or the gap and the figure follows. Setups seen here become practice-only.`;
+  }
   if (feedback.kind === "retry") {
     return isKo
       ? "현재 실행만 지웠습니다. 같은 설정은 연습용입니다. 새 예측을 기록하려면 아직 보지 않은 간격이나 기억 방식을 고르세요."
@@ -186,6 +195,9 @@ export function SequenceMemoryLab({
   const [feedback, setFeedback] = useState<LabFeedback>({ kind: "idle" });
   const [runtimeError, setRuntimeError] = useState<RuntimeErrorKind | null>(null);
   const [interactiveReady, setInteractiveReady] = useState(false);
+  const [exploring, setExploring] = useState(false);
+  const { progress, play } = usePlayback(1800);
+  const stageRef = useRef<HTMLElement>(null);
   const predictionRef = useRef<HTMLDivElement>(null);
   const focusPredictionAfterRecovery = useRef(false);
   const revealedSetups = useRef(new Set<string>());
@@ -193,6 +205,13 @@ export function SequenceMemoryLab({
   const selected = trace && selectedStep !== null ? trace.steps[selectedStep] ?? null : null;
   const presetTokens = sequencePresets[preset].tokens;
   const signalIndex = presetTokens.findIndex(({ id }) => id === "signal");
+  const shortGapFinal = useMemo(() => {
+    try {
+      return runSequenceTrace("short-gap", cellKind, cellKind === "rnn" ? Number(recurrentGain) : 0.5).finalHidden;
+    } catch {
+      return null;
+    }
+  }, [cellKind, recurrentGain]);
 
   useEffect(() => setInteractiveReady(true), []);
 
@@ -207,7 +226,31 @@ export function SequenceMemoryLab({
     }
   }, [runtimeError]);
 
+  function setupKeyFor(nextPreset: SequencePresetId, nextCell: SequenceCellKind, gain: number) {
+    return `${nextPreset}:${nextCell}:${nextCell === "rnn" ? gain : "gated"}`;
+  }
+
+  /** Shows the result without a prediction. Every setup seen this way counts as already revealed. */
+  function explore(nextPreset: SequencePresetId, nextCell: SequenceCellKind, gainText: string) {
+    setPrediction("");
+    setSelectedStep(null);
+    setInspectedSteps([]);
+    setExploring(true);
+    try {
+      const gain = nextCell === "rnn" ? Number(gainText) : 0.5;
+      const nextTrace = runSequenceTrace(nextPreset, nextCell, gain);
+      revealedSetups.current.add(setupKeyFor(nextPreset, nextCell, gain));
+      setTrace(nextTrace);
+      setRuntimeError(null);
+      setFeedback({ kind: "explore", outcome: nextTrace.outcome, signalGradient: nextTrace.signalGradient });
+    } catch {
+      setTrace(null);
+      setRuntimeError("gain-contract");
+    }
+  }
+
   function clearRun(nextFeedback: LabFeedback) {
+    setExploring(false);
     setPrediction("");
     setTrace(null);
     setSelectedStep(null);
@@ -218,12 +261,15 @@ export function SequenceMemoryLab({
 
   function choosePreset(nextPreset: SequencePresetId) {
     setPreset(nextPreset);
+    if (exploring) { explore(nextPreset, cellKind, recurrentGain); return; }
     clearRun({ kind: "preset", preset: nextPreset });
   }
 
   function chooseCellKind(nextCellKind: SequenceCellKind) {
     setCellKind(nextCellKind);
-    if (nextCellKind === "lstm") setRecurrentGain("0.5");
+    const nextGain = nextCellKind === "lstm" ? "0.5" : recurrentGain;
+    setRecurrentGain(nextGain);
+    if (exploring) { explore(preset, nextCellKind, nextGain); return; }
     clearRun({ kind: "cell", cellKind: nextCellKind });
   }
 
@@ -254,10 +300,13 @@ export function SequenceMemoryLab({
       const resolvedGain = cellKind === "rnn" ? Number(recurrentGain) : 0.5;
       const nextTrace = runSequenceTrace(preset, cellKind, resolvedGain);
       const result = gradeSequencePrediction(nextTrace, prediction);
-      const setupKey = `${preset}:${cellKind}:${cellKind === "rnn" ? resolvedGain : "gated"}`;
+      const setupKey = setupKeyFor(preset, cellKind, resolvedGain);
       const evidenceEligible = !revealedSetups.current.has(setupKey);
       revealedSetups.current.add(setupKey);
       setTrace(nextTrace);
+      setExploring(false);
+      play();
+      revealFigure(stageRef.current);
       setSelectedStep(null);
       setInspectedSteps([]);
       setRuntimeError(null);
@@ -325,22 +374,12 @@ export function SequenceMemoryLab({
 
   return (
     <InteractiveLab
-      preview={<>
-        <svg aria-hidden="true" viewBox="0 0 112 72">
-          <path d="M0 36H112" stroke="#8ab6aa"/>
-          {presetTokens.map(({input,id},i) => <g key={id} transform={`translate(${112*(i+0.5)/presetTokens.length} 36)`}>
-            <path d={`M0 0V${-input*24}`} stroke="currentColor" strokeWidth="3"/>
-            <circle cy={-input*24} r="4" fill={input < 0 ? "#ffba83" : "currentColor"}/>
-          </g>)}
-        </svg>
-        <div><small>{cellKind.toUpperCase()} · {t("입력 순서","Input order")}</small><b>t0 → t{presetTokens.length-1}</b></div>
-      </>}
-      className="sequences-memory-lab"
+      className="sequences-memory-lab figure-first"
       kicker={t("필수 LAB · ORDER → STATE → MEMORY", "REQUIRED LAB · ORDER → STATE → MEMORY")}
       title={t("같은 숫자를 다른 순서로 읽으면 무엇이 남을까요?", "What changes when you read the same numbers in a different order?")}
       description={t(
-        "긴 간격에서는 첫 입력을 살짝 바꿀 때 마지막 기억이 얼마나 달라질지 예측하세요. 단순 RNN은 이전의 기억을 다음 단계로 넘깁니다. LSTM을 고르면 저장한 값 c와 그중 밖으로 보여 주는 값 h를 따로 읽어 보세요.",
-        "For the long gap, predict how much a tiny change to the first input affects the final memory. A simple RNN passes its previous state to the next step. For the LSTM, compare the stored value c with the visible output h at each step.",
+        "첫 입력 +1의 영향이 마지막 기억까지 갈까요? 그림에서 마지막 모습을 고르고 확인하세요. LSTM은 저장한 값 c와 밖으로 보여 주는 값 h가 다릅니다.",
+        "Does the first +1 still matter in the final memory? Pick how it ends in the figure, then check. An LSTM stores one value, c, and shows another, h.",
       )}
       resetAction={(
         <button type="button" className="button button-ghost" onClick={resetLab}>
@@ -368,14 +407,16 @@ export function SequenceMemoryLab({
         ))}
       </div>
 
-      <ol className="sequences-token-order" aria-label={t("현재 token 순서", "Current token order")}>
-        {presetTokens.map((token, index) => (
-          <li key={`${token.id}-${index}`}>
-            <span>t{index}</span>
-            <strong>{tokenLabel(token.id, token.input, locale)}</strong>
-          </li>
-        ))}
-      </ol>
+      <figure className="ff-stage" ref={stageRef}>
+        <SequenceTimeline preset={preset} cellKind={cellKind} trace={trace} progress={progress} prediction={prediction}
+          onPredict={trace ? null : setPrediction} selected={selectedStep} onSelect={inspectStep} shortGapFinal={shortGapFinal} />
+        <figcaption>
+          <p className="sequences-live-feedback ff-verdict" data-tone={feedback.kind === "prediction" ? feedback.correct ? "correct" : "error" : "idle"}
+            role="status" aria-live="polite" aria-atomic="true">
+            {feedbackText(feedback, locale)}
+          </p>
+        </figcaption>
+      </figure>
 
       <div className="sequences-run-grid">
         <fieldset className="sequences-cell-picker">
@@ -401,8 +442,11 @@ export function SequenceMemoryLab({
               step="0.05"
               inputMode="decimal"
               value={recurrentGain}
-              disabled={cellKind === "lstm" || Boolean(trace)}
-              onChange={(event) => setRecurrentGain(event.currentTarget.value)}
+              disabled={cellKind === "lstm" || (Boolean(trace) && !exploring)}
+              onChange={(event) => {
+                setRecurrentGain(event.currentTarget.value);
+                if (exploring) explore(preset, cellKind, event.currentTarget.value);
+              }}
               aria-label={t("RNN recurrent gain", "RNN recurrent gain")}
             />
             <small>{t(
@@ -437,6 +481,9 @@ export function SequenceMemoryLab({
             >
               {t("기억 변화 계산하기", "Calculate memory changes")}
             </button>
+            {trace && !exploring
+              ? <button type="button" className="button button-secondary" onClick={() => { play(); revealFigure(stageRef.current); }}>{t("움직임 다시 보기", "Replay")}</button>
+              : <button type="button" className="button button-secondary" aria-pressed={exploring} onClick={() => explore(preset, cellKind, recurrentGain)}>{t("바로 보기", "Just show me")}</button>}
             <button type="button" className="button button-ghost" onClick={resetRun}>
               {t("현재 실행 다시 예측", "Retry current setup")}
             </button>
@@ -462,10 +509,6 @@ export function SequenceMemoryLab({
         </div>
       ) : null}
 
-      <p className="sequences-live-feedback" role="status" aria-live="polite" aria-atomic="true">
-        {feedbackText(feedback, locale)}
-      </p>
-
       {trace ? (
         <section className="sequences-trace-workspace" aria-labelledby="sequences-trace-title">
           <header>
@@ -482,9 +525,6 @@ export function SequenceMemoryLab({
             </strong>
           </header>
 
-          <SignalReadout title={cellKind.toUpperCase() + " · hₜ"}
-            labels={trace.steps.map(s => "t" + s.index + " · " + s.tokenId)}
-            values={trace.steps.map(s => s.hidden)} selected={selectedStep ?? undefined} />
           <div className="sequences-timestep-picker" role="group" aria-label={t("검사할 timestep", "Timestep to inspect")}>
             {trace.steps.map((step, index) => (
               <button

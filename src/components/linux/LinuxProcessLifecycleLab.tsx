@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale } from "../../features/localization/localization";
 import {
   canMasterProcessLifecycle,
@@ -16,6 +16,10 @@ import {
 import { ChoiceField } from "../interactive/ChoiceField";
 import { InteractiveLab } from "../interactive/InteractiveLab";
 import { LinuxProcessStateView, processEventText } from "./LinuxProcessStateView";
+import { usePlayback } from "../../features/learning/usePlayback";
+import { revealFigure } from "../../features/learning/revealFigure";
+import { ProcessTreeFigure, type SpawnGuess, type TickResult } from "./ProcessTreeFigure";
+import "../interactive/figure-first.css";
 
 const initialEvidence = (): LifecycleEvidence => ({
   correctSpawnPredictions: 0,
@@ -29,7 +33,7 @@ const initialEvidence = (): LifecycleEvidence => ({
   reapedPids: [],
 });
 
-type SpawnPrediction = "new-child-same-pid" | "shell-replaced" | "two-child-pids" | "";
+type SpawnPrediction = SpawnGuess | "";
 
 function latestTransitionMessage(
   transition: ProcessTransition,
@@ -64,6 +68,10 @@ export function LinuxProcessLifecycleLab({
   const [feedbackTone, setFeedbackTone] = useState<"idle" | "correct" | "incorrect">("idle");
   const [engineError, setEngineError] = useState("");
   const [interactiveReady, setInteractiveReady] = useState(false);
+  const [wrongSpawnGuess, setWrongSpawnGuess] = useState<SpawnPrediction>("");
+  const [tickResult, setTickResult] = useState<TickResult | null>(null);
+  const { progress, play } = usePlayback(900);
+  const stageRef = useRef<HTMLElement>(null);
   const children = machine.processes.filter((process) => process.ppid === 42);
   const complete = canMasterProcessLifecycle(machine, evidence);
 
@@ -85,6 +93,8 @@ export function LinuxProcessLifecycleLab({
     setTargetPid("");
     setSignal("SIGSTOP");
     setTickCount(0);
+    setWrongSpawnGuess("");
+    setTickResult(null);
     setStoppedPid(null);
     setContinuedPid(null);
     setFeedback(t(
@@ -111,6 +121,7 @@ export function LinuxProcessLifecycleLab({
   function choosePreset(next: ProcessOutputTarget) {
     setStdout(next);
     setSpawnPrediction("");
+    setWrongSpawnGuess("");
     setFeedbackTone("idle");
     setFeedback(next === "terminal"
       ? t("다음 자식의 fd 1은 terminal을 가리킵니다.", "The next child's fd 1 will point to the terminal.")
@@ -128,6 +139,9 @@ export function LinuxProcessLifecycleLab({
         correctSpawnPredictions: current.correctSpawnPredictions + (correctPrediction ? 1 : 0),
       }));
       setTargetPid(transition.pid ?? "");
+      setWrongSpawnGuess(correctPrediction ? "" : spawnPrediction);
+      setTickResult(null);
+      revealFigure(stageRef.current);
       setSpawnPrediction("");
       setTickPrediction("");
       setFeedbackTone(correctPrediction ? "correct" : "incorrect");
@@ -166,6 +180,10 @@ export function LinuxProcessLifecycleLab({
         stoppedProcessExcluded: current.stoppedProcessExcluded || stoppedWasExcluded,
         continuedProcessScheduled: current.continuedProcessScheduled || continuedWasScheduled,
       }));
+      setTickResult({ predicted: tickPrediction, actual: transition.pid });
+      setWrongSpawnGuess("");
+      play();
+      revealFigure(stageRef.current);
       setTickCount((current) => current + (transition.pid === undefined ? 0 : 1));
       setTickPrediction("");
       setFeedbackTone(correctPrediction ? "correct" : "incorrect");
@@ -186,6 +204,9 @@ export function LinuxProcessLifecycleLab({
       if (targetPid === "") return;
       const transition = sendSignal(machine, targetPid, signal);
       setMachine(transition.machine);
+      setTickResult(null);
+      setWrongSpawnGuess("");
+      revealFigure(stageRef.current);
       setTickPrediction("");
       if (transition.reason === "stopped") {
         setStoppedPid(targetPid);
@@ -211,6 +232,9 @@ export function LinuxProcessLifecycleLab({
       if (targetPid === "") return;
       const transition = waitForChild(machine, targetPid);
       setMachine(transition.machine);
+      setTickResult(null);
+      setWrongSpawnGuess("");
+      revealFigure(stageRef.current);
       setTickPrediction("");
       if (transition.reason === "reaped") {
         setEvidence((current) => ({
@@ -225,6 +249,12 @@ export function LinuxProcessLifecycleLab({
     });
   }
 
+  function pickChild(pid: number) {
+    setTickPrediction(pid);
+    setTargetPid(pid);
+    setTickResult(null);
+  }
+
   const evidenceRows = [
     [evidence.correctSpawnPredictions >= 2, t("fork/exec 예측 2회", "Two fork/exec predictions")],
     [evidence.firstTickCorrect && evidence.secondTickCorrect, t("73 → 74 순서 예측", "Predict 73 → 74 order")],
@@ -237,25 +267,14 @@ export function LinuxProcessLifecycleLab({
 
   return (
     <InteractiveLab
-      preview={<>
-        <svg aria-hidden="true" viewBox="0 0 108 72" fill="none" strokeWidth="2">
-          <path d="M10 36H49L71 13H98M49 36L71 59H98" stroke="#82a59b"/>
-          <path d={stdout === "terminal" ? "M10 36H49L71 13H98" : "M10 36H49L71 59H98"} stroke="currentColor" strokeWidth="4"/>
-          <circle cx="10" cy="36" r="7" fill="currentColor"/>
-          <rect x="81" y="4" width="22" height="18" rx="3" stroke={stdout === "terminal" ? "currentColor" : "#82a59b"} fill="#133b34"/>
-          <path d="M86 9L89 13L86 16M93 17H98" stroke="white"/>
-          <path d="M85 47H97L102 52V69H85Z" fill="#133b34" stroke={stdout === "terminal" ? "#82a59b" : "currentColor"}/>
-        </svg>
-        <div><small>stdout · fd 1</small><b>→ {stdout === "terminal" ? "tty" : "out.log"}</b></div>
-      </>}
       kicker={t("필수 실습 · PROCESS LIFECYCLE", "REQUIRED LAB · PROCESS LIFECYCLE")}
       title={t("두 자식을 만들고 멈추고 거두세요", "Create, stop, resume, and reap two children")}
       description={t(
-        "이 모델은 일반적인 셸의 fork→exec→run→exit→wait 인과관계와 작은 round-robin worker queue만 재현합니다. 실제 Linux CFS를 흉내 낸 스케줄러가 아닙니다.",
-        "This model follows the fork → exec → run → exit → wait sequence of a typical shell and adds a tiny round-robin worker queue. It does not claim to emulate Linux CFS.",
+        "자식을 만들고, 다음에 실행될 자식을 그림에서 눌러 맞혀 보세요. 순서는 단순한 round-robin 모델이고 실제 Linux CFS 스케줄러는 아닙니다.",
+        "Create the children, then tap the one you expect to run next. The order is a simple round-robin model, not the real Linux CFS scheduler.",
       )}
       resetAction={<button type="button" className="button button-secondary" onClick={resetLab}>{t("실습 초기화", "Reset lab")}</button>}
-      className="process-lifecycle-lab"
+      className="process-lifecycle-lab figure-first"
     >
       <span className="sr-only" data-interactive-ready={interactiveReady ? "true" : "false"}>
         {interactiveReady ? t("프로세스 실습 조작 준비 완료", "Process lab controls ready") : t("프로세스 실습 준비 중", "Preparing process lab")}
@@ -267,6 +286,17 @@ export function LinuxProcessLifecycleLab({
         <button type="button" aria-pressed={stdout === "terminal"} onClick={() => choosePreset("terminal")}>terminal worker</button>
         <button type="button" aria-pressed={stdout === "file"} onClick={() => choosePreset("file")}>redirected → out.log</button>
       </div>
+
+      <figure className="ff-stage" ref={stageRef}>
+        <ProcessTreeFigure machine={machine} reapedPids={evidence.reapedPids} nextStdout={stdout} spawnGuess={spawnPrediction || wrongSpawnGuess}
+          target={targetPid} tickGuess={tickPrediction} tickResult={tickResult} progress={progress} onPick={pickChild} />
+        <figcaption>
+      <div className={`process-live-feedback ff-verdict is-${feedbackTone}`} data-tone={complete || feedbackTone === "correct" ? "correct" : feedbackTone === "incorrect" ? "error" : "idle"} role="status" aria-live="polite" aria-atomic="true">
+        <strong>{complete ? t("필수 실습 완료", "Required lab complete") : t("최근 관찰", "Latest observation")}</strong>
+        <span>{complete ? t("두 자식의 PID·stdio·상태·종료 정보를 모두 근거로 확인했습니다.", "You checked both children's PID, stdio, state, and how they ended.") : feedback}</span>
+      </div>
+        </figcaption>
+      </figure>
 
       <div className="process-spawn-controls">
         <ChoiceField label={t("자식 stdout · fd 1", "Child stdout · fd 1")} value={stdout} onValueChange={choosePreset} options={[{ value: "terminal", label: "terminal" }, { value: "file", label: "out.log" }]} />
@@ -285,18 +315,10 @@ export function LinuxProcessLifecycleLab({
         </button>
       </div>
 
-      <LinuxProcessStateView machine={machine} locale={locale} />
-
-      <figure className="fork-tree"><figcaption>PID 42 · {t("자식 프로세스", "Child processes")} × {children.length}</figcaption>
-        <div>{children.map(child => <span key={child.pid} data-selected={targetPid === child.pid} data-state={child.state}>
-          <b>{targetPid === child.pid && "→ "}PID {child.pid}</b>
-          {processStateLabel(child.state, locale)}
-        </span>)}</div>
-      </figure>
       <div className="process-action-grid">
         <fieldset>
           <legend>{t("실행 순서 예측", "Predict the run order")}</legend>
-          <ChoiceField label={t("다음 worker PID", "Next worker PID")} value={tickPrediction} onValueChange={setTickPrediction} options={children.map((process) => ({ value: process.pid, label: `PID ${process.pid} · ${process.state}` }))} />
+          <ChoiceField label={t("다음 worker PID", "Next worker PID")} value={tickPrediction} onValueChange={(pid) => { setTickPrediction(pid); setTickResult(null); }} options={children.map((process) => ({ value: process.pid, label: `PID ${process.pid} · ${process.state}` }))} />
           <button type="button" className="button button-primary" disabled={tickPrediction === ""} onClick={tick}>
             {t("worker queue 1 tick 실행", "Run one worker-queue tick")}
           </button>
@@ -318,10 +340,10 @@ export function LinuxProcessLifecycleLab({
         </fieldset>
       </div>
 
-      <div className={`process-live-feedback is-${feedbackTone}`} role="status" aria-live="polite" aria-atomic="true">
-        <strong>{complete ? t("필수 실습 완료", "Required lab complete") : t("최근 관찰", "Latest observation")}</strong>
-        <span>{complete ? t("두 자식의 PID·stdio·상태·종료 정보를 모두 근거로 확인했습니다.", "You checked both children's PID, stdio, state, and how they ended.") : feedback}</span>
-      </div>
+      <details className="ff-details">
+        <summary>{t("프로세스 표로 확인하기: PPID, 명령, fd 0·1·2", "See the process table: PPID, command, fds 0, 1, 2")}</summary>
+        <LinuxProcessStateView machine={machine} locale={locale} />
+      </details>
 
       <div className="process-evidence-checklist" aria-label={t("필수 실습 증거", "Required lab progress")}>
         {evidenceRows.map(([done, label]) => <span className={done ? "is-complete" : undefined} key={label}>{done ? "✓" : "○"} {label}</span>)}

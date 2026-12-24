@@ -67,6 +67,7 @@ test("the Linux experiment uses the current colours and stays readable", async (
 
 test("packet path labels stay clear of the nodes, before and after the route is known", async ({ page }) => {
   for (const locale of ["ko", "en"] as const) {
+    await page.setViewportSize({ width: locale === "ko" ? 1180 : 390, height: 844 });
     await open(page, chapter("linux-systems", "networking-from-a-packet", locale));
     const covered = await page.locator(".network-packet-topology").evaluate((svg) => {
       const nodes = [...svg.querySelectorAll<SVGRectElement>(".network-topology-node rect")].map((node) => node.getBBox());
@@ -77,10 +78,10 @@ test("packet path labels stay clear of the nodes, before and after the route is 
           && box.y < node.y + node.height && node.y < box.y + box.height);
       };
       const found = labels.filter(hit).map((label) => label.textContent);
-      // 경로를 찾으면 첫 구간의 "MAC —" 자리에 17자 주소가 들어온다.
-      const mac = labels.find((label) => label.textContent === "MAC —");
+      // 경로를 찾으면 첫 구간의 "MAC → ?" 자리에 17자 주소가 들어온다.
+      const mac = labels.find((label) => label.textContent?.startsWith("MAC →"));
       if (!mac) return [...found, "MAC label not found"];
-      mac.textContent = "02:00:00:00:00:01";
+      mac.textContent = "MAC → 02:00:00:00:00:01";
       if (hit(mac)) found.push(mac.textContent);
       return found;
     });
@@ -124,8 +125,8 @@ test("the administrator sign-in screens follow the chosen language", async ({ pa
 
 for (const slug of ["vectors", "optimization", "neural-networks", "training", "embeddings", "sequences", "attention", "self-attention", "transformer-block", "mini-transformer"]) {
   test(`lab options in ${slug} are wide enough to read without breaking every word`, async ({ page }) => {
-    for (const width of [1440, 390]) {
-      await open(page, chapter("transformer-from-zero", slug), width);
+    for (const [width, locale] of [[1440, "ko"], [390, "ko"], [390, "en"]] as const) {
+      await open(page, chapter("transformer-from-zero", slug, locale), width);
       const cramped = await page.evaluate(() => {
         for (const details of document.querySelectorAll("details")) details.open = true;
         return [...document.querySelectorAll<HTMLElement>(".direct-choice button strong")].filter((label) => {
@@ -135,7 +136,7 @@ for (const slug of ["vectors", "optimization", "neural-networks", "training", "e
           return lines > 3 && label.getBoundingClientRect().width < 130;
         }).map((label) => label.textContent);
       });
-      expect(cramped, `${width}px`).toEqual([]);
+      expect(cramped, `${locale} ${width}px`).toEqual([]);
     }
   });
 }

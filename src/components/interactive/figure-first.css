@@ -1,0 +1,41 @@
+/* Figure-first labs: the figure is on top from the start, the guess is placed in it,
+   and the result is drawn over that guess. See docs/figure-first-labs.md. */
+.figure-first { --ff-guess: #55617c; --ff-result: var(--accent); --ff-warm: #ad4a12; --ff-cool: #0b6f86; }
+.chapter-shell .interactive-lab.figure-first > .interactive-lab-header { padding: 16px 22px; background: var(--paper); }
+.chapter-shell .interactive-lab.figure-first > .interactive-lab-header > div:first-child { max-width: none; }
+.figure-first .ff-stage { min-width: 0; margin: 0; background: var(--paper-subtle); border-bottom: 1px solid var(--line); scroll-margin: 136px 0 12px; }
+.figure-first .ff-stage svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; }
+.figure-first .ff-stage svg text { fill: var(--muted); font-family: var(--sans); }
+.figure-first .ff-hit { fill: none; stroke: transparent; stroke-width: 26; cursor: pointer; pointer-events: stroke; }
+.figure-first .ff-zone { cursor: pointer; }
+
+/* The verdict sits directly under the figure and names what the learner saw. */
+.chapter-shell .interactive-lab.figure-first .ff-verdict { display: block; box-sizing: border-box; min-height: 0; margin: 0; padding: 12px 22px; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: var(--paper); color: var(--text); font: 450 15px/1.6 var(--sans); letter-spacing: normal; text-align: start; word-break: keep-all; overflow-wrap: anywhere; }
+.chapter-shell .interactive-lab.figure-first .ff-verdict :is(strong, span) { color: inherit; font: inherit; }
+.chapter-shell .interactive-lab.figure-first .ff-verdict strong { display: inline; margin-right: 8px; font-weight: 750; }
+.chapter-shell .interactive-lab.figure-first .ff-verdict[data-tone="correct"] { border-color: var(--success-border); background: var(--success-bg); color: var(--ink); }
+.chapter-shell .interactive-lab.figure-first .ff-verdict[data-tone="error"] { border-color: #e9b3a5; background: var(--danger-bg); color: var(--ink); }
+
+.figure-first .ff-split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, 1fr); }
+.figure-first .ff-split > .ff-stage { border-right: 1px solid var(--line); border-bottom: 0; }
+.figure-first .ff-panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 18px 20px; background: var(--paper); }
+.figure-first .ff-panel p { margin: 0; }
+.figure-first .ff-question { color: var(--ink); font: 700 16px/1.5 var(--sans); word-break: keep-all; }
+.figure-first .ff-hint { margin: 0; color: var(--muted); font: 450 14px/1.6 var(--sans); word-break: keep-all; }
+.figure-first .ff-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.figure-first .ff-actions .button { min-height: 48px; flex: 1 1 auto; border-radius: 10px; }
+.figure-first .ff-details { border-top: 1px solid var(--line); background: var(--paper); }
+.figure-first .ff-details > summary { min-height: 48px; box-sizing: border-box; padding: 12px 22px; color: var(--accent); font: 650 15px/1.6 var(--sans); cursor: pointer; }
+.chapter-shell .interactive-lab.figure-first > .lab-reset { padding-block: 8px; background: var(--paper); }
+
+@container bench (max-width: 700px) {
+  .figure-first .ff-split { grid-template-columns: minmax(0, 1fr); }
+  .figure-first .ff-split > .ff-stage { border-right: 0; border-bottom: 1px solid var(--line); }
+  .figure-first .ff-panel { padding: 16px 14px; }
+  .chapter-shell .interactive-lab.figure-first .ff-verdict, .figure-first .ff-details > summary { padding-inline: 14px; }
+  .chapter-shell .interactive-lab.figure-first > .interactive-lab-header { padding: 14px; }
+}
+
+.chapter-shell .interactive-lab.figure-first .button-primary:disabled { background: var(--paper-pressed); border-color: var(--line); color: var(--muted); box-shadow: none; }
+.chapter-shell .interactive-lab.figure-first .button-secondary { color: var(--ink); }
+.chapter-shell .interactive-lab.figure-first .button-secondary[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-hover); }

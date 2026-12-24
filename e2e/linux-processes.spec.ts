@@ -54,10 +54,10 @@ async function completeProcessLifecycle(page: TestPage) {
 
   await tickPrediction.getByRole("button", { name: "PID 73 · runnable" }).click();
   await runTick.click();
-  await expect(lab.getByText("worker[73] tick 1", { exact: true })).toBeVisible();
+  await expect(lab.locator(".process-output").getByText("worker[73] tick 1", { exact: true })).toBeVisible();
   await tickPrediction.getByRole("button", { name: "PID 74 · runnable" }).click();
   await runTick.click();
-  await expect(lab.getByText("worker[74] tick 1", { exact: true })).toBeVisible();
+  await expect(lab.locator(".process-output").getByText("worker[74] tick 1", { exact: true })).toBeVisible();
 
   await target.getByRole("button", { name: /PID 73/ }).click();
   await signal.getByRole("button", { name: "SIGSTOP · T" }).click();

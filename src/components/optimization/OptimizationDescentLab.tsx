@@ -1,11 +1,10 @@
-import { SignalReadout } from "../interactive/SignalReadout";
 import { useEffect, useMemo, useState } from "react";
 import { AttemptComparison, type AttemptValues } from "../AttemptComparison";
 import { useLocale } from "../../features/localization/localization";
 import {
   canMasterDescentRepair,
   descentPresets,
-  optimizationDataset,
+  meanSquaredError,
   simulateGradientDescent,
   type DescentConfig,
   type DescentOutcome,
@@ -15,6 +14,7 @@ import { InteractiveLab } from "../interactive/InteractiveLab";
 import { DirectChoice } from "../interactive/DirectChoice";
 import { MathFormula } from "../MathFormula";
 import { OptimizationTraceCharts } from "./OptimizationTraceCharts";
+import "../interactive/figure-first.css";
 
 const outcomeCopy: Record<DescentOutcome, { ko: string; en: string }> = {
   slow: { ko: "줄지만 너무 느림", en: "Decreases, but too slowly" },
@@ -73,6 +73,8 @@ export function OptimizationDescentLab({
   const [inputError, setInputError] = useState("");
   const [largePrint, setLargePrint] = useState(false);
   const [interactiveReady, setInteractiveReady] = useState(false);
+  const [exploring, setExploring] = useState(false);
+  const [playKey, setPlayKey] = useState(0);
 
   useEffect(() => setInteractiveReady(true), []);
 
@@ -88,6 +90,23 @@ export function OptimizationDescentLab({
     setSimulation(null);
     setStepPreview(null);
     setInputError("");
+    revokeMastery();
+  }
+
+  function choosePrediction(outcome: DescentOutcome) {
+    setPrediction(outcome);
+    setSimulation(null);
+    setStepPreview(null);
+    setExploring(false);
+    revokeMastery();
+  }
+
+  function justShow() {
+    setPrediction("");
+    setSimulation(null);
+    setStepPreview(null);
+    setExploring(true);
+    setPlayKey((key) => key + 1);
     revokeMastery();
   }
 
@@ -150,6 +169,7 @@ export function OptimizationDescentLab({
     setPreviousAttempt(lastAttempt);
     setLastAttempt({ config: { ...config, initialWeights: { ...config.initialWeights } }, predicted: prediction, result: next });
     setSimulation(next);
+    setPlayKey((key) => key + 1);
     setStepPreview(null);
     setBadRunConfig(nextBadRunConfig);
     setMastered(nextMastered);
@@ -164,6 +184,7 @@ export function OptimizationDescentLab({
     setBadRunConfig(null);
     setLastAttempt(null);
     setPreviousAttempt(null);
+    setExploring(false);
     setMastered(false);
     setInputError("");
     onCompletionChange?.(false);
@@ -173,7 +194,8 @@ export function OptimizationDescentLab({
     return { 'η': attempt.config.learningRate.toFixed(2), 'W₀': '[' + attempt.config.initialWeights.bias + ', ' + attempt.config.initialWeights.slope + ']', [t("횟수", "Updates")]: String(attempt.config.steps), [t("예측", "Prediction")]: outcomeCopy[attempt.predicted][locale], [t("실제", "Actual")]: outcomeCopy[attempt.result.outcome][locale], [t("마지막 loss", "Final loss")]: formatNumber(attempt.result.finalLoss) };
   }
   const comparisonBefore = simulation ? previousAttempt : lastAttempt;
-  const displayed = stepPreview ?? simulation;
+  const explored = useMemo(() => exploring ? simulateGradientDescent(config) : null, [exploring, config]);
+  const displayed = stepPreview ?? simulation ?? explored;
   const initialSnapshot = displayed?.snapshots[0];
   const finalSnapshot = displayed?.snapshots.at(-1);
   const updateVector = initialSnapshot ? {
@@ -197,10 +219,16 @@ export function OptimizationDescentLab({
         `First update calculated — loss ${formatNumber(first.loss)} → ${formatNumber(next.loss)}, W₀=[${formatNumber(first.weights.bias)}, ${formatNumber(first.weights.slope)}] → W₁=[${formatNumber(next.weights.bias)}, ${formatNumber(next.weights.slope)}].`,
       );
     }
-    if (!simulation) return t(
-      "결과를 예측하고 첫 업데이트를 살펴본 뒤 전체 trace를 실행하세요.",
-      "Predict the outcome, inspect the first update, then run the full trace.",
+    if (explored) return t(
+      `학습률을 움직이면 그래프가 바로 따라옵니다. 지금은 손실이 ${formatNumber(explored.initialLoss)}에서 ${formatNumber(explored.finalLoss)}로 갑니다. 완료 기록은 예측하고 실행했을 때만 남습니다.`,
+      `Move the learning rate and the plots follow. The loss now goes from ${formatNumber(explored.initialLoss)} to ${formatNumber(explored.finalLoss)}. Only a run you predicted counts toward completion.`,
     );
+    if (!simulation) return prediction
+      ? t("실행하면 실제 손실이 고른 길 위에 그려집니다.", "Run it to draw the real loss over the path you picked.")
+      : t(
+        `학습률 ${config.learningRate.toFixed(2)}로 ${config.steps}번 고치면 손실은 어느 길로 갈까요? 그래프의 길을 누르세요.`,
+        `After ${config.steps} updates at a learning rate of ${config.learningRate.toFixed(2)}, which way will the loss go? Tap a path in the chart.`,
+      );
     if (mastered) return t(
       "필수 실습 완료 — 실패한 학습률을 근거로 고쳐 손실을 안정적으로 줄였습니다.",
       "Required lab complete — you fixed a bad learning rate from its trace and reduced the loss steadily.",
@@ -254,6 +282,8 @@ export function OptimizationDescentLab({
     return message;
   }, [
     badRunConfig,
+    config,
+    explored,
     locale,
     mastered,
     prediction,
@@ -263,30 +293,17 @@ export function OptimizationDescentLab({
     stepPreview,
   ]);
 
-  const initialY = (x: number) => config.initialWeights.slope * x + config.initialWeights.bias;
-  const bound = Math.max(4, Math.abs(initialY(-1)), Math.abs(initialY(1)));
-  const plotY = (value: number) => 36 - value * 30 / bound;
+  const verdictTone = mastered || (simulation && prediction === simulation.outcome) ? "correct" : simulation ? "error" : "idle";
   return (
     <InteractiveLab
-      preview={<>
-        <svg aria-hidden="true" viewBox="0 0 112 72">
-          <path d="M4 36H108M56 1V71" stroke="#78a89b"/>
-          <line x1="10" x2="102" y1={plotY(initialY(-1))} y2={plotY(initialY(1))} stroke="currentColor" strokeWidth="3"/>
-          {optimizationDataset.map(({x,y}) => <g key={x}>
-            <line x1={56+x*46} x2={56+x*46} y1={plotY(y)} y2={plotY(initialY(x))} stroke="#ffc28c" strokeWidth="2" strokeDasharray="3 2"/>
-            <circle cx={56+x*46} cy={plotY(y)} r="4" fill="white"/>
-          </g>)}
-        </svg>
-        <div><small>{t("시작 직선 · 실제 표본","Initial fit · samples")}</small><b>η {config.learningRate.toFixed(2)}</b>× {config.steps}</div>
-      </>}
       kicker={t("필수 실습 · LEARNING-RATE REPAIR", "REQUIRED LAB · LEARNING-RATE REPAIR")}
       title={t("학습률에 따라 손실이 어떻게 달라질까요?", "How does the learning rate affect loss?")}
       description={t(
-        "세 점에 맞출 직선의 절편과 기울기를 조정합니다. 먼저 손실의 변화를 예측하고 실행하세요. 잘 줄지 않는 경우를 찾으면 시작점과 횟수를 그대로 두고 학습률(η)만 바꿔 보세요.",
-        "Fit a line to three points by updating its intercept and slope. Predict how the loss will change and run the experiment. Find a rate that works poorly, then change only the rate (η), keeping the starting point and step count fixed.",
+        "세 점에 맞춰 직선을 조금씩 고칩니다. 손실이 잘 줄지 않는 학습률을 먼저 맞히고, 나머지는 그대로 둔 채 학습률(η)만 바꿔 고치세요.",
+        "Each update nudges a line toward three points. First predict a learning rate that works poorly, then fix it by changing only the rate (η).",
       )}
       resetAction={<button type="button" className="button button-secondary" onClick={resetLab}>{t("실습 초기화", "Reset lab")}</button>}
-      className={largePrint ? "optimization-descent-lab large-print" : "optimization-descent-lab"}
+      className={largePrint ? "optimization-descent-lab figure-first large-print" : "optimization-descent-lab figure-first"}
     >
       <span className="sr-only" data-interactive-ready={interactiveReady ? "true" : "false"}>
         {interactiveReady ? t("최적화 실습 조작 준비 완료", "Optimization lab controls ready") : t("최적화 실습 준비 중", "Preparing optimization lab")}
@@ -304,7 +321,76 @@ export function OptimizationDescentLab({
             {id === "near-solution" ? t(`다른 시작점 · ${descentPresets[id].steps}회`, `Different start · ${descentPresets[id].steps} steps`) : `η ${descentPresets[id].learningRate.toFixed(2)}`}
           </button>
         ))}
+        <label className="optimization-rate-control">
+          <span>{t("학습률 η", "Learning rate η")} <output>{config.learningRate.toFixed(2)}</output></span>
+          <input aria-label={t("학습률", "Learning rate")} type="range" min="0.01" max="1.2" step="0.01" value={config.learningRate} onChange={(event) => changeNumber("learningRate", event.currentTarget.valueAsNumber)} />
+        </label>
       </div>
+
+      {inputError ? <div className="optimization-input-error" role="alert">{inputError}</div> : null}
+
+      <OptimizationTraceCharts
+        simulation={displayed}
+        initialWeights={config.initialWeights}
+        initialLoss={meanSquaredError(config.initialWeights)}
+        steps={config.steps}
+        prediction={prediction}
+        onPredict={choosePrediction}
+        playKey={playKey}
+        locale={locale}
+        verdict={<div className="optimization-live-summary ff-verdict" data-tone={verdictTone} role="status" aria-live="polite">
+          <strong>{stepPreview
+            ? t("첫 업데이트", "First update")
+            : simulation
+              ? outcomeCopy[simulation.outcome][locale]
+              : explored
+                ? outcomeCopy[explored.outcome][locale]
+                : t("먼저 예측", "Predict first")}</strong>
+          <span>{summary}</span>
+        </div>}
+        controls={<div className="optimization-prediction-row">
+        <DirectChoice
+          compact
+          label={t("실행 전 예측", "Prediction before running")}
+          ariaLabel={t("예상 loss trace", "Predicted loss trace")}
+          value={prediction}
+          options={(["slow", "converging", "diverging", "stalled"] as const).map((outcome) => ({ value: outcome, label: outcomeCopy[outcome][locale] }))}
+          onChange={choosePrediction}
+        />
+        <div className="optimization-run-actions">
+          <button type="button" className="button button-secondary" disabled={!prediction} onClick={previewFirstStep}>{t("첫 업데이트 계산", "Calculate first update")}</button>
+          <button type="button" className="button button-primary" disabled={!prediction} onClick={runConfiguredSteps}>{t(`${config.steps}회 실행`, `Run ${config.steps} updates`)}</button>
+          <button type="button" className="button button-secondary" aria-pressed={exploring} onClick={justShow}>{t("바로 보기", "Just show me")}</button>
+        </div>
+        <button type="button" className="optimization-reading-mode" aria-pressed={largePrint}
+          onClick={() => setLargePrint(value => !value)}>
+          <span aria-hidden="true">{largePrint ? "✓" : "A+"}</span>
+          {t("예측과 그래프 크게 보기", "Enlarge predictions and plots")}
+        </button>
+      </div>}
+      />
+
+      {displayed && initialSnapshot && finalSnapshot ? (
+        <details className="ff-details">
+          <summary>{t("숫자로 확인하기: 첫 업데이트와 마지막 값", "See the numbers: first update and final values")}</summary>
+          <div className="optimization-vector-strip" role="group" aria-label={t("첫 파라미터 업데이트", "First parameter update")}>
+            <div><span>W₀</span><strong>[{formatNumber(initialSnapshot.weights.bias)}, {formatNumber(initialSnapshot.weights.slope)}]</strong></div>
+            <div><span>∇L(W₀)</span><strong>[{formatNumber(initialSnapshot.gradient.bias)}, {formatNumber(initialSnapshot.gradient.slope)}]</strong></div>
+            <div><span>−η∇L</span><strong>[{formatNumber(updateVector!.bias)}, {formatNumber(updateVector!.slope)}]</strong></div>
+            <div><span>W₁</span><strong>[{formatNumber(displayed.snapshots[1].weights.bias)}, {formatNumber(displayed.snapshots[1].weights.slope)}]</strong></div>
+          </div>
+          <div className="optimization-trace-summary">
+            <div><span>{t("시작 loss", "Initial loss")}</span><strong>{formatNumber(displayed.initialLoss)}</strong></div>
+            <div><span>{t("마지막 loss", "Final loss")}</span><strong>{formatNumber(displayed.finalLoss)}</strong></div>
+            <div><span>{t("마지막 W", "Final W")}</span><strong>[{formatNumber(finalSnapshot.weights.bias)}, {formatNumber(finalSnapshot.weights.slope)}]</strong></div>
+            <div><span>{t("목표 W", "Target W")}</span><strong>[1, 2]</strong></div>
+          </div>
+          <div className="optimization-formula-placeholder">
+            <MathFormula latex={String.raw`\mathbf{W}_{t+1}=\mathbf{W}_t-\eta\nabla L(\mathbf{W}_t)`} display />
+            <p>{t("학습률 η는 gradient 방향을 바꾸지 않고 업데이트 벡터의 전체 크기를 조절합니다.", "The learning rate η scales the whole update vector without changing the gradient's direction.")}</p>
+          </div>
+        </details>
+      ) : null}
 
       <div className="optimization-config-grid">
         <label>
@@ -315,74 +401,8 @@ export function OptimizationDescentLab({
           <span>{t("시작 기울기(slope)", "Starting slope")}</span>
           <input type="number" min="-4" max="4" step="0.5" value={config.initialWeights.slope} onChange={(event) => changeNumber("slope", event.currentTarget.valueAsNumber)} />
         </label>
-        <label className="optimization-rate-control">
-          <span>{t("학습률 η", "Learning rate η")} <output>{config.learningRate.toFixed(2)}</output></span>
-          <input aria-label={t("학습률", "Learning rate")} type="range" min="0.01" max="1.2" step="0.01" value={config.learningRate} onChange={(event) => changeNumber("learningRate", event.currentTarget.valueAsNumber)} />
-        </label>
         <DirectChoice compact label={t("업데이트 횟수", "Number of updates")} value={config.steps} options={[4, 6, 8, 12].map((steps) => ({ value: steps, label: String(steps) }))} onChange={(steps) => changeNumber("steps", steps)} />
       </div>
-
-      {inputError ? <div className="optimization-input-error" role="alert">{inputError}</div> : null}
-
-      <div className="optimization-prediction-row">
-        <button type="button" className="optimization-reading-mode" aria-pressed={largePrint}
-          onClick={() => setLargePrint(value => !value)}>
-          <span aria-hidden="true">{largePrint ? "✓" : "A+"}</span>
-          {t("예측과 그래프 크게 보기", "Enlarge predictions and plots")}
-        </button>
-        <DirectChoice
-          compact
-          label={t("실행 전 예측", "Prediction before running")}
-          ariaLabel={t("예상 loss trace", "Predicted loss trace")}
-          value={prediction}
-          options={(["slow", "converging", "diverging", "stalled"] as const).map((outcome) => ({ value: outcome, label: outcomeCopy[outcome][locale] }))}
-          onChange={(outcome) => {
-            setPrediction(outcome);
-            setSimulation(null);
-            setStepPreview(null);
-            revokeMastery();
-          }}
-        />
-        <div className="optimization-run-actions">
-          <button type="button" className="button button-secondary" disabled={!prediction} onClick={previewFirstStep}>{t("첫 업데이트 계산", "Calculate first update")}</button>
-          <button type="button" className="button button-primary" disabled={!prediction} onClick={runConfiguredSteps}>{t(`${config.steps}회 실행`, `Run ${config.steps} updates`)}</button>
-        </div>
-      </div>
-
-      {displayed && <SignalReadout title={t("첫 손실과 마지막 손실", "Initial and final loss")}
-        labels={["L₀", "L" + (displayed.snapshots.length - 1)]}
-        values={[displayed.initialLoss, displayed.finalLoss]} selected={1} />}
-      <div className="optimization-live-summary" role="status" aria-live="polite">
-        <strong>{stepPreview
-          ? t("첫 업데이트", "First update")
-          : simulation
-            ? outcomeCopy[simulation.outcome][locale]
-            : t("실행 대기", "Waiting to run")}</strong>
-        <span>{summary}</span>
-      </div>
-
-      {displayed && initialSnapshot && finalSnapshot ? (
-        <>
-          <div className="optimization-vector-strip" aria-label={t("첫 파라미터 업데이트", "First parameter update")}>
-            <div><span>W₀</span><strong>[{formatNumber(initialSnapshot.weights.bias)}, {formatNumber(initialSnapshot.weights.slope)}]</strong></div>
-            <div><span>∇L(W₀)</span><strong>[{formatNumber(initialSnapshot.gradient.bias)}, {formatNumber(initialSnapshot.gradient.slope)}]</strong></div>
-            <div><span>−η∇L</span><strong>[{formatNumber(updateVector!.bias)}, {formatNumber(updateVector!.slope)}]</strong></div>
-            <div><span>W₁</span><strong>[{formatNumber(displayed.snapshots[1].weights.bias)}, {formatNumber(displayed.snapshots[1].weights.slope)}]</strong></div>
-          </div>
-          <OptimizationTraceCharts simulation={displayed} locale={locale} />
-          <div className="optimization-trace-summary">
-            <div><span>{t("시작 loss", "Initial loss")}</span><strong>{formatNumber(displayed.initialLoss)}</strong></div>
-            <div><span>{t("마지막 loss", "Final loss")}</span><strong>{formatNumber(displayed.finalLoss)}</strong></div>
-            <div><span>{t("마지막 W", "Final W")}</span><strong>[{formatNumber(finalSnapshot.weights.bias)}, {formatNumber(finalSnapshot.weights.slope)}]</strong></div>
-            <div><span>{t("목표 W", "Target W")}</span><strong>[1, 2]</strong></div>
-          </div>
-        </>
-      ) : (
-        <div className="optimization-formula-placeholder">
-          <MathFormula latex={String.raw`\mathbf{W}_{t+1}=\mathbf{W}_t-\eta\nabla L(\mathbf{W}_t)`} display />
-          <p>{t("학습률 η는 gradient 방향을 바꾸지 않고 업데이트 벡터의 전체 크기를 조절합니다.", "The learning rate η scales the whole update vector without changing the gradient's direction.")}</p>
-        </div>
-      )}
 
       <AttemptComparison executed={Boolean(simulation)} previous={comparisonBefore ? attemptValues(comparisonBefore) : null} current={{ 'η': config.learningRate.toFixed(2), 'W₀': '[' + config.initialWeights.bias + ', ' + config.initialWeights.slope + ']', [t("횟수", "Updates")]: String(config.steps), [t("예측", "Prediction")]: prediction ? outcomeCopy[prediction][locale] : '—', [t("실제", "Actual")]: simulation ? outcomeCopy[simulation.outcome][locale] : t("미실행", "Not run"), [t("마지막 loss", "Final loss")]: simulation ? formatNumber(simulation.finalLoss) : '—' }} />
 

@@ -60,6 +60,11 @@ async function completeJourney(page: TestPage) {
   await expect(timeline).toBeVisible();
   await expect(visual).toHaveAttribute("data-network-phase", "idle");
   await fillCorrectPrediction(page);
+  const prematureConnect = lab.getByRole("button", { name: /3 · route · ARP · handshake/ });
+  await expect(prematureConnect).toHaveAttribute("aria-disabled", "true");
+  await prematureConnect.focus();
+  await prematureConnect.press("Enter");
+  await expect(lab.locator(".network-live-feedback")).toContainText("socket fd 4를 먼저");
   await lab.getByRole("button", { name: /1 · 고정 hostname mapping 읽기/ }).click();
   await lab.getByRole("button", { name: /2 · socket\(\) → fd 4/ }).click();
   await lab.getByRole("button", { name: /3 · route · ARP · handshake/ }).click();
@@ -67,9 +72,9 @@ async function completeJourney(page: TestPage) {
   await expect(visual).toContainText("10.0.0.1");
   await expect(visual).toContainText("02:00:00:00:00:01");
   await expect(visual).toContainText("203.0.113.20:443");
-  await expect(lab.getByText("accept queue 1 · fd 미할당")).toBeVisible();
+  await expect(visual.getByText("accept queue 1 · fd 미할당")).toBeVisible();
   await lab.getByRole("button", { name: /4 · accept\(fd 3\) → fd 5/ }).click();
-  await expect(lab.getByText("accepted fd 5 · ESTABLISHED")).toBeVisible();
+  await expect(visual.getByText("accepted fd 5 · ESTABLISHED")).toBeVisible();
   await lab.getByRole("button", { name: /5 · send\(3000\)/ }).click();
   await expect(visual).toHaveAttribute("data-network-phase", "queued");
   await expect(timeline.locator("[data-segment-index]")).toHaveCount(3);
@@ -84,7 +89,7 @@ async function completeJourney(page: TestPage) {
   await expect(visual).toHaveAttribute("data-network-phase", "transmitting");
   await expect(timeline.locator('[data-segment-index="1"]')).toContainText("누적 ACK로 확인");
   await expect(visual.locator(".network-packet-current-state")).toContainText("ACK 2461");
-  await expect(lab.getByText("receive queue 1460 B")).toBeVisible();
+  await expect(visual.getByText("receive queue 1460 B")).toBeVisible();
   await disposition.getByRole("button", { name: "유실", exact: true }).click();
   await transmit.click();
   await expect(visual).toHaveAttribute("data-network-phase", "gap");
@@ -94,7 +99,7 @@ async function completeJourney(page: TestPage) {
   await transmit.click();
   await expect(timeline.locator('[data-segment-index="3"]')).toContainText("순서 맞추려 buffer에 둠");
   await expect(timeline.locator('[data-segment-index="3"]')).toContainText("중복 ACK 2461");
-  await expect(lab.getByText("receiver next 2461")).toBeVisible();
+  await expect(visual.getByText("receiver next 2461")).toBeVisible();
 
   await lab.getByRole("button", { name: /9 · RTO · 첫 gap 재전송/ }).click();
   await expect(visual).toHaveAttribute("data-network-phase", "recovered");
@@ -102,14 +107,14 @@ async function completeJourney(page: TestPage) {
   await expect(timeline.locator('[data-segment-index="2"]')).toContainText("RTO 뒤 재전송");
   await expect(timeline.locator('[data-segment-index="2"]')).toContainText("tx 2");
   await expect(visual.locator(".network-packet-current-state")).toContainText("누적 ACK 4001");
-  await expect(lab.getByText("receive queue 3000 B")).toBeVisible();
+  await expect(visual.getByText("receive queue 3000 B")).toBeVisible();
   await lab.locator(".network-layer-tabs").getByRole("button", { name: "tcp", exact: true }).click();
   await lab.locator(".network-layer-tabs").getByRole("button", { name: "ip", exact: true }).click();
   await lab.getByRole("button", { name: /10 · accepted fd 5에서 recv 실행/ }).click();
   await expect(visual).toHaveAttribute("data-network-phase", "received");
   await expect(visual.locator(".network-packet-current-state")).toContainText("recv(fd 5)");
   await expect(visual).toContainText("APPLICATION · 3000 B");
-  await expect(lab.getByText("recv(fd 5) → 3000 B", { exact: true })).toBeVisible();
+  await expect(visual.getByText("recv(fd 5) → 3000 B", { exact: true })).toBeVisible();
   await expect(lab.getByText("필수 실습 완료", { exact: false })).toBeVisible();
 }
 
@@ -258,11 +263,8 @@ test("completes the causal packet journey, incidents, and concepts in the Korean
 
   const lab = page.locator(".network-journey-lab");
   await expect(lab).not.toContainText(/세 개|6–8 ·|첫 gap 재전송/);
-  const prematureConnect = lab.getByRole("button", { name: /3 · route · ARP · handshake/ });
-  await expect(prematureConnect).toHaveAttribute("aria-disabled", "true");
-  await prematureConnect.focus();
-  await prematureConnect.press("Enter");
-  await expect(lab.locator(".network-live-feedback")).toContainText("socket fd 4를 먼저");
+  // The steps stay out of the page until the paths are predicted.
+  await expect(lab.locator(".network-action-grid")).toHaveCount(0);
 
   await choose(lab, "fd · connect · send가 끝나는 시점", "fd가 wire로 이동 · 이름 해석 뒤 연결 · send는 remote 처리");
   await choose(lab, "same-link 10.0.0.42", "/0 via 10.0.0.1 · gateway MAC");
@@ -345,11 +347,6 @@ test("keeps the English draft keyboard-usable at 390px without untranslated or h
   ).toHaveAttribute("aria-pressed", "false");
 
   await completeEnglishJourneyWithKeyboard(page);
-  const markerMotion = await page.locator(".network-journey-lab [data-packet-marker]").evaluate((element) => {
-    const style = getComputedStyle(element);
-    return [style.animationName, style.transitionDuration];
-  });
-  expect(markerMotion).toEqual(["none", "0s"]);
   await completeEnglishIncidentsWithKeyboard(page);
   await page.getByRole("button", { name: "fd 4 is this process's reference to a kernel socket, and send copies bytes from the user buffer into that socket's send buffer", exact: true }).click();
   await page.getByRole("button", { name: "/25 via 192.0.2.254", exact: true }).click();

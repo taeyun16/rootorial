@@ -1,14 +1,13 @@
 # 경고로 둔 린트 규칙과 그 건수(갚을 부채). 늘면 게이트가 실패한다. 줄였으면 node tools/lint_gate.mjs --update-allow
-lint/a11y/noAriaHiddenOnFocusable 6
+lint/a11y/noAriaHiddenOnFocusable 4
 lint/a11y/noAutofocus 1
 lint/a11y/noInteractiveElementToNoninteractiveRole 1
 lint/a11y/noNoninteractiveElementToInteractiveRole 1
 lint/a11y/noNoninteractiveTabindex 2
 lint/a11y/noStaticElementInteractions 1
 lint/a11y/noSvgWithoutTitle 3
-lint/a11y/useAriaPropsSupportedByRole 122
+lint/a11y/useAriaPropsSupportedByRole 120
 lint/a11y/useFocusableInteractive 33
-lint/a11y/useKeyWithClickEvents 1
 lint/a11y/useSemanticElements 193
 lint/a11y/useValidAnchor 1
 lint/correctness/useExhaustiveDependencies 41
@@ -16,5 +15,5 @@ lint/performance/useDomNodeTextContent 3
 lint/security/noDangerouslySetInnerHtml 2
 lint/style/noNonNullAssertion 81
 lint/suspicious/noApproximativeNumericConstant 2
-lint/suspicious/noArrayIndexKey 27
+lint/suspicious/noArrayIndexKey 26
 lint/suspicious/noControlCharactersInRegex 4

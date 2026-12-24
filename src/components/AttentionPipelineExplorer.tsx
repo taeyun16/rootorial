@@ -1,4 +1,3 @@
-import { SignalReadout } from "./interactive/SignalReadout";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   attentionMemorySlots,
@@ -18,6 +17,10 @@ import { DirectChoice } from "./interactive/DirectChoice";
 import { MatrixGrid } from "./interactive/MatrixGrid";
 import { StepExplorer, type ExplorerStage } from "./interactive/StepExplorer";
 import { MathFormula } from "./MathFormula";
+import { usePlayback } from "../features/learning/usePlayback";
+import { revealFigure } from "../features/learning/revealFigure";
+import { AttentionPlane } from "./attention/AttentionPlane";
+import "./interactive/figure-first.css";
 
 type PipelineStage = "memory" | "scores" | "weights" | "contributions" | "context";
 type AttentionEvidence = Parameters<typeof evaluateAttentionLabMastery>[0];
@@ -99,6 +102,10 @@ export function AttentionPipelineExplorer({
   ));
   const [feedbackTone, setFeedbackTone] = useState<"idle" | "correct" | "error">("idle");
   const [feedbackAtResult, setFeedbackAtResult] = useState(false);
+  const [changedValue, setChangedValue] = useState<{ slot: AttentionMemorySlotId; value: readonly number[] } | null>(null);
+  const [exploring, setExploring] = useState(false);
+  const { progress, play } = usePlayback(1100);
+  const stageRef = useRef<HTMLElement>(null);
   const [runtimeError, setRuntimeError] = useState("");
   const [interactiveReady, setInteractiveReady] = useState(false);
   const predictionRef = useRef<HTMLDivElement>(null);
@@ -135,7 +142,41 @@ export function AttentionPipelineExplorer({
     setEvidence((current) => ({ events: [...current.events, ...events] }));
   }
 
+  /** Shows the result without a prediction. A preset seen this way no longer counts as a fresh prediction. */
+  function explore(nextValues: readonly string[], nextPresetId = presetId) {
+    const nextQuery = nextValues.map((value) => value.trim() === "" ? Number.NaN : Number(value));
+    try {
+      const nextRun = runCrossAttention({ ...baseInput, queries: [nextQuery] });
+      if (closeEnough(nextQuery, attentionPresets[nextPresetId].query)) revealedPresets.current.add(nextPresetId);
+      const top = nextRun.slotIds.indexOf(nextRun.topSlotIds[0]);
+      setExploring(true);
+      setPrediction("");
+      setAttempt(null);
+      setRun(nextRun);
+      setSelectedSlotId(nextRun.topSlotIds[0]);
+      setInspectedThisRun([]);
+      setCounterfactualPrediction("");
+      setCounterfactualContext(null);
+      setCounterfactualRevealed(false);
+      setChangedValue(null);
+      setRuntimeError("");
+      setFeedbackAtResult(false);
+      setFeedbackTone("idle");
+      setFeedback(t(
+        `지금은 ${slotLabels[top]} 비중이 ${(nextRun.weights[0][top] * 100).toFixed(1)}%로 가장 큽니다. q를 끌면 비중이 바로 바뀝니다. 완료 기록은 예측하고 실행했을 때만 남습니다.`,
+        `${slotLabels[top]} now has the largest share, ${(nextRun.weights[0][top] * 100).toFixed(1)}%. Drag q and the shares follow. Progress is recorded only when you predict and run.`,
+      ));
+    } catch {
+      setRun(null);
+      setFeedbackTone("error");
+      setFeedback(t("q에 숫자 두 개를 넣으면 비중이 다시 나옵니다.", "Enter two numbers for q to see the shares again."));
+    }
+  }
+
   function clearCurrentRun(nextFeedback?: string) {
+    setExploring(false);
+    setChangedValue(null);
+    setFeedbackAtResult(false);
     setPrediction("");
     setStage("memory");
     setRun(null);
@@ -156,6 +197,7 @@ export function AttentionPipelineExplorer({
   function choosePreset(nextPresetId: AttentionPresetId) {
     setPresetId(nextPresetId);
     setQueryValues(attentionPresets[nextPresetId].query.map(String));
+    if (exploring) { explore(attentionPresets[nextPresetId].query.map(String), nextPresetId); return; }
     clearCurrentRun(t(
       `${attentionPresets[nextPresetId].labelKo} query를 불러왔습니다. 실행하기 전에 가장 많이 읽을 source 행을 예측하세요.`,
       `Loaded the ${attentionPresets[nextPresetId].labelEn} query. Predict its top source row before running.`,
@@ -163,7 +205,12 @@ export function AttentionPipelineExplorer({
   }
 
   function changeQuery(index: number, value: string) {
-    setQueryValues((current) => current.map((candidate, candidateIndex) => candidateIndex === index ? value : candidate));
+    changeQueryValues(queryValues.map((candidate, candidateIndex) => candidateIndex === index ? value : candidate));
+  }
+
+  function changeQueryValues(nextValues: string[]) {
+    setQueryValues(nextValues);
+    if (exploring) { explore(nextValues); return; }
     setRun(null);
     setAttempt(null);
     setStage("memory");
@@ -256,6 +303,10 @@ export function AttentionPipelineExplorer({
         ]);
       }
 
+      setExploring(false);
+      setChangedValue(null);
+      play();
+      revealFigure(stageRef.current);
       setRun(nextRun);
       setAttempt({ attemptId, presetId, correct: grade.correct, evidenceEligible });
       setSelectedSlotId(nextRun.topSlotIds[0]);
@@ -296,8 +347,13 @@ export function AttentionPipelineExplorer({
     }
   }
 
-  function inspectSlot(slotId: AttentionMemorySlotId) {
-    if (!run || !attempt) return;
+  function pickInFigure(slotId: AttentionMemorySlotId) {
+    if (run) inspectSlot(slotId, true);
+    else setPrediction(slotId);
+  }
+
+  function inspectSlot(slotId: AttentionMemorySlotId, inFigure = false) {
+    if (!run) return;
     const slotIndex = attentionMemorySlots.findIndex(({ id }) => id === slotId);
     const nextInspected = inspectedThisRun.includes(slotId)
       ? inspectedThisRun
@@ -306,7 +362,7 @@ export function AttentionPipelineExplorer({
     setInspectedThisRun(nextInspected);
     setStage("contributions");
 
-    if (attempt.correct && attempt.evidenceEligible && !inspectedThisRun.includes(slotId)) {
+    if (attempt?.correct && attempt.evidenceEligible && !inspectedThisRun.includes(slotId)) {
       appendEvents([{
         kind: "inspect",
         eventId: eventId(),
@@ -316,8 +372,8 @@ export function AttentionPipelineExplorer({
       }]);
     }
 
-    setFeedbackAtResult(true);
-    setFeedbackTone("correct");
+    setFeedbackAtResult(!inFigure);
+    setFeedbackTone(exploring ? "idle" : "correct");
     setFeedback(t(
       `${attentionMemorySlots[slotIndex].labelKo} 행: weight ${format(run.weights[0][slotIndex])} × value [${run.values[slotIndex].map(format).join(", ")}]가 context에 [${run.valueContributions[0][slotIndex].map(format).join(", ")}]를 보냅니다.`,
       `${attentionMemorySlots[slotIndex].labelEn} row: weight ${format(run.weights[0][slotIndex])} × value [${run.values[slotIndex].map(format).join(", ")}] contributes [${run.valueContributions[0][slotIndex].map(format).join(", ")}] to context.`,
@@ -325,8 +381,9 @@ export function AttentionPipelineExplorer({
   }
 
   function runValueCounterfactual() {
-    if (!run || !attempt) return;
-    setFeedbackAtResult(true);
+    if (!run) return;
+    setFeedbackAtResult(false);
+    revealFigure(stageRef.current);
     if (!counterfactualPrediction) {
       setFeedbackTone("error");
       setFeedback(t(
@@ -347,9 +404,9 @@ export function AttentionPipelineExplorer({
         values: nextValues,
         slotIds: [...run.slotIds],
       });
-      const eligible = attempt.correct && attempt.evidenceEligible && !counterfactualRevealed;
+      const eligible = attempt?.correct && attempt.evidenceEligible && !counterfactualRevealed;
 
-      if (eligible) {
+      if (attempt && eligible) {
         appendEvents([{
           kind: "value-counterfactual",
           eventId: eventId(),
@@ -362,6 +419,7 @@ export function AttentionPipelineExplorer({
       }
 
       setCounterfactualContext(counterfactual.contexts[0]);
+      setChangedValue({ slot: selectedSlotId, value: replacementValue });
       setCounterfactualRevealed(true);
       setStage("context");
       const correct = counterfactualPrediction === "scores-and-weights-stay-context-changes";
@@ -387,7 +445,7 @@ export function AttentionPipelineExplorer({
   const selectedSlotIndex = attentionMemorySlots.findIndex(({ id }) => id === selectedSlotId);
   const showBelow = run && feedbackAtResult;
   const feedbackPanel = (
-    <p className={`attention-live-feedback is-${feedbackTone}`} role="status" aria-live="polite">
+    <p className={`attention-live-feedback ff-verdict is-${feedbackTone}`} data-tone={feedbackTone} role="status" aria-live="polite">
       {feedback}
     </p>
   );
@@ -398,22 +456,12 @@ export function AttentionPipelineExplorer({
 
   return (
     <InteractiveLab
-      preview={<>
-        <svg aria-hidden="true" viewBox="-50 -36 100 72">
-          <path d="M-48 0H48M0 -34V34" stroke="#8ab6aa"/>
-          {queryValues.every(v => v.trim() && Number.isFinite(Number(v))) && <g transform={`rotate(${-Math.atan2(Number(queryValues[1]),Number(queryValues[0]))*180/Math.PI})`}>
-            <line x2={Math.min(30,Math.hypot(...queryValues.map(Number))*16)} strokeWidth="3" stroke="currentColor"/>
-            <circle cx={Math.min(30,Math.hypot(...queryValues.map(Number))*16)} r="4" fill="currentColor"/>
-          </g>}
-        </svg>
-        <div><small>{t("질문 벡터","Query vector")}</small><b>q = [{queryValues.join(", ")}]</b></div>
-      </>}
-      className="attention-pipeline attention-routing-lab"
+      className="attention-pipeline attention-routing-lab figure-first"
       kicker={t("필수 LAB · PREDICT → ROUTE → INSPECT", "REQUIRED LAB · PREDICT → ROUTE → INSPECT")}
       title={t("질문에 따라 어떤 단어에 더 주목할까요?", "Which word gets more attention for this query?")}
       description={t(
-        "어느 단어에 가장 주목할지 예측한 뒤 점수와 가중치를 확인하세요. 다음에는 질문(Q)과 키(K)를 고정하고 가져올 값(V)만 바꿔 봅니다.",
-        "Predict which word gets the most attention, then check the scores and weights. Keep the query (Q) and keys (K) fixed and change only the value (V).",
+        "질문 q와 비슷한 방향의 단서일수록 비중이 커집니다. 가장 큰 비중을 받을 단서를 그림에서 누르고 실행하세요.",
+        "A clue that points the same way as the query q gets a larger share. Tap the clue that will get the most, then run it.",
       )}
       resetAction={(
         <button type="button" className="button button-ghost attention-lab-reset" onClick={resetLab}>
@@ -442,6 +490,20 @@ export function AttentionPipelineExplorer({
         ))}
       </div>
 
+      <figure className="ff-stage" ref={stageRef}>
+        <AttentionPlane
+          query={query.every(Number.isFinite) ? [query[0], query[1]] : null}
+          onQuery={run && !exploring ? null : (next) => changeQueryValues(next.map(String))}
+          weights={run ? run.weights[0] : null}
+          progress={progress}
+          prediction={prediction}
+          onPick={pickInFigure}
+          selected={run ? selectedSlotId : null}
+          changed={changedValue}
+        />
+        <figcaption>{!showBelow && feedbackPanel}</figcaption>
+      </figure>
+
       <div className="attention-prediction-workspace">
         <fieldset className="attention-query-controls">
           <legend>{t("query 직접 조작", "Manipulate the query")}</legend>
@@ -454,7 +516,7 @@ export function AttentionPipelineExplorer({
                 step="0.1"
                 inputMode="decimal"
                 value={value}
-                disabled={Boolean(run)}
+                disabled={Boolean(run) && !exploring}
                 aria-label={t(`query 성분 q${index}`, `Query component q${index}`)}
                 onChange={(event) => changeQuery(index, event.currentTarget.value)}
               />
@@ -481,6 +543,9 @@ export function AttentionPipelineExplorer({
             <button type="button" className="button button-primary attention-run-button" onClick={runAttention}>
               {t("Attention 실행", "Run Attention")}
             </button>
+            <button type="button" className="button button-secondary" aria-pressed={exploring} onClick={() => explore(queryValues)}>
+              {t("바로 보기", "Just show me")}
+            </button>
             <button type="button" className="button button-ghost attention-retry-button" onClick={() => clearCurrentRun()}>
               {t("현재 설정 다시 예측", "Retry current setup")}
             </button>
@@ -488,9 +553,6 @@ export function AttentionPipelineExplorer({
         </fieldset>
       </div>
 
-      {!showBelow && feedbackPanel}
-      {run && <SignalReadout title={t("query가 나눈 비중 · 합 1", "Attention shares · sum 1")}
-        labels={slotLabels} values={run.weights[0]} unit={1} selected={selectedSlotIndex} />}
       {runtimeError ? (
         <div className="attention-runtime-fallback" role="alert">
           <strong>{t("브라우저에서 Attention을 실행하지 못했습니다", "Attention failed to run in the browser")}</strong>
@@ -499,6 +561,38 @@ export function AttentionPipelineExplorer({
             {t("고정 예시로 되돌리기", "Return to the fixed example")}
           </button>
         </div>
+      ) : null}
+
+      {run ? (
+        <section className="attention-counterfactual" aria-labelledby="attention-counterfactual-title">
+          <div>
+            <span>CHANGE V ONLY</span>
+            <h4 id="attention-counterfactual-title">{t("선택한 행의 값(V)만 바꾸면 무엇이 변할까요?", "What changes if only the selected row's value changes?")}</h4>
+            <p>{t(
+              "질문(Q)과 모든 키(K)는 고정합니다. 선택한 행의 값(V)만 하나씩 1에서 뺍니다. 예를 들어 0.2는 0.8로 바뀝니다. 가중치와 최종 결과에 어떤 변화가 생길까요?",
+              "Keep the query (Q) and every key (K) fixed. Subtract each number in the selected value row (V) from 1. For example, 0.2 becomes 0.8. What happens to the weights and output?",
+            )}</p>
+          </div>
+          <DirectChoice
+            compact
+            label={t("변화 예측", "Change prediction")}
+            ariaLabel={t("값(V)만 바꿨을 때의 결과 예측", "Predict the effect of changing only V")}
+            value={counterfactualPrediction}
+            disabled={counterfactualRevealed}
+            options={counterfactualOrder.map((candidate) => ({
+              value: candidate,
+              label: candidate === "scores-and-weights-stay-context-changes"
+                ? t("score·weight는 같고 context만 변한다", "scores and weights stay; only context changes")
+                : candidate === "scores-change"
+                  ? t("score부터 변해 weight도 변한다", "scores change, so weights change too")
+                  : t("아무것도 변하지 않는다", "nothing changes"),
+            }))}
+            onChange={setCounterfactualPrediction}
+          />
+          <button type="button" className="button button-secondary attention-counterfactual-run" onClick={runValueCounterfactual}>
+            {t("값(V)만 바꿔 실행", "Run with only V changed")}
+          </button>
+        </section>
       ) : null}
 
       <StepExplorer
@@ -566,38 +660,6 @@ export function AttentionPipelineExplorer({
           </div>
         )}
       </div>
-
-      {run ? (
-        <section className="attention-counterfactual" aria-labelledby="attention-counterfactual-title">
-          <div>
-            <span>CHANGE V ONLY</span>
-            <h4 id="attention-counterfactual-title">{t("선택한 행의 값(V)만 바꾸면 무엇이 변할까요?", "What changes if only the selected row's value changes?")}</h4>
-            <p>{t(
-              "질문(Q)과 모든 키(K)는 고정합니다. 선택한 행의 값(V)만 하나씩 1에서 뺍니다. 예를 들어 0.2는 0.8로 바뀝니다. 가중치와 최종 결과에 어떤 변화가 생길까요?",
-              "Keep the query (Q) and every key (K) fixed. Subtract each number in the selected value row (V) from 1. For example, 0.2 becomes 0.8. What happens to the weights and output?",
-            )}</p>
-          </div>
-          <DirectChoice
-            compact
-            label={t("변화 예측", "Change prediction")}
-            ariaLabel={t("값(V)만 바꿨을 때의 결과 예측", "Predict the effect of changing only V")}
-            value={counterfactualPrediction}
-            disabled={counterfactualRevealed}
-            options={counterfactualOrder.map((candidate) => ({
-              value: candidate,
-              label: candidate === "scores-and-weights-stay-context-changes"
-                ? t("score·weight는 같고 context만 변한다", "scores and weights stay; only context changes")
-                : candidate === "scores-change"
-                  ? t("score부터 변해 weight도 변한다", "scores change, so weights change too")
-                  : t("아무것도 변하지 않는다", "nothing changes"),
-            }))}
-            onChange={setCounterfactualPrediction}
-          />
-          <button type="button" className="button button-secondary attention-counterfactual-run" onClick={runValueCounterfactual}>
-            {t("값(V)만 바꿔 실행", "Run with only V changed")}
-          </button>
-        </section>
-      ) : null}
 
       <div className="attention-evidence" data-mastered={mastery.mastered ? "true" : "false"}>
         <strong>{t("진행", "PROGRESS")}</strong>
