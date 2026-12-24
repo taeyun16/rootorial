@@ -325,6 +325,9 @@ for (const lab of repairLabs) for (const [locale, width] of [["ko", 1180], ["en"
     await expect(stage).toHaveAttribute("data-tone", "error");
     await expect(figure.locator("[data-broken]").filter({ hasText: lab.shown }).first()).toBeVisible();
     expect(await brokenText(page)).toEqual([]);
+    // Verdana is about as wide as the fonts on Linux, so a tight fit shows here before it shows there.
+    await page.addStyleTag({ content: ':root, .chapter-shell { --sans: Verdana, "DejaVu Sans", sans-serif !important; }' });
+    expect(await brokenText(page), "with a wide font").toEqual([]);
 
     // A new pick takes the old numbers away; the working repair leaves no fault mark.
     await card.locator(`[data-choice-value="${lab.right}"]`).click();

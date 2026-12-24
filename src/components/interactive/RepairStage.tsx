@@ -36,7 +36,7 @@ function Grid({ panel }: { panel: RepairGrid }) {
   const groups = scope === "rows" ? names.map(({ row }) => area(row, across))
     : scope === "columns" ? columns.map((_, index) => area(down, index + 2))
       : scope === "all" ? [area(down, across)] : [];
-  return <div className="repair-grid" style={{ gridTemplateColumns: `max-content repeat(${columns.length}, minmax(0, 1fr))${total ? " max-content" : ""}` }}>
+  return <div className="repair-grid" style={{ gridTemplateColumns: `max-content repeat(${columns.length}, minmax(min-content, 1fr))${total ? " auto" : ""}` }}>
     {heads.map(({ name, at, row, column }) => <span className="repair-head" key={at} style={area(row, column)}>{name}</span>)}
     {names.map(({ name, at, row, column }) => <span className="repair-row-name" key={at} style={area(row, column)}>{name}</span>)}
     {values.map(({ cell, at, row, column }) => <Cell key={at} cell={cell} row={row} column={column} total={Boolean(total) && column === sumColumn} />)}
@@ -88,7 +88,7 @@ function Shapes({ panel }: { panel: RepairShapes }) {
 
 function Route({ panel }: { panel: RepairRoute }) {
   const { steps, skip, insert, flat } = panel;
-  return <div className="repair-route" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))`, gridTemplateRows: flat ? "0 auto" : undefined }}>
+  return <div className="repair-route" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(min-content, 1fr))`, gridTemplateRows: flat ? "0 auto" : undefined }}>
     {skip && <span className="repair-skip" data-broken={skip.broken || undefined}
       style={{ ...area(1, `${skip.from + 1} / ${skip.to + 2}`), marginInline: `${50 / (skip.to - skip.from + 1)}%` }}>{skip.label}</span>}
     {insert && <span className="repair-insert" data-broken={insert.broken || undefined} style={area(1, insert.before + 1)}>{insert.label}</span>}
