@@ -7,9 +7,11 @@ import {
   type TransformerBlockRepair,
   type TransformerBlockRepairResult,
 } from "../../features/transformer-block/transformer-block-model";
+import { transformerBlockRepairView } from "../../features/transformer-block/transformer-block-repair-view";
 import { useLocale } from "../../features/localization/localization";
 import { DirectChoice } from "../interactive/DirectChoice";
 import { InteractiveLab } from "../interactive/InteractiveLab";
+import { RepairStage } from "../interactive/RepairStage";
 
 const incidentCopy: Record<TransformerBlockDebuggerScenarioId, {
   title: { ko: string; en: string };
@@ -220,7 +222,7 @@ export function TransformerBlockDebuggerLab({
 
   return (
     <InteractiveLab
-      className="transformer-block-debugger-lab"
+      className="transformer-block-debugger-lab figure-first"
       kicker={t("별도 활동 · PRE-NORM BLOCK REPAIR CONSOLE", "SEPARATE ACTIVITY · PRE-NORM BLOCK REPAIR CONSOLE")}
       title={t("실행 결과를 보며 Transformer block 규칙 네 가지를 고치세요", "Fix four Transformer block rules by running them")}
       description={t(
@@ -255,18 +257,25 @@ export function TransformerBlockDebuggerLab({
           const copy = incidentCopy[scenarioId];
           const answer = answers[scenarioId] ?? "";
           const result = results[scenarioId];
-          const clueId = `${scenarioId}-transformer-block-clue`;
           const feedbackId = `${scenarioId}-transformer-block-feedback`;
           return (
             <fieldset
               className={`transformer-block-debug-card${result ? result.correct ? " is-correct" : " is-incorrect" : ""}`}
-              aria-describedby={result ? `${clueId} ${feedbackId}` : clueId}
+              aria-describedby={feedbackId}
               data-scenario-id={scenarioId}
               data-repair-result={result ? result.correct ? "correct" : "incorrect" : "pending"}
               key={scenarioId}
             >
               <legend>{copy.title[locale]}</legend>
-              <p id={clueId}>{copy.clue[locale]}</p>
+              <RepairStage
+                panels={transformerBlockRepairView(scenarioId, answer || undefined, result, t)}
+                correct={result?.correct}
+                clue={copy.clue[locale]}
+                verdict={result?.correct ? t("규칙 복구", "Rule restored") : t("결함이 남아 있습니다", "Failure remains")}
+                message={result ? resultFeedback(result, locale) : ""}
+                feedbackId={feedbackId}
+                feedbackClassName="transformer-block-debug-feedback"
+              />
               <DirectChoice
                 label={t(`${index + 1}번 Transformer block 사례 수리`, `Repair for Transformer block incident ${index + 1}`)}
                 value={answer}
@@ -284,10 +293,6 @@ export function TransformerBlockDebuggerLab({
                 >{t("수리 적용·규칙 확인", "Apply repair and run rule")}</button>
                 <button type="button" className="button button-ghost" aria-label={t(`${index + 1}번 Transformer block 사례 초기화`, `Reset Transformer block incident ${index + 1}`)} onClick={() => resetScenario(scenarioId)}>{t("사례 초기화", "Reset incident")}</button>
               </div>
-              {result ? <div id={feedbackId} className={`transformer-block-debug-feedback ${result.correct ? "is-correct" : "is-incorrect"}`} role="status" aria-live="polite" aria-atomic="true">
-                <strong>{result.correct ? t("규칙 복구", "Rule restored") : t("결함이 남아 있습니다", "Failure remains")}</strong>
-                <p>{resultFeedback(result, locale)}</p>
-              </div> : null}
             </fieldset>
           );
         })}

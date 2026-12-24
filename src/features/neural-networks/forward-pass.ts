@@ -294,6 +294,8 @@ export type NetworkDebuggerResult = {
   correctCount?: number;
   meanLoss?: number;
   failingRows?: number[];
+  /** The numbers this repair really produced, for the figure. */
+  outputs?: readonly number[];
 };
 
 export function evaluateLayerShape(
@@ -333,6 +335,7 @@ function gradeRun(run: XorNetworkRun): NetworkDebuggerResult {
     correctCount: run.correctCount,
     meanLoss: run.meanLoss,
     failingRows,
+    outputs: run.rows.map(({ probability }) => probability),
   };
 }
 
@@ -377,6 +380,7 @@ export function evaluateNetworkRepair(
       correct: false,
       reason: "invalid-probability",
       failingRows: invalidRows,
+      outputs: rows.map(({ probability }) => probability),
     };
   }
   return gradeRun(summarizeRun(referenceXorConfig, rows));

@@ -449,6 +449,8 @@ export type AttentionRepairResult = {
   reason: AttentionRepairReason;
   expectedRepair: AttentionRepair;
   metrics: AttentionDebuggerMetrics;
+  /** The numbers this repair really produced, for the figure. */
+  candidate: readonly (readonly number[])[];
 };
 
 const expectedRepairs: Readonly<Record<AttentionDebuggerScenarioId, AttentionRepair>> = Object.freeze({
@@ -613,6 +615,7 @@ export function evaluateAttentionRepair(
     reason: evaluation.reason,
     expectedRepair: expectedRepairs[scenarioId],
     metrics: metricsForCandidate(evaluation.candidate, evaluation.contextDimension),
+    candidate: evaluation.candidate,
   });
 }
 

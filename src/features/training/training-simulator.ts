@@ -454,6 +454,8 @@ export type TrainingRepairResult = {
     | "stochastic-validation"
     | "wrong-repair";
   metrics: Record<string, number | number[]>;
+  /** The numbers this repair really produced, for the figure. */
+  candidate?: readonly (readonly number[])[];
 };
 
 function softmaxColumns(matrix: readonly (readonly number[])[]) {
@@ -525,7 +527,7 @@ function evaluateSoftmaxRepair(repair: TrainingRepair): TrainingRepairResult {
   if (!probabilities || !probabilitiesAfterOtherSampleChange) {
     return { correct: false, reason: "wrong-repair", metrics: {} };
   }
-  return gradeSoftmaxContract({ probabilities, probabilitiesAfterOtherSampleChange });
+  return { ...gradeSoftmaxContract({ probabilities, probabilitiesAfterOtherSampleChange }), candidate: probabilities };
 }
 
 export type LossContractRun = {

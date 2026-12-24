@@ -7,8 +7,10 @@ import {
   type NetworkDebuggerResult,
   type NetworkDebuggerScenarioId,
 } from "../../features/neural-networks/forward-pass";
+import { networkRepairView } from "../../features/neural-networks/network-repair-view";
 import { useLocale } from "../../features/localization/localization";
 import { InteractiveLab } from "../interactive/InteractiveLab";
+import { RepairStage } from "../interactive/RepairStage";
 import { DirectChoice } from "../interactive/DirectChoice";
 
 const scenarioCopy: Record<NetworkDebuggerScenarioId, {
@@ -175,7 +177,7 @@ export function NeuralNetworkDebuggerLab({
         "Each patch reruns the same forward pass. Get all four incidents back to the right result.",
       )}
       actions={<button type="button" className="button button-secondary" onClick={resetDebugger}>{t("디버거 초기화", "Reset debugger")}</button>}
-      className="neural-debugger-lab"
+      className="neural-debugger-lab figure-first"
     >
       <div className="neural-debug-progress" role="status" aria-live="polite">
         <strong>{solvedCount} / {networkDebuggerScenarioIds.length}</strong>
@@ -195,11 +197,19 @@ export function NeuralNetworkDebuggerLab({
           return (
             <fieldset
               className={`neural-debug-card${result ? result.correct ? " is-correct" : " is-incorrect" : ""}`}
-              aria-describedby={result ? feedbackId : undefined}
+              aria-describedby={feedbackId}
               key={scenarioId}
             >
               <legend>{copy.title[locale]}</legend>
-              <p>{copy.clue[locale]}</p>
+              <RepairStage
+                panels={networkRepairView(scenarioId, answer, result, t)}
+                correct={result?.correct}
+                clue={copy.clue[locale]}
+                verdict={result?.correct ? t("규칙 복구", "Rule restored") : t("결함이 남아 있습니다", "Failure remains")}
+                message={result ? feedbackMessage(result, locale) : ""}
+                feedbackId={feedbackId}
+                feedbackClassName="neural-debug-feedback"
+              />
               <DirectChoice compact label={t("적용할 patch", "Patch to apply")} value={answer ?? ""} options={copy.options.map((option) => ({ value: option, label: optionLabel(option, isKo) }))} onChange={(repair) => changeAnswer(scenarioId, repair)} />
               <div className="neural-debug-actions">
                 <button type="button" className="button button-secondary" disabled={!answer} onClick={() => checkScenario(scenarioId)}>
@@ -209,12 +219,6 @@ export function NeuralNetworkDebuggerLab({
                   {t("사례 초기화", "Reset incident")}
                 </button>
               </div>
-              {result ? (
-                <div className="neural-debug-feedback" id={feedbackId} role="status">
-                  <strong>{result.correct ? t("규칙 복구", "Rule restored") : t("결함이 남아 있습니다", "Failure remains")}</strong>
-                  <p>{feedbackMessage(result, locale)}</p>
-                </div>
-              ) : null}
             </fieldset>
           );
         })}

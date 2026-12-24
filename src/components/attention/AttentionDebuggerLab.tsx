@@ -9,8 +9,10 @@ import {
   type AttentionRepair,
   type AttentionRepairResult,
 } from "../../features/attention/attention-model";
+import { attentionRepairView } from "../../features/attention/attention-repair-view";
 import { useLocale } from "../../features/localization/localization";
 import { InteractiveLab } from "../interactive/InteractiveLab";
+import { RepairStage } from "../interactive/RepairStage";
 import { DirectChoice } from "../interactive/DirectChoice";
 
 const incidentCopy: Record<AttentionDebuggerScenarioId, {
@@ -241,7 +243,7 @@ export function AttentionDebuggerLab({
 
   return (
     <InteractiveLab
-      className="attention-debugger-lab"
+      className="attention-debugger-lab figure-first"
       kicker={t("별도 활동 · ATTENTION ROUTING DEBUGGER", "SEPARATE ACTIVITY · ATTENTION ROUTING DEBUGGER")}
       title={t("숫자로 실행해 보며 routing 규칙 네 가지를 되살리세요", "Run the numbers and restore four routing rules")}
       description={t(
@@ -297,20 +299,26 @@ export function AttentionDebuggerLab({
           const copy = incidentCopy[scenarioId];
           const answer = answers[scenarioId] ?? "";
           const result = results[scenarioId];
-          const clueId = `${scenarioId}-attention-clue`;
           const feedbackId = `${scenarioId}-attention-feedback`;
-          const describedBy = result ? `${clueId} ${feedbackId}` : clueId;
 
           return (
             <fieldset
               className={`attention-debug-card${result ? result.correct ? " is-correct" : " is-incorrect" : ""}`}
-              aria-describedby={describedBy}
+              aria-describedby={feedbackId}
               data-scenario-id={scenarioId}
               data-repair-result={result ? result.correct ? "correct" : "incorrect" : "pending"}
               key={scenarioId}
             >
               <legend>{copy.title[locale]}</legend>
-              <p id={clueId}>{copy.clue[locale]}</p>
+              <RepairStage
+                panels={attentionRepairView(scenarioId, answer || undefined, result, t)}
+                correct={result?.correct}
+                clue={copy.clue[locale]}
+                verdict={result?.correct ? t("규칙 복구", "Rule restored") : t("결함이 남아 있습니다", "Failure remains")}
+                message={result ? resultFeedback(result, locale) : ""}
+                feedbackId={feedbackId}
+                feedbackClassName="attention-debug-feedback"
+              />
               <DirectChoice
                 compact
                 label={`${scenario[isKo ? "labelKo" : "labelEn"]} · ${t("실행할 고치기", "Repair to run")}`}
@@ -341,18 +349,6 @@ export function AttentionDebuggerLab({
                   {t("사례 초기화", "Reset incident")}
                 </button>
               </div>
-              {result ? (
-                <div
-                  id={feedbackId}
-                  className={`attention-debug-feedback ${result.correct ? "is-correct" : "is-incorrect"}`}
-                  role="status"
-                  aria-live="polite"
-                  aria-atomic="true"
-                >
-                  <strong>{result.correct ? t("규칙 복구", "Rule restored") : t("결함이 남아 있습니다", "Failure remains")}</strong>
-                  <p>{resultFeedback(result, locale)}</p>
-                </div>
-              ) : null}
             </fieldset>
           );
         })}

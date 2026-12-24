@@ -1336,6 +1336,8 @@ export type MiniTransformerRepairResult = Readonly<{
   correct: boolean;
   reason: MiniTransformerRepairReason;
   metrics: MiniTransformerDebuggerMetrics;
+  /** The numbers this repair really produced, for the figure: token IDs, head 1 weights, or the prefix read at each step. */
+  candidate?: readonly (readonly number[])[];
 }>;
 
 function repairInScenario(scenarioId: MiniTransformerDebuggerScenarioId, candidate: MiniTransformerRepair) {
@@ -1367,6 +1369,7 @@ function softmaxThenZeroFutureMetrics(trace: MiniTransformerForwardTrace) {
   const unmaskedWeights = head.rawScores.map((row) => stableSoftmax(row.map((value) => value / Math.sqrt(MINI_TRANSFORMER_HEAD_DIMENSION))));
   const zeroed = unmaskedWeights.map((row, queryIndex) => row.map((value, keyIndex) => keyIndex <= queryIndex ? value : 0));
   return {
+    weights: zeroed,
     futureMass: 0,
     minimumRowSum: Math.min(...zeroed.map((row) => row.reduce((sum, value) => sum + value, 0))),
   };
@@ -1393,6 +1396,7 @@ export function evaluateMiniTransformerRepair(
   let correct = false;
   let reason: MiniTransformerRepairReason;
   let metrics: MiniTransformerDebuggerMetrics;
+  let produced: readonly (readonly number[])[] | undefined;
 
   if (scenarioId === "tokenizer-boundary") {
     const candidateIds: readonly number[] = candidate === "character-codepoints"
@@ -1401,6 +1405,7 @@ export function evaluateMiniTransformerRepair(
           MINI_TRANSFORMER_LAB_PROMPT,
           candidate === "bos-vocabulary-tokenization",
         ).tokenIds;
+    produced = [candidateIds];
     const vocabularyIdsValid = candidateIds.every((id) => (
       Number.isInteger(id) && id >= 0 && id < MINI_TRANSFORMER_VOCAB_SIZE
     ));
@@ -1414,13 +1419,15 @@ export function evaluateMiniTransformerRepair(
     let minimumRowSum: number;
     if (candidate === "mask-before-row-softmax") {
       futureMass = futureAttentionMass(canonical);
+      produced = canonical.block.attention.heads[0].weights;
       minimumRowSum = Math.min(...canonical.block.attention.heads.flatMap(({ rowSums }) => [...rowSums]));
     } else if (candidate === "unmasked-row-softmax") {
       const unmasked = runMiniTransformer(MINI_TRANSFORMER_LAB_PROMPT, { ...canonicalMiniTransformerConfig, causal: false });
       futureMass = futureAttentionMass(unmasked);
+      produced = unmasked.block.attention.heads[0].weights;
       minimumRowSum = Math.min(...unmasked.block.attention.heads.flatMap(({ rowSums }) => [...rowSums]));
     } else {
-      ({ futureMass, minimumRowSum } = softmaxThenZeroFutureMetrics(canonical));
+      ({ futureMass, minimumRowSum, weights: produced } = softmaxThenZeroFutureMetrics(canonical));
     }
     correct = futureMass <= 1e-12 && Math.abs(minimumRowSum - 1) <= 1e-10;
     reason = correct ? "contract-restored" : futureMass > 1e-12 ? "future-leak" : "row-mass-lost";
@@ -1471,25 +1478,31 @@ export function evaluateMiniTransformerRepair(
     let appendFailures = 0;
     let eosStopped = true;
     let maxLengthRespected = canonicalGeneration.steps.length <= canonicalGeneration.config.maxNewTokens;
+    produced = canonicalGeneration.steps.map(({ prefixTokenIds }) => prefixTokenIds);
     if (candidate === "append-recompute-stop") {
       ({ prefixRecomputeFailures, appendFailures } = generationContractFailures(canonicalGeneration));
       eosStopped = generateMiniTransformer("the").stopReason === "eos";
     } else if (candidate === "reuse-first-prefix") {
       const reused = generateMiniTransformer(MINI_TRANSFORMER_LAB_PROMPT, { ...canonicalMiniTransformerConfig, recomputePrefix: false });
       ({ prefixRecomputeFailures, appendFailures } = generationContractFailures(reused));
+      produced = reused.steps.map(({ prefixTokenIds, recomputedFromFullPrefix }) => recomputedFromFullPrefix ? prefixTokenIds : reused.initialTokenIds);
     } else if (candidate === "replace-last-token") {
       ({ prefixRecomputeFailures } = generationContractFailures(canonicalGeneration));
       let replacementPrefix = [...canonicalGeneration.initialTokenIds];
+      const readPrefixes: number[][] = [];
       canonicalGeneration.steps.forEach(({ emittedTokenId }) => {
+        readPrefixes.push(replacementPrefix);
         const appended = [...replacementPrefix, emittedTokenId];
         const replaced = [...replacementPrefix.slice(0, -1), emittedTokenId];
         if (appended.join(",") !== replaced.join(",")) appendFailures += 1;
         replacementPrefix = replaced;
       });
+      produced = readPrefixes;
     } else {
       const ignored = generateMiniTransformer("the", { ...canonicalMiniTransformerConfig, stopAtEos: false, maxNewTokens: 2 });
       ({ prefixRecomputeFailures, appendFailures } = generationContractFailures(ignored));
       eosStopped = ignored.stopReason === "eos";
+      produced = ignored.steps.map(({ prefixTokenIds }) => prefixTokenIds);
       maxLengthRespected = ignored.steps.length <= ignored.config.maxNewTokens;
     }
     correct = prefixRecomputeFailures === 0 && appendFailures === 0 && eosStopped && maxLengthRespected;
@@ -1502,7 +1515,7 @@ export function evaluateMiniTransformerRepair(
           : "eos-ignored";
     metrics = blankDebuggerMetrics({ prefixRecomputeFailures, appendFailures, eosStopped, maxLengthRespected });
   }
-  return deepFreeze({ scenarioId, repair: candidate, correct, reason, metrics });
+  return deepFreeze({ scenarioId, repair: candidate, correct, reason, metrics, candidate: produced });
 }
 
 export function canCompleteMiniTransformerChapter({

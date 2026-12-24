@@ -44,10 +44,22 @@
 
 예측 버튼은 그대로 두었다. 그림과 버튼이 같은 상태를 바꾸므로 키보드와 화면 낭독기로도 모두 할 수 있다. 예측 없이 보는 "바로 보기"는 완료로 치지 않는다. 표와 숫자 목록은 접어 두었다.
 
+### 수리 실습
+
+기초 과정의 수리 실습 9개(학습률, 신경망, 학습 루프, 임베딩, 시퀀스, attention, self-attention, Transformer 블록, mini-transformer)에는 그림이 하나도 없었다. 사례마다 작은 그림을 두고, 고친 결과가 그 그림을 바꾸게 한다.
+
+- 학습률(옮김): 손실 곡선에서 움직일 쪽을 누르면 그에 맞는 식이 함께 골라진다. 실행하면 공이 실제 보폭만큼 움직이고 처음 손실과의 차이가 세로 막대로 남는다. 축은 시작점으로만 정한다.
+- 판정은 그림 바로 아래에 두고, 실행 전에는 같은 자리에 단서를 적는다.
+- 나머지 여덟(옮김): 사례 32개를 네 가지 그림으로 그린다. 표(행과 열, 행의 합, 함께 계산되는 묶음), 막대(점선은 필요한 값, 채운 막대는 나온 값), 크기(이웃한 안쪽 차원의 비교), 흐름(순서, skip, 위치 신호가 들어가는 곳).
+- 실행 전에는 규칙이 요구하는 것만 점선과 `?`로 보이고, 고른 수리는 어디에 작용하는지만 미리 보인다. 맞는지는 실행해야 나온다.
+- 주황은 깨진 곳에만 쓴다. 그림에 깨진 표시가 있으면 채점도 오답이고, 없으면 정답이다. `tests/repair-view.test.mjs`가 모든 선택지에서 이것을 본다.
+- 그림의 숫자는 채점한 실행이 낸 값이다. 표의 칸은 두 자리, 행의 합과 막대는 세 자리까지 적는다.
+
 ## 쓸 수 있는 부품
 
 - `src/components/vectors/VectorStage.tsx`: 2차원 벡터 그림. `onMove`를 빼면 고정된 그림이 된다.
 - `src/components/interactive/figure-first.css`: 그림 자리(`ff-stage`), 판정(`ff-verdict`), 접는 표(`ff-details`)의 모양.
+- `src/components/interactive/RepairStage.tsx`: 수리 사례의 그림과 판정. 무엇을 그릴지는 `src/features/learning/repair-view.ts`의 자료로 받고, 실습마다 `src/features/<실습>/*-repair-view.ts`가 채점 결과를 그 자료로 바꾼다.
 - `src/features/learning/useFigureWidth.ts`: 그림을 실제 픽셀로 배치해 좁은 화면에서도 글자 크기를 지킨다.
 - `src/features/learning/revealFigure.ts`: 실행 버튼이 아래에 있을 때 그림을 화면으로 데려온다.
 - `src/features/learning/usePlayback.ts`: 0에서 1까지의 움직임, 다시 보기, 움직임 줄이기.

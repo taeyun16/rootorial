@@ -1,0 +1,79 @@
+/* Repair incidents: dashed is what the rule needs, solid is what the chosen repair produced, orange is what broke. */
+.repair-stage { container: repair / inline-size; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.figure-first .repair-stage .ff-stage { display: grid; align-content: center; gap: 14px; min-height: 172px; box-sizing: border-box; padding: 14px; border-bottom: 0; }
+.chapter-shell .interactive-lab.figure-first .repair-stage .ff-verdict { padding: 10px 14px; }
+.chapter-shell .interactive-lab.figure-first .repair-stage .ff-verdict p { margin: 0; color: inherit; font: inherit; }
+.chapter-shell .repair-stage .repair-panel > p { margin: 0 0 8px; color: var(--text); font: 650 14px/1.5 var(--sans); word-break: keep-all; }
+
+.repair-grid { display: grid; gap: 3px; align-items: stretch; }
+.repair-head, .repair-row-name { min-width: 0; color: var(--muted); font: 600 12px/1.4 var(--sans); }
+.repair-head { align-self: end; padding-inline: 2px; text-align: center; overflow-wrap: normal; }
+.repair-row-name { align-self: center; padding-right: 6px; }
+.repair-cell { display: grid; place-items: center; min-width: 0; min-height: 28px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); color: var(--ink); font: 650 12px/1.2 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.repair-cell[data-state="unknown"] { border-style: dashed; border-color: var(--control-border); color: var(--muted); }
+.repair-cell[data-state="blocked"] { border-color: transparent; background: repeating-linear-gradient(135deg, #dfe3ee 0 3px, transparent 3px 8px); }
+.repair-cell[data-broken] { border: 2px solid var(--ff-warm); }
+.repair-cell[data-state="missing"] { border-style: dashed; background: transparent; }
+.repair-total { min-width: 46px; margin-left: 6px; padding-inline: 4px; }
+.repair-total[data-broken] { background: var(--danger-bg); }
+.repair-scope { z-index: 1; margin: -2px; border: 2px dashed var(--ff-guess); border-radius: 7px; pointer-events: none; }
+.repair-stage:not([data-tone="idle"]) .repair-scope { border-style: solid; border-color: var(--accent); }
+
+.repair-bars { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 7px 10px; }
+.repair-bar { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+.repair-bar > span { color: var(--text); font: 600 12px/1.4 var(--sans); }
+.repair-bar > b { min-width: 44px; color: var(--ink); font: 700 13px/1.4 var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+.repair-bar[data-broken] > b { color: #8a390c; }
+.repair-track { position: relative; height: 22px; margin-inline: 2px; }
+.repair-track > i { position: absolute; box-sizing: border-box; }
+.repair-zero { top: -3px; bottom: -3px; width: 0; border-left: 1.5px solid #99a3bd; }
+.repair-band { inset-block: -3px; background: #5041cf14; }
+.repair-value { inset-block: 5px; background: var(--accent); border-radius: 3px; animation: repair-grow .5s ease-out; }
+.repair-bar[data-broken] .repair-value { background: var(--ff-warm); }
+.repair-required { inset-block: 0; border: 2px dashed var(--ff-guess); border-radius: 4px; }
+
+.repair-shapes { display: flex; align-items: flex-end; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.repair-shape { display: flex; align-items: center; gap: 8px; }
+.repair-shape > div { display: grid; justify-items: center; gap: 6px; }
+.repair-shape > div > span { color: var(--ink); font: 650 13px/1.4 var(--mono); }
+.repair-tiles { display: grid; grid-auto-rows: 14px; gap: 2px; }
+.repair-tiles > i { border-radius: 2px; background: #a9a0ea; }
+.repair-tiles[data-state="unknown"] { place-items: center; width: 34px; height: 44px; grid-auto-rows: auto; border: 2px dashed var(--ff-guess); border-radius: 6px; color: var(--muted); font: 700 16px var(--sans); }
+.repair-link { padding: 3px 6px; border-radius: 6px; color: var(--muted); font: 700 13px/1.4 var(--mono); white-space: nowrap; }
+.repair-link[data-fits] { background: var(--accent-soft); color: var(--accent-hover); }
+.repair-link[data-broken] { background: var(--danger-bg); color: #8a390c; outline: 2px solid var(--ff-warm); }
+
+.repair-route { display: grid; grid-template-rows: 30px auto; column-gap: 16px; }
+.repair-step { position: relative; display: grid; align-content: center; justify-items: center; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 4px 2px; border: 1.5px solid #99a3bd; border-radius: 8px; background: var(--paper); color: var(--ink); text-align: center; }
+.repair-step b { font: 700 13px/1.3 var(--sans); overflow-wrap: normal; }
+.repair-step small { color: var(--text); font: 600 12px/1.3 var(--sans); word-break: keep-all; overflow-wrap: normal; }
+.repair-step + .repair-step::before { content: "→"; position: absolute; top: calc(50% - 7px); right: calc(100% + 1px); width: 16px; color: var(--muted); font: 600 13px/1 var(--sans); text-align: center; }
+.repair-step[data-broken] { border: 2px solid var(--ff-warm); background: var(--danger-bg); }
+.repair-skip { height: 30px; box-sizing: border-box; border: 2.5px dashed var(--ff-guess); border-bottom: 0; border-radius: 12px 12px 0 0; color: var(--text); font: 650 12px/24px var(--sans); text-align: center; }
+.repair-insert { justify-self: start; margin-left: -8px; padding-bottom: 8px; transform: translateX(-50%); color: var(--text); font: 750 13px/20px var(--mono); }
+.repair-insert::after { content: ""; position: absolute; left: 50%; top: 20px; height: 26px; border-left: 2.5px dashed var(--ff-guess); }
+.repair-stage[data-tone="correct"] :is(.repair-skip, .repair-insert::after) { border-style: solid; border-color: var(--accent); }
+.repair-stage[data-tone="error"] :is(.repair-skip, .repair-insert::after) { border-style: solid; }
+.repair-stage :is(.repair-skip[data-broken], .repair-insert[data-broken]::after) { border-color: var(--ff-warm); }
+
+.figure-first fieldset:has(> .repair-stage) { padding-top: 0; background: var(--paper); }
+.figure-first fieldset:has(> .repair-stage) > legend { box-sizing: border-box; max-width: 100%; padding: 20px 0 12px; color: var(--ink); font: 700 17px/1.4 var(--sans); letter-spacing: normal; overflow-wrap: anywhere; }
+.figure-first .repair-stage + fieldset { margin-top: 16px; }
+
+/* On the narrowest phones the figure takes the card's side padding as well. */
+@container bench (max-width: 300px) { .repair-stage { margin-inline: -10px; } }
+@container repair (max-width: 300px) {
+  .figure-first .repair-stage .ff-stage { padding: 12px 7px; }
+  .repair-cell { font-size: 11px; letter-spacing: -.35px; }
+  .repair-grid { gap: 2px; }
+  .repair-row-name { padding-right: 4px; }
+  .repair-total { min-width: 32px; margin-left: 3px; padding-inline: 2px; }
+  .repair-route { column-gap: 11px; }
+  .repair-step { padding-inline: 0; }
+  .repair-step b { font-size: 12px; }
+  .repair-step + .repair-step::before { width: 10px; right: 100%; font-size: 11px; }
+}
+
+@keyframes repair-grow { from { transform: scaleX(0); } }
+.repair-value { transform-origin: left; }
+@media (prefers-reduced-motion: reduce) { .repair-value { animation: none; } }

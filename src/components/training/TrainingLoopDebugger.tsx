@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { trainingRepairView } from "../../features/training/training-repair-view";
 import { useLocale } from "../../features/localization/localization";
 import {
   evaluateTrainingRepair,
@@ -8,6 +9,7 @@ import {
   type TrainingRepairResult,
 } from "../../features/training/training-simulator";
 import { InteractiveLab } from "../interactive/InteractiveLab";
+import { RepairStage } from "../interactive/RepairStage";
 import { DirectChoice } from "../interactive/DirectChoice";
 
 const scenarioCopy: Record<TrainingDebuggerScenarioId, {
@@ -200,7 +202,7 @@ export function TrainingLoopDebugger({
 
   return (
     <InteractiveLab
-      className="training-debugger-lab"
+      className="training-debugger-lab figure-first"
       kicker={t("별도 활동 · TRAINING LOOP DEBUGGER", "SEPARATE ACTIVITY · TRAINING LOOP DEBUGGER")}
       title={t("숫자로 실행해 네 훈련 규칙을 복구하세요", "Run the numbers and restore four training rules")}
       description={t(
@@ -234,11 +236,19 @@ export function TrainingLoopDebugger({
           return (
             <fieldset
               className={`training-debug-card${result ? result.correct ? " is-correct" : " is-incorrect" : ""}`}
-              aria-describedby={result ? feedbackId : undefined}
+              aria-describedby={feedbackId}
               key={scenario}
             >
               <legend>{copy.title[locale]}</legend>
-              <p>{copy.clue[locale]}</p>
+              <RepairStage
+                panels={trainingRepairView(scenario, answer || undefined, result, t)}
+                correct={result?.correct}
+                clue={copy.clue[locale]}
+                verdict={result?.correct ? t("규칙 복구", "Rule restored") : t("결함이 남아 있습니다", "Failure remains")}
+                message={result ? feedback(result, locale) : ""}
+                feedbackId={feedbackId}
+                feedbackClassName="training-debug-feedback"
+              />
               <DirectChoice
                 compact
                 label={t("실행할 patch", "Patch to run")}
@@ -265,12 +275,6 @@ export function TrainingLoopDebugger({
                   {t("사례 초기화", "Reset incident")}
                 </button>
               </div>
-              {result ? (
-                <div className="training-debug-feedback" id={feedbackId} role="status" aria-live="polite">
-                  <strong>{result.correct ? t("규칙 복구", "Rule restored") : t("결함이 남아 있습니다", "Failure remains")}</strong>
-                  <p>{feedback(result, locale)}</p>
-                </div>
-              ) : null}
             </fieldset>
           );
         })}

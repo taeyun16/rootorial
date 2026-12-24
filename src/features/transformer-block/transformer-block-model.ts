@@ -1127,6 +1127,8 @@ export type TransformerBlockRepairResult = Readonly<{
   correct: boolean;
   reason: TransformerBlockRepairReason;
   metrics: TransformerBlockDebuggerMetrics;
+  /** The numbers this repair really produced, for the figure. */
+  candidate?: NumericMatrix;
 }>;
 
 function repairInScenario(
@@ -1181,6 +1183,7 @@ export function evaluateTransformerBlockRepair(
   let correct = false;
   let reason: TransformerBlockRepairReason;
   let metrics: TransformerBlockDebuggerMetrics;
+  let normalizedRows: NumericMatrix | undefined;
 
   if (scenarioId === "position-placement") {
     const withoutPosition = runTransformerBlock({
@@ -1233,6 +1236,7 @@ export function evaluateTransformerBlockRepair(
             return row.map((value) => (value - mean) / Math.sqrt(variance));
           }))
         : canonical.norm1.output;
+    normalizedRows = [...normalized, stability[0].output];
     const maxRowMean = Math.max(...normalized.map((row) => Math.abs(
       row.reduce((sum, value) => sum + value, 0) / row.length
     )));
@@ -1334,7 +1338,7 @@ export function evaluateTransformerBlockRepair(
       outputColumns: output[0]?.length ?? 0,
     });
   }
-  return deepFreeze({ scenarioId, repair: candidate, correct, reason, metrics });
+  return deepFreeze({ scenarioId, repair: candidate, correct, reason, metrics, candidate: normalizedRows });
 }
 
 export function canCompleteTransformerBlockChapter({

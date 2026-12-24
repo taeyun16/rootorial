@@ -238,3 +238,108 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await expect(lab.getByTestId("network-packet-visualization")).toHaveAttribute("data-network-phase", "accept-queued");
   });
 }
+
+for (const [locale, width] of [["ko", 1180], ["en", 390]] as const) {
+  test(`the repair lab for one update starts with its curve and moves the ball · ${locale} ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(`${base}/admin/preview/curricula/transformer-from-zero/chapters/optimization?lang=${locale}#debug`);
+    await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+    const card = page.locator(".optimization-debug-card").first();
+    const figure = card.locator(".loss-step-figure");
+    const run = card.getByRole("button", { name: locale === "ko" ? "업데이트 실행·확인" : "Run and grade update" });
+    await expect(figure).toHaveAttribute("data-tone", "idle");
+    await expect(figure.locator(".loss-step-ball")).toHaveCount(0);
+
+    // Uphill first: the figure and the buttons hold one answer.
+    await figure.locator('[data-side="right"]').click();
+    await expect(card.locator('[data-choice-value="add-gradient"]')).toHaveAttribute("aria-pressed", "true");
+    await card.locator('[data-choice-value="0.25"]').click();
+    await run.click();
+    await expect(figure).toHaveAttribute("data-tone", "error");
+    await expect(figure).toContainText("w=4");
+    await expect(figure).toContainText("4 → 9");
+
+    // Choosing again clears the old result before the next run.
+    await card.locator('[data-choice-value="subtract-gradient"]').click();
+    await expect(figure).toHaveAttribute("data-tone", "idle");
+    await expect(figure.locator('[data-side="left"]')).toHaveAttribute("data-picked", "true");
+    await card.locator('[data-choice-value="0.25"]').click();
+    await run.click();
+    await expect(figure).toHaveAttribute("data-tone", "correct");
+    await expect(figure).toContainText("4 → 1");
+    const [gap, together] = await card.locator(".loss-step").evaluate(group => {
+      const [stage, verdict] = [".ff-stage", ".ff-verdict"].map(part => group.querySelector(part)?.getBoundingClientRect() ?? new DOMRect());
+      return [verdict.top - stage.bottom, verdict.bottom - stage.top];
+    });
+    expect(Math.abs(gap)).toBeLessThanOrEqual(2);
+    expect(together).toBeGreaterThan(200);
+    expect(together).toBeLessThanOrEqual(844);
+  });
+}
+
+// One wrong pick per chapter, and a number the figure has to show for it.
+const repairLabs = [
+  { slug: "neural-networks", scenario: 0, wrong: "3x2", right: "2x2", shown: "2 ≠ 3" },
+  { slug: "training", scenario: 0, wrong: "column-softmax", right: "row-stable", shown: "3" },
+  { slug: "embeddings", scenario: 0, wrong: "softmax-row", right: "direct-lookup", shown: "0.731" },
+  { slug: "sequences", scenario: 2, wrong: "input-old-plus-forget-candidate", right: "forget-old-plus-input-candidate", shown: "-0.3" },
+  { slug: "attention", scenario: 0, wrong: "normalize-over-queries-per-key", right: "normalize-over-keys-per-query", shown: "1.025" },
+  { slug: "self-attention", scenario: 1, wrong: "leave-unscaled", right: "divide-by-sqrt-head-dimension", shown: "0.665" },
+  { slug: "transformer-block", scenario: 0, wrong: "omit-position-signal", right: "add-position-before-norm1", shown: "2.707" },
+  { slug: "mini-transformer", scenario: 0, wrong: "character-codepoints", right: "bos-vocabulary-tokenization", shown: "116" },
+] as const;
+
+/** Numbers and names in the figures must stay on one line and inside their box. */
+async function brokenText(page: Page) {
+  return page.locator(".repair-stage").evaluateAll(stages => stages.flatMap(stage => {
+    const stageBox = stage.getBoundingClientRect();
+    return [...stage.querySelectorAll(".repair-cell, .repair-head, .repair-row-name, .repair-step b, .repair-step small, .repair-bar > span, .repair-bar > b")].filter(part => {
+      const text = document.createRange();
+      text.selectNodeContents(part);
+      const [box, own] = [text.getBoundingClientRect(), (part.closest(".repair-step") ?? part).getBoundingClientRect()];
+      const lines = new Set([...text.getClientRects()].map(({ top }) => Math.round(top))).size;
+      return box.width > own.width + 1 || box.right > stageBox.right || (lines > 1 && !part.textContent?.trim().match(/[\s·]/));
+    }).map(part => `${part.className}: ${part.textContent}`);
+  }));
+}
+
+for (const lab of repairLabs) for (const [locale, width] of [["ko", 1180], ["en", 320]] as const) {
+  test(`the ${lab.slug} repair figure shows what each repair produced · ${locale} ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(`${base}/admin/preview/curricula/transformer-from-zero/chapters/${lab.slug}?lang=${locale}#debug`);
+    await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+    const cards = page.locator("fieldset:has(> .repair-stage)");
+    await expect(cards).toHaveCount(4);
+    await expect(page.locator(".repair-stage [data-broken]")).toHaveCount(0);
+    const card = cards.nth(lab.scenario);
+    const stage = card.locator(".repair-stage");
+    const figure = stage.getByRole("img");
+    const run = card.locator('[class*="debug-actions"] button').first();
+    await expect(stage).toHaveAttribute("data-tone", "idle");
+    await expect(figure).not.toContainText(lab.shown, { useInnerText: true });
+
+    await card.locator(`[data-choice-value="${lab.wrong}"]`).click();
+    await run.click();
+    await expect(stage).toHaveAttribute("data-tone", "error");
+    await expect(figure.locator("[data-broken]").filter({ hasText: lab.shown }).first()).toBeVisible();
+    expect(await brokenText(page)).toEqual([]);
+
+    // A new pick takes the old numbers away; the working repair leaves no fault mark.
+    await card.locator(`[data-choice-value="${lab.right}"]`).click();
+    await expect(stage).toHaveAttribute("data-tone", "idle");
+    await run.click();
+    await expect(stage).toHaveAttribute("data-tone", "correct");
+    await expect(figure.locator("[data-broken]")).toHaveCount(0);
+
+    const [gap, together, overflow] = await stage.evaluate(group => {
+      const [top, verdict] = [".ff-stage", ".ff-verdict"].map(part => group.querySelector(part)?.getBoundingClientRect() ?? new DOMRect());
+      return [verdict.top - top.bottom, verdict.bottom - top.top, document.documentElement.scrollWidth - innerWidth];
+    });
+    expect(Math.abs(gap)).toBeLessThanOrEqual(2);
+    expect(together).toBeGreaterThan(200);
+    expect(together).toBeLessThanOrEqual(844);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+}

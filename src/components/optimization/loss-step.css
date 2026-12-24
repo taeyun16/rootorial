@@ -1,0 +1,26 @@
+/* One update per card: curve on top, verdict under it, then the same choices as buttons. */
+.optimization-debug-card .loss-step { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; }
+.optimization-debug-card .loss-step .ff-stage { border-bottom: 0; }
+.loss-step-curve { fill: none; stroke: #7c879f; stroke-width: 2.5; }
+.loss-step-axis { stroke: #b9c1d4; }
+.loss-step-target { stroke: #7c879f; stroke-width: 2; }
+.figure-first .ff-stage svg.loss-step-figure text { font: 600 13px var(--sans); }
+.figure-first .ff-stage svg.loss-step-figure .loss-step-name { fill: var(--ink); font: 700 14px var(--sans); paint-order: stroke; stroke: var(--paper-subtle); stroke-width: 5px; }
+.loss-step-start { fill: var(--paper); stroke: var(--ff-guess); stroke-width: 2.5; }
+.loss-step-side rect { fill: var(--paper); stroke: var(--control-border); stroke-width: 1.5; }
+.loss-step-side path { fill: none; stroke: var(--ff-guess); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.loss-step-side:hover rect { stroke: var(--accent); }
+.loss-step-side[data-picked="true"] rect { fill: var(--accent-soft); stroke: var(--ff-guess); stroke-width: 2.5; stroke-dasharray: 6 4; }
+.loss-step-level { stroke: var(--ff-guess); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.loss-step-change { stroke: var(--accent); stroke-width: 4; }
+.loss-step-figure[data-tone="error"] .loss-step-change { stroke: var(--ff-warm); }
+.loss-step-ball { fill: var(--accent); }
+.loss-step-figure[data-tone="error"] .loss-step-ball { fill: var(--ff-warm); }
+
+.chapter-shell .interactive-lab.figure-first .optimization-debug-card .ff-verdict { padding: 10px 14px; }
+.chapter-shell .optimization-debug-card .ff-verdict p { margin: 0; color: inherit; font: inherit; }
+.optimization-debug-card .loss-step-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; color: var(--ink); }
+.optimization-debug-card .loss-step-facts .katex-display { margin: 0; }
+.optimization-debug-card .loss-step-facts span { font: 650 14px/1.6 var(--mono); }
+.figure-first .optimization-debug-card, .figure-first .optimization-debug-card:is(.is-correct, .is-incorrect) { background: var(--paper); }
+.figure-first .optimization-debug-card > legend { font: 700 17px/1.4 var(--sans); }
