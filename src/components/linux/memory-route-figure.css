@@ -30,10 +30,10 @@
 @container bench (max-width: 700px) {
   .figure-first .ff-stage svg.memory-map-figure :is(.map-status, .map-card > text) { font-size: 12px; }
 }
-.chapter-shell .virtual-memory-lab.figure-first .memory-control-grid { grid-template-columns: 2fr 1fr 2fr .7fr; }
-.chapter-shell .virtual-memory-lab.figure-first .memory-run-access { grid-column: 1 / 4; }
-.chapter-shell .virtual-memory-lab.figure-first .memory-just-show { grid-column: 4; align-self: stretch; }
-@container bench (max-width: 700px) {
-  .chapter-shell .virtual-memory-lab.figure-first .memory-control-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
-  .chapter-shell .virtual-memory-lab.figure-first :is(.memory-run-access, .memory-just-show) { grid-column: 1 / -1; }
+.chapter-shell .virtual-memory-lab.figure-first .memory-just-show { grid-column: 1 / -1; }
+/* Only the four-column layout has room for both buttons on one row; narrower grids keep their own columns. */
+@container bench (min-width: 881px) {
+  .chapter-shell .virtual-memory-lab.figure-first .memory-control-grid { grid-template-columns: 2fr 1fr 2fr .7fr; }
+  .chapter-shell .virtual-memory-lab.figure-first .memory-run-access { grid-column: 1 / 4; }
+  .chapter-shell .virtual-memory-lab.figure-first .memory-just-show { grid-column: 4; align-self: stretch; }
 }

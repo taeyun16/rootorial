@@ -1015,7 +1015,7 @@ for (const locale of ["ko", "en"]) {
     await expect(points.locator("p")).toContainText(locale === "ko" ? "순서" : "reverse");
     await point("(1, 0)").click();
     await expect(points.locator("p")).toContainText(locale === "ko" ? "대각선" : "diagonally");
-    await expect(lab.locator(".neural-prediction-step > button")).toBeDisabled();
+    await expect(lab.locator(".neural-boundary-run")).toBeDisabled();
     await lab.locator(".lab-reset button").first().click();
     await expect(points.locator('[aria-pressed=true]')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
