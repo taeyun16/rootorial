@@ -54,24 +54,21 @@ for (const width of [360, 390, 1440]) {
     }
   });
 
-  test(`retry shows submitted inputs and current unexecuted state at ${width}px`, async ({ page }) => {
+  test(`a checked guess stays on the plot and edited inputs stay live at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await gotoHydrated(page, route("transformer-from-zero", "vectors"));
     const lab = page.locator(".vector-basics-lab");
-    await lab.getByLabel("예측 x", { exact: true }).fill("0");
-    await lab.getByLabel("예측 y", { exact: true }).fill("0");
-    await expect(lab.locator(".attempt-comparison")).toHaveCount(0);
-    await lab.getByRole("button", { name: "예측 완료 · 결과 보기" }).click();
+    await lab.getByLabel("예측 x", { exact: true }).fill("4");
+    await lab.getByLabel("예측 y", { exact: true }).fill("2");
+    await lab.getByRole("button", { name: "예측 확인", exact: true }).click();
+    await expect(lab).toHaveAttribute("data-evidence", "current");
+    await expect(lab.locator(".vector-stage svg")).toHaveAttribute("aria-label", /내 예측 \[4, 2\]; 실제 결과 r \[6, −2\]/);
+    await expect(lab.locator(".stage-gap text")).toHaveText(["x +2", "y −4"]);
+    // The next question starts from a visible result, not from a hidden one.
     await lab.locator(".vector-basics-coordinate input").nth(2).fill("6");
-    await expect(lab).toHaveAttribute("data-evidence", "stale");
-    await expect(lab.locator(".attempt-comparison")).toHaveAttribute("data-current-result", "unexecuted");
-    await expect(lab.locator(".attempt-comparison")).toContainText("[5, -4]");
-    await expect(lab.locator(".attempt-comparison")).toContainText("[6, -4]");
-    await lab.getByLabel("예측 x", { exact: true }).fill("7");
-    await lab.getByLabel("예측 y", { exact: true }).fill("-2");
-    await lab.getByRole("button", { name: "예측 완료 · 결과 보기" }).click();
-    await expect(lab.locator(".attempt-comparison")).toContainText("[7, -2]");
-    await expect(lab.locator(".attempt-comparison")).toHaveAttribute("data-current-result", "current");
+    await expect(lab).toHaveAttribute("data-evidence", "explore");
+    await expect(lab.locator(".vector-column-result output")).toHaveText(["7", "−2"]);
+    await expect(lab.locator(".vector-prediction-feedback, .stage-gap, .stage-prediction")).toHaveCount(0);
   });
 
   test(`restored inputs do not invent completion and mobile return link is usable at ${width}px`, async ({ page }) => {

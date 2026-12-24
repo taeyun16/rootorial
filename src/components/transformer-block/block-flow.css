@@ -1,0 +1,51 @@
+.block-wire { fill: none; stroke: #99a3bd; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.block-flowing { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
+.block-box rect { fill: var(--paper); stroke: #7c879f; stroke-width: 2; }
+.block-box[data-off="true"] rect { stroke-dasharray: 5 4; fill: var(--paper-subtle); }
+.block-box[data-off="true"] text { opacity: .55; }
+.block-box path { fill: none; stroke: var(--ff-warm); stroke-width: 3; }
+.block-arc path { fill: none; stroke: #7c879f; stroke-width: 3; stroke-linejoin: round; }
+.block-arc[data-off="true"] path:not(.block-arc-target) { stroke: var(--ff-warm); stroke-dasharray: 3 7; opacity: .7; }
+.block-arc .block-arc-target { stroke: transparent; stroke-width: 26; stroke-dasharray: none; }
+.block-sum circle { fill: var(--paper); stroke: #55617c; stroke-width: 2.5; }
+.block-sum path, .block-position path { fill: none; stroke: #55617c; stroke-width: 2.5; }
+.block-sum[data-off="true"] circle, .block-position[data-off="true"] > path { stroke: var(--ff-warm); stroke-dasharray: 3 4; }
+.block-part { pointer-events: none; }
+.block-part.is-focus { pointer-events: auto; }
+.block-part-target { fill: transparent; stroke: none; }
+.block-part.is-focus :is(.block-box rect, .block-sum circle) { stroke: var(--accent); stroke-width: 3.5; }
+.block-part.is-focus .block-arc[data-off="false"] path:not(.block-arc-target), .block-part.is-focus .block-position[data-off="false"] > path { stroke: var(--accent); stroke-width: 4; }
+.block-stripes rect[data-tone="shared"], .block-cell[data-on="true"] { fill: var(--accent); }
+:is(.block-stripes rect, .block-cell[data-on="true"])[data-tone="a"] { fill: var(--accent); }
+:is(.block-stripes rect, .block-cell[data-on="true"])[data-tone="b"] { fill: #0b6f86; }
+:is(.block-stripes rect, .block-cell[data-on="true"])[data-tone="c"] { fill: #ad4a12; }
+:is(.block-stripes rect, .block-cell[data-on="true"])[data-tone="d"] { fill: #55617c; }
+.figure-first .ff-stage svg.block-flow text { fill: var(--text); font: 650 14px var(--sans); }
+.figure-first .ff-stage svg.block-flow :is(.block-end, .block-box text) { fill: var(--ink); font-weight: 750; }
+.figure-first .ff-stage svg.block-flow .block-value { fill: var(--accent-hover); font: 750 14px var(--mono); paint-order: stroke; stroke: var(--paper-subtle); stroke-width: 4px; }
+.figure-first .ff-stage svg.block-flow .block-caption { fill: var(--muted); font: 500 13px var(--sans); }
+.figure-first .ff-stage svg.block-flow .block-question { fill: var(--ink); font: 700 14px var(--sans); }
+.block-card-frame { fill: var(--paper); stroke: var(--control-border); stroke-width: 1.5; }
+.block-card:hover .block-card-frame { stroke: var(--accent); }
+.block-card[data-picked="true"] .block-card-frame { stroke: var(--ff-guess); stroke-width: 3; stroke-dasharray: 7 5; }
+.block-card[data-verdict] .block-card-frame { stroke-dasharray: none; }
+.block-card[data-verdict="correct"] .block-card-frame { stroke: #1b7a4b; fill: var(--success-bg); }
+.block-card[data-verdict="wrong"] .block-card-frame { stroke: var(--danger-fg); fill: var(--danger-bg); }
+.block-mini { fill: var(--paper-pressed); stroke: #7c879f; stroke-width: 1.5; }
+.figure-first .ff-stage svg.block-flow .block-mini-text { font: 700 12px var(--sans); }
+.figure-first .ff-stage svg.block-flow .block-p { fill: var(--accent); font: 800 15px var(--sans); }
+.block-skip { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+.block-cross { fill: none; stroke: var(--ff-warm); stroke-width: 3; stroke-linecap: round; }
+.block-dot { fill: #55617c; }
+.block-cell { fill: #d5daea; }
+@container bench (max-width: 700px) {
+  .figure-first .ff-stage svg.block-flow :is(.block-box text, .block-card > text) { font-size: 12px; }
+  .figure-first .ff-stage svg.block-flow .block-value { font-size: 12px; }
+}
+.figure-first .transformer-block-control-panel { background: var(--paper); }
+.figure-first .transformer-block-preset-row { padding-block: 10px; background: var(--paper); }
+.chapter-shell .figure-first .transformer-block-preset-row button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: white; }
+@container bench (max-width: 700px) {
+  .chapter-shell .figure-first .transformer-block-preset-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding-inline: 14px; }
+  .figure-first .transformer-block-preset-row > span { grid-column: 1 / -1; }
+}

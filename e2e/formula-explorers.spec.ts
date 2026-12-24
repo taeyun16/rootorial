@@ -131,6 +131,8 @@ test("rounded normalization uses approximation while exact coordinates retain eq
     await lab.getByRole("button", { name: lang === "ko" ? "벡터 v를 단위벡터로 정규화" : "normalize v to a unit vector", exact: true }).click();
     for (const [input, predicted, relation] of [[[1,1], [0.707,0.707], "approx"], [[3,4], [0.6,0.8], "exact"]] as const) {
       for (const index of [0, 1]) await lab.locator(".vector-basics-coordinate input").nth(index).fill(String(input[index]));
+      const again = lab.getByRole("button", { name: lang === "ko" ? "다시 예측하기" : "Predict again", exact: true });
+      if (await again.isVisible()) await again.click();
       for (const index of [0, 1]) await lab.locator(".vector-prediction-fields input").nth(index).fill(String(predicted[index]));
       await lab.locator(".vector-basics-reveal button").click();
       const proof = lab.locator(".unit-vector-plot-proof .math-formula");

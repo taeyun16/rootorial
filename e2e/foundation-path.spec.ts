@@ -90,20 +90,20 @@ for (const width of [360, 390, 1440]) {
     const before = await inputs.evaluateAll(nodes => nodes.map(node => (node as HTMLInputElement).value));
     await lab.getByRole("spinbutton", { name: "Predicted x" }).fill("0");
     await lab.getByRole("spinbutton", { name: "Predicted y" }).fill("0");
-    await lab.getByRole("button", { name: /reveal result/ }).click();
-    await expect(lab.locator(".vector-prediction-feedback")).toContainText("Compare the differing coordinates");
-    const retry = lab.getByRole("button", { name: "Predict again with the same inputs" });
+    await lab.getByRole("button", { name: "Check my prediction", exact: true }).click();
+    await expect(lab.locator(".vector-prediction-feedback")).toContainText("x is 1 + 5 = 6 and y is 2 + (−4) = −2");
+    const retry = lab.getByRole("button", { name: "Predict again" });
     await retry.focus(); await retry.press("Enter");
     await expect(lab.getByRole("spinbutton", { name: "Predicted x" })).toBeFocused();
     expect(await inputs.evaluateAll(nodes => nodes.map(node => (node as HTMLInputElement).value))).toEqual(before);
-    await expect(lab.locator(".vector-operation-plot")).toHaveCount(0);
+    await expect(lab.locator(".stage-r, .vector-column-result")).toHaveCount(0);
     await lab.getByRole("spinbutton", { name: "Predicted x" }).fill("6");
     await lab.getByRole("spinbutton", { name: "Predicted y" }).fill("-2");
-    await lab.getByRole("button", { name: /reveal result/ }).click();
+    await lab.getByRole("button", { name: "Check my prediction", exact: true }).click();
     await expect(lab.locator(".vector-prediction-feedback")).toContainText("Your prediction matches");
     await inputs.first().fill("2");
-    await expect(lab).toHaveAttribute("data-evidence", "stale");
-    await expect(lab.getByRole("button", { name: /reveal result/ })).toBeDisabled();
+    await expect(lab).toHaveAttribute("data-evidence", "explore");
+    await expect(lab.locator(".vector-column-result output")).toHaveText(["7", "−2"]);
   });
 }
 

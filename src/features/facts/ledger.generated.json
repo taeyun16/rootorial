@@ -4963,7 +4963,7 @@
     },
     {
      "file": "src/components/linux/LinuxPacketJourneyLab.tsx",
-     "line": 313,
+     "line": 341,
      "said": "10.0.0.42",
      "agrees": true,
      "chapters": [
@@ -4972,7 +4972,7 @@
     },
     {
      "file": "src/components/linux/LinuxPacketJourneyLab.tsx",
-     "line": 313,
+     "line": 341,
      "said": "10.0.0.42",
      "agrees": true,
      "chapters": [

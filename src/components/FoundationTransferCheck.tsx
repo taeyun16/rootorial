@@ -4,7 +4,7 @@ import { vectorOperationTrace } from "../features/learning/vector-operation";
 import { binarySample } from "./formula-explorers/formula-model";
 import type { ConceptQuestionSpec } from "./interactive/ConceptCheckRenderer";
 import { MatrixGlyph } from "./interactive/MatrixGlyph";
-import { VectorOperationPlot } from "./VectorOperationPlot";
+import { VectorStage } from "./vectors/VectorStage";
 import { MathFormula } from "./MathFormula";
 
 type FoundationChapter = "vectors" | "optimization" | "neural-networks";
@@ -41,7 +41,7 @@ export function FoundationTransferCheck({ chapterSlug }: { chapterSlug: Foundati
       correctAnswer: "subtract", answerLabel: vectorLabel(update.result),
       correctFeedback: t("첫 좌표는 음수를 빼서 0.4에서 0.6으로, 둘째 좌표는 양수를 빼서 −0.2에서 −0.3으로 바뀝니다. 그림에서 v는 출발점, w는 이동량, r은 도착점입니다.", "Subtracting a negative moves the first coordinate from 0.4 to 0.6. Subtracting a positive moves the second from −0.2 to −0.3. The plot shows the start v, step w and result r."),
       incorrectFeedback: t("기울기 벡터의 두 좌표에 각각 −0.1을 곱한 이동량을 출발점 W에 더합니다. 그림에서 v는 출발점, w는 이동량, r은 도착점입니다.", "Multiply the two gradient coordinates by −0.1 and add that step to W. The plot shows the start v, step w and result r."),
-      visual: <VectorOperationPlot trace={update} isKo={isKo} />,
+      visual: <VectorStage trace={update} isKo={isKo} caption={t("출발점 v에서 이동량 w만큼 가면 새 위치 r에 도착합니다.", "Start at v and move by the step w to arrive at the new position r.")} />,
       review: {
         href: "#basics", label: reviewLabel,
         example: t("한 좌표로 먼저 계산해 보세요. 1에서 −0.3을 빼면 1 + 0.3 = 1.3입니다. 옆 좌표에는 이 값이 섞이지 않습니다.", "Try one coordinate. Subtracting −0.3 from 1 gives 1 + 0.3 = 1.3. The neighboring coordinate is unaffected."),

@@ -1,0 +1,36 @@
+.process-node > rect:first-child { fill: var(--paper); stroke: #7c879f; stroke-width: 2; }
+.process-child[data-slot="0"] { --child: var(--accent); }
+.process-child[data-slot="1"] { --child: #0b6f86; }
+.process-child > rect:first-child { stroke: var(--child); }
+.process-child[data-target="true"] > rect:first-child { stroke-width: 4; }
+.process-child[data-state="stopped"] > rect:first-child { fill: #fff6ef; stroke-dasharray: 10 6; }
+.process-child[data-state="zombie"] > rect:first-child { fill: #e9ecf3; stroke: #7c879f; }
+.process-child .process-state rect { fill: #1b7a4b; }
+.process-child[data-state="stopped"] .process-state rect { fill: var(--ff-warm); }
+.process-child:is([data-state="zombie"], [data-state="sleeping"]) .process-state rect { fill: #55617c; }
+.process-picked, .process-ghost rect { fill: none; stroke: var(--ff-guess); stroke-width: 3; stroke-dasharray: 7 5; }
+.process-empty rect { fill: transparent; stroke: #b9c1d4; stroke-width: 1.5; stroke-dasharray: 4 5; }
+.process-parent { fill: none; stroke: #99a3bd; stroke-width: 2.5; }
+.process-wire path { fill: none; stroke: var(--accent); stroke-width: 3; }
+.process-wire[data-slot="1"] path { stroke: #0b6f86; }
+.process-wire:is([data-state="stopped"], [data-state="zombie"]) path { stroke-dasharray: 4 6; opacity: .6; }
+.process-wire circle { fill: var(--accent); stroke: white; stroke-width: 2; }
+.process-wire[data-slot="1"] circle { fill: #0b6f86; }
+.process-wire-next { fill: none; stroke: #b9c1d4; stroke-width: 2; stroke-dasharray: 4 5; }
+.process-output rect { fill: #16203a; }
+.process-output[data-output="file"] rect { fill: var(--paper); stroke: #7c879f; stroke-width: 1.5; }
+.figure-first .ff-stage svg.process-tree text { fill: var(--text); font: 600 14px var(--sans); }
+.figure-first .ff-stage svg.process-tree .process-pid { fill: var(--ink); font: 750 16px var(--mono); }
+.figure-first .ff-stage svg.process-tree .process-code { fill: white; font: 800 14px var(--mono); }
+.figure-first .ff-stage svg.process-tree :is(.process-tag, .process-ghost-note) { fill: var(--ff-guess); font: 750 13px var(--sans); }
+.figure-first .ff-stage svg.process-tree [data-ran="true"] .process-tag { fill: #166a40; }
+.figure-first .ff-stage svg.process-tree .process-wire text { font: 700 12px var(--mono); paint-order: stroke; stroke: var(--paper-subtle); stroke-width: 4px; }
+.figure-first .ff-stage svg.process-tree .process-output text { font: 500 13px var(--mono); }
+.figure-first .ff-stage svg.process-tree .process-output .process-output-name { font-weight: 750; }
+.figure-first .ff-stage svg.process-tree .process-output[data-output="terminal"] text { fill: #dfe6f7; }
+.figure-first .process-preset-bar { padding: 10px 22px; background: var(--paper); }
+.figure-first .process-action-grid { background: var(--paper); }
+@container bench (max-width: 700px) {
+  .chapter-shell .figure-first .process-preset-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding-inline: 14px; }
+  .figure-first .process-preset-bar > span { grid-column: 1 / -1; }
+}

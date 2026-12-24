@@ -15,36 +15,33 @@ test("long chapter headings remain inside narrow viewports", async ({ page }) =>
   }
 });
 
-test("vector predictions gate geometry and edits invalidate the displayed answer", async ({ page }) => {
+test("vector predictions hide the result until checked and edits drop the old verdict", async ({ page }) => {
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(route("transformer-from-zero", "vectors") + "?lang=en");
     const lab = page.locator(".vector-basics-lab");
     await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
     await lab.getByRole("button", { name: "Reset experiment inputs", exact: true }).click();
-    const reveal = lab.getByRole("button", { name: "Prediction ready · reveal result" });
+    const reveal = lab.getByRole("button", { name: "Check my prediction", exact: true });
     await expect(reveal).toBeDisabled();
-    await expect(lab.locator(".vector-operation-plot")).toHaveCount(0);
+    await expect(lab.locator(".stage-r, .vector-column-result")).toHaveCount(0);
     await lab.getByLabel("Predicted x", { exact: true }).fill("6");
     await lab.getByLabel("Predicted y", { exact: true }).fill("-2");
     await reveal.click();
     await expect(lab).toHaveAttribute("data-evidence", "current");
     await expect(lab.locator(".vector-prediction-feedback")).toContainText("Your prediction matches.");
-    await expect(lab.locator(".vector-operation-plot tbody tr").last()).toHaveText(/r6-2/);
-    await lab.getByRole("button", { name: "y · 2", exact: true }).click();
-    await expect(lab.locator("td.is-highlighted").last()).toHaveText("-2");
+    await expect(lab.locator(".vector-column-result output")).toHaveText(["6", "−2"]);
     await lab.locator('.vector-basics-coordinate input').first().fill("2");
-    await expect(lab).toHaveAttribute("data-evidence", "stale");
-    await expect(lab.locator(".vector-operation-plot")).toHaveCount(0);
-    await expect(lab.getByText(/Current prediction has not run. Previous result/)).toBeVisible();
-    await expect(reveal).toBeDisabled();
+    await expect(lab).toHaveAttribute("data-evidence", "explore");
+    await expect(lab.locator(".vector-column-result output")).toHaveText(["7", "−2"]);
+    await expect(lab.locator(".vector-prediction-feedback")).toHaveCount(0);
     await lab.getByRole("button", { name: "normalize v to a unit vector", exact: true }).click();
     await lab.locator('.vector-basics-coordinate input').nth(0).fill("0");
     await lab.locator('.vector-basics-coordinate input').nth(1).fill("0");
     await lab.getByLabel("Predict undefined", { exact: true }).check();
     await reveal.click();
     await expect(lab.locator(".vector-prediction-feedback")).toContainText("Your prediction matches.");
-    await expect(lab.locator(".unit-vector-plot")).toHaveCount(0);
+    await expect(lab.locator(".stage-r, .vector-steps")).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width + 1);
   }
 });
@@ -56,13 +53,13 @@ test("experiment inputs resume without restoring a prediction or completion", as
   await lab.locator('.vector-basics-coordinate input').first().fill("4");
   await lab.getByLabel("Predicted x", { exact: true }).fill("9");
   await lab.getByLabel("Predicted y", { exact: true }).fill("-2");
-  await lab.getByRole("button", { name: "Prediction ready · reveal result" }).click();
+  await lab.getByRole("button", { name: "Check my prediction", exact: true }).click();
   await page.reload();
   await expect(lab.locator('.vector-basics-coordinate input').first()).toHaveValue("4");
   await expect(lab.getByText(/Previous experiment inputs restored/)).toBeVisible();
   await expect(lab).toHaveAttribute("data-evidence", "unexecuted");
   await expect(lab.getByLabel("Predicted x", { exact: true })).toHaveValue("");
-  await expect(lab.locator(".vector-operation-plot")).toHaveCount(0);
+  await expect(lab.locator(".stage-r, .vector-column-result")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Complete this chapter/ })).toBeDisabled();
   await lab.getByRole("button", { name: "Reset experiment inputs", exact: true }).click();
   await page.reload();
@@ -89,13 +86,13 @@ test("failed storage deletion still clears transient prediction evidence", async
   await lab.locator('.vector-basics-coordinate input').first().fill("2");
   await lab.getByLabel("Predicted x", { exact: true }).fill("7");
   await lab.getByLabel("Predicted y", { exact: true }).fill("-2");
-  await lab.getByRole("button", { name: "Prediction ready · reveal result" }).click();
+  await lab.getByRole("button", { name: "Check my prediction", exact: true }).click();
   await page.evaluate(() => { Storage.prototype.removeItem = () => { throw new DOMException("Blocked", "SecurityError"); }; });
   await page.getByRole("button", { name: "Reset practice progress", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: /모든 연습 기록 지우기|Clear all practice records/ }).click();
   await expect(lab.locator('.vector-basics-coordinate input').first()).toHaveValue("1");
   await expect(lab).toHaveAttribute("data-evidence", "unexecuted");
-  await expect(lab.locator(".vector-operation-plot")).toHaveCount(0);
+  await expect(lab.locator(".stage-r, .vector-column-result")).toHaveCount(0);
   await expect(lab.locator(".vector-prediction-feedback")).toHaveCount(0);
   await expect(lab.getByText(/Inputs cannot be saved/)).toBeVisible();
   await expect(page.getByRole("button", { name: /Complete this chapter/ })).toBeDisabled();

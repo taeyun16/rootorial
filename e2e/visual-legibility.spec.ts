@@ -67,6 +67,7 @@ test("the Linux experiment uses the current colours and stays readable", async (
 
 test("packet path labels stay clear of the nodes, before and after the route is known", async ({ page }) => {
   for (const locale of ["ko", "en"] as const) {
+    await page.setViewportSize({ width: locale === "ko" ? 1180 : 390, height: 844 });
     await open(page, chapter("linux-systems", "networking-from-a-packet", locale));
     const covered = await page.locator(".network-packet-topology").evaluate((svg) => {
       const nodes = [...svg.querySelectorAll<SVGRectElement>(".network-topology-node rect")].map((node) => node.getBBox());
@@ -77,10 +78,10 @@ test("packet path labels stay clear of the nodes, before and after the route is 
           && box.y < node.y + node.height && node.y < box.y + box.height);
       };
       const found = labels.filter(hit).map((label) => label.textContent);
-      // 경로를 찾으면 첫 구간의 "MAC —" 자리에 17자 주소가 들어온다.
-      const mac = labels.find((label) => label.textContent === "MAC —");
+      // 경로를 찾으면 첫 구간의 "MAC → ?" 자리에 17자 주소가 들어온다.
+      const mac = labels.find((label) => label.textContent?.startsWith("MAC →"));
       if (!mac) return [...found, "MAC label not found"];
-      mac.textContent = "02:00:00:00:00:01";
+      mac.textContent = "MAC → 02:00:00:00:00:01";
       if (hit(mac)) found.push(mac.textContent);
       return found;
     });

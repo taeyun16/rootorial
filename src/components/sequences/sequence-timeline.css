@@ -1,0 +1,52 @@
+.sequence-column rect { fill: transparent; }
+.sequence-column.is-ready { cursor: pointer; }
+.sequence-column.is-ready:hover rect { fill: #5041cf0d; }
+.sequence-column[data-signal="true"] rect { fill: #5041cf14; }
+.sequence-column[data-selected="true"] rect { fill: #5041cf24; stroke: var(--accent); stroke-width: 1.5; }
+.sequence-column circle { fill: #7c879f; }
+.sequence-column[data-signal="true"] circle { fill: var(--accent); }
+.sequence-input { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; }
+.sequence-input[data-negative="true"] { stroke: var(--ff-warm); }
+.sequence-axis { fill: none; stroke: #b9c1d4; }
+.figure-first .ff-stage svg .sequence-value { fill: var(--ink); font: 700 14px var(--mono); }
+.figure-first .ff-stage svg .sequence-time { font: 600 13px var(--mono); }
+.figure-first .ff-stage svg .sequence-lane text { fill: var(--text); font: 650 14px var(--sans); }
+.sequence-state rect { fill: var(--accent); }
+.sequence-state[data-negative="true"] rect { fill: var(--ff-warm); }
+.figure-first .ff-stage svg .sequence-state text { fill: var(--ink); font: 650 13px var(--mono); paint-order: stroke; stroke: var(--paper-subtle); stroke-width: 4px; }
+.sequence-ribbon { fill: #5041cfcc; }
+.sequence-ribbon-cell { fill: #0b6f8633; stroke: var(--ff-cool); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.figure-first .ff-stage svg .sequence-cell-name { fill: var(--ff-cool); font: 700 13px var(--sans); }
+.figure-first .ff-stage svg .sequence-ask { fill: var(--accent); font: 800 22px var(--sans); }
+.sequence-reference path { fill: none; stroke: var(--ff-guess); stroke-width: 2.5; stroke-dasharray: 6 4; }
+.figure-first .ff-stage svg .sequence-reference text { font: 600 13px var(--sans); }
+.figure-first .ff-stage svg .sequence-final { fill: var(--ink); font: 700 14px var(--mono); }
+.sequence-link { fill: none; stroke: #99a3bd; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.figure-first .ff-stage svg .sequence-spot-title { fill: var(--ink); font: 700 13px var(--sans); }
+.sequence-spot rect { fill: var(--paper); stroke: var(--control-border); stroke-width: 1.5; }
+.sequence-spot.ff-zone:hover rect { stroke: var(--accent); }
+.sequence-spot-shape { fill: #99a3bd; }
+.sequence-spot-flip { fill: none; stroke: #7c879f; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.figure-first .ff-stage svg .sequence-spot text { fill: var(--text); font: 650 13px var(--sans); }
+.sequence-spot[data-picked="true"] rect { stroke: var(--ff-guess); stroke-width: 3; stroke-dasharray: 7 5; }
+.sequence-spot[data-actual="true"] rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 3; stroke-dasharray: none; }
+.sequence-spot[data-actual="true"] .sequence-spot-shape { fill: var(--accent); }
+.sequence-spot[data-actual="true"] .sequence-spot-flip { stroke: var(--accent); }
+.figure-first .ff-stage svg .sequence-spot .sequence-tag { fill: var(--ff-guess); font: 750 12px var(--sans); }
+.figure-first .ff-stage svg .sequence-spot[data-actual="true"] .sequence-tag { fill: var(--accent-hover); }
+
+.figure-first .sequences-preset-bar { padding: 10px 22px; background: var(--paper); }
+.figure-first .sequences-preset-bar button { border-radius: 10px; }
+.figure-first .sequences-run-grid { border-bottom: 1px solid var(--line); }
+.figure-first :is(.sequences-cell-picker, .sequences-prediction-fieldset) { padding: 14px 22px; }
+.figure-first :is(.sequences-cell-picker, .sequences-prediction-fieldset) legend { padding: 14px 22px 0; }
+.figure-first .sequences-cell-picker { border-right-color: var(--line); }
+.figure-first .sequences-run-actions { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.figure-first .sequences-timestep-picker { padding: 12px 22px; background: var(--paper); border-bottom-color: var(--line); }
+.figure-first .sequences-timestep-picker button { border-radius: 8px; }
+@container bench (max-width: 700px) {
+  .figure-first .sequences-preset-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .figure-first .sequences-preset-bar > span { grid-column: 1 / -1; }
+  .figure-first .sequences-preset-bar button { padding-inline: 6px; }
+  .figure-first :is(.sequences-preset-bar, .sequences-cell-picker, .sequences-prediction-fieldset, .sequences-timestep-picker) { padding-inline: 14px; }
+}

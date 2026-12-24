@@ -1,0 +1,34 @@
+/* v, w, the guess and the result keep one colour each in the plot and in the equation. */
+.vector-basics-lab, .vector-stage { --vec-v: #0b6f86; --vec-w: #ad4a12; --vec-r: var(--accent); --vec-guess: #55617c; }
+.vector-stage { min-width: 0; margin: 0; padding: 12px; background: var(--paper-subtle); }
+.vector-stage svg { display: block; width: 100%; max-width: min(520px, 62svh); margin: auto; user-select: none; -webkit-user-select: none; }
+.vector-stage[data-stage="predict"] svg { cursor: crosshair; }
+.vector-stage figcaption { min-height: 3.2em; margin: 4px auto 0; max-width: 46ch; color: var(--text); font-size: 15px; line-height: 1.6; text-align: center; text-wrap: balance; word-break: keep-all; }
+.vector-stage text { fill: var(--muted); font: 600 11px var(--sans); }
+.stage-grid path { stroke: #e2e5f0; stroke-width: 1; fill: none; }
+.stage-grid .stage-axis { stroke: #99a3bd; }
+.stage-unit { fill: none; stroke: var(--success-border); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.stage-v, .stage-w, .stage-r, .stage-prediction, .stage-carried { stroke-width: 3; stroke-linecap: round; }
+.stage-v { stroke: var(--vec-v); } .stage-w { stroke: var(--vec-w); }
+.stage-r { stroke: var(--vec-r); stroke-width: 4; }
+.stage-carried, .stage-difference { stroke: var(--vec-w); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 6; }
+.stage-difference { stroke: var(--vec-r); }
+.stage-prediction { stroke: var(--vec-guess); stroke-width: 2.5; stroke-dasharray: 7 5; }
+.stage-head-v { fill: var(--vec-v); } .stage-head-w { fill: var(--vec-w); } .stage-head-r { fill: var(--vec-r); } .stage-head-prediction { fill: var(--vec-guess); }
+.stage-zero { fill: var(--vec-r); }
+.stage-gap path { fill: none; stroke: var(--danger-fg); stroke-width: 2; stroke-dasharray: 3 3; }
+.vector-stage .stage-gap text { fill: var(--danger-fg); font-weight: 750; }
+.vector-stage :is(.stage-label-v, .stage-label-w, .stage-label-r, .stage-label-prediction, .stage-gap text) { paint-order: stroke; stroke: var(--paper-subtle); stroke-width: 4; stroke-linejoin: round; }
+.vector-stage .stage-label-v { fill: var(--vec-v); font-size: 15px; font-weight: 800; }
+.vector-stage .stage-label-w { fill: var(--vec-w); font-size: 15px; font-weight: 800; }
+.vector-stage .stage-label-r { fill: var(--vec-r); font-size: 16px; font-weight: 800; }
+.vector-stage .stage-label-prediction { fill: var(--vec-guess); font-size: 12px; font-weight: 750; }
+.stage-knob { cursor: grab; touch-action: none; }
+.stage-knob:active { cursor: grabbing; }
+.stage-knob circle { fill: var(--paper); stroke-width: 3; }
+.stage-knob .stage-knob-target { fill: transparent; stroke: none; }
+.stage-knob:hover .stage-knob-target { fill: #5041cf14; }
+.stage-knob-v { stroke: var(--vec-v); } .stage-knob-w { stroke: var(--vec-w); } .stage-knob-prediction { stroke: var(--vec-guess); }
+
+.vector-prediction-feedback { margin: 0; padding: 10px 14px; border: 1px solid #e9b3a5; border-radius: 12px; background: var(--danger-bg); color: var(--ink); font-size: 15px; line-height: 1.6; text-align: start; word-break: keep-all; }
+.vector-prediction-feedback[data-correct="true"] { border-color: var(--success-border); background: var(--success-bg); }
