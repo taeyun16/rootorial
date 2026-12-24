@@ -7,8 +7,10 @@ import {
   type SequenceRepair,
   type SequenceRepairResult,
 } from "../../features/sequences/sequence-model";
+import { sequenceRepairView } from "../../features/sequences/sequence-repair-view";
 import { useLocale } from "../../features/localization/localization";
 import { InteractiveLab } from "../interactive/InteractiveLab";
+import { RepairStage } from "../interactive/RepairStage";
 import { DirectChoice } from "../interactive/DirectChoice";
 
 const scenarioCopy: Record<SequenceDebuggerScenarioId, {
@@ -209,7 +211,7 @@ export function SequenceDebuggerLab({
 
   return (
     <InteractiveLab
-      className="sequences-debugger-lab"
+      className="sequences-debugger-lab figure-first"
       kicker={t("별도 활동 · SEQUENCE RULE DEBUGGER", "SEPARATE ACTIVITY · SEQUENCE RULE DEBUGGER")}
       title={t("계산해 보며 sequence 규칙 네 가지를 되살리세요", "Restore four sequence rules by computing them")}
       description={t(
@@ -257,11 +259,19 @@ export function SequenceDebuggerLab({
           return (
             <fieldset
               className={`sequences-debug-card${result ? result.correct ? " is-correct" : " is-incorrect" : ""}`}
-              aria-describedby={result ? feedbackId : undefined}
+              aria-describedby={feedbackId}
               key={scenario}
             >
               <legend>{copy.title[locale]}</legend>
-              <p>{copy.clue[locale]}</p>
+              <RepairStage
+                panels={sequenceRepairView(scenario, result, t)}
+                correct={result?.correct}
+                clue={copy.clue[locale]}
+                verdict={result?.correct ? t("규칙 복구", "Rule restored") : t("결함이 남아 있습니다", "Failure remains")}
+                message={result ? resultFeedback(scenario, result, locale) : ""}
+                feedbackId={feedbackId}
+                feedbackClassName="sequences-debug-feedback"
+              />
               <DirectChoice
                 compact
                 groupRef={index === 0 ? firstChoiceRef : undefined}
@@ -289,12 +299,6 @@ export function SequenceDebuggerLab({
                   {t("사례 초기화", "Reset incident")}
                 </button>
               </div>
-              {result ? (
-                <div className="sequences-debug-feedback" id={feedbackId} role="status" aria-live="polite" aria-atomic="true">
-                  <strong>{result.correct ? t("규칙 복구", "Rule restored") : t("결함이 남아 있습니다", "Failure remains")}</strong>
-                  <p>{resultFeedback(scenario, result, locale)}</p>
-                </div>
-              ) : null}
             </fieldset>
           );
         })}

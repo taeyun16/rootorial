@@ -7,9 +7,11 @@ import {
   type SelfAttentionRepair,
   type SelfAttentionRepairResult,
 } from "../../features/self-attention/self-attention-model";
+import { selfAttentionRepairView } from "../../features/self-attention/self-attention-repair-view";
 import { useLocale } from "../../features/localization/localization";
 import { DirectChoice } from "../interactive/DirectChoice";
 import { InteractiveLab } from "../interactive/InteractiveLab";
+import { RepairStage } from "../interactive/RepairStage";
 
 const incidentCopy: Record<SelfAttentionDebuggerScenarioId, {
   title: { ko: string; en: string };
@@ -224,7 +226,7 @@ export function SelfAttentionDebuggerLab({
 
   return (
     <InteractiveLab
-      className="self-attention-debugger-lab"
+      className="self-attention-debugger-lab figure-first"
       kicker={t("별도 활동 · CAUSAL MULTI-HEAD REPAIR CONSOLE", "SEPARATE ACTIVITY · CAUSAL MULTI-HEAD REPAIR CONSOLE")}
       title={t("실행 결과를 보며 Self-Attention 규칙 네 가지를 고치세요", "Fix four Self-Attention rules by running them")}
       description={t(
@@ -283,20 +285,26 @@ export function SelfAttentionDebuggerLab({
           const copy = incidentCopy[scenarioId];
           const answer = answers[scenarioId] ?? "";
           const result = results[scenarioId];
-          const clueId = `${scenarioId}-self-attention-clue`;
           const feedbackId = `${scenarioId}-self-attention-feedback`;
-          const describedBy = result ? `${clueId} ${feedbackId}` : clueId;
 
           return (
             <fieldset
               className={`self-attention-debug-card${result ? result.correct ? " is-correct" : " is-incorrect" : ""}`}
-              aria-describedby={describedBy}
+              aria-describedby={feedbackId}
               data-scenario-id={scenarioId}
               data-repair-result={result ? result.correct ? "correct" : "incorrect" : "pending"}
               key={scenarioId}
             >
               <legend>{copy.title[locale]}</legend>
-              <p id={clueId}>{copy.clue[locale]}</p>
+              <RepairStage
+                panels={selfAttentionRepairView(scenarioId, result, t)}
+                correct={result?.correct}
+                clue={copy.clue[locale]}
+                verdict={result?.correct ? t("규칙 복구", "Rule restored") : t("결함이 남아 있습니다", "Failure remains")}
+                message={result ? resultFeedback(result, locale) : ""}
+                feedbackId={feedbackId}
+                feedbackClassName="self-attention-debug-feedback"
+              />
               <DirectChoice
                 label={t(`${index + 1}번 Self-Attention 사례 수리`, `Repair for Self-Attention incident ${index + 1}`)}
                 value={answer}
@@ -328,18 +336,6 @@ export function SelfAttentionDebuggerLab({
                   {t("사례 초기화", "Reset incident")}
                 </button>
               </div>
-              {result ? (
-                <div
-                  id={feedbackId}
-                  className={`self-attention-debug-feedback ${result.correct ? "is-correct" : "is-incorrect"}`}
-                  role="status"
-                  aria-live="polite"
-                  aria-atomic="true"
-                >
-                  <strong>{result.correct ? t("규칙 복구", "Rule restored") : t("결함이 남아 있습니다", "Failure remains")}</strong>
-                  <p>{resultFeedback(result, locale)}</p>
-                </div>
-              ) : null}
             </fieldset>
           );
         })}

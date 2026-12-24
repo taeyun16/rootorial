@@ -6,8 +6,10 @@ import {
   type EmbeddingRepair,
   type EmbeddingRepairResult,
 } from "../../features/embeddings/embedding-model";
+import { embeddingRepairView } from "../../features/embeddings/embedding-repair-view";
 import { useLocale } from "../../features/localization/localization";
 import { InteractiveLab } from "../interactive/InteractiveLab";
+import { RepairStage } from "../interactive/RepairStage";
 import { DirectChoice } from "../interactive/DirectChoice";
 
 const scenarioCopy: Record<EmbeddingDebuggerScenarioId, {
@@ -199,7 +201,7 @@ export function EmbeddingDebuggerLab({
 
   return (
     <InteractiveLab
-      className="embeddings-debugger-lab"
+      className="embeddings-debugger-lab figure-first"
       kicker={t("별도 활동 · EMBEDDING RULE DEBUGGER", "SEPARATE ACTIVITY · EMBEDDING RULE DEBUGGER")}
       title={t("계산 결과로 네 embedding 규칙을 복구하세요", "Restore four embedding rules from computed results")}
       description={t(
@@ -233,11 +235,19 @@ export function EmbeddingDebuggerLab({
           return (
             <fieldset
               className={`embeddings-debug-card${result ? result.correct ? " is-correct" : " is-incorrect" : ""}`}
-              aria-describedby={result ? feedbackId : undefined}
+              aria-describedby={feedbackId}
               key={scenario}
             >
               <legend>{copy.title[locale]}</legend>
-              <p>{copy.clue[locale]}</p>
+              <RepairStage
+                panels={embeddingRepairView(scenario, result, t)}
+                correct={result?.correct}
+                clue={copy.clue[locale]}
+                verdict={result?.correct ? t("복구 완료", "Restored") : t("아직 깨짐", "Still broken")}
+                message={result ? resultFeedback(result, scenario, locale) : ""}
+                feedbackId={feedbackId}
+                feedbackClassName="embeddings-debug-feedback"
+              />
               <DirectChoice
                 compact
                 label={t("실행할 수리", "Repair to run")}
@@ -259,17 +269,6 @@ export function EmbeddingDebuggerLab({
                   {t(`사례 ${index + 1} 초기화`, `Reset incident ${index + 1}`)}
                 </button>
               </div>
-              {result ? (
-                <p
-                  id={feedbackId}
-                  className={`embeddings-debug-feedback ${result.correct ? "is-correct" : "is-incorrect"}`}
-                  role="status"
-                  aria-live="polite"
-                >
-                  <strong>{result.correct ? t("복구 완료", "Restored") : t("아직 깨짐", "Still broken")}</strong>
-                  <span>{resultFeedback(result, scenario, locale)}</span>
-                </p>
-              ) : null}
             </fieldset>
           );
         })}

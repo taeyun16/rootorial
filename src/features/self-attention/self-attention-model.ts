@@ -649,7 +649,7 @@ export type SelfAttentionDebuggerMetrics = {
   futureMass: number; paddingMass: number; minimumActiveRowSum: number; inactiveQueryMass: number;
   outputRows: number; outputColumns: number;
 };
-export type SelfAttentionRepairResult = { scenarioId: SelfAttentionDebuggerScenarioId; repair: SelfAttentionRepair; correct: boolean; reason: SelfAttentionRepairReason; metrics: SelfAttentionDebuggerMetrics };
+export type SelfAttentionRepairResult = { scenarioId: SelfAttentionDebuggerScenarioId; repair: SelfAttentionRepair; correct: boolean; reason: SelfAttentionRepairReason; metrics: SelfAttentionDebuggerMetrics; /** The numbers this repair really produced, for the figure. */ matrix: NumericMatrix };
 
 function repairInScenario(scenarioId: SelfAttentionDebuggerScenarioId, candidate: SelfAttentionRepair) {
   return selfAttentionDebuggerScenarios[scenarioId].options.some(({ id }) => id === candidate);
@@ -673,6 +673,7 @@ export function evaluateSelfAttentionRepair(
   const metrics = blankMetrics();
   let correct = false;
   let reason: SelfAttentionRepairReason;
+  let matrix: NumericMatrix;
 
   if (scenarioId === "qkv-projections") {
     const projected = candidate === "project-qkv-independently"
@@ -683,6 +684,7 @@ export function evaluateSelfAttentionRepair(
     metrics.qColumns = projected.q[0]?.length ?? 0;
     metrics.kColumns = projected.k[0]?.length ?? 0;
     metrics.vColumns = projected.v[0]?.length ?? 0;
+    matrix = [projected.q[0], projected.k[0], projected.v[0]];
     correct = matrixApproximatelyEqual(projected.q, canonical.projected.q)
       && matrixApproximatelyEqual(projected.k, canonical.projected.k)
       && matrixApproximatelyEqual(projected.v, canonical.projected.v)
@@ -693,6 +695,7 @@ export function evaluateSelfAttentionRepair(
     const weights = weightsForAllowed(canonical.heads[1].rawScores, canonical.heads[1].allowed, divisor);
     metrics.divisor = divisor;
     metrics.entropy = entropy(weights[2]);
+    matrix = [weights[2]];
     correct = matrixApproximatelyEqual(weights, canonical.heads[1].weights);
     reason = correct ? "contract-restored" : candidate === "leave-unscaled" ? "scores-unscaled" : "wrong-scale-divisor";
   } else if (scenarioId === "mask-softmax") {
@@ -718,6 +721,7 @@ export function evaluateSelfAttentionRepair(
     metrics.inactiveQueryMass = causalWeights[3].reduce((sum, value) => sum + value, 0) + paddingWeights[3].reduce((sum, value) => sum + value, 0);
     correct = metrics.futureMass <= 1e-12 && metrics.paddingMass <= 1e-12 && Math.abs(metrics.minimumActiveRowSum - 1) <= 1e-12 && metrics.inactiveQueryMass === 0;
     reason = correct ? "contract-restored" : metrics.futureMass > 1e-12 ? "future-leak" : metrics.paddingMass > 1e-12 ? "padding-leak" : "row-mass-lost";
+    matrix = reason === "padding-leak" ? paddingWeights : causalWeights;
   } else {
     const headContexts = canonical.heads.map(({ contexts }) => contexts);
     const output = candidate === "concat-features-then-output"
@@ -727,10 +731,11 @@ export function evaluateSelfAttentionRepair(
         : freezeMatrix(headContexts.flatMap((head) => head.map((row) => [...row])));
     metrics.outputRows = output.length;
     metrics.outputColumns = output[0]?.length ?? 0;
+    matrix = output;
     correct = matrixApproximatelyEqual(output, canonical.attentionOutput) && metrics.outputRows === 4 && metrics.outputColumns === 4;
     reason = correct ? "contract-restored" : candidate === "average-heads" ? "head-features-averaged" : "token-axis-expanded";
   }
-  return Object.freeze({ scenarioId, repair: candidate, correct, reason, metrics: Object.freeze(metrics) });
+  return Object.freeze({ scenarioId, repair: candidate, correct, reason, metrics: Object.freeze(metrics), matrix });
 }
 
 export function canCompleteSelfAttentionChapter({ labComplete, conceptsMastered }: { labComplete: boolean; debuggerComplete?: boolean; conceptsMastered: boolean }) {

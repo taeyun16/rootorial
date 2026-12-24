@@ -12,6 +12,8 @@ import {
 import { InteractiveLab } from "../interactive/InteractiveLab";
 import { DirectChoice } from "../interactive/DirectChoice";
 import { MathFormula } from "../MathFormula";
+import { LossStepFigure } from "./LossStepFigure";
+import "../interactive/figure-first.css";
 
 type DebugAnswer = {
   action?: OptimizerActionId;
@@ -143,11 +145,11 @@ export function OptimizationDebuggerLab({
       kicker={t("별도 활동 · ONE-STEP DEBUGGER", "SEPARATE ACTIVITY · ONE-STEP DEBUGGER")}
       title={t("공식이 아니라 실제 손실 변화로 업데이트를 확인하세요", "Judge each update by its actual loss change")}
       description={t(
-        "각 사례에서 동작과 학습률을 고르면 엔진이 다음 w와 loss를 계산합니다. 네 사례를 모두 실제 내리막 조건으로 해결하세요.",
-        "Choose an action and a learning rate for each incident. The lab computes the next w and its loss; an update passes only if the loss actually goes down.",
+        "곡선에서 움직일 쪽을 누르고 학습률을 고르세요. 실행하면 w가 실제 보폭만큼 움직입니다. 네 사례에서 모두 손실을 줄이면 됩니다.",
+        "Tap the side to move toward on the curve, then pick a learning rate. Running it moves w by the real step. Lower the loss in all four incidents.",
       )}
       actions={<button type="button" className="button button-secondary" onClick={resetDebugger}>{t("디버거 초기화", "Reset debugger")}</button>}
-      className="optimization-debugger-lab"
+      className="optimization-debugger-lab figure-first"
     >
       <div className="optimization-debug-progress" role="status" aria-live="polite">
         <strong>{solvedCount} / {optimizerDebuggerScenarioIds.length}</strong>
@@ -166,19 +168,34 @@ export function OptimizationDebuggerLab({
           return (
             <fieldset
               className={`optimization-debug-card${result ? result.correct ? " is-correct" : " is-incorrect" : ""}`}
-              aria-describedby={result ? feedbackId : undefined}
+              aria-describedby={feedbackId}
               key={scenarioId}
             >
               <legend>{copy.title[locale]}</legend>
-              <div className="optimization-debug-formula">
-                <MathFormula latex={`L(w)=${scenario.lossScale === 1 ? "" : scenario.lossScale}(w-${scenario.target})^2`} display />
-                <dl>
-                  <div><dt>w</dt><dd>{formatNumber(scenario.weight)}</dd></div>
-                  <div><dt>g = dL/dw</dt><dd>{formatNumber(2 * scenario.lossScale * (scenario.weight - scenario.target))}</dd></div>
-                  <div><dt>loss</dt><dd>{formatNumber(scenario.lossScale * (scenario.weight - scenario.target) ** 2)}</dd></div>
-                </dl>
+              <div className="loss-step">
+                <div className="ff-stage">
+                  <LossStepFigure
+                    scenarioId={scenarioId}
+                    action={answer?.action}
+                    result={result}
+                    onAction={(action) => changeAnswer(scenarioId, { action, learningRate: undefined })}
+                  />
+                </div>
+                <div
+                  className="optimization-debug-feedback ff-verdict"
+                  data-tone={result ? result.correct ? "correct" : "error" : "idle"}
+                  id={feedbackId}
+                  role="status"
+                  aria-live="polite"
+                >
+                  {result ? <strong>{result.correct ? t("loss 감소 확인", "Loss decrease verified") : t("업데이트를 다시 설계하세요", "Try a different update")}</strong> : null}
+                  <p>{result ? resultMessage(result, locale) : copy.clue[locale]}</p>
+                </div>
               </div>
-              <p>{copy.clue[locale]}</p>
+              <div className="loss-step-facts">
+                <MathFormula latex={`L(w)=${scenario.lossScale === 1 ? "" : scenario.lossScale}(w-${scenario.target})^2`} display />
+                <span>g = dL/dw = {formatNumber(2 * scenario.lossScale * (scenario.weight - scenario.target))}</span>
+              </div>
               <DirectChoice
                 compact
                 label={t("optimizer 동작", "Optimizer action")}
@@ -202,12 +219,6 @@ export function OptimizationDebuggerLab({
               >
                 {t("업데이트 실행·확인", "Run and grade update")}
               </button>
-              {result ? (
-                <div className="optimization-debug-feedback" id={feedbackId} role="status" aria-live="polite">
-                  <strong>{result.correct ? t("loss 감소 확인", "Loss decrease verified") : t("업데이트를 다시 설계하세요", "Try a different update")}</strong>
-                  <p>{resultMessage(result, locale)}</p>
-                </div>
-              ) : null}
             </fieldset>
           );
         })}

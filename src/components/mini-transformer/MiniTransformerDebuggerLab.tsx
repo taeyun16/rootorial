@@ -7,9 +7,11 @@ import {
   type MiniTransformerRepair,
   type MiniTransformerRepairResult,
 } from "../../features/mini-transformer/mini-transformer-model";
+import { miniTransformerRepairView } from "../../features/mini-transformer/mini-transformer-repair-view";
 import { useLocale } from "../../features/localization/localization";
 import { DirectChoice } from "../interactive/DirectChoice";
 import { InteractiveLab } from "../interactive/InteractiveLab";
+import { RepairStage } from "../interactive/RepairStage";
 
 const incidentCopy: Record<MiniTransformerDebuggerScenarioId, {
   title: { ko: string; en: string };
@@ -175,7 +177,7 @@ export function MiniTransformerDebuggerLab({
 
   return (
     <InteractiveLab
-      className="mini-transformer-debugger-lab"
+      className="mini-transformer-debugger-lab figure-first"
       kicker={t("별도 활동 · COMPLETE MODEL REPAIR CONSOLE", "SEPARATE ACTIVITY · COMPLETE MODEL REPAIR CONSOLE")}
       title={t("실행 결과를 보며 Mini Transformer의 네 단계를 고치세요", "Fix four Mini Transformer stages by running them")}
       description={t("각 수리는 같은 tiny 예시에 후보 조립을 실제 적용합니다. tokenizer, causality, LM head·decode 조건이 의미론적으로 맞아야 통과합니다.", "Each repair runs a candidate assembly on the same tiny example. The tokenizer, causality, LM-head, and decoding conditions must all be correct to pass.")}
@@ -194,12 +196,19 @@ export function MiniTransformerDebuggerLab({
           const copy = incidentCopy[scenarioId];
           const answer = answers[scenarioId] ?? "";
           const result = results[scenarioId];
-          const clueId = `${scenarioId}-mini-transformer-clue`;
           const feedbackId = `${scenarioId}-mini-transformer-feedback`;
           return (
-            <fieldset className={`mini-transformer-debug-card${result ? result.correct ? " is-correct" : " is-incorrect" : ""}`} data-mini-transformer-incident={scenarioId} key={scenarioId}>
+            <fieldset className={`mini-transformer-debug-card${result ? result.correct ? " is-correct" : " is-incorrect" : ""}`} aria-describedby={feedbackId} data-mini-transformer-incident={scenarioId} key={scenarioId}>
               <legend>{isKo ? copy.title.ko : copy.title.en}</legend>
-              <p id={clueId}>{isKo ? copy.clue.ko : copy.clue.en}</p>
+              <RepairStage
+                panels={miniTransformerRepairView(scenarioId, answer || undefined, result, t)}
+                correct={result?.correct}
+                clue={copy.clue[locale]}
+                verdict={result?.correct ? t("규칙 복구", "Rule restored") : t("규칙 불일치", "Rule mismatch")}
+                message={result ? resultFeedback(result, locale) : ""}
+                feedbackId={feedbackId}
+                feedbackClassName="mini-transformer-debug-feedback"
+              />
               <DirectChoice
                 label={t(`${index + 1}번 Mini Transformer 사례 수리`, `Mini Transformer incident ${index + 1} repair`)}
                 value={answer}
@@ -210,7 +219,6 @@ export function MiniTransformerDebuggerLab({
                 <button ref={(element) => { runButtonRefs.current[scenarioId] = element; }} type="button" className="button button-primary" disabled={!answer} aria-label={t(`${index + 1}번 Mini Transformer 수리 실행`, `Run Mini Transformer repair ${index + 1}`)} onClick={() => runRepair(scenarioId)}>{t("후보 실행 · 조건 확인", "Run candidate · check conditions")}</button>
                 <button type="button" className="button button-secondary" aria-label={t(`${index + 1}번 Mini Transformer 사례 초기화`, `Reset Mini Transformer incident ${index + 1}`)} onClick={() => resetScenario(scenarioId)}>{t("사례 초기화", "Reset incident")}</button>
               </div>
-              <div id={feedbackId} className={`mini-transformer-debug-feedback${result ? result.correct ? " is-correct" : " is-incorrect" : ""}`} role="status" aria-live="polite" aria-atomic="true"><strong>{result ? result.correct ? t("규칙 복구", "Rule restored") : t("규칙 불일치", "Rule mismatch") : t("실행 대기", "Waiting to run")}</strong><p>{result ? resultFeedback(result, locale) : t("고칠 방법을 고른 뒤 작은 모델에서 조건을 실제로 계산하세요.", "Choose a fix, then compute the actual conditions on the small model.")}</p></div>
             </fieldset>
           );
         })}

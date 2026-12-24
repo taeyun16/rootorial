@@ -42,3 +42,18 @@ test("the hidden layer folds (0,1) and (1,0) onto one point, and the boundary is
   assert.deepEqual(boundaryInRange([1, 1], -1, [0, 1])?.map((point) => point.map((value) => value + 0)), [[0, 1], [1, 0]]);
   assert.equal(boundaryInRange([1, 1], -5, [0, 1]), null);
 });
+
+test("the side picked on a loss curve maps to the update rule that really moves there", async () => {
+  const { actionForDirection, directionForAction } = await import("../src/features/optimization/loss-step.ts");
+  const { evaluateOptimizerAction, optimizerDebuggerScenarios } = await import("../src/features/optimization/gradient-descent.ts");
+  for (const [id, scenario] of Object.entries(optimizerDebuggerScenarios)) {
+    const gradient = 2 * scenario.lossScale * (scenario.weight - scenario.target);
+    for (const side of ["left", "right"]) {
+      const action = actionForDirection(gradient, side);
+      assert.equal(directionForAction(gradient, action), side);
+      const { delta } = evaluateOptimizerAction(id, action, scenario.learningRates[0]);
+      assert.equal(delta < 0 ? "left" : "right", side, `${id} ${side}`);
+    }
+  }
+  assert.equal(directionForAction(4, "stop"), null);
+});

@@ -307,6 +307,7 @@ export type EmbeddingRepairResult = {
     output?: EmbeddingVector;
     expected?: EmbeddingVector;
     changedRows?: number[];
+    rowDeltas?: number[];
     repeatedDelta?: number;
     singleDelta?: number;
     score?: number;
@@ -384,7 +385,12 @@ function evaluateGradientRepair(repair: EmbeddingRepair): EmbeddingRepairResult 
       : repair === "dedupe-occurrences"
         ? "repeat-deduplicated"
         : "unreferenced-rows-updated",
-    metrics: { changedRows, repeatedDelta, singleDelta },
+    metrics: {
+      changedRows,
+      rowDeltas: next.map((row, index) => vectorMagnitude(vectorDelta(baseEmbeddingTable[index], row))),
+      repeatedDelta,
+      singleDelta,
+    },
   };
 }
 
